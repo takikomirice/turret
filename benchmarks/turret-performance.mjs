@@ -932,8 +932,6 @@ export async function browserSequence({operation, profile, corrections, config, 
 export async function runBrowserTrial({browser, createFixture, source, operation, scenario, scope = 'all', saveSizes = [1, 25, 100],
   templateRules = 0, templateTextLength = 40, startFromLast = false}) {
   const {env, profile, expected} = createFixture(scenario, {source});
-  // 単独RPCと採点起動RPCで同じ接続情報を使う。
-  env.c.getWebConsoleBootstrap = () => ({connected: true, spreadsheetId: env.ss.getId()});
   const scoped = selectScope(profile, expected, scope);
   const config = JSON.parse(env.props.get('APP_CONFIG'));
   config.bookId = env.ss.getId();
