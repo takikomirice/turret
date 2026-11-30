@@ -66,10 +66,13 @@ test('an unresolved selected class keeps the full review and mapping changes tak
  assert.equal(e.metrics.valueReads,2);assert.equal(result.review.rows[2].duplicateCount,2);
 });
 
-test('saving one row reads the management column once and verifies only the affected row',()=>{
- const e=scoringWorkload(1000,1);e.c.scoringManagementColumn_(e.answer,true);
- const column=e.answer.rows[0].indexOf('管理')+1,getRange=e.answer.getRange.bind(e.answer),reads=[];
- e.answer.getRange=(...args)=>{const range=getRange(...args),getValues=range.getValues;range.getValues=()=>{if(args[0]>1&&args[1]===column&&args[3]===1)reads.push(args[2]);return getValues();};return range;};
- const result=e.c.scoringSaveRows({target:e.target,rows:[{rowNumber:502,scores:[4,'','','',''],comment:'変更'}]});
- assert.equal(result.ok,true);assert.deepEqual(reads,[1000,1,1]);
+test('saving 1, 25 or 100 rows reads and verifies only the affected management range',()=>{
+ for(const size of [1,25,100]) {
+   const e=scoringWorkload(1000,1);e.c.scoringManagementColumn_(e.answer,true);
+   const column=e.answer.rows[0].indexOf('管理')+1,getRange=e.answer.getRange.bind(e.answer),reads=[];
+   e.answer.getRange=(...args)=>{const range=getRange(...args),getValues=range.getValues;range.getValues=()=>{if(args[0]>1&&args[1]===column&&args[3]===1)reads.push(args.slice(0,3));return getValues();};return range;};
+   const rows=Array.from({length:size},(_,i)=>({rowNumber:502+i,scores:[4,'','','',''],comment:'変更'}));
+   const result=e.c.scoringSaveRows({target:e.target,rows});
+   assert.equal(result.ok,true);assert.deepEqual(reads,Array(3).fill([502,column,size]));
+ }
 });

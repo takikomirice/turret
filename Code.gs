@@ -192,12 +192,13 @@ function scoringSaveRows(payload) {
         return {key:scoringResponseKey_(context.target,row.rowNumber),normalized:normalized,result:result};
       } catch(error) { result.error=String(error.message || error);return {result:result}; }
     });
+    const validEntries=entries.filter(function(entry){return !entry.result.error;});
     let journal;
-    if(entries.some(function(entry){return !entry.result.error;})) {
-      journal=scoringManagementColumn_(sheet,true);
+    if(validEntries.length) {
+      journal=scoringManagementColumn_(sheet,true,undefined,validEntries.map(function(entry){return entry.result.rowNumber;}));
       scoringValidateResolvedConfig_(config,sheet,true);
       const plan=scoringColumnPlan_(config);
-      entries.forEach(function(entry){if(!entry.result.error)entry.cells=scoringRowCells_(plan,entry.normalized);});
+      validEntries.forEach(function(entry){entry.cells=scoringRowCells_(plan,entry.normalized);});
     }
     // 同じ行を繰り返し編集しても、空欄の得点を含めて入力順を保つ。
     let batch=[],seen=new Set();
@@ -729,7 +730,7 @@ function scoringParseManagement_(raw) {
   return data;
 }
 
-function scoringManagementColumn_(sheet,create,statusHeader) {
+function scoringManagementColumn_(sheet,create,statusHeader,rows) {
   const width=sheet.getLastColumn(),headers=width?sheet.getRange(1,1,1,width).getDisplayValues()[0]:[];
   if(headers.filter(function(h){return h===SCORING_MANAGEMENT_HEADER;}).length>1)throw new Error('管理列が重複しています。');
   let column=headers.indexOf(SCORING_MANAGEMENT_HEADER)+1;
@@ -739,8 +740,11 @@ function scoringManagementColumn_(sheet,create,statusHeader) {
     sheet.getRange(1,column).setValue(SCORING_MANAGEMENT_HEADER);
   }
   if(column && create)column=scoringArrangeManagement_(sheet,column,statusHeader);
-  const values=column && sheet.getLastRow()>1?sheet.getRange(2,column,sheet.getLastRow()-1,1).getValues():[];
-  return {sheet:sheet,column:column,values:values};
+  // 採点保存は対象行を含む範囲を一度に読み、全行を確認する移行処理では開始行を2にする。
+  const firstRow=rows?Math.min.apply(null,rows):2;
+  const lastRow=rows?Math.max.apply(null,rows):column && sheet.getLastRow();
+  const values=column && lastRow>=firstRow?sheet.getRange(firstRow,column,lastRow-firstRow+1,1).getValues():[];
+  return {sheet:sheet,column:column,values:values,firstRow:firstRow};
 }
 
 /** 列移動前の採点列名と照合順を管理ヘッダのメモに残す。追加のシートは使わない。 */
@@ -807,7 +811,7 @@ function scoringFingerprintValues_(row,headers,ignored,layout) {
 function scoringPatchManagement_(column,patches) {
   if(!patches.length)return;
   const blocks=patches.map(function(item){
-    const data=scoringParseManagement_((column.values[item.row-2] || [''])[0]);
+    const data=scoringParseManagement_((column.values[item.row-column.firstRow] || [''])[0]);
     const json=JSON.stringify(Object.assign(data,item.patch));
     scoringParseManagement_(json);
     return {row:item.row,col:column.column,values:[json]};
@@ -820,7 +824,7 @@ function scoringPatchManagement_(column,patches) {
   const values=column.sheet.getRange(first,column.column,last-first+1,1).getValues();
   blocks.forEach(function(block){if(!values[block.row-first] || values[block.row-first][0]!==block.values[0])throw new Error('管理列の保存を確認できません。再実行してください。');});
   // 今回更新した範囲だけを読み戻す。同じリクエスト内の後続保存もこの確認済み状態を使う。
-  values.forEach(function(row,i){column.values[first-2+i]=row;});
+  values.forEach(function(row,i){column.values[first-column.firstRow+i]=row;});
 }
 
 function scoringWriteDecision_(group,accepted,read,revision) {
