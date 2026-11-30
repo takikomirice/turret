@@ -106,6 +106,50 @@ test('grade console skips a header-only roster and checks populated roster heade
   assert.throws(() => e.c.gradeGetConsole(), /必要な列がありません: コースID$/);
 });
 
+test('download rejects an obsolete preview before aggregation, including display-only edits', () => {
+  const e = scoringEnvironment(), c = e.c;
+  const roster = new AdminSheet('生徒一覧', [
+    ['メールアドレス', '名前', 'コースID'],
+    ['student@example.com', '生徒', 'course-a']
+  ]);
+  e.sheets.set(roster.name, roster);
+  e.sheets.set('対応表', new AdminSheet('対応表', [
+    ['元SS_ID', '元シート名', 'クラス名', 'courseId', 'メモ'],
+    [sourceId, e.answer.name, '授業A', 'course-a', '']
+  ]));
+  const profile = c.gradeDefault_();
+  profile.base.valueHeader = '点数';
+  e.answer.rows[1][3] = 0;
+  const revision = c.gradePreview(profile, true).revision;
+  const build = c.gradeBuild_;
+  let builds = 0;
+  c.gradeBuild_ = (...args) => { builds++; return build(...args); };
+  const reject = expected => assert.throws(() => c.gradeDownload(profile, expected), /プレビュー後/);
+  reject(undefined);
+  for (const [row, col, replacement] of [
+    [e.answer.rows[1], 6, '同じ回答行の新しい本文'],
+    [e.answer.rows[1], 3, 1],
+    [roster.rows[1], 1, '変更後の名前']
+  ]) {
+    const old = row[col];
+    row[col] = replacement;
+    reject(revision);
+    row[col] = old;
+  }
+  const getRange = e.answer.getRange.bind(e.answer);
+  e.answer.getRange = (...args) => {
+    const range = getRange(...args), display = range.getDisplayValues;
+    range.getDisplayValues = () => {
+      const values = display();
+      values[1][3] = '0.0';
+      return values;
+    };
+    return range;
+  };
+  reject(revision);
+  assert.equal(builds, 0);
+});
+
 test('retrying a committed batch after a lost reply returns the preview without another write',()=>{
  const e=scoringEnvironment();
  e.c.gradeReadData_=()=>{assert.equal(e.isLocked(),false);return dataset();};

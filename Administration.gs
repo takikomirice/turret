@@ -300,9 +300,13 @@ function gradeSave(payload) {
     return preview ? Object.assign(saved,{preview:preview}) : saved;
   });
 }
+function gradeReadPreview_(profile) {
+  const data=gradeReadData_(profile.base,true);
+  return {data:data,revision:gradeDigest_([profile,data])};
+}
 function gradePreparePreview_(profile,compact) {
-  const data=gradeReadData_(profile.base,true),result=gradeBuild_(data,profile);
-  result.revision=gradeDigest_([profile,data]);
+  const {data,revision}=gradeReadPreview_(profile),result=gradeBuild_(data,profile);
+  result.revision=revision;
   if(!compact){result.responses=data.responses;return result;}
   function summarize(response){
     const {fields,...summary}=response;
@@ -331,8 +335,10 @@ function gradeResponseDetails(id,fingerprint) {
   return gradeResponseFields_(names,range.getDisplayValues()[0]);
 }
 function gradeDownload(profile, expected) {
-  assertWebOperator_();const result=gradePreview(profile);
-  if(result.revision!==expected)throw new Error('プレビュー後に回答・名簿・成績が変更されました。もう一度確認してください。');
+  assertWebOperator_();
+  const validated=gradeValidate_(profile),snapshot=gradeReadPreview_(validated);
+  if(snapshot.revision!==expected)throw new Error('プレビュー後に回答・名簿・成績が変更されました。もう一度確認してください。');
+  const result=gradeBuild_(snapshot.data,validated);
   if(result.issues.length)throw new Error('未解決の確認事項があります。先に確認してください。');
   const files=result.classes.map(function(c,i){const name=String(c.name).replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_').slice(0,80)||'クラス';return Utilities.newBlob(gradeCsv_(c.rows),'text/csv',(i+1)+'-'+name+'.csv');});
   const file=files.length===1?files[0]:Utilities.zip(files,'成績出力.zip');
