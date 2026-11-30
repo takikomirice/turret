@@ -162,7 +162,14 @@ function scoringGetInitData(params) {
   assertWebOperator_();
   const read=scoringReadContext_(),context=resolveScoringTarget_(params && (params.target || params.sheetName),read);
   const snapshot=scoringSnapshot_(read,context.target),config=scoringLegacyApiGetConfig_();
-  scoringValidateResolvedConfig_(config,context.sheet,false,snapshot.values[(config.headerRow || 1)-1] || []);
+  const headerRow=config.headerRow || 1,headerValues=snapshot.values[headerRow-1] || [];
+  try {
+    scoringValidateResolvedConfig_(config,context.sheet,false,headerValues);
+  } catch (error) {
+    if (params.includeHeaderSettingsOnError !== true) throw error;
+    // 設定の修正に使う見出しだけを返し、回答や採否、書込用の版情報は返さない。
+    return {error:String(error.message || error),headerRow:headerRow,allHeaders:scoringLegacyBuildHeaderMeta_(headerValues).list};
+  }
   const data=scoringLegacyApiGetInitData_(Object.assign({},params,{sheetName:context.target}),snapshot,config);
   data.target=context.target;
   data.sheetName=context.target.key;

@@ -850,7 +850,7 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
         </div>
 
 
-          <p id="columnSettingsUnavailable" class="settings-mini" role="status" hidden>列設定を変更するには、対象の回答を読み込んでください。</p>
+          <p id="columnSettingsNotice" class="settings-mini" role="status" hidden>列設定を変更するには、対象の回答を読み込んでください。</p>
           <div class="settings-row"><label for="lessonDateHeader">授業日の列（重複判定）<button type="button" class="context-help" aria-label="重複回答の判定の説明" data-help-title="重複回答の判定" data-help-body="同じ生徒・クラス・授業日の回答を比較します。授業日が不明な回答と未確認の重複は返却を保留します。比較画面で採用する回答を選んでください。">?</button></label><select id="lessonDateHeader"></select></div>
           <div class="settings-row">
             <label for="headerRowInput">
@@ -3984,8 +3984,10 @@ function initHelpPopovers_() {
       }
       function loadInitData(preferredRowNumber) {
         if(!state.currentSheet || !state.config || !preserveCurrentEdit_())return;
-        var hadHeaders = getAllHeaders_().length > 0;
+        var hadHeaders = !state.recoveringHeaders && getAllHeaders_().length > 0 &&
+          state.headerRow === Number(state.config.headerRow || 1);
         var requestId=(state.loadRequestId||0)+1;state.loadRequestId=requestId;state.loading=true;updateNameRefreshButton_();
+        state.recoveringHeaders = false;
         state.draftTargets.add(state.currentSheet);
         els.scoreInputs.forEach(function(el){el.disabled=true;});(els.ruleOutInputs || []).forEach(function(el){if(el)el.disabled=true;});
         [els.navPrev, els.navNext, els.navFlush, els.reapplyRulesBtn, els.reapplyRulesBtn2, els.reapplyRulesBtn3]
@@ -4002,12 +4004,28 @@ function initHelpPopovers_() {
         var params = {
           sheetName: state.currentSheet || state.config.sheetName,
           startRow: state.startRow,
-          reviewMode: 'summary'
+          reviewMode: 'summary',
+          includeHeaderSettingsOnError: true
         };
+        function showLoadError(error, allHeaders) {
+          if (requestId !== state.loadRequestId || state.currentSheet !== params.sheetName) return;
+          clearScoringRows_();
+          if (Array.isArray(allHeaders)) {
+            state.recoveringHeaders = true;
+            state.allHeaders = allHeaders;
+          }
+          fillSettingsForm(state.config);
+          setStatus('読み込みエラー: ' + (error && error.message ? error.message : error), 'error');
+        }
         setStatus('読み込み中...', 'info');
         google.script.run
           .withSuccessHandler(function (res) {
             if(requestId!==state.loadRequestId || state.currentSheet!==params.sheetName)return;
+            if (res.error) {
+              var sameHeaderRow = Number(res.headerRow) === Number(state.config.headerRow || 1);
+              showLoadError(res.error, sameHeaderRow ? res.allHeaders : null);
+              return;
+            }
             state.loading=false;state.dirty=false;updateNameRefreshButton_();(els.ruleOutInputs || []).forEach(function(el){if(el)el.disabled=false;});
             els.scoreInputs.forEach(function(el,i){updateColumnDisabledState(i,!!state.colChecks[i]);});
             state.rows = res.rows || [];
@@ -4020,7 +4038,7 @@ function initHelpPopovers_() {
             if(res.target && state.targets)state.targets[state.currentSheet]=res.target;
             updateNameRefreshButton_();
             if (hadHeaders && els.settingsModal && els.settingsModal.style.display !== 'none') {
-              refreshHeaderSelectOptions_(state.config);
+              refreshHeaderSelectOptions_(state.config, true);
               updateColumnSettingsAvailability_();
             } else {
               fillSettingsForm(state.config);
@@ -4057,12 +4075,7 @@ function initHelpPopovers_() {
             if(!state.rows.length)setStatus('データなし', 'ok');
             resetAutoFlushTimer();
           })
-          .withFailureHandler(function (err) {
-            if(requestId!==state.loadRequestId || state.currentSheet!==params.sheetName)return;
-            clearScoringRows_();
-            fillSettingsForm(state.config);
-            setStatus('読み込みエラー: ' + (err && err.message ? err.message : err), 'error');
-          })
+          .withFailureHandler(function (err) { showLoadError(err); })
           .scoringGetInitData(params);
       }
 
@@ -4072,17 +4085,22 @@ function initHelpPopovers_() {
       }
 
       function headerSettingsAvailable_() {
-        return !state.loading && getAllHeaders_().length > 0;
+        return (!state.loading || state.recoveringHeaders) && getAllHeaders_().length > 0;
       }
 
       function updateColumnSettingsAvailability_() {
         var available = headerSettingsAvailable_();
-        [els.headerRowInput, els.nameHeaderSelect, $('lessonDateHeader')].concat(els.displayHeaderSelects, els.scoreHeaderSelects)
+        els.headerRowInput.disabled = !(available || state.recoveringHeaders);
+        [els.nameHeaderSelect, $('lessonDateHeader')].concat(els.displayHeaderSelects, els.scoreHeaderSelects)
           .forEach(function (el) { if (el) el.disabled = !available; });
         (state.ruleOutputSlotsResolved || []).forEach(function (slot, i) {
           els.ruleOutColInputs[i].disabled = els.ruleOutEnableInputs[i].disabled = !available || !slot.target;
         });
-        $('columnSettingsUnavailable').hidden = available;
+        var notice = $('columnSettingsNotice');
+        notice.hidden = available && !state.recoveringHeaders;
+        notice.textContent = state.recoveringHeaders
+          ? 'ヘッダ行を修正するか、現在の見出しから列を選び直してください。'
+          : '列設定を変更するには、対象の回答を読み込んでください。';
       }
 
       function getColByHeaderLabel_(label) {
@@ -4092,13 +4110,6 @@ function initHelpPopovers_() {
         for (var i = 0; i < list.length; i++) {
           var l = String(list[i].label || list[i].header || '').trim();
           if (l && l === v) return String(list[i].col || '').trim().toUpperCase();
-        }
-        // フォールバック: "(n)" を除去して先頭一致
-        var base = v.replace(/\s*\(\d+\)$/, '').trim();
-        if (!base) return '';
-        for (var j = 0; j < list.length; j++) {
-          var h = String(list[j].header || '').trim();
-          if (h && h === base) return String(list[j].col || '').trim().toUpperCase();
         }
         return '';
       }
@@ -4119,11 +4130,10 @@ function initHelpPopovers_() {
         if (!select) return;
         var current = String(selectedLabel == null ? select.value || '' : selectedLabel);
         var list = getAllHeaders_();
-        select.innerHTML = '';
         var emptyOpt = document.createElement('option');
         emptyOpt.value = '';
         emptyOpt.textContent = '';
-        select.appendChild(emptyOpt);
+        select.replaceChildren(emptyOpt);
         for (var i = 0; i < list.length; i++) {
           var label = String(list[i].label || list[i].header || '').trim();
           if (!label) continue;
@@ -4132,41 +4142,42 @@ function initHelpPopovers_() {
           opt.textContent = label;
           select.appendChild(opt);
         }
-        if (current && !list.length) {
+        if (current && !getColByHeaderLabel_(current)) {
           var savedOpt = document.createElement('option');
-          savedOpt.value = savedOpt.textContent = current;
+          savedOpt.value = current;
+          savedOpt.textContent = list.length ? current + '（見つかりません）' : current;
           select.appendChild(savedOpt);
         }
         select.value = current || '';
       }
 
-      function refreshHeaderSelectOptions_(config) {
+      function refreshHeaderSelectOptions_(config, keepSelection) {
         var cfg = config || {};
-        var available = headerSettingsAvailable_();
+        var preserve = keepSelection && headerSettingsAvailable_();
         if (els.nameHeaderSelect) {
           var nameFallback = (cfg && cfg.nameHeader) ? String(cfg.nameHeader).trim() : getHeaderLabelByCol_(cfg && cfg.nameCol);
-          var nameValue = available && String(els.nameHeaderSelect.value || '').trim() || nameFallback;
+          var nameValue = preserve && String(els.nameHeaderSelect.value || '').trim() || nameFallback;
           setSelectOptions_(els.nameHeaderSelect, nameValue);
         }
         var displayHeaders = (cfg && Array.isArray(cfg.displayHeaders)) ? cfg.displayHeaders : [];
         var displayCols = (cfg && Array.isArray(cfg.displayCols)) ? cfg.displayCols : [];
         (els.displayHeaderSelects || []).forEach(function (sel, idx) {
           var fallback = (displayHeaders[idx] || '') ? String(displayHeaders[idx]).trim() : getHeaderLabelByCol_(displayCols[idx]);
-          var value = available && String(sel && sel.value ? sel.value : '').trim() || fallback;
+          var value = preserve && String(sel && sel.value ? sel.value : '').trim() || fallback;
           setSelectOptions_(sel, value);
         });
         var scoreHeaders = (cfg && Array.isArray(cfg.scoreHeaders)) ? cfg.scoreHeaders : [];
         var scoreCols = (cfg && Array.isArray(cfg.scoreCols)) ? cfg.scoreCols : [];
         (els.scoreHeaderSelects || []).forEach(function (sel, idx) {
           var fallback = (scoreHeaders[idx] || '') ? String(scoreHeaders[idx]).trim() : getHeaderLabelByCol_(scoreCols[idx]);
-          var value = available && String(sel && sel.value ? sel.value : '').trim() || fallback;
+          var value = preserve && String(sel && sel.value ? sel.value : '').trim() || fallback;
           setSelectOptions_(sel, value);
         });
         (els.ruleOutColInputs || []).forEach(function (sel, idx) {
           var slots = (cfg && Array.isArray(cfg.ruleOutputSlots)) ? cfg.ruleOutputSlots : [];
           var slot = slots[idx] || {};
           var fallback = slot && slot.header ? String(slot.header).trim() : getHeaderLabelByCol_(slot && slot.col);
-          var value = available && String(sel && sel.value ? sel.value : '').trim() || fallback;
+          var value = preserve && String(sel && sel.value ? sel.value : '').trim() || fallback;
           setSelectOptions_(sel, value);
         });
       }
@@ -4180,28 +4191,6 @@ function initHelpPopovers_() {
           els.headerRowInput.value = String(hr);
         }
         refreshHeaderSelectOptions_(config);
-
-        // 生徒名の列（ヘッダ）
-        if (els.nameHeaderSelect) {
-          var nameLabel = (config && config.nameHeader) ? String(config.nameHeader).trim() : getHeaderLabelByCol_(config && config.nameCol);
-          els.nameHeaderSelect.value = nameLabel || '';
-        }
-
-        // 採点画面表示列（ヘッダ）5枠
-        var displayHeaders = (config && Array.isArray(config.displayHeaders)) ? config.displayHeaders : [];
-        var displayCols = (config && Array.isArray(config.displayCols)) ? config.displayCols : [];
-        (els.displayHeaderSelects || []).forEach(function (sel, idx) {
-          var label = displayHeaders[idx] ? String(displayHeaders[idx]).trim() : getHeaderLabelByCol_(displayCols[idx]);
-          if (sel) sel.value = label || '';
-        });
-
-        // 採点入力列（ヘッダ）5枠
-        var scoreHeaders = (config && Array.isArray(config.scoreHeaders)) ? config.scoreHeaders : [];
-        var scoreCols = (config && Array.isArray(config.scoreCols)) ? config.scoreCols : [];
-        (els.scoreHeaderSelects || []).forEach(function (sel, idx) {
-          var label = scoreHeaders[idx] ? String(scoreHeaders[idx]).trim() : getHeaderLabelByCol_(scoreCols[idx]);
-          if (sel) sel.value = label || '';
-        });
 
         // ルール出力枠（最大3）は解決関数でまとめて反映
         applyRuleOutputSlotsToUI_(resolveRuleOutputSlots_(config || {}, [], []));
@@ -4260,6 +4249,13 @@ function initHelpPopovers_() {
       }
 
       function applyColumnSettings_(cfg) {
+        var missing = [els.nameHeaderSelect].concat(els.displayHeaderSelects, els.scoreHeaderSelects, els.ruleOutColInputs)
+          .find(function (el) { return el && !el.disabled && el.value && !getColByHeaderLabel_(el.value); });
+        if (missing) {
+          els.settingsStatus.textContent = '対象に「' + missing.value + '」の列がありません。列を選び直してください。';
+          els.settingsStatus.style.color = 'var(--red)';
+          return false;
+        }
         // 採点入力列（ヘッダ）を5枠から配列に組み立て
         var scoreHeaders = [];
         var scoreCols = [];
@@ -4296,15 +4292,6 @@ function initHelpPopovers_() {
         while (displayHeaders.length < 5) displayHeaders.push('');
         while (displayCols.length < 5) displayCols.push('');
 
-        // headerRow: 未入力/不正は 1
-        if (els.headerRowInput) {
-          var hrRaw = String(els.headerRowInput.value || '').trim();
-          var hr = hrRaw ? Number(hrRaw) : 1;
-          if (!isFinite(hr) || hr < 1) hr = 1;
-          cfg.headerRow = hr;
-        } else {
-          cfg.headerRow = 1;
-        }
         var nameHeader = els.nameHeaderSelect ? String(els.nameHeaderSelect.value || '').trim() : '';
         cfg.lessonDateHeader=$('lessonDateHeader').value==='__auto__'?null:$('lessonDateHeader').value;
         cfg.nameHeader = nameHeader;
@@ -4362,8 +4349,14 @@ function initHelpPopovers_() {
       function saveConfig() {
         if (!state.config || !preserveCurrentEdit_()) return;
         var cfg = JSON.parse(JSON.stringify(state.config));
-        // 最新の対象ヘッダがない間は、保存済みの列設定をそのまま送る。
-        if (headerSettingsAvailable_() && !applyColumnSettings_(cfg)) return;
+        var headerRow = cfg.headerRow || 1;
+        if (!els.headerRowInput.disabled) {
+          var inputRow = Number(els.headerRowInput.value || 1);
+          cfg.headerRow = isFinite(inputRow) && inputRow >= 1 ? inputRow : 1;
+        }
+        var headerRowChanged = (cfg.headerRow || 1) !== headerRow;
+        // ヘッダ行を変更するときは、変更前の行の選択肢で列設定を書き換えない。
+        if (!headerRowChanged && headerSettingsAvailable_() && !applyColumnSettings_(cfg)) return;
         cfg.startRow = normalizeStartRow_(els.startRowInput ? els.startRowInput.value : cfg.startRow);
         var row = state.rows[state.currentIndex];
         var requestId = state.setupRequestId;
@@ -4378,7 +4371,9 @@ function initHelpPopovers_() {
             applySlotLabelsToUI_(saved);
             // 保存結果で出力枠を再反映（target名や有効化状態のズレを防ぐ）
             applyRuleOutputSlotsToUI_(resolveRuleOutputSlots_(saved || {}, state.currentRules || [], state.currentRulesHeaders || []));
-            els.settingsStatus.textContent = '保存しました';
+            els.settingsStatus.textContent = headerRowChanged
+              ? 'ヘッダ行を保存しました。読み込み後に列設定を確認してください。'
+              : '保存しました';
 
             // 列・授業日・開始行を含め、保存した設定で表示と保存先の版を揃える。
             loadInitData(row && row.rowNumber);
@@ -4530,6 +4525,7 @@ function initHelpPopovers_() {
         state.rows = [];
         state.headers = [];
         state.allHeaders = [];
+        state.recoveringHeaders = false;
         state.review = null;
         renderCurrentRow();
       }

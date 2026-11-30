@@ -398,6 +398,68 @@ test('saving after restored target access fails keeps the stored column bindings
  assert.deepEqual([saved.scoreCols[0],saved.displayCols[0],saved.commentCol,saved.ruleOutputSlots[0]?.col,saved.ruleTemplateId],['D','G','E','E','講評']);
 });
 
+function loadFromServer(p,server) {
+ const request=p.calls.at(-1);assert.equal(request.method,'scoringGetInitData');
+ let response;
+ try{response=server.c.scoringGetInitData(request.payload);}
+ catch(error){request.failure(error);return;}
+ request.success(response);
+}
+
+function saveSettingsToServer(p,server) {
+ p.elements.get('saveConfigBtn').onclick();
+ const request=p.calls.at(-1);assert.equal(request.method,'scoringSetConfig');
+ request.success(server.c.scoringSetConfig(request.payload));
+ return request.payload;
+}
+
+for (const change of ['wrong header row','renamed header']) test('settings can recover scoring after a '+change,()=>{
+ const server=scoringEnvironment(),p=page();
+ server.c.scoringSetConfig({headerRow:1,scoreCols:['D'],scoreHeaders:['点数'],displayCols:['G'],displayHeaders:['回答'],
+  commentCol:'E',commentHeader:'講評',ruleOutputSlots:[{target:'講評・改善点',col:'E',header:'講評',enabled:true}]});
+ receiveScoringSetup(p,beginScoringSetup(p),server);
+ loadFromServer(p,server);
+ assert.equal(p.h.state.rows.length,1);
+ if(change==='wrong header row'){
+  p.h.els.headerRowInput.value='2';
+  assert.equal(saveSettingsToServer(p,server).headerRow,2);
+ }else{
+  server.answer.rows[0][3]='評価点';
+  p.h.els.applyStartBtn.onclick();
+ }
+ loadFromServer(p,server);
+ assert.match(p.h.els.statusText.textContent,/読み込みエラー: 設定したヘッダがありません/);
+ assert.equal(p.h.state.rows.length,0);
+ assert.equal(p.h.els.navFlush.disabled,true);
+ assert.ok(p.h.els.scoreInputs.every(input=>input.disabled));
+ assert.equal(p.h.els.headerRowInput.disabled,false);
+ if(change==='wrong header row'){
+  p.h.els.headerRowInput.value='1';
+  // 誤った行で選んだ列は、行番号の訂正と一緒に保存しない。
+  assert.ok(p.h.els.scoreHeaderSelects[0].options.some(option=>option.value==='生徒'));
+  p.h.els.scoreHeaderSelects[0].value='生徒';
+ }else{
+  const select=p.h.els.scoreHeaderSelects[0];
+  assert.equal(select.disabled,false);
+  assert.equal(select.value,'点数');
+  assert.ok(select.options.some(option=>option.value==='評価点'));
+  const count=p.calls.length;
+  p.elements.get('saveConfigBtn').onclick();
+  assert.equal(p.calls.length,count);
+  assert.match(p.h.els.settingsStatus.textContent,/点数.*選び直し/);
+  select.value='評価点';
+ }
+ const saved=saveSettingsToServer(p,server);
+ assert.equal(saved.headerRow,1);
+ assert.equal(saved.scoreHeaders[0],change==='wrong header row'?'点数':'評価点');
+ assert.deepEqual([saved.scoreCols[0],saved.displayCols[0],saved.commentCol],['D','G','E']);
+ loadFromServer(p,server);
+ assert.equal(p.h.state.rows.length,1);
+ assert.equal(p.h.els.scoreInputs[0].disabled,false);
+ assert.equal(p.h.els.navFlush.disabled,false);
+ assert.equal(p.h.els.scoreHeaderSelects[0].value,saved.scoreHeaders[0]);
+});
+
 test('apply can retry the initial answer request for a single target',()=>{
  const server=scoringEnvironment(),p=page();
  receiveScoringSetup(p,beginScoringSetup(p),server);

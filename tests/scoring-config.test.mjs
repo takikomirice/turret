@@ -35,6 +35,25 @@ test('missing selected headers and identity/status output columns are rejected b
  assert.equal(e.answer.rows[1][0],'student@example.com');assert.equal(e.answer.rows[1][2],'');
 });
 
+test('opt-in header recovery exposes only current labels after validation rejects the scoring setup',()=>{
+ const e=scoringEnvironment();
+ e.c.scoringSetConfig({headerRow:1,scoreCols:['D'],scoreHeaders:['点数'],displayCols:['G'],commentCol:'E'});
+ e.answer.rows[0][3]='評価点';
+ const params={target:e.target,reviewMode:'summary'};
+ assert.throws(()=>e.c.scoringGetInitData(params),/設定したヘッダがありません: 点数/);
+ assert.throws(()=>e.c.scoringSaveRows({target:e.target,rows:[{rowNumber:2,scores:[3,'','','',''],comment:''}]}),/設定したヘッダがありません/);
+ const recovery=e.c.scoringGetInitData({...params,includeHeaderSettingsOnError:true});
+ assert.match(recovery.error,/設定したヘッダがありません: 点数/);
+ assert.deepEqual(Object.keys(recovery).sort(),['allHeaders','error','headerRow']);
+ assert.equal(recovery.headerRow,1);
+ assert.equal(recovery.allHeaders.find(h=>h.col==='D').label,'評価点');
+ assert.equal(e.answer.rows[1][3],'');
+ e.c.SpreadsheetApp.openById=()=>{throw Error('permission denied');};
+ assert.throws(()=>e.c.scoringGetInitData({...params,includeHeaderSettingsOnError:true}),/permission denied/);
+ e.c.Session.getActiveUser=()=>({getEmail:()=> 'other@example.com'});
+ assert.throws(()=>e.c.scoringGetInitData({...params,includeHeaderSettingsOnError:true}),/本人/);
+});
+
 test('a draft made before output columns change is rejected without writing to the new column',()=>{
  const e=scoringEnvironment();e.c.scoringSetConfig({scoreCols:['D','','','',''],commentCol:'E'});
  const before=e.c.scoringGetInitData({target:e.target});
