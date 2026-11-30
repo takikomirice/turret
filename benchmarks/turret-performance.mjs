@@ -603,7 +603,7 @@ function browserBridge() {
 
 const browserRpcs = new Set([
   'getWebConsoleBootstrap', 'getAdminConsoleData', 'getAutomationState', 'getFormConsoleData',
-  'saveSetupSection', 'saveSetupSections', 'previewMessageTemplate', 'previewAdminMessage',
+  'saveSetupSection', 'saveSetupSections', 'previewMessageTemplate', 'previewAdminMessage', 'runAdminAction',
   'gradeGetConsole', 'gradePreview', 'gradeSave', 'gradeDownload', 'gradeResponseDetails',
   'scoringGetConfig', 'scoringGetTargets', 'scoringGetInitData', 'scoringGetRuleTemplates', 'scoringGetRules', 'scoringSaveRows'
 ]);
@@ -781,6 +781,10 @@ async function browserSequence({operation, profile, corrections, config, saveSiz
       find('#messageTemplate').value = '計測用：＜score＞';
       await measure('save-refresh', () => click('[data-save="template"]'), () => ready() &&
         state.data.config.messageTemplate === '計測用：＜score＞');
+      click('[data-panel="manual"]');
+      await wait(() => ready() && state.panel === 'manual' && !!find('[data-action="prepare"]'));
+      await measure('action-refresh', () => click('[data-action="prepare"]'), () =>
+        ready() && (rpc.completed.runAdminAction ?? 0) === 1);
     } else {
       await wait(ready);
       await measure('open', () => click('[data-panel="grades"]'), () => gradeUI.loaded && ready());
