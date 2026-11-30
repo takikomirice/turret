@@ -45,25 +45,38 @@ test('an inaccessible registered workbook is an error, not an empty candidate li
  const e=scoringEnvironment();e.c.scoringSetConfig({startRow:4,ruleTemplateId:'講評'});
  e.c.SpreadsheetApp.openById=()=>{throw Error('permission denied');};
  assert.throws(()=>e.c.scoringGetTargets(),/permission denied/);
- const setup=e.c.scoringGetSetup();
+ const setup=e.c.scoringGetBootstrap();
  assert.equal(setup.config.startRow,4);assert.equal(setup.config.ruleTemplateId,'講評');
- assert.equal(setup.targets.length,0);assert.equal(setup.targetError,'permission denied');
+ assert.equal(setup.bootstrap.connected,true);
 });
 
-test('scoring setup returns the existing configuration and candidates, including an empty list',()=>{
+test('scoring bootstrap returns the legacy connection and configuration without opening targets',()=>{
  const e=scoringEnvironment(),plain=value=>JSON.parse(JSON.stringify(value));
- assert.deepEqual(plain(e.c.scoringGetSetup()),{config:plain(e.c.scoringGetConfig()),targets:plain(e.c.scoringGetTargets()),targetError:''});
- e.source.sheets.delete(e.answer.name);
- assert.deepEqual(plain(e.c.scoringGetSetup()),{config:plain(e.c.scoringGetConfig()),targets:[],targetError:''});
+ const expected={bootstrap:plain(e.c.getWebConsoleBootstrap()),config:plain(e.c.scoringGetConfig())};
+ e.c.SpreadsheetApp.openById=()=>{throw Error('scoring targets must be fetched separately');};
+ assert.deepEqual(plain(e.c.scoringGetBootstrap()),expected);
+ e.c.SpreadsheetApp.getActiveSpreadsheet=()=>null;
+ e.props.set('TURRET_WEB_TARGET',e.ss.getId());
+ assert.equal(e.c.scoringGetBootstrap().bootstrap.web,true);
+ assert.deepEqual(plain(e.c.scoringGetBootstrap().config),expected.config);
 });
 
-test('scoring setup authorizes before reading and rejects unreadable configuration before opening targets',()=>{
- const e=scoringEnvironment();let opened=0;
- e.c.SpreadsheetApp.openById=()=>{opened++;throw Error('permission denied');};
+test('scoring bootstrap authorizes both entry points and skips configuration reads until connected',()=>{
+ const e=scoringEnvironment(),readConfig=e.c.scoringLegacyApiGetConfig_;
+ let reads=0;
+ e.c.scoringLegacyApiGetConfig_=()=>{reads++;return readConfig();};
  e.props.set('TURRET_SCORING_CONFIG','{broken');
  e.c.Session.getActiveUser=()=>({getEmail:()=> 'other@example.com'});
- assert.throws(()=>e.c.scoringGetSetup(),/本人/);
+ assert.throws(()=>e.c.scoringGetBootstrap(),/本人/);
+ e.c.SpreadsheetApp.getActiveSpreadsheet=()=>null;
+ assert.throws(()=>e.c.scoringGetBootstrap(),/本人/);
  e.c.Session.getActiveUser=e.c.Session.getEffectiveUser;
- assert.throws(()=>e.c.scoringGetSetup(),/採点設定を読み取れません/);
- assert.equal(opened,0);
+ const disconnected=e.c.scoringGetBootstrap();
+ assert.equal(disconnected.bootstrap.connected,false);assert.equal(disconnected.config,null);
+ assert.equal(disconnected.configError,undefined);assert.equal(reads,0);
+ e.props.set('TURRET_WEB_TARGET',e.ss.getId());
+ const unreadable=e.c.scoringGetBootstrap();
+ assert.equal(unreadable.bootstrap.connected,true);assert.equal(unreadable.config,null);
+ assert.match(unreadable.configError,/採点設定を読み取れません/);
+ assert.throws(()=>e.c.scoringGetConfig(),/採点設定を読み取れません/);
 });

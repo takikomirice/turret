@@ -149,15 +149,6 @@ function scoringRefreshNames(target) {
 }
 
 function scoringGetConfig() { assertWebOperator_(); return scoringLegacyApiGetConfig_(); }
-function scoringGetSetup() {
-  assertWebOperator_();
-  const config = scoringLegacyApiGetConfig_();
-  try {
-    return {config: config, targets: getScoringTargets_(), targetError: ''};
-  } catch (error) {
-    return {config: config, targets: [], targetError: String(error && error.message || error)};
-  }
-}
 function scoringSetConfig(config) {
   assertWebOperator_();
   return withAppLock_(function() {

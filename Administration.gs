@@ -2244,6 +2244,21 @@ function escapeWebLink_(value) {
 function getWebConsoleBootstrap() {
   const active = SpreadsheetApp.getActiveSpreadsheet();
   if (!active) assertWebOperator_();
+  return buildWebConsoleBootstrap_(active);
+}
+
+function scoringGetBootstrap() {
+  assertWebOperator_();
+  const bootstrap = buildWebConsoleBootstrap_(SpreadsheetApp.getActiveSpreadsheet());
+  if (!bootstrap.connected) return {bootstrap: bootstrap, config: null};
+  try {
+    return {bootstrap: bootstrap, config: scoringLegacyApiGetConfig_()};
+  } catch (error) {
+    return {bootstrap: bootstrap, config: null, configError: String(error && error.message || error)};
+  }
+}
+
+function buildWebConsoleBootstrap_(active) {
   const id = active ? active.getId() : PropertiesService.getScriptProperties().getProperty('TURRET_WEB_TARGET');
   return { web: !active, connected: !!id, spreadsheetId: id || '', canCopyOperation:!!active || PropertiesService.getScriptProperties().getProperty('TURRET_BOUND_TEMPLATE')===id,
     url: id ? 'https://docs.google.com/spreadsheets/d/' + id + '/edit' : '',
