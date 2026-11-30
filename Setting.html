@@ -544,21 +544,23 @@ function requireSaved(except){const pending=dirtySections().filter(s=>s!==except
 async function refresh(initial,adminData){
  state.formsStale=true;
  const hadDiagnostic=!!state.diagnostic;state.diagnostic=null;if(hadDiagnostic&&state.data)render();
- // どちらの処理も待機しない同じサーバーロックを使うため、順番に読み取る。
- const settled=async(method,...args)=>{try{return {status:'fulfilled',value:await rpc(method,...args)};}catch(reason){return {status:'rejected',reason};}};
- const results=[adminData?{status:'fulfilled',value:adminData}:await settled('getAdminConsoleData'),await settled('getAutomationState')];
- if(results[1].status==='fulfilled')state.automation=results[1].value;
- if(results[0].status==='rejected'){
-  if(!state.automation)throw results[0].reason;
+ const getAutomation=async()=>{try{return {status:'fulfilled',value:await rpc('getAutomationState')};}catch(reason){return {status:'rejected',reason};}};
+ // 通信やロックの失敗で両方を取得できなかったときは、停止操作のために自動実行状態だけ再取得する。
+ const {admin,automation}=adminData
+  ? {admin:{status:'fulfilled',value:adminData},automation:await getAutomation()}
+  : await rpc('getAdminConsoleSnapshot').catch(async reason=>({admin:{status:'rejected',reason},automation:await getAutomation()}));
+ if(automation.status==='fulfilled')state.automation=automation.value;
+ if(admin.status==='rejected'){
+  if(!state.automation)throw admin.reason;
   if(!state.data)acceptData({config:{},progress:[],counts:{},sheets:[],revision:'',ready:false,recoveryRequired:true,warnings:['現在の設定を取得できませんでした。「状態を更新」で再試行してください。自動実行の停止はできます。']});
-  state.panel='setup';state.step='automation';render();throw results[0].reason;
+  state.panel='setup';state.step='automation';render();throw admin.reason;
  }
- acceptData(results[0].value);
+ acceptData(admin.value);
   if(initial){state.panel=['setup','maintenance','manual'].includes(state.data.initialPanel)?state.data.initialPanel:'setup';state.step=(steps.find(s=>s.id!=='columns'&&visibleProgress(s.id).state!=='complete')||steps[steps.length-1]).id;}
  render();
  if(showsFormData())await refreshFormsInBackground();
  if(state.panel==='setup'&&state.step==='fields')await refreshHeadersInBackground();
- if(results[1].status==='rejected')throw results[1].reason;
+ if(automation.status==='rejected')throw automation.reason;
 }
 async function saveSection(section){
  readCurrent();const payload=draftValue(section),revision=draftRevision(section);

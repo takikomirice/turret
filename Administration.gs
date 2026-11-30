@@ -2348,6 +2348,17 @@ function adminActionRevision_(action, config, snapshots) {
 
 function getAdminConsoleData() { return withAppLock_(getAdminConsoleDataUnlocked_); }
 
+/** 管理データを取得できないときも、自動実行の状態を返して停止操作を可能にする。 */
+function getAdminConsoleSnapshot() {
+  return withAppLock_(function() {
+    const read = function(get) {
+      try { return { status: 'fulfilled', value: get() }; }
+      catch (error) { return { status: 'rejected', reason: String(error.message || error) }; }
+    };
+    return { admin: read(getAdminConsoleDataUnlocked_), automation: read(getAutomationStateUnlocked_) };
+  });
+}
+
 function getAdminConsoleDataUnlocked_() {
   let config, recoveryRequired = false;
   const warnings = [];
