@@ -180,13 +180,18 @@ function scoringSaveRows(payload) {
     if (typeof assertNoManagedFormUpdate_ === 'function') assertNoManagedFormUpdate_();
     const context=resolveScoringTarget_(payload.target || payload.sheetName), sheet=context.sheet;
     const config=scoringLegacyApiGetConfig_();
-    scoringValidateResolvedConfig_(config,sheet,true);
+    const layout=scoringValidateResolvedConfig_(config,sheet,true);
+    // 管理ヘッダは常に1行目にある。採点見出しが1行目なら検証済みのメモを使う。
+    let previousRevision=(config.headerRow || 1)===1?layout && layout.writeRevision:undefined;
     const displayColumnsBeforeSave=config.displayCols.filter(function(col){return col && col.trim();});
     const revision=scoringWriteRevision_(config),lastRow=sheet.getLastRow();
     const entries=payload.rows.map(function(row) {
       const result={rowNumber:row && row.rowNumber,ok:false};
       try {
-        if(row && row.configRevision && row.configRevision!==revision && !scoringAcceptLayoutRevision_(sheet,row.configRevision))throw new Error('採点の列設定が変更されました。元の列設定に戻して保存するか、下書きの内容と保存先を確認してください。');
+        if(row && row.configRevision && row.configRevision!==revision) {
+          if(previousRevision===undefined)previousRevision=scoringPreviousLayoutRevision_(sheet);
+          if(row.configRevision!==previousRevision)throw new Error('採点の列設定が変更されました。元の列設定に戻して保存するか、下書きの内容と保存先を確認してください。');
+        }
         if (!row || !Number.isInteger(row.rowNumber) || row.rowNumber <= config.headerRow || row.rowNumber < config.startRow || row.rowNumber > lastRow) throw new Error('保存する回答行が不正です。');
         const normalized=scoringLegacyNormalizeRowPayload_(row,config);
         return {key:scoringResponseKey_(context.target,row.rowNumber),normalized:normalized,result:result};
@@ -682,7 +687,7 @@ function scoringWriteRevision_(cfg) {return scoringDigest_([cfg.headerRow,cfg.st
 function scoringSheetLiteral_(value) {return typeof value==='string' && value.charAt(0)==='=' ? "'"+value : value;}
 function scoringValidateResolvedConfig_(cfg,sheet,writing,headerValues) {
   const width=sheet.getLastColumn(),headers=headerValues || (width ? sheet.getRange(cfg.headerRow || 1,1,1,width).getDisplayValues()[0] : []);
-  scoringApplyLayoutBindings_(cfg,scoringManagementLayout_(sheet,headers));
+  const layout=scoringApplyLayoutBindings_(cfg,scoringManagementLayout_(sheet,headers));
   const meta=scoringLegacyBuildHeaderMeta_(headers);
   [cfg.nameHeader,cfg.commentHeader].concat(cfg.displayHeaders || [],cfg.scoreHeaders || [],(cfg.ruleOutputSlots || []).map(function(s){return s.header;})).filter(Boolean).forEach(function(header){
     if(!scoringLegacyResolveColIndexByHeaderLabel_(header,meta.map))throw new Error('設定したヘッダがありません: '+header+'。列設定を確認してください。');
@@ -701,6 +706,7 @@ function scoringValidateResolvedConfig_(cfg,sheet,writing,headerValues) {
   });
   (cfg.ruleOutputSlots || []).forEach(function(slot){if(!slot.col)return;if(scoreCols.has(slot.col) || outputCols.has(slot.col))throw new Error('講評の出力列が重複しています。');outputCols.add(slot.col);});
   if(cfg.commentCol && scoreCols.has(cfg.commentCol))throw new Error('講評列と採点列が重複しています。');
+  return layout;
 }
 
 /** 旧内部シートは読み取りと移行にだけ使い、新しい記録は回答の管理列へ保存する。 */
@@ -731,15 +737,17 @@ function scoringParseManagement_(raw) {
 }
 
 function scoringManagementColumn_(sheet,create,statusHeader,rows) {
-  const width=sheet.getLastColumn(),headers=width?sheet.getRange(1,1,1,width).getDisplayValues()[0]:[];
+  const width=sheet.getLastColumn();
+  let headers=width?sheet.getRange(1,1,1,width).getDisplayValues()[0]:[];
   if(headers.filter(function(h){return h===SCORING_MANAGEMENT_HEADER;}).length>1)throw new Error('管理列が重複しています。');
   let column=headers.indexOf(SCORING_MANAGEMENT_HEADER)+1;
   if(!column && create) {
     column=width+1;
     if(sheet.getMaxColumns()<column)sheet.insertColumnsAfter(sheet.getMaxColumns(),column-sheet.getMaxColumns());
     sheet.getRange(1,column).setValue(SCORING_MANAGEMENT_HEADER);
+    headers=sheet.getRange(1,1,1,sheet.getLastColumn()).getDisplayValues()[0];
   }
-  if(column && create)column=scoringArrangeManagement_(sheet,column,statusHeader);
+  if(column && create)column=scoringArrangeManagement_(sheet,column,statusHeader,headers);
   // 採点保存は対象行を含む範囲を一度に読み、全行を確認する移行処理では開始行を2にする。
   const firstRow=rows?Math.min.apply(null,rows):2;
   const lastRow=rows?Math.max.apply(null,rows):column && sheet.getLastRow();
@@ -761,14 +769,15 @@ function scoringLayoutConfigKey_(cfg) {
   return scoringDigest_([cfg.headerRow,cfg.startRow,cfg.nameCol,cfg.nameHeader,cfg.displayCols,cfg.displayHeaders,cfg.scoreCols,cfg.scoreHeaders,cfg.commentCol,cfg.commentHeader,cfg.ruleOutputSlots]);
 }
 function scoringApplyLayoutBindings_(cfg,layout) {
-  if(layout && layout.configKey===scoringLayoutConfigKey_(cfg))Object.assign(cfg,JSON.parse(JSON.stringify(layout.bindings)));
+  if(!layout || layout.configKey!==scoringLayoutConfigKey_(cfg))return null;
+  Object.assign(cfg,JSON.parse(JSON.stringify(layout.bindings)));
+  return layout;
 }
-function scoringAcceptLayoutRevision_(sheet,revision) {
+function scoringPreviousLayoutRevision_(sheet) {
   const headers=sheet.getRange(1,1,1,sheet.getLastColumn()).getDisplayValues()[0],layout=scoringManagementLayout_(sheet,headers);
-  return !!(layout && layout.configKey===scoringLayoutConfigKey_(scoringLegacyApiGetConfig_()) && layout.writeRevision===revision);
+  return layout && layout.configKey===scoringLayoutConfigKey_(scoringLegacyApiGetConfig_())?layout.writeRevision:null;
 }
-function scoringArrangeManagement_(sheet,column,statusHeader) {
-  let headers=sheet.getRange(1,1,1,sheet.getLastColumn()).getDisplayValues()[0];
+function scoringArrangeManagement_(sheet,column,statusHeader,headers) {
   const status=statusHeader || getConfig_().formStatusHeader,statusIndex=headers.indexOf(status);
   if(!status || status===SCORING_MANAGEMENT_HEADER || statusIndex<0 || headers.filter(function(h){return h===status;}).length!==1)throw new Error('送信状態列を一意に確認できません。管理列は送信状態と分けてください。');
   if(headers[headers.length-2]===SCORING_MANAGEMENT_HEADER && headers[headers.length-1]===status)return column;
