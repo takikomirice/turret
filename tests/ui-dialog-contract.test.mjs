@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import {adminEnvironment, AdminSheet} from './helpers/admin-environment.mjs';
 const html = readFileSync('Setting.html', 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
@@ -207,6 +208,42 @@ function interactiveModel() {
  `,c);
  return c;
 }
+
+test('confirmed admin actions render the server result without a second management grid read',async()=>{
+ const c=interactiveModel(),e=adminEnvironment(),reads={};
+ e.c.ScriptApp.getScriptId=()=> 'test-admin-script';
+ for(const [name,rows] of [
+  ['送信シート',[['送信状態','返信本文'],['未','本文1'],['送信確認待ち','本文2'],['エラー','本文3']]],
+  ['評価データ',[['処理状態','名前'],['準備〇','移行済み'],['','未移行']]],
+  ['エラー',[['ログ'],['エラー1']]]
+ ]){
+  const sheet=new AdminSheet(name,rows);e.sheets.set(name,sheet);
+  const getRange=sheet.getRange.bind(sheet);
+  sheet.getRange=(...args)=>{
+   const range=getRange(...args),read=range.getDisplayValues;
+   range.getDisplayValues=()=>{reads[name]=(reads[name]||0)+1;return read();};
+   return range;
+  };
+ }
+ c.initialData=e.c.getAdminConsoleData();
+ const originalRevision=c.initialData.actionRevisions.clearErrors;
+ for(const name of Object.keys(reads))reads[name]=0;
+ c.server=e.c;
+ c.document={getElementById:()=>null,querySelectorAll:()=>[]};
+ vm.runInContext(`state.panel='maintenance';acceptData(initialData);state.diagnostic={status:'attention'};renderUpdatedForms=()=>{};
+ rpc=async(method,...args)=>{calls.push({method,args});return server[method](...args);};`,c);
+ await vm.runInContext("runAction('clearErrors')",c);
+ assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls.map(c=>c.method))',c)),['runAdminAction','getAutomationState','getFormConsoleData']);
+ assert.deepEqual(reads,{'送信シート':1,'評価データ':1,'エラー':2});
+ assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(state.data.counts)',c)),{
+  classes:0,selectedClasses:0,students:0,mappings:0,evalRows:2,sendRows:3,legacyPending:1,pendingSend:1,reviewSend:1,errorRows:0
+ });
+ assert.equal(vm.runInContext("state.data.health.items.find(item=>item.code==='SEND_ERROR').count",c),1);
+ assert.notEqual(vm.runInContext('state.data.actionRevisions.clearErrors',c),originalRevision);
+ assert.equal(vm.runInContext('state.diagnostic',c),null);
+ assert.equal(vm.runInContext('state.formsStale',c),false,vm.runInContext('state.formsError',c));
+ assert.equal(vm.runInContext('messages.at(-1)[1]',c),'success');
+});
 
 test('management exports every configuration kind through the shared file endpoint',async()=>{
  const c=interactiveModel();

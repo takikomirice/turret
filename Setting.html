@@ -541,12 +541,12 @@ function formatSourceLine(source){if(!source||typeof source!=='object')return St
 function parseSourceLine(line){const match=String(line).trim().match(/^(.+?)\s*\|\s*([A-Za-z0-9_-]+)\s*$/);return match?{url:match[1].trim(),courseId:match[2]}:{url:String(line).trim()};}
 function updateDirtyStatus(){const sections=dirtySections();$('draftStatus').textContent=sections.length?'未保存：'+sections.map(id=>steps.find(s=>s.id===id).title).join('、')+'（画面の切り替え・状態の更新でも入力を保持）':'保存済みの設定を表示しています';}
 function requireSaved(except){const pending=dirtySections().filter(s=>s!==except);if(pending.length){status('先に未保存の手順を保存するか「入力を戻す」を選んでください：'+pending.map(id=>steps.find(s=>s.id===id).title).join('、')+'\n入力内容は保持しています。','error');return false;}return true;}
-async function refresh(initial){
+async function refresh(initial,adminData){
  state.formsStale=true;
  const hadDiagnostic=!!state.diagnostic;state.diagnostic=null;if(hadDiagnostic&&state.data)render();
  // どちらの処理も待機しない同じサーバーロックを使うため、順番に読み取る。
  const settled=async(method,...args)=>{try{return {status:'fulfilled',value:await rpc(method,...args)};}catch(reason){return {status:'rejected',reason};}};
- const results=[await settled('getAdminConsoleData'),await settled('getAutomationState')];
+ const results=[adminData?{status:'fulfilled',value:adminData}:await settled('getAdminConsoleData'),await settled('getAutomationState')];
  if(results[1].status==='fulfilled')state.automation=results[1].value;
  if(results[0].status==='rejected'){
   if(!state.automation)throw results[0].reason;
@@ -593,7 +593,7 @@ async function runAction(action){
   const accepted=await confirmAction(({send:'生徒への送信',remind:'担当者への通知',clearEval:'評価データの削除',clearSend:'送信シートの削除',clearErrors:'エラーログの削除'})[action],actionSummary(action));
   if(!accepted)return;confirmation={confirmed:true,revision:actionRevision};
  }
- await task(async()=>{const result=await rpc('runAdminAction',action,confirmation,revision);await refresh(false);status(result.message||'処理が完了しました。','success');});
+ await task(async()=>{const result=await rpc('runAdminAction',action,confirmation,revision);await refresh(false,result.data);status(result.message||'処理が完了しました。','success');});
 }
 async function configureSchedule(stop){
  readCurrent();if(!stop&&!requireSaved('automation'))return;
