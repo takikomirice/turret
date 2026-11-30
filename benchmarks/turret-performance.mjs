@@ -628,7 +628,7 @@ const browserRpcs = new Set([
   'scoringGetConfig', 'scoringGetTargets', 'scoringGetSetup', 'scoringGetInitData', 'scoringGetRuleTemplates', 'scoringGetRules', 'scoringSaveRows'
 ]);
 
-export async function startBrowser(executable, {rpcDelayMs = 0} = {}) {
+export async function startBrowser(executable, {rpcDelayMs = 0, targetListDelayMs = 0} = {}) {
   const profile = mkdtempSync(join(realpathSync(tmpdir()), 'turret-benchmark-'));
   const child = spawn(executable, [
     '--headless=new', '--disable-gpu', '--no-first-run', '--disable-background-networking', '--no-default-browser-check',
@@ -684,7 +684,9 @@ export async function startBrowser(executable, {rpcDelayMs = 0} = {}) {
         }
         const reply = () => call('Runtime.evaluate', {contextId: message.params.executionContextId,
           expression: 'window.__benchReply(' + id + ',' + JSON.stringify(payload) + ')'}).catch(() => {});
-        if (rpcDelayMs) setTimeout(reply, rpcDelayMs);
+        // 採点対象一覧が遅い場合に、講評ルールの取得に影響するかを比べる。
+        const delay = rpcDelayMs + (method === 'scoringGetTargets' || method === 'scoringGetSetup' ? targetListDelayMs : 0);
+        if (delay) setTimeout(reply, delay);
         else reply();
       }
     };
@@ -983,6 +985,7 @@ const help = `使用方法: node benchmarks/turret-performance.mjs [オプショ
   --rounds <回数>     記録する組数 (A/B は既定 10、A のみは 1)
   --browser <path>   Chrome/Chromium の実行ファイル (指定時は実際の HTML も計測)
   --rpc-delay-ms 100  Chrome への各 RPC の応答に固定 100 ms を追加 (既定 0)
+  --target-list-delay-ms <ms>  採点対象一覧の RPC にだけ待ち時間を追加 (既定 0)
   --template-rules <件数>       Chrome の採点テンプレのルール数 (0〜500、既定 0 は未選択)
   --template-text-length <文字数> ルールごとの講評の長さ (1〜10000、既定 40)
   --start-from-last  Chrome の採点画面で末行から開始 (既定は開始行 2)
@@ -996,7 +999,7 @@ function parseOptions(args) {
     a: {type: 'string', default: 'WORKTREE'}, b: {type: 'string'},
     operation: {type: 'string', multiple: true}, scenario: {type: 'string'},
     scope: {type: 'string', default: 'all'}, warmups: {type: 'string'}, rounds: {type: 'string'},
-    help: {type: 'boolean'}, browser: {type: 'string'}, 'rpc-delay-ms': {type: 'string'},
+    help: {type: 'boolean'}, browser: {type: 'string'}, 'rpc-delay-ms': {type: 'string'}, 'target-list-delay-ms': {type: 'string'},
     'template-rules': {type: 'string'}, 'template-text-length': {type: 'string'}, 'start-from-last': {type: 'boolean'}
   }});
   const requested = values.operation ?? operations;
@@ -1015,16 +1018,18 @@ function parseOptions(args) {
     throw new Error('grade-corrections 用の補正がある --scenario を指定してください。');
   }
   const rpcDelayMs = number('rpc-delay-ms', 0, 0);
+  const targetListDelayMs = number('target-list-delay-ms', 0, 0);
   const templateRules = number('template-rules', 0, 0);
   const templateTextLength = number('template-text-length', 40, 1);
   if (![0, 100].includes(rpcDelayMs)) throw new Error('--rpc-delay-ms は 0 または 100 を指定してください。');
+  if (targetListDelayMs > 5000) throw new Error('--target-list-delay-ms は 5000 以下を指定してください。');
   if (templateRules > 500) throw new Error('--template-rules は 500 以下を指定してください。');
   if (templateTextLength > 10000) throw new Error('--template-text-length は 10000 以下を指定してください。');
-  if (!values.browser && (rpcDelayMs || templateRules || values['start-from-last'] || values['template-text-length'])) {
+  if (!values.browser && (rpcDelayMs || targetListDelayMs || templateRules || values['start-from-last'] || values['template-text-length'])) {
     throw new Error('ブラウザー用の計測条件には --browser が必要です。');
   }
   return {...values, requested: [...new Set(requested)], warmups: number('warmups', values.b ? 2 : 0, 0),
-    rounds: number('rounds', values.b ? 10 : 1, 1), rpcDelayMs, templateRules, templateTextLength,
+    rounds: number('rounds', values.b ? 10 : 1, 1), rpcDelayMs, targetListDelayMs, templateRules, templateTextLength,
     startFromLast: values['start-from-last'] ?? false};
 }
 
@@ -1048,7 +1053,8 @@ async function main(args) {
     versions: Object.fromEntries(Object.entries(versions).map(([label, {source, ...version}]) => [label, version])),
     warmups: options.warmups, rounds: options.rounds,
     measurement: {spreadsheet: '代替サービスの API 呼び出しと対象セル', transfer: 'RPC の JSON を UTF-8 で計測',
-      browser: 'クリック・変更または画面初期化から、対象の操作ができるまで', rpcDelayMs: options.rpcDelayMs},
+      browser: 'クリック・変更または画面初期化から、対象の操作ができるまで',
+      rpcDelayMs: options.rpcDelayMs, targetListDelayMs: options.targetListDelayMs},
     operations: {}
   };
   const browser = options.browser ? await startBrowser(options.browser, options) : null;
