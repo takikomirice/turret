@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {adminEnvironment} from './helpers/admin-environment.mjs';
+import {AdminSheet, scoringEnvironment} from './helpers/scoring-environment.mjs';
+import {createMeter, runComparison, runTrial, sourceAt} from '../benchmarks/turret-performance.mjs';
+
+test('指定した版の GAS を代替環境の両ファイルに読み込む', () => {
+  const source = sourceAt('HEAD');
+  source['Code.gs'] += '\nfunction versionProbe() { return "基準"; }';
+  source['Administration.gs'] += '\nfunction adminVersionProbe() { return versionProbe(); }';
+  assert.equal(adminEnvironment({source}).c.adminVersionProbe(), '基準');
+});
+
+test('ZIP と単一クラス CSV を回答を再集計する実入口で検算する', () => {
+  function createFixture() {
+    const env = scoringEnvironment();
+    const book = env.target.spreadsheetId;
+    const date = '2026-09-29';
+    const course = [
+      {id: 'a', name: 'クラス A', email: 'a@example.invalid', score: 0, sheet: env.answer},
+      {id: 'b', name: 'クラス B', email: 'b@example.invalid', score: 2, sheet: new AdminSheet('回答 2')}
+    ];
+    const roster = [['No', 'メールアドレス', '名前', 'クラス名', 'コースID', 'studentId']];
+    const mapping = [['元SS_ID', '元シート名', 'クラス名', 'courseId', 'メモ']];
+    for (const {id, name, email, score, sheet} of course) {
+      sheet.rows = [[...env.answer.rows[0].slice(0, 7)], [email, '架空,生徒', '', score, '', date, '日本語']];
+      roster.push([roster.length, email, '架空,生徒', name, id, 'student-' + id]);
+      mapping.push([book, sheet.name, name, id, '']);
+      env.source.sheets.set(sheet.name, sheet);
+    }
+    env.sheets.set('生徒一覧', new AdminSheet('生徒一覧', roster));
+    env.sheets.set('対応表', new AdminSheet('対応表', mapping));
+    const profile = {base: {classIds: [], start: date, end: date, dateHeader: '授業の日付を入力してください',
+      valueHeader: '点数', leading: ['roster:name'], sort: 'roster', mapping: {}},
+    calendar: [], rules: {answers: [], dates: [], duplicates: [], fields: [], lessons: []}};
+    const grades = {issues: [], classes: course.map(({id, name, score}) =>
+      ({id, name, rows: [['名前', '2026/09/29'], ['架空,生徒', String(score)]]}))};
+    const responses = course.map(({id, sheet, email, score}) => ({
+      id: JSON.stringify([book, sheet.sheetId, 2]), email, courseId: id, rawDate: date, score: String(score), submitted: ''
+    }));
+    return {env, profile, expected: {counts: {students: 2, dates: 1, responses: 2, classResponses: {a: 1, b: 1}},
+      initial: grades, corrected: grades, corrections: [], responses}};
+  }
+  const trial = runTrial({createFixture, operation: 'grade-download', scenario: 'normal'});
+  assert.equal(trial.steps.zip.metrics.sheets.answer.values.cells, 28);
+  assert.equal(trial.steps.csv.metrics.sheets.answer.values.cells, 14);
+  assert.equal(trial.steps.csv.metrics.rpcCalls, 1);
+  assert.equal(trial.expectedMatched, true);
+});
+
+test('読取の種類と対象、書込み、ブック取得、RPC の UTF-8 転送量を区別する', () => {
+  const env = adminEnvironment();
+  const answer = env.ss.insertSheet('回答 1');
+  answer.rows = [['名前', '点数'], ['架空', 0]];
+  env.c.SpreadsheetApp.openById = () => env.ss;
+  const meter = createMeter(env, new Set([answer]));
+  env.c.measurementProbe = input => {
+    const ss = env.c.SpreadsheetApp.openById(env.ss.getId());
+    const range = ss.getSheetByName(answer.name).getDataRange();
+    range.getValues();
+    range.getDisplayValues();
+    range.setValues([['名前', '点数'], ['架空', 1]]);
+    ss.insertSheet('履歴').appendRow([1, 2, 3]);
+    env.c.SpreadsheetApp.flush();
+    return input;
+  };
+  const {result, metrics} = meter.measure(() => meter.rpc('measurementProbe', '日本語'));
+  assert.equal(result, '日本語');
+  assert.deepEqual(metrics.sheets.answer.values, {calls: 1, cells: 4});
+  assert.deepEqual(metrics.sheets.answer.display, {calls: 1, cells: 4});
+  assert.deepEqual(metrics.sheets.answer.writes, {calls: 1, cells: 4});
+  assert.deepEqual(metrics.sheets.management.writes, {calls: 1, cells: 3});
+  assert.equal(metrics.bookOpens, 1);
+  assert.equal(metrics.flushes, 1);
+  assert.equal(metrics.rpcCalls, 1);
+  assert.equal(metrics.responseBytes, 11);
+});
+
+test('ウォームアップ後は A/B の順序を交替し、組ごとの差を残す', async () => {
+  const calls = [];
+  const report = await runComparison({a: 'A', b: 'B', warmups: 2, rounds: 2}, async (source, context) => {
+    calls.push([source, context.warmup]);
+    return {steps: {example: {nodeMs: source === 'A' ? 4 : 2, metrics: {rpcCalls: 1}}}};
+  });
+  assert.deepEqual(calls, [
+    ['A', true], ['B', true], ['B', true], ['A', true],
+    ['A', false], ['B', false], ['B', false], ['A', false]
+  ]);
+  assert.deepEqual(report.pairs.map(pair => pair.order), [['A', 'B'], ['B', 'A']]);
+  assert.deepEqual(report.pairs.map(pair => pair.delta.example.nodeMs), [-2, -2]);
+  assert.deepEqual(report.summary.A.example.nodeMs, {median: 4, q1: 4, q3: 4, iqr: 0});
+});

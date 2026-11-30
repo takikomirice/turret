@@ -71,7 +71,7 @@ export class AdminSheet {
   isSheetHidden() { return !!this.hidden; }
 }
 
-export function adminEnvironment({config = validConfig(), includeAdmin = true, actualAutomation = false} = {}) {
+export function adminEnvironment({config = validConfig(), includeAdmin = true, actualAutomation = false, source} = {}) {
   const props = new Map(), userProps = new Map(), sheets = new Map();
   if (config) props.set('APP_CONFIG', JSON.stringify(config));
   const propertyApi = map => ({ getProperty:key=>map.get(key)??null, setProperty:(key,value)=>{map.set(key,String(value));}, deleteProperty:key=>map.delete(key), getProperties:()=>Object.fromEntries(map) });
@@ -88,14 +88,21 @@ export function adminEnvironment({config = validConfig(), includeAdmin = true, a
     Utilities:{DigestAlgorithm:{SHA_256:'sha256'},Charset:{UTF_8:'utf8'},computeDigest:(algorithm,value)=>Array.from(createHash('sha256').update(value).digest()),getUuid:()=> 'test-uuid-'+(++uuid),sleep(){} },
     ScriptApp:{AuthMode:{FULL:'FULL'},requireScopes(){},EventType:{CLOCK:'CLOCK'},getProjectTriggers:()=>triggers,deleteTrigger:trigger=>{const index=triggers.indexOf(trigger);if(index>=0)triggers.splice(index,1);},newTrigger(){throw Error('unexpected real trigger creation boundary');}}
   });
-  vm.runInContext(readFileSync('Code.gs','utf8'),c,{filename:'Code.gs'});
-  if(includeAdmin && existsSync('Administration.gs')) vm.runInContext(readFileSync('Administration.gs','utf8'),c,{filename:'Administration.gs'});
+  vm.runInContext(source ? source['Code.gs'] : readFileSync('Code.gs','utf8'),c,{filename:'Code.gs'});
+  if(includeAdmin && (source || existsSync('Administration.gs'))) {
+    vm.runInContext(source ? source['Administration.gs'] : readFileSync('Administration.gs','utf8'),c,{filename:'Administration.gs'});
+  }
   const schedule={importHour:5,deliveryHour:8,reminderHour:16,reminderEnabled:true};
+  const realAutomation = {};
   if(!actualAutomation) {
+  for (const key of ['getAutomationSchedule_', 'getAutomationSummary_', 'getAutomationStateUnlocked_', 'saveAutomationScheduleDraft_']) {
+    realAutomation[key] = c[key];
+  }
   c.getAutomationSchedule_=()=>({...schedule});
   c.getAutomationSummary_=()=>({schedule:{...schedule},enabled:false,managedByCurrentUser:true,hasManagedOwner:false});
   c.getAutomationStateUnlocked_=()=>({schedule:{...schedule},enabled:false,legacyCount:0,triggers:[],warnings:[],revision:'automation-test'});
   c.saveAutomationScheduleDraft_=value=>Object.assign(schedule,plain(value));
   }
-  return {c,props,userProps,sheets,ss,schedule,triggers,activeSheet:()=>activeSheet,isLocked:()=>locked};
+  return {c,props,userProps,sheets,ss,schedule,triggers,activeSheet:()=>activeSheet,isLocked:()=>locked,
+    useActualAutomation:()=>Object.assign(c,realAutomation)};
 }
