@@ -249,7 +249,7 @@ function gradeReadData_(base, strict) {
   const read=scoringReadContext_(),classes=new Map(),issues=[],headers=new Set(),responses=[],excludedStudents=[],roster=read.operation.getSheetByName(STUDENT_SHEET_NAME);
   if(roster && roster.getLastRow()>1){const values=roster.getDataRange().getDisplayValues(),h=createHeaderMap_(values[0]);
     ['メールアドレス','名前','コースID'].forEach(function(k){if(h[k]==null)throw new Error('生徒一覧に必要な列がありません: '+k);});
-    readStudentRosterRecords_(roster).forEach(function(s){const c=classes.get(s.courseId)||{id:s.courseId,name:s.className||s.courseId,students:[]};if(s.excluded)excludedStudents.push({courseId:s.courseId,email:s.email});else c.students.push({email:s.email,name:s.name,number:s.number,no:s.no});classes.set(s.courseId,c);});
+    readStudentRosterRecords_(roster,values).forEach(function(s){const c=classes.get(s.courseId)||{id:s.courseId,name:s.className||s.courseId,students:[]};if(s.excluded)excludedStudents.push({courseId:s.courseId,email:s.email});else c.students.push({email:s.email,name:s.name,number:s.number,no:s.no});classes.set(s.courseId,c);});
   }
   const mappings=readMappingEntries_(true);
   getScoringTargets_(null,read).forEach(function(target){

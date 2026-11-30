@@ -104,6 +104,26 @@ test('fixtures regenerate the same response IDs and can preview one class and on
     rows: expected.initial.classes[1].rows.map(row => row.slice(0, 3))}]);
 });
 
+test('opening grades and previewing 300 students each read the roster display values once', () => {
+  const {env, profile} = createPerformanceFixture();
+  const roster = env.sheets.get('生徒一覧'), getDataRange = roster.getDataRange.bind(roster);
+  const reads = [];
+  roster.getDataRange = () => {
+    const range = getDataRange(), getDisplayValues = range.getDisplayValues;
+    range.getDisplayValues = () => {
+      const values = getDisplayValues();
+      reads.push(values.length * values[0].length);
+      return values;
+    };
+    return range;
+  };
+
+  env.c.gradeGetConsole();
+  const openReads = reads.splice(0);
+  env.c.gradePreview(profile, true);
+  assert.deepEqual({open: openReads, preview: reads}, {open: [2408], preview: [2408]});
+});
+
 test('daily preparation and reminder preserve recipients, zero scores and pending duplicates', () => {
   const postCounts = {normal: 2999, resubmission: 2974, 'same-day': 2949, 'date-correction': 2999};
   for (const [scenario, postCount] of Object.entries(postCounts)) {

@@ -1453,8 +1453,8 @@ function makeStudentLookupKey_(courseId, email) {
 }
 
 /** 名簿の物理行・Noに依存せず照合し、順序によって宛先が変わる重複を拒否する。 */
-function readStudentRosterRecords_(sheet) {
-  const values=sheet && sheet.getLastRow()>0 ? sheet.getDataRange().getDisplayValues() : [];
+function readStudentRosterRecords_(sheet, values) {
+  if(values===undefined)values=sheet && sheet.getLastRow()>0 ? sheet.getDataRange().getDisplayValues() : [];
   if(!values.length)return [];
   const h=createHeaderMap_(values[0]),seen=new Set();
   ['メールアドレス','コースID'].forEach(function(key){if(h[key]==null)throw new Error('生徒一覧に必要な列がありません: '+key);});

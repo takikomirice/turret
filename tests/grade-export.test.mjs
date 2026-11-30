@@ -55,6 +55,57 @@ test('opening the console only reads answer headers and response details validat
  assert.throws(()=>e.c.gradeResponseDetails(response.id,response.fingerprint),/回答が変更/);
 });
 
+test('grade preview preserves displayed attendance numbers and skips blank and excluded roster rows', () => {
+  const e = scoringEnvironment();
+  const roster = new AdminSheet('生徒一覧', [
+    ['メールアドレス', '名前', 'コースID', '出席番号（任意）', '除外(1)'],
+    ['student@example.com', '生徒', 'course-a', 1, ''],
+    [],
+    ['excluded@example.com', '除外された生徒', 'course-a', 2, 1],
+    ['missing@example.com', '未提出の生徒', 'course-a', '', '']
+  ]);
+  const getDataRange = roster.getDataRange.bind(roster);
+  roster.getDataRange = () => {
+    const range = getDataRange(), getDisplayValues = range.getDisplayValues;
+    range.getDisplayValues = () => {
+      const values = getDisplayValues();
+      values[1][3] = '001';
+      return values;
+    };
+    return range;
+  };
+  e.sheets.set('生徒一覧', roster);
+  e.sheets.set('対応表', new AdminSheet('対応表', [
+    ['元SS_ID', '元シート名', 'クラス名', 'courseId', 'メモ'],
+    [sourceId, '回答 1', '授業A', 'course-a', '']
+  ]));
+  e.answer.rows[1][3] = 0;
+  e.answer.rows.push(['excluded@example.com', '除外された生徒', '', 5, '', '2026-09-30', '']);
+
+  const profile = plain(e.c.gradeGetConsole().store.value.draft);
+  Object.assign(profile.base, {valueHeader: '点数', sort: 'roster'});
+  const preview = e.c.gradePreview(profile, true);
+  assert.deepEqual(plain(preview.issues), []);
+  assert.deepEqual(plain(preview.classes[0].rows), [
+    ['出席番号', '名前', '2026/09/29'],
+    ['001', '生徒', '0'],
+    ['', '未提出の生徒', '']
+  ]);
+});
+
+test('grade console skips a header-only roster and checks populated roster headers in grade order', () => {
+  const e = scoringEnvironment();
+  const roster = new AdminSheet('生徒一覧', [['No']]);
+  e.sheets.set('生徒一覧', roster);
+  assert.deepEqual(plain(e.c.gradeGetConsole().data.classes), []);
+  roster.rows.push([1]);
+  assert.throws(() => e.c.gradeGetConsole(), /必要な列がありません: メールアドレス$/);
+  roster.getRange(1, 1).setValue('メールアドレス');
+  assert.throws(() => e.c.gradeGetConsole(), /必要な列がありません: 名前$/);
+  roster.getRange(1, 2).setValue('名前');
+  assert.throws(() => e.c.gradeGetConsole(), /必要な列がありません: コースID$/);
+});
+
 test('retrying a committed batch after a lost reply returns the preview without another write',()=>{
  const e=scoringEnvironment();
  e.c.gradeReadData_=()=>{assert.equal(e.isLocked(),false);return dataset();};
