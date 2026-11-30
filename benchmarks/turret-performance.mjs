@@ -568,19 +568,35 @@ function seedSendHistory(env, config, recipients) {
   env.ss.insertSheet('送信シート').rows = [headers, ...rows];
 }
 
+const returnHistoryCount = 60;
+
+function seedReturnHistory(env) {
+  const records = Array.from({length: returnHistoryCount}, (_, i) => {
+    const id = 'benchmark-return-' + (i + 1);
+    return ['announcement', id, JSON.stringify({schema: 1, kind: 'announcement', id, stage: 'posted',
+      title: '架空の返却 ' + (i + 1), postId: id, postedAt: '2026-09-14T03:00:00Z',
+      ownerSpreadsheetId: env.ss.getId(), ownerScriptId: env.c.ScriptApp.getScriptId()})];
+  });
+  env.c.managedSheet_(true).getRange(2, 1, records.length, 3).setValues(records);
+}
+
 // Chrome 内に google.script.run の通信境界だけを用意し、その版の HTML で操作する。
 function browserBridge() {
   localStorage.clear();
-  const state = window.__benchRpc = {pending: 0, calls: 0, requestBytes: 0, responseBytes: 0, completed: {}};
+  const state = window.__benchRpc = {pending: 0, calls: 0, requestBytes: 0, responseBytes: 0, completed: {}, trace: []};
   const start = performance.now(), encoder = new TextEncoder(), replies = new Map();
   window.__benchStart = start;
   window.__benchReply = (id, payload) => {
-    const [method, success, failure] = replies.get(id);
+    const [entry, success, failure] = replies.get(id);
+    const {method} = entry;
     replies.delete(id);
     state.pending--;
     state.completed[method] = (state.completed[method] ?? 0) + 1;
-    if (payload.value !== undefined) state.responseBytes += encoder.encode(JSON.stringify(payload.value)).length;
+    entry.completedMs = performance.now() - start;
+    entry.responseBytes = payload.value === undefined ? 0 : encoder.encode(JSON.stringify(payload.value)).length;
+    state.responseBytes += entry.responseBytes;
     if (payload.error) {
+      entry.error = payload.error;
       state.error = method + ': ' + payload.error;
       failure?.({message: payload.error});
     } else {
@@ -591,10 +607,14 @@ function browserBridge() {
     if (method === 'withSuccessHandler') return handler => runner(handler, failure);
     if (method === 'withFailureHandler') return handler => runner(success, handler);
     return (...args) => {
+      const startMs = performance.now() - start;
       const id = ++state.calls;
       state.pending++;
-      state.requestBytes += encoder.encode(JSON.stringify(args)).length;
-      replies.set(id, [method, success, failure]);
+      const requestBytes = encoder.encode(JSON.stringify(args)).length;
+      state.requestBytes += requestBytes;
+      const entry = {id, method, startMs, requestBytes};
+      state.trace.push(entry);
+      replies.set(id, [entry, success, failure]);
       window.__benchSend(JSON.stringify({id, method, args}));
     };
   }});
@@ -605,10 +625,10 @@ const browserRpcs = new Set([
   'getWebConsoleBootstrap', 'getAdminConsoleData', 'getAdminConsoleSnapshot', 'getAutomationState', 'getFormConsoleData',
   'saveSetupSection', 'saveSetupSections', 'previewMessageTemplate', 'previewAdminMessage', 'runAdminAction',
   'gradeGetConsole', 'gradePreview', 'gradeSave', 'gradeDownload', 'gradeResponseDetails',
-  'scoringGetConfig', 'scoringGetTargets', 'scoringGetInitData', 'scoringGetRuleTemplates', 'scoringGetRules', 'scoringSaveRows'
+  'scoringGetConfig', 'scoringGetTargets', 'scoringGetSetup', 'scoringGetInitData', 'scoringGetRuleTemplates', 'scoringGetRules', 'scoringSaveRows'
 ]);
 
-export async function startBrowser(executable) {
+export async function startBrowser(executable, {rpcDelayMs = 0} = {}) {
   const profile = mkdtempSync(join(realpathSync(tmpdir()), 'turret-benchmark-'));
   const child = spawn(executable, [
     '--headless=new', '--disable-gpu', '--no-first-run', '--disable-background-networking', '--no-default-browser-check',
@@ -662,8 +682,10 @@ export async function startBrowser(executable) {
         } catch (error) {
           payload = {error: String(error.message ?? error)};
         }
-        call('Runtime.evaluate', {contextId: message.params.executionContextId,
+        const reply = () => call('Runtime.evaluate', {contextId: message.params.executionContextId,
           expression: 'window.__benchReply(' + id + ',' + JSON.stringify(payload) + ')'}).catch(() => {});
+        if (rpcDelayMs) setTimeout(reply, rpcDelayMs);
+        else reply();
       }
     };
     let buffer = '';
@@ -691,6 +713,12 @@ export async function startBrowser(executable) {
       async run(html, env, input) {
         backend = env;
         writeFileSync(htmlPath, html);
+        // 初回の対象一覧と回答表示は、ページの load 通知より前に使えることがある。
+        const {identifier} = await call('Page.addScriptToEvaluateOnNewDocument', {source: `
+          window.addEventListener('DOMContentLoaded', () => {
+            window.__benchResult = (${browserSequence})(${JSON.stringify(input)});
+            window.__benchResult.catch(() => {});
+          }, {once: true});`});
         const loaded = new Promise(resolve => {
           onLoad = () => {
             clearTimeout(timeout);
@@ -702,14 +730,18 @@ export async function startBrowser(executable) {
             resolve(false);
           }, 15000);
         });
-        const url = pathToFileURL(htmlPath).href + '?run=' + (++trial);
-        const navigation = await call('Page.navigate', {url});
-        assert.ok(!navigation.errorText, navigation.errorText);
-        assert.ok(await loaded, '計測画面を読み込めませんでした。');
-        const result = await call('Runtime.evaluate', {returnByValue: true, awaitPromise: true,
-          expression: '(' + browserSequence.toString() + ')(' + JSON.stringify(input) + ')'});
-        if (result.exceptionDetails) throw Error(result.result.description ?? result.exceptionDetails.text);
-        return result.result.value;
+        try {
+          const url = pathToFileURL(htmlPath).href + '?run=' + (++trial);
+          const navigation = await call('Page.navigate', {url});
+          assert.ok(!navigation.errorText, navigation.errorText);
+          assert.ok(await loaded, '計測画面を読み込めませんでした。');
+          const result = await call('Runtime.evaluate', {returnByValue: true, awaitPromise: true,
+            expression: 'window.__benchResult'});
+          if (result.exceptionDetails) throw Error(result.result.description ?? result.exceptionDetails.text);
+          return result.result.value;
+        } finally {
+          await call('Page.removeScriptToEvaluateOnNewDocument', {identifier});
+        }
       }
     };
   } catch (error) {
@@ -718,84 +750,147 @@ export async function startBrowser(executable) {
   }
 }
 
-async function browserSequence({operation, profile, corrections, config, saveSizes}) {
+export async function browserSequence({operation, profile, corrections, config, saveSizes, feedback, initialScoringRow = 2}) {
   const meters = {};
   const rpc = window.__benchRpc;
   const find = selector => document.querySelector(selector);
+  const enabled = element => element && !element.disabled;
   const click = selector => {
     const element = find(selector);
     if (!element || element.disabled) throw Error('操作できません: ' + selector);
     element.click();
   };
   const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
-  const wait = async ready => {
+  const wait = async (ready, settled = true, name = '') => {
     const deadline = performance.now() + 10000;
-    while (!ready() || rpc.pending) {
+    while (!ready() || (settled && rpc.pending)) {
       if (rpc.error) throw Error(rpc.error);
-      if (performance.now() >= deadline) throw Error('操作完了待ち: ' + JSON.stringify(rpc));
+      if (performance.now() >= deadline) throw Error('操作完了待ち ' + name + ': ' + JSON.stringify(rpc));
       await frame();
     }
     if (rpc.error) throw Error(rpc.error);
   };
   const counters = ['calls', 'requestBytes', 'responseBytes'];
-  const measure = async (name, action, ready) => {
+  const measure = async (name, action, ready, settled = true) => {
     const before = action ? counters.map(key => rpc[key]) : [0, 0, 0];
     const start = action ? performance.now() : window.__benchStart;
     action?.();
-    await wait(ready);
-    await frame();
-    await frame();
-    meters[name] = {browserMs: performance.now() - start, calls: rpc.calls - before[0],
+    await wait(ready, settled, name);
+    if (settled) {
+      await frame();
+      await frame();
+    }
+    const end = performance.now();
+    meters[name] = {browserMs: end - start, startMs: start - window.__benchStart, endMs: end - window.__benchStart,
+      calls: rpc.calls - before[0],
       requestBytes: rpc.requestBytes - before[1], responseBytes: rpc.responseBytes - before[2]};
   };
   if (operation === 'scoring') {
     const select = find('#sheetSelect');
     const shots = () => rpc.completed.scoringGetInitData ?? 0;
-    await measure('open', null, () => shots() > 0);
+    const row = () => Number(find('#rowIndex').textContent) || 0;
+    const answerReady = () => row() >= 2 && enabled(find('.score-input'));
+    const targets = measure('target-list', null, () => enabled(select) && !!select.value && select.options.length > 0, false);
+    const firstAnswer = measure('first-answer', null, () => answerReady() && row() === initialScoringRow, false);
+    const open = measure('open', null, () => shots() > 0 && answerReady());
+    const feedbackReady = async () => {
+      if (!feedback) return;
+      await firstAnswer;
+      const input = find('#ruleOutInput1');
+      const original = input.value;
+      const button = '#reapplyRulesBtn';
+      await measure('feedback-ready', null, () => {
+        if (!enabled(input) || !enabled(find(button)) || !find('#rulesSummary .rule-output')) return false;
+        input.value = '';
+        click(button);
+        if (input.value !== feedback) throw Error('再評価で計測用の講評が得られませんでした。');
+        return true;
+      }, false);
+      input.value = original;
+    };
+    await Promise.all([targets, firstAnswer, open, feedbackReady()]);
     const target = select.value;
+    const draftKey = 'turretScoringDraft:v1:' + config.bookId + ':' + target;
     const choose = index => {
       select.selectedIndex = index;
       select.dispatchEvent(new Event('change', {bubbles: true}));
     };
     if (select.options.length > 1) {
       const prior = shots();
-      await measure('switch', () => choose(1), () => shots() > prior);
+      await measure('switch', () => choose(1), () => shots() > prior && answerReady(), false);
+      // 再評価で生じた最初のタブの一時下書きを、保存件数の計測へ持ち込まない。
+      if (feedback) window.localStorage.removeItem(draftKey);
       choose(0);
-      await wait(() => shots() > prior + 1);
+      await wait(() => shots() > prior + 1 && answerReady());
     }
+    const initialRow = row();
+    if (initialScoringRow > 2) {
+      click('#btnPrev');
+      await wait(() => answerReady() && row() === initialRow - 1, false, '末行の前へ');
+    }
+    const beforeNext = row();
+    await measure('next', () => click('#btnNext'), () => answerReady() && row() === beforeNext + 1, false);
+    const beforeReload = shots();
+    await measure('reload', () => click('#applyStartBtn'), () => shots() > beforeReload && answerReady() && row() === initialRow, false);
+    if (feedback) window.localStorage.removeItem(draftKey);
     let rowNumber = 2;
     for (const size of saveSizes) {
-      const key = 'turretScoringDraft:v1:' + config.bookId + ':' + target;
       const draft = {};
       for (let i = 0; i < size; i++) draft[rowNumber++] = {scores: [4, '', '', '', ''], comment: '架空の講評', ruleOutputs: [], revision: 'benchmark'};
-      window.localStorage.setItem(key, JSON.stringify(draft));
-      await measure('save-' + size, () => click('#btnFlush'), () => !window.localStorage.getItem(key) && !find('#btnFlush').disabled);
+      window.localStorage.setItem(draftKey, JSON.stringify(draft));
+      await measure('save-' + size, () => click('#btnFlush'), () => !window.localStorage.getItem(draftKey) && !find('#btnFlush').disabled);
     }
   } else {
     const ready = () => !!state.data && !state.busy;
     if (operation === 'administration') {
       await measure('open', null, ready);
-      state.panel = 'setup';
-      state.step = 'template';
-      render();
+      const history = '#formReturnDetails';
+      const closed = () => ready() && enabled(find('[data-step="publish"]')) &&
+        find(history + ' > summary') && !find(history).open;
+      await measure('maintenance-closed', () => click('[data-panel="maintenance"]'), closed, false);
+      await measure('history-expand', () => click(history + ' > summary'), () => ready() && find(history)?.open &&
+        enabled(find(history + ' [data-form-command="next-page"]')), false);
+      click('[data-panel="setup"]');
+      click('[data-step="template"]');
       find('#messageTemplate').value = '計測用：＜score＞';
       await measure('save-refresh', () => click('[data-save="template"]'), () => ready() &&
-        state.data.config.messageTemplate === '計測用：＜score＞');
+        enabled(find('#messageTemplate')) && state.data.config.messageTemplate === '計測用：＜score＞');
       click('[data-panel="manual"]');
-      await wait(() => ready() && state.panel === 'manual' && !!find('[data-action="prepare"]'));
+      const manualReady = () => ready() && state.panel === 'manual' && enabled(find('[data-action="prepare"]'));
+      await wait(manualReady);
       await measure('action-refresh', () => click('[data-action="prepare"]'), () =>
-        ready() && (rpc.completed.runAdminAction ?? 0) === 1);
+        manualReady() && (rpc.completed.runAdminAction ?? 0) === 1);
     } else {
       await wait(ready);
-      await measure('open', () => click('[data-panel="grades"]'), () => gradeUI.loaded && ready());
+      const next = '[data-grade-action="next"]';
+      await measure('open', () => click('[data-panel="grades"]'), () => gradeUI.loaded && ready() &&
+        enabled(find('#gradeStart')) && enabled(find(next)), false);
       gradeUI.profile = profile;
-      gradeUI.step = 4;
+      gradeUI.step = operation === 'grade-preview' ? 3 : 4;
       render();
       const analyze = () => click('[data-grade-action="analyze"]');
-      await measure('preview', analyze, () => !!gradeUI.result && ready());
+      const previewReady = () => !!gradeUI.result && ready() && enabled(find('#gradeCourse')) &&
+        enabled(find('[data-grade-action="analyze"]'));
+      await measure('preview', operation === 'grade-preview' ? () => click(next) : analyze, previewReady, false);
+      const choose = value => {
+        const select = find('#gradeCourse');
+        select.value = value;
+        select.dispatchEvent(new Event('change', {bubbles: true}));
+      };
       if (operation === 'grade-preview') {
         const prior = gradeUI.result;
-        await measure('recheck', analyze, () => gradeUI.result !== prior && ready());
+        await measure('recheck', analyze, () => gradeUI.result !== prior && previewReady(), false);
+        const other = [...find('#gradeCourse').options].find(option => option.value !== gradeUI.course);
+        if (other) {
+          const switched = () => {
+            if (!previewReady() || gradeUI.course !== other.value) return false;
+            if (gradeUI.step !== 6) return true;
+            const row = gradeUI.result.classes.find(course => course.id === other.value)?.rows[1];
+            return row?.every((cell, index) =>
+              find('.grade-preview tbody tr:first-child td:nth-child(' + (index + 1) + ')')?.textContent === String(cell));
+          };
+          await measure('class-switch', () => choose(other.value), switched, false);
+        }
       } else if (operation === 'grade-download') {
         gradeUI.step = 6;
         render();
@@ -815,11 +910,6 @@ async function browserSequence({operation, profile, corrections, config, saveSiz
         render();
         const original = gradeUI.course;
         const other = [...find('#gradeCourse').options].find(option => option.value !== original);
-        const choose = value => {
-          const select = find('#gradeCourse');
-          select.value = value;
-          select.dispatchEvent(new Event('change', {bubbles: true}));
-        };
         if (other) {
           await measure('switch-away', () => choose(other.value), () => gradeUI.course === other.value);
           await measure('switch-back', () => choose(original), () => gradeUI.course === original);
@@ -830,27 +920,56 @@ async function browserSequence({operation, profile, corrections, config, saveSiz
       }
     }
   }
-  return meters;
+  await wait(() => true);
+  const calls = rpc.trace;
+  const counts = {};
+  for (const {method} of calls) counts[method] = (counts[method] ?? 0) + 1;
+  return {steps: meters, rpc: {calls, counts}};
 }
 
-export async function runBrowserTrial({browser, createFixture, source, operation, scenario, scope = 'all', saveSizes = [1, 25, 100]}) {
+export async function runBrowserTrial({browser, createFixture, source, operation, scenario, scope = 'all', saveSizes = [1, 25, 100],
+  templateRules = 0, templateTextLength = 40, startFromLast = false}) {
   const {env, profile, expected} = createFixture(scenario, {source});
   const scoped = selectScope(profile, expected, scope);
   const config = JSON.parse(env.props.get('APP_CONFIG'));
   config.bookId = env.ss.getId();
+  const input = {};
+  let feedback = '';
+  let initialScoringRow = 2;
   if (operation === 'administration') {
     env.useActualAutomation();
     seedSendHistory(env, config, expected.delivery.recipients);
+    seedReturnHistory(env);
+    input.returnHistoryCount = returnHistoryCount;
   }
-  if (operation === 'scoring') env.c.scoringManagementColumn_(env.answer, true);
+  if (operation === 'scoring') {
+    env.c.scoringManagementColumn_(env.answer, true);
+    const name = templateRules ? '計測用テンプレート' : '';
+    if (name) {
+      const sample = '計測用講評';
+      feedback = sample.repeat(Math.ceil(templateTextLength / sample.length)).slice(0, templateTextLength);
+      const rules = Array.from({length: templateRules}, (_, i) => ({
+        conditions: [i + 1 === templateRules ? '' : String(1000 + i), '', '', '', ''], outputs: [feedback, '', '']
+      }));
+      env.c.scoringSaveTemplateTable({revision: env.c.scoringGetTemplateTable().revision, templates: [{name, rules}]});
+    }
+    env.c.scoringSetConfig({...env.c.scoringGetConfig(), ruleTemplateId: name, startRow: 2, startFromLastRow: startFromLast});
+    initialScoringRow = startFromLast ? env.answer.getLastRow() : 2;
+    Object.assign(input, {startRow: 2, startFromLast, initialScoringRow, templateRules, templateTextLength: feedback.length});
+  }
+  if (gradeOperations.includes(operation)) {
+    input.classes = scoped.base.classIds.length || expected.initial.classes.length;
+    input.corrections = expected.corrections.length;
+  }
   if (operation === 'grade-download') {
     if (expected.corrections.length) {
       scoped.rules = correctedProfile(profile, env.c.gradePreview(profile, true), expected.corrections).rules;
     }
     Object.assign(env.c.Utilities, {newBlob: blob, zip, base64Encode: bytes => Buffer.from(bytes).toString('base64')});
   }
-  return browser.run(source[operation === 'scoring' ? 'Scoring.html' : 'Setting.html'], env,
-    {operation, profile: scoped, corrections: expected.corrections, config, saveSizes});
+  const result = await browser.run(source[operation === 'scoring' ? 'Scoring.html' : 'Setting.html'], env,
+    {operation, profile: scoped, corrections: expected.corrections, config, saveSizes, feedback, initialScoringRow});
+  return {...result, input};
 }
 
 const help = `使用方法: node benchmarks/turret-performance.mjs [オプション]
@@ -863,17 +982,22 @@ const help = `使用方法: node benchmarks/turret-performance.mjs [オプショ
   --warmups <回数>    ウォームアップの各版の回数 (A/B は既定 2、A のみは 0)
   --rounds <回数>     記録する組数 (A/B は既定 10、A のみは 1)
   --browser <path>   Chrome/Chromium の実行ファイル (指定時は実際の HTML も計測)
+  --rpc-delay-ms 100  Chrome への各 RPC の応答に固定 100 ms を追加 (既定 0)
+  --template-rules <件数>       Chrome の採点テンプレのルール数 (0〜500、既定 0 は未選択)
+  --template-text-length <文字数> ルールごとの講評の長さ (1〜10000、既定 40)
+  --start-from-last  Chrome の採点画面で末行から開始 (既定は開始行 2)
   --help             この表示
 
 例: node benchmarks/turret-performance.mjs --a 2b759b3 --b WORKTREE --operation grade-preview
-結果は JSON。delta は B - A。ブラウザー測定の通信先もローカル代替環境。`;
+結果は JSON。delta は B - A。ブラウザーの startMs / endMs / completedMs はページ初期化からの経過。通信先はローカル代替環境。`;
 
 function parseOptions(args) {
   const {values} = parseArgs({args, options: {
     a: {type: 'string', default: 'WORKTREE'}, b: {type: 'string'},
     operation: {type: 'string', multiple: true}, scenario: {type: 'string'},
     scope: {type: 'string', default: 'all'}, warmups: {type: 'string'}, rounds: {type: 'string'},
-    help: {type: 'boolean'}, browser: {type: 'string'}
+    help: {type: 'boolean'}, browser: {type: 'string'}, 'rpc-delay-ms': {type: 'string'},
+    'template-rules': {type: 'string'}, 'template-text-length': {type: 'string'}, 'start-from-last': {type: 'boolean'}
   }});
   const requested = values.operation ?? operations;
   const number = (name, fallback, minimum) => {
@@ -890,8 +1014,18 @@ function parseOptions(args) {
   if (values.scenario === 'normal' && requested.includes('grade-corrections')) {
     throw new Error('grade-corrections 用の補正がある --scenario を指定してください。');
   }
+  const rpcDelayMs = number('rpc-delay-ms', 0, 0);
+  const templateRules = number('template-rules', 0, 0);
+  const templateTextLength = number('template-text-length', 40, 1);
+  if (![0, 100].includes(rpcDelayMs)) throw new Error('--rpc-delay-ms は 0 または 100 を指定してください。');
+  if (templateRules > 500) throw new Error('--template-rules は 500 以下を指定してください。');
+  if (templateTextLength > 10000) throw new Error('--template-text-length は 10000 以下を指定してください。');
+  if (!values.browser && (rpcDelayMs || templateRules || values['start-from-last'] || values['template-text-length'])) {
+    throw new Error('ブラウザー用の計測条件には --browser が必要です。');
+  }
   return {...values, requested: [...new Set(requested)], warmups: number('warmups', values.b ? 2 : 0, 0),
-    rounds: number('rounds', values.b ? 10 : 1, 1)};
+    rounds: number('rounds', values.b ? 10 : 1, 1), rpcDelayMs, templateRules, templateTextLength,
+    startFromLast: values['start-from-last'] ?? false};
 }
 
 async function main(args) {
@@ -914,10 +1048,10 @@ async function main(args) {
     versions: Object.fromEntries(Object.entries(versions).map(([label, {source, ...version}]) => [label, version])),
     warmups: options.warmups, rounds: options.rounds,
     measurement: {spreadsheet: '代替サービスの API 呼び出しと対象セル', transfer: 'RPC の JSON を UTF-8 で計測',
-      browser: 'クリック・変更または画面初期化から、処理完了と描画後の再操作まで'},
+      browser: 'クリック・変更または画面初期化から、対象の操作ができるまで', rpcDelayMs: options.rpcDelayMs},
     operations: {}
   };
-  const browser = options.browser ? await startBrowser(options.browser) : null;
+  const browser = options.browser ? await startBrowser(options.browser, options) : null;
   report.browser = browser?.version ?? null;
   try {
     for (const operation of options.requested) {
@@ -927,7 +1061,12 @@ async function main(args) {
         try {
           const trial = {createFixture, source: versions[label].source, operation, scenario, scope};
           const result = runTrial(trial);
-          if (browser && operation !== 'daily') result.browserSteps = await runBrowserTrial({...trial, browser});
+          if (browser && operation !== 'daily') {
+            const {steps, rpc, input} = await runBrowserTrial({...options, ...trial, browser});
+            result.browserSteps = steps;
+            result.browserRpc = rpc;
+            result.browserInput = input;
+          }
           return result;
         } catch (error) {
           throw new Error(operation + ' / ' + scenario + ' / ' + scope + ' / ' + label + ' / ' +

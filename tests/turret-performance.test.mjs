@@ -1,8 +1,49 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
+import {runInNewContext} from 'node:vm';
 import {adminEnvironment} from './helpers/admin-environment.mjs';
 import {AdminSheet, scoringEnvironment} from './helpers/scoring-environment.mjs';
-import {createMeter, runComparison, runTrial, sourceAt} from '../benchmarks/turret-performance.mjs';
+import {browserSequence, createMeter, runComparison, runTrial, sourceAt} from '../benchmarks/turret-performance.mjs';
+
+test('回答を採点できても、ルールの到着と講評の計算まで講評を完了扱いにしない', async () => {
+  let now = 0;
+  const rpc = {pending: 1, calls: 1, requestBytes: 0, responseBytes: 0, completed: {}, trace: []};
+  const output = {value: ''};
+  const row = {textContent: '-'};
+  const score = {disabled: true};
+  const select = {value: '', options: []};
+  const selectors = {
+    '#sheetSelect': select, '#rowIndex': row, '.score-input': score, '#ruleOutInput1': output,
+    '#reapplyRulesBtn': {click() {output.value = rpc.completed.scoringGetRules ? '計測用講評' : ''; }},
+    '#btnNext': {click() {row.textContent = '3';}},
+    '#applyStartBtn': {click() {row.textContent = '2'; rpc.completed.scoringGetInitData++;}}
+  };
+  const {steps} = await runInNewContext(`(${browserSequence})({operation: 'scoring',
+    config: {}, saveSizes: [], feedback: '計測用講評'})`, {
+    window: {__benchStart: 0, __benchRpc: rpc, localStorage: {removeItem() {}}},
+    document: {querySelector: selector => selectors[selector]},
+    performance: {now: () => now},
+    requestAnimationFrame(callback) {
+      setImmediate(() => {
+        now += 10;
+        if (now >= 10) Object.assign(select, {value: 'sample', options: [{}]});
+        if (now === 20) {
+          row.textContent = '2'; score.disabled = false;
+          rpc.completed.scoringGetInitData = 1;
+        }
+        if (now === 100) {
+          rpc.completed.scoringGetRules = 1; rpc.pending = 0;
+          selectors['#rulesSummary .rule-output'] = {};
+        }
+        callback();
+      });
+    }
+  });
+  assert.ok(steps['target-list'].browserMs < steps['first-answer'].browserMs);
+  assert.ok(steps['first-answer'].browserMs < 100);
+  assert.ok(steps['feedback-ready'].browserMs >= 100);
+  assert.equal(steps.next.calls, 0);
+});
 
 test('指定した版の GAS を代替環境の両ファイルに読み込む', () => {
   const source = sourceAt('HEAD');
