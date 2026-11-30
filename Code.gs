@@ -933,10 +933,14 @@ function scoringBuildReviewIndex_(books,options) {
     return String(mapping && mapping.courseId || target.courseId || '');
   };
   const focusCourse=options.focusTarget ? targetCourse(options.focusTarget) : '';
-  const students=operation.getSheetByName(STUDENT_SHEET_NAME);
-  if (students && students.getLastRow()>1) {
-    const values=students.getDataRange().getDisplayValues(),h=createHeaderMap_(values[0]);
-    values.slice(1).forEach(function(row){const email=String(row[h['メールアドレス']] || '').trim().toLowerCase(),course=String(row[h['コースID']] || '').trim();if(!email || !course)return;const bucket=coursesByEmail.get(email)||new Set();bucket.add(course);coursesByEmail.set(email,bucket);});
+  let studentValues=options.studentValues;
+  if (studentValues===undefined) {
+    const students=operation.getSheetByName(STUDENT_SHEET_NAME);
+    studentValues=students && students.getLastRow()>1 ? students.getDataRange().getDisplayValues() : [];
+  }
+  if (studentValues.length>1) {
+    const h=createHeaderMap_(studentValues[0]);
+    studentValues.slice(1).forEach(function(row){const email=String(row[h['メールアドレス']] || '').trim().toLowerCase(),course=String(row[h['コースID']] || '').trim();if(!email || !course)return;const bucket=coursesByEmail.get(email)||new Set();bucket.add(course);coursesByEmail.set(email,bucket);});
   }
   const sent=operation.getSheetByName(SEND_SHEET_NAME);
   if (sent && sent.getLastRow()>1) {
@@ -1010,7 +1014,7 @@ function scoringBuildReviewIndex_(books,options) {
     group.accepted=valid ? decision.accepted : null;
     group.responses.forEach(function(item){item.groupId=id;item.duplicateCount=group.responses.length;item.state=!valid ? 'pending' : decision.accepted.indexOf(item.key)>=0 ? 'adopted' : 'excluded';item.eligible=item.target.returnEnabled && !item.saveFailed && item.state==='adopted';});
   });
-  return {targets:targets,responses:responses,bySource:bySource,groups:groups,enabledTargets:enabledTargets,read:read};
+  return {targets:targets,responses:responses,bySource:bySource,groups:groups,enabledTargets:enabledTargets,read:read,mappings:mappings};
 }
 function scoringReviewForTarget_(index,target,summary) {
   const snapshot=scoringSnapshot_(index.read,target),headers=(snapshot.values[0] || []).map(String);
@@ -1060,7 +1064,7 @@ function scoringChooseResponses(payload) {
     return {ok:true};
   });
 }
-function scoringBuildReturnGuard_(cache) {
+function scoringBuildReturnGuard_(cache, studentValues) {
   const books=cache ? cache.spreadsheets : new Map();
   if(!PropertiesService.getScriptProperties().getProperty('TURRET_SCORING_CONFIG')) {
     const app=getConfig_();let hasDefaultDate=false,hasManagement=false;
@@ -1077,7 +1081,7 @@ function scoringBuildReturnGuard_(cache) {
     // 日付のない既存運用は従来通り。標準授業日は設定保存前から画面と同じ判定を行う。
     if(!hasDefaultDate && !hasManagement && !getAppSpreadsheet_().getSheetByName('_scoring_saves'))return null;
   }
-  return scoringBuildReviewIndex_(books,{summary:true});
+  return scoringBuildReviewIndex_(books,{summary:true,studentValues:studentValues});
 }
 function scoringMayReturn_(index,sourceKey) {
   if(!index)return true;
@@ -3013,17 +3017,18 @@ function collectSendPreparationCandidates_(config, cache, guard, sendKeys) {
 
 function prepareSendDataUnlocked_() {
   if(typeof assertNoManagedFormUpdate_==='function')assertNoManagedFormUpdate_();
-  const rosterRecords=readStudentRosterRecords_(getStudentSheet_());
+  // 準備中の宛先選択と重複判定を同じ名簿・対応表に揃える。送信時は名簿を読み直す。
+  const studentSheet = getStudentSheet_();
+  const studentValues = studentSheet.getLastRow() > 0 ? studentSheet.getDataRange().getDisplayValues() : [];
+  const rosterRecords = readStudentRosterRecords_(studentSheet, studentValues);
   const config = getConfig_();
   validateAppConfig_(config);
   const formStatusCache = createFormStatusCache_();
-  const scoringGuard=scoringBuildReturnGuard_(formStatusCache);
+  const scoringGuard=scoringBuildReturnGuard_(formStatusCache, studentValues);
 
   const sendSheet = ensureSendSheet_(config);
-  const studentSheet = getStudentSheet_();
-  const mappingEntries = readMappingEntries_(true);
+  const mappingEntries = scoringGuard ? scoringGuard.mappings : readMappingEntries_(true);
 
-  const studentValues = studentSheet.getDataRange().getDisplayValues();
   if (studentValues.length <= 1) {
     throw new Error('生徒一覧にデータがありません。');
   }
@@ -3038,25 +3043,11 @@ function prepareSendDataUnlocked_() {
 
   const studentMap = new Map();
   const studentsByEmail = new Map();
-  for (const rosterRecord of rosterRecords) {
-    const row = rosterRecord.row;
-    const email = String(row[studentHeaderMap['メールアドレス']] || '').trim();
-    const courseId = String(row[studentHeaderMap['コースID']] || '').trim();
-    const lookupKey = makeStudentLookupKey_(courseId, email);
-    if (!email || !courseId) continue;
-    const record = {
-      name: String(row[studentHeaderMap['名前']] || '').trim(),
-      className: String(row[studentHeaderMap['クラス名']] || '').trim(),
-      courseId: courseId,
-      studentId: String(row[studentHeaderMap['studentId']] || '').trim(),
-      excluded:rosterRecord.excluded
-    };
-    studentMap.set(lookupKey, record);
-
-    const emailKey = String(email || '').trim().toLowerCase();
-    const bucket = studentsByEmail.get(emailKey) || [];
+  for (const record of rosterRecords) {
+    studentMap.set(record.key, record);
+    const bucket = studentsByEmail.get(record.email) || [];
     bucket.push(record);
-    studentsByEmail.set(emailKey, bucket);
+    studentsByEmail.set(record.email, bucket);
   }
 
   const sendHeaders = sendSheet.getRange(1, 1, 1, sendSheet.getLastColumn()).getDisplayValues()[0].map(String);
