@@ -65,53 +65,84 @@ function gradeParseIcs(text) { assertWebOperator_(); return gradeParseIcs_(text)
 function gradeBuild_(data, profile) {
   const base=profile.base,rules=profile.rules,issues=(data.issues || []).slice(),output=[];
   const excluded=new Set((data.excludedStudents||[]).map(function(s){return makeStudentLookupKey_(s.courseId,s.email);}));
+  const responsesByCourse=new Map(),answerRules=new Map(),dateRules=new Map(),duplicateRules=new Map(),fieldRules=new Map();
+  data.responses.forEach(function(r){const list=responsesByCourse.get(r.courseId)||[];list.push(r);responsesByCourse.set(r.courseId,list);});
+  rules.answers.forEach(function(r){answerRules.set(r.id,r);});
+  rules.dates.forEach(function(r){dateRules.set(gradeKey_([r.courseId,r.from]),r);});
+  rules.duplicates.forEach(function(r){duplicateRules.set(r.key,r);});
+  rules.fields.forEach(function(r){fieldRules.set(r.key,r);});
   const selected=data.classes.filter(function(c){return !base.classIds.length || base.classIds.includes(c.id);});
   base.classIds.forEach(function(id){if(!data.classes.some(function(c){return c.id===id;}))issues.push({type:'class',message:'対象クラスが見つかりません: '+id});});
   selected.forEach(function(course){
     const calendar=course.students.length ? profile.calendar.filter(function(e){return base.mapping[course.id] && e.title===base.mapping[course.id];}) : [];
     if(course.students.length && base.mapping[course.id] && !calendar.length)issues.push({type:'calendar',courseId:course.id,message:'対応するICS授業がありません。対応を選び直すか「ICSを使わない」を選んでください。'});
-    const days=new Map(),groups=new Map(),byEmail=new Map(),dateIssues=new Map();
+    const days=new Map(),groups=new Map(),byEmail=new Map(),dateIssues=new Map(),calendarByDate=new Map(),lessonsByDate=new Map();
     course.students.forEach(function(s){if(byEmail.has(s.email))issues.push({type:'roster',courseId:course.id,message:'名簿に同じメールの生徒が重複しています: '+s.email});byEmail.set(s.email,s);});
-    calendar.forEach(function(e){if(!gradeInPeriod_(e.date,base))return;const day=days.get(e.date)||{date:e.date,extra:false,slots:0};day.slots++;days.set(e.date,day);});
-    (rules.lessons||[]).filter(function(x){return x.courseId===course.id && gradeInPeriod_(x.date,base);}).forEach(function(x){const day=days.get(x.date)||{date:x.date,extra:false,slots:1};day.slots=x.count;days.set(x.date,day);});
-    const responses=data.responses.filter(function(r){return r.courseId===course.id;});
+    calendar.forEach(function(e){if(!gradeInPeriod_(e.date,base))return;const list=calendarByDate.get(e.date)||[];list.push([e.title,e.date,e.time]);calendarByDate.set(e.date,list);});
+    calendarByDate.forEach(function(events,date){events.sort();days.set(date,{date:date,extra:false,slots:events.length});});
+    (rules.lessons||[]).filter(function(x){return x.courseId===course.id && gradeInPeriod_(x.date,base);}).forEach(function(x){lessonsByDate.set(x.date,x);days.set(x.date,{date:x.date,extra:false,slots:x.count});});
+    const responses=responsesByCourse.get(course.id)||[],responsesByEmail=new Map(),responsesById=new Map();
     responses.forEach(function(original){
+      responsesById.set(original.id,original);
       if(excluded.has(makeStudentLookupKey_(course.id,original.email)))return;
-      const r=Object.assign({},original),own=rules.answers.find(function(x){return x.id===r.id && x.fingerprint===r.fingerprint;});
-      const stale=rules.answers.find(function(x){return x.id===r.id && x.fingerprint!==r.fingerprint;});
+      const list=responsesByEmail.get(original.email)||[];list.push(original);responsesByEmail.set(original.email,list);
+      const r=Object.assign({},original),saved=answerRules.get(r.id);
+      const own=saved && saved.fingerprint===r.fingerprint ? saved : null,stale=saved && !own ? saved : null;
       if(stale && r.date && stale.to && !gradeInPeriod_(r.date,base) && !gradeInPeriod_(stale.to,base))return;
       if(stale){issues.push({type:'date',stale:true,key:r.id,courseId:course.id,date:stale.to,message:'以前の個別補正後に回答が変更されました。この回答の補正を再確認してください。',responses:[original]});return;}
-      const rule=own || rules.dates.find(function(x){return x.courseId===course.id && x.from===r.date;});
+      const rule=own || dateRules.get(gradeKey_([course.id,r.date]));
       r.date=rule ? rule.to : r.date;r.extra=!!(rule && rule.mode==='extra');
       if(!gradeInPeriod_(r.date,base))return;
       if(!byEmail.has(r.email)){issues.push({type:'roster',courseId:course.id,message:'生徒一覧にない回答です。名簿を確認してください: '+r.email,response:r});return;}
-      if(!rule && (!r.date || (base.mapping[course.id] && !calendar.some(function(e){return e.date===r.date;}) && !(rules.lessons||[]).some(function(x){return x.courseId===course.id && x.date===r.date;})))){
+      if(!rule && (!r.date || (base.mapping[course.id] && !calendarByDate.has(r.date) && !lessonsByDate.has(r.date)))){
         const key=gradeKey_([course.id,original.date]);let issue=dateIssues.get(key);
         if(!issue){issue={type:'date',key:key,courseId:course.id,date:original.date,message:original.date?'ICSにない授業日です。扱いを選んでください。':'授業日が不明です。日付を指定するか、予定外として残してください。',responses:[]};dateIssues.set(key,issue);}
         issue.responses.push(original);
-        // 空欄も確認対象として残す。
-        if(!rule)return;
+        return;
       }
       const date=r.date || '日付不明',bucket=date+(r.extra?'|extra':''),day=days.get(bucket)||{date:date,extra:r.extra,slots:1};
       days.set(bucket,day);r.date=date;r.bucket=bucket;
       const key=gradeKey_([course.id,r.email,date,r.extra]),group=groups.get(key)||[];group.push(r);groups.set(key,group);
     });
     dateIssues.forEach(function(issue){issues.push(issue);});
-    const cells=new Map();
-    function groupFingerprint(rows){return gradeDigest_([rows.map(function(r){return [r.id,r.fingerprint];}).sort(),calendar.filter(function(e){return e.date===rows[0].date;}).map(function(e){return [e.title,e.date,e.time];}).sort(),(rules.lessons||[]).filter(function(x){return x.courseId===course.id && x.date===rows[0].date;})]);}
-    // 全生徒共通の授業回数を先に確定し、処理順による自動割当の違いを防ぐ。
-    groups.forEach(function(rows,key){const decision=rules.duplicates.find(function(d){return d.key===key && d.fingerprint===groupFingerprint(rows);});if(decision){const day=days.get(rows[0].bucket);rows.forEach(function(r){day.slots=Math.max(day.slots,decision.assignments[r.id]||0);});}});
+    const cells=new Map(),checked=new Map();
+    function groupFingerprint(rows,date){
+      const lesson=lessonsByDate.get(date);
+      return gradeDigest_([rows.map(function(r){return [r.id,r.fingerprint];}).sort(),calendarByDate.get(date)||[],lesson?[lesson]:[]]);
+    }
+    function wasAdoptedUnchanged(previous,first){
+      if(previous.assignments[first.id]!==1)return false;
+      // 日付補正で別の組へ移った回答も含め、元の採用判断の内容が変わっていないことを確認する。
+      const former=Object.keys(previous.assignments).map(function(id){return responsesById.get(id);});
+      return former.every(Boolean) && previous.fingerprint===groupFingerprint(former,first.date);
+    }
+    // 有効な割り当てで共通の授業回数を先に確定する。手動で指定した回数は上限にする。
     groups.forEach(function(rows,key){
-      const day=days.get(rows[0].bucket),fingerprint=groupFingerprint(rows),decision=rules.duplicates.find(function(d){return d.key===key && d.fingerprint===fingerprint;});
-      let assignments={};
-      if(rows.length>1 || day.slots>1 || rules.duplicates.some(function(d){return d.key===key;})){
-        const used=new Set();let valid=!!decision;
-        rows.forEach(function(r){const n=decision && decision.assignments[r.id];if(!Number.isInteger(n) || n<0 || n>20 || (n && used.has(n)))valid=false;if(n)used.add(n);});
-        if(!used.size)valid=false;
-        if(!valid){issues.push({type:'duplicate',key:key,fingerprint:fingerprint,courseId:course.id,date:rows[0].date,email:rows[0].email,message:'授業への割り当て・採否を選んでください。0は今回の出力から除外です。',responses:rows,slots:day.slots});return;}
-        assignments=decision.assignments;
-      }else assignments[rows[0].id]=1;
-      rows.forEach(function(r){const slot=assignments[r.id];if(!slot)return;day.slots=Math.max(day.slots,slot);cells.set(gradeKey_([r.email,r.bucket,slot]),gradeText_(r.fields[base.valueHeader]));});
+      const previous=duplicateRules.get(key);
+      if(!previous)return;
+      const first=rows[0],day=days.get(first.bucket),lesson=!first.extra && lessonsByDate.get(first.date);
+      const fingerprint=groupFingerprint(rows,first.date),used=new Set();
+      const valid=previous.fingerprint===fingerprint && rows.every(function(r){
+        const slot=previous.assignments[r.id];
+        if(!Number.isInteger(slot) || slot<0 || slot>(lesson ? lesson.count : 20) || (slot && used.has(slot)))return false;
+        if(slot)used.add(slot);
+        return true;
+      }) && used.size>0;
+      checked.set(key,{fingerprint:fingerprint,assignments:valid ? previous.assignments : null});
+      if(valid)day.slots=Math.max(day.slots,Math.max.apply(null,Array.from(used)));
+    });
+    groups.forEach(function(rows,key){
+      const first=rows[0],day=days.get(first.bucket),previous=duplicateRules.get(key),decision=checked.get(key);
+      const canUseFirst=rows.length===1 && day.slots===1 && (!previous || wasAdoptedUnchanged(previous,first));
+      const assignments=decision && decision.assignments || (canUseFirst ? {[first.id]:1} : null);
+      if(!assignments){
+        const lesson=!first.extra && lessonsByDate.get(first.date);
+        const type=rows.length>1 ? 'duplicate' : day.slots>1 ? 'assignment' : 'adoption';
+        const message=type==='duplicate' ? '重複した回答の採否と授業回を選んでください。' : type==='assignment' ? 'この日は複数の授業があるため、回答を使う授業回を選んでください。' : '以前の採否を見直し、この回答を使うか確認してください。';
+        issues.push({type:type,key:key,fingerprint:decision ? decision.fingerprint : groupFingerprint(rows,first.date),courseId:course.id,date:first.date,email:first.email,message:message,responses:rows,slots:day.slots,maxSlot:lesson ? lesson.count : Math.min(20,Math.max(day.slots,rows.length))});
+        return;
+      }
+      rows.forEach(function(r){const slot=assignments[r.id];if(slot)cells.set(gradeKey_([r.email,r.bucket,slot]),gradeText_(r.fields[base.valueHeader]));});
     });
     const columns=Array.from(days.values()).sort(function(a,b){return Number(a.extra)-Number(b.extra)||a.date.localeCompare(b.date);}).flatMap(function(d){return Array.from({length:d.slots},function(_,i){return {date:d.date,bucket:d.date+(d.extra?'|extra':''),slot:i+1,label:d.date.replace(/-/g,'/')+(d.slots>1?'（'+(i+1)+'回目）':'')+(d.extra?'（予定外）':'')};});});
     let students=course.students.slice();
@@ -121,10 +152,10 @@ function gradeBuild_(data, profile) {
     const rows=[base.leading.map(function(h){return labels[h] || h.slice(6);}).concat(columns.map(function(c){return c.label;}))];
     students.forEach(function(s){
       const leading=base.leading.map(function(h){if(h.startsWith('roster:'))return gradeText_(s[h.slice(7)]);
-        const header=h.slice(6),values=Array.from(new Set(responses.filter(function(r){return r.email===s.email;}).map(function(r){return gradeText_(r.fields[header]);}).filter(Boolean)));
+        const header=h.slice(6),values=Array.from(new Set((responsesByEmail.get(s.email)||[]).map(function(r){return gradeText_(r.fields[header]);}).filter(Boolean)));
         if(values.length<=1)return values[0] || '';
-        const key=gradeKey_([course.id,s.email,header]),fingerprint=gradeDigest_(values.slice().sort()),decision=rules.fields.find(function(x){return x.key===key && x.fingerprint===fingerprint && values.includes(x.value);});
-        if(decision)return decision.value;
+        const key=gradeKey_([course.id,s.email,header]),fingerprint=gradeDigest_(values.slice().sort()),decision=fieldRules.get(key);
+        if(decision && decision.fingerprint===fingerprint && values.includes(decision.value))return decision.value;
         issues.push({type:'field',key:key,fingerprint:fingerprint,courseId:course.id,email:s.email,values:values,message:'先頭列「'+header+'」の値が回答ごとに異なります。出力値を選んでください。'});return '';
       });
       rows.push(leading.concat(columns.map(function(col){return cells.get(gradeKey_([s.email,col.bucket,col.slot])) || '';})));
@@ -204,6 +235,16 @@ function gradeWriteStore_(value, expected) {
   saveManagedRecord_({kind:'grade-head',id:'grade:head',bank:bank,generation:generation,count:parts.length,digest:gradeDigest_(text)},cache);
   return gradeReadStore_();
 }
+function gradeResponseFingerprint_(id,row,names,statusHeader) {
+  return gradeDigest_([id,row.filter(function(_,i){return names[i]!==SCORING_MANAGEMENT_HEADER && names[i]!==statusHeader;})]);
+}
+
+function gradeResponseFields_(names,display) {
+  const fields={};
+  names.forEach(function(name,col){if(name!==SCORING_MANAGEMENT_HEADER && !['__proto__','constructor','prototype'].includes(name))fields[name]=display[col];});
+  return fields;
+}
+
 function gradeReadData_(base, strict) {
   const read=scoringReadContext_(),classes=new Map(),issues=[],headers=new Set(),responses=[],excludedStudents=[],roster=read.operation.getSheetByName(STUDENT_SHEET_NAME);
   if(roster && roster.getLastRow()>1){const values=roster.getDataRange().getDisplayValues(),h=createHeaderMap_(values[0]);
@@ -214,9 +255,13 @@ function gradeReadData_(base, strict) {
   getScoringTargets_(null,read).forEach(function(target){
     const mapping=mappings.get(makeMappingLookupKey_(target.spreadsheetId,target.sheetName)),courseId=gradeText_(mapping && mapping.courseId || target.courseId);
     if(base.classIds.length && courseId && !base.classIds.includes(courseId))return;
+    if(!strict){
+      const sheet=scoringBook_(read,target.spreadsheetId).getSheetByName(target.sheetName),width=sheet && sheet.getLastColumn();
+      if(width)sheet.getRange(1,1,1,width).getValues()[0].forEach(function(name){if(String(name)!==SCORING_MANAGEMENT_HEADER)headers.add(String(name));});
+      return;
+    }
     const snapshot=scoringSnapshot_(read,target),values=snapshot.values;if(!values.length)return;
-    const names=values[0].map(String),h=createHeaderMap_(names),display=snapshot.sheet.getDataRange().getDisplayValues();names.forEach(function(n){if(n!==SCORING_MANAGEMENT_HEADER)headers.add(n);});
-    if(!strict)return;
+    const names=values[0].map(String),h=createHeaderMap_(names);names.forEach(function(n){if(n!==SCORING_MANAGEMENT_HEADER)headers.add(n);});
     if(!courseId){issues.push({type:'mapping',message:target.label+' のクラス対応を設定の「対応表」で指定してください。'});return;}
     if(!classes.has(courseId)){issues.push({type:'roster',message:target.label+' のクラスが生徒一覧にありません。'});return;}
     // 全員除外の回答タブはメールだけで判定し、不要な過去の評価列・日付列で出力を止めない。
@@ -225,10 +270,11 @@ function gradeReadData_(base, strict) {
     const required=[read.app.emailHeader,base.dateHeader,base.valueHeader].concat(base.leading.filter(function(k){return k.startsWith('field:');}).map(function(k){return k.slice(6);}));
     if(required.some(function(k){return !k || names.filter(function(n){return n===k;}).length!==1;})){issues.push({type:'columns',courseId:courseId,message:target.label+' に選択した列がないか、列名が重複しています。'});return;}
     const timezone=scoringBook_(read,target.spreadsheetId).getSpreadsheetTimeZone();
+    const display=snapshot.sheet.getRange(1,1,snapshot.lastRow,snapshot.lastCol).getDisplayValues();
     values.slice(1).forEach(function(row,index){if(row.every(function(v){return v==='' || v==null;}))return;
-      const fields={};names.forEach(function(n,col){if(n!==SCORING_MANAGEMENT_HEADER && !['__proto__','constructor','prototype'].includes(n))fields[n]=display[index+1][col];});
+      const fields=gradeResponseFields_(names,display[index+1]);
       const email=gradeText_(row[h[read.app.emailHeader]]).trim().toLowerCase(),date=scoringLessonDate_(row[h[base.dateHeader]],timezone),id=scoringResponseKey_(target,index+2);
-      responses.push({id:id,courseId:courseId,email:email,date:date,rawDate:display[index+1][h[base.dateHeader]],submitted:display[index+1][h['タイムスタンプ']]||display[index+1][h.Timestamp]||'',source:target.sheetName+' '+(index+2)+'行',fields:fields,fingerprint:gradeDigest_([id,row.filter(function(_,i){return names[i]!==SCORING_MANAGEMENT_HEADER && names[i]!==read.app.formStatusHeader;})])});
+      responses.push({id:id,courseId:courseId,email:email,date:date,rawDate:display[index+1][h[base.dateHeader]],submitted:display[index+1][h['タイムスタンプ']]||display[index+1][h.Timestamp]||'',source:target.sheetName+' '+(index+2)+'行',fields:fields,fingerprint:gradeResponseFingerprint_(id,row,names,read.app.formStatusHeader)});
     });
   });
   return {classes:Array.from(classes.values()),headers:Array.from(headers).sort(),responses:responses,issues:issues,excludedStudents:excludedStudents};
@@ -237,18 +283,52 @@ function gradeGetConsole() {
   assertWebOperator_();return withAppLock_(function(){const store=gradeReadStore_();return {store:store,data:gradeReadData_(store.value.draft.base,false)};});
 }
 function gradeSave(payload) {
-  assertWebOperator_();return withAppLock_(function(){const current=gradeReadStore_();if(payload.revision!==current.revision)throw new Error('設定が変更されました。読み込み直してください。');const value=current.value;
+  assertWebOperator_();
+  const proposed=payload.action==='draft' && payload.preview===true ? gradeValidate_(payload.profile) : null;
+  const preview=proposed ? gradePreparePreview_(proposed,true) : null;
+  return withAppLock_(function(){const current=gradeReadStore_(),value=current.value;
+    if(payload.revision!==current.revision){
+      if(proposed && gradeDigest_(proposed)===gradeDigest_(value.draft))return Object.assign({},current,{preview:preview});
+      throw new Error('設定が変更されました。読み込み直してください。');
+    }
     if(payload.action==='delete'){value.presets=value.presets.filter(function(p){return p.id!==payload.id;});}
-    else {const profile=gradeValidate_(payload.profile);value.draft=profile;
+    else {const profile=proposed || gradeValidate_(payload.profile);value.draft=profile;
       if(payload.action==='preset'){const name=gradeText_(payload.name).trim();if(!name||name.length>100)throw new Error('プリセット名は1〜100文字で入力してください。');let preset=value.presets.find(function(p){return p.id===payload.id;});if(!preset){preset={id:Utilities.getUuid()};value.presets.push(preset);}Object.assign(preset,{name:name,profile:profile});}
       else if(payload.action!=='draft')throw new Error('保存操作が不正です。');
     }
-    return gradeWriteStore_(value,current.revision);
+    const saved=gradeWriteStore_(value,current.revision);
+    return preview ? Object.assign(saved,{preview:preview}) : saved;
   });
 }
-function gradePreview(profile) {
-  assertWebOperator_();const p=gradeValidate_(profile),data=gradeReadData_(p.base,true),result=gradeBuild_(data,p);
-  result.revision=gradeDigest_([p,data]);result.responses=data.responses;return result;
+function gradePreparePreview_(profile,compact) {
+  const data=gradeReadData_(profile.base,true),result=gradeBuild_(data,profile);
+  result.revision=gradeDigest_([profile,data]);
+  if(!compact){result.responses=data.responses;return result;}
+  function summarize(response){
+    const {fields,...summary}=response;
+    summary.value=gradeText_(fields[profile.base.valueHeader]);
+    return summary;
+  }
+  result.responses=data.responses.map(summarize);
+  result.issues.forEach(function(issue){
+    if(issue.responses)issue.responses=issue.responses.map(summarize);
+    if(issue.response)issue.response=summarize(issue.response);
+  });
+  return result;
+}
+function gradePreview(profile,compact) {
+  assertWebOperator_();return gradePreparePreview_(gradeValidate_(profile),compact===true);
+}
+function gradeResponseDetails(id,fingerprint) {
+  assertWebOperator_();
+  let key;
+  try{key=JSON.parse(id);}catch(error){key=null;}
+  if(!Array.isArray(key) || key.length!==3 || typeof key[0]!=='string' || !Number.isInteger(key[1]) || !Number.isInteger(key[2]) || key[2]<2)throw new Error('回答を指定してください。');
+  const read=scoringReadContext_(),context=resolveScoringTarget_({spreadsheetId:key[0],sheetId:key[1]},read),sheet=context.sheet;
+  if(key[2]>sheet.getLastRow() || !sheet.getLastColumn())throw new Error('回答が変更されました。最新データで再確認してください。');
+  const width=sheet.getLastColumn(),names=sheet.getRange(1,1,1,width).getValues()[0].map(String),range=sheet.getRange(key[2],1,1,width);
+  if(gradeResponseFingerprint_(id,range.getValues()[0],names,read.app.formStatusHeader)!==fingerprint)throw new Error('回答が変更されました。最新データで再確認してください。');
+  return gradeResponseFields_(names,range.getDisplayValues()[0]);
 }
 function gradeDownload(profile, expected) {
   assertWebOperator_();const result=gradePreview(profile);

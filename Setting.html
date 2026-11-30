@@ -14,7 +14,7 @@
  --field-bg:#f4f6f1;--token-bg:#f4f7f2;--preview-bg:#f0f4ee;
  --shadow:#14342a33;--backdrop:#18332d66;
 }
-.grade-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.grade-toolbar select,.grade-toolbar input{width:auto;max-width:100%}.grade-steps{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0;color:var(--muted)}.grade-steps [aria-current]{font-weight:700;color:var(--text)}.grade-classes{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0}.grade-classes input{width:auto}.grade-issue{padding:16px;border:1px solid var(--border);border-radius:8px;margin:12px 0}.grade-response{padding:12px;border-bottom:1px solid var(--border)}.grade-preview{overflow:auto;max-height:65vh;margin:16px 0}.grade-preview th{position:sticky;top:0;background:var(--surface)}.grade-toolbar code{overflow-wrap:anywhere;max-width:80%}
+.grade-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.grade-toolbar select,.grade-toolbar input{width:auto;max-width:100%}.grade-apply{position:sticky;top:0;z-index:2;padding:8px 0;background:var(--surface)}.grade-steps{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0;color:var(--muted)}.grade-steps [aria-current]{font-weight:700;color:var(--text)}.grade-classes{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0}.grade-classes input{width:auto}.grade-issue{padding:16px;border:1px solid var(--border);border-radius:8px;margin:12px 0}.grade-response{padding:12px;border-bottom:1px solid var(--border)}.grade-preview{overflow:auto;max-height:65vh;margin:16px 0}.grade-preview th{position:sticky;top:0;background:var(--surface)}.grade-toolbar code{overflow-wrap:anywhere;max-width:80%}
 .schedule-row,.operation-row{display:flex;align-items:flex-end;gap:8px;margin:10px 0}.schedule-row>div{flex:1;min-width:0}.schedule-row label{display:block;margin-bottom:4px}.schedule-row input{width:100%;min-width:0}.schedule-row>button,.operation-row>button{flex-shrink:0;white-space:nowrap}.operation-row select{flex:1;min-width:160px}.individual-registration{min-width:320px}.individual-registration details{margin-bottom:8px}.individual-marker{font-size:11px;color:var(--teal);font-weight:600}.individual-marker[hidden]{display:none}#batchSchedules section+section{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.batch-post{border-top:1px solid var(--line);padding-top:14px}#batchSchedules .schedule-row{max-width:640px}
 </style>
 <style>
@@ -1446,7 +1446,7 @@ async function formCommand(action,id,registration){
  await task(async()=>{try{const result=await rpc('runManagedFormAction',id,action,preview.fingerprint,!!preview.emailNotice,options);acceptScheduleResult(id,action,result);status(label+'しました。','success');}finally{await reloadForms();}});
 }
 // 成績出力の下書きはプリセットとは別に保存し、タブをまたいで保持する。
-const gradeUI={loaded:false,loading:false,step:1,profile:null,store:null,data:null,result:null,course:'',preset:'',saveChain:Promise.resolve(),saveTimer:null,dirty:false,version:0,remember:false};
+const gradeUI={loaded:false,loading:false,step:1,profile:null,store:null,data:null,result:null,course:'',preset:'',saveChain:Promise.resolve(),saveTimer:null,dirty:false,version:0,remember:false,corrections:new Map()};
 const gradeKinds=[{kind:'grade-all',title:'【成績出力】すべて',description:'出力設定・授業日・補正ルールを保存します。読み込みでは新しいプリセットを追加します。'},{kind:'grade-layout',title:'【成績出力】並び順＋対応関係',description:'出力列・並び順・クラスと授業の対応を保存します。'},{kind:'grade-rules',title:'【成績出力】補正ルール',description:'基準となる授業日と補正・採否の判断を保存します。競合は確認して統合します。'}];
 function gradeButton(label,action,extra=''){return button(label,'data-grade-action="'+action+'" '+extra);}
 function gradeSelect(id,options,value,attrs=''){if(value&&!options.some(x=>x.value===value))options=[{value,label:'見つからない項目：'+value}].concat(options);return '<select id="'+id+'" '+attrs+'>'+options.map(x=>'<option value="'+esc(x.value)+'"'+(x.value===value?' selected':'')+'>'+esc(x.label)+'</option>').join('')+'</select>';}
@@ -1454,16 +1454,17 @@ function gradeOptions(){return [{value:'roster:number',label:'生徒一覧：出
 function gradeSelectedClasses(){const ids=gradeUI.profile.base.classIds;return gradeUI.data.classes.filter(c=>!ids.length||ids.includes(c.id));}
 async function gradeLoad(){
  if(gradeUI.loading)return;gradeUI.loading=true;render();
- try{const result=await rpc('gradeGetConsole');gradeUI.store=result.store;gradeUI.data=result.data;gradeUI.profile=copy(result.store.value.draft);gradeUI.loaded=true;gradeUI.result=null;gradeUI.dirty=false;gradeUI.version++;}
+ try{const result=await rpc('gradeGetConsole');gradeUI.store=result.store;gradeUI.data=result.data;gradeUI.profile=copy(result.store.value.draft);gradeUI.loaded=true;gradeUI.result=null;gradeUI.dirty=false;gradeUI.corrections.clear();gradeUI.version++;}
  finally{gradeUI.loading=false;render();}
 }
 function gradeChanged(){gradeUI.dirty=true;gradeUI.version++;gradeUI.result=null;clearTimeout(gradeUI.saveTimer);gradeUI.saveTimer=setTimeout(()=>gradePersist().catch(e=>status('下書きの保存に失敗しました。入力は画面に残っています。'+e.message,'error')),1200);}
-function gradePersist(){
+function gradePersist(preview=false){
  clearTimeout(gradeUI.saveTimer);
  gradeUI.saveChain=gradeUI.saveChain.catch(()=>{}).then(async()=>{
   if(!gradeUI.loaded||!gradeUI.dirty)return;
   const version=gradeUI.version,profile=copy(gradeUI.profile);
-  const result=await rpc('gradeSave',{action:'draft',profile,revision:gradeUI.store.revision});gradeUI.store=result;if(version===gradeUI.version)gradeUI.dirty=false;
+  const {preview:review,...store}=await rpc('gradeSave',{action:'draft',profile,revision:gradeUI.store.revision,...(preview?{preview:true}:{})});gradeUI.store=store;if(version===gradeUI.version)gradeUI.dirty=false;
+  return review;
  });return gradeUI.saveChain;
 }
 function gradeReadInputs(){
@@ -1473,83 +1474,215 @@ function gradeReadInputs(){
  if($('gradeDateHeader')){b.dateHeader=$('gradeDateHeader').value;b.valueHeader=$('gradeValueHeader').value;b.sort=$('gradeSort').value;b.leading=[...document.querySelectorAll('[data-grade-leading]')].map(e=>e.value);}
  document.querySelectorAll('[data-grade-mapping]').forEach(e=>b.mapping[e.dataset.gradeMapping]=e.value);
 }
-function renderGradeResponse(r){return '<details><summary>'+esc(r.email+' / '+r.source+' / 提出 '+(r.submitted||'不明'))+'</summary><dl>'+Object.keys(r.fields).map(k=>'<dt>'+esc(k)+'</dt><dd style="white-space:pre-wrap">'+esc(r.fields[k])+'</dd>').join('')+'</dl></details>';}
+function renderGradeResponse(r){
+ const summary=r.email+' / '+r.source+' / 提出 '+(r.submitted||'不明')+(r.value?' / 評価 '+r.value:'');
+ return '<details data-grade-response="'+esc(r.id)+'" data-fingerprint="'+esc(r.fingerprint)+'"><summary>'+esc(summary)+'</summary><div></div></details>';
+}
 function gradeDateCandidates(date){const p=gradeUI.profile,title=p.base.mapping[gradeUI.course];return [...new Set(p.calendar.filter(e=>e.title===title).map(e=>e.date))].sort((a,b)=>date?(Math.abs(Date.parse(a)-Date.parse(date))-Math.abs(Date.parse(b)-Date.parse(date))||a.localeCompare(b)):a.localeCompare(b)).slice(0,8);}
-function gradeRuleControls(id,date){const candidates=gradeDateCandidates(date);return (candidates.length?'<label>近い授業日の候補'+gradeSelect('gradeCandidate'+id,[{value:'',label:'候補から選ぶ（任意）'}].concat(candidates.map(d=>({value:d,label:d}))), '','data-grade-candidate="'+id+'"')+'</label>':'')+gradeSelect('gradeMode'+id,[{value:'planned',label:'予定内にする／日付を補正'},{value:'extra',label:'予定外として右端に残す'}],'planned')+'<label>出力に使う日付'+dateInputControl('gradeDate'+id,'date',date||'','出力に使う日付')+'</label>';}
+function gradeRuleControls(id,date,draft={}){const candidates=gradeDateCandidates(date);return (candidates.length?'<label>近い授業日の候補'+gradeSelect('gradeCandidate'+id,[{value:'',label:'候補から選ぶ（任意）'}].concat(candidates.map(d=>({value:d,label:d}))), '','data-grade-candidate="'+id+'"')+'</label>':'')+gradeSelect('gradeMode'+id,[{value:'planned',label:'予定内にする／日付を補正'},{value:'extra',label:'予定外として右端に残す'}],draft.mode||'planned','aria-label="日付の扱い"')+'<label>出力に使う日付'+dateInputControl('gradeDate'+id,'date',draft.date??date??'','出力に使う日付')+'</label>';}
+
+function gradeIsAssignment(issue){return ['duplicate','assignment','adoption'].includes(issue.type);}
+function gradeHasCorrections(){return [...gradeUI.corrections.values()].some(d=>d.selected);}
+function gradeCorrectionKey(action,item){
+ if(action==='answer-rule'||item.stale){const r=item.stale?item.responses[0]:item;return JSON.stringify(['answers',r.id,r.fingerprint]);}
+ if(action==='date-rule')return JSON.stringify(['dates',item.key,'']);
+ return JSON.stringify(['duplicate',item.key,item.fingerprint]);
+}
+function renderGradeCorrection(action,item,index){
+ const draft=gradeUI.corrections.get(gradeCorrectionKey(action,item))||{},prefix=action==='answer-rule'?'r'+index:index;
+ let body='';
+ if(action==='duplicate-rule'){
+   const slots=item.maxSlot??Math.max(item.slots,item.responses.length);
+   const options=[{value:'',label:'扱いを選択'}];
+   if(item.type==='duplicate')options.push({value:'0',label:'この回答を除外'});
+   for(let n=1;n<=slots;n++)options.push({value:String(n),label:n+'回目の授業に使う'});
+   if(item.responses.length>1 && item.responses.length<=slots)body+=gradeButton('表示順に授業回を入れる','assign-all','data-index="'+index+'"');
+   body+=item.responses.map((r,j)=>'<div class="grade-response">'+renderGradeResponse(r)+gradeSelect('gradeAssignment'+index+'_'+j,options,draft.assignments?.[r.id]||'','aria-label="回答 '+(j+1)+' の扱い"')+'</div>').join('');
+ }else{
+   if(action==='answer-rule')body+=renderGradeResponse(item);
+   body+=gradeRuleControls(prefix,item.date,draft);
+ }
+ return '<div data-grade-correction="'+action+'" data-index="'+index+'">'+body+'<label class="check-line"><input type="checkbox" data-grade-include'+(draft.selected?' checked':'')+'>一括適用に含める</label></div>';
+}
+
+async function gradeOpenDetails(element){
+ if(!element.open || element.dataset.loaded || !gradeUI.result)return;
+ if(state.busy){element.open=false;return;}
+ if(element.hasAttribute('data-grade-individual')){
+   element.dataset.loaded='true';
+   const stale=new Set(gradeUI.result.issues.filter(issue=>issue.type==='date'&&issue.stale).map(issue=>issue.responses[0].id));
+   element.lastElementChild.innerHTML=gradeUI.result.responses.map((r,i)=>r.courseId===gradeUI.course&&!stale.has(r.id)?'<div class="grade-response">'+renderGradeCorrection('answer-rule',r,i)+'</div>':'').join('');
+ }else if(element.dataset.gradeResponse){
+   const target=element.lastElementChild;
+   element.dataset.loaded='true';target.textContent='回答を読み込んでいます…';
+   try{
+     const fields=await rpc('gradeResponseDetails',element.dataset.gradeResponse,element.dataset.fingerprint);
+     target.innerHTML='<dl>'+Object.entries(fields).map(([k,v])=>'<dt>'+esc(k)+'</dt><dd style="white-space:pre-wrap">'+esc(v)+'</dd>').join('')+'</dl>';
+   }catch(error){delete element.dataset.loaded;target.textContent=error.message||String(error);}
+ }
+}
 function renderGrades(){
  if(!gradeUI.loaded)return '<div class="card"><h2>成績出力</h2><p>'+(gradeUI.loading?'設定と名簿を読み込んでいます…':'出力条件と保存済みプリセットを読み込みます。')+'</p>'+gradeButton('読み込み','reload')+'</div>';
  const g=gradeUI,p=g.profile,b=p.base,classes=gradeSelectedClasses();if(!classes.some(c=>c.id===g.course))g.course=classes[0]?.id||'';
  let html='<div class="card"><h2>成績出力</h2><p>クラスごとのCSVを直接出力します。未回答は空欄です。元の回答・採点・返却判断は変更しません。</p><div class="grade-toolbar">'+gradeSelect('gradePreset',[{value:'',label:'プリセットを選択'}].concat(g.store.value.presets.map(x=>({value:x.id,label:x.name}))),g.preset)+gradeButton('呼び出す','load-preset')+'<input id="gradePresetName" aria-label="プリセット名" placeholder="プリセット名" value="'+esc(g.store.value.presets.find(x=>x.id===g.preset)?.name||'')+'">'+gradeButton('保存','save-preset')+gradeButton('別名保存','save-as')+gradeButton('削除','delete-preset')+'</div><label class="check-line"><input type="checkbox" id="gradeRemember"'+(g.remember?' checked':'')+'>対象クラス・期間もプリセットに含める</label><div class="grade-toolbar">'+gradeButton('下書きを保存','save-draft')+gradeButton('保存済みを再読み込み','reload')+'<span id="gradeDraftStatus">'+(g.dirty?'下書き保存待ち':'下書き保存済み')+'</span></div><details><summary>成績出力設定のJSON入出力</summary><div class="grade-toolbar">'+gradeSelect('gradeJsonKind',gradeKinds.map(x=>({value:x.kind,label:x.title})),'grade-all')+gradeButton('JSONを書き出す','export-json')+'<label>JSONを読み込む<input type="file" accept=".json,application/json" data-profile-kind="auto"></label></div>'+(state.profile?'<pre>'+esc(profileSummary(state.profile.inspection))+'</pre>'+renderGradeConflicts()+button('確認した設定を適用','data-command="apply-profile"'):'')+'</details></div>';
- html+='<nav class="grade-steps" aria-label="出力の手順">'+['対象','列と並び順','ICSの対応','日付の確認','重複の確認','プレビュー'].map((name,i)=>'<span'+(g.step===i+1?' aria-current="step"':'')+'>'+(i+1)+'. '+name+'</span>').join('')+'</nav><div class="card">';
+ html+='<nav class="grade-steps" aria-label="出力の手順">'+['対象','列と並び順','ICSの対応','日付の確認','回答の採否・授業回','プレビュー'].map((name,i)=>'<span'+(g.step===i+1?' aria-current="step"':'')+'>'+(i+1)+'. '+name+'</span>').join('')+'</nav><div class="card">';
  if(g.step===1){html+='<h3>対象クラス・期間</h3><p>既定は全クラス・全期間です。生徒一覧の除外(1)が空欄の生徒を含めます。</p>'+gradeButton('全クラス・全期間','all')+'<div class="grade-classes">'+g.data.classes.map(c=>'<label><input type="checkbox" data-grade-class="'+esc(c.id)+'"'+(!b.classIds.length||b.classIds.includes(c.id)?' checked':'')+'>'+esc(c.name)+'（'+c.students.length+'人）</label>').join('')+'</div><div class="grid two"><label>開始日（空欄は制限なし）'+dateInputControl('gradeStart','date',b.start,'開始日（空欄は制限なし）')+'</label><label>終了日（空欄は制限なし）'+dateInputControl('gradeEnd','date',b.end,'終了日（空欄は制限なし）')+'</label></div>';}
  if(g.step===2){const options=[{value:'',label:'列を選択'}].concat(g.data.headers.map(h=>({value:h,label:h})));html+='<h3>列と並び順</h3><p>選択した評価列の値を、そのまま授業日ごとに並べます。</p><div class="grid two"><label>授業日の列'+gradeSelect('gradeDateHeader',options,b.dateHeader)+'</label><label>成績として出す列'+gradeSelect('gradeValueHeader',options,b.valueHeader)+'</label></div><label>生徒の並び順'+gradeSelect('gradeSort',[{value:'name',label:'名前の昇順（数字順に対応）'},{value:'number',label:'出席番号の昇順（空欄は末尾）'},{value:'roster',label:'生徒一覧の掲載順'}],b.sort)+'</label><h4>先頭列（上から順番）</h4>'+b.leading.map((h,i)=>'<div class="grade-toolbar">'+gradeSelect('gradeLeading'+i,gradeOptions(),h,'data-grade-leading="'+i+'"')+gradeButton('↑','up','data-index="'+i+'"')+gradeButton('↓','down','data-index="'+i+'"')+gradeButton('削除','remove-column','data-index="'+i+'"')+'</div>').join('')+gradeButton('列を追加','add-column');}
  if(g.step===3){const titles=[...new Set(p.calendar.map(e=>e.title))].sort();html+='<h3>ICSとクラスの対応</h3><p>ICSは任意です。読み込まなくても出力できます。現在の保存日程：'+p.calendar.length+'件</p><label>ICSファイル<input id="gradeIcs" type="file" accept=".ics,text/calendar"></label><p class="help">個別予定の日本時間・UTCに対応。繰り返し指定は個別予定に展開して書き出してください。</p><table><thead><tr><th>クラス</th><th>対応する授業名</th></tr></thead><tbody>'+classes.map((c,i)=>'<tr><td>'+esc(c.name)+'</td><td>'+gradeSelect('gradeMap'+i,[{value:'',label:'ICSを使わない'}].concat(titles.map(t=>({value:t,label:t}))),b.mapping[c.id]||'','data-grade-mapping="'+esc(c.id)+'"')+'</td></tr>').join('')+'</tbody></table>';}
  if(g.step>=4){html+='<div class="grade-toolbar"><label>確認するクラス'+gradeSelect('gradeCourse',classes.map(c=>({value:c.id,label:c.name})),g.course)+'</label>'+gradeButton('最新データで再確認','analyze')+'</div>';
   if(!g.result)html+='<p>最新データで再確認してください。</p>';
-  else {const issues=g.result.issues,visible=issues.map((x,i)=>({...x,index:i})).filter(x=>!x.courseId||x.courseId===g.course),chosen=visible.filter(x=>g.step===4?x.type!=='duplicate':g.step===5?x.type==='duplicate':true);
+  else {const issues=g.result.issues,visible=issues.map((x,i)=>({...x,index:i})).filter(x=>!x.courseId||x.courseId===g.course),chosen=visible.filter(x=>g.step===4?!gradeIsAssignment(x):g.step===5?gradeIsAssignment(x):true);
    html+='<p>全クラスの未解決：'+issues.length+'件。対象クラス：'+visible.length+'件。</p>';
-   if(g.step<6){html+=chosen.map(x=>{
+    if(g.step<6){
+   if(g.step===4 || chosen.length)html+='<div class="grade-toolbar grade-apply">'+gradeButton('このクラスの入力をまとめて適用','apply-corrections','id="gradeApplyCorrections"'+(gradeSelectedCorrections().length?'':' disabled'))+'</div>';
+    html+=chosen.map(x=>{
     let body='<div class="grade-issue"><strong>'+esc(x.message)+'</strong><p>'+esc((x.date||'')+' '+(x.email||''))+'</p>';
-    if(x.type==='date')body+=gradeRuleControls(x.index,x.date)+gradeButton(x.stale?'この回答の補正を再確定':'このクラス・日付に適用','date-rule','data-index="'+x.index+'"');
-    if(x.type==='duplicate')body+='<div class="grade-toolbar">'+gradeButton('別々の授業として両方／すべて使う','assign-all','data-index="'+x.index+'"')+'</div>'+x.responses.map((r,j)=>'<div class="grade-response">'+renderGradeResponse(r)+gradeSelect('gradeAssignment'+x.index+'_'+j,[{value:'',label:'扱いを選択'},{value:'0',label:'修正版を使うため、この回答を除外'}].concat(Array.from({length:Math.max(2,x.slots,x.responses.length)},(_,n)=>({value:String(n+1),label:(n+1)+'回目の授業に使う'}))),'')+'</div>').join('')+gradeButton('採否・授業の割り当てを確定','duplicate-rule','data-index="'+x.index+'"');
+     if(x.type==='date')body+=renderGradeCorrection('date-rule',x,x.index);
+     if(gradeIsAssignment(x))body+=renderGradeCorrection('duplicate-rule',x,x.index);
     if(x.type==='field')body+=gradeSelect('gradeField'+x.index,[{value:'',label:'値を選択'}].concat(x.values.map(v=>({value:v,label:v}))),'')+gradeButton('この値を使う','field-rule','data-index="'+x.index+'"');
     if(x.type==='date')body+=x.responses.map(r=>renderGradeResponse(r)).join('');
     return body+'</div>';
    }).join('') || '<p>この手順で確認が必要なものはありません。</p>';
-   html+='<details><summary>回答ごとに日付を手動修正（正しい日付に見える入力ミスも修正できます）</summary>'+g.result.responses.filter(r=>r.courseId===g.course).map(r=>{const i=g.result.responses.indexOf(r);return '<div class="grade-response">'+renderGradeResponse(r)+gradeRuleControls('r'+i,r.date)+gradeButton('この回答だけに適用','answer-rule','data-index="'+i+'"')+'</div>';}).join('')+'</details>';
+   if(g.step===4)html+='<details data-grade-individual><summary>回答ごとに日付を手動修正（正しい日付に見える入力ミスも修正できます）</summary><div></div></details>';
    html+='<details><summary>保存済みの補正・採否を確認／取り消す</summary>'+['dates','answers','duplicates','fields','lessons'].map(k=>(p.rules[k]||[]).map((r,i)=>'<div class="grade-toolbar"><code>'+esc(JSON.stringify(r))+'</code>'+gradeButton('取り消す','remove-rule','data-kind="'+k+'" data-index="'+i+'"')+'</div>').join('')).join('')+'</details>';
    html+='<details><summary>クラス共通の授業回数を設定</summary><label>授業日'+dateInputControl('gradeLessonDate','date','','授業日')+'</label><label>授業回数<input type="number" min="1" max="20" value="2" id="gradeLessonCount"></label>'+gradeButton('この日の授業回数を設定','split-day')+'</details>';
-  }else{const c=g.result.classes.find(c=>c.id===g.course);html+='<h3>出力プレビュー</h3><p>クラス '+g.result.classes.length+'件。未回答は空欄、CSVはUTF-8（BOM付き）。複数クラスはZIPです。</p>'+(issues.length?'<div class="notice">未解決の確認事項があります。前の手順で解決してください。</div>':'')+(c?'<div class="grade-preview"><table><thead><tr>'+c.rows[0].map(v=>'<th>'+esc(v)+'</th>').join('')+'</tr></thead><tbody>'+c.rows.slice(1).map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'')+gradeButton('CSVをダウンロード','download',issues.length?'disabled':'')+'<div id="gradeDownloadLink"></div>';}
+   }else{const c=g.result.classes.find(c=>c.id===g.course),pending=gradeHasCorrections();html+='<h3>出力プレビュー</h3><p>クラス '+g.result.classes.length+'件。未回答は空欄、CSVはUTF-8（BOM付き）。複数クラスはZIPです。</p>'+(pending?'<div class="notice">未適用の入力があります。前の手順でクラスごとにまとめて適用してください。</div>':issues.length?'<div class="notice">未解決の確認事項があります。前の手順で解決してください。</div>':'')+(c?'<div class="grade-preview"><table><thead><tr>'+c.rows[0].map(v=>'<th>'+esc(v)+'</th>').join('')+'</tr></thead><tbody>'+c.rows.slice(1).map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'')+gradeButton('CSVをダウンロード','download',pending||issues.length?'disabled':'')+'<div id="gradeDownloadLink"></div>';}
   }
  }
  html+='<div class="actions">'+(g.step>1?gradeButton('戻る','back'):'')+(g.step<6?gradeButton('次へ','next'):'')+'</div></div>';return html;
 }
 function renderGradeConflicts(){return (state.profile?.inspection?.conflicts||[]).map((x,i)=>'<div class="grade-issue"><strong>'+esc(x.label)+'</strong><p>現在：'+esc(x.current)+'</p><p>読み込み：'+esc(x.incoming)+'</p>'+gradeSelect('gradeConflict'+i,[{value:'',label:'どちらを使うか選択'},{value:'current',label:'現在の判断を保持'},{value:'incoming',label:'読み込んだ判断を使う'}],'','data-grade-conflict="'+esc(x.id)+'"')+'</div>').join('');}
-function gradePutRule(kind,rule){const list=gradeUI.profile.rules[kind]||(gradeUI.profile.rules[kind]=[]),key=x=>kind==='lessons'?JSON.stringify([x.courseId,x.date]):kind==='dates'?JSON.stringify([x.courseId,x.from]):kind==='answers'?x.id:x.key,index=list.findIndex(x=>key(x)===key(rule));if(index<0)list.push(rule);else list[index]=rule;gradeChanged();}
-async function gradeAnalyze(){await gradePersist();const version=gradeUI.version,profile=copy(gradeUI.profile),result=await rpc('gradePreview',profile);if(version!==gradeUI.version)return;gradeUI.result=result;render();}
+function gradePutRule(kind,rule,profile=gradeUI.profile){const list=profile.rules[kind]||(profile.rules[kind]=[]),key=x=>kind==='lessons'?JSON.stringify([x.courseId,x.date]):kind==='dates'?JSON.stringify([x.courseId,x.from]):kind==='answers'?x.id:x.key,index=list.findIndex(x=>key(x)===key(rule));if(index<0)list.push(rule);else list[index]=rule;}
+
+function gradeAcceptPreview(result){
+ const g=gradeUI;g.result=result;
+ if(!g.corrections.size)return;
+ const current=new Set();
+ result.issues.forEach(issue=>{
+   if(issue.type==='date')current.add(gradeCorrectionKey('date-rule',issue));
+   if(gradeIsAssignment(issue))current.add(gradeCorrectionKey('duplicate-rule',issue));
+ });
+ result.responses.forEach(r=>current.add(gradeCorrectionKey('answer-rule',r)));
+ for(const key of g.corrections.keys())if(!current.has(key))g.corrections.delete(key);
+}
+
+async function gradeAnalyze(redraw=true){
+ const g=gradeUI,version=g.version,profile=copy(g.profile);
+ const saved=await gradePersist(true);
+ if(version!==g.version)return;
+ const result=saved||await rpc('gradePreview',profile,true);
+ if(version!==g.version)return;
+ gradeAcceptPreview(result);
+ if(redraw)render();
+}
+
+function gradeSelectedCorrections(){
+ const g=gradeUI,selected=new Map();
+ if(!g.result || !g.corrections.size)return [];
+ function collect(action,item){
+   if(item.courseId!==g.course)return;
+   const key=gradeCorrectionKey(action,item),draft=g.corrections.get(key);
+   if(draft?.selected)selected.set(key,{key,action,item,draft});
+ }
+ if(g.step===4){
+   g.result.issues.forEach(issue=>{if(issue.type==='date')collect('date-rule',issue);});
+   g.result.responses.forEach(r=>collect('answer-rule',r));
+ }
+ if(g.step===5)g.result.issues.forEach(issue=>{if(gradeIsAssignment(issue))collect('duplicate-rule',issue);});
+ return [...selected.values()];
+}
+
+function gradeCaptureCorrection(input){
+ const row=input.closest?.('[data-grade-correction]');
+ if(!row || !gradeUI.result)return;
+ const g=gradeUI,action=row.dataset.gradeCorrection,index=Number(row.dataset.index),include=row.querySelector('[data-grade-include]');
+ const item=action==='answer-rule'?g.result.responses[index]:g.result.issues[index];
+ if(input!==include)include.checked=true;
+ const draft={selected:include.checked};
+ if(action==='duplicate-rule')draft.assignments=Object.fromEntries(item.responses.map((r,j)=>[r.id,$('gradeAssignment'+index+'_'+j).value]));
+ else{
+   const id=action==='answer-rule'?'r'+index:index;
+   draft.date=$('gradeDate'+id).value;draft.mode=$('gradeMode'+id).value;
+ }
+ g.corrections.set(gradeCorrectionKey(action,item),draft);
+ const apply=$('gradeApplyCorrections');
+ if(apply)apply.disabled=!draft.selected&&!gradeSelectedCorrections().length;
+}
+
+function gradeCorrectionRule(action,item,draft){
+ if(action==='duplicate-rule'){
+   const selected=item.responses.map(r=>draft.assignments?.[r.id]||''),label=(item.date||'')+' '+(item.email||'');
+   if(selected.includes(''))throw Error(label+' の各回答の扱いを選択してください。');
+   const slots=selected.map(Number),used=slots.filter(n=>n>0);
+   if(!used.length || new Set(used).size!==used.length || slots.some(n=>!Number.isInteger(n)||n<0||n>(item.maxSlot??20)))throw Error(label+' の授業回を確認してください。同じ回には1件だけ割り当てられます。');
+   return ['duplicates',{key:item.key,fingerprint:item.fingerprint,assignments:Object.fromEntries(item.responses.map((r,i)=>[r.id,slots[i]]))}];
+ }
+ const {date:to,mode}=draft;
+ if(!to && mode!=='extra')throw Error((item.date||'日付不明')+' の補正先の日付を指定してください。');
+ if(action==='answer-rule'||item.stale){const r=item.stale?item.responses[0]:item;return ['answers',{id:r.id,fingerprint:r.fingerprint,to,mode}];}
+ return ['dates',{courseId:item.courseId,from:item.date,to,mode}];
+}
+
+async function gradeApplyCorrections(){
+ const g=gradeUI,entries=gradeSelectedCorrections();
+ if(!entries.length)return;
+ const updates=entries.map(({action,item,draft})=>gradeCorrectionRule(action,item,draft));
+ await gradePersist();
+ const profile=copy(g.profile);
+ updates.forEach(([kind,rule])=>gradePutRule(kind,rule,profile));
+ const {preview,...store}=await rpc('gradeSave',{action:'draft',profile,revision:g.store.revision,preview:true});
+ g.profile=profile;g.store=store;g.version++;
+ entries.forEach(({key})=>g.corrections.delete(key));
+ gradeAcceptPreview(preview);render();
+ status(updates.length+'件の修正を反映しました。','success');
+}
+
 async function gradeAction(action,element){
  assertDateInputsValid();
  gradeReadInputs();const g=gradeUI;
- if(action==='reload'){if(g.loaded&&g.dirty&&!await confirmAction('保存済みを再読み込み','未保存の入力を破棄します。','読み込む'))return;clearTimeout(g.saveTimer);await g.saveChain.catch(()=>{});await gradeLoad();return;}
+ if(action==='reload'){if(g.loaded&&(g.dirty||gradeHasCorrections())&&!await confirmAction('保存済みを再読み込み','未保存の入力を破棄します。','読み込む'))return;clearTimeout(g.saveTimer);await g.saveChain.catch(()=>{});await gradeLoad();return;}
  if(!g.loaded)return;
  if(action==='all'){g.profile.base.classIds=[];g.profile.base.start='';g.profile.base.end='';gradeChanged();render();return;}
  if(['up','down','remove-column','add-column'].includes(action)){const a=g.profile.base.leading,i=Number(element.dataset.index);if(action==='add-column')a.push('roster:name');else if(action==='remove-column'){if(a.length>1)a.splice(i,1);}else{const j=i+(action==='up'?-1:1);if(j>=0&&j<a.length)[a[i],a[j]]=[a[j],a[i]];}gradeChanged();render();return;}
  if(action==='back'){g.step--;render();return;}
- if(action==='next'){if(g.step===2&&(!g.profile.base.dateHeader||!g.profile.base.valueHeader))throw Error('授業日と成績の列を選んでください。');await gradePersist();if(g.step>=3&&!g.result)await gradeAnalyze();g.step++;if(g.result){if(g.step===4&&!g.result.issues.some(x=>x.type!=='duplicate'))g.step=5;if(g.step===5&&!g.result.issues.some(x=>x.type==='duplicate'))g.step=6;}render();return;}
+ if(action==='next'){if(g.step===2&&(!g.profile.base.dateHeader||!g.profile.base.valueHeader))throw Error('授業日と成績の列を選んでください。');if(g.step>=3&&!g.result)await gradeAnalyze(false);else await gradePersist();g.step++;if(g.result){if(g.step===4&&!g.result.issues.some(x=>!gradeIsAssignment(x)))g.step=5;if(g.step===5&&!g.result.issues.some(gradeIsAssignment))g.step=6;}render();return;}
  if(action==='save-draft'){await gradePersist();status('作業下書きを保存しました。','success');render();return;}
  if(action==='analyze'){await gradeAnalyze();return;}
- if(action==='load-preset'){await gradePersist();const p=g.store.value.presets.find(x=>x.id===$('gradePreset').value);if(!p)throw Error('プリセットを選択してください。');g.preset=p.id;g.profile=copy(p.profile);g.step=1;gradeChanged();await gradePersist();render();return;}
+ if(action==='load-preset'){await gradePersist();const p=g.store.value.presets.find(x=>x.id===$('gradePreset').value);if(!p)throw Error('プリセットを選択してください。');g.preset=p.id;g.profile=copy(p.profile);g.corrections.clear();g.step=1;gradeChanged();await gradePersist();render();return;}
  if(action==='save-preset'||action==='save-as'){const name=$('gradePresetName').value,id=action==='save-as'?'':g.preset,profile=copy(g.profile);if(!g.remember){profile.base.classIds=[];profile.base.start='';profile.base.end='';}await gradePersist();const saved=await rpc('gradeSave',{action:'preset',profile,id,name,revision:g.store.revision});g.store=saved;g.preset=id||saved.value.presets[saved.value.presets.length-1].id;gradeChanged();await gradePersist();render();status('プリセットを保存しました。','success');return;}
  if(action==='delete-preset'){const id=$('gradePreset').value;if(!id)throw Error('プリセットを選択してください。');if(!await confirmAction('プリセットを削除','作業下書きと元回答は残します。','削除する'))return;await gradePersist();g.store=await rpc('gradeSave',{action:'delete',id,revision:g.store.revision});g.preset='';render();return;}
  if(action==='export-json'){const kind=$('gradeJsonKind').value;await gradePersist();const result=await rpc('exportConfigurationFile',kind,false);status('成績出力設定のJSONを作成しました。','success');offerSettingsDownload(result,$('statusRegion'));return;}
  if(action==='download'){await gradePersist();const file=await rpc('gradeDownload',g.profile,g.result.revision),bytes=Uint8Array.from(atob(file.base64),c=>c.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:file.mime}));const target=$('gradeDownloadLink');target.innerHTML='<a download="'+esc(file.filename)+'" href="'+url+'">'+esc(file.filename)+' を保存</a>';target.firstElementChild.click();setTimeout(()=>URL.revokeObjectURL(url),600000);return;}
  if(action==='remove-rule'){g.profile.rules[element.dataset.kind].splice(Number(element.dataset.index),1);gradeChanged();await gradeAnalyze();return;}
- if(action==='split-day'){const date=$('gradeLessonDate').value,count=Number($('gradeLessonCount').value);if(!date||!Number.isInteger(count)||count<1||count>20)throw Error('授業日と1〜20の回数を指定してください。');gradePutRule('lessons',{courseId:g.course,date,count});await gradeAnalyze();return;}
+ if(action==='split-day'){const date=$('gradeLessonDate').value,count=Number($('gradeLessonCount').value);if(!date||!Number.isInteger(count)||count<1||count>20)throw Error('授業日と1〜20の回数を指定してください。');gradePutRule('lessons',{courseId:g.course,date,count});gradeChanged();await gradeAnalyze();return;}
+ if(action==='apply-corrections'){await gradeApplyCorrections();return;}
  const i=Number(element.dataset.index),issue=g.result?.issues[i];
- if(action==='date-rule'){if(!$('gradeDate'+i).value&&$('gradeMode'+i).value!=='extra')throw Error('補正先の日付を指定してください。');if(issue.stale){const r=issue.responses[0];gradePutRule('answers',{id:r.id,fingerprint:r.fingerprint,to:$('gradeDate'+i).value,mode:$('gradeMode'+i).value});}else gradePutRule('dates',{courseId:issue.courseId,from:issue.date,to:$('gradeDate'+i).value,mode:$('gradeMode'+i).value});}
- if(action==='answer-rule'){if(!$('gradeDater'+i).value&&$('gradeModer'+i).value!=='extra')throw Error('補正先の日付を指定してください。');const r=g.result.responses[i];gradePutRule('answers',{id:r.id,fingerprint:r.fingerprint,to:$('gradeDater'+i).value,mode:$('gradeModer'+i).value});}
- if(action==='duplicate-rule'||action==='assign-all'){const assignments={};issue.responses.forEach((r,j)=>{const value=action==='assign-all'?String(j+1):$('gradeAssignment'+i+'_'+j).value;if(value==='')throw Error('各回答の扱いを選択してください。');assignments[r.id]=Number(value);});gradePutRule('duplicates',{key:issue.key,fingerprint:issue.fingerprint,assignments});}
- if(action==='field-rule'){const value=$('gradeField'+i).value;if(!value)throw Error('出力する値を選んでください。');gradePutRule('fields',{key:issue.key,fingerprint:issue.fingerprint,value});}
- await gradeAnalyze();
+ if(action==='assign-all'){
+   issue.responses.forEach((_,j)=>{$('gradeAssignment'+i+'_'+j).value=String(j+1);});
+   gradeCaptureCorrection(element);return;
+ }
+ if(action==='field-rule'){const value=$('gradeField'+i).value;if(!value)throw Error('出力する値を選んでください。');gradePutRule('fields',{key:issue.key,fingerprint:issue.fingerprint,value});gradeChanged();await gradeAnalyze();}
 }
 async function gradeChange(event){const e=event.target;if(state.panel!=='grades'||!gradeUI.loaded)return;
- if(e.dataset?.gradeCandidate!==undefined){if(e.value){$('gradeDate'+e.dataset.gradeCandidate).value=e.value;syncDateInput($('gradeDate'+e.dataset.gradeCandidate));$('gradeMode'+e.dataset.gradeCandidate).value='planned';}return;}
+ if(e.dataset?.gradeCandidate!==undefined){if(e.value){$('gradeDate'+e.dataset.gradeCandidate).value=e.value;syncDateInput($('gradeDate'+e.dataset.gradeCandidate));$('gradeMode'+e.dataset.gradeCandidate).value='planned';gradeCaptureCorrection(e);}return;}
  if(e.id==='gradeIcs'){const file=e.files[0];if(!file)return;if(file.size>2000000)throw Error('ICSは2MB以内で指定してください。');const calendar=await rpc('gradeParseIcs',await file.text());if(!await confirmAction('授業日一覧を読み込む',calendar.length+'件の予定で基準日程を更新します。先生が保存した補正・予定内の判断は保持します。','読み込む'))return;gradeUI.profile.calendar=calendar;gradeChanged();render();return;}
- if(e.id==='gradeCourse'){gradeUI.course=e.value;render();return;}
+ if(e.id==='gradeCourse'){try{assertDateInputsValid();}catch(error){e.value=gradeUI.course;throw error;}gradeUI.course=e.value;render();return;}
  if(e.id==='gradePreset'){gradeUI.preset=e.value;render();return;}
  if(e.id==='gradeRemember'){gradeUI.remember=e.checked;return;}
- if(e.matches('[data-grade-class],[data-grade-leading],[data-grade-mapping],#gradeStart,#gradeEnd,#gradeDateHeader,#gradeValueHeader,#gradeSort')){gradeReadInputs();gradeChanged();}
+ if(e.matches('[data-grade-class],[data-grade-leading],[data-grade-mapping],#gradeStart,#gradeEnd,#gradeDateHeader,#gradeValueHeader,#gradeSort')){gradeReadInputs();gradeChanged();return;}
+ gradeCaptureCorrection(e);
 }
 function boot(){
  initHelp();
  document.addEventListener('click',event=>{handleClick(event).catch(error=>status(error.message||String(error),'error'));});
- document.addEventListener('input',event=>{const target=syncDateInput(event.target);if(target.closest('#content')){readCurrent();updateMaterialSettingsControls();updateScheduleInputPreview(target);if(event.target.id==='messageTemplate'&&!event.isComposing)scheduleTemplatePreview();}});
+ document.addEventListener('input',event=>{const target=syncDateInput(event.target);if(state.panel!=='grades'&&target.closest('#content')){readCurrent();updateMaterialSettingsControls();updateScheduleInputPreview(target);if(event.target.id==='messageTemplate'&&!event.isComposing)scheduleTemplatePreview();}});
  document.addEventListener('focusout',event=>{if(event.target.dataset?.dateInput)syncDateInput(event.target,true);});
  document.addEventListener('compositionstart',event=>{if(event.target.id==='messageTemplate'){cancelTemplatePreview();templatePreview.composing=true;updateTemplatePreview();}});
  document.addEventListener('compositionend',event=>{if(event.target.id==='messageTemplate'){templatePreview.composing=false;readCurrent();scheduleTemplatePreview();}});
- document.addEventListener('change',event=>{const target=syncDateInput(event.target,true);gradeChange({target}).catch(error=>status(error.message,'error'));if(target.dataset.profileKind)inspectFile(target.files[0],target.dataset.profileKind);else if(target.id==='configurationExportKind'){state.exportKind=target.value;render();}else if(target.id==='includeTemplateFormUrl')state.includeTemplateFormUrl=target.checked;else if(target.id==='includeReminderTo')state.includeReminderTo=target.checked;else if(target.closest('#content')){readCurrent();updateMaterialSettingsControls();updateScheduleInputPreview(target);if(target.dataset.fieldProp==='type')render();}});
+ document.addEventListener('change',event=>{const target=syncDateInput(event.target,true);gradeChange({target}).catch(error=>status(error.message,'error'));if(target.dataset.profileKind)inspectFile(target.files[0],target.dataset.profileKind);else if(target.id==='configurationExportKind'){state.exportKind=target.value;render();}else if(target.id==='includeTemplateFormUrl')state.includeTemplateFormUrl=target.checked;else if(target.id==='includeReminderTo')state.includeReminderTo=target.checked;else if(state.panel!=='grades'&&target.closest('#content')){readCurrent();updateMaterialSettingsControls();updateScheduleInputPreview(target);if(target.dataset.fieldProp==='type')render();}});
+ document.addEventListener('toggle',event=>{const element=event.target;if(state.panel==='grades'&&element.matches('details[data-grade-response],details[data-grade-individual]'))gradeOpenDetails(element).catch(error=>status(error.message,'error'));},true);
  $('confirmCheck').addEventListener('change',()=>{$('confirmAccept').disabled=!$('confirmCheck').checked;});
- window.addEventListener('beforeunload',event=>{readFormSettingsDraft();readMaterialSettingsDrafts();readScheduleDrafts();if(Object.keys(dateInputDrafts).length||dirtySections().length||gradeUI.dirty||Object.keys(formSettingsPatch()).length||(state.forms&&state.forms.records||[]).some(r=>materialSettingsDirty(r)||publishingDatesDirty(r))){event.preventDefault();event.returnValue='';}});
+ window.addEventListener('beforeunload',event=>{readFormSettingsDraft();readMaterialSettingsDrafts();readScheduleDrafts();if(Object.keys(dateInputDrafts).length||dirtySections().length||gradeUI.dirty||gradeHasCorrections()||Object.keys(formSettingsPatch()).length||(state.forms&&state.forms.records||[]).some(r=>materialSettingsDirty(r)||publishingDatesDirty(r))){event.preventDefault();event.returnValue='';}});
  task(async()=>{state.bootstrap=await rpc('getWebConsoleBootstrap');[['scoringScreenLink',state.bootstrap.scoringUrl],['operationScreenLink',state.bootstrap.url]].forEach(([id,url])=>{const a=$(id);if(a&&url){a.href=url;a.hidden=false;}});if(state.bootstrap.connected){await refresh(true);}else renderWebWelcome();});
 }
 boot();

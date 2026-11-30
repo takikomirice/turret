@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {adminEnvironment,plain} from './helpers/admin-environment.mjs';
+import {scoringEnvironment,AdminSheet,sourceId} from './helpers/scoring-environment.mjs';
 const dataset=()=>({classes:[{id:'a',name:'A',students:[{email:'a@x',name:'02 B',number:'2'},{email:'b@x',name:'01 A',number:'1'},{email:'c@x',name:'03 C',number:''}]},{id:'b',name:'B',students:[{email:'d@x',name:'D',number:'1'}]}],responses:[{id:'r1',courseId:'a',email:'a@x',date:'2026-09-24',submitted:'2026-09-24',fingerprint:'f1',fields:{評価:'0'}},{id:'r2',courseId:'b',email:'d@x',date:'2026-09-25',fingerprint:'f2',fields:{評価:'A'}}],headers:['評価'],issues:[]});
 function setup(){const {c}=adminEnvironment();return {c,base:{classIds:[],start:'',end:'',dateHeader:'授業日',valueHeader:'評価',leading:['roster:number','roster:name'],sort:'name',mapping:{}},rules:{dates:[],answers:[],duplicates:[],fields:[]}};}
 test('export keeps the whole roster and separates class calendars and zero from missing',()=>{const {c,base,rules}=setup();const out=plain(c.gradeBuild_(dataset(),{base,rules,calendar:[]}));assert.equal(out.issues.length,0);assert.deepEqual(out.classes[0].rows,[['出席番号','名前','2026/09/24'],['1','01 A',''],['2','02 B','0'],['','03 C','']]);assert.equal(out.classes[1].rows[0][2],'2026/09/25');});
@@ -15,4 +16,53 @@ test('storage refuses stale save revisions',()=>{const h=adminEnvironment(),c=h.
 test('preview revision is independent of RPC object property ordering',()=>{
  const {c,base,rules}=setup();c.assertWebOperator_=()=>{};c.gradeReadData_=()=>dataset();const p={base,rules,calendar:[]};const reverse=x=>Array.isArray(x)?x.map(reverse):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).reverse().map(k=>[k,reverse(x[k])])):x;
  assert.equal(c.gradePreview(p).revision,c.gradePreview(reverse(p)).revision);
+});
+
+test('compact preview omits long answer fields and keeps the same download revision and grades',()=>{
+ const {c,base,rules}=setup();const data=dataset();data.responses[0].fields.回答='長い本文'.repeat(1000);
+ data.responses.push({...data.responses[0],id:'repeat'});
+ c.assertWebOperator_=()=>{};c.gradeReadData_=()=>data;
+ const profile={base,rules,calendar:[]},full=c.gradePreview(profile),review=c.gradePreview(profile,true);
+ assert.equal(review.revision,full.revision);
+ assert.deepEqual(plain(review.classes),plain(full.classes));
+ assert.equal(review.responses[0].value,'0');
+ assert.equal(review.responses[0].fields,undefined);
+ assert.equal(review.issues[0].responses[0].fields,undefined);
+ assert.ok(JSON.stringify(review).length<JSON.stringify(full).length/4);
+});
+
+test('opening the console only reads answer headers and response details validate the current row',()=>{
+ const e=scoringEnvironment();
+ e.answer.rows[1][3]=0;e.answer.rows[1][6]='回答の本文';
+ e.sheets.set('生徒一覧',new AdminSheet('生徒一覧',[['No','メールアドレス','名前','クラス名','コースID','studentId'],[1,'student@example.com','生徒','授業A','course-a','student-a']]));
+ e.sheets.set('対応表',new AdminSheet('対応表',[['元SS_ID','元シート名','クラス名','courseId','メモ'],[sourceId,'回答 1','授業A','course-a','']]));
+ const reads=[],getRange=e.answer.getRange.bind(e.answer);
+ e.answer.getRange=(row,col,height,width)=>{
+  const range=getRange(row,col,height,width);
+  for(const mode of ['getValues','getDisplayValues']){
+   const read=range[mode];range[mode]=()=>{reads.push([mode,row,height]);return read();};
+  }
+  return range;
+ };
+ const initial=e.c.gradeGetConsole();
+ assert.ok(initial.data.headers.includes('点数'));assert.deepEqual(reads,[['getValues',1,1]]);
+ const p=plain(initial.store.value.draft);p.base.valueHeader='点数';
+ const [response]=e.c.gradePreview(p,true).responses;
+ assert.equal(response.value,'0');reads.length=0;
+ assert.equal(e.c.gradeResponseDetails(response.id,response.fingerprint)['回答'],'回答の本文');
+ assert.deepEqual(reads,[['getValues',1,1],['getValues',2,1],['getDisplayValues',2,1]]);
+ e.answer.rows[1][6]='変更後';
+ assert.throws(()=>e.c.gradeResponseDetails(response.id,response.fingerprint),/回答が変更/);
+});
+
+test('retrying a committed batch after a lost reply returns the preview without another write',()=>{
+ const e=scoringEnvironment();
+ e.c.gradeReadData_=()=>{assert.equal(e.isLocked(),false);return dataset();};
+ const {base,rules}=setup();const profile={base,rules,calendar:[]};
+ const payload={action:'draft',revision:'',profile,preview:true};
+ const first=e.c.gradeSave(payload);
+ const system=e.ss.getSheetByName('システム管理');system.beforeWrite=()=>{throw Error('unexpected write');};
+ const retry=e.c.gradeSave(payload);
+ assert.equal(retry.revision,first.revision);assert.equal(retry.preview.revision,first.preview.revision);
+ assert.throws(()=>e.c.gradeSave({...payload,profile:{...profile,base:{...base,sort:'number'}}}),/設定が変更/);
 });

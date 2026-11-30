@@ -28,7 +28,7 @@ test('classwide lesson allocation is independent of response iteration order',()
  const first=plain(c.gradeBuild_(data,profile));data.responses=[...pair,single];const second=plain(c.gradeBuild_(data,profile));
  const issues=result=>result.issues.map(i=>[i.type,i.email]).sort();
  assert.deepEqual(issues(first),issues(second));
- assert.ok(first.issues.some(i=>i.type==='duplicate'&&i.email==='a@x'),'single answer must also choose its lesson slot');
+ assert.ok(first.issues.some(i=>i.type==='assignment'&&i.email==='a@x'),'single answer must also choose its lesson slot');
 });
 
 test('changing class calendar lesson count invalidates an earlier single-lesson duplicate choice',()=>{
@@ -59,5 +59,35 @@ test('changed answer never silently loses a saved individual correction',()=>{
 });
 test('removing the adopted response cannot silently revive a previously excluded response',()=>{
  const {c,profile,data,response}=setup();data.responses=[response('first'),response('revision')];const issue=c.gradeBuild_(data,profile).issues[0];profile.rules.duplicates=[{key:issue.key,fingerprint:issue.fingerprint,assignments:{first:0,revision:1}}];
- data.responses.pop();assert.ok(c.gradeBuild_(data,profile).issues.some(i=>i.type==='duplicate'));
+ data.responses.pop();assert.ok(c.gradeBuild_(data,profile).issues.some(i=>i.type==='adoption'));
+});
+
+test('a previously adopted first-slot answer needs no review after the other answer moves to another day',()=>{
+ const {c,profile,data,response}=setup();data.responses=[response('first'),response('revision')];
+ const issue=c.gradeBuild_(data,profile).issues[0];
+ profile.rules.duplicates=[{key:issue.key,fingerprint:issue.fingerprint,assignments:{first:1,revision:0}}];
+ profile.rules.answers=[{id:'revision',fingerprint:'revision',to:'2026-09-25',mode:'planned'}];
+ const result=plain(c.gradeBuild_(data,profile));
+ assert.deepEqual(result.issues,[]);
+ assert.deepEqual(result.classes[0].rows[1],['1','A','first','revision']);
+ data.responses[0].fingerprint='edited';
+ assert.ok(c.gradeBuild_(data,profile).issues.some(i=>i.type==='adoption'&&i.date==='2026-09-24'));
+});
+
+test('a previously excluded answer is still held if it shifts to the adopted sheet row',()=>{
+ const {c,profile,data,response}=setup();data.responses=[response('row2'),response('row3')];
+ const issue=c.gradeBuild_(data,profile).issues[0];
+ profile.rules.duplicates=[{key:issue.key,fingerprint:issue.fingerprint,assignments:{row2:1,row3:0}}];
+ data.responses=[{...response('row2'),fingerprint:'excluded answer moved to row 2'}];
+ assert.ok(c.gradeBuild_(data,profile).issues.some(i=>i.type==='adoption'));
+});
+
+test('explicit class lesson count rejects assignments beyond the configured slots',()=>{
+ const {c,profile,data,response}=setup();data.responses=[response('first'),response('revision')];
+ profile.rules.lessons=[{courseId:'a',date:'2026-09-24',count:1}];
+ const issue=c.gradeBuild_(data,profile).issues[0];
+ profile.rules.duplicates=[{key:issue.key,fingerprint:issue.fingerprint,assignments:{first:1,revision:2}}];
+ const result=c.gradeBuild_(data,profile);
+ assert.equal(result.issues[0]?.maxSlot,1);
+ assert.equal(result.classes[0].rows[0].length,3);
 });
