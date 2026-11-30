@@ -285,6 +285,8 @@ test('an inaccessible registered target clears earlier answers and keeps setting
  server.c.SpreadsheetApp.openById=()=>{throw Error('permission denied');};
  const n=p.calls.length;setup.success(server.c.scoringGetSetup());
  assert.deepEqual(p.calls.slice(n).map(call=>call.method),['scoringGetRuleTemplates']);
+ const targetError=p.elements.get('targetListError');
+ assert.equal(targetError.hidden,false);assert.match(targetError.textContent,/シート一覧取得エラー: permission denied/);
  p.calls.at(-1).success(setupTemplate);assert.equal(p.calls.at(-1).method,'scoringGetRules');
  p.calls.at(-1).success({ok:true,rules:[],headers:[]});
  assert.equal(p.h.els.headerRowInput.value,'2');assert.equal(p.h.els.ruleTemplateSelect.value,'講評');
@@ -292,9 +294,34 @@ test('an inaccessible registered target clears earlier answers and keeps setting
  assert.equal(p.h.state.rows.length,0);assert.equal(p.h.state.currentSheet,'');
  for(const id of ['sheetSelect','applyStartBtn','btnPrev','btnNext','btnFlush','btnOpenTargetSpreadsheet'])assert.equal(p.elements.get(id)?.disabled,true,id);
  assert.ok(p.h.els.scoreInputs.every(input=>input.disabled));assert.ok(p.h.els.ruleOutInputs.every(input=>input.disabled));
- assert.match(p.h.els.statusText.textContent,/シート一覧取得エラー: permission denied/);
+ assert.match(targetError.textContent,/シート一覧取得エラー: permission denied/);
  p.h.els.reloadTemplatesBtn.onclick();p.calls.at(-1).success({ok:true,headers:[],templates:[]});
- assert.match(p.h.els.statusText.textContent,/シート一覧取得エラー: permission denied/);
+ assert.match(targetError.textContent,/シート一覧取得エラー: permission denied/);
+});
+
+test('a target lookup error leaves explicit action results visible',()=>{
+ const server=scoringEnvironment(),p=page(),openById=server.c.SpreadsheetApp.openById;
+ server.c.SpreadsheetApp.openById=()=>{throw Error('permission denied');};
+ beginScoringSetup(p).success(server.c.scoringGetSetup());
+ const targetError=p.elements.get('targetListError');
+ assert.equal(targetError.hidden,false);assert.match(targetError.textContent,/シート一覧取得エラー: permission denied/);
+ p.calls.at(-1).success(setupTemplate);
+
+ p.elements.get('saveConfigBtn').onclick();assert.equal(p.calls.at(-1).method,'scoringSetConfig');
+ p.calls.at(-1).failure(Error('書き込みに失敗'));
+ assert.equal(p.h.els.settingsStatus.textContent,'保存エラー: 書き込みに失敗');
+ p.elements.get('saveConfigBtn').onclick();const save=p.calls.at(-1);
+ save.success(server.c.scoringSetConfig(save.payload));
+ assert.equal(p.h.els.settingsStatus.textContent,'保存しました');
+
+ p.window.open=()=>null;p.elements.get('btnOpenRules').onclick();assert.equal(p.calls.at(-1).method,'scoringGetRulesEditUrl');
+ p.calls.at(-1).failure(Error('ルール用シートを開けません'));
+ assert.match(p.h.els.statusText.textContent,/URL取得エラー: ルール用シートを開けません/);
+ assert.match(targetError.textContent,/シート一覧取得エラー: permission denied/);
+
+ server.c.SpreadsheetApp.openById=openById;
+ restoreScoringSetup(p).success(server.c.scoringGetSetup());
+ assert.equal(targetError.hidden,true);assert.equal(targetError.textContent,'');
 });
 
 test('a scoring configuration error retains the failed setup status without loading templates or answers',()=>{

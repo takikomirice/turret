@@ -731,6 +731,7 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
         </div>
       </div>
 
+      <div id="targetListError" class="student-meta" role="alert" style="color:var(--red);overflow-wrap:anywhere" hidden></div>
       <div id="duplicateStatus" class="duplicate-status" role="status"></div>
       <div class="answers" id="answers" aria-label="回答表示（スクロール）">
       </div>
@@ -1128,11 +1129,6 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
       // 保存状態の表示（3段階: 保存済み / ローカル保存済み（未送信） / 送信中・送信失敗）
       function setStatus(text, type) {
         if (!els.statusText) return;
-        // テンプレートの取得結果で採点対象のエラーを消さない。
-        if (state.setupTargetError) {
-          text = 'シート一覧取得エラー: ' + state.setupTargetError;
-          type = 'error';
-        }
         els.statusText.textContent = '状態: ' + text;
         // 状態タイプに応じた色分け: ok=緑（保存済み）、local/dirty=オレンジ（未送信）、sending=青（送信中）、error=赤（エラー）、info=グレー（情報）
         var color = 'var(--muted)'; // デフォルト
@@ -4560,7 +4556,9 @@ function initHelpPopovers_() {
         // 読み直し前の回答とルールが遅れて到着しても反映しない。
         state.loadRequestId = (state.loadRequestId || 0) + 1;
         state.templateGeneration++;
-        state.setupTargetError = '';
+        var targetListError = $('targetListError');
+        targetListError.hidden = true;
+        targetListError.textContent = '';
         state.loading = true;
         var targetControls = [els.sheetSelect, els.startRowInput, els.startFromLastRowCheckbox,
           els.navOpenTargetSpreadsheet, els.openTargetSpreadsheetBtn, els.navFlush,
@@ -4586,7 +4584,6 @@ function initHelpPopovers_() {
             if (requestId !== state.setupRequestId) return;
             var cfg = setup.config;
             state.config = cfg;
-            state.setupTargetError = setup.targetError;
             state.targets = {};
             state.sheetNames = [];
             els.sheetSelect.innerHTML = '';
@@ -4621,7 +4618,11 @@ function initHelpPopovers_() {
             loadRuleTemplates_(cfg.ruleTemplateId);
             updateRulesPanelTitle_();
             if (state.currentSheet) loadInitData();
-            else setStatus('対象の回答シートがありません', 'info');
+            else if (setup.targetError) {
+              els.statusText.textContent = '';
+              targetListError.textContent = 'シート一覧取得エラー: ' + setup.targetError;
+              targetListError.hidden = false;
+            } else setStatus('対象の回答シートがありません', 'info');
           })
           .withFailureHandler(function (err) {
             if (requestId !== state.setupRequestId) return;
