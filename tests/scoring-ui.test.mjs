@@ -547,6 +547,37 @@ test('pending re-evaluation is saved under the old target before switching sheet
  assert.equal(p.h.loadPendingEditFromLocalStorage('["book",1]',2).comment,'auto A');assert.equal(p.h.loadPendingEditFromLocalStorage('["other-book",2]',2),null);
 });
 test('explicit re-evaluation marks its generated feedback dirty',()=>{const p=rulesPage();p.h.handleScoresChanged();p.h.finishPendingFeedback_();assert.equal(p.h.state.dirty,true);});
+for (const phase of ['scheduled','waiting for rules']) test('initial template listing preserves earlier score feedback '+phase,()=>{
+ const server=scoringEnvironment(),p=page();
+ server.c.scoringSetConfig({ruleTemplateId:'講評',nameCol:'B',displayCols:['G'],scoreCols:['D'],commentCol:'E'});
+ const templates=receiveScoringSetup(p,beginScoringSetup(p),server);
+ loadFromServer(p,server);
+ assert.equal(p.h.state.rows.length,1);
+ p.h.els.scoreInputs[0].value='4';
+ p.h.els.scoreInputs[0].oninput();
+ if(phase==='waiting for rules'){
+  assert.equal(p.h.saveCurrentRow(),false);
+  assert.match(p.h.els.statusText.textContent,/ルールを取得してから保存/);
+ }
+ templates.success(setupTemplate);
+ let rules=p.calls.at(-1);assert.equal(rules.method,'scoringGetRules');assert.equal(rules.payload.templateId,'講評');
+ if(phase==='waiting for rules'){
+  const oldRules=rules,frame=p.elements.get('ruleBuilderFrame');
+  frame.contentWindow={};
+  p.events['window:message']({source:frame.contentWindow,data:{type:'template-table-saved'}});
+  const refresh=p.calls.at(-1);assert.equal(refresh.method,'scoringGetRuleTemplates');
+  refresh.success(setupTemplate);
+  rules=p.calls.at(-1);assert.equal(rules.method,'scoringGetRules');assert.notEqual(rules,oldRules);
+  oldRules.success({ok:true,headers:['whenExpr','message'],rules:[{whenExpr:'',message:'古い講評'}]});
+  assert.equal(p.h.els.ruleOutInputs[0].value,'');
+ }
+ rules.success({ok:true,headers:['whenExpr','message'],rules:[{whenExpr:'score1 >= 4',message:'入力した点数の講評'}]});
+ p.h.finishPendingFeedback_();
+ assert.equal(p.h.els.ruleOutInputs[0].value,'入力した点数の講評');
+ assert.equal(p.h.saveCurrentRow(),true);
+ assert.equal(p.h.loadPendingEditFromLocalStorage(p.h.state.currentSheet,2).comment,'入力した点数の講評');
+});
+
 test('unavailable rules preserve feedback and delay saving until the same row can be evaluated',()=>{
  const p=rulesPage();p.h.els.ruleOutInputs[0].value='existing';p.h.loadCurrentTemplateRules('test');const request=p.calls.at(-1);
  p.h.handleScoresChanged();p.h.finishPendingFeedback_();assert.equal(p.h.els.ruleOutInputs[0].value,'existing');assert.equal(p.h.saveCurrentRow(),false);
