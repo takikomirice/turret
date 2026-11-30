@@ -625,7 +625,8 @@ const browserRpcs = new Set([
   'getWebConsoleBootstrap', 'getAdminConsoleData', 'getAdminConsoleSnapshot', 'getAutomationState', 'getFormConsoleData',
   'saveSetupSection', 'saveSetupSections', 'previewMessageTemplate', 'previewAdminMessage', 'runAdminAction',
   'gradeGetConsole', 'gradePreview', 'gradeSave', 'gradeDownload', 'gradeResponseDetails',
-  'scoringGetConfig', 'scoringGetTargets', 'scoringGetSetup', 'scoringGetInitData', 'scoringGetRuleTemplates', 'scoringGetRules', 'scoringSaveRows'
+  'scoringGetBootstrap', 'scoringGetConfig', 'scoringGetTargets', 'scoringGetSetup', 'scoringGetInitData',
+  'scoringGetRuleTemplates', 'scoringGetRules', 'scoringSaveRows'
 ]);
 
 export async function startBrowser(executable, {rpcDelayMs = 0, targetListDelayMs = 0} = {}) {
@@ -676,8 +677,7 @@ export async function startBrowser(executable, {rpcDelayMs = 0, targetListDelayM
         let payload;
         try {
           assert.ok(browserRpcs.has(method), '計測で扱う RPC: ' + method);
-          const value = method === 'getWebConsoleBootstrap'
-            ? {connected: true, spreadsheetId: backend.ss.getId()} : backend.c[method](...args);
+          const value = backend.c[method](...args);
           payload = {value};
         } catch (error) {
           payload = {error: String(error.message ?? error)};
@@ -932,6 +932,8 @@ export async function browserSequence({operation, profile, corrections, config, 
 export async function runBrowserTrial({browser, createFixture, source, operation, scenario, scope = 'all', saveSizes = [1, 25, 100],
   templateRules = 0, templateTextLength = 40, startFromLast = false}) {
   const {env, profile, expected} = createFixture(scenario, {source});
+  // 単独RPCと採点起動RPCで同じ接続情報を使う。
+  env.c.getWebConsoleBootstrap = () => ({connected: true, spreadsheetId: env.ss.getId()});
   const scoped = selectScope(profile, expected, scope);
   const config = JSON.parse(env.props.get('APP_CONFIG'));
   config.bookId = env.ss.getId();
