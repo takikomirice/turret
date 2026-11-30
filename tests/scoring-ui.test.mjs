@@ -28,13 +28,18 @@ test('scoring settings and template packs download the shared JSON files with se
 });
 
 test('scoring imports inspect before confirmation and apply only the inspected file revision',()=>{
- const p=page();p.events.DOMContentLoaded();p.h.state.config={};const prompts=[];
+ const server=scoringEnvironment(),p=page();beginScoringSetup(p).success(server.c.scoringGetSetup());const prompts=[];
  p.c.FileReader=class {readAsText(){this.onload({target:{result:'{"config":{}}'}});}};
  p.window.confirm=text=>{prompts.push(text);return true;};
  const input=p.elements.get('importConfigFileInput');input.files=[{size:13}];input.onchange({target:input});
  const inspection=p.calls.at(-1);assert.equal(inspection.method,'inspectConfigurationFile');assert.deepEqual(inspection.args,['scoring','{"config":{}}']);assert.equal(prompts.length,0);
  inspection.success({summary:'採点設定を置き換えます',warnings:['列を確認してください'],revision:'file-revision'});
  const apply=p.calls.at(-1);assert.equal(apply.method,'applyConfigurationFile');assert.deepEqual(apply.args,['scoring','{"config":{}}','file-revision']);assert.match(prompts[0],/置き換え/);assert.match(prompts[0],/列を確認/);
+ server.c.scoringSetConfig({startRow:3,slotLabels:['インポート済み']});
+ const n=p.calls.length;apply.success({message:'インポート完了'});
+ assert.deepEqual(p.calls.slice(n).map(call=>call.method),['scoringGetSetup']);
+ p.calls.at(-1).success(server.c.scoringGetSetup());
+ assert.equal(p.h.state.config.slotLabels[0],'インポート済み');assert.equal(p.calls.at(-1).payload.startRow,3);
 });
 
 test('template import cancellation and oversized file selection do not apply or discard grading edits',()=>{
@@ -209,10 +214,93 @@ test('a stale load error cannot overwrite a newer successful view',()=>{
  stale.failure(Error('stale'));assert.equal(p.elements.get('statusText').textContent,status);
 });
 
-test('the independent grading page initializes without removed standalone connection controls',()=>{
- const p=page();p.events.DOMContentLoaded();assert.equal(p.calls[0].method,'getWebConsoleBootstrap');
+function beginScoringSetup(p){
+ p.events.DOMContentLoaded();assert.equal(p.calls[0].method,'getWebConsoleBootstrap');
  p.calls[0].success({connected:true,spreadsheetId:'operation',settingsUrl:'https://script.google.com/macros/s/test/exec',url:'https://docs.google.com/spreadsheets/d/operation/edit'});
- assert.equal(p.calls[1].method,'scoringGetConfig');assert.match(p.elements.get('scoringSettingsLink').href,/\/exec$/);
+ assert.deepEqual(p.calls.map(call=>call.method),['getWebConsoleBootstrap','scoringGetSetup']);
+ return p.calls[1];
+}
+
+function restoreScoringSetup(p){
+ p.window.confirm=()=>true;p.elements.get('restoreConfigBtn').onclick();
+ const restore=p.calls.at(-1);assert.equal(restore.method,'scoringRestoreLatestConfigBackup');
+ const n=p.calls.length;restore.success({});
+ assert.deepEqual(p.calls.slice(n).map(call=>call.method),['scoringGetSetup']);
+ return p.calls.at(-1);
+}
+
+const setupTemplate={ok:true,headers:['templateId','enabled','name'],templates:[{templateId:'講評',enabled:true,name:'授業の講評'}]};
+
+for(const templateId of ['', '講評'])test('initial grading setup uses one request and preserves the selected template: '+(templateId || 'none'),()=>{
+ const server=scoringEnvironment(),p=page();server.c.scoringSetConfig({ruleTemplateId:templateId,startRow:2,displayCols:['G'],scoreCols:['D']});
+ const setup=beginScoringSetup(p);assert.match(p.elements.get('scoringSettingsLink').href,/\/exec$/);
+ setup.success(server.c.scoringGetSetup());
+ assert.deepEqual(p.calls.slice(2).map(call=>call.method),['scoringGetRuleTemplates','scoringGetInitData']);
+ const answers=p.calls.at(-1);answers.success(server.c.scoringGetInitData(answers.payload));
+ p.calls[2].success(setupTemplate);
+ if(templateId){
+  const rules=p.calls.at(-1);assert.equal(rules.method,'scoringGetRules');assert.equal(rules.payload.templateId,templateId);
+  rules.success({ok:true,rules:[],headers:[]});assert.equal(p.h.state.currentRulesResult.ok,true);
+ }else assert.equal(p.calls.length,4);
+ assert.equal(p.h.els.ruleTemplateSelect.value,templateId);
+ assert.equal(p.h.state.rows.length,1);assert.equal(p.h.els.sheetSelect.disabled,false);
+ assert.equal(p.h.els.scoreInputs[0].disabled,false);
+});
+
+test('restoring scoring settings ignores old setup, answer and template responses',()=>{
+ const server=scoringEnvironment(),p=page();
+ server.c.scoringSetConfig({startRow:1,displayCols:['G'],slotLabels:['バックアップ','','','','']});
+ server.c.scoringImportConfig({config:{...server.c.scoringGetConfig(),startRow:2,slotLabels:['インポート済み','','','','']}});
+ const oldResponse=server.c.scoringGetSetup();beginScoringSetup(p).success(oldResponse);
+ const oldTemplates=p.calls[2],oldAnswers=p.calls[3],oldRows=server.c.scoringGetInitData(oldAnswers.payload);
+ const oldSetup=restoreScoringSetup(p),newSetup=restoreScoringSetup(p);
+ server.c.scoringRestoreLatestConfigBackup();newSetup.success(server.c.scoringGetSetup());
+ assert.equal(p.calls.at(-1).payload.startRow,1);
+ p.calls.at(-1).success(server.c.scoringGetInitData(p.calls.at(-1).payload));
+ p.calls.at(-2).success(setupTemplate);
+ const status=p.h.els.statusText.textContent,n=p.calls.length;
+ oldSetup.success(oldResponse);
+ oldTemplates.success(setupTemplate);
+ oldAnswers.success(oldRows);
+ assert.equal(p.calls.length,n);assert.equal(p.h.state.config.startRow,1);assert.equal(p.h.state.config.slotLabels[0],'バックアップ');
+ assert.equal(p.h.els.statusText.textContent,status);
+ assert.deepEqual(p.h.els.ruleTemplateSelect.children.map(option=>option.textContent),['（未選択）','授業の講評']);
+});
+
+test('an empty target list reports that no answer sheets are available',()=>{
+ const server=scoringEnvironment(),p=page();server.source.sheets.delete(server.answer.name);
+ beginScoringSetup(p).success(server.c.scoringGetSetup());
+ assert.equal(p.calls.at(-1).method,'scoringGetRuleTemplates');
+ assert.equal(p.h.els.sheetSelect.disabled,true);assert.equal(p.h.els.saveConfigBtn.disabled,false);
+ assert.match(p.h.els.statusText.textContent,/対象の回答シートがありません/);
+});
+
+test('an inaccessible registered target clears earlier answers and keeps settings and templates usable',()=>{
+ const server=scoringEnvironment(),p=page();
+ beginScoringSetup(p).success(server.c.scoringGetSetup());
+ const answers=p.calls.at(-1);answers.success(server.c.scoringGetInitData(answers.payload));
+ assert.equal(p.h.state.rows.length,1);
+ const setup=restoreScoringSetup(p);
+ server.c.scoringSetConfig({headerRow:2,ruleTemplateId:'講評',ruleOutputSlots:[{target:'講評',col:'E',enabled:true}]});
+ server.c.SpreadsheetApp.openById=()=>{throw Error('permission denied');};
+ const n=p.calls.length;setup.success(server.c.scoringGetSetup());
+ assert.deepEqual(p.calls.slice(n).map(call=>call.method),['scoringGetRuleTemplates']);
+ p.calls.at(-1).success(setupTemplate);assert.equal(p.calls.at(-1).method,'scoringGetRules');
+ p.calls.at(-1).success({ok:true,rules:[],headers:[]});
+ assert.equal(p.h.els.headerRowInput.value,'2');assert.equal(p.h.els.ruleTemplateSelect.value,'講評');
+ assert.equal(p.h.els.saveConfigBtn.disabled,false);assert.equal(p.h.state.currentRulesResult.ok,true);
+ assert.equal(p.h.state.rows.length,0);assert.equal(p.h.state.currentSheet,'');
+ for(const id of ['sheetSelect','applyStartBtn','btnPrev','btnNext','btnFlush','btnOpenTargetSpreadsheet'])assert.equal(p.elements.get(id)?.disabled,true,id);
+ assert.ok(p.h.els.scoreInputs.every(input=>input.disabled));assert.ok(p.h.els.ruleOutInputs.every(input=>input.disabled));
+ assert.match(p.h.els.statusText.textContent,/シート一覧取得エラー: permission denied/);
+ p.h.els.reloadTemplatesBtn.onclick();p.calls.at(-1).success({ok:true,headers:[],templates:[]});
+ assert.match(p.h.els.statusText.textContent,/シート一覧取得エラー: permission denied/);
+});
+
+test('a scoring configuration error retains the failed setup status without loading templates or answers',()=>{
+ const p=page();beginScoringSetup(p).failure(Error('保存済みの採点設定を読み取れません'));
+ assert.equal(p.calls.length,2);assert.match(p.h.els.statusText.textContent,/設定取得エラー: 保存済みの採点設定を読み取れません/);
+ assert.equal(p.h.els.applyStartBtn.disabled,true);
 });
 
 test('comparison escapes student content and clearly shows held and returned states',()=>{

@@ -42,6 +42,28 @@ test('deleted, unregistered, missing and internal target selectors are rejected 
 });
 
 test('an inaccessible registered workbook is an error, not an empty candidate list',()=>{
- const e=scoringEnvironment();e.c.SpreadsheetApp.openById=()=>{throw Error('permission denied');};
+ const e=scoringEnvironment();e.c.scoringSetConfig({startRow:4,ruleTemplateId:'講評'});
+ e.c.SpreadsheetApp.openById=()=>{throw Error('permission denied');};
  assert.throws(()=>e.c.scoringGetTargets(),/permission denied/);
+ const setup=e.c.scoringGetSetup();
+ assert.equal(setup.config.startRow,4);assert.equal(setup.config.ruleTemplateId,'講評');
+ assert.equal(setup.targets.length,0);assert.equal(setup.targetError,'permission denied');
+});
+
+test('scoring setup returns the existing configuration and candidates, including an empty list',()=>{
+ const e=scoringEnvironment(),plain=value=>JSON.parse(JSON.stringify(value));
+ assert.deepEqual(plain(e.c.scoringGetSetup()),{config:plain(e.c.scoringGetConfig()),targets:plain(e.c.scoringGetTargets()),targetError:''});
+ e.source.sheets.delete(e.answer.name);
+ assert.deepEqual(plain(e.c.scoringGetSetup()),{config:plain(e.c.scoringGetConfig()),targets:[],targetError:''});
+});
+
+test('scoring setup authorizes before reading and rejects unreadable configuration before opening targets',()=>{
+ const e=scoringEnvironment();let opened=0;
+ e.c.SpreadsheetApp.openById=()=>{opened++;throw Error('permission denied');};
+ e.props.set('TURRET_SCORING_CONFIG','{broken');
+ e.c.Session.getActiveUser=()=>({getEmail:()=> 'other@example.com'});
+ assert.throws(()=>e.c.scoringGetSetup(),/本人/);
+ e.c.Session.getActiveUser=e.c.Session.getEffectiveUser;
+ assert.throws(()=>e.c.scoringGetSetup(),/採点設定を読み取れません/);
+ assert.equal(opened,0);
 });

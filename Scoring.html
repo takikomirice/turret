@@ -1128,6 +1128,11 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
       // 保存状態の表示（3段階: 保存済み / ローカル保存済み（未送信） / 送信中・送信失敗）
       function setStatus(text, type) {
         if (!els.statusText) return;
+        // テンプレートの取得結果で採点対象のエラーを消さない。
+        if (state.setupTargetError) {
+          text = 'シート一覧取得エラー: ' + state.setupTargetError;
+          type = 'error';
+        }
         els.statusText.textContent = '状態: ' + text;
         // 状態タイプに応じた色分け: ok=緑（保存済み）、local/dirty=オレンジ（未送信）、sending=青（送信中）、error=赤（エラー）、info=グレー（情報）
         var color = 'var(--muted)'; // デフォルト
@@ -1679,7 +1684,7 @@ function initHelpPopovers_() {
       function updateColumnDisabledState(index, checked) {
         if (index < 0 || index >= els.scoreInputs.length) return;
         var input = els.scoreInputs[index];
-        input.disabled = checked;
+        input.disabled = checked || state.loading || !state.currentSheet;
       }
 
       function persistStartRow_() {
@@ -2243,10 +2248,12 @@ function initHelpPopovers_() {
 
       function loadRuleTemplates_(selectedTemplateId) {
         if (!els.ruleTemplateSelect) return;
+        var setupRequestId = state.setupRequestId;
         els.ruleTemplateSelect.innerHTML = '<option value="">読み込み中...</option>';
 
         google.script.run
           .withSuccessHandler(function (res) {
+            if (setupRequestId !== state.setupRequestId) return;
             var current = String(selectedTemplateId || (state.config && state.config.ruleTemplateId) || '').trim();
             var options = [];
             var seen = {};
@@ -2352,6 +2359,7 @@ function initHelpPopovers_() {
             }
           })
           .withFailureHandler(function (err) {
+            if (setupRequestId !== state.setupRequestId) return;
             // 失敗時は必ず「(取得失敗)」1項目に置換し、再試行UIを表示
             var errorMsg = err && err.message ? String(err.message).substring(0, 40) : 'エラー';
             els.ruleTemplateSelect.innerHTML = '<option value="">(取得失敗: ' + errorMsg + ')</option>';
@@ -3456,7 +3464,7 @@ function initHelpPopovers_() {
             els.ruleOutRows[i].style.display = (s && s.enabled) ? '' : 'none';
           }
           if (els.ruleOutInputs && els.ruleOutInputs[i]) {
-            var enableEdit = !!(s && s.enabled);
+            var enableEdit = !!(s && s.enabled && state.currentSheet && !state.loading);
             els.ruleOutInputs[i].disabled = !enableEdit;
             els.ruleOutInputs[i].style.backgroundColor = enableEdit ? 'var(--input-bg)' : 'var(--disabled-bg)';
           }
@@ -4546,17 +4554,61 @@ function initHelpPopovers_() {
 
 
       function initSheetsAndConfig() {
+        if (!preserveCurrentEdit_()) return;
+        var requestId = (state.setupRequestId || 0) + 1;
+        state.setupRequestId = requestId;
+        // 読み直し前の回答とルールが遅れて到着しても反映しない。
+        state.loadRequestId = (state.loadRequestId || 0) + 1;
+        state.templateGeneration++;
+        state.setupTargetError = '';
+        state.loading = true;
+        var targetControls = [els.sheetSelect, els.startRowInput, els.startFromLastRowCheckbox,
+          els.navOpenTargetSpreadsheet, els.openTargetSpreadsheetBtn, els.navFlush,
+          els.reapplyRulesBtn, els.reapplyRulesBtn2, els.reapplyRulesBtn3].concat(els.colChecks);
+        targetControls.concat([els.navPrev, els.navNext, els.applyStartBtn, els.saveConfigBtn], els.scoreInputs, els.ruleOutInputs)
+          .forEach(function (el) { if (el) el.disabled = true; });
+        updateNameRefreshButton_();
         setStatus('初期化中...', 'info');
 
-        // Config/Rules先行で実行（採点対象スプシに依存しない）
+        function clearScoringRows() {
+          state.loading = false;
+          state.currentSheet = '';
+          state.rows = [];
+          state.headers = [];
+          state.allHeaders = [];
+          state.review = null;
+          renderCurrentRow();
+          updateNameRefreshButton_();
+        }
+
         google.script.run
-          .withSuccessHandler(function (cfg) {
+          .withSuccessHandler(function (setup) {
+            if (requestId !== state.setupRequestId) return;
+            var cfg = setup.config;
             state.config = cfg;
+            state.setupTargetError = setup.targetError;
+            state.targets = {};
+            state.sheetNames = [];
+            els.sheetSelect.innerHTML = '';
+            setup.targets.forEach(function (target) {
+              state.targets[target.key] = target;
+              state.sheetNames.push(target.key);
+              var opt = document.createElement('option');
+              opt.value = target.key;
+              opt.textContent = target.label;
+              els.sheetSelect.appendChild(opt);
+            });
+            if (state.sheetNames.length) {
+              if (!state.targets[state.currentSheet]) state.currentSheet = state.sheetNames[0];
+              els.sheetSelect.value = state.currentSheet;
+              targetControls.forEach(function (el) { if (el) el.disabled = false; });
+            } else {
+              clearScoringRows();
+            }
             els.startRowInput.value = cfg.startRow || 2;
+            clearCurrentTemplate();
             fillSettingsForm(cfg);
-            applySlotLabelsToUI_(cfg);
-            // ルール出力スロット（初期は設定のみで解決）
-            applyRuleOutputSlotsToUI_(resolveRuleOutputSlots_(cfg, [], []));
+            els.saveConfigBtn.disabled = false;
             if (!state.colChecksFromConfigApplied && cfg && Array.isArray(cfg.colChecks)) {
               applyColChecksToUI_(cfg.colChecks);
               state.colChecksFromConfigApplied = true;
@@ -4566,57 +4618,21 @@ function initHelpPopovers_() {
               saveUiPrefs_({ startFromLastRow: !!cfg.startFromLastRow });
             }
 
-            // テンプレ一覧を取得（採点対象未設定でも成功しうる）
-            // 注意: renderRulesSummaryはloadRuleTemplates_の成功ハンドラ内で呼び出される
             loadRuleTemplates_(cfg.ruleTemplateId);
-
-            // タイトルを更新（テンプレ読み込み完了後にも更新される）
             updateRulesPanelTitle_();
-
-            // 採点対象スプシのシート一覧を並行取得（失敗してもテンプレ表示は維持）
-            google.script.run
-              .withSuccessHandler(function (names) {
-                state.targets={};
-                (names || []).forEach(function(target){state.targets[target.key]=target;});
-                state.sheetNames = (names || []).map(function(target){return target.key;});
-                els.sheetSelect.innerHTML = '';
-                state.sheetNames.forEach(function (name, idx) {
-                  var opt = document.createElement('option');
-                  opt.value = name;
-                  opt.textContent = state.targets[name].label;
-                  els.sheetSelect.appendChild(opt);
-                  if (idx === 0) state.currentSheet = state.currentSheet || name;
-                });
-
-                // 採点対象スプシが設定済みなら「採点スプシへ」を有効化
-                if (els.navOpenTargetSpreadsheet) {
-                  els.navOpenTargetSpreadsheet.disabled = (state.sheetNames.length === 0);
-                }
-
-                if (!state.currentSheet && cfg.sheetName) {
-                  state.currentSheet = cfg.sheetName;
-                }
-                if (state.currentSheet) {
-                  els.sheetSelect.value = state.currentSheet;
-                }
-
-                if(state.sheetNames.length)loadInitData();else {state.currentSheet='';state.rows=[];renderCurrentRow();setStatus('対象の回答シートがありません','info');}
-              })
-              .withFailureHandler(function (err) {
-                setStatus('シート一覧取得エラー: ' + (err && err.message ? err.message : err), 'error');
-                // 採点対象未設定の可能性が高いので採点操作を無効化
-                if (els.navPrev) els.navPrev.disabled = true;
-                if (els.navNext) els.navNext.disabled = true;
-                if (els.applyStartBtn) els.applyStartBtn.disabled = true;
-                if (els.navOpenTargetSpreadsheet) els.navOpenTargetSpreadsheet.disabled = true;
-                // シート一覧取得失敗してもテンプレは表示維持（設定用スプシ参照のため）
-              })
-              .scoringGetTargets();
+            if (state.currentSheet) loadInitData();
+            else setStatus('対象の回答シートがありません', 'info');
           })
           .withFailureHandler(function (err) {
+            if (requestId !== state.setupRequestId) return;
+            state.config = null;
+            state.targets = {};
+            state.sheetNames = [];
+            els.sheetSelect.innerHTML = '';
+            clearScoringRows();
             setStatus('設定取得エラー: ' + (err && err.message ? err.message : err), 'error');
           })
-          .scoringGetConfig();
+          .scoringGetSetup();
       }
 
       if (typeof window !== 'undefined' && window.__SCORING_TOOL_ENABLE_TEST_HOOKS__) {
