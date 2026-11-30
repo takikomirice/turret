@@ -602,7 +602,7 @@ function browserBridge() {
 }
 
 const browserRpcs = new Set([
-  'getWebConsoleBootstrap', 'getAdminConsoleData', 'getAutomationState', 'getFormConsoleData',
+  'getWebConsoleBootstrap', 'getAdminConsoleData', 'getAdminConsoleSnapshot', 'getAutomationState', 'getFormConsoleData',
   'saveSetupSection', 'saveSetupSections', 'previewMessageTemplate', 'previewAdminMessage', 'runAdminAction',
   'gradeGetConsole', 'gradePreview', 'gradeSave', 'gradeDownload', 'gradeResponseDetails',
   'scoringGetConfig', 'scoringGetTargets', 'scoringGetInitData', 'scoringGetRuleTemplates', 'scoringGetRules', 'scoringSaveRows'
