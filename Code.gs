@@ -1172,12 +1172,14 @@ function scoringPasteToRuleCell(text) {
 }
 
 /** コンテナに紐付くコピーは自身を使う。Web・単独トリガーでは明示された対象を使う。 */
-function getAppSpreadsheet_() {
+function getAppSpreadsheet_(opened) {
   const active = SpreadsheetApp.getActiveSpreadsheet();
   if (active) return active;
   const id = PropertiesService.getScriptProperties().getProperty('TURRET_WEB_TARGET');
   if (!id) throw new Error('運用スプレッドシートが未接続です。Web画面で新規作成するか、スプシのメニューから接続してください。');
-  return SpreadsheetApp.openById(id);
+  if(!opened)return SpreadsheetApp.openById(id);
+  if(!opened.has(id))opened.set(id,SpreadsheetApp.openById(id));
+  return opened.get(id);
 }
 
 /** 更新入口で共通ロックを使用する。対話ダイアログは呼び出し元で解放後に表示する。 */
@@ -2648,8 +2650,8 @@ function updateFormStatus_(config, ssId, sheetName, rowIndex, status, invocation
   }
 }
 
-function getStudentSheet_() {
-  const ss = getAppSpreadsheet_();
+function getStudentSheet_(opened) {
+  const ss = getAppSpreadsheet_(opened);
   const sheet = ss.getSheetByName(STUDENT_SHEET_NAME);
   if (!sheet) {
     throw new Error('生徒一覧シートが見つかりません: ' + STUDENT_SHEET_NAME);
@@ -3435,9 +3437,9 @@ function sendMessagesUnlocked_() {
     if (!scoringMayReturn_(scoringGuard,responseKey)) { reviewCount++;continue; }
 
     // スクリプトのロックはシートの手編集を止めないため、投稿ごとに名簿を読み直す。
-    const currentRoster=new Map();
-    readStudentRosterRecords_(getStudentSheet_()).forEach(function(s){if(!s.excluded)currentRoster.set(s.key,s);});
-    const recipient=currentRoster.get(makeStudentLookupKey_(courseId,email));
+    // ブックを使い回しても、投稿ごとに生徒一覧を取得し直し、全行を検証する。
+    const recipientKey=makeStudentLookupKey_(courseId,email);
+    const recipient=readStudentRosterRecords_(getStudentSheet_(formStatusCache.spreadsheets)).find(function(s){return !s.excluded && s.key===recipientKey;});
     if(!recipient || recipient.studentId!==studentId) {
       statusCell.setValue(SEND_REVIEW_STATUS);
       errorSheet.appendRow([new Date(),SEND_SHEET_NAME,r+1,email,SEND_REVIEW_STATUS,'ROSTER_RECIPIENT_CHANGED','生徒が名簿から削除・除外されたか、studentIdが変更されています。宛先を確認してください。']);

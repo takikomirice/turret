@@ -100,6 +100,46 @@ test('normal import, prepare and send keep the existing row layout and recipient
   assert.equal(e.messages.length, 1);
 });
 
+test('web return reuses the book and checks the freshly fetched roster sheet before each post', () => {
+  const e = environment(), {c} = e, book = c.SpreadsheetApp.getActiveSpreadsheet(), operationId = 'web-operation';
+  const roster = e.sheets.get('生徒一覧'), send = e.sheets.get('送信シート');
+  roster.rows.push([2, 'second@example.invalid', '生徒2', '授業', 'course-1', 'student-2']);
+  e.source.rows.push(['second@example.invalid', '生徒2', '', 'B']);
+  send.rows.push([...sendRow], [...sendRow]);
+  Object.assign(send.rows[2], {2: 3, 3: 2, 4: 'second@example.invalid', 5: '生徒2', 8: 'student-2'});
+  const read = c.getStudentSheet_, open = c.SpreadsheetApp.openById, props = c.PropertiesService.getScriptProperties;
+  let lookingUpRoster = false, rosterLookups = 0, rosterBookOpens = 0;
+  c.getStudentSheet_ = (...args) => {
+    lookingUpRoster = true;
+    rosterLookups++;
+    try { return read(...args); } finally { lookingUpRoster = false; }
+  };
+  c.SpreadsheetApp.getActiveSpreadsheet = () => null;
+  c.PropertiesService.getScriptProperties = () => ({getProperty: key => key === 'TURRET_WEB_TARGET' ? operationId : props().getProperty(key)});
+  c.SpreadsheetApp.openById = id => {
+    if (id !== operationId) return open(id);
+    if (lookingUpRoster) rosterBookOpens++;
+    return book;
+  };
+  const post = c.Classroom.Courses.Announcements.create;
+  c.Classroom.Courses.Announcements.create = (...args) => {
+    const result = post(...args);
+    const changed = new Sheet('生徒一覧', roster.rows);
+    changed.rows[2][5] = 'new-student-id';
+    e.sheets.set('生徒一覧', changed);
+    return result;
+  };
+  c.sendMessages();
+  assert.equal(rosterLookups, 2);
+  assert.equal(rosterBookOpens, 1);
+  assert.equal(e.posts.length, 1);
+  assert.equal(send.rows[1][9], '済');
+  assert.equal(send.rows[2][9], '送信確認待ち');
+  assert.ok(e.sheets.get('エラー').rows.some(row => row[5] === 'ROSTER_RECIPIENT_CHANGED'));
+  c.sendMessages();
+  assert.equal(e.posts.length, 1);
+});
+
 test('retry import after a source status failure does not append the response twice', () => {
   const e = environment();
   e.source.beforeWrite = () => { throw Error('source permission denied'); };
