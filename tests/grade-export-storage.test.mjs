@@ -27,6 +27,24 @@ function addSheet(e,name,rows) {
  e.sheets.set(name,sheet);return sheet;
 }
 
+test('grade saving reuses the initial management rows and reads back both write stages',()=>{
+ const {e,p}=setup();
+ const original=save(e,p),sheet=e.sheets.get('システム管理'),reads=[];
+ const getRange=sheet.getRange.bind(sheet);
+ sheet.getRange=(...args)=>{
+  const range=getRange(...args),read=range.getDisplayValues;
+  range.getDisplayValues=()=>{if(args[0]===2)reads.push(sheet.rows.find(row=>row[1]==='grade:head')?.[2]);return read();};
+  return range;
+ };
+ p.base.sort='number';
+ const next=e.c.gradeSave({action:'draft',profile:p,revision:original.revision});
+ assert.equal(reads.length,3);
+ assert.equal(JSON.parse(reads[0]).generation,original.revision);
+ assert.equal(JSON.parse(reads[1]).generation,original.revision);
+ assert.equal(JSON.parse(reads[2]).generation,next.revision);
+ assert.equal(next.value.draft.base.sort,'number');
+});
+
 for(const kind of kinds)test(kind+' export auto-detects and round trips without including answer data',()=>{
  const {e,p}=setup();save(e,p);const file=e.c.exportConfigurationFile(kind),payload=JSON.parse(file.json),target=scoringEnvironment();
  const answers=plain(target.answer.rows);assert.match(file.filename,new RegExp('^turret-'+kind+'-'));

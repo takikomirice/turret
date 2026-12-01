@@ -60,6 +60,34 @@ test('preview revision is independent of RPC object property ordering',()=>{
  assert.equal(c.gradePreview(p).revision,c.gradePreview(reverse(p)).revision);
 });
 
+test('preview and ZIP reuse a book timezone and equivalent date cells only inside each read',()=>{
+ const e=scoringEnvironment(),c=e.c;
+ const second=new AdminSheet('回答 2',[e.answer.rows[0],['second@example.com','別クラス','','4','','','']]);
+ e.source.sheets.set(second.name,second);
+ e.sheets.set('生徒一覧',new AdminSheet('生徒一覧',[
+  ['メールアドレス','名前','コースID'],['student@example.com','生徒','course-a'],['second@example.com','別クラス','course-b']
+ ]));
+ e.sheets.set('対応表',new AdminSheet('対応表',[
+  ['元SS_ID','元シート名','クラス名','courseId','メモ'],[sourceId,e.answer.name,'授業A','course-a',''],[sourceId,second.name,'授業B','course-b','']
+ ]));
+ const time=new Date('2026-09-28T22:00:00Z');e.answer.rows[1][5]=new Date(time);second.rows[1][5]=new Date(time);
+ let zone='Asia/Tokyo',timezones=0,formatted=0;
+ e.source.book.getSpreadsheetTimeZone=()=>{timezones++;return zone;};
+ c.Utilities.formatDate=(date,usedZone)=>{formatted++;return new Intl.DateTimeFormat('en-CA',{timeZone:usedZone,year:'numeric',month:'2-digit',day:'2-digit'}).format(date);};
+ c.Utilities.newBlob=(text,mime,name)=>({getName:()=>name,getBytes:()=>Buffer.from(text)});
+ c.Utilities.zip=(files,name)=>({getName:()=>name,getBytes:()=>Buffer.concat(files.map(file=>file.getBytes()))});
+ c.Utilities.base64Encode=bytes=>Buffer.from(bytes).toString('base64');
+ const profile=plain(c.gradeDefault_());profile.base.valueHeader='点数';
+ const preview=c.gradePreview(profile,true);
+ assert.equal(timezones,1);assert.equal(formatted,1);
+ assert.deepEqual(plain(preview.responses.map(response=>response.date)),['2026-09-29','2026-09-29']);
+ assert.equal(c.gradeDownload(profile,preview.revision).mime,'application/zip');
+ assert.equal(timezones,2);assert.equal(formatted,2);
+ zone='UTC';
+ assert.throws(()=>c.gradeDownload(profile,preview.revision),/プレビュー後/);
+ assert.equal(timezones,3);assert.equal(formatted,3);
+});
+
 test('compact preview omits long answer fields and keeps the same download revision and grades',()=>{
  const {c,base,rules}=setup();const data=dataset();data.responses[0].fields.回答='長い本文'.repeat(1000);
  data.responses.push({...data.responses[0],id:'repeat'});
