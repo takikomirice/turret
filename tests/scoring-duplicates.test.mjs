@@ -15,6 +15,75 @@ const review=e=>e.c.scoringGetReview({target:e.target});
 function choose(e,indices){const group=review(e).groups[0];return e.c.scoringChooseResponses({target:e.target,groupId:group.id,fingerprint:group.fingerprint,accepted:indices.map(i=>group.responses[i].key)});}
 const send=e=>{e.c.importFromFormsToEval();e.c.evalToSendSheet();e.c.sendMessagesUnlocked_();};
 
+function gradeAdoptions(e,tabs=[e.answer]){
+ const read=e.c.scoringReadContext_(),courseId='course-a',email='student@example.com',date='2026-09-29';
+ const responses=tabs.flatMap(sheet=>{
+  const target={spreadsheetId:sourceId,sheetId:sheet.sheetId,key:JSON.stringify([sourceId,sheet.sheetId])};
+  const snapshot=e.c.scoringSnapshot_(read,target);
+  return snapshot.values.slice(1).map((row,i)=>({id:JSON.stringify([sourceId,sheet.sheetId,i+2]),courseId,email,date}));
+ });
+ const mappings=e.c.readMappingEntries_(true),studentValues=e.sheets.get('生徒一覧').getDataRange().getDisplayValues();
+ return JSON.parse(JSON.stringify(e.c.scoringGradeAdoptions_(read,{mappings,studentValues,responses})));
+}
+
+test('grade reuse returns all current scoring members and the only adopted response across tabs',()=>{
+ const e=setup(),other=new AdminSheet('回答 2',e.answer.rows);
+ e.source.sheets.set(other.name,other);e.sheets.get('対応表').rows.push([sourceId,other.name,'授業A','course-a','']);
+ const expected=[e.answer,other].map(sheet=>JSON.stringify([sourceId,sheet.sheetId,2]));
+ const group=review(e).groups[0];e.c.scoringChooseResponses({target:e.target,groupId:group.id,fingerprint:group.fingerprint,accepted:[expected[1]]});
+ const unrelated=new AdminSheet('回答 3',e.answer.rows);
+ e.source.sheets.set(unrelated.name,unrelated);e.sheets.get('対応表').rows.push([sourceId,unrelated.name,'授業B','course-b','']);
+ unrelated.getRange=()=>{throw Error('other course read unnecessarily');};
+ other.rows[1][other.rows[0].indexOf('点数')]=5;
+ const before=structuredClone([e.answer.rows,other.rows]);
+ assert.deepEqual(gradeAdoptions(e,[e.answer,other]),[{courseId:'course-a',email:'student@example.com',date:'2026-09-29',ids:expected.sort(),adoptedId:JSON.stringify([sourceId,other.sheetId,2])}]);
+ assert.deepEqual([e.answer.rows,other.rows],before);
+});
+
+test('grade reuse checks unbound tabs for new members and invalidates an old scoring choice',()=>{
+ const e=setup();repeat(e);choose(e,[0]);
+ const unbound=new AdminSheet('回答 2',e.answer.rows.map(row=>row.filter((value,i)=>e.answer.rows[0][i]!=='管理')).slice(0,2));
+ e.source.sheets.set(unbound.name,unbound);
+ assert.deepEqual(gradeAdoptions(e),[]);
+});
+
+test('grade reuse accepts a valid legacy decision but requires its selected response to be a current member',()=>{
+ const e=setup();repeat(e);
+ const group=review(e).groups[0],ids=[2,3].map(row=>JSON.stringify([sourceId,e.answer.sheetId,row]));
+ const legacy=new AdminSheet('_scoring_decisions',[['key','JSON'],[group.id,JSON.stringify({fingerprint:group.fingerprint,accepted:[ids[1]]})]]);
+ e.sheets.set(legacy.name,legacy);
+ assert.deepEqual(gradeAdoptions(e),[{courseId:'course-a',email:'student@example.com',date:'2026-09-29',ids,adoptedId:ids[1]}]);
+ legacy.rows[1][1]=JSON.stringify({fingerprint:group.fingerprint,accepted:[JSON.stringify([sourceId,e.answer.sheetId,11])]});
+ assert.deepEqual(gradeAdoptions(e),[]);
+});
+
+test('grade reuse holds stale, partial and corrupt management choices and never falls back to older legacy data',()=>{
+ const e=setup();repeat(e);
+ const {id,fingerprint,responses}=review(e).groups[0];
+ e.sheets.set('_scoring_decisions',new AdminSheet('_scoring_decisions',[['key','JSON'],[id,JSON.stringify({fingerprint,accepted:[responses[1].key]})]]));
+ choose(e,[0]);
+ const column=e.answer.rows[0].indexOf('管理'),answer=e.answer.rows[0].indexOf('回答'),original=e.answer.rows[1][answer];
+ e.answer.rows[1][answer]='編集';assert.deepEqual(gradeAdoptions(e),[]);e.answer.rows[1][answer]=original;
+ choose(e,[0,1]);assert.deepEqual(gradeAdoptions(e),[]);choose(e,[0]);
+ e.answer.rows[2][column]='';assert.deepEqual(gradeAdoptions(e),[]);
+ e.answer.rows[2][column]='{broken';assert.deepEqual(gradeAdoptions(e),[]);
+});
+
+test('grade reuse leaves unbound tabs unread when duplicate answers have no scoring decisions',()=>{
+ const e=setup();repeat(e);
+ const unbound=new AdminSheet('回答 2',[['メール','授業の日付を入力してください'],['student@example.com','2026-09-29']]);
+ e.source.sheets.set(unbound.name,unbound);
+ unbound.getRange=()=>{throw Error('unbound tab read unnecessarily');};
+ assert.deepEqual(gradeAdoptions(e),[]);
+});
+
+test('grade reuse leaves decisions for manual review when the optional scoring settings are unreadable',()=>{
+ const e=setup();repeat(e);choose(e,[0]);
+ e.props.set('TURRET_SCORING_CONFIG','{broken');
+ assert.deepEqual(gradeAdoptions(e),[]);
+ assert.throws(()=>review(e),/採点設定/);
+});
+
 function remind(e){
  const messages=[];e.c.GmailApp={sendEmail:(to,subject,body)=>messages.push({to,subject,body})};
  e.c.remindUngradedAndErrors();return messages;

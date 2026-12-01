@@ -928,13 +928,74 @@ function scoringSubmissionTiming_(lessonDate,value,timezone) {
   const daysLate=lessonDate && submittedDate ? Math.round((Date.parse(submittedDate+'T00:00:00Z')-Date.parse(lessonDate+'T00:00:00Z'))/86400000) : null;
   return {lessonDate:lessonDate,submittedAt:submittedAt,daysLate:daysLate};
 }
+
+/** 成績集計では読めない採否を引き継がず、集計側で確認できるようにする。 */
+function scoringReadGradeManagement_(raw) {
+  try{return scoringParseManagement_(raw);}catch(error){return null;}
+}
+
+function scoringGradeAdoptions_(read,{mappings,studentValues,responses}) {
+  const byGroup=new Map();
+  responses.forEach(function(response){
+    if(!response.courseId || !response.email || !response.date)return;
+    const key=JSON.stringify([response.email,response.courseId,response.date]),rows=byGroup.get(key) || [];
+    rows.push(response);byGroup.set(key,rows);
+  });
+  if(!Array.from(byGroup.values()).some(function(rows){return rows.length>1;}))return [];
+  let decisions;
+  try{decisions=scoringReadRecords_('_scoring_decisions',read.operation);}catch(error){decisions={records:new Map()};}
+  const gradeGroups=new Map(),managementColumns=new Map();
+  function hasAdoptedCell(response){
+    const [spreadsheetId,sheetId,rowNumber]=JSON.parse(response.id);
+    const key=JSON.stringify([spreadsheetId,sheetId]),snapshot=read.snapshots.get(key);
+    if(!snapshot)return false;
+    if(!managementColumns.has(key))managementColumns.set(key,(snapshot.values[0] || []).indexOf(SCORING_MANAGEMENT_HEADER));
+    const row=snapshot.values[rowNumber-1],column=managementColumns.get(key);
+    if(!row || column<0 || !row[column])return false;
+    const data=scoringReadGradeManagement_(row[column]);
+    return data && data.duplicate && data.duplicate.choice==='adopted';
+  }
+  // 読み込み済みの回答に採用候補がある組だけ、未対応のタブも含めて採点時と同じ範囲で照合する。
+  byGroup.forEach(function(rows,key){
+    if(rows.length<2)return;
+    const first=rows[0],saved=decisions.records.size && decisions.records.get(scoringDigest_([first.email,first.courseId,first.date]));
+    const accepted=saved && saved.data.accepted;
+    const legacy=Array.isArray(accepted) && accepted.length===1 && rows.some(function(row){return row.id===accepted[0];});
+    if(legacy || rows.some(hasAdoptedCell))gradeGroups.set(key,first.courseId);
+  });
+  if(!gradeGroups.size)return [];
+  let cfg;
+  try{cfg=scoringLegacyApiGetConfig_();scoringValidateConfigInput_(cfg);}catch(error){return [];}
+  if(cfg.lessonDateHeader==='')return [];
+  const index=scoringBuildReviewIndex_(null,{read:read,cfg:cfg,summary:true,mappings:mappings,studentValues:studentValues,decisions:decisions,gradeGroups:gradeGroups});
+  const adoptions=[];
+  index.groups.forEach(function(group){
+    if(!group.accepted || group.accepted.length!==1)return;
+    const ids=group.responses.map(function(response){return response.key;}).sort(),adoptedId=group.accepted[0];
+    if(ids.includes(adoptedId))adoptions.push({courseId:group.courseId,email:group.email,date:group.date,ids:ids,adoptedId:adoptedId});
+  });
+  return adoptions;
+}
+
+function scoringReviewIgnoredColumns_(snapshot,headers,cfg,statusColumn) {
+  if(headers.filter(function(h){return h===SCORING_MANAGEMENT_HEADER;}).length>1)throw new Error('管理列が重複しています。');
+  snapshot.managementLayout=scoringManagementLayout_(snapshot.sheet,headers);
+  const resolved=JSON.parse(JSON.stringify(cfg));
+  resolved.ruleOutputSlots=scoringLegacyNormalizeRuleOutputSlots_(resolved.ruleOutputSlots);
+  scoringApplyLayoutBindings_(resolved,snapshot.managementLayout);
+  scoringLegacyApplyHeaderResolutionToConfig_(resolved,scoringLegacyBuildHeaderMeta_(snapshot.values[(cfg.headerRow || 1)-1] || []));
+  const outputCols=(resolved.scoreCols || []).concat([resolved.commentCol],(resolved.ruleOutputSlots || []).map(function(s){return s.col;})).filter(Boolean).map(function(col){return scoringLegacyColA1ToIndex_(col)-1;});
+  return new Set(outputCols.concat([statusColumn]));
+}
+
 function scoringBuildReviewIndex_(books,options) {
   options=options || {};
   const read=options.read || scoringReadContext_(books),summary=!!options.summary;
-  const app=read.app,cfg=scoringLegacyApiGetConfig_(),operation=read.operation;
+  const app=read.app,cfg=options.cfg || scoringLegacyApiGetConfig_(),operation=read.operation;
   const targets=getScoringTargets_(null,read),groups=new Map(),responses=new Map(),bySource=new Map(),enabledTargets=new Set(),ignoredByTarget=new Map();
-  const decisions=scoringReadRecords_('_scoring_decisions',operation),saves=scoringReadRecords_('_scoring_saves',operation);
-  const mappings=readMappingEntries_(true,operation),coursesByEmail=new Map(),returnStates=new Map();
+  const gradeGroups=options.gradeGroups,gradeCourses=gradeGroups && new Set(gradeGroups.values()),invalidGradeGroups=new Set();
+  const decisions=options.decisions || scoringReadRecords_('_scoring_decisions',operation),saves=gradeGroups ? null : scoringReadRecords_('_scoring_saves',operation);
+  const mappings=options.mappings || readMappingEntries_(true,operation),coursesByEmail=new Map(),returnStates=new Map();
   const targetCourse=function(target){
     const mapping=mappings.get(makeMappingLookupKey_(target.spreadsheetId,target.sheetName));
     return String(mapping && mapping.courseId || target.courseId || '');
@@ -949,38 +1010,38 @@ function scoringBuildReviewIndex_(books,options) {
     const h=createHeaderMap_(studentValues[0]);
     studentValues.slice(1).forEach(function(row){const email=String(row[h['メールアドレス']] || '').trim().toLowerCase(),course=String(row[h['コースID']] || '').trim();if(!email || !course)return;const bucket=coursesByEmail.get(email)||new Set();bucket.add(course);coursesByEmail.set(email,bucket);});
   }
-  const sent=operation.getSheetByName(SEND_SHEET_NAME);
+  const sent=!gradeGroups && operation.getSheetByName(SEND_SHEET_NAME);
   if (sent && sent.getLastRow()>1) {
     const values=sent.getDataRange().getDisplayValues(),h=createHeaderMap_(values[0]);
     values.slice(1).forEach(function(row){returnStates.set(makeResponseKey_(row[h['元SS_ID']],row[h['元シート名']],row[h['元行番号']]),String(row[h['送信状態']] || '送信待ち'));});
   }
-  const posted=new Set(read.managed.filter(function(r){return r.kind==='announcement' && r.postId;}).map(function(r){return r.sourceKey;}));
+  const posted=new Set(gradeGroups ? [] : read.managed.filter(function(r){return r.kind==='announcement' && r.postId;}).map(function(r){return r.sourceKey;}));
   targets.forEach(function(target){
     // 重複の組はクラス別。別クラスだと確定するタブだけを省き、不明なタブは名簿照合のため残す。
-    const course=targetCourse(target);
-    if(focusCourse && course && course!==focusCourse)return;
+    const tabCourse=targetCourse(target);
+    if(tabCourse && ((focusCourse && tabCourse!==focusCourse) || (gradeCourses && !gradeCourses.has(tabCourse))))return;
     const snapshot=scoringSnapshot_(read,target),sheet=snapshot.sheet,book=scoringBook_(read,target.spreadsheetId);
-    const values=snapshot.values,headers=(values[0] || []).map(String),timezone=book.getSpreadsheetTimeZone();
+    const values=snapshot.values,headers=(values[0] || []).map(String),timezone=snapshot.timezone || book.getSpreadsheetTimeZone();
     snapshot.timezone=timezone;
-    snapshot.managementLayout=scoringManagementLayout_(sheet,headers);
     const display=summary ? null : (snapshot.display || (snapshot.display=sheet.getDataRange().getDisplayValues()));
     const dateHeader=scoringDateHeader_(cfg,headers),dateColumn=(scoringLegacyResolveColIndexByHeaderLabel_(dateHeader,scoringLegacyBuildHeaderMeta_(headers).map) || 0)-1,emailColumn=headers.indexOf(app.emailHeader),statusColumn=headers.indexOf(app.formStatusHeader);
     const nameColumn=headers.indexOf(app.studentNameHeader),timeColumn=headers.indexOf('タイムスタンプ'),englishTimeColumn=headers.indexOf('Timestamp');
     if (dateHeader) enabledTargets.add(target.key);
-    const resolved=JSON.parse(JSON.stringify(cfg));
-    resolved.ruleOutputSlots=scoringLegacyNormalizeRuleOutputSlots_(resolved.ruleOutputSlots);
-    scoringApplyLayoutBindings_(resolved,snapshot.managementLayout);
-    scoringLegacyApplyHeaderResolutionToConfig_(resolved,scoringLegacyBuildHeaderMeta_(values[(cfg.headerRow || 1)-1] || []));
-    const outputCols=(resolved.scoreCols || []).concat([resolved.commentCol],(resolved.ruleOutputSlots || []).map(function(s){return s.col;})).filter(Boolean).map(function(col){return scoringLegacyColA1ToIndex_(col)-1;});
     const managementColumn=headers.indexOf(SCORING_MANAGEMENT_HEADER);
-    if(headers.filter(function(h){return h===SCORING_MANAGEMENT_HEADER;}).length>1)throw new Error('管理列が重複しています。');
-    const ignored=new Set(outputCols.concat([statusColumn]));
-    ignoredByTarget.set(target.key,ignored);
-    const mapping=mappings.get(makeMappingLookupKey_(target.spreadsheetId,target.sheetName));
+    if(!gradeGroups)ignoredByTarget.set(target.key,scoringReviewIgnoredColumns_(snapshot,headers,cfg,statusColumn));
     for(let i=1;i<values.length;i++) {
       const row=values[i],email=String(row[emailColumn] || '').trim().toLowerCase();if(!email)continue;
-      const candidates=coursesByEmail.get(email),course=String(mapping && mapping.courseId || target.courseId || (candidates && candidates.size===1 ? Array.from(candidates)[0] : ''));
+      const candidates=coursesByEmail.get(email),course=tabCourse || (candidates && candidates.size===1 ? Array.from(candidates)[0] : '');
       const date=dateHeader ? scoringLessonDate_(row[dateColumn],timezone) : '';
+      const tuple=date && course ? JSON.stringify([email,course,date]) : '';
+      if(gradeGroups && !gradeGroups.has(tuple))continue;
+      if(gradeGroups && !ignoredByTarget.has(target.key)) {
+        try{ignoredByTarget.set(target.key,scoringReviewIgnoredColumns_(snapshot,headers,cfg,statusColumn));}
+        catch(error){ignoredByTarget.set(target.key,null);}
+      }
+      const ignored=ignoredByTarget.get(target.key);
+      const management=gradeGroups ? scoringReadGradeManagement_(row[managementColumn]) : scoringParseManagement_(row[managementColumn]);
+      if(!ignored || !management){invalidGradeGroups.add(tuple);continue;}
       const key=scoringResponseKey_(target,i+1),sourceKey=makeResponseKey_(target.spreadsheetId,target.sheetName,i+1);
       const state=returnStates.get(sourceKey) || String(row[statusColumn] || '未返却');
       const item={key:key,sourceKey:sourceKey,target:target,rowNumber:i+1,email:email,courseId:course,date:date,
@@ -991,17 +1052,16 @@ function scoringBuildReviewIndex_(books,options) {
         item.answers=headers.map(function(header,col){return {header:header,value:display[i][col] || ''};}).filter(function(a){return a.header!==SCORING_MANAGEMENT_HEADER;});
         item.contentFingerprint=scoringDigest_([key,scoringFingerprintValues_(row,headers,ignored,snapshot.managementLayout)]);
       }
-      const management=scoringParseManagement_(row[managementColumn]);
-      const save=management.save || (saves.records.get(key) || {}).data;item.saveFailed=!!(save && save.state!=='complete');
+      const save=management.save || (saves && (saves.records.get(key) || {}).data);item.saveFailed=!!(save && save.state!=='complete');
       item.managementDecision=management.duplicate;
       if(!target.returnEnabled || item.saveFailed || item.state==='invalid-date' || item.state==='invalid-class')item.eligible=false;
       responses.set(key,item);bySource.set(sourceKey,item);
-      if(dateHeader && date && course){const tuple=JSON.stringify([email,course,date]);let group=groups.get(tuple);if(!group){group={email:email,courseId:course,date:date,responses:[]};groups.set(tuple,group);}group.responses.push(item);}
+      if(tuple){let group=groups.get(tuple);if(!group){group={email:email,courseId:course,date:date,responses:[]};groups.set(tuple,group);}group.responses.push(item);}
     }
   });
   Array.from(groups.entries()).forEach(function(entry){
     const tuple=entry[0],group=entry[1];groups.delete(tuple);
-    if(group.responses.length<2)return;
+    if(group.responses.length<2 || invalidGradeGroups.has(tuple))return;
     const id=scoringDigest_([group.email,group.courseId,group.date]);group.id=id;groups.set(id,group);
     group.responses.sort(function(a,b){return a.key.localeCompare(b.key);});
     if(summary)group.responses.forEach(function(item){

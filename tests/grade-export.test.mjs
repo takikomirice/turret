@@ -7,6 +7,48 @@ function setup(){const {c}=adminEnvironment();return {c,base:{classIds:[],start:
 test('export keeps the whole roster and separates class calendars and zero from missing',()=>{const {c,base,rules}=setup();const out=plain(c.gradeBuild_(dataset(),{base,rules,calendar:[]}));assert.equal(out.issues.length,0);assert.deepEqual(out.classes[0].rows,[['出席番号','名前','2026/09/24'],['1','01 A',''],['2','02 B','0'],['','03 C','']]);assert.equal(out.classes[1].rows[0][2],'2026/09/25');});
 test('ICS unmatched dates require a decision; planned and extra decisions place columns correctly',()=>{const {c,base,rules}=setup();base.classIds=['a'];base.mapping.a='授業A';const calendar=[{id:'e1',title:'授業A',date:'2026-09-28',time:'09:00'}];let out=c.gradeBuild_(dataset(),{base,rules,calendar});assert.equal(out.issues[0].type,'date');rules.dates=[{courseId:'a',from:'2026-09-24',mode:'extra',to:'2026-09-24'}];out=c.gradeBuild_(dataset(),{base,rules,calendar});assert.deepEqual(plain(out.classes[0].rows[0]),['出席番号','名前','2026/09/28','2026/09/24（予定外）']);rules.dates[0].mode='planned';out=c.gradeBuild_(dataset(),{base,rules,calendar});assert.deepEqual(plain(out.classes[0].rows[0]),['出席番号','名前','2026/09/24','2026/09/28']);});
 test('date correction happens before duplicate detection; explicit slots preserve two lessons',()=>{const {c,base,rules}=setup(),d=dataset();base.classIds=['a'];d.responses.push({...d.responses[0],id:'r3',date:'2026-09-25',fingerprint:'f3',fields:{評価:'B'}});rules.dates=[{courseId:'a',from:'2026-09-25',to:'2026-09-24',mode:'planned'}];let out=c.gradeBuild_(d,{base,rules,calendar:[]});const issue=out.issues.find(i=>i.type==='duplicate');assert.ok(issue);rules.duplicates=[{key:issue.key,fingerprint:issue.fingerprint,assignments:{r1:1,r3:2}}];out=c.gradeBuild_(d,{base,rules,calendar:[]});assert.equal(out.issues.length,0);assert.deepEqual(plain(out.classes[0].rows[2]),['2','02 B','0','B']);d.responses.push({...d.responses[0],id:'r4',fingerprint:'f4'});assert.ok(c.gradeBuild_(d,{base,rules,calendar:[]}).issues.some(i=>i.type==='duplicate'));});
+test('grade export inherits exactly the reviewed single-slot group, with explicit grade choices taking precedence',()=>{
+ const {c,base,rules}=setup(),data=dataset(),profile={base,rules,calendar:[]};
+ data.responses.push({...data.responses[0],id:'r3',fingerprint:'f3',fields:{評価:'B'}});
+ const initial=c.gradeBuild_(data,profile),issue=initial.issues.find(item=>item.type==='duplicate');
+ data.scoringAdoptions=[{courseId:'a',email:'a@x',date:'2026-09-24',ids:['r1','r3'],adoptedId:'r3'}];
+ const adopted=c.gradeBuild_(data,profile);
+ assert.equal(adopted.issues.length,0);assert.equal(adopted.classes[0].rows[2][2],'B');
+ rules.lessons=[{courseId:'a',date:'2026-09-24',count:2}];
+ assert.equal(c.gradeBuild_(data,profile).issues[0].type,'duplicate');
+ rules.lessons=[];
+ rules.dates=[{courseId:'a',from:'2026-09-24',to:'2026-09-25',mode:'planned'}];
+ assert.equal(c.gradeBuild_(data,profile).issues[0].type,'duplicate');
+ rules.dates=[];
+ rules.duplicates=[{key:issue.key,fingerprint:issue.fingerprint,assignments:{r1:1,r3:0}}];
+ assert.equal(c.gradeBuild_(data,profile).classes[0].rows[2][2],'0');
+ data.responses.push({...data.responses[0],id:'r4',fingerprint:'f4'});
+ rules.duplicates=[];
+ assert.equal(c.gradeBuild_(data,profile).issues[0].type,'duplicate');
+});
+test('a saved scoring choice drives preview and later changes invalidate the grade download',()=>{
+ const e=scoringEnvironment(),c=e.c;
+ e.sheets.set('生徒一覧',new AdminSheet('生徒一覧',[
+  ['メールアドレス','名前','コースID'],['student@example.com','生徒','course-a']
+ ]));
+ e.sheets.set('対応表',new AdminSheet('対応表',[
+  ['元SS_ID','元シート名','クラス名','courseId','メモ'],[sourceId,e.answer.name,'授業A','course-a','']
+ ]));
+ c.scoringSetConfig({nameCol:'B',displayCols:['G'],scoreCols:['D','','','',''],commentCol:'E'});
+ e.answer.rows[1][3]=4;
+ e.answer.rows.push([...e.answer.rows[1]]);e.answer.rows[2][3]=5;e.answer.rows[2][6]='修正版';
+ const selection=c.scoringGetReview({target:e.target}).groups[0];
+ const profile=plain(c.gradeDefault_());profile.base.valueHeader='点数';
+ assert.equal(c.gradePreview(profile,true).issues[0].type,'duplicate');
+ c.scoringChooseResponses({target:e.target,groupId:selection.id,fingerprint:selection.fingerprint,accepted:[selection.responses[1].key]});
+ const preview=c.gradePreview(profile,true);
+ assert.deepEqual(plain(preview.issues),[]);assert.equal(preview.classes[0].rows[1][2],'5');
+ c.scoringChooseResponses({target:e.target,groupId:selection.id,fingerprint:selection.fingerprint,accepted:[selection.responses[0].key]});
+ assert.throws(()=>c.gradeDownload(profile,preview.revision),/プレビュー後/);
+ assert.equal(c.gradePreview(profile,true).classes[0].rows[1][2],'4');
+ e.answer.rows[2][6]='回答の変更';
+ assert.equal(c.gradePreview(profile,true).issues[0].type,'duplicate');
+});
 test('missing dates and unknown roster members cannot silently disappear',()=>{const {c,base,rules}=setup(),d=dataset();d.responses[0].date='';assert.ok(c.gradeBuild_(d,{base,rules,calendar:[]}).issues.some(i=>i.type==='date'));d.responses[0].email='unknown@x';assert.ok(c.gradeBuild_(d,{base,rules,calendar:[]}).issues.some(i=>i.type==='roster'));});
 test('ICS unfolds titles, reads floating school time, rejects unsupported recurrence',()=>{const {c}=setup();const s='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:a\r\nSUMMARY:生物\r\n 基礎(1)\r\nDTSTART:20260924T094000\r\nEND:VEVENT\r\nEND:VCALENDAR';assert.deepEqual(plain(c.gradeParseIcs_(s)),[{id:'a',title:'生物基礎(1)',date:'2026-09-24',time:'09:40'}]);assert.throws(()=>c.gradeParseIcs_(s.replace('END:VEVENT','RRULE:FREQ=WEEKLY\r\nEND:VEVENT')),/繰り返し|対応/);});
 test('CSV contains BOM, quotes multiline fields and preserves zero',()=>{const {c}=setup();assert.equal(c.gradeCsv_([['名前','評価'],['山田,"太郎"','A\nB'],['0','']]),'\ufeff名前,評価\r\n"山田,""太郎""","A\nB"\r\n0,\r\n');});
@@ -160,4 +202,35 @@ test('retrying a committed batch after a lost reply returns the preview without 
  const retry=e.c.gradeSave(payload);
  assert.equal(retry.revision,first.revision);assert.equal(retry.preview.revision,first.preview.revision);
  assert.throws(()=>e.c.gradeSave({...payload,profile:{...profile,base:{...base,sort:'number'}}}),/設定が変更/);
+});
+
+test('applying a class correction reports new conflicts and reads only that class until full preview',()=>{
+ const e=scoringEnvironment(),c=e.c;
+ const other=new AdminSheet('回答 2',[e.answer.rows[0],['other@example.com','別クラス','','3','','2026-09-29','']]);
+ e.source.sheets.set(other.name,other);
+ e.sheets.set('生徒一覧',new AdminSheet('生徒一覧',[
+  ['メールアドレス','名前','コースID'],['student@example.com','生徒','course-a'],['other@example.com','別クラス','course-b']
+ ]));
+ e.sheets.set('対応表',new AdminSheet('対応表',[
+  ['元SS_ID','元シート名','クラス名','courseId','メモ'],[sourceId,e.answer.name,'授業A','course-a',''],[sourceId,other.name,'授業B','course-b','']
+ ]));
+ e.answer.rows.push([...e.answer.rows[1]]);e.answer.rows[2][5]='2026-09-30';
+ const profile=plain(c.gradeDefault_());profile.base.valueHeader='点数';
+ const initial=c.gradePreview(profile,true);
+ assert.equal(initial.issues.length,0);
+ const otherRange=other.getRange.bind(other);let otherReads=0;
+ other.getRange=(...args)=>{otherReads++;return otherRange(...args);};
+ profile.rules.dates.push({courseId:'course-a',from:'2026-09-30',to:'2026-09-29',mode:'planned'});
+ const {preview,revision}=c.gradeSave({action:'draft',profile,revision:'',preview:true,previewCourseId:'course-a'});
+ assert.equal(otherReads,0);
+ assert.equal(preview.partialCourseId,'course-a');assert.equal(preview.revision,undefined);
+ assert.deepEqual(plain(preview.classes.map(entry=>entry.id)),['course-a']);
+ assert.deepEqual(plain(preview.issues.map(issue=>[issue.type,issue.courseId])),[['duplicate','course-a']]);
+ assert.deepEqual(plain(c.gradeReadStore_().value.draft.base.classIds),[]);
+ assert.throws(()=>c.gradeSave({action:'draft',profile,revision,preview:true,previewCourseId:'missing'}),/クラス/);
+ other.rows[1][0]='new@example.com';
+ const full=c.gradePreview(profile,true);
+ assert.ok(otherReads>0);assert.equal(full.partialCourseId,undefined);assert.ok(full.revision);
+ assert.ok(full.issues.some(issue=>issue.type==='roster' && issue.courseId==='course-b'));
+ assert.throws(()=>c.gradeDownload(profile,preview.revision),/プレビュー後/);
 });

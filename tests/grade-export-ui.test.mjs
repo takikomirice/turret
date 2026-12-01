@@ -92,8 +92,10 @@ test('editing a duplicate choice selects it and incomplete or conflicting choice
  await assert.rejects(e.c.gradeAction('apply-corrections',{}),/同じ回/);
  first.value='0';await e.c.gradeChange({target:first});
  result.issues[0].responses.reverse();
+ e.c.rpc=(method,{previewCourseId,...payload})=>e.server(method,payload);
  await e.c.gradeAction('apply-corrections',{});
  assert.deepEqual(plain(e.backend.c.gradeReadStore_().value.draft.rules.duplicates),[{key:'group',fingerprint:'fp',assignments:{a:0,b:1}}]);
+ assert.ok(e.g.result.revision);
 });
 
 test('removing a saved correction preserves other kinds and persists before refreshing',async()=>{
@@ -147,15 +149,16 @@ test('a class batch applies 25 lesson choices with one save and preview request'
  await e.c.gradeAction('apply-corrections',{});
  assert.deepEqual(e.calls.map(c=>c.method),['gradeSave']);
  assert.equal(e.calls[0].args[0].preview,true);
+ assert.equal(e.calls[0].args[0].previewCourseId,'a');
  assert.equal(e.backend.c.gradeReadStore_().value.draft.rules.duplicates.length,25);
  assert.equal(e.g.corrections.size,1);
  assert.equal(e.g.result.issues.length,1);assert.equal(e.g.result.issues[0].courseId,'b');
- assert.ok(e.g.result.revision);
+ assert.equal(e.g.result.revision,undefined);
 });
 
 test('a date batch validates all selected edits before applying class and individual rules',async()=>{
  const e=client();e.g.course='a';e.g.step=4;
- e.g.result={issues:[{type:'date',courseId:'a',date:'2026-09-25',key:'day'}],responses:[{courseId:'a',id:'r1',fingerprint:'f1'}]};
+ e.g.result={issues:[{type:'date',courseId:'a',date:'2026-09-25',key:'day'}],responses:[{courseId:'a',id:'r1',fingerprint:'f1'}],classes:[]};
  const dayKey=JSON.stringify(['dates','day','']),answerKey=JSON.stringify(['answers','r1','f1']);
  e.g.corrections.set(dayKey,{selected:true,date:'2026-09-24',mode:'planned'});
  e.g.corrections.set(answerKey,{selected:true,date:'',mode:'planned'});
@@ -165,7 +168,7 @@ test('a date batch validates all selected edits before applying class and indivi
  const before=e.g.result;e.c.rpc=async()=>{throw Error('offline');};
  await assert.rejects(e.c.gradeAction('apply-corrections',{}),/offline/);
  assert.equal(e.g.result,before);assert.equal(e.g.corrections.size,2);assert.equal(e.g.profile.rules.dates.length,0);
- e.c.rpc=e.server;e.backend.c.gradeReadData_=()=>({classes:[],responses:[],issues:[],headers:[]});
+ e.c.rpc=e.server;e.backend.c.gradeReadData_=()=>({classes:[e.g.data.classes[0]],responses:[],issues:[],headers:[]});
  await e.c.gradeAction('apply-corrections',{});
  assert.deepEqual(e.calls.map(c=>c.method),['gradeSave']);
  assert.deepEqual(plain(e.g.profile.rules.dates),[{courseId:'a',from:'2026-09-25',to:'2026-09-24',mode:'planned'}]);
@@ -180,13 +183,112 @@ test('a competing save cannot overwrite a newer draft or discard pending correct
  e.g.corrections.set(key,edit);
  const other=plain(e.g.profile);other.base.sort='number';
  const newer=e.backend.c.gradeSave({revision:'',action:'draft',profile:other});
- e.backend.c.gradeReadData_=()=>({classes:[],responses:[],issues:[],headers:[]});
+ e.backend.c.gradeReadData_=()=>({classes:[e.g.data.classes[0]],responses:[],issues:[],headers:[]});
  await assert.rejects(e.c.gradeAction('apply-corrections',{}),/変更されました/);
  assert.equal(e.g.result,result);
  assert.equal(e.g.corrections.get(key),edit);
  assert.equal(e.g.store.revision,'');
  assert.deepEqual(plain(e.backend.c.gradeReadStore_()),plain(newer));
  assert.deepEqual(e.calls.map(call=>call.method),['gradeSave']);
+});
+
+test('a scoped preview replaces only the applied class and preserves edits by response identity',async()=>{
+ const e=client(),day='2026-09-24';
+ const first={courseId:'a',id:'a1',fingerprint:'fa1',date:day},removed={courseId:'a',id:'a2',fingerprint:'fa2',date:day};
+ const other={courseId:'b',id:'b1',fingerprint:'fb',date:day},fresh={...first,fingerprint:'new-fa1'};
+ const oldIssue={type:'date',courseId:'a',key:'date-a',date:day,responses:[first],message:'Aの日付'};
+ const otherIssue={type:'date',courseId:'b',key:'date-b',date:day,responses:[other],message:'Bの日付'};
+ const globalIssue={type:'mapping',message:'クラス対応なし'};
+ const oldClass={id:'a',rows:[['古いA']]},newClass={id:'a',rows:[['新しいA']]},otherClass={id:'b',rows:[['元のB']]};
+ Object.assign(e.g,{course:'a',step:4,result:{revision:'old',issues:[globalIssue,oldIssue,otherIssue],responses:[first,removed,other],classes:[oldClass,otherClass]}});
+ const applyKey=e.c.gradeCorrectionKey('date-rule',oldIssue),otherKey=e.c.gradeCorrectionKey('answer-rule',other);
+ const pending={selected:true,date:'2026-09-25',mode:'extra'};
+ e.g.corrections.set(applyKey,{selected:true,date:day,mode:'planned'});
+ e.g.corrections.set(otherKey,pending);
+ e.c.rpc=async(method,payload)=>{
+  assert.equal(method,'gradeSave');
+  assert.equal(payload.previewCourseId,'a');
+  assert.equal(payload.preview,true);
+  const scopedOnlyIssue={type:'class',message:'選択クラスに生徒がいません'};
+  return {revision:'store',value:{draft:payload.profile,presets:[]},preview:{partialCourseId:'a',issues:[scopedOnlyIssue],responses:[fresh],classes:[newClass]}};
+ };
+ await e.c.gradeAction('apply-corrections',{});
+ assert.deepEqual(plain(e.g.result.issues),[globalIssue,otherIssue]);
+ assert.deepEqual(plain(e.g.result.responses),[fresh,other]);
+ assert.deepEqual(plain(e.g.result.classes),[newClass,otherClass]);
+ assert.equal(e.g.result.revision,undefined);
+ assert.equal(e.g.corrections.has(applyKey),false);
+ assert.equal(e.g.corrections.get(otherKey),pending);
+ e.g.course='b';
+ const details={open:true,dataset:{},hasAttribute:()=>true,lastElementChild:{}};
+ await e.c.gradeOpenDetails(details);
+ assert.match(details.lastElementChild.innerHTML,/2026-09-25/);
+ assert.match(details.lastElementChild.innerHTML,/data-grade-include checked/);
+});
+
+for(const [step,type,expectedStep] of [[4,'assignment',5],[5,'date',4]]){
+ test(`entering final preview from step ${step} rechecks all classes and opens the live ${type} issue`,async()=>{
+  const e=client(),day='2026-09-24',answer={courseId:'b',id:'b1',fingerprint:'fb',date:day};
+  const issue={type,courseId:'b',key:'new',fingerprint:'group',date:day,slots:2,responses:[answer]};
+  Object.assign(e.g,{course:'a',step,result:{partialCourseId:'a',issues:[],responses:[answer],classes:[]}});
+  const key=e.c.gradeCorrectionKey('answer-rule',answer);
+  e.g.corrections.set(key,{selected:true,date:'2026-09-25',mode:'extra'});
+  const calls=[];
+  e.c.rpc=async(method,...args)=>{
+   calls.push({method,args:plain(args)});
+   return {revision:'fresh',issues:[{type:'mapping',message:'クラス対応なし'},issue],responses:[answer],classes:[]};
+  };
+  await e.c.gradeAction('next',{});
+  assert.deepEqual(calls,[{method:'gradePreview',args:[plain(e.g.profile),true]}]);
+  assert.equal(e.g.step,expectedStep);
+  assert.equal(e.g.course,'b');
+  assert.equal(e.g.result.revision,'fresh');
+  assert.equal(e.g.corrections.get(key).selected,true);
+ });
+}
+
+test('an unavailable full preview keeps the class review open so the final check can be retried',async()=>{
+ const e=client(),partial={partialCourseId:'a',issues:[],responses:[],classes:[]};
+ Object.assign(e.g,{step:5,course:'a',result:partial});
+ e.c.rpc=async()=>{throw Error('offline');};
+ await assert.rejects(e.c.gradeAction('next',{}),/offline/);
+ assert.equal(e.g.step,5);
+ assert.equal(e.g.result,partial);
+ e.c.rpc=e.server;
+ await e.c.gradeAction('next',{});
+ assert.equal(e.g.step,6);
+ assert.equal(e.g.result.revision,'preview');
+ assert.deepEqual(e.calls.map(call=>call.method),['gradePreview']);
+});
+
+test('download cannot use a scoped snapshot or bypass issues found by the full preview',async()=>{
+ const e=client(),issue={type:'date',courseId:'b',date:'2026-09-24',key:'new',responses:[]};
+ Object.assign(e.g,{step:6,course:'a',result:{partialCourseId:'a',issues:[],responses:[],classes:[]}});
+ assert.doesNotMatch(e.c.renderGradeReview(),/data-grade-action="download"/);
+ const calls=[];
+ e.c.rpc=async method=>{calls.push(method);return {revision:'fresh',issues:[issue],responses:[],classes:[]};};
+ await e.c.gradeAction('download',{});
+ assert.deepEqual(calls,['gradePreview']);
+ assert.equal(e.g.step,4);
+ assert.equal(e.g.course,'b');
+});
+
+test('an apply response cannot revive its preview after a newer profile edit',async()=>{
+ const e=client(),response={courseId:'a',id:'a1',fingerprint:'fa',date:'2026-09-24'};
+ Object.assign(e.g,{step:4,course:'a',result:{revision:'old',issues:[],responses:[response],classes:[]}});
+ const key=e.c.gradeCorrectionKey('answer-rule',response),input={selected:true,date:'2026-09-25',mode:'extra'};
+ e.g.corrections.set(key,input);
+ let finish,started;
+ const serverStarted=new Promise(resolve=>{started=resolve;});
+ e.c.rpc=async()=>new Promise(resolve=>{finish=resolve;started();});
+ const applying=e.c.gradeAction('apply-corrections',{});
+ await serverStarted;
+ e.g.profile.base.sort='number';e.c.gradeChanged();
+ finish({revision:'saved',value:{},preview:{partialCourseId:'a',issues:[],responses:[response],classes:[]}});
+ await applying;
+ assert.equal(e.g.result,null);
+ assert.equal(e.g.profile.base.sort,'number');
+ assert.equal(e.g.corrections.get(key),input);
 });
 
 for(const scenario of ['resubmission','same-day','date-correction']){
@@ -289,6 +391,7 @@ for(const scenario of ['resubmission','same-day','date-correction']){
   assert.equal(draftStatus.textContent,'下書き保存済み');
   assert.deepEqual(e.calls.map(call=>call.method),['gradeSave']);
   assert.equal(e.calls[0].args[0].preview,true);
+  assert.equal(e.calls[0].args[0].previewCourseId,'course-1');
   const saved=e.calls[0].args[0].profile.rules;
   if(date){
    assert.deepEqual(saved.answers.map(({id,to,mode})=>({id,to,mode})),expected.corrections.map(({id,to,mode})=>({id,to,mode})));
