@@ -418,8 +418,7 @@ function authorizeFormIntegration() {
   return { authorized: true };
 }
 
-function managedSheet_(create) {
-  const ss = getAppSpreadsheet_();
+function managedSheet_(create, ss = getAppSpreadsheet_()) {
   let sheet = ss.getSheetByName(MANAGED_FORM_SHEET_);
   const legacy=ss.getSheetByName('フォーム管理');
   if(sheet && legacy)throw new Error('システム管理とフォーム管理が両方あります。自動統合はできません。内容を確認してください。');
@@ -439,8 +438,8 @@ function managedSheet_(create) {
   return sheet;
 }
 
-function getManagedRecords_() {
-  const sheet = managedSheet_(false);
+function getManagedRecords_(operation) {
+  const sheet = managedSheet_(false, operation);
   if (!sheet || sheet.getLastRow() < 2) return [];
   const ids = new Set();
   return sheet.getRange(2, 1, sheet.getLastRow() - 1, 3).getDisplayValues().map(function(row) {

@@ -57,8 +57,8 @@ function scoringIsInternalSheet_(name) { return !!internalSheetKind_(name); }
 /** キャッシュはこの実行中だけ使う。次のリクエストでは新しい回答と設定を読み取る。 */
 function scoringReadContext_(books) {
   const operation=getAppSpreadsheet_();
-  return {operation:operation,app:getConfig_(),books:books || new Map(),sheetLists:new Map(),snapshots:new Map(),targets:null,
-    managed:typeof getManagedRecords_==='function' ? getManagedRecords_() : []};
+  return {operation:operation,app:getConfig_(operation),books:books || new Map(),sheetLists:new Map(),snapshots:new Map(),targets:null,
+    managed:typeof getManagedRecords_==='function' ? getManagedRecords_(operation) : []};
 }
 function scoringBook_(read,id) {
   if(!read.books.has(id))read.books.set(id,id===read.operation.getId()?read.operation:SpreadsheetApp.openById(id));
@@ -717,8 +717,8 @@ function scoringValidateResolvedConfig_(cfg,sheet,writing,headerValues) {
 }
 
 /** 旧内部シートは読み取りと移行にだけ使い、新しい記録は回答の管理列へ保存する。 */
-function scoringReadRecords_(name) {
-  const sheet=getAppSpreadsheet_().getSheetByName(name), records=new Map();
+function scoringReadRecords_(name,operation=getAppSpreadsheet_()) {
+  const sheet=operation.getSheetByName(name), records=new Map();
   if (!sheet) return {sheet:null,records:records};
   const values=sheet.getDataRange().getDisplayValues();
   if (![JSON.stringify(['key','JSON']),JSON.stringify(['識別子','内容(JSON)'])].includes(JSON.stringify(values[0]))) throw new Error(name+' の構成が異なります。記録を確認してください。');
@@ -933,8 +933,8 @@ function scoringBuildReviewIndex_(books,options) {
   const read=options.read || scoringReadContext_(books),summary=!!options.summary;
   const app=read.app,cfg=scoringLegacyApiGetConfig_(),operation=read.operation;
   const targets=getScoringTargets_(null,read),groups=new Map(),responses=new Map(),bySource=new Map(),enabledTargets=new Set(),ignoredByTarget=new Map();
-  const decisions=scoringReadRecords_('_scoring_decisions'),saves=scoringReadRecords_('_scoring_saves');
-  const mappings=readMappingEntries_(true),coursesByEmail=new Map(),returnStates=new Map();
+  const decisions=scoringReadRecords_('_scoring_decisions',operation),saves=scoringReadRecords_('_scoring_saves',operation);
+  const mappings=readMappingEntries_(true,operation),coursesByEmail=new Map(),returnStates=new Map();
   const targetCourse=function(target){
     const mapping=mappings.get(makeMappingLookupKey_(target.spreadsheetId,target.sheetName));
     return String(mapping && mapping.courseId || target.courseId || '');
@@ -1964,8 +1964,7 @@ function migrateConfigStorageUnlocked_() {
  * Config シートから CONFIG_JSON を読み込む。
  * @returns {Object|null} パース済みオブジェクト、または null
  */
-function readConfigSheet_() {
-  const ss = getAppSpreadsheet_();
+function readConfigSheet_(ss = getAppSpreadsheet_()) {
   const sheet = ss.getSheetByName(CONFIG_SHEET_NAME);
   if (!sheet || sheet.getLastRow() === 0) return null;
   const json = String(sheet.getRange(1, 1).getValue() || '').trim();
@@ -1982,8 +1981,7 @@ function readConfigSheet_() {
  * 存在するキーの空欄は明示的な解除。キー自体がない旧シートのみ保存値にフォールバックする。
  * @returns {Object} 見つかった値だけを含む部分的な config オブジェクト
  */
-function readSettingsInputSheet_() {
-  const ss = getAppSpreadsheet_();
+function readSettingsInputSheet_(ss = getAppSpreadsheet_()) {
   const sheet = ss.getSheetByName(INPUT_SETTINGS_SHEET_NAME);
   if (!sheet || sheet.getLastRow() < 2) return {};
 
@@ -2024,10 +2022,10 @@ function readSettingsInputSheet_() {
 }
 
 /** 内部保存が初めて成功するまでは、読み取り専用で旧形式に対応する。 */
-function loadConfig_() {
+function loadConfig_(operation) {
   const props = PropertiesService.getScriptProperties();
   const internal = props.getProperty('APP_CONFIG_STORAGE') === 'properties-v1';
-  const overrides = internal ? {} : readSettingsInputSheet_();
+  const overrides = internal ? {} : readSettingsInputSheet_(operation);
   const json = props.getProperty('APP_CONFIG');
   if (json) {
     try { return normalizeSavedConfig_(parseStoredConfig_(json), overrides); }
@@ -2039,7 +2037,7 @@ function loadConfig_() {
     if (backup) return normalizeSavedConfig_(parseStoredConfig_(backup), {});
     throw new Error('内部設定を読み取れません。設定JSONまたは内部バックアップから復旧してください。');
   }
-  const legacy = readConfigSheet_();
+  const legacy = readConfigSheet_(operation);
   if (legacy) return normalizeSavedConfig_(legacy, overrides);
   if (json) throw new Error('保存済み設定を読み取れません。旧設定を保持して復旧してください。');
   return normalizeAppConfig_(Object.assign({}, buildDefaultConfig_(), overrides));
@@ -2150,10 +2148,10 @@ function restoreSheetContents_(ss, snapshot) {
   if (rows.length && rows[0].length) sheet.getRange(1, 1, rows.length, rows[0].length).setValues(rows);
 }
 
-function getConfig_() {
+function getConfig_(operation) {
   const saveError = PropertiesService.getScriptProperties().getProperty('APP_CONFIG_SAVE_ERROR');
   if (saveError) throw new Error('前回の設定保存からの復旧が未完了です。内部設定と設定JSONを確認してください。' + saveError);
-  return loadConfig_();
+  return loadConfig_(operation);
 }
 
 function getConfiguredEvalHeaders_(config) {
@@ -2668,13 +2666,12 @@ function collectFormTargetSheets_(config) {
   return rows;
 }
 
-function getMappingSheet_() {
-  const ss = getAppSpreadsheet_();
+function getMappingSheet_(ss = getAppSpreadsheet_()) {
   return ss.getSheetByName(MAPPING_SHEET_NAME);
 }
 
-function readMappingEntries_(strict) {
-  const sheet = getMappingSheet_();
+function readMappingEntries_(strict, operation) {
+  const sheet = getMappingSheet_(operation);
   const map = new Map();
   if (!sheet || sheet.getLastRow() < 2) {
     return map;

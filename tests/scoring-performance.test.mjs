@@ -11,6 +11,26 @@ test('summary loading reads each answer grid once and does not hash every unique
  assert.equal(result.review.rows[2].state,'single');assert.equal(result.review.rows[2].answers,undefined);
 });
 
+test('web scoring opens the operation spreadsheet once per load and sees later sheet edits',()=>{
+ const e=scoringWorkload(10),operationId=e.ss.getId();
+ e.props.set('TURRET_WEB_TARGET',operationId);
+ e.c.SpreadsheetApp.getActiveSpreadsheet=()=>null;
+ const open=e.c.SpreadsheetApp.openById,opened=[];
+ e.c.SpreadsheetApp.openById=id=>{opened.push(id);return open(id);};
+ const params={target:e.target,reviewMode:'summary'};
+
+ const first=e.c.scoringGetInitData(params);
+ assert.equal(first.rows[0].scores[0],'3');
+ assert.equal(opened.filter(id=>id===operationId).length,1);
+
+ e.answer.rows[1][3]=5;
+ e.answer.rows.push([...e.answer.rows[1]]);
+ const second=e.c.scoringGetInitData(params);
+ assert.equal(second.rows[0].scores[0],5);
+ assert.equal(second.review.rows[2].duplicateCount,2);
+ assert.equal(opened.filter(id=>id===operationId).length,2);
+});
+
 test('summary review and return guards agree; comparison loads only the chosen group with unchanged fingerprints',()=>{
  const e=scoringWorkload(500);e.answer.rows.push([...e.answer.rows[1]]);
  const full=e.c.scoringGetReview({target:e.target}),summary=e.c.scoringGetReview({target:e.target,reviewMode:'summary'});
