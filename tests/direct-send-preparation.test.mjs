@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { harness, sheet, plain, completeConfig } from './backend-harness.mjs';
+import { scoringEnvironment, AdminSheet, sourceId } from './helpers/scoring-environment.mjs';
 
 function setup() {
   const e = harness(), c = e.context, config = plain(completeConfig(c));
@@ -34,6 +35,48 @@ test('direct preparation converts answers into a fixed send body without creatin
   assert.equal(e.send().rows.length, 2);
   assert.equal(e.value('Reply'), '生徒：優');
 });
+
+for (const withLessonDate of [true, false]) {
+  test(`preparation reads each recipient sheet once per run (lesson date: ${withLessonDate})`, () => {
+    const e = scoringEnvironment();
+    e.answer.rows[1][3] = 3;
+    if (!withLessonDate) e.answer.rows[0][5] = '自由記述';
+    const roster = new AdminSheet('生徒一覧', [
+      ['No', 'メールアドレス', '名前', 'クラス名', 'コースID', 'studentId', '除外(1)'],
+      [1, 'student@example.com', '生徒', '授業A', 'course-a', 'student-a', ''],
+      [2, 'STUDENT@example.com', '生徒', '授業B', 'course-b', 'student-b', '']
+    ]);
+    const mapping = new AdminSheet('対応表', [
+      ['元SS_ID', '元シート名', 'クラス名', 'courseId', 'メモ'],
+      [sourceId, e.answer.name, '授業B', 'course-b', '']
+    ]);
+    const displayReads = { 生徒一覧: 0, 対応表: 0 };
+    for (const sheet of [roster, mapping]) {
+      e.sheets.set(sheet.name, sheet);
+      const getRange = sheet.getRange.bind(sheet);
+      sheet.getRange = (...args) => {
+        const range = getRange(...args), read = range.getDisplayValues;
+        range.getDisplayValues = () => { displayReads[sheet.name]++; return read(); };
+        return range;
+      };
+    }
+
+    e.c.prepareSendData();
+    const [headers, ...rows] = e.sheets.get('送信シート').rows;
+    const columns = ['元行番号', 'コースID', 'studentId'].map(header => headers.indexOf(header));
+    assert.deepEqual(rows.map(row => columns.map(column => row[column])), [[2, 'course-b', 'student-b']]);
+    assert.deepEqual(displayReads, { 生徒一覧: 1, 対応表: 1 });
+
+    mapping.rows[1][3] = 'course-a';
+    roster.rows[1][5] = 'student-a-updated';
+    e.answer.rows.push(['student@example.com', '生徒', '', 4, '', '2026-09-30', '回答2']);
+    e.c.prepareSendData();
+    assert.deepEqual(e.sheets.get('送信シート').rows.slice(1).map(row => columns.map(column => row[column])), [
+      [2, 'course-b', 'student-b'], [3, 'course-a', 'student-a-updated']
+    ]);
+    assert.deepEqual(displayReads, { 生徒一覧: 2, 対応表: 2 });
+  });
+}
 
 for (const sourceState of ['', '反映〇']) test('legacy pending values take priority over source: ' + sourceState, () => {
   const e = setup(), old = e.legacy(); e.source.rows[1][2] = sourceState;

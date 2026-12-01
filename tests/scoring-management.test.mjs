@@ -19,6 +19,52 @@ test('adding management moves status to the right and preserves positional gradi
  const after=e.c.scoringGetInitData({target:e.target});assert.equal(after.config.scoreCols[0],'C');assert.equal(after.config.commentCol,'D');
  assert.equal(save(e).ok,true);assert.equal(e.answer.rows[1][2],3);
 });
+
+test('saving a batch checks an older layout revision once and rejects unrelated revisions',()=>{
+ const e=setup(),before=e.c.scoringGetInitData({target:e.target});
+ e.c.scoringManagementColumn_(e.answer,true);
+ const after=e.c.scoringGetInitData({target:e.target});
+ assert.notEqual(before.configRevision,after.configRevision);
+ for(let i=0;i<25;i++)e.answer.rows.push([...e.answer.rows[1]]);
+ const getRange=e.answer.getRange.bind(e.answer);
+ let headers=0,notes=0;
+ e.answer.getRange=(row,col,height,width)=>{
+  const range=getRange(row,col,height,width),display=range.getDisplayValues,note=range.getNote;
+  range.getDisplayValues=()=>{if(row===1 && col===1 && width>1)headers++;return display();};
+  range.getNote=()=>{notes++;return note();};
+  return range;
+ };
+ const rows=Array.from({length:26},(_,i)=>({
+  rowNumber:i+2,configRevision:i===25?'unrelated':i===24?after.configRevision:before.configRevision,
+  scores:[3,'','','',''],comment:'講評'
+ }));
+ const result=e.c.scoringSaveRows({target:e.target,rows});
+ assert.equal(result.ok,false);
+ assert.ok(result.results.slice(0,25).every(row=>row.ok));
+ assert.match(result.results[25].error,/列設定が変更/);
+ assert.equal(e.answer.rows[26][e.answer.rows[0].indexOf('点数')],'');
+ assert.deepEqual([headers,notes],[3,2]);
+});
+
+test('a moved score column rejects a stale revision and a new revision saves after adding a column',()=>{
+ const e=setup();
+ save(e);
+ e.c.scoringSetConfig({...e.c.scoringGetConfig(),scoreHeaders:['点数','','','',''],commentHeader:'講評'});
+ const before=e.c.scoringGetInitData({target:e.target});
+ e.answer.moveColumns(e.answer.getRange(1,3,e.answer.getMaxRows(),1),2);
+ e.answer.getRange(1,e.answer.getLastColumn()+1,2,1).setValues([['追加の列'],['既存値']]);
+ const attempt=configRevision=>e.c.scoringSaveRows({target:e.target,rows:[{
+  rowNumber:2,configRevision,scores:[0,'','','',''],comment:'列移動後'
+ }]});
+ assert.match(attempt(before.configRevision).results[0].error,/列設定が変更/);
+ assert.equal(e.answer.rows[1][e.answer.rows[0].indexOf('点数')],3);
+ const updated=e.c.scoringGetInitData({target:e.target});
+ assert.equal(attempt(updated.configRevision).ok,true);
+ assert.deepEqual(e.answer.rows[0].slice(-3),['追加の列','管理','状態']);
+ assert.equal(e.answer.rows[1][e.answer.rows[0].indexOf('点数')],0);
+ assert.equal(e.answer.rows[1][e.answer.rows[0].indexOf('講評')],'列移動後');
+ assert.equal(e.answer.rows[1][e.answer.rows[0].indexOf('追加の列')],'既存値');
+});
 const choose=(e,indices)=>{const g=review(e).groups[0];return e.c.scoringChooseResponses({target:e.target,groupId:g.id,fingerprint:g.fingerprint,accepted:indices===null?null:indices.map(i=>g.responses[i].key)});};
 test('grading and duplicate choices persist in one answer column without creating journal tabs',()=>{
  const e=setup();duplicate(e);choose(e,[1]);assert.equal(save(e).ok,true);
@@ -29,10 +75,12 @@ test('grading and duplicate choices persist in one answer column without creatin
 });
 test('a partially replaced duplicate decision across sheets holds the entire group until retry',()=>{
  const e=setup(),other=new AdminSheet('回答 2',e.answer.rows);e.source.sheets.set(other.name,other);
- choose(e,[0]);other.beforeWrite=values=>{if(values.some(r=>r.some(v=>typeof v==='string'&&v.includes('"duplicate"'))))throw Error('write denied');};
+ choose(e,[0]);
+ const second=review(e).groups[0].responses[1].target.sheetId===other.sheetId?other:e.answer;
+ second.beforeWrite=values=>{if(values.some(r=>r.some(v=>typeof v==='string'&&v.includes('"duplicate"'))))throw Error('write denied');};
  assert.throws(()=>choose(e,[1]),/write denied/);
  assert.ok(review(e).groups[0].responses.every(r=>r.state==='pending'&&!r.eligible));
- other.beforeWrite=null;choose(e,[1]);assert.equal(review(e).groups[0].responses[1].state,'adopted');
+ second.beforeWrite=null;choose(e,[1]);assert.equal(review(e).groups[0].responses[1].state,'adopted');
 });
 test('clearing a choice and receiving another answer invalidate the whole choice',()=>{
  const e=setup();duplicate(e);choose(e,[0]);choose(e,null);assert.equal(review(e).rows[2].state,'pending');

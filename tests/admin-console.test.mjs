@@ -119,6 +119,37 @@ test('a broken save still opens the console in recovery mode so automation can b
   assert.equal(e.triggers.length,0);
 });
 
+test('management refresh uses one lock and retains the automation result when the management grid is unreadable',()=>{
+  const e=adminEnvironment({actualAutomation:true});let flushes=0;
+  e.c.SpreadsheetApp.flush=()=>{flushes++;};
+  e.props.set('APP_CONFIG_SAVE_ERROR','rollback failed');
+  e.triggers.push({getEventType:()=> 'CLOCK',getHandlerFunction:()=> 'sendMessages',getUniqueId:()=> 'old-send'});
+  const first=e.c.getAdminConsoleSnapshot();
+  assert.equal(first.admin.value.recoveryRequired,true);
+  assert.equal(first.automation.value.legacyCount,1);
+  assert.equal(flushes,1);
+  const send=new AdminSheet('送信シート',[['送信状態']]);
+  send.getRange=()=>{throw Error('送信シート読込失敗');};
+  e.sheets.set('送信シート',send);
+  const second=e.c.getAdminConsoleSnapshot();
+  assert.deepEqual(plain(second.admin),{status:'rejected',reason:'送信シート読込失敗'});
+  assert.equal(second.automation.value.legacyCount,1);
+  assert.equal(flushes,2);
+  assert.equal(e.isLocked(),false);
+  e.c.stopAutomation(second.automation.value.revision,true);
+  assert.equal(e.triggers.length,0);
+});
+
+test('management refresh still returns the management display when the trigger list is unreadable',()=>{
+  const e=adminEnvironment({actualAutomation:true});
+  e.c.ScriptApp.getProjectTriggers=()=>{throw Error('トリガー読込失敗');};
+  const result=e.c.getAdminConsoleSnapshot();
+  assert.equal(result.admin.status,'fulfilled');
+  assert.equal(result.admin.value.counts.pendingSend,0);
+  assert.deepEqual(plain(result.automation),{status:'rejected',reason:'トリガー読込失敗'});
+  assert.equal(e.isLocked(),false);
+});
+
 test('server readiness rejects starting automation with valid settings but no roster',()=>{
   const e=adminEnvironment({actualAutomation:true});
   const state=e.c.getAutomationState();

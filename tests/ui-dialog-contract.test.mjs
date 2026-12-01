@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import {adminEnvironment, AdminSheet} from './helpers/admin-environment.mjs';
 const html = readFileSync('Setting.html', 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
@@ -199,14 +200,51 @@ function interactiveModel() {
  const c=model();
  vm.runInContext(`
  const calls=[],messages=[];
+ const snapshot=()=>({admin:{status:'fulfilled',value:state.data},automation:{status:'fulfilled',value:state.automation}});
  state.data={config:{fields:[],messageTemplate:'',reminderTo:['teacher@example.test']},revision:'r1',progress:requiredSteps.concat('forms','publish','automation').map(id=>({id,state:'complete'})),counts:{pendingSend:3},actionRevisions:{send:'snapshot1',remind:'snapshot2',clearSend:'snapshot3'},sheets:[]};
  state.automation={enabled:false,schedule:{importHour:5,deliveryHour:8,reminderHour:16,reminderEnabled:false},revision:'r1'};
  readCurrent=()=>{};render=()=>{};status=(...args)=>messages.push(args);setBusy=value=>state.busy=value;
- rpc=async(method,...args)=>{calls.push({method,args});if(method==='getAdminConsoleData')return state.data;if(method==='getAutomationState')return state.automation;return {message:'ok',revision:'r2',config:state.data.config};};
+ rpc=async(method,...args)=>{calls.push({method,args});if(method==='getAdminConsoleSnapshot')return snapshot();if(method==='getAutomationState')return state.automation;return {message:'ok',revision:'r2',config:state.data.config};};
  confirmAction=async()=>true;
  `,c);
  return c;
 }
+
+test('confirmed admin actions render the server result without a second management grid read',async()=>{
+ const c=interactiveModel(),e=adminEnvironment(),reads={};
+ e.c.ScriptApp.getScriptId=()=> 'test-admin-script';
+ for(const [name,rows] of [
+  ['送信シート',[['送信状態','返信本文'],['未','本文1'],['送信確認待ち','本文2'],['エラー','本文3']]],
+  ['評価データ',[['処理状態','名前'],['準備〇','移行済み'],['','未移行']]],
+  ['エラー',[['ログ'],['エラー1']]]
+ ]){
+  const sheet=new AdminSheet(name,rows);e.sheets.set(name,sheet);
+  const getRange=sheet.getRange.bind(sheet);
+  sheet.getRange=(...args)=>{
+   const range=getRange(...args),read=range.getDisplayValues;
+   range.getDisplayValues=()=>{reads[name]=(reads[name]||0)+1;return read();};
+   return range;
+  };
+ }
+ c.initialData=e.c.getAdminConsoleData();
+ const originalRevision=c.initialData.actionRevisions.clearErrors;
+ for(const name of Object.keys(reads))reads[name]=0;
+ c.server=e.c;
+ c.document={getElementById:()=>null,querySelectorAll:()=>[]};
+ vm.runInContext(`state.panel='maintenance';acceptData(initialData);state.diagnostic={status:'attention'};renderUpdatedForms=()=>{};
+ rpc=async(method,...args)=>{calls.push({method,args});return server[method](...args);};`,c);
+ await vm.runInContext("runAction('clearErrors')",c);
+ assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls.map(c=>c.method))',c)),['runAdminAction','getAutomationState','getFormConsoleData']);
+ assert.deepEqual(reads,{'送信シート':1,'評価データ':1,'エラー':2});
+ assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(state.data.counts)',c)),{
+  classes:0,selectedClasses:0,students:0,mappings:0,evalRows:2,sendRows:3,legacyPending:1,pendingSend:1,reviewSend:1,errorRows:0
+ });
+ assert.equal(vm.runInContext("state.data.health.items.find(item=>item.code==='SEND_ERROR').count",c),1);
+ assert.notEqual(vm.runInContext('state.data.actionRevisions.clearErrors',c),originalRevision);
+ assert.equal(vm.runInContext('state.diagnostic',c),null);
+ assert.equal(vm.runInContext('state.formsStale',c),false,vm.runInContext('state.formsError',c));
+ assert.equal(vm.runInContext('messages.at(-1)[1]',c),'success');
+});
 
 test('management exports every configuration kind through the shared file endpoint',async()=>{
  const c=interactiveModel();
@@ -311,17 +349,17 @@ test('history navigation requests a page and commits it only on success while ke
  assert.equal(vm.runInContext('state.formPage',c),1);assert.equal(vm.runInContext('state.forms.records[0].id',c),'new');
  assert.match(vm.runInContext('messages.at(-1)[0]',c),/取得失敗/);assert.equal(vm.runInContext('state.busy',c),false);
 });
-test('refresh and background loading retain the requested history page without coupling the admin and automation endpoints',async()=>{
+test('refresh and background loading retain the requested history page',async()=>{
  const c=interactiveModel();
  vm.runInContext(`
  state.panel='maintenance';
  renderUpdatedForms=()=>{};
  acceptFormConsoleData({records:[],returnHistory:{page:2,pageSize:50,total:101}});
- rpc=async(method,...args)=>{calls.push({method,args});if(method==='getAdminConsoleData')return state.data;if(method==='getAutomationState')return state.automation;return {records:[],returnHistory:{page:1,pageSize:50,total:100}};};
+ rpc=async(method,...args)=>{calls.push({method,args});if(method==='getAdminConsoleSnapshot')return snapshot();return {records:[],returnHistory:{page:1,pageSize:50,total:100}};};
  `,c);
  await vm.runInContext('refresh(false)',c);
  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls)',c)),[
-  {method:'getAdminConsoleData',args:[]},{method:'getAutomationState',args:[]},{method:'getFormConsoleData',args:[{returnPage:2}]}
+  {method:'getAdminConsoleSnapshot',args:[]},{method:'getFormConsoleData',args:[{returnPage:2}]}
  ]);
  await vm.runInContext('refreshFormsInBackground()',c);
  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls.at(-1))',c)),{method:'getFormConsoleData',args:[{returnPage:1}]});
@@ -407,11 +445,44 @@ test('failed save retains draft, unlocks controls, and reports error',async()=>{
  assert.match(vm.runInContext('messages[0][0]',c),/競合/);
 });
 
+test('opening and saving settings fetch a single fresh management snapshot and keep the automation draft',async()=>{
+ const c=interactiveModel(),e=adminEnvironment({actualAutomation:true});
+ c.server=e.c;
+ vm.runInContext(`state.data=null;state.automation=null;
+ rpc=async(method,...args)=>{calls.push({method,args});return server[method](...args);};`,c);
+ await vm.runInContext('refresh(true)',c);
+ vm.runInContext(`state.panel='setup';state.step='template';
+ putDraft('automation',{importHour:3,deliveryHour:8,reminderHour:16,reminderEnabled:false});
+ putDraft('template',{messageTemplate:'単独保存'});`,c);
+ await vm.runInContext("saveSection('template')",c);
+ assert.equal(vm.runInContext('state.data.config.messageTemplate',c),'単独保存');
+ vm.runInContext("state.panel='settings';putDraft('template',{messageTemplate:'一括保存'});",c);
+ await vm.runInContext('saveAllSettings()',c);
+ assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls.map(c=>c.method))',c)),[
+  'getAdminConsoleSnapshot','saveSetupSection','getAdminConsoleSnapshot','saveSetupSections','getAdminConsoleSnapshot'
+ ]);
+ assert.equal(vm.runInContext('state.data.config.messageTemplate',c),'一括保存');
+ assert.equal(vm.runInContext("draftValue('automation').importHour",c),3);
+ assert.equal(vm.runInContext('state.automation.enabled',c),false);
+ assert.equal(vm.runInContext('messages.at(-1)[1]',c),'success');
+});
+
+test('a failed snapshot request still tries automation independently so initial recovery can offer stop',async()=>{
+ const c=interactiveModel();
+ vm.runInContext(`const running={...state.automation,enabled:true,legacyCount:1};state.data=null;state.automation=null;
+ rpc=async method=>{calls.push({method});if(method==='getAutomationState')return running;throw Error('管理データを読めません');};`,c);
+ await assert.rejects(vm.runInContext('refresh(true)',c),/管理データを読めません/);
+ assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls.map(c=>c.method))',c)),['getAdminConsoleSnapshot','getAutomationState']);
+ assert.equal(vm.runInContext('state.data.recoveryRequired',c),true);
+ assert.equal(vm.runInContext('state.step',c),'automation');
+ assert.match(vm.runInContext('renderAutomation()',c),/data-command="automation-stop">自動実行を停止/);
+});
+
 test('refresh only reads state, retains draft, never activates automation',async()=>{
  const c=interactiveModel();
  vm.runInContext("putDraft('template',{messageTemplate:'pending'});",c);
  await vm.runInContext('refresh(true)',c);
- assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls.map(c=>c.method))',c)),['getAdminConsoleData','getAutomationState']);
+ assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls.map(c=>c.method))',c)),['getAdminConsoleSnapshot']);
  assert.equal(vm.runInContext("draftValue('template').messageTemplate",c),'pending');
 });
 
@@ -429,7 +500,7 @@ for(const panel of ['manual','settings','automation'])test('refresh skips cached
  state.data.progress.find(p=>p.id==='forms').state='pending';
  acceptFormConsoleData({records:[],setupProgress:{forms:{id:'forms',state:'complete'}}});state.formsError='古い取得エラー';`,c);
  await vm.runInContext('refresh(false)',c);
- assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls.map(c=>c.method))',c)),['getAdminConsoleData','getAutomationState']);
+ assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls.map(c=>c.method))',c)),['getAdminConsoleSnapshot']);
  assert.equal(vm.runInContext("visibleProgress('forms').state",c),'pending');
  assert.equal(vm.runInContext('state.formsStale',c),true);
 });
@@ -437,17 +508,17 @@ for(const panel of ['manual','settings','automation'])test('refresh skips cached
 for(const step of ['forms','publish'])test('refresh re-fetches cached form details when their step is visible: '+step,async()=>{
  const c=interactiveModel();c.testStep=step;
  vm.runInContext(`state.panel='setup';state.step=testStep;renderUpdatedForms=()=>{};
- acceptFormConsoleData({records:[]});rpc=async(method,...args)=>{calls.push({method,args});return method==='getAdminConsoleData'?state.data:method==='getAutomationState'?state.automation:{records:[],setupProgress:{forms:{state:'complete'}}};};`,c);
+ acceptFormConsoleData({records:[]});rpc=async(method,...args)=>{calls.push({method,args});return method==='getAdminConsoleSnapshot'?snapshot():{records:[],setupProgress:{forms:{state:'complete'}}};};`,c);
  await vm.runInContext('refresh(false)',c);
- assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls.map(c=>c.method))',c)),['getAdminConsoleData','getAutomationState','getFormConsoleData']);
+ assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls.map(c=>c.method))',c)),['getAdminConsoleSnapshot','getFormConsoleData']);
  assert.equal(vm.runInContext('state.formsStale',c),false);
 });
 
-for(const failure of ['getAdminConsoleData','getAutomationState'])test('confirmed stop is retained when subsequent refresh fails: '+failure,async()=>{
+for(const failure of ['admin','automation'])test('confirmed stop is retained when subsequent refresh fails: '+failure,async()=>{
  const c=interactiveModel();c.failedMethod=failure;
  vm.runInContext(`state.automation.enabled=true;state.automation.revision='auto-before';
  putDraft('template',{messageTemplate:'入力保持'});putDraft('automation',{importHour:4,deliveryHour:8,reminderHour:16,reminderEnabled:false});
- rpc=async(method,...args)=>{calls.push({method,args});if(method==='stopAutomation')return {...state.automation,enabled:false,revision:'auto-stopped',triggers:[]};if(method===failedMethod)throw Error('読込失敗');return method==='getAdminConsoleData'?state.data:state.automation;};`,c);
+ rpc=async(method,...args)=>{calls.push({method,args});if(method==='stopAutomation')return {...state.automation,enabled:false,revision:'auto-stopped',triggers:[]};return {...snapshot(),[failedMethod]:{status:'rejected',reason:'読込失敗'}};};`,c);
  await vm.runInContext('configureSchedule(true)',c);
  assert.equal(vm.runInContext('state.automation.enabled',c),false);
  assert.equal(vm.runInContext('state.automation.revision',c),'auto-stopped');
@@ -533,7 +604,8 @@ test('automation and configuration use independent concurrency revisions',async(
 
 test('same-lock state endpoints are never requested concurrently',async()=>{
  const c=interactiveModel();
- vm.runInContext("let requestsInFlight=0,maxInFlight=0;rpc=async method=>{requestsInFlight++;maxInFlight=Math.max(maxInFlight,requestsInFlight);await Promise.resolve();requestsInFlight--;return method==='getAdminConsoleData'?state.data:state.automation;};",c);
+ vm.runInContext(`state.panel='maintenance';renderUpdatedForms=()=>{};
+ let requestsInFlight=0,maxInFlight=0;rpc=async method=>{requestsInFlight++;maxInFlight=Math.max(maxInFlight,requestsInFlight);await Promise.resolve();requestsInFlight--;return method==='getAdminConsoleSnapshot'?snapshot():{records:[]};};`,c);
  await vm.runInContext('refresh(false)',c);
  assert.equal(vm.runInContext('maxInFlight',c),1);
 });
@@ -677,14 +749,15 @@ test('step and panel navigation starts content at the top while preserving draft
 });
 
 
-test('roster and later source mapping have independent progress while both gate automation',()=>{
+test('roster and form mapping have independent progress while both gate automation',()=>{
  const c=interactiveModel();
  vm.runInContext("state.data.mappingNeeded=true;state.data.progress.find(p=>p.id==='students').state='pending';",c);
  assert.equal(vm.runInContext("visibleProgress('classes').state",c),'pending');
  assert.equal(vm.runInContext('automationReady()',c),false);
  vm.runInContext("state.data.progress.find(p=>p.id==='students').state='complete';state.data.progress.find(p=>p.id==='mapping').state='attention';",c);
  assert.equal(vm.runInContext("visibleProgress('classes').state",c),'complete');
- assert.equal(vm.runInContext("visibleProgress('sources').state",c),'attention');
+ assert.equal(vm.runInContext("visibleProgress('sources').state",c),'complete');
+ assert.equal(vm.runInContext("visibleProgress('forms').state",c),'attention');
  assert.equal(vm.runInContext('automationReady()',c),false);
 });
 
@@ -694,14 +767,13 @@ test('mapping follows form creation and source registration rather than roster r
  assert.match(markup,/data-action="students"/);
  assert.doesNotMatch(markup,/回答シートとクラスの対応表/);
  markup=vm.runInContext("renderStep('sources')",c);
- assert.match(markup,/data-step="forms"/);
  assert.doesNotMatch(markup,/data-action="mapping"/);
+ markup=vm.runInContext("renderStep('forms')",c);
+ assert.match(markup,/data-action="mapping" disabled/);
  vm.runInContext("state.data.config.formSources=[{url:'test'}];state.data.config.formSheetNamePrefix=['回答'];",c);
- markup=vm.runInContext("renderStep('sources')",c);
+ markup=vm.runInContext("renderStep('forms')",c);
  assert.match(markup,/data-action="mapping"/);
- assert.match(markup,/<details class="card"><summary>回答シート/);
- vm.runInContext('state.data.mappingNeeded=true;',c);
- assert.match(vm.runInContext("renderStep('sources')",c),/<details class="card" open>/);
+ assert.doesNotMatch(markup,/data-action="mapping" disabled/);
 });
 
 test('form preparation and Classroom publishing render distinct actions and retain an existing-source route',()=>{
@@ -709,7 +781,7 @@ test('form preparation and Classroom publishing render distinct actions and reta
  vm.runInContext("state.forms={classes:[],defaults:{},records:[{id:'f1',kind:'form',stage:'registered',label:'A',materialTitle:'資料'},{id:'f2',kind:'form',stage:'pending',label:'B'}]};",c);
  const forms=vm.runInContext("renderStep('forms')",c),publish=vm.runInContext("renderStep('publish')",c);
  assert.match(forms,/data-form-command="create-template"/);assert.match(forms,/data-form-command="prepare"/);
- assert.doesNotMatch(forms,/data-form-command="publish"/);assert.match(forms,/通知先と対応表へ/);
+ assert.doesNotMatch(forms,/data-form-command="publish"/);assert.match(forms,/対応表シートへ/);assert.doesNotMatch(forms,/通知先と対応表へ/);
  assert.match(publish,/<option value="publish">/);assert.doesNotMatch(publish,/id="form-templateId"/);
  assert.match(publish,/<option value="prepare-form">/);
 });
@@ -736,11 +808,11 @@ test('late return history does not collapse the open period-copy section',()=>{
 test('opening directly on an unfinished form step loads its data and never posts',async()=>{
  const c=interactiveModel();
  vm.runInContext(`state.data.progress.find(p=>p.id==='forms').state='pending';renderUpdatedForms=()=>{};
- rpc=async(method)=>{calls.push({method});if(method==='getAdminConsoleData')return state.data;if(method==='getAutomationState')return state.automation;if(method==='getFormConsoleData')return {records:[],classes:[],defaults:{}};throw Error('unexpected mutation');};`,c);
+ rpc=async(method)=>{calls.push({method});if(method==='getAdminConsoleSnapshot')return snapshot();if(method==='getFormConsoleData')return {records:[],classes:[],defaults:{}};throw Error('unexpected mutation');};`,c);
  await vm.runInContext('refresh(true)',c);
  assert.equal(vm.runInContext('state.step',c),'forms');
  assert.equal(vm.runInContext('state.formsLoading',c),false);
- assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls.map(c=>c.method))',c)),['getAdminConsoleData','getAutomationState','getFormConsoleData']);
+ assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls.map(c=>c.method))',c)),['getAdminConsoleSnapshot','getFormConsoleData']);
 });
 
 test('management keeps return history and period copying outside form preparation',()=>{

@@ -714,7 +714,7 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
 
 <body>
   <div class="wrap">
-    <nav aria-label="画面の移動" class="scoring-navigation"><strong>turret 採点</strong> <a id="scoringSettingsLink" class="navigation-link" hidden target="_blank" rel="noopener">管理画面</a> <a id="scoringOperationLink" class="navigation-link" hidden target="_blank" rel="noopener">運用スプレッドシート</a> <button id="openRuleBuilder" type="button">採点テンプレ</button> <button id="refreshNamesBtn" type="button" class="btn--xs" disabled title="読み込み済みの回答シート全体の空欄の名前を補完">名前を反映</button><button type="button" class="context-help" aria-label="名前を反映の説明" data-help-title="名前を反映" data-help-body="読み込み済みの回答シート全体の空欄の名前を、メールアドレスと取り込み済みのClassroom生徒一覧から補います。既存の名前・数式・採点結果は保持します。turretで管理しているフォームの回答シートで利用できます。未照合が残る場合は、管理画面で生徒一覧を更新して再実行してください。">?</button><span id="nameRefreshStatus" class="student-meta" role="status"></span></nav>
+    <nav aria-label="画面の移動" class="scoring-navigation"><strong>turret 採点</strong> <a id="scoringSettingsLink" class="navigation-link" hidden target="_blank" rel="noopener">管理画面</a> <a id="scoringOperationLink" class="navigation-link" hidden target="_blank" rel="noopener">運用スプレッドシート</a> <button id="openRuleBuilder" type="button">採点テンプレ</button> <button id="refreshNamesBtn" type="button" class="btn--xs" disabled title="名前の自動表示を設定・修復（初回・異常時のみ）">名前の自動表示</button><button type="button" class="context-help" aria-label="名前の自動表示の説明" data-help-title="名前の自動表示" data-help-body="既存フォームへの初回設定や、名前の数式を消したときの修復に使います。設定後は回答のクラスとメールアドレスで生徒一覧を参照し、スプシを閉じていても名前を自動表示します。通常は押す必要はありません。名簿と異なる既存名や独自数式がある場合は、変更せず該当行を案内します。回答・採点・コメントは保持します。未照合の場合は生徒一覧を確認してください。">?</button><span id="nameRefreshStatus" class="student-meta" role="status"></span></nav>
     <!-- 上段：生徒文（コンパクト表示） -->
     <section class="frame top" aria-label="生徒の提出内容">
       <div class="student-bar">
@@ -731,6 +731,7 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
         </div>
       </div>
 
+      <div id="targetListError" class="student-meta" role="alert" style="color:var(--red);overflow-wrap:anywhere" hidden></div>
       <div id="duplicateStatus" class="duplicate-status" role="status"></div>
       <div class="answers" id="answers" aria-label="回答表示（スクロール）">
       </div>
@@ -849,6 +850,7 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
         </div>
 
 
+          <p id="columnSettingsNotice" class="settings-mini" role="status" hidden>列設定を変更するには、対象の回答を読み込んでください。</p>
           <div class="settings-row"><label for="lessonDateHeader">授業日の列（重複判定）<button type="button" class="context-help" aria-label="重複回答の判定の説明" data-help-title="重複回答の判定" data-help-body="同じ生徒・クラス・授業日の回答を比較します。授業日が不明な回答と未確認の重複は返却を保留します。比較画面で採用する回答を選んでください。">?</button></label><select id="lessonDateHeader"></select></div>
           <div class="settings-row">
             <label for="headerRowInput">
@@ -1098,6 +1100,8 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
         currentIndex: 0,
         dirty: false,
         saving: false,
+        draftTargets: new Set(),
+        templateListRequestId: 0,
         autoComment: '', // 後方互換（slot1の表示に使用）
         autoRuleOutputs: ['', '', ''], // 自動生成された講評（最大3枠）
         commentReqId: 0,
@@ -1348,22 +1352,24 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
           clearTimeout(state.labelSaveDebounceTimer);
           state.labelSaveDebounceTimer = null;
         }
+        var requestId = state.setupRequestId;
         var wait = (delayMs === 0) ? 0 : (typeof delayMs === 'number' ? delayMs : 10000);
         state.labelSaveDebounceTimer = setTimeout(function () {
           state.labelSaveDebounceTimer = null;
+          if (requestId !== state.setupRequestId) return;
           var labels = normalizeSlotLabels_(state.config.slotLabels || []);
           google.script.run
             .withSuccessHandler(function (saved) {
-              // サーバの正規化結果を反映（ただし入力体験は壊さない）
-              if (saved) {
-                state.config = saved;
+              if (requestId !== state.setupRequestId || !saved) return;
+              // ラベル以外の設定は、応答待ちに変更されることがある。
+              state.config.slotLabels = saved.slotLabels;
                 // ラベル入力中にUI全体を上書きするとカーソルが飛びやすいので抑止
-                if (!isLabelInput(document.activeElement)) {
-                  applySlotLabelsToUI_(saved);
-                }
+              if (!isLabelInput(document.activeElement)) {
+                applySlotLabelsToUI_(state.config);
               }
             })
             .withFailureHandler(function (err) {
+              if (requestId !== state.setupRequestId) return;
               // 行保存とは別系統なので、失敗時だけ通知する（状態表示を上書きしすぎない）
               setStatus('ラベル保存エラー: ' + (err && err.message ? err.message : err), 'error');
             })
@@ -1491,7 +1497,7 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
               state.currentLabelIndex = idx;
             });
             input.addEventListener('input', function () {
-              state.config = state.config || {};
+              if (!state.config) return;
               var labels = normalizeSlotLabels_(state.config.slotLabels || []);
               labels[idx] = input.value == null ? '' : String(input.value);
               state.config.slotLabels = labels;
@@ -1499,7 +1505,7 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
             });
             input.addEventListener('blur', function () {
               // 入力が止まった時点で確実に保存したいので、blurでもスケジュール
-              state.config = state.config || {};
+              if (!state.config) return;
               var labels = normalizeSlotLabels_(state.config.slotLabels || []);
               labels[idx] = input.value == null ? '' : String(input.value);
               state.config.slotLabels = labels;
@@ -1528,7 +1534,7 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
         }
         if (els.ruleTemplateSelect) {
           els.ruleTemplateSelect.addEventListener('change', function () {
-            if (!state.config) state.config = {};
+            if (!state.config || els.ruleTemplateSelect.disabled) return;
             var newTemplateId = String(els.ruleTemplateSelect.value || '').trim();
             state.config.ruleTemplateId = newTemplateId || '';
 
@@ -1547,8 +1553,7 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
         }
         if (els.reloadTemplatesBtn) {
           els.reloadTemplatesBtn.addEventListener('click', function () {
-            var currentTemplateId = state.config && state.config.ruleTemplateId ? state.config.ruleTemplateId : '';
-            loadRuleTemplates_(currentTemplateId);
+            loadRuleTemplates_();
           });
         }
         if (els.openRulesBtn) {
@@ -1679,7 +1684,7 @@ function initHelpPopovers_() {
       function updateColumnDisabledState(index, checked) {
         if (index < 0 || index >= els.scoreInputs.length) return;
         var input = els.scoreInputs[index];
-        input.disabled = checked;
+        input.disabled = checked || state.loading || !state.currentSheet;
       }
 
       function persistStartRow_() {
@@ -1692,9 +1697,11 @@ function initHelpPopovers_() {
           if (state.config.hasOwnProperty(k)) cfg[k] = state.config[k];
         }
         cfg.startRow = next;
+        var requestId = state.setupRequestId;
         google.script.run
           .withSuccessHandler(function (saved) {
-            if (saved) state.config = saved;
+            if (requestId !== state.setupRequestId) return;
+            if (saved) state.config.startRow = saved.startRow;
             loadInitData();
           })
           .withFailureHandler(function (err) {
@@ -1717,9 +1724,10 @@ function initHelpPopovers_() {
           if (state.config.hasOwnProperty(k)) cfg[k] = state.config[k];
         }
         cfg.colChecks = next;
+        var requestId = state.setupRequestId;
         google.script.run
           .withSuccessHandler(function (saved) {
-            if (saved) state.config = saved;
+            if (requestId === state.setupRequestId && saved) state.config.colChecks = saved.colChecks;
           })
           .withFailureHandler(function (err) {
             console.warn('colChecks 保存エラー:', err);
@@ -1737,9 +1745,10 @@ function initHelpPopovers_() {
           if (state.config.hasOwnProperty(k)) cfg[k] = state.config[k];
         }
         cfg.startFromLastRow = next;
+        var requestId = state.setupRequestId;
         google.script.run
           .withSuccessHandler(function (saved) {
-            if (saved) state.config = saved;
+            if (requestId === state.setupRequestId && saved) state.config.startFromLastRow = saved.startFromLastRow;
           })
           .withFailureHandler(function (err) {
             console.warn('startFromLastRow 保存エラー:', err);
@@ -2241,133 +2250,74 @@ function initHelpPopovers_() {
         return '';
       }
 
-      function loadRuleTemplates_(selectedTemplateId) {
-        if (!els.ruleTemplateSelect) return;
-        els.ruleTemplateSelect.innerHTML = '<option value="">読み込み中...</option>';
+      function loadRuleTemplates_() {
+        if (!els.ruleTemplateSelect || !state.config) return;
+        var requestId = ++state.templateListRequestId;
+        var current = String(state.config.ruleTemplateId || '').trim();
+        function showUnavailable(text) {
+          var option = document.createElement('option');
+          option.value = current;
+          option.textContent = current ? current + '（' + text + '）' : text;
+          els.ruleTemplateSelect.replaceChildren(option);
+          els.ruleTemplateSelect.value = current;
+          els.ruleTemplateSelect.disabled = true;
+        }
+        function failed(err) {
+          if (requestId !== state.templateListRequestId) return;
+          var message = String(err && err.message || err || 'エラー').substring(0, 40);
+          showUnavailable('取得失敗: ' + message);
+          els.reloadTemplatesBtn.style.display = 'inline-block';
+        }
+        showUnavailable('読み込み中...');
+        els.reloadTemplatesBtn.style.display = 'none';
 
         google.script.run
           .withSuccessHandler(function (res) {
-            var current = String(selectedTemplateId || (state.config && state.config.ruleTemplateId) || '').trim();
-            var options = [];
-            var seen = {};
+            if (requestId !== state.templateListRequestId) return;
+            if (!res || !res.ok || !Array.isArray(res.templates)) { failed(res && res.error); return; }
+            var headers = res.headers || [];
+            var templateIdKey = findHeaderKey_(headers, ['templateid', 'template', 'id']);
+            var enabledKey = findHeaderKey_(headers, ['enabled', 'enable', 'active', 'isenabled', 'isactive']);
+            var nameKey = findHeaderKey_(headers, ['name', 'label', 'title', 'displayname']);
+            var byId = Object.create(null);
 
-            function addOpt(id, label) {
-              id = String(id || '').trim();
-              if (!id) return;
-              if (seen[id]) return;
-              seen[id] = true;
-              options.push({ id: id, label: label || id });
-            }
-
-            if (res && res.ok && Array.isArray(res.templates)) {
-              var headers = res.headers || [];
-              var templateIdKey = findHeaderKey_(headers, ['templateid', 'template', 'id']);
-              var enabledKey = findHeaderKey_(headers, ['enabled', 'enable', 'active', 'isenabled', 'isactive']);
-              var nameKey = findHeaderKey_(headers, ['name', 'label', 'title', 'displayname']);
-
-              // state.ruleTemplatesById を構築（表示とデータを分離）
-              state.ruleTemplatesById = {};
-              res.templates.forEach(function (row) {
-                if (!row || typeof row !== 'object') return;
-                if (!enabledKey) return;
-                if (!isEnabled_(row[enabledKey])) return;
-                var id = templateIdKey ? String(row[templateIdKey] || '').trim() : '';
-                var label = nameKey ? String(row[nameKey] || '').trim() : '';
-                if (id) {
-                  state.ruleTemplatesById[id] = { label: label || id };
-                }
-              });
-
-              res.templates.forEach(function (row) {
-                if (!row || typeof row !== 'object') return;
-                if (!enabledKey) return;
-                if (!isEnabled_(row[enabledKey])) return;
-                var id = templateIdKey ? row[templateIdKey] : '';
-                var label = nameKey ? row[nameKey] : '';
-                addOpt(id, label || String(id));
-              });
-
-              // current が存在し、かつ実際に _templates に存在する場合のみ追加
-              // （デフォルト値の 'default' など、存在しないテンプレートを除外）
-              if (current && state.ruleTemplatesById[current]) {
-                // 既に addOpt で追加されているはずなので、ここでは何もしない
-                // ただし、念のため current が options に含まれているか確認
-                var found = false;
-                for (var i = 0; i < options.length; i++) {
-                  if (options[i].id === current) {
-                    found = true;
-                    break;
-                  }
-                }
-                // 見つからない場合（通常は発生しないが、念のため）は追加しない
-                // 既に res.templates から追加されているはずなので
-              }
-            }
-
-            // 表示更新
-            if(current && !options.some(function(o){return o.id===current;})){
-              current='';state.config=state.config || {};state.config.ruleTemplateId='';clearCurrentTemplate();
-              setStatus('選択していたテンプレートが削除または無効化されました。講評は保持しています。設定でテンプレートを選び直してください。','info');
-            }
-            els.ruleTemplateSelect.innerHTML = '';
-            // 先頭に「（未選択）」オプションを追加
             var emptyOpt = document.createElement('option');
             emptyOpt.value = '';
             emptyOpt.textContent = '（未選択）';
-            els.ruleTemplateSelect.appendChild(emptyOpt);
-
-            if (!options.length) {
-              // テンプレートがない場合でも「（未選択）」は表示済み
-              // 再読み込みボタンを非表示
-              if (els.reloadTemplatesBtn) {
-                els.reloadTemplatesBtn.style.display = 'none';
-              }
-              // current が空でない場合は空にリセット
-              if (current) {
-                els.ruleTemplateSelect.value = '';
-              }
-              return;
-            }
-            options.forEach(function (o) {
+            els.ruleTemplateSelect.replaceChildren(emptyOpt);
+            res.templates.forEach(function (row) {
+              if (!row || !enabledKey || !isEnabled_(row[enabledKey])) return;
+              var id = templateIdKey ? String(row[templateIdKey] || '').trim() : '';
+              if (!id || byId[id]) return;
+              var label = nameKey ? String(row[nameKey] || '').trim() : '';
+              byId[id] = { label: label || id };
               var opt = document.createElement('option');
-              opt.value = o.id;
-              opt.textContent = o.label;
+              opt.value = id;
+              opt.textContent = byId[id].label;
               els.ruleTemplateSelect.appendChild(opt);
             });
-            if (current) {
-              els.ruleTemplateSelect.value = current;
+            state.ruleTemplatesById = byId;
+
+            if (current && !byId[current]) {
+              current = '';
+              state.config.ruleTemplateId = '';
+              clearCurrentTemplate();
+              renderRulesSummary('');
+              setStatus('選択していたテンプレートが削除または無効化されました。講評は保持しています。設定でテンプレートを選び直してください。','info');
             }
-            // 再読み込みボタンを非表示（成功時）
-            if (els.reloadTemplatesBtn) {
-              els.reloadTemplatesBtn.style.display = 'none';
-            }
+            els.ruleTemplateSelect.value = current;
+            els.ruleTemplateSelect.disabled = false;
             // タイトルを更新
             updateRulesPanelTitle_();
             // ルール表示を更新（テンプレ読み込み完了後に反映）
             if (current) {
-              // テンプレ切替時と同様にルールを一括ロード
-              clearCurrentTemplate();
+              // 同じテンプレートの取得待ちなら、入力済みの点数の再計算を続ける。
+              clearCurrentTemplate(!state.currentTemplateId || state.currentTemplateId === current);
               loadCurrentTemplateRules(current);
               renderRulesSummary(current);
             }
           })
-          .withFailureHandler(function (err) {
-            // 失敗時は必ず「(取得失敗)」1項目に置換し、再試行UIを表示
-            var errorMsg = err && err.message ? String(err.message).substring(0, 40) : 'エラー';
-            els.ruleTemplateSelect.innerHTML = '<option value="">(取得失敗: ' + errorMsg + ')</option>';
-
-            // 再読み込みボタンを表示
-            if (els.reloadTemplatesBtn) {
-              els.reloadTemplatesBtn.style.display = 'inline-block';
-            }
-
-            // 現在選択中のテンプレIDが分かっていれば、状態を保持
-            var current = String(selectedTemplateId || (state.config && state.config.ruleTemplateId) || '').trim();
-            if (current) {
-              state.config = state.config || {};
-              state.config.ruleTemplateId = current;
-            }
-          })
+          .withFailureHandler(failed)
           .scoringGetRuleTemplates();
       }
 
@@ -3273,9 +3223,13 @@ function initHelpPopovers_() {
        * - state.applyRulesDebounceTimer: デバウンスタイマー
        * - state.lastMatchedRule: マッチ情報（テンプレ切替時は無効）
        * - state.lastApplyRulesKey: 適用キー（テンプレ切替時は無効）
+       * @param {boolean} [keepPendingFeedback=false] 同じテンプレートの再取得中は講評の計算待ちを引き継ぐ
        */
-      function clearCurrentTemplate() {
-        cancelPendingFeedback_();
+      function clearCurrentTemplate(keepPendingFeedback) {
+        if (!keepPendingFeedback) {
+          cancelPendingFeedback_();
+          state.lastApplyRulesKey = '';
+        }
         state.currentRulesResult = null;
         state.currentTemplateId = '';
 
@@ -3285,17 +3239,8 @@ function initHelpPopovers_() {
 
         state.currentRuleAsts = null;
 
-        // デバウンスタイマーをクリア（古いタイマーが残らないように）
-        if (state.applyRulesDebounceTimer) {
-          clearTimeout(state.applyRulesDebounceTimer);
-          state.applyRulesDebounceTimer = null;
-        }
-
         // マッチ情報をクリア（テンプレ切替時は古いマッチ情報は無効）
         state.lastMatchedRule = { templateId: '', matchedRowNumber: null };
-
-        // 適用キーをクリア（テンプレ切替時は古いキーは無効）
-        state.lastApplyRulesKey = '';
 
         // 世代をインクリメント（非同期の競合を防ぐ）
         state.templateGeneration = (state.templateGeneration || 0) + 1;
@@ -3456,7 +3401,7 @@ function initHelpPopovers_() {
             els.ruleOutRows[i].style.display = (s && s.enabled) ? '' : 'none';
           }
           if (els.ruleOutInputs && els.ruleOutInputs[i]) {
-            var enableEdit = !!(s && s.enabled);
+            var enableEdit = !!(s && s.enabled && state.currentSheet && !state.loading);
             els.ruleOutInputs[i].disabled = !enableEdit;
             els.ruleOutInputs[i].style.backgroundColor = enableEdit ? 'var(--input-bg)' : 'var(--disabled-bg)';
           }
@@ -3469,17 +3414,16 @@ function initHelpPopovers_() {
           if (els.ruleOutNameEls && els.ruleOutNameEls[j]) {
             els.ruleOutNameEls[j].textContent = t ? t : '（未使用）';
           }
+          var usable = !!t && headerSettingsAvailable_();
           if (els.ruleOutColInputs && els.ruleOutColInputs[j]) {
             var label = ss && ss.header ? ss.header : getHeaderLabelByCol_(ss && ss.col ? ss.col : '');
             setSelectOptions_(els.ruleOutColInputs[j], label || '');
-            // 未使用枠はグレーアウト
-            var usable = !!t;
             els.ruleOutColInputs[j].disabled = !usable;
             els.ruleOutColInputs[j].style.backgroundColor = usable ? 'var(--input-bg)' : 'var(--disabled-bg)';
           }
           if (els.ruleOutEnableInputs && els.ruleOutEnableInputs[j]) {
             els.ruleOutEnableInputs[j].checked = !!(ss && ss.enabled);
-            els.ruleOutEnableInputs[j].disabled = !t;
+            els.ruleOutEnableInputs[j].disabled = !usable;
           }
         }
       }
@@ -3890,6 +3834,7 @@ function initHelpPopovers_() {
           data[String(rowNumber)]={scores:scores.slice(),comment:comment,ruleOutputs:(ruleOutputs || []).slice(),
             configRevision:previous && previous.configRevision || state.configRevision,updatedAt:Date.now(),revision:String(Date.now())+':'+Math.random()};
           localStorage.setItem(getDraftKey('',sheetName),JSON.stringify(data));
+          state.draftTargets.add(sheetName);
           return true;
         } catch(error) { setStatus('ブラウザへの保存に失敗しました。画面を閉じずに再試行してください。','error');return false; }
       }
@@ -3928,7 +3873,7 @@ function initHelpPopovers_() {
       }
       function resetAutoFlushTimer() {
         clearAutoFlushTimer();
-        if (state.saving || !state.currentSheet) return;
+        if (state.saving || state.loading || !state.currentSheet) return;
         var hasDrafts=false;
         try {hasDrafts=Object.keys(readDrafts_(state.currentSheet)).length>0;}catch(error){return;}
         if (!state.dirty && !hasDrafts) return;
@@ -3938,36 +3883,68 @@ function initHelpPopovers_() {
       function flushPendingEdits(isAuto) {
         if (state.saving || state.loading || !state.currentSheet) return;
         if (state.rows.length && (state.dirty || state.pendingRuleCalculation) && !saveCurrentRow()) return;
-        var targetKey=state.currentSheet,data;
+        var targetKey=state.currentSheet,loadRequestId=state.loadRequestId,setupRequestId=state.setupRequestId,data;
         try {data=readDrafts_(targetKey);}catch(error){setStatus('下書きの読み込みに失敗しました','error');return;}
         var rows=Object.keys(data).map(Number).sort(function(a,b){return a-b;});
         if (!rows.length) {setStatus('保存済み','ok');return;}
         state.saving=true;updateNameRefreshButton_();clearAutoFlushTimer();setStatus('シートへ保存中…','sending');
         if(els.navFlush)els.navFlush.disabled=true;
-        var offset=0,successes=0,failures=0;
+        var offset=0,successes=0,failures=0,displayRefreshFailed=false;
         function next() {
-          if(offset>=rows.length) {
-            state.saving=false;updateNameRefreshButton_();if(els.navFlush)els.navFlush.disabled=false;
-            if(state.currentSheet===targetKey) {
-              setStatus(failures ? '保存失敗 '+failures+'件（成功 '+successes+'件）。下書きを保持しています。' : 'シートへ保存しました（'+successes+'件）', failures?'error':'ok');
+          if(offset>=rows.length || setupRequestId!==state.setupRequestId) {
+            state.saving=false;
+            updateNameRefreshButton_();
+            if(els.navFlush)els.navFlush.disabled=state.loading || !state.currentSheet;
+            if(state.currentSheet===targetKey && loadRequestId===state.loadRequestId && !state.loading) {
+              var message=failures ? '保存失敗 '+failures+'件（成功 '+successes+'件）。下書きを保持しています。' : 'シートへ保存しました（'+successes+'件）';
+              if(displayRefreshFailed)message+=' 表示データを更新できませんでした。「適用」で読み直してください。';
+              setStatus(message, failures || displayRefreshFailed?'error':'ok');
               // このリクエストの処理中に行われた編集も残す。
               if(!failures)resetAutoFlushTimer();
-            }
+            } else if (!state.loading && state.currentSheet) resetAutoFlushTimer();
             return;
           }
-          var chunk=rows.slice(offset,offset+20);offset+=chunk.length;
+          var chunk=rows.slice(offset,offset+100);offset+=chunk.length;
           var payload={target:JSON.parse(targetKey).reduce(function(t,v,i){t[i===0?'spreadsheetId':'sheetId']=v;return t;},{}),
-            rows:chunk.map(function(n){return Object.assign({rowNumber:n},data[String(n)]);})};
+            refreshDisplays:true,rows:chunk.map(function(n){return Object.assign({rowNumber:n},data[String(n)]);})};
           google.script.run.withSuccessHandler(function(result){
             chunk.forEach(function(n){
               var found=result && Array.isArray(result.results) && result.results.find(function(r){return r.rowNumber===n;});
               if(found && found.ok){
                 try{removePendingEditFromLocalStorage(targetKey,n,data[String(n)].revision);successes++;}catch(error){failures++;}
               }else failures++;
-            });next();
+            });
+            if(state.currentSheet===targetKey && state.loadRequestId===loadRequestId && !state.loading && result && result.displayRefresh) {
+              if(!applySavedDisplays_(result.displayRefresh))displayRefreshFailed=true;
+            }
+            next();
           }).withFailureHandler(function(){failures+=chunk.length;next();}).scoringSaveRows(payload);
         }
         next();
+      }
+
+      function applySavedDisplays_(refresh) {
+        var columns=(state.headers || []).map(function(header){return header.col;});
+        if(refresh.error || !Array.isArray(refresh.columns) || !Array.isArray(refresh.rows))return false;
+        var moved=JSON.stringify(refresh.columns)!==JSON.stringify(columns);
+        if(moved && JSON.stringify(refresh.previousColumns)!==JSON.stringify(columns))return false;
+        if(moved) {
+          state.headers.forEach(function(header,i){header.col=refresh.columns[i];});
+          if(els.answers)els.answers.querySelectorAll('.qtag').forEach(function(tag,i){tag.textContent=refresh.columns[i];});
+        }
+        var displays=new Map(refresh.rows.map(function(row){return [row.rowNumber,row.displays];}));
+        state.rows.forEach(function(row){if(displays.has(row.rowNumber))row.displays=displays.get(row.rowNumber);});
+        var current=state.rows[state.currentIndex];
+        if(current && displays.has(current.rowNumber) && els.answers) {
+          // 入力欄・フォーカス・折り畳み・スクロール位置は触らず、確認用の本文と文字数だけを更新する。
+          var bodies=els.answers.querySelectorAll('.answer-body'),counts=els.answers.querySelectorAll('.qcount');
+          current.displays.forEach(function(value,i){
+            var text=value==null?'':String(value);
+            if(bodies[i])bodies[i].textContent=text;
+            if(counts[i])counts[i].textContent='('+countCharsNoWhitespace_(text)+'字)';
+          });
+        }
+        return true;
       }
 
       function preserveCurrentEdit_() {
@@ -3981,22 +3958,36 @@ function initHelpPopovers_() {
       function refreshScoringNames_() {
         var target=state.targets && state.targets[state.currentSheet];
         if(!target || !target.namesAvailable || state.loading || state.saving || state.namesRefreshing || !preserveCurrentEdit_())return;
-        var key=state.currentSheet;state.namesRefreshing=true;state.nameRefreshTarget=key;state.nameRefreshMessage='名前を反映中…';updateNameRefreshButton_();
+        var key=state.currentSheet;state.namesRefreshing=true;state.nameRefreshTarget=key;state.nameRefreshMessage='名前の自動表示を設定中…';updateNameRefreshButton_();
         google.script.run.withSuccessHandler(function(result) {
           state.namesRefreshing=false;
-          state.nameRefreshMessage='補完 '+result.updated+'件・未照合 '+result.unmatched+'件';
+          state.nameRefreshMessage='自動表示を設定済み・未照合 '+result.unmatched+'件';
           if(state.currentSheet===key) {
-            var row=state.rows[state.currentIndex];loadInitData(row && row.rowNumber);
+            // 名前だけを差し替え、入力中の採点欄と下書き・重複判定を再読み込みしない。
+            if(result.configRevision && result.configRevision!==state.configRevision || result.nameColumn!==undefined && result.nameColumn!==state.config.nameCol)state.nameRefreshMessage+='。表示設定が変わりました。「適用」で読み直してください。';
+            else {
+              var names=new Map((result.names||[]).map(function(item){return [item.rowNumber,item.name];}));
+              state.rows.forEach(function(row){if(names.has(row.rowNumber))row.name=names.get(row.rowNumber);});
+              var row=state.rows[state.currentIndex],nameText=row && row.name!=null?String(row.name):'';
+              els.studentName.textContent=nameText?'生徒名：'+nameText:'生徒名：-';
+            }
           }
           updateNameRefreshButton_();
         }).withFailureHandler(function(error) {
-          state.namesRefreshing=false;state.nameRefreshMessage='名前の反映に失敗: '+(error && error.message ? error.message : error);updateNameRefreshButton_();
+          state.namesRefreshing=false;state.nameRefreshMessage='名前の自動表示を設定できません: '+(error && error.message ? error.message : error);updateNameRefreshButton_();
         }).scoringRefreshNames(key);
       }
       function loadInitData(preferredRowNumber) {
         if(!state.currentSheet || !state.config || !preserveCurrentEdit_())return;
+        var hadHeaders = !state.recoveringHeaders && getAllHeaders_().length > 0 &&
+          state.headerRow === Number(state.config.headerRow || 1);
         var requestId=(state.loadRequestId||0)+1;state.loadRequestId=requestId;state.loading=true;updateNameRefreshButton_();
+        state.recoveringHeaders = false;
+        state.draftTargets.add(state.currentSheet);
         els.scoreInputs.forEach(function(el){el.disabled=true;});(els.ruleOutInputs || []).forEach(function(el){if(el)el.disabled=true;});
+        [els.navPrev, els.navNext, els.navFlush, els.reapplyRulesBtn, els.reapplyRulesBtn2, els.reapplyRulesBtn3]
+          .forEach(function (el) { if (el) el.disabled = true; });
+        updateColumnSettingsAvailability_();
         // 可能なら同じ行番号を維持して再描画（表示列変更などで再読み込みしても位置が飛びにくい）
         var keepRowNumber = null;
         if (preferredRowNumber !== undefined && preferredRowNumber !== null && preferredRowNumber !== '') {
@@ -4008,16 +3999,32 @@ function initHelpPopovers_() {
         var params = {
           sheetName: state.currentSheet || state.config.sheetName,
           startRow: state.startRow,
-          reviewMode: 'summary'
+          reviewMode: 'summary',
+          includeHeaderSettingsOnError: true
         };
+        function showLoadError(error, allHeaders) {
+          if (requestId !== state.loadRequestId || state.currentSheet !== params.sheetName) return;
+          clearScoringRows_();
+          if (Array.isArray(allHeaders)) {
+            state.recoveringHeaders = true;
+            state.allHeaders = allHeaders;
+          }
+          fillSettingsForm(state.config);
+          setStatus('読み込みエラー: ' + (error && error.message ? error.message : error), 'error');
+        }
         setStatus('読み込み中...', 'info');
         google.script.run
           .withSuccessHandler(function (res) {
             if(requestId!==state.loadRequestId || state.currentSheet!==params.sheetName)return;
+            if (res.error) {
+              var sameHeaderRow = Number(res.headerRow) === Number(state.config.headerRow || 1);
+              showLoadError(res.error, sameHeaderRow ? res.allHeaders : null);
+              return;
+            }
             state.loading=false;state.dirty=false;updateNameRefreshButton_();(els.ruleOutInputs || []).forEach(function(el){if(el)el.disabled=false;});
             els.scoreInputs.forEach(function(el,i){updateColumnDisabledState(i,!!state.colChecks[i]);});
             state.rows = res.rows || [];
-            state.config = res.config || state.config;
+            if (res.config) state.config = Object.assign({}, res.config, {ruleTemplateId:state.config.ruleTemplateId});
             state.review=res.review;state.configRevision=res.configRevision;
             state.headers = res.headers || [];
             state.allHeaders = res.allHeaders || [];
@@ -4025,8 +4032,9 @@ function initHelpPopovers_() {
             state.currentSheet = res.sheetName || params.sheetName;
             if(res.target && state.targets)state.targets[state.currentSheet]=res.target;
             updateNameRefreshButton_();
-            if (els.settingsModal && els.settingsModal.style.display !== 'none') {
-              refreshHeaderSelectOptions_(state.config);
+            if (hadHeaders && els.settingsModal && els.settingsModal.style.display !== 'none') {
+              refreshHeaderSelectOptions_(state.config, true);
+              updateColumnSettingsAvailability_();
             } else {
               fillSettingsForm(state.config);
             }
@@ -4049,6 +4057,9 @@ function initHelpPopovers_() {
             if (els.applyStartBtn) els.applyStartBtn.disabled = false;
             if (els.navPrev) els.navPrev.disabled = (state.rows.length === 0);
             if (els.navNext) els.navNext.disabled = (state.rows.length === 0);
+            els.navFlush.disabled = state.saving;
+            [els.reapplyRulesBtn, els.reapplyRulesBtn2, els.reapplyRulesBtn3]
+              .forEach(function (el) { if (el) el.disabled = !state.rows.length; });
 
             // シート選択の反映
             if (state.sheetNames.length && els.sheetSelect.value !== state.currentSheet) {
@@ -4059,16 +4070,32 @@ function initHelpPopovers_() {
             if(!state.rows.length)setStatus('データなし', 'ok');
             resetAutoFlushTimer();
           })
-          .withFailureHandler(function (err) {
-            if(requestId!==state.loadRequestId || state.currentSheet!==params.sheetName)return;
-            setStatus('読み込みエラー: ' + (err && err.message ? err.message : err), 'error');
-          })
+          .withFailureHandler(function (err) { showLoadError(err); })
           .scoringGetInitData(params);
       }
 
       // カンマ区切りの列指定（半角, 全角， 日本語、）を配列へ
       function getAllHeaders_() {
         return Array.isArray(state.allHeaders) ? state.allHeaders : [];
+      }
+
+      function headerSettingsAvailable_() {
+        return (!state.loading || state.recoveringHeaders) && getAllHeaders_().length > 0;
+      }
+
+      function updateColumnSettingsAvailability_() {
+        var available = headerSettingsAvailable_();
+        els.headerRowInput.disabled = !(available || state.recoveringHeaders);
+        [els.nameHeaderSelect, $('lessonDateHeader')].concat(els.displayHeaderSelects, els.scoreHeaderSelects)
+          .forEach(function (el) { if (el) el.disabled = !available; });
+        (state.ruleOutputSlotsResolved || []).forEach(function (slot, i) {
+          els.ruleOutColInputs[i].disabled = els.ruleOutEnableInputs[i].disabled = !available || !slot.target;
+        });
+        var notice = $('columnSettingsNotice');
+        notice.hidden = available && !state.recoveringHeaders;
+        notice.textContent = state.recoveringHeaders
+          ? 'ヘッダ行を修正するか、現在の見出しから列を選び直してください。'
+          : '列設定を変更するには、対象の回答を読み込んでください。';
       }
 
       function getColByHeaderLabel_(label) {
@@ -4079,13 +4106,6 @@ function initHelpPopovers_() {
           var l = String(list[i].label || list[i].header || '').trim();
           if (l && l === v) return String(list[i].col || '').trim().toUpperCase();
         }
-        // フォールバック: "(n)" を除去して先頭一致
-        var base = v.replace(/\s*\(\d+\)$/, '').trim();
-        if (!base) return '';
-        for (var j = 0; j < list.length; j++) {
-          var h = String(list[j].header || '').trim();
-          if (h && h === base) return String(list[j].col || '').trim().toUpperCase();
-        }
         return '';
       }
 
@@ -4093,6 +4113,7 @@ function initHelpPopovers_() {
         var c = String(col == null ? '' : col).trim().toUpperCase();
         if (!c) return '';
         var list = getAllHeaders_();
+        if (!list.length) return c;
         for (var i = 0; i < list.length; i++) {
           var lc = String(list[i].col || '').trim().toUpperCase();
           if (lc && lc === c) return String(list[i].label || list[i].header || '').trim();
@@ -4104,11 +4125,10 @@ function initHelpPopovers_() {
         if (!select) return;
         var current = String(selectedLabel == null ? select.value || '' : selectedLabel);
         var list = getAllHeaders_();
-        select.innerHTML = '';
         var emptyOpt = document.createElement('option');
         emptyOpt.value = '';
         emptyOpt.textContent = '';
-        select.appendChild(emptyOpt);
+        select.replaceChildren(emptyOpt);
         for (var i = 0; i < list.length; i++) {
           var label = String(list[i].label || list[i].header || '').trim();
           if (!label) continue;
@@ -4117,35 +4137,42 @@ function initHelpPopovers_() {
           opt.textContent = label;
           select.appendChild(opt);
         }
+        if (current && !getColByHeaderLabel_(current)) {
+          var savedOpt = document.createElement('option');
+          savedOpt.value = current;
+          savedOpt.textContent = list.length ? current + '（見つかりません）' : current;
+          select.appendChild(savedOpt);
+        }
         select.value = current || '';
       }
 
-      function refreshHeaderSelectOptions_(config) {
+      function refreshHeaderSelectOptions_(config, keepSelection) {
         var cfg = config || {};
+        var preserve = keepSelection && headerSettingsAvailable_();
         if (els.nameHeaderSelect) {
           var nameFallback = (cfg && cfg.nameHeader) ? String(cfg.nameHeader).trim() : getHeaderLabelByCol_(cfg && cfg.nameCol);
-          var nameValue = String(els.nameHeaderSelect.value || '').trim() || nameFallback;
+          var nameValue = preserve && String(els.nameHeaderSelect.value || '').trim() || nameFallback;
           setSelectOptions_(els.nameHeaderSelect, nameValue);
         }
         var displayHeaders = (cfg && Array.isArray(cfg.displayHeaders)) ? cfg.displayHeaders : [];
         var displayCols = (cfg && Array.isArray(cfg.displayCols)) ? cfg.displayCols : [];
         (els.displayHeaderSelects || []).forEach(function (sel, idx) {
           var fallback = (displayHeaders[idx] || '') ? String(displayHeaders[idx]).trim() : getHeaderLabelByCol_(displayCols[idx]);
-          var value = String(sel && sel.value ? sel.value : '').trim() || fallback;
+          var value = preserve && String(sel && sel.value ? sel.value : '').trim() || fallback;
           setSelectOptions_(sel, value);
         });
         var scoreHeaders = (cfg && Array.isArray(cfg.scoreHeaders)) ? cfg.scoreHeaders : [];
         var scoreCols = (cfg && Array.isArray(cfg.scoreCols)) ? cfg.scoreCols : [];
         (els.scoreHeaderSelects || []).forEach(function (sel, idx) {
           var fallback = (scoreHeaders[idx] || '') ? String(scoreHeaders[idx]).trim() : getHeaderLabelByCol_(scoreCols[idx]);
-          var value = String(sel && sel.value ? sel.value : '').trim() || fallback;
+          var value = preserve && String(sel && sel.value ? sel.value : '').trim() || fallback;
           setSelectOptions_(sel, value);
         });
         (els.ruleOutColInputs || []).forEach(function (sel, idx) {
           var slots = (cfg && Array.isArray(cfg.ruleOutputSlots)) ? cfg.ruleOutputSlots : [];
           var slot = slots[idx] || {};
           var fallback = slot && slot.header ? String(slot.header).trim() : getHeaderLabelByCol_(slot && slot.col);
-          var value = String(sel && sel.value ? sel.value : '').trim() || fallback;
+          var value = preserve && String(sel && sel.value ? sel.value : '').trim() || fallback;
           setSelectOptions_(sel, value);
         });
       }
@@ -4160,28 +4187,6 @@ function initHelpPopovers_() {
         }
         refreshHeaderSelectOptions_(config);
 
-        // 生徒名の列（ヘッダ）
-        if (els.nameHeaderSelect) {
-          var nameLabel = (config && config.nameHeader) ? String(config.nameHeader).trim() : getHeaderLabelByCol_(config && config.nameCol);
-          els.nameHeaderSelect.value = nameLabel || '';
-        }
-
-        // 採点画面表示列（ヘッダ）5枠
-        var displayHeaders = (config && Array.isArray(config.displayHeaders)) ? config.displayHeaders : [];
-        var displayCols = (config && Array.isArray(config.displayCols)) ? config.displayCols : [];
-        (els.displayHeaderSelects || []).forEach(function (sel, idx) {
-          var label = displayHeaders[idx] ? String(displayHeaders[idx]).trim() : getHeaderLabelByCol_(displayCols[idx]);
-          if (sel) sel.value = label || '';
-        });
-
-        // 採点入力列（ヘッダ）5枠
-        var scoreHeaders = (config && Array.isArray(config.scoreHeaders)) ? config.scoreHeaders : [];
-        var scoreCols = (config && Array.isArray(config.scoreCols)) ? config.scoreCols : [];
-        (els.scoreHeaderSelects || []).forEach(function (sel, idx) {
-          var label = scoreHeaders[idx] ? String(scoreHeaders[idx]).trim() : getHeaderLabelByCol_(scoreCols[idx]);
-          if (sel) sel.value = label || '';
-        });
-
         // ルール出力枠（最大3）は解決関数でまとめて反映
         applyRuleOutputSlotsToUI_(resolveRuleOutputSlots_(config || {}, [], []));
         if (els.ruleTemplateSelect) {
@@ -4194,6 +4199,7 @@ function initHelpPopovers_() {
           els.settingsStatus.style.color = 'var(--red)';
         }
 
+        updateColumnSettingsAvailability_();
         // UI上部の項目名（slotLabels）を反映
         applySlotLabelsToUI_(config);
         validateScoreColsBeforeSave_();
@@ -4237,8 +4243,14 @@ function initHelpPopovers_() {
         return true;
       }
 
-      function saveConfig() {
-        if (!preserveCurrentEdit_()) return;
+      function applyColumnSettings_(cfg) {
+        var missing = [els.nameHeaderSelect].concat(els.displayHeaderSelects, els.scoreHeaderSelects, els.ruleOutColInputs)
+          .find(function (el) { return el && !el.disabled && el.value && !getColByHeaderLabel_(el.value); });
+        if (missing) {
+          els.settingsStatus.textContent = '対象に「' + missing.value + '」の列がありません。列を選び直してください。';
+          els.settingsStatus.style.color = 'var(--red)';
+          return false;
+        }
         // 採点入力列（ヘッダ）を5枠から配列に組み立て
         var scoreHeaders = [];
         var scoreCols = [];
@@ -4257,7 +4269,7 @@ function initHelpPopovers_() {
           }
           els.settingsStatus.textContent = '保存エラー: 採点値入力列が重複しています: ' + duplicatedScoreCols.join(', ');
           els.settingsStatus.style.color = 'var(--red)';
-          return;
+          return false;
         }
         if (els.scoreColsError) {
           els.scoreColsError.textContent = '';
@@ -4275,18 +4287,6 @@ function initHelpPopovers_() {
         while (displayHeaders.length < 5) displayHeaders.push('');
         while (displayCols.length < 5) displayCols.push('');
 
-        var cfg = JSON.parse(JSON.stringify(state.config || {}));
-        var currentRowNumber = (state.rows && state.rows.length && state.rows[state.currentIndex]) ? state.rows[state.currentIndex].rowNumber : null;
-        cfg.ruleTemplateId = els.ruleTemplateSelect ? els.ruleTemplateSelect.value : (cfg.ruleTemplateId || '');
-        // headerRow: 未入力/不正は 1
-        if (els.headerRowInput) {
-          var hrRaw = String(els.headerRowInput.value || '').trim();
-          var hr = hrRaw ? Number(hrRaw) : 1;
-          if (!isFinite(hr) || hr < 1) hr = 1;
-          cfg.headerRow = hr;
-        } else {
-          cfg.headerRow = 1;
-        }
         var nameHeader = els.nameHeaderSelect ? String(els.nameHeaderSelect.value || '').trim() : '';
         cfg.lessonDateHeader=$('lessonDateHeader').value==='__auto__'?null:$('lessonDateHeader').value;
         cfg.nameHeader = nameHeader;
@@ -4295,7 +4295,6 @@ function initHelpPopovers_() {
         cfg.displayCols = displayCols;
         cfg.scoreHeaders = scoreHeaders;
         cfg.scoreCols = scoreCols;
-        cfg.startRow = normalizeStartRow_(els.startRowInput ? els.startRowInput.value : cfg.startRow);
 
         // ルール出力枠（最大3）を設定に反映
         var resolvedSlots = state.ruleOutputSlotsResolved || resolveRuleOutputSlots_(cfg, state.currentRules || [], state.currentRulesHeaders || []);
@@ -4339,33 +4338,43 @@ function initHelpPopovers_() {
           }
         }
 
+        return true;
+      }
+
+      function saveConfig() {
+        if (!state.config || !preserveCurrentEdit_()) return;
+        var cfg = JSON.parse(JSON.stringify(state.config));
+        var headerRow = cfg.headerRow || 1;
+        if (!els.headerRowInput.disabled) {
+          var inputRow = Number(els.headerRowInput.value || 1);
+          cfg.headerRow = isFinite(inputRow) && inputRow >= 1 ? inputRow : 1;
+        }
+        var headerRowChanged = (cfg.headerRow || 1) !== headerRow;
+        // ヘッダ行を変更するときは、変更前の行の選択肢で列設定を書き換えない。
+        if (!headerRowChanged && headerSettingsAvailable_() && !applyColumnSettings_(cfg)) return;
+        cfg.startRow = normalizeStartRow_(els.startRowInput ? els.startRowInput.value : cfg.startRow);
+        var row = state.rows[state.currentIndex];
+        var requestId = state.setupRequestId;
         els.settingsStatus.textContent = '保存中...';
         els.settingsStatus.style.color = '';
-        // 設定保存前のテンプレIDを保存（変更検出用）
-        var oldTemplateId = (state.config && state.config.ruleTemplateId) ? String(state.config.ruleTemplateId).trim() : '';
-        var newTemplateId = cfg.ruleTemplateId ? String(cfg.ruleTemplateId).trim() : '';
 
         google.script.run
           .withSuccessHandler(function (saved) {
-            state.config = saved;
+            if (requestId !== state.setupRequestId) return;
+            // 選択済みテンプレートは一覧と選択操作で更新される。
+            state.config = Object.assign({}, saved, {ruleTemplateId:state.config.ruleTemplateId});
             applySlotLabelsToUI_(saved);
             // 保存結果で出力枠を再反映（target名や有効化状態のズレを防ぐ）
             applyRuleOutputSlotsToUI_(resolveRuleOutputSlots_(saved || {}, state.currentRules || [], state.currentRulesHeaders || []));
-            els.settingsStatus.textContent = '保存しました';
-
-            // テンプレIDが変更された場合はルールを一括ロード
-            var savedTemplateId = (saved && saved.ruleTemplateId) ? String(saved.ruleTemplateId).trim() : '';
-            if (savedTemplateId !== oldTemplateId) {
-              clearCurrentTemplate();
-              if (savedTemplateId) {
-                loadCurrentTemplateRules(savedTemplateId);
-              }
-            }
+            els.settingsStatus.textContent = headerRowChanged
+              ? 'ヘッダ行を保存しました。読み込み後に列設定を確認してください。'
+              : '保存しました';
 
             // 列・授業日・開始行を含め、保存した設定で表示と保存先の版を揃える。
-            loadInitData(currentRowNumber);
+            loadInitData(row && row.rowNumber);
           })
           .withFailureHandler(function (err) {
+            if (requestId !== state.setupRequestId) return;
             els.settingsStatus.textContent = '保存エラー: ' + (err && err.message ? err.message : err);
           })
           .scoringSetConfig(cfg);
@@ -4436,8 +4445,7 @@ function initHelpPopovers_() {
               els.settingsStatus.textContent = '採点テンプレの日本語ヘッダを準備しました';
               els.settingsStatus.style.color = 'var(--teal)';
             }
-            var currentTemplateId = state.config && state.config.ruleTemplateId ? state.config.ruleTemplateId : '';
-            loadRuleTemplates_(currentTemplateId);
+            loadRuleTemplates_();
           })
           .withFailureHandler(function (err) {
             if (!els.settingsStatus) return;
@@ -4453,7 +4461,7 @@ function initHelpPopovers_() {
 
       function handleImportTemplatePackFile_(ev) {
         importConfigurationFile_(ev, 'templates', els.templatePackResult, function () {
-          loadRuleTemplates_(state.config && state.config.ruleTemplateId || '');
+          loadRuleTemplates_();
         });
       }
 
@@ -4508,18 +4516,92 @@ function initHelpPopovers_() {
       }
 
 
+      function clearScoringRows_() {
+        state.rows = [];
+        state.headers = [];
+        state.allHeaders = [];
+        state.recoveringHeaders = false;
+        state.review = null;
+        renderCurrentRow();
+      }
+
       function initSheetsAndConfig() {
+        if (!preserveCurrentEdit_()) return;
+        var requestId = (state.setupRequestId || 0) + 1;
+        var selectedSheet = state.currentSheet || els.sheetSelect.value;
+        state.setupRequestId = requestId;
+        state.currentSheet = '';
+        // 読み直し前の回答とテンプレートの応答を無効にする。
+        state.loadRequestId = (state.loadRequestId || 0) + 1;
+        state.templateListRequestId++;
+        state.config = null;
+        state.loading = true;
+        clearScoringRows_();
+        clearCurrentTemplate();
+        renderRulesSummary('');
+        els.ruleTemplateSelect.disabled = true;
+        els.reloadTemplatesBtn.style.display = 'none';
+        updateColumnSettingsAvailability_();
+        var targetListError = $('targetListError');
+        targetListError.hidden = true;
+        targetListError.textContent = '';
+        var targetControls = [els.sheetSelect, els.startRowInput, els.startFromLastRowCheckbox,
+          els.navOpenTargetSpreadsheet, els.openTargetSpreadsheetBtn, els.applyStartBtn].concat(els.colChecks);
+        targetControls.concat([els.navPrev, els.navNext, els.navFlush, els.saveConfigBtn,
+          els.reapplyRulesBtn, els.reapplyRulesBtn2, els.reapplyRulesBtn3], els.scoreInputs, els.ruleOutInputs, els.labelInputs)
+          .forEach(function (el) { if (el) el.disabled = true; });
+        updateNameRefreshButton_();
         setStatus('初期化中...', 'info');
 
-        // Config/Rules先行で実行（採点対象スプシに依存しない）
+        function receiveTargets(targets) {
+          state.targets = {};
+          state.sheetNames = [];
+          els.sheetSelect.replaceChildren();
+          targets.forEach(function (target) {
+            state.targets[target.key] = target;
+            state.sheetNames.push(target.key);
+            var opt = document.createElement('option');
+            opt.value = target.key;
+            opt.textContent = target.label;
+            els.sheetSelect.appendChild(opt);
+          });
+          state.currentSheet = state.targets[selectedSheet] ? selectedSheet : state.sheetNames[0] || '';
+          if (state.currentSheet) {
+            els.sheetSelect.value = state.currentSheet;
+            targetControls.forEach(function (el) { if (el) el.disabled = false; });
+            loadInitData();
+          } else {
+            state.loading = false;
+            updateNameRefreshButton_();
+          }
+        }
+
         google.script.run
-          .withSuccessHandler(function (cfg) {
+          .withSuccessHandler(function (setup) {
+            if (requestId !== state.setupRequestId) return;
+            var info = setup.bootstrap;
+            if (!info.connected) {
+              receiveTargets([]);
+              setStatus('管理画面で運用スプレッドシートを接続してください', 'error');
+              return;
+            }
+            state.operationId = info.spreadsheetId;
+            [['scoringSettingsLink', info.settingsUrl], ['scoringOperationLink', info.url]].forEach(function (pair) {
+              var a = $(pair[0]);
+              if (a && pair[1]) { a.href = pair[1]; a.hidden = false; }
+            });
+            if (setup.configError) {
+              receiveTargets([]);
+              setStatus('設定取得エラー: ' + setup.configError, 'error');
+              return;
+            }
+
+            var cfg = setup.config;
             state.config = cfg;
             els.startRowInput.value = cfg.startRow || 2;
             fillSettingsForm(cfg);
-            applySlotLabelsToUI_(cfg);
-            // ルール出力スロット（初期は設定のみで解決）
-            applyRuleOutputSlotsToUI_(resolveRuleOutputSlots_(cfg, [], []));
+            els.saveConfigBtn.disabled = false;
+            els.labelInputs.forEach(function (el) { el.disabled = false; });
             if (!state.colChecksFromConfigApplied && cfg && Array.isArray(cfg.colChecks)) {
               applyColChecksToUI_(cfg.colChecks);
               state.colChecksFromConfigApplied = true;
@@ -4529,57 +4611,29 @@ function initHelpPopovers_() {
               saveUiPrefs_({ startFromLastRow: !!cfg.startFromLastRow });
             }
 
-            // テンプレ一覧を取得（採点対象未設定でも成功しうる）
-            // 注意: renderRulesSummaryはloadRuleTemplates_の成功ハンドラ内で呼び出される
-            loadRuleTemplates_(cfg.ruleTemplateId);
-
-            // タイトルを更新（テンプレ読み込み完了後にも更新される）
+            loadRuleTemplates_();
             updateRulesPanelTitle_();
-
-            // 採点対象スプシのシート一覧を並行取得（失敗してもテンプレ表示は維持）
             google.script.run
-              .withSuccessHandler(function (names) {
-                state.targets={};
-                (names || []).forEach(function(target){state.targets[target.key]=target;});
-                state.sheetNames = (names || []).map(function(target){return target.key;});
-                els.sheetSelect.innerHTML = '';
-                state.sheetNames.forEach(function (name, idx) {
-                  var opt = document.createElement('option');
-                  opt.value = name;
-                  opt.textContent = state.targets[name].label;
-                  els.sheetSelect.appendChild(opt);
-                  if (idx === 0) state.currentSheet = state.currentSheet || name;
-                });
-
-                // 採点対象スプシが設定済みなら「採点スプシへ」を有効化
-                if (els.navOpenTargetSpreadsheet) {
-                  els.navOpenTargetSpreadsheet.disabled = (state.sheetNames.length === 0);
-                }
-
-                if (!state.currentSheet && cfg.sheetName) {
-                  state.currentSheet = cfg.sheetName;
-                }
-                if (state.currentSheet) {
-                  els.sheetSelect.value = state.currentSheet;
-                }
-
-                if(state.sheetNames.length)loadInitData();else {state.currentSheet='';state.rows=[];renderCurrentRow();setStatus('対象の回答シートがありません','info');}
+              .withSuccessHandler(function (targets) {
+                if (requestId !== state.setupRequestId) return;
+                receiveTargets(targets);
+                if (!targets.length) setStatus('対象の回答シートがありません', 'info');
               })
               .withFailureHandler(function (err) {
-                setStatus('シート一覧取得エラー: ' + (err && err.message ? err.message : err), 'error');
-                // 採点対象未設定の可能性が高いので採点操作を無効化
-                if (els.navPrev) els.navPrev.disabled = true;
-                if (els.navNext) els.navNext.disabled = true;
-                if (els.applyStartBtn) els.applyStartBtn.disabled = true;
-                if (els.navOpenTargetSpreadsheet) els.navOpenTargetSpreadsheet.disabled = true;
-                // シート一覧取得失敗してもテンプレは表示維持（設定用スプシ参照のため）
+                if (requestId !== state.setupRequestId) return;
+                receiveTargets([]);
+                if (els.statusText.textContent === '状態: 初期化中...') els.statusText.textContent = '';
+                targetListError.textContent = 'シート一覧取得エラー: ' + (err && err.message ? err.message : err);
+                targetListError.hidden = false;
               })
               .scoringGetTargets();
           })
           .withFailureHandler(function (err) {
-            setStatus('設定取得エラー: ' + (err && err.message ? err.message : err), 'error');
+            if (requestId !== state.setupRequestId) return;
+            receiveTargets([]);
+            setStatus(err && err.message ? err.message : String(err), 'error');
           })
-          .scoringGetConfig();
+          .scoringGetBootstrap();
       }
 
       if (typeof window !== 'undefined' && window.__SCORING_TOOL_ENABLE_TEST_HOOKS__) {
@@ -4708,7 +4762,7 @@ function initHelpPopovers_() {
         $('ruleBuilderDialog').showModal();
       }
       function bindIntegrationEvents_() {
-        window.addEventListener('message',function(event){if(event.source!==$('ruleBuilderFrame').contentWindow)return;if(event.data && event.data.type==='template-table-saved')loadRuleTemplates_(state.config && state.config.ruleTemplateId);});
+        window.addEventListener('message',function(event){if(event.source!==$('ruleBuilderFrame').contentWindow)return;if(event.data && event.data.type==='template-table-saved')loadRuleTemplates_();});
         $('openRuleBuilder').onclick=function(){openRuleBuilder_();};
         $('closeRuleBuilder').onclick=function(){$('ruleBuilderDialog').close();};
         $('comparisonClose').onclick=function(){if(!state.adopting){state.comparisonRequestId=(state.comparisonRequestId || 0)+1;state.comparison=null;$('comparisonDialog').close();}};
@@ -4722,15 +4776,15 @@ function initHelpPopovers_() {
         bindIntegrationEvents_();
         initElements();
         bindEvents();
-        google.script.run.withSuccessHandler(function(info){
-          state.operationId=info.spreadsheetId;
-          if(!info.connected){setStatus('管理画面で運用スプレッドシートを接続してください','error');return;}
-          [['scoringSettingsLink',info.settingsUrl],['scoringOperationLink',info.url]].forEach(function(pair){var a=$(pair[0]);if(a && pair[1]){a.href=pair[1];a.hidden=false;}});
-          initSheetsAndConfig();
-        }).withFailureHandler(function(error){setStatus(error.message || String(error),'error');}).getWebConsoleBootstrap();
+        initSheetsAndConfig();
         window.addEventListener('beforeunload',function(event){
           if(state.dirty)saveCurrentRow();
-          var pending=state.saving || state.dirty || !!state.pendingRuleCalculation || !!state.feedbackAwaitingRules;try{pending=pending || (state.currentSheet && Object.keys(readDrafts_(state.currentSheet)).length>0);}catch(error){pending=true;}
+          var pending=state.saving || state.dirty || !!state.pendingRuleCalculation || !!state.feedbackAwaitingRules;
+          try {
+            pending = pending || Array.from(state.draftTargets).some(function (target) {
+              return Object.keys(readDrafts_(target)).length > 0;
+            });
+          } catch (error) { pending = true; }
           if(pending){event.preventDefault();event.returnValue='';}
         });
       }
