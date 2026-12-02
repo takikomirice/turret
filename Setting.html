@@ -992,7 +992,7 @@ async function savePublishingDates(targets,changes,individual=false){
     }
    }
    completed=true;render();status('日時を各クラスの個別設定に保存しました。','success');
-  }finally{await reloadForms();}
+  }finally{if(!completed)await reloadForms();}
  });return completed;
 }
 function acceptScheduleResult(id,action,record){
@@ -1058,7 +1058,7 @@ function renderForms(mode){
  let notice=state.formsLoading?'<p class="notice" role="status">最新情報を取得中… '+(state.forms?'前回取得した内容を表示しています。':'')+'</p>':state.formsError?'<div class="notice" role="status">最新情報を取得できませんでした。'+esc(state.formsError)+(state.forms?' 前回取得した内容を表示しています。':'')+' '+button('再取得','data-form-command="refresh-list"')+'</div>':'';
  if(!state.forms)return (mode==='prepare'?renderMapping():'')+(notice||'<p role="status">フォーム情報を取得しています…</p>');
  if(mode==='prepare')notice+=renderFormSettingsEditor();
- if(mode==='publish')return notice+helpHeading('資料の投稿と受付','一括設定で文面を登録してください。クラスごとの例外は個別登録、取消・受付の開始や停止・削除は個別操作から実行します。Classroomの「授業」に資料を即時投稿、または日時を指定して予約します。日時の保存では投稿や受付開始を行いません。投稿の実行時にフォーム受付を開始し、保存済みの受付終了日時を有効にします。投稿状態は最終確認時の情報です。「投稿状態を確認」でClassroomと照合できます。')+renderBatchSchedules()+(state.forms.records.some(r=>r.kind==='form'&&['registered','published','scheduled','draft','deleted'].includes(r.stage)&&!r.formUpdate&&!r.settingsUpdate)?'<div class="actions">'+button('すべてのフォームを更新','data-form-command="update-all"')+'</div>':'')+renderFormRecords('publish');
+ if(mode==='publish')return notice+helpHeading('資料の投稿と受付','一括設定で文面を登録してください。クラスごとの例外は個別登録、取消・受付の開始や停止・削除は個別操作から実行します。Classroomの「授業」に資料を即時投稿、または日時を指定して予約します。日時の保存では投稿や受付開始を行いません。投稿の実行時にフォーム受付を開始し、保存済みの受付終了日時を有効にします。予約投稿はClassroomでの公開を約5分間隔で確認します。すぐに照合する場合は「投稿状態を確認」を使います。')+renderBatchSchedules()+(state.forms.records.some(r=>r.kind==='form'&&['registered','published','scheduled','draft','deleted'].includes(r.stage)&&!r.formUpdate&&!r.settingsUpdate)?'<div class="actions">'+button('すべてのフォームを更新','data-form-command="update-all"')+'</div>':'')+renderFormRecords('publish');
  const d=state.formDraft||defaultFormDraft(),classes=state.forms.classes||[];
   const input=templateFormInput(d)+formInput('folderId','保存先フォルダURL',d,true)+formInput('titlePattern','フォーム名（{class_label} は下の短い表記）',d)+formInput('domains','回答を許可する学校ドメイン（@なし・例：school.example）',d)+formInput('emails','個別に許可するメール（個人テスト用など）',d);
  const columns=formInput('emailHeader','既存のメール列名',d)+formInput('nameHeader','名前を補完する列',d);
@@ -1158,10 +1158,39 @@ function acceptFormConsoleData(data){
 function refreshFormsInBackground(){
  if(state.formsLoadingPromise)return state.formsLoadingPromise;
  state.formsLoading=true;state.formsError='';renderUpdatedForms();
- state.formsLoadingPromise=rpc('getFormConsoleData',{returnPage:state.formPage||0}).then(async data=>{acceptFormConsoleData(data);if(state.panel==='setup'&&state.step==='publish')await refreshMaterialTopics();}).catch(error=>{state.formsError=String(error.message||error);}).finally(()=>{
+ state.formsLoadingPromise=rpc('getFormConsoleData',{returnPage:state.formPage||0,watchPublications:true}).then(async data=>{acceptFormConsoleData(data);if(state.panel==='setup'&&state.step==='publish')await refreshMaterialTopics();}).catch(error=>{state.formsError=String(error.message||error);}).finally(()=>{
   state.formsLoading=false;state.formsLoadingPromise=null;renderUpdatedForms();
  });
  return state.formsLoadingPromise;
+}
+function canRefreshMaterialPublications(){
+ return state.panel==='setup'&&state.step==='publish'&&state.forms&&!state.formsStale&&!state.formsLoading&&!state.busy&&!state.registrationPending&&!$('confirmDialog')?.open;
+}
+async function refreshDueMaterialPublications(){
+ if(!canRefreshMaterialPublications()||state.publicationCheckPending)return;
+ const forms=state.forms,due=forms.records.filter(r=>r.kind==='form'&&r.stage==='scheduled'&&Date.parse(r.scheduledTime)<=Date.now());
+ if(!due.length)return;
+ state.publicationCheckPending=true;
+ try{
+  const result=await rpc('getManagedPublicationStatus',due.map(r=>r.id));
+  if(!canRefreshMaterialPublications()||state.forms!==forms||due.some(r=>!forms.records.includes(r)))return;
+  const updates=new Map(result.records.map(r=>[r.id,r]));
+  if(!due.some(r=>updates.has(r.id)&&updates.get(r.id).revision!==r.revision))return;
+  readCurrent();
+  // 公開状態だけが変わった場合は、編集中の設定を新しい版でも保存できるようにする。
+  const settings=({revision,updatedAt,stage,scheduledTime,postUrl,postedAt,materialCheckedAt,...rest})=>stableJson(rest);
+  for(const r of due){
+   const published=updates.get(r.id);
+   if(published?.stage!=='published'||settings(r)!==settings(published))continue;
+   const draft=state.materialDrafts?.[r.id];
+   if(draft?.revision===r.revision)draft.revision=published.revision;
+   acceptPublishingRecord(published);
+  }
+  acceptFormConsoleData({...forms,records:forms.records.map(r=>updates.get(r.id)||r),setupProgress:{...forms.setupProgress,publish:result.publishProgress}});
+  renderUpdatedForms();
+ }catch(error){
+  // 一時的に通信できない場合は、次の間隔で保存済み状態を再取得する。
+ }finally{state.publicationCheckPending=false;}
 }
 async function reloadForms(){await refresh(false);}
 async function registerAllPublishingSettings(){
@@ -1248,21 +1277,45 @@ async function formCommand(action,id,registration){
     const draft=Object.assign(materialSettingsDraft(r),changes);
     if(changes.topicChange===true){draft.newTopic=false;draft.newTopicName='';}
    });
-   let done=0;const errors=[];
+   let done=0;const errors=[];let refreshTopics=false,inFlight=[];
    try{
-    for(const p of preview.targets){
-      try{const result=await rpc('runManagedFormSettings',p.id,changes,p.fingerprint,true,true,!!p.missingTopic);acceptPublishingRecord(result);delete state.materialDrafts[p.id];if(changes.topicChange===true)state.batchMaterialTopicProgress.completed[p.id]=result.revision;done++;}
-     catch(e){errors.push((targets.find(r=>r.id===p.id)?.label||p.id)+'：'+(e.message||e));}
+    for(let start=0;start<preview.targets.length;start+=10){
+     const group=preview.targets.slice(start,start+10);
+     inFlight=group;
+     const {results}=await rpc('runManagedMaterialSettingsBatch',group.map(p=>({id:p.id,fingerprint:p.fingerprint,createMissingTopic:!!p.missingTopic})),changes);
+     for(const result of results){
+      const id=result.id;
+      if(result.error){errors.push((targets.find(r=>r.id===id)?.label||id)+'：'+result.error);continue;}
+      acceptPublishingRecord(result.record);delete state.materialDrafts[id];
+      if(changes.topicChange===true)state.batchMaterialTopicProgress.completed[id]=result.record.revision;
+      if(group.find(p=>p.id===id)?.missingTopic?.courseId===String(state.forms.classes?.[0]?.courseId))refreshTopics=true;
+      done++;
+     }
+     inFlight=[];
     }
+    completed=!errors.length;
+   }catch(error){
+    errors.push(String(error.message||error)+'。残りの登録を停止しました。');
    }finally{
-    if(!errors.length){
+    if(completed){
      const draft=batchMaterialSettingsDraft();draft.topicChange=false;
      if(changes.topicChange===true)Object.assign(draft,{topicName:changes.topicName,newTopic:false,newTopicName:''});
      delete state.batchMaterialTopicProgress;
+     if(refreshTopics)await refreshMaterialTopics();
     }
-    render();await reloadForms();
+    render();
+    if(!completed){
+     await reloadForms();
+     // 応答が途切れても、再取得で登録を確認できたクラスには編集中の版を残さない。
+     for(const {id} of inFlight){
+      const r=state.forms.records.find(r=>r.id===id),draft=state.materialDrafts[id];
+      if(!r||!draft||r.revision===draft.revision||r.settingsUpdate||r.materialSettingsSaved!==true)continue;
+      const fields=Object.keys(changes).filter(k=>k!=='topicChange');
+      if(fields.every(k=>(r.input[k]||'')===changes[k]&&(r.materialSettingsBaseline?.[k]||'')===changes[k]))delete state.materialDrafts[id];
+     }
+     if(inFlight.length)render();
+    }
    }
-   completed=!errors.length;
    status('反映完了 '+done+'件'+(errors.length?'\n'+errors.join('\n'):''),errors.length?'error':'success');
   });return completed;
  }
@@ -1357,7 +1410,7 @@ async function formCommand(action,id,registration){
   await task(async()=>{try{const result=await rpc('applyResponseColumns',raw,p.configRevision,p.fingerprint);status('列の設定完了 '+result.completed+'件'+(result.errors.length?'\n'+result.errors.map(e=>e.label+'：'+e.message).join('\n')+'\n途中の設定は「列の設定を再開」で続けられます。':''),result.errors.length?'error':'success');}finally{await reloadForms();}});return;
  }
  if(action==='repair-timer'){
-  if(!await confirmAction('受付終了タイマーを修復','約5分間隔の受付終了確認を復旧します。日次返却の設定は変更しません。','修復する'))return;
+  if(!await confirmAction('予約確認・受付終了タイマーを修復','予約投稿の公開状態と受付終了の確認を復旧します。','修復する'))return;
   await task(async()=>{try{const result=await rpc('repairFormScheduleTimer');status(result.message,result.healthy?'success':'error');}finally{await reloadForms();}});return;
  }
   if(action==='publish-all'){
@@ -1848,6 +1901,7 @@ async function gradeChange(event){const e=event.target;if(state.panel!=='grades'
 }
 function boot(){
  initHelp();
+ window.setInterval?.(refreshDueMaterialPublications,60000);
  document.addEventListener('click',event=>{handleClick(event).catch(error=>status(error.message||String(error),'error'));});
  document.addEventListener('input',event=>{const target=syncDateInput(event.target);if(state.panel!=='grades'&&target.closest('#content')){readCurrent();updateMaterialSettingsControls();updateScheduleInputPreview(target);if(event.target.id==='messageTemplate'&&!event.isComposing)scheduleTemplatePreview();}});
  document.addEventListener('focusout',event=>{if(event.target.dataset?.dateInput)syncDateInput(event.target,true);});

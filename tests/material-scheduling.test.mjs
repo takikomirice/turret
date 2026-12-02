@@ -60,7 +60,7 @@ test('lost create response is reconciled among drafts without recreating the mat
  const e=schedulingEnvironment(),create=e.service.create;e.service.create=(...args)=>{create(...args);throw Error('timeout');};
  assert.throws(()=>e.run('schedule',scheduled),/timeout/);assert.equal(e.read().stage,'publish_review');
  assert.throws(()=>e.run('schedule',scheduled),/確認|投稿|予約/);
- const r=e.c.reconcileManagedPost('f1',e.read().revision);assert.equal(r.stage,'scheduled');assert.equal(r.materialId,'m1');
+ const r=e.c.reconcileManagedPost('f1',e.read().revision);assert.equal(r.stage,'scheduled');assert.deepEqual([...e.posts.keys()],[r.materialId]);
  assert.ok(e.calls.find(c=>c[0]==='list')[2].courseWorkMaterialStates.includes('DRAFT'));
 });
 

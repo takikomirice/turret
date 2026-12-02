@@ -7,8 +7,11 @@ function environment(saved=false){
  const c=vm.createContext({console,structuredClone});vm.runInContext(script.replace(/boot\(\);\s*$/,''),c);
  c.document={getElementById:()=>null,querySelectorAll:()=>[]};
  vm.runInContext(`state.panel='setup';state.step='publish';state.forms={classes:[],defaults:{},records:[{id:'a',kind:'form',stage:'registered',revision:'r1',label:'1A',courseId:'100',materialTitle:'1A 資料',materialSettingsSaved:${saved},input:{titlePattern:'{class_label} フォーム',materialTitlePattern:'{class_label} 資料',description:'保存済み本文',policy:{domains:['example.com'],emails:[]}}}]};
- let calls=[],messages=[];task=async fn=>fn();requireSaved=()=>true;confirmAction=async()=>true;render=()=>{};reloadForms=async()=>{};status=message=>messages.push(message);
- rpc=async(method,...args)=>{calls.push([method,...args]);if(method==='previewManagedFormSettings')return {targets:args[0].targets.map(t=>({...t,label:t.id,changed:true,changes:[],fingerprint:'fp'}))};if(method==='runManagedFormSettings'){const r=state.forms.records.find(r=>r.id===args[0]);return {...r,materialSettingsSaved:true,...(args[4]?{materialSettingsBaseline:copy(args[1])}:{}),revision:r.id+'2',input:{...r.input,...args[1]}};}if(method==='saveManagedPublishingSettings')return {records:args[0].map(t=>({...state.forms.records.find(r=>r.id===t.id),publishingSettings:{...publishingSettings(state.forms.records.find(r=>r.id===t.id)),...args[1]},revision:t.id+'dates'}))};return {fingerprint:'fp'};};`,c);return c;
+ let calls=[],messages=[],batchSaveError=()=>'';task=async fn=>fn();requireSaved=()=>true;confirmAction=async()=>true;render=()=>{};reloadForms=async()=>{};status=message=>messages.push(message);
+ const saveMaterial=(id,changes,common)=>{const r=state.forms.records.find(r=>r.id===id);return {...r,materialSettingsSaved:true,...(common?{materialSettingsBaseline:copy(changes)}:{}),revision:r.id+'2',input:{...r.input,...changes}};};
+ rpc=async(method,...args)=>{calls.push([method,...args]);if(method==='previewManagedFormSettings')return {targets:args[0].targets.map(t=>({...t,label:t.id,changed:true,changes:[],fingerprint:'fp'}))};if(method==='runManagedFormSettings')return saveMaterial(args[0],args[1],args[4]);
+ if(method==='runManagedMaterialSettingsBatch')return {results:args[0].map(({id})=>{const error=batchSaveError(id);return error?{id,error}:{id,record:saveMaterial(id,args[1],true)};})};
+ if(method==='saveManagedPublishingSettings')return {records:args[0].map(t=>({...state.forms.records.find(r=>r.id===t.id),publishingSettings:{...publishingSettings(state.forms.records.find(r=>r.id===t.id)),...args[1]},revision:t.id+'dates'}))};return {fingerprint:'fp'};};`,c);return c;
 }
 
 test('topic select has a blank default and uses first-course candidates without inserting HTML',()=>{
@@ -88,13 +91,13 @@ test('bulk registration rejects invalid or reversed dates before any writes',asy
 test('confirmed missing-topic plan alone authorizes its topic creation',async()=>{
  const c=environment();vm.runInContext(`state.batchMaterialDraft={materialTitlePattern:'{class_label} 資料',description:'本文',topicName:'復習',topicChange:true};const oldRpc=rpc;rpc=async(method,...args)=>{const result=await oldRpc(method,...args);if(method==='previewManagedFormSettings')result.targets[0].missingTopic={courseId:'100',className:'1A',name:'復習'};return result;};`,c);
  await vm.runInContext("formCommand('apply-batch-material-settings')",c);
- assert.equal(vm.runInContext('calls.find(c=>c[0]==="runManagedFormSettings")[6]',c),true);
+ assert.equal(vm.runInContext('calls.find(c=>c[0]==="runManagedMaterialSettingsBatch")[1][0].createMissingTopic',c),true);
 });
 test('bulk cancellation stops all writes and a failed text save stops both dates',async()=>{
  for(const cancel of [true,false]){
-  const c=environment();vm.runInContext(`state.scheduleDrafts={'batch:publish':'2027-10-02T10:00','batch:close':'2027-10-03T10:00'};confirmAction=async()=>${!cancel};const oldRpc=rpc;rpc=async(method,...args)=>{if(method==='runManagedFormSettings')throw Error('保存失敗');return oldRpc(method,...args);};`,c);
+  const c=environment();vm.runInContext(`state.scheduleDrafts={'batch:publish':'2027-10-02T10:00','batch:close':'2027-10-03T10:00'};confirmAction=async()=>${!cancel};batchSaveError=()=>'保存失敗';`,c);
   await vm.runInContext("formCommand('register-all')",c);
-  assert.equal(vm.runInContext('calls.filter(c=>c[0]==="runManagedFormAction").length',c),0);
+  assert.equal(vm.runInContext('calls.some(c=>c[0]==="saveManagedPublishingSettings")',c),false);
   assert.equal(vm.runInContext('state.registrationPending',c),false);
  }
 });
@@ -120,7 +123,7 @@ test('two bulk clicks during confirmation cannot execute the registration twice'
  await new Promise(resolve=>setImmediate(resolve));
  await vm.runInContext("formCommand('register-all')",c);
  vm.runInContext('confirmResolve(true)',c);await pending;
- assert.equal(vm.runInContext('calls.filter(c=>c[0]==="runManagedFormSettings").length',c),1);
+ assert.equal(vm.runInContext('calls.filter(c=>c[0]==="runManagedMaterialSettingsBatch").length',c),1);
 });
 test('bulk registration confirmation describes settings without requesting publication confirmation',async()=>{
  const c=environment();vm.runInContext(`state.scheduleDrafts={'batch:publish':'2027-10-02T10:00'};let summaries=[];confirmAction=async(title,summary)=>{summaries.push(summary);return false;};`,c);
@@ -150,8 +153,9 @@ test('unchanged topic is omitted from individual and bulk title-only saves',asyn
   const c=environment(true);
   vm.runInContext(`materialSettingsDraft(state.forms.records[0]).materialTitlePattern='{class_label} 編集';batchMaterialSettingsDraft().materialTitlePattern='{class_label} 編集';`,c);
   await vm.runInContext(`formCommand('${action}','a')`,c);
-  assert.equal(vm.runInContext(`Object.hasOwn(calls.find(c=>c[0]==='runManagedFormSettings')[2],'topicName')`,c),false);
-  assert.equal(vm.runInContext(`Object.hasOwn(calls.find(c=>c[0]==='runManagedFormSettings')[2],'topicChange')`,c),false);
+  const changes=vm.runInContext(`calls.find(c=>['runManagedFormSettings','runManagedMaterialSettingsBatch'].includes(c[0]))[2]`,c);
+  assert.equal(Object.hasOwn(changes,'topicName'),false);
+  assert.equal(Object.hasOwn(changes,'topicChange'),false);
  }
 });
 test('topic changes require the explicit checkbox and a checked blank means clear',async()=>{
@@ -181,19 +185,19 @@ test('successful bulk topic change resets intent before the next title-only save
  const c=environment(true);
  vm.runInContext(`Object.assign(batchMaterialSettingsDraft(),{topicChange:true,topicName:''});`,c);
  await vm.runInContext("formCommand('apply-batch-material-settings')",c);
- assert.equal(vm.runInContext('calls.find(c=>c[0]==="runManagedFormSettings")[2].topicChange',c),true);
+ assert.equal(vm.runInContext('calls.find(c=>c[0]==="runManagedMaterialSettingsBatch")[2].topicChange',c),true);
  assert.equal(vm.runInContext('batchMaterialSettingsDraft().topicChange===true',c),false);
  vm.runInContext(`calls=[];batchMaterialSettingsDraft().description='本文だけ';`,c);
  await vm.runInContext("formCommand('apply-batch-material-settings')",c);
- assert.equal(vm.runInContext('Object.hasOwn(calls.find(c=>c[0]==="runManagedFormSettings")[2],"topicName")',c),false);
+ assert.equal(vm.runInContext('Object.hasOwn(calls.find(c=>c[0]==="runManagedMaterialSettingsBatch")[2],"topicName")',c),false);
 });
 test('a partial topic batch retries failed records without replaying successful clears',async()=>{
  const c=environment(true);
- vm.runInContext(`const other=copy(state.forms.records[0]);other.id='b';other.revision='b1';state.forms.records.push(other);Object.assign(batchMaterialSettingsDraft(),{topicChange:true,topicName:''});const backendRpc=rpc;let failOnce=true;rpc=async(method,...args)=>{if(method==='runManagedFormSettings'&&args[0]==='b'&&failOnce){failOnce=false;calls.push([method,...args]);throw Error('temporary failure');}return backendRpc(method,...args);};`,c);
+ vm.runInContext(`const other=copy(state.forms.records[0]);other.id='b';other.revision='b1';state.forms.records.push(other);Object.assign(batchMaterialSettingsDraft(),{topicChange:true,topicName:''});let failOnce=true;batchSaveError=id=>{if(id==='b'&&failOnce){failOnce=false;return 'temporary failure';}};`,c);
  await vm.runInContext("formCommand('apply-batch-material-settings')",c);
  vm.runInContext('calls=[]',c);
  await vm.runInContext("formCommand('apply-batch-material-settings')",c);
- assert.deepEqual(Array.from(vm.runInContext('calls.filter(c=>c[0]==="runManagedFormSettings").map(c=>c[1])',c)),['b']);
+ assert.deepEqual(Array.from(vm.runInContext('calls.find(c=>c[0]==="runManagedMaterialSettingsBatch")[1].map(t=>t.id)',c)),['b']);
 });
 test('legacy topic recovery explains preservation and cancellation does not resume',async()=>{
  const c=environment(true);
@@ -207,17 +211,17 @@ test('legacy topic recovery explains preservation and cancellation does not resu
 });
 test('bulk retry reports a pending recovery rather than claiming all records saved',async()=>{
  const c=environment(true);
- vm.runInContext(`const other=copy(state.forms.records[0]);other.id='b';other.revision='b1';state.forms.records.push(other);Object.assign(batchMaterialSettingsDraft(),{topicChange:true,topicName:''});const backendRpc=rpc;rpc=async(method,...args)=>{if(method==='runManagedFormSettings'&&args[0]==='b'){state.forms.records.find(r=>r.id==='b').settingsUpdate={plan:{topic:{name:''},topicChange:true}};throw Error('uncertain write');}return backendRpc(method,...args);};`,c);
+ vm.runInContext(`const other=copy(state.forms.records[0]);other.id='b';other.revision='b1';state.forms.records.push(other);Object.assign(batchMaterialSettingsDraft(),{topicChange:true,topicName:''});batchSaveError=id=>{if(id==='b'){state.forms.records.find(r=>r.id==='b').settingsUpdate={plan:{topic:{name:''},topicChange:true}};return 'uncertain write';}};`,c);
  await vm.runInContext("formCommand('apply-batch-material-settings')",c);
  const result=await vm.runInContext("formCommand('apply-batch-material-settings')",c);
  assert.equal(result,false);assert.match(vm.runInContext('messages.at(-1)',c),/設定の更新を再開/);
 });
 test('pending recovery blocks a mixed retry even when another failed record remains editable',async()=>{
  const c=environment(true);
- vm.runInContext(`for(const id of ['b','c']){const r=copy(state.forms.records[0]);r.id=id;r.revision=id+'1';state.forms.records.push(r);}Object.assign(batchMaterialSettingsDraft(),{topicChange:true,topicName:''});const backendRpc=rpc;let firstAttempt=true;rpc=async(method,...args)=>{if(method==='runManagedFormSettings'&&firstAttempt){if(args[0]==='b')state.forms.records.find(r=>r.id==='b').settingsUpdate={plan:{topic:{name:''},topicChange:true}};if(args[0]!=='a')throw Error('failure');}return backendRpc(method,...args);};`,c);
+ vm.runInContext(`for(const id of ['b','c']){const r=copy(state.forms.records[0]);r.id=id;r.revision=id+'1';state.forms.records.push(r);}Object.assign(batchMaterialSettingsDraft(),{topicChange:true,topicName:''});let firstAttempt=true;batchSaveError=id=>{if(firstAttempt){if(id==='b')state.forms.records.find(r=>r.id==='b').settingsUpdate={plan:{topic:{name:''},topicChange:true}};if(id!=='a')return 'failure';}};`,c);
  await vm.runInContext("formCommand('apply-batch-material-settings')",c);
  vm.runInContext('firstAttempt=false;calls=[];',c);
  const result=await vm.runInContext("formCommand('apply-batch-material-settings')",c);
  assert.equal(result,false);assert.match(vm.runInContext('messages.at(-1)',c),/設定の更新を再開/);
- assert.equal(vm.runInContext('calls.filter(c=>c[0]==="runManagedFormSettings").length',c),0);
+ assert.equal(vm.runInContext('calls.filter(c=>c[0]==="runManagedMaterialSettingsBatch").length',c),0);
 });

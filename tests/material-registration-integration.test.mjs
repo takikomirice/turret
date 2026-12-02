@@ -26,6 +26,52 @@ test('aggregate registration persists individual dates without posting, opening 
  assert.equal(vm.runInContext("scheduleDraftValue('publish:f1',publishingSettings(savedRecord).scheduledTime)",e.ui),'2026-10-05T10:00');
 });
 
+test('bulk registration saves ten drafts and their dates with three requests and no full reload',async()=>{
+ const e=environment(),calls=postingClasses(e,10),writes=[];
+ e.sheets.get('システム管理').beforeWrite=rows=>writes.push(rows.map(row=>JSON.parse(row[2])));
+ vm.runInContext(`state.batchMaterialDraft.topicChange=false;state.scheduleDrafts={'batch:publish':'2026-10-05T10:00','batch:close':'2026-10-06T10:00'};
+  let reloads=0;reloadForms=async()=>{reloads++;};`,e.ui);
+ await vm.runInContext("formCommand('register-all')",e.ui);
+ assert.deepEqual(calls.map(([method])=>method),['previewManagedFormSettings','runManagedMaterialSettingsBatch','saveManagedPublishingSettings']);
+ assert.equal(calls[1][1].length,10);assert.equal(vm.runInContext('reloads',e.ui),0);
+ assert.deepEqual(writes.map(rows=>rows.length),[...Array(10).fill(1),10]);
+ assert.ok(writes.flat().every(r=>!r.settingsUpdate));
+ assert.ok(e.c.getManagedRecords_().every(r=>r.input.description==='新しい本文'&&r.publishingSettings.scheduledTime==='2026-10-05T01:00:00.000Z'));
+ assert.equal(e.posts.size,0);
+});
+
+test('the open publication screen picks up a timed publication without a full reload',async()=>{
+ const e=environment();e.c.saveManagedRecord_({...e.read(),materialSettingsSaved:true});
+ e.run('schedule',{scheduledTime:'2026-10-01T01:00:00Z'});
+ e.ui.savedRecord=plain(e.read());vm.runInContext(`state.forms.records=[savedRecord];let redraws=0,checks=0;
+  renderUpdatedForms=()=>redraws++;rpc=async(...args)=>{checks++;return backend(...args);};
+  materialSettingsDraft(savedRecord).description='編集中の本文';`,e.ui);
+ await vm.runInContext('refreshDueMaterialPublications()',e.ui);
+ assert.equal(vm.runInContext('checks',e.ui),0);
+ e.advance(3600000);e.posts.get(e.read().materialId).state='PUBLISHED';e.fire();
+ await vm.runInContext('refreshDueMaterialPublications()',e.ui);
+ assert.equal(vm.runInContext('state.forms.records[0].stage',e.ui),'published');
+ assert.equal(vm.runInContext("visibleProgress('publish').state",e.ui),'complete');
+ assert.equal(vm.runInContext('redraws',e.ui),1);
+ assert.equal(vm.runInContext('state.materialDrafts.f1.description',e.ui),'編集中の本文');
+ assert.equal(vm.runInContext('state.materialDrafts.f1.revision',e.ui),e.read().revision);
+});
+
+test('a lost bulk registration response refreshes the saved group and retries only the remaining drafts',async()=>{
+ const e=environment(),calls=postingClasses(e,12),backend=e.ui.rpc;
+ let drop=true;e.ui.rpc=async(method,...args)=>{const result=await backend(method,...args);if(drop&&method==='runManagedMaterialSettingsBatch'){drop=false;throw Error('通信断');}return result;};
+ e.ui.readRecords=()=>plain(e.c.getManagedRecords_());
+ vm.runInContext(`state.batchMaterialDraft.topicChange=false;state.scheduleDrafts={'batch:publish':'2026-10-05T10:00'};
+  let reloads=0;reloadForms=async()=>{reloads++;acceptFormConsoleData({...state.forms,records:readRecords()});};`,e.ui);
+ await vm.runInContext("formCommand('register-all')",e.ui);
+ assert.deepEqual(calls.map(([method])=>method),['previewManagedFormSettings','runManagedMaterialSettingsBatch']);
+ assert.equal(vm.runInContext('reloads',e.ui),1);
+ await vm.runInContext("formCommand('register-all')",e.ui);
+ assert.deepEqual(calls.filter(([method])=>method==='runManagedMaterialSettingsBatch').map(([,targets])=>targets.length),[10,2]);
+ assert.equal(vm.runInContext('reloads',e.ui),1);
+ assert.ok(e.c.getManagedRecords_().every(r=>r.input.description==='新しい本文'&&r.publishingSettings.scheduledTime==='2026-10-05T01:00:00.000Z'));
+});
+
 test('bulk registration accepts a title without a class placeholder from the real UI',async()=>{
  const e=environment();vm.runInContext("state.batchMaterialDraft.materialTitlePattern='全クラス共通の振り返り';",e.ui);
  await vm.runInContext("formCommand('register-all')",e.ui);

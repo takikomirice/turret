@@ -3,6 +3,38 @@ import assert from 'node:assert/strict';
 import {schedulingEnvironment} from './helpers/scheduling-environment.mjs';
 
 const deadline={closesAt:'2026-10-01T11:00:00+09:00'};
+const publication={scheduledTime:'2026-10-01T10:00:00+09:00'};
+test('the shared clock checks scheduled materials with no deadline and records published state',()=>{
+ const e=schedulingEnvironment();e.run('schedule',publication);
+ assert.equal(e.triggers.length,1);const id=e.read().materialId,post=e.posts.get(id);
+ const initialCalls=e.calls.length;e.fire();assert.equal(e.calls.length,initialCalls);
+ e.advance(3600000);e.fire();assert.equal(e.calls.length,initialCalls+1);assert.equal(e.read().stage,'scheduled');
+ post.state='PUBLISHED';post.alternateLink='https://classroom.google.com/material';
+ e.c.managedFormScheduleTick_({triggerUid:'foreign'});assert.equal(e.read().stage,'scheduled');
+ const get=e.service.get;e.service.get=()=>{throw Error('Classroom unavailable');};
+ e.fire();assert.equal(e.read().stage,'scheduled');assert.equal(e.form.accepting,true);
+ e.service.get=get;e.fire();assert.equal(e.read().stage,'published');assert.equal(e.read().postUrl,post.alternateLink);
+ const currentCalls=e.calls.length;e.fire();assert.equal(e.calls.length,currentCalls);
+ assert.equal(e.c.getManagedPublicationStatus(['f1']).publishProgress.state,'complete');
+});
+
+test('opening the publication step registers the clock for existing reservations',()=>{
+ const e=schedulingEnvironment(),r=e.read();
+ e.c.saveManagedRecord_({...r,materialId:'legacy',stage:'scheduled',scheduledTime:'2026-10-01T01:00:00Z'});
+ e.c.getFormConsoleData({returnPage:0});assert.equal(e.triggers.length,0);
+ const data=e.c.getFormConsoleData({returnPage:0,watchPublications:true});
+ assert.equal(data.scheduleTimer.healthy,true);assert.equal(e.triggers.length,1);
+ assert.equal(data.records[0].stage,'scheduled');
+ e.c.getFormConsoleData({watchPublications:true});assert.equal(e.triggers.length,1);
+});
+
+test('a timer failure leaves a Classroom-only reservation usable and reports the repair action',()=>{
+ const e=schedulingEnvironment(),preview=e.preview('schedule',publication);e.c.ScriptApp.newTrigger=()=>{throw Error('quota');};
+ const result=e.c.runManagedFormAction('f1','schedule',preview.fingerprint,true,publication,true);
+ assert.equal(result.record.stage,'scheduled');assert.equal(e.posts.size,1);
+ assert.equal(result.scheduleTimer.healthy,false);assert.match(result.scheduleTimer.message,/タイマーを修復/);
+});
+
 test('deadline creates a separate shared clock without enabling daily return',()=>{
  const e=schedulingEnvironment();e.run('set-close',deadline);e.run('set-close',{closesAt:'2026-10-01T12:00:00+09:00'});
  assert.equal(e.read().closesAt,'2026-10-01T03:00:00.000Z');assert.equal(e.triggers.length,1);
@@ -45,7 +77,7 @@ test('a failed reschedule cannot substitute its intended time for the actual Cla
  e.service.patch=()=>{throw Error('request rejected');};
  assert.throws(()=>e.run('reschedule',{scheduledTime:'2026-10-01T10:00:00+09:00'}),/request rejected/);
  assert.throws(()=>e.run('set-close',{closesAt:'2026-10-01T11:00:00+09:00'}),/公開|照合/);
- assert.equal(e.read().closesAt,undefined);assert.equal(e.triggers.length,0);
+ assert.equal(e.read().closesAt,undefined);assert.equal(e.triggers.length,1);
 });
 test('failed timer creation leaves the deadline unset',()=>{
  const e=schedulingEnvironment();e.c.ScriptApp.newTrigger=()=>{throw Error('quota');};

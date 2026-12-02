@@ -8,7 +8,9 @@ function environment(saved=false){
  c.document={getElementById:()=>null,querySelectorAll:()=>[]};
  vm.runInContext(`state.panel='setup';state.step='publish';state.forms={classes:[],defaults:{},records:[{id:'a',kind:'form',stage:'registered',revision:'r1',label:'1A',courseId:'100',materialTitle:'1A 資料',materialSettingsSaved:${saved},input:{titlePattern:'{class_label} フォーム',materialTitlePattern:'{class_label} 資料',description:'保存済み本文',policy:{domains:['example.com'],emails:[]}}}]};
  let calls=[],messages=[];task=async fn=>fn();requireSaved=()=>true;confirmAction=async()=>true;render=()=>{};reloadForms=async()=>{};status=message=>messages.push(message);
- rpc=async(method,...args)=>{calls.push([method,...args]);if(method==='previewManagedFormSettings')return {targets:args[0].targets.map(t=>({...t,label:t.id,changed:true,changes:[],fingerprint:'fp'}))};if(method==='runManagedFormSettings'){const r=state.forms.records.find(r=>r.id===args[0]);return {...r,materialSettingsSaved:true,...(args[4]?{materialSettingsBaseline:copy(args[1])}:{}),revision:r.id+'2',input:{...r.input,...args[1]}};}return {fingerprint:'fp'};};`,c);return c;
+ const saveMaterial=(id,changes,common)=>{const r=state.forms.records.find(r=>r.id===id);return {...r,materialSettingsSaved:true,...(common?{materialSettingsBaseline:copy(changes)}:{}),revision:r.id+'2',input:{...r.input,...changes}};};
+ rpc=async(method,...args)=>{calls.push([method,...args]);if(method==='previewManagedFormSettings')return {targets:args[0].targets.map(t=>({...t,label:t.id,changed:true,changes:[],fingerprint:'fp'}))};if(method==='runManagedFormSettings')return saveMaterial(args[0],args[1],args[4]);
+ if(method==='runManagedMaterialSettingsBatch')return {results:args[0].map(({id})=>({id,record:saveMaterial(id,args[1],true)}))};return {fingerprint:'fp'};};`,c);return c;
 }
 test('publishing no longer offers or dispatches name enrichment',async()=>{
  const c=environment(true);vm.runInContext('state.forms.records[0].responseSheetId=123;',c);
@@ -115,7 +117,7 @@ test('applying common text saves only editable classes including scheduled mater
  assert.equal(vm.runInContext('state.materialDrafts.review',c),undefined);
  assert.equal(vm.runInContext('JSON.stringify(state.forms.records.slice(2))',c),before);
  assert.equal(vm.runInContext("calls.filter(c=>c[0]==='previewManagedFormSettings').length",c),1);
- assert.equal(vm.runInContext("calls.filter(c=>c[0]==='runManagedFormSettings').length",c),2);
+ assert.equal(vm.runInContext("calls.find(c=>c[0]==='runManagedMaterialSettingsBatch')[1].length",c),2);
  assert.doesNotMatch(vm.runInContext("renderForms('publish')",c),/data-form-command="schedule-all"[^>]* disabled/);
 });
 
@@ -125,7 +127,7 @@ test('cancelling batch replacement keeps individually edited text intact',async(
  await vm.runInContext("formCommand('apply-batch-material-settings')",c);
  assert.equal(vm.runInContext('state.materialDrafts.b.description',c),'個別入力');
  assert.equal(vm.runInContext('materialSettingsReady(state.forms.records[0])',c),true);
- assert.equal(vm.runInContext("calls.filter(c=>c[0]==='runManagedFormSettings').length",c),0);
+ assert.equal(vm.runInContext("calls.filter(c=>c[0]==='runManagedMaterialSettingsBatch').length",c),0);
  assert.equal(vm.runInContext('confirmations',c),1);
 });
 
@@ -137,7 +139,7 @@ test('a refresh while confirming batch text aborts replacement when target state
   assert.equal(vm.runInContext('materialSettingsDraft(state.forms.records[1]).description',c),'保存済み本文');
   assert.equal(vm.runInContext("state.materialDrafts.a?.description==='一括本文'",c),false);
   assert.match(vm.runInContext('messages.at(-1)',c),/更新|再確認/);
-  assert.equal(vm.runInContext("calls.filter(c=>c[0]==='runManagedFormSettings').length",c),0);
+  assert.equal(vm.runInContext("calls.filter(c=>c[0]==='runManagedMaterialSettingsBatch').length",c),0);
  }
 });
 
