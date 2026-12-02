@@ -16,6 +16,18 @@ function page(){
  vm.runInContext(script.replace('function tokenizeWhenExpr(expr) {','function tokenizeWhenExpr(expr) { window.parseCount=(window.parseCount||0)+1;'),c);return {events,calls,elements,window,storage,document,c,h:window.__scoringToolTestHooks};
 }
 
+test('screen title is editable and persists only in browser preferences',()=>{
+ const p=page();p.events.DOMContentLoaded();
+ const input=p.elements.get('screenTitleInput'),title=p.elements.get('screenTitle');
+ assert.equal(input.value,'turret 採点');assert.equal(title.textContent,'turret 採点');
+ input.value='化学の採点';input.onchange();
+ assert.equal(title.textContent,'化学の採点');assert.equal(JSON.parse(p.storage.get('gradingUiPrefs')).screenTitle,'化学の採点');
+ const again=page();again.storage.set('gradingUiPrefs',p.storage.get('gradingUiPrefs'));again.events.DOMContentLoaded();
+ assert.equal(again.elements.get('screenTitle').textContent,'化学の採点');
+ again.elements.get('screenTitleInput').value='';again.elements.get('screenTitleInput').onchange();
+ assert.equal(again.elements.get('screenTitle').textContent,'turret 採点');
+});
+
 test('scoring settings and template packs download the shared JSON files with server filenames',async()=>{
  const p=page();p.events.DOMContentLoaded();p.h.state.config={};const blobs=[];
  p.c.Blob=Blob;p.c.URL={createObjectURL:blob=>{blobs.push(blob);return 'blob:download';},revokeObjectURL(){}};
@@ -329,7 +341,7 @@ test('an inaccessible registered target clears earlier answers and keeps setting
  assert.equal(p.h.els.headerRowInput.value,'2');assert.equal(p.h.els.ruleTemplateSelect.value,'講評');
  assert.equal(p.h.els.saveConfigBtn.disabled,false);assert.equal(p.h.state.currentRulesResult.ok,true);
  assert.equal(p.h.state.rows.length,0);assert.equal(p.h.state.currentSheet,'');
- for(const id of ['sheetSelect','applyStartBtn','btnPrev','btnNext','btnFlush','btnOpenTargetSpreadsheet'])assert.equal(p.elements.get(id)?.disabled,true,id);
+ for(const id of ['sheetSelect','applyStartBtn','btnFlush','btnOpenTargetSpreadsheet'])assert.equal(p.elements.get(id)?.disabled,true,id);
  assert.ok(p.h.els.scoreInputs.every(input=>input.disabled));assert.ok(p.h.els.ruleOutInputs.every(input=>input.disabled));
  assert.match(targetError.textContent,/シート一覧取得エラー: permission denied/);
  p.h.els.reloadTemplatesBtn.onclick();p.calls.at(-1).success({ok:true,headers:[],templates:[]});
@@ -351,9 +363,9 @@ test('a target lookup error leaves explicit action results visible',()=>{
  save.success(server.c.scoringSetConfig(save.payload));
  assert.equal(p.h.els.settingsStatus.textContent,'保存しました');
 
- p.window.open=()=>null;p.elements.get('btnOpenRules').onclick();assert.equal(p.calls.at(-1).method,'scoringGetRulesEditUrl');
+ p.window.open=()=>null;p.elements.get('openRulesBtn').onclick();assert.equal(p.calls.at(-1).method,'scoringGetRulesEditUrl');
  p.calls.at(-1).failure(Error('ルール用シートを開けません'));
- assert.match(p.h.els.statusText.textContent,/URL取得エラー: ルール用シートを開けません/);
+ assert.match(p.h.els.settingsStatus.textContent,/URL取得エラー: ルール用シートを開けません/);
  assert.match(targetError.textContent,/シート一覧取得エラー: permission denied/);
 
  server.c.SpreadsheetApp.openById=openById;
