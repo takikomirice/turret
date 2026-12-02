@@ -270,6 +270,9 @@
     .rule-line{
       padding:2px 0;
       border-bottom:1px solid transparent;
+      overflow:hidden;
+      white-space:nowrap;
+      text-overflow:ellipsis;
     }
     .rule-line:last-child{
       border-bottom:none;
@@ -2317,15 +2320,6 @@ function initHelpPopovers_() {
   return false;
 }
 
-      // メッセージを省略表示（60文字程度）
-      function truncateMessage_(text, maxLen) {
-        maxLen = maxLen || 60;
-        if (!text || typeof text !== 'string') return '';
-        text = text.trim();
-        if (text.length <= maxLen) return text;
-        return text.substring(0, maxLen) + '...';
-      }
-
       // ルール一覧を表示
       // 出力別の判定データは維持し、一覧だけを元のシート行にまとめる。
       function buildRulesSummaryRows_(rules, headers) {
@@ -2365,13 +2359,14 @@ function initHelpPopovers_() {
         if(!rows.length){els.rulesSummary.textContent=(res.rules || []).length?'（表示対象のルールがありません）':'（ルール未設定）';return;}
         rows.forEach(function(row,index){
           var line=document.createElement('div');line.className='rule-line';
+          line.title=row.when+'：'+row.outputs.map(function(output){return output.target+'：'+output.text;}).join(' / ');
           if(row.rowNumber!=null)line.setAttribute('data-row-number',String(row.rowNumber));
           var number=document.createElement('span');number.className='rule-num';number.textContent=(index+1)+'. ';line.appendChild(number);
           var when=document.createElement('span');when.className='rule-when';when.textContent=row.when;line.appendChild(when);
           line.appendChild(document.createTextNode('：'));
           row.outputs.forEach(function(output,i){
             if(i)line.appendChild(document.createTextNode(' / '));
-            var text=document.createElement('span');text.className='rule-msg rule-output';text.textContent=truncateMessage_(output.text,60);text.title=output.target+'：'+output.text;
+            var text=document.createElement('span');text.className='rule-msg rule-output';text.textContent=output.text;text.title=output.target+'：'+output.text;
             text.setAttribute('data-output-target',output.target);text.setAttribute('data-row-number',row.rowNumber==null?'':String(row.rowNumber));line.appendChild(text);
           });
           els.rulesSummary.appendChild(line);

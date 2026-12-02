@@ -678,6 +678,13 @@ test('summary highlights only the visible output adopted from its own source row
  p.h.updateRulesSummaryHighlight_('別');assert.equal(spans[0].classList.contains('rule-output--matched'),false);
 });
 
+test('summary retains the full text and condition for truncated rows',()=>{
+ const p=readyPage(),message='長い講評'.repeat(30),rule=compactRule(2,1,message);
+ Object.assign(p.h.state,{currentTemplateId:'表',currentRulesResult:{ok:true,rules:[rule],headers:['target','whenExpr','message','visible']}});
+ p.h.renderRulesSummary('表');const line=p.h.els.rulesSummary.children[0],output=line.children.find(el=>el.className==='rule-msg rule-output');
+ assert.equal(output.textContent,message);assert.match(line.title,/①/);assert.ok(line.title.includes(message));
+});
+
 test('rendering another answer clears output highlights from the previous student',()=>{
  const p=readyPage();p.h.state.lastMatchedRule={templateId:'表',matchedRowNumber:2,matchedRowsByTarget:{出力1:2,出力2:3}};p.h.renderCurrentRow();assert.equal(p.h.state.lastMatchedRule.templateId,'');assert.deepEqual(Object.keys(p.h.state.lastMatchedRule.matchedRowsByTarget),[]);
 });
