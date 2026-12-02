@@ -9,7 +9,7 @@
       --bg:var(--paper); --panel:var(--white);
       --line-soft:var(--control-line);
 
-      --radius:10px; --pad:10px; --gap:8px;
+      --radius:4px; --pad:8px; --gap:6px;
 
       /* 上段（生徒文）を固定高さ＋スクロール */
       --answer-h: 300px;
@@ -23,7 +23,8 @@
 
       /* ===== 統一フォームスタイル ===== */
       --ctrl-h: 34px;
-      --ctrl-r: 10px;
+      --nav-button-h: 28px;
+      --ctrl-r: 4px;
       --ctrl-b: 2px;
     }
 
@@ -34,7 +35,7 @@
       color:var(--ink);
       background:var(--bg);
     }
-    .wrap{ max-width:1200px; margin:0 auto; padding:14px; }
+    .wrap{ max-width:1200px; margin:0 auto; padding:10px; }
     .frame{
       background:var(--panel);
       border:2px solid var(--line);
@@ -70,7 +71,7 @@
     }
     .modal-close{
       border:1px solid var(--line-soft);
-      border-radius:10px;
+      border-radius:4px;
       background:var(--input-bg);
       width:34px;
       height:34px;
@@ -112,7 +113,7 @@
 
     .answers{
       border:1px solid var(--line-soft);
-      border-radius:8px;
+      border-radius:4px;
       padding:8px 10px;
       background:var(--input-bg);
       height: var(--answer-h);
@@ -177,7 +178,7 @@
     }
     .advice-text{
       border:2px solid var(--line);
-      border-radius:8px;
+      border-radius:4px;
       padding:4px 6px;
       height: 28px;
       font-size:13px;
@@ -199,7 +200,7 @@
       font-size:12px;
       color:var(--muted);
       border:1px solid var(--line-soft);
-      border-radius:999px;
+      border-radius:4px;
       padding:2px 8px;
       background:var(--input-bg);
       white-space:nowrap;
@@ -215,7 +216,7 @@
     .bottom{
       margin-top:10px;
       display:grid;
-      grid-template-columns: minmax(0, 1fr) 88px;
+      grid-template-columns: minmax(0, 1fr);
       gap:10px;
       align-items:stretch;
     }
@@ -269,6 +270,9 @@
     .rule-line{
       padding:2px 0;
       border-bottom:1px solid transparent;
+      overflow:hidden;
+      white-space:nowrap;
+      text-overflow:ellipsis;
     }
     .rule-line:last-child{
       border-bottom:none;
@@ -305,13 +309,13 @@
     }
     .score-cell{
       display:grid;
-      grid-template-rows: repeat(2, var(--cell-h));
+      grid-template-rows: var(--nav-button-h) var(--cell-h);
       gap: 6px; /* ここを変えれば段間隔も一括調整できる */
       min-width:0;
     }
     .metric{
       border:2px solid var(--line);
-      border-radius:8px;
+      border-radius:4px;
       padding:4px 6px;
       font-size:12px;
       font-weight:900;
@@ -337,7 +341,7 @@
     }
     .score-input{
       border:2px solid var(--line);
-      border-radius:8px;
+      border-radius:4px;
       padding:4px 6px;
       font-size:14px;
       font-weight:900;
@@ -355,7 +359,7 @@
     /* 追加行（後で関数等を仕込む用）：保存対象にしない */
     .score-label-input{
       border:2px solid var(--line);
-      border-radius:8px;
+      border-radius:4px;
       padding:4px 6px;
       font-size:12px;
       outline:none;
@@ -384,6 +388,7 @@
       font-weight: 800;
       color: var(--ink);
     }
+    .score-cell input.score-label-input{ height:var(--nav-button-h); }
     .score-label-input::placeholder{
       color: var(--placeholder);
       font-weight: 400;
@@ -422,43 +427,6 @@
       accent-color: var(--focus);
     }
 
-    /* 右側：上下ナビ */
-    .nav{
-      display:grid;
-      grid-auto-rows:min-content;
-      gap:4px;
-      align-items:center;
-      justify-items:stretch;
-      align-content:start;
-      height:100%;
-    }
-    .nav .hint{
-      text-align:center;
-      color:var(--muted);
-      font-size:10px;
-      line-height:1.4;
-      padding:0 2px;
-    }
-    .nav button{
-      border:2px solid var(--line);
-      border-radius:8px;
-      height:28px;
-      padding:0 6px;
-      font-size:11px;
-      line-height:1.15;
-      font-weight:900;
-      background:var(--input-bg);
-      cursor:pointer;
-      width:100%;
-      white-space:nowrap;
-    }
-    .nav button:active{ transform:translateY(1px); }
-    .nav .nav-sep{
-      height:1px;
-      width:100%;
-      background:var(--line-soft);
-    }
-
     /* Popover（ヘルプツールチップ） */
     .help-icon {
       display: inline-flex;
@@ -493,7 +461,7 @@
       z-index: 1000;
       background: var(--white);
       border: 1px solid var(--control-line);
-      border-radius: 8px;
+      border-radius: 4px;
       padding: 12px;
       box-shadow: 0 4px 12px var(--shadow);
       min-width: 240px;
@@ -532,9 +500,6 @@
     /* レスポンシブ */
     @media (max-width: 900px){
       .bottom{ grid-template-columns: 1fr; }
-      .nav{ grid-template-rows:none; grid-template-columns:1fr 1fr; }
-      .nav .hint{ grid-column: 1 / -1; order:-1; }
-      .nav .nav-sep{ display:none; }
       .advice-row{ grid-template-columns: 120px 1fr; }
       .advice-chip{ grid-column: 1 / -1; justify-self:start; }
       .score-sheet{ grid-template-columns: 1fr; }
@@ -579,7 +544,7 @@
     button{background:var(--white)}
     button:hover:not(:disabled){background:var(--wash);border-color:var(--teal)}
     button:disabled{opacity:.48;cursor:not-allowed}
-    .nav button:hover:not(:disabled){background:var(--wash);border-color:var(--teal)}
+    #openRuleBuilder,#refreshNamesBtn,#btnFlush{height:var(--nav-button-h)}
     #btnFlush,#saveConfigBtn{background:var(--teal);border-color:var(--teal);color:var(--on-accent)}
     #btnFlush:hover:not(:disabled),#saveConfigBtn:hover:not(:disabled){background:var(--teal-hover)}
     button:active{ transform: translateY(1px); }
@@ -695,32 +660,53 @@
     /* 補助行を必要時だけ表示するためのクラス */
     .is-hidden{ display:none !important; }
 
+    .scoring-navigation .hint{margin-left:auto;white-space:nowrap}
     .scoring-navigation{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;padding:4px 0}
-    .navigation-link{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:34px;padding:7px 12px;border:1px solid var(--teal);border-radius:8px;background:var(--teal);color:var(--on-accent);font-family:inherit;font-size:13px;font-weight:700;line-height:1.5;text-decoration:none;cursor:pointer}
-    .nav button.navigation-link{font-weight:700;background:var(--teal);color:var(--on-accent);border-color:var(--teal)}
+    .navigation-link{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:34px;padding:7px 12px;border:1px solid var(--teal);border-radius:4px;background:var(--teal);color:var(--on-accent);font-family:inherit;font-size:13px;font-weight:700;line-height:1.5;text-decoration:none;cursor:pointer}
     .navigation-link[hidden]{display:none}
-    .navigation-link:hover:not(:disabled),.nav button.navigation-link:hover:not(:disabled){background:var(--teal-hover);border-color:var(--teal-hover);color:var(--on-accent)}
+    .navigation-link:hover:not(:disabled){background:var(--teal-hover);border-color:var(--teal-hover);color:var(--on-accent)}
     .navigation-link:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
     .navigation-link:disabled{opacity:.48;cursor:not-allowed}
-    .duplicate-status{display:flex;gap:12px;align-items:center;padding:5px 0;font-size:12px;color:#111;overflow-x:auto}.submission-timing{flex:0 0 14em;white-space:nowrap;font-variant-numeric:tabular-nums}.review-details{display:flex;gap:12px;align-items:center;white-space:nowrap}.duplicate-status .status-warning{color:var(--amber)}.submission-timing:focus-visible{outline:2px solid var(--teal);outline-offset:2px}.integration-dialog{max-width:1100px;width:92vw;max-height:90vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:18px;color:var(--ink);background:var(--input-bg)}.integration-dialog::backdrop{background:var(--backdrop)}.integration-dialog header{display:flex;align-items:center;justify-content:space-between}.integration-dialog p{font-size:13px;line-height:1.5}.comparison-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.comparison-grid section{min-width:0;max-height:48vh;overflow:auto;padding:12px;border:1px solid var(--line);border-radius:8px}.comparison-grid dt{font-size:12px;color:var(--muted);margin-top:12px}.comparison-grid dd{white-space:pre-wrap;overflow-wrap:anywhere;margin:3px 0 8px;font-size:14px}.comparison-grid h3{font-size:15px}#adoptionChoices label{display:block;margin:6px 0}#ruleBuilderFrame{border:0;width:100%;height:65vh}@media(max-width:600px){.comparison-grid{grid-template-columns:1fr}.integration-dialog{width:96vw}}
+    .duplicate-status{display:flex;gap:12px;align-items:center;padding:5px 0;font-size:12px;color:#111;overflow-x:auto}.submission-timing{flex:0 0 14em;white-space:nowrap;font-variant-numeric:tabular-nums}.review-details{display:flex;gap:12px;align-items:center;white-space:nowrap}.duplicate-status .status-warning{color:var(--amber)}.submission-timing:focus-visible{outline:2px solid var(--teal);outline-offset:2px}.integration-dialog{max-width:1100px;width:92vw;max-height:90vh;overflow:auto;border:1px solid var(--line);border-radius:4px;padding:18px;color:var(--ink);background:var(--input-bg)}.integration-dialog::backdrop{background:var(--backdrop)}.integration-dialog header{display:flex;align-items:center;justify-content:space-between}.integration-dialog p{font-size:13px;line-height:1.5}.comparison-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.comparison-grid section{min-width:0;max-height:48vh;overflow:auto;padding:12px;border:1px solid var(--line);border-radius:4px}.comparison-grid dt{font-size:12px;color:var(--muted);margin-top:12px}.comparison-grid dd{white-space:pre-wrap;overflow-wrap:anywhere;margin:3px 0 8px;font-size:14px}.comparison-grid h3{font-size:15px}#adoptionChoices label{display:block;margin:6px 0}#ruleBuilderFrame{border:0;width:100%;height:65vh}@media(max-width:600px){.comparison-grid{grid-template-columns:1fr}.integration-dialog{width:96vw}}
 
 button.help-icon,button.context-help{display:inline-flex;align-items:center;justify-content:center;flex:none;width:18px;height:18px;min-width:18px;padding:0;margin:0 0 0 6px;border:1px solid var(--line);border-radius:50%;background:var(--wash);color:var(--muted);font-size:12px;line-height:1;font-weight:bold;cursor:help;vertical-align:middle}
 button.help-icon:hover,button.context-help:hover{background:var(--control-line);color:var(--ink)}
 button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.context-tooltip{position:fixed;z-index:10000;width:max-content;max-width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:12px;background:var(--white);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 12px var(--shadow);font-size:13px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+.context-tooltip{position:fixed;z-index:10000;width:max-content;max-width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:12px;background:var(--white);color:var(--ink);border:1px solid var(--line);border-radius:4px;box-shadow:0 4px 12px var(--shadow);font-size:13px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
 .context-tooltip.rich-help{white-space:normal}.context-tooltip[hidden]{display:none!important}.context-tooltip h4{margin:0 0 6px;font-size:13px}.context-tooltip p{margin:6px 0;line-height:1.5}
 </style>
 </head>
 
 <body>
   <div class="wrap">
-    <nav aria-label="画面の移動" class="scoring-navigation"><strong>turret 採点</strong> <a id="scoringSettingsLink" class="navigation-link" hidden target="_blank" rel="noopener">管理画面</a> <a id="scoringOperationLink" class="navigation-link" hidden target="_blank" rel="noopener">運用スプレッドシート</a> <button id="openRuleBuilder" type="button">採点テンプレ</button> <button id="refreshNamesBtn" type="button" class="btn--xs" disabled title="名前の自動表示を設定・修復（初回・異常時のみ）">名前の自動表示</button><button type="button" class="context-help" aria-label="名前の自動表示の説明" data-help-title="名前の自動表示" data-help-body="既存フォームへの初回設定や、名前の数式を消したときの修復に使います。設定後は回答のクラスとメールアドレスで生徒一覧を参照し、スプシを閉じていても名前を自動表示します。通常は押す必要はありません。名簿と異なる既存名や独自数式がある場合は、変更せず該当行を案内します。回答・採点・コメントは保持します。未照合の場合は生徒一覧を確認してください。">?</button><span id="nameRefreshStatus" class="student-meta" role="status"></span></nav>
+    <nav aria-label="画面の移動" class="scoring-navigation"><strong id="screenTitle">turret 採点</strong> <a id="scoringSettingsLink" class="navigation-link" hidden target="_blank" rel="noopener">管理画面</a> <a id="scoringOperationLink" class="navigation-link" hidden target="_blank" rel="noopener">運用スプレッドシート</a> <button id="openRuleBuilder" type="button">採点テンプレ</button> <button id="refreshNamesBtn" type="button" class="btn--xs" disabled title="名前の自動表示を設定・修復（初回・異常時のみ）">名前の自動表示</button><button type="button" class="context-help" aria-label="名前の自動表示の説明" data-help-title="名前の自動表示" data-help-body="既存フォームへの初回設定や、名前の数式を消したときの修復に使います。設定後は回答のクラスとメールアドレスで生徒一覧を参照し、スプシを閉じていても名前を自動表示します。通常は押す必要はありません。名簿と異なる既存名や独自数式がある場合は、変更せず該当行を案内します。回答・採点・コメントは保持します。未照合の場合は生徒一覧を確認してください。">?</button><span id="nameRefreshStatus" class="student-meta" role="status"></span><button type="button" id="btnFlush" aria-label="まとめて保存（未送信の差分をGASへ一括反映）" title="未送信の差分をまとめてGASへ保存">まとめて保存</button> <div class="hint">
+          キー操作
+          <span class="popover-container">
+            <button type="button" class="help-icon" aria-label="ショートカットの説明" aria-expanded="false" aria-controls="help-keys">?</button>
+            <div id="help-keys" class="popover-content popover-left" role="tooltip">
+              <h4>キー操作</h4>
+              <p><code>↑/↓</code>：生徒（前/次）</p>
+              <p><code>←/→</code>：スコア枠移動（右端→講評）</p>
+              <p><code>Shift+←/→</code>：採点対象シート移動</p>
+              <p><code>Enter</code>：次のスコア（右端→講評）</p>
+              <p><code>0-9</code>：スコア入力（1桁）</p>
+              <p><code>F2</code>：ラベル編集 ⇄ スコアへ戻る</p>
+              <p><code>Ctrl+Enter</code>：スコア枠/講評欄をすべて再評価</p>
+              <p><code>F8</code>：採点スプシへ</p>
+              <p><code>F9</code>：ルールへ</p>
+              <p><code>Enter</code>（講評/改善点）：下の枠へ（最後は採点へ戻る）</p>
+              <p><code>Esc</code>：ラベル編集中→スコアへ戻る</p>
+              <p><code>Ctrl+S</code>：まとめて保存</p>
+            </div>
+          </span>
+        </div></nav>
     <!-- 上段：生徒文（コンパクト表示） -->
     <section class="frame top" aria-label="生徒の提出内容">
       <div class="student-bar">
         <div class="student-name" id="studentName">生徒名：-</div>
         <div class="student-meta">行: <span id="rowIndex">-</span> / ヘッダ: <span id="headerRowIndex">-</span></div>
         <div class="student-controls" aria-label="操作">
+          <button type="button" id="btnOpenTargetSpreadsheet" class="navigation-link" aria-label="採点対象スプレッドシートを開く" title="採点対象スプレッドシートを開く">シート</button>
           <select id="sheetSelect" class="ctrl--sm" title="採点対象のシートを選択" aria-label="シート"></select>
           <input id="startRowInput" class="ctrl--xs" type="number" min="1" value="2" placeholder="2" title="最初に採点する行番号" aria-label="開始行 (START_ROW)" />
           <label class="field field--inline">
@@ -804,37 +790,6 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
         </div>
       </div>
 
-      <!-- 右側：上下ナビ -->
-      <div class="nav" aria-label="生徒切り替え">
-        <div class="hint">
-          キー操作
-          <span class="popover-container">
-            <button type="button" class="help-icon" aria-label="ショートカットの説明" aria-expanded="false" aria-controls="help-keys">?</button>
-            <div id="help-keys" class="popover-content popover-left" role="tooltip">
-              <h4>キー操作</h4>
-              <p><code>↑/↓</code>：生徒（前/次）</p>
-              <p><code>←/→</code>：スコア枠移動（右端→講評）</p>
-              <p><code>Shift+←/→</code>：採点対象シート移動</p>
-              <p><code>Enter</code>：次のスコア（右端→講評）</p>
-              <p><code>0-9</code>：スコア入力（1桁）</p>
-              <p><code>F2</code>：ラベル編集 ⇄ スコアへ戻る</p>
-              <p><code>Ctrl+Enter</code>：スコア枠/講評欄をすべて再評価</p>
-              <p><code>F8</code>：採点スプシへ</p>
-              <p><code>F9</code>：ルールへ</p>
-              <p><code>Enter</code>（講評/改善点）：下の枠へ（最後は採点へ戻る）</p>
-              <p><code>Esc</code>：ラベル編集中→スコアへ戻る</p>
-              <p><code>Ctrl+S</code>：まとめて保存</p>
-            </div>
-          </span>
-        </div>
-        <button type="button" id="btnPrev" aria-label="前の生徒（上の行）">前（上）</button>
-        <button type="button" id="btnNext" aria-label="次の生徒（下の行）">次（下）</button>
-        <div class="nav-sep" role="separator" aria-hidden="true"></div>
-        <button type="button" id="btnOpenTargetSpreadsheet" class="navigation-link" aria-label="採点対象スプレッドシートを開く" title="採点対象スプレッドシートを開く">採点スプシへ</button>
-        <button type="button" id="btnOpenRules" class="navigation-link" aria-label="ルール（設定用スプシ）を開く" title="ルール（設定用スプシ）を開く">ルールへ</button>
-        <div class="nav-sep" role="separator" aria-hidden="true"></div>
-        <button type="button" id="btnFlush" aria-label="まとめて保存（未送信の差分をGASへ一括反映）" title="未送信の差分をまとめてGASへ保存">まとめて保存</button>
-      </div>
     </section>
 
     <!-- 設定モーダル -->
@@ -845,6 +800,7 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
           <h2 style="margin:0; font-size:16px;">設定<button type="button" class="context-help" aria-label="採点設定の適用範囲の説明" data-help-title="採点設定の適用範囲" data-help-body="回答先は管理画面の登録から取得します。列・採点枠の設定は全クラス共通です。">?</button></h2>
           <button id="closeSettingsBtn" type="button" class="modal-close" aria-label="設定を閉じる" title="閉じる">×</button>
         </div>
+        <div class="settings-row"><label for="screenTitleInput">画面タイトル（このブラウザのみ）</label><input id="screenTitleInput" type="text" maxlength="80" autocomplete="off"></div>
         <div id="settingsDesc" style="font-size:12px; color:var(--muted); margin:6px 0 10px;">
           採点対象・列設定・講評ルールなどを変更します。
         </div>
@@ -1184,10 +1140,7 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
 
         els.scoreInputs = Array.prototype.slice.call(document.querySelectorAll('.score-input'));
         els.labelInputs = Array.prototype.slice.call(document.querySelectorAll('.score-label-input'));
-        els.navPrev = $('btnPrev');
-        els.navNext = $('btnNext');
         els.navOpenTargetSpreadsheet = $('btnOpenTargetSpreadsheet');
-        els.navOpenRules = $('btnOpenRules');
         els.navFlush = $('btnFlush');
 
         els.settingsModal = $('settingsModal');
@@ -1255,6 +1208,8 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
 
         // UI保持（ローカルのみ）
         state.uiPrefs = loadUiPrefs_();
+        $('screenTitleInput').value = state.uiPrefs.screenTitle || 'turret 採点';
+        $('screenTitle').textContent = $('screenTitleInput').value;
         if (els.spreadsheetUrlInput && state.uiPrefs && state.uiPrefs.spreadsheetUrl) {
           els.spreadsheetUrlInput.value = state.uiPrefs.spreadsheetUrl;
         }
@@ -1322,6 +1277,7 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
           if (Array.isArray(data.colChecks)) prefs.colChecks = data.colChecks;
           if (typeof data.spreadsheetUrl === 'string') prefs.spreadsheetUrl = data.spreadsheetUrl;
           if (typeof data.startFromLastRow === 'boolean') prefs.startFromLastRow = data.startFromLastRow;
+          if (typeof data.screenTitle === 'string') prefs.screenTitle = data.screenTitle;
         } catch (e) {
           // 処理なし
         }
@@ -1401,6 +1357,12 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
       }
 
       function bindEvents() {
+        $('screenTitleInput').addEventListener('change', function () {
+          var title = this.value.trim() || 'turret 採点';
+          this.value = title;
+          $('screenTitle').textContent = title;
+          saveUiPrefs_({screenTitle:title});
+        });
         if(els.refreshNamesBtn)els.refreshNamesBtn.addEventListener('click',refreshScoringNames_);
         els.applyStartBtn.addEventListener('click', function () {
           if (!preserveCurrentEdit_()) return;
@@ -1461,20 +1423,9 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
           });
         });
 
-        els.navPrev.addEventListener('click', function () {
-          moveRow(-1);
-        });
-        els.navNext.addEventListener('click', function () {
-          moveRow(1);
-        });
         if (els.navOpenTargetSpreadsheet) {
           els.navOpenTargetSpreadsheet.addEventListener('click', function () {
             openTargetSpreadsheet_(null);
-          });
-        }
-        if (els.navOpenRules) {
-          els.navOpenRules.addEventListener('click', function () {
-            openRulesSpreadsheet_(null);
           });
         }
         els.navFlush.addEventListener('click', function () {
@@ -1929,6 +1880,7 @@ function initHelpPopovers_() {
       function handleKeydown(e) {
         var key = e.key;
         var active = document.activeElement;
+        if (active === $('screenTitleInput')) return;
 
         // ★まとめて保存: Ctrl+S（ブラウザの保存を潰す）
         if ((e.ctrlKey || e.metaKey) && (key === 's' || key === 'S')) {
@@ -2368,15 +2320,6 @@ function initHelpPopovers_() {
   return false;
 }
 
-      // メッセージを省略表示（60文字程度）
-      function truncateMessage_(text, maxLen) {
-        maxLen = maxLen || 60;
-        if (!text || typeof text !== 'string') return '';
-        text = text.trim();
-        if (text.length <= maxLen) return text;
-        return text.substring(0, maxLen) + '...';
-      }
-
       // ルール一覧を表示
       // 出力別の判定データは維持し、一覧だけを元のシート行にまとめる。
       function buildRulesSummaryRows_(rules, headers) {
@@ -2416,13 +2359,14 @@ function initHelpPopovers_() {
         if(!rows.length){els.rulesSummary.textContent=(res.rules || []).length?'（表示対象のルールがありません）':'（ルール未設定）';return;}
         rows.forEach(function(row,index){
           var line=document.createElement('div');line.className='rule-line';
+          line.title=row.when+'：'+row.outputs.map(function(output){return output.target+'：'+output.text;}).join(' / ');
           if(row.rowNumber!=null)line.setAttribute('data-row-number',String(row.rowNumber));
           var number=document.createElement('span');number.className='rule-num';number.textContent=(index+1)+'. ';line.appendChild(number);
           var when=document.createElement('span');when.className='rule-when';when.textContent=row.when;line.appendChild(when);
           line.appendChild(document.createTextNode('：'));
           row.outputs.forEach(function(output,i){
             if(i)line.appendChild(document.createTextNode(' / '));
-            var text=document.createElement('span');text.className='rule-msg rule-output';text.textContent=truncateMessage_(output.text,60);text.title=output.target+'：'+output.text;
+            var text=document.createElement('span');text.className='rule-msg rule-output';text.textContent=output.text;text.title=output.target+'：'+output.text;
             text.setAttribute('data-output-target',output.target);text.setAttribute('data-row-number',row.rowNumber==null?'':String(row.rowNumber));line.appendChild(text);
           });
           els.rulesSummary.appendChild(line);
@@ -3985,7 +3929,7 @@ function initHelpPopovers_() {
         state.recoveringHeaders = false;
         state.draftTargets.add(state.currentSheet);
         els.scoreInputs.forEach(function(el){el.disabled=true;});(els.ruleOutInputs || []).forEach(function(el){if(el)el.disabled=true;});
-        [els.navPrev, els.navNext, els.navFlush, els.reapplyRulesBtn, els.reapplyRulesBtn2, els.reapplyRulesBtn3]
+        [els.navFlush, els.reapplyRulesBtn, els.reapplyRulesBtn2, els.reapplyRulesBtn3]
           .forEach(function (el) { if (el) el.disabled = true; });
         updateColumnSettingsAvailability_();
         // 可能なら同じ行番号を維持して再描画（表示列変更などで再読み込みしても位置が飛びにくい）
@@ -4055,8 +3999,6 @@ function initHelpPopovers_() {
             applyRuleOutputSlotsToUI_(resolveRuleOutputSlots_(state.config || {}, state.currentRules || [], state.currentRulesHeaders || []));
 
             if (els.applyStartBtn) els.applyStartBtn.disabled = false;
-            if (els.navPrev) els.navPrev.disabled = (state.rows.length === 0);
-            if (els.navNext) els.navNext.disabled = (state.rows.length === 0);
             els.navFlush.disabled = state.saving;
             [els.reapplyRulesBtn, els.reapplyRulesBtn2, els.reapplyRulesBtn3]
               .forEach(function (el) { if (el) el.disabled = !state.rows.length; });
@@ -4547,7 +4489,7 @@ function initHelpPopovers_() {
         targetListError.textContent = '';
         var targetControls = [els.sheetSelect, els.startRowInput, els.startFromLastRowCheckbox,
           els.navOpenTargetSpreadsheet, els.openTargetSpreadsheetBtn, els.applyStartBtn].concat(els.colChecks);
-        targetControls.concat([els.navPrev, els.navNext, els.navFlush, els.saveConfigBtn,
+        targetControls.concat([els.navFlush, els.saveConfigBtn,
           els.reapplyRulesBtn, els.reapplyRulesBtn2, els.reapplyRulesBtn3], els.scoreInputs, els.ruleOutInputs, els.labelInputs)
           .forEach(function (el) { if (el) el.disabled = true; });
         updateNameRefreshButton_();
@@ -4799,12 +4741,12 @@ function initHelpPopovers_() {
 <template id="ruleBuilderTemplate"><!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_blank">
 <style>
-*{box-sizing:border-box}body{font:14px/1.5 system-ui,sans-serif;margin:12px;color:var(--ink);background:var(--paper)}fieldset{border:0;padding:0;margin:0;min-width:0}button,input,select,textarea,a.link{font:inherit;color:var(--ink);border:1px solid var(--control-line);border-radius:6px;padding:6px 9px;background:var(--input-bg)}button,a.link{cursor:pointer;font-weight:700}button:hover{background:var(--wash)}button.primary,a.link{background:var(--teal);color:var(--on-accent);text-decoration:none}button:disabled{opacity:.5;cursor:wait}input::placeholder,textarea::placeholder{color:var(--placeholder)}input:focus-visible,textarea:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline-offset:1px}input[type=checkbox]{accent-color:var(--teal)}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.toolbar select{min-width:160px;max-width:100%}.toolbar label{display:flex;align-items:center;gap:5px}.toolbar input.name{width:190px}.panel{background:var(--white);border:1px solid var(--line);border-radius:8px;padding:12px;margin:12px 0}summary{cursor:pointer;font-weight:700}.domains,.scores{display:flex;flex-wrap:wrap;gap:8px}.domains label,.scores label{display:grid;gap:4px}.domains input{width:140px}.scores input{width:84px}.scroll{overflow:auto;max-height:48vh;border:1px solid var(--line)}table{border-collapse:separate;border-spacing:0;min-width:1080px;width:100%;background:var(--white)}th{position:sticky;top:0;background:var(--wash);z-index:1;white-space:nowrap;font-size:12px}td,th{padding:5px;border-bottom:1px solid var(--line);vertical-align:top}td input[type=text]{width:80px}td textarea{width:170px;min-height:62px;resize:vertical}td.actions{min-width:125px}td.actions button{padding:2px 6px;margin:1px}td.number{font-size:12px;min-width:60px}#status{white-space:pre-wrap;overflow-wrap:anywhere;min-height:24px}#status.error{color:var(--red)}#issues{padding-left:22px}#issues li{margin:7px 0;white-space:pre-wrap}.error{color:var(--red)}.warning{color:var(--amber)}.muted{color:var(--muted);font-size:12px}#aiText,#pasteText,#draftText{width:100%;min-height:150px}#previewResult{white-space:pre-wrap;overflow-wrap:anywhere}.help{border-radius:50%;min-width:32px}dialog{width:min(700px,95vw);max-height:90vh;border:1px solid var(--line);border-radius:10px;color:var(--ink);background:var(--white)}dialog::backdrop{background:var(--backdrop)}[hidden]{display:none!important}@media(max-width:500px){body{margin:8px}.toolbar{gap:6px}.scroll{max-height:55vh}.domains input{width:125px}td.number{position:sticky;left:0;background:var(--white)}h3{font-size:15px}}
+*{box-sizing:border-box}body{font:14px/1.5 system-ui,sans-serif;margin:12px;color:var(--ink);background:var(--paper)}fieldset{border:0;padding:0;margin:0;min-width:0}button,input,select,textarea,a.link{font:inherit;color:var(--ink);border:1px solid var(--control-line);border-radius:6px;padding:6px 9px;background:var(--input-bg)}button,a.link{cursor:pointer;font-weight:700}button:hover{background:var(--wash)}button.primary,a.link{background:var(--teal);color:var(--on-accent);text-decoration:none}button:disabled{opacity:.5;cursor:wait}input::placeholder,textarea::placeholder{color:var(--placeholder)}input:focus-visible,textarea:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline-offset:1px}input[type=checkbox]{accent-color:var(--teal)}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.toolbar select{min-width:160px;max-width:100%}.toolbar label{display:flex;align-items:center;gap:5px}.toolbar input.name{width:190px}.panel{background:var(--white);border:1px solid var(--line);border-radius:4px;padding:12px;margin:12px 0}summary{cursor:pointer;font-weight:700}.domains,.scores{display:flex;flex-wrap:wrap;gap:8px}.domains label,.scores label{display:grid;gap:4px}.domains input{width:140px}.scores input{width:84px}.scroll{overflow:auto;max-height:48vh;border:1px solid var(--line)}table{border-collapse:separate;border-spacing:0;min-width:1080px;width:100%;background:var(--white)}th{position:sticky;top:0;background:var(--wash);z-index:1;white-space:nowrap;font-size:12px}td,th{padding:5px;border-bottom:1px solid var(--line);vertical-align:top}td input[type=text]{width:80px}td textarea{width:170px;min-height:62px;resize:vertical}td.actions{min-width:125px}td.actions button{padding:2px 6px;margin:1px}td.number{font-size:12px;min-width:60px}#status{white-space:pre-wrap;overflow-wrap:anywhere;min-height:24px}#status.error{color:var(--red)}#issues{padding-left:22px}#issues li{margin:7px 0;white-space:pre-wrap}.error{color:var(--red)}.warning{color:var(--amber)}.muted{color:var(--muted);font-size:12px}#aiText,#pasteText,#draftText{width:100%;min-height:150px}#previewResult{white-space:pre-wrap;overflow-wrap:anywhere}.help{border-radius:50%;min-width:32px}dialog{width:min(700px,95vw);max-height:90vh;border:1px solid var(--line);border-radius:4px;color:var(--ink);background:var(--white)}dialog::backdrop{background:var(--backdrop)}[hidden]{display:none!important}@media(max-width:500px){body{margin:8px}.toolbar{gap:6px}.scroll{max-height:55vh}.domains input{width:125px}td.number{position:sticky;left:0;background:var(--white)}h3{font-size:15px}}
 
 button.help-icon,button.context-help{display:inline-flex;align-items:center;justify-content:center;flex:none;width:18px;height:18px;min-width:18px;padding:0;margin:0 0 0 6px;border:1px solid var(--line);border-radius:50%;background:var(--wash);color:var(--muted);font-size:12px;line-height:1;font-weight:bold;cursor:help;vertical-align:middle}
 button.help-icon:hover,button.context-help:hover{background:var(--control-line);color:var(--ink)}
 button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.context-tooltip{position:fixed;z-index:10000;width:max-content;max-width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:12px;background:var(--white);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 12px var(--shadow);font-size:13px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+.context-tooltip{position:fixed;z-index:10000;width:max-content;max-width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:12px;background:var(--white);color:var(--ink);border:1px solid var(--line);border-radius:4px;box-shadow:0 4px 12px var(--shadow);font-size:13px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
 .context-tooltip.rich-help{white-space:normal}.context-tooltip[hidden]{display:none!important}.context-tooltip h4{margin:0 0 6px;font-size:13px}.context-tooltip p{margin:6px 0;line-height:1.5}
 </style></head><body>
 <style>

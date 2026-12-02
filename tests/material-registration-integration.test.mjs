@@ -61,6 +61,47 @@ test('bulk posting uses saved dates rather than unsaved bulk inputs and activate
  e.advance(6*86400000);e.fire();assert.equal(e.form.accepting,false);
 });
 
+function postingClasses(e,count){
+ const initial=e.read(),forms=new Map();
+ const records=Array.from({length:count},(_,i)=>{
+  const id='f'+(i+1),courseId=String(100+i),formUrl='https://docs.google.com/forms/d/'+id+'/viewform';
+  forms.set(id,{...e.form,getPublishedUrl:()=>formUrl});
+  if(i)e.sheets.get('生徒一覧').rows.push(['kid'+i+'@example.com','生徒'+i,courseId]);
+  return e.c.saveManagedRecord_({...initial,id,courseId,formId:id,formUrl,label:'第'+(i+1)+'組',materialSettingsSaved:true,
+   publishingSettings:{scheduledTime:i%2?'2026-10-05T01:00:00.000Z':'',closesAt:''}});
+ });
+ e.c.FormApp.openById=id=>forms.get(id);e.ui.savedRecords=plain(records);
+ vm.runInContext('state.forms.records=savedRecords;state.scheduleDrafts={};',e.ui);
+ const calls=[];e.ui.rpc=async(method,...args)=>{calls.push([method,...args]);return e.ui.backend(method,...args);};return calls;
+}
+
+test('bulk posting confirms ten classes in one call, then submits them in groups of three',async()=>{
+ const e=environment(),calls=postingClasses(e,10);
+ vm.runInContext('let cancelled=0;confirmAction=async()=>{cancelled++;return false;};',e.ui);
+ await vm.runInContext("formCommand('publish-all')",e.ui);
+ assert.equal(e.posts.size,0);assert.equal(vm.runInContext('cancelled',e.ui),1);
+ assert.deepEqual(calls.map(([method])=>method),['previewManagedFormPostingBatch']);calls.length=0;
+ vm.runInContext('confirmAction=async()=>{confirmations.push(true);return true;};let reloads=0;reloadForms=async()=>{reloads++;};',e.ui);
+ await vm.runInContext("formCommand('publish-all')",e.ui);
+ assert.equal(vm.runInContext('confirmations.length',e.ui),1);assert.equal(vm.runInContext('reloads',e.ui),0);
+ assert.deepEqual(calls.map(([method,targets])=>[method,targets.length]),[['previewManagedFormPostingBatch',10],...([3,3,3,1].map(n=>['runManagedFormPostingBatch',n]))]);
+ assert.equal(e.posts.size,10);assert.equal(e.calls.filter(c=>c[0]==='create').length,10);
+ assert.equal(vm.runInContext("state.forms.records.filter(r=>r.stage==='scheduled').length",e.ui),5);
+ assert.equal(vm.runInContext("state.forms.records.filter(r=>r.stage==='published').length",e.ui),5);
+});
+
+test('bulk posting stops after a lost browser response and refreshes saved results once',async()=>{
+ const e=environment(),calls=postingClasses(e,11),rpc=e.ui.rpc;let groups=0;
+ e.ui.rpc=async(method,...args)=>{const result=await rpc(method,...args);if(method==='runManagedFormPostingBatch'&&++groups===2)throw Error('通信断');return result;};
+ e.ui.readRecords=()=>plain(e.c.getManagedRecords_());
+ vm.runInContext('let reloads=0;reloadForms=async()=>{reloads++;state.forms.records=readRecords();};',e.ui);
+ await vm.runInContext("formCommand('publish-all')",e.ui);
+ assert.deepEqual(calls.filter(([method])=>method==='previewManagedFormPostingBatch').map(([,targets])=>targets.length),[10,1]);
+ assert.equal(groups,2);assert.equal(e.posts.size,6);assert.equal(vm.runInContext('reloads',e.ui),1);
+ assert.match(vm.runInContext('messages.at(-1)',e.ui),/通信断.*投稿状態を確認/s);
+ assert.equal(vm.runInContext("state.forms.records.filter(r=>r.stage==='registered').length",e.ui),5);
+});
+
 test('registration of dates keeps an existing deadline and scheduled Classroom material unchanged',async()=>{
  const e=environment();e.c.saveManagedRecord_({...e.read(),materialSettingsSaved:true});e.run('schedule',{scheduledTime:'2026-10-03T01:00:00Z'});e.run('set-close',{closesAt:'2026-10-04T01:00:00Z'});
  const original=plain([...e.posts.values()][0]);e.ui.savedRecord=plain(e.read());vm.runInContext('state.forms.records=[savedRecord];',e.ui);
@@ -78,6 +119,16 @@ test('individual date overrides select immediate posting and defer the saved dea
  assert.equal(e.posts.size,0);assert.equal(e.form.published,false);
  await vm.runInContext("formCommand('publish','f1')",e.ui);
  assert.equal([...e.posts.values()][0].state,'PUBLISHED');assert.equal(e.read().closesAt,'2026-10-07T03:00:00.000Z');assert.equal(e.triggers.length,1);
+});
+
+test('successful individual posting updates the record, progress and timer without a full reload',async()=>{
+ const e=environment();await vm.runInContext("formCommand('register-all')",e.ui);
+ vm.runInContext('let reloads=0;reloadForms=async()=>{reloads++;};',e.ui);
+ await vm.runInContext("formCommand('publish','f1')",e.ui);
+ assert.equal(vm.runInContext('reloads',e.ui),0);
+ assert.equal(vm.runInContext('state.forms.records[0].stage',e.ui),'scheduled');
+ assert.match(vm.runInContext('state.forms.setupProgress.publish.detail',e.ui),/1件を予約済み/);
+ assert.equal(vm.runInContext('state.forms.scheduleTimer.healthy',e.ui),true);
 });
 
 test('expired saved publication and deadline are rejected before any posting or timer changes',async()=>{

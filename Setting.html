@@ -5,16 +5,16 @@
 <!-- 採点画面と式作成にも配信する共通配色。色の追加・変更はここに集約する。 -->
 <style id="app-theme">
 :root{
- --paper:#f6f5f0;--white:#fffefa;--ink:#1b3436;--muted:#5e7070;
- --line:#dce3df;--teal:#176b61;--teal-hover:#105449;--wash:#e7f0ea;
- --red:#9e352c;--amber:#895719;--input-bg:#fff;--on-accent:#fff;
- --control-line:#bdcbc5;--placeholder:#8a9494;--disabled-bg:#eceee8;
- --focus:#d69c41;--focus-ring:#d69c4133;--selection-line:#cbded3;--step-line:#b6c6bc;
- --danger-line:#d8aaa4;--error-line:#dfbcb6;--warning-bg:#f8efdd;--warning-line:#d6b77e;
- --field-bg:#f4f6f1;--token-bg:#f4f7f2;--preview-bg:#f0f4ee;
- --shadow:#14342a33;--backdrop:#18332d66;
+ --paper:#f3f4f6;--white:#fff;--ink:#22262c;--muted:#606b7a;
+ --line:#dfe3e8;--teal:#394fd2;--teal-hover:#2e40b4;--wash:#ebefff;
+ --red:#a03535;--amber:#795a1d;--input-bg:#fff;--on-accent:#fff;
+ --control-line:#b7bec9;--placeholder:#6f7885;--disabled-bg:#eceef1;
+ --focus:#394fd2;--focus-ring:#394fd233;--selection-line:#b9c4fa;--step-line:#b7bec9;
+ --danger-line:#d9aaaa;--error-line:#dfbcbc;--warning-bg:#f5f0df;--warning-line:#d4c28c;
+ --field-bg:#f7f8fa;--token-bg:#f5f7fa;--preview-bg:#f1f3f6;
+ --shadow:#202b4026;--backdrop:#202b4066;
 }
-.grade-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.grade-toolbar select,.grade-toolbar input{width:auto;max-width:100%}.grade-apply{position:sticky;top:0;z-index:2;padding:8px 0;background:var(--surface)}.grade-steps{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0;color:var(--muted)}.grade-steps [aria-current]{font-weight:700;color:var(--text)}.grade-classes{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0}.grade-classes input{width:auto}.grade-issue{padding:16px;border:1px solid var(--border);border-radius:8px;margin:12px 0}.grade-response{padding:12px;border-bottom:1px solid var(--border)}.grade-preview{overflow:auto;max-height:65vh;margin:16px 0}.grade-preview th{position:sticky;top:0;background:var(--surface)}.grade-toolbar code{overflow-wrap:anywhere;max-width:80%}
+.grade-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.grade-toolbar select,.grade-toolbar input{width:auto;max-width:100%}.grade-apply{position:sticky;top:0;z-index:2;padding:8px 0;background:var(--surface)}.grade-steps{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0;color:var(--muted)}.grade-steps [aria-current]{font-weight:700;color:var(--text)}.grade-classes{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0}.grade-classes input{width:auto}.grade-issue{padding:16px;border:1px solid var(--border);border-radius:4px;margin:12px 0}.grade-response{padding:12px;border-bottom:1px solid var(--border)}.grade-preview{overflow:auto;max-height:65vh;margin:16px 0}.grade-preview th{position:sticky;top:0;background:var(--surface)}.grade-toolbar code{overflow-wrap:anywhere;max-width:80%}
 .schedule-row,.operation-row{display:flex;align-items:flex-end;gap:8px;margin:10px 0}.schedule-row>div{flex:1;min-width:0}.schedule-row label{display:block;margin-bottom:4px}.schedule-row input{width:100%;min-width:0}.schedule-row>button,.operation-row>button{flex-shrink:0;white-space:nowrap}.operation-row select{flex:1;min-width:160px}.individual-registration{min-width:320px}.individual-registration details{margin-bottom:8px}.individual-marker{font-size:11px;color:var(--teal);font-weight:600}.individual-marker[hidden]{display:none}#batchSchedules section+section{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.batch-post{border-top:1px solid var(--line);padding-top:14px}#batchSchedules .schedule-row{max-width:640px}
 </style>
 <style>
@@ -22,7 +22,7 @@
 html{height:100%;overflow:hidden}
 body{height:100%;height:100dvh;display:flex;flex-direction:column;overflow:hidden;margin:0;background:var(--paper);color:var(--ink);font:14px/1.6 "Segoe UI",Meiryo,sans-serif}
 button,input,select,textarea{font:inherit}
-button{cursor:pointer;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink);padding:7px 12px;font-weight:600;line-height:1.5}
+button{cursor:pointer;border:1px solid var(--line);border-radius:4px;background:var(--white);color:var(--ink);padding:7px 12px;font-weight:600;line-height:1.5}
 button:hover:not(:disabled){border-color:var(--teal);background:var(--wash)}
 button:disabled{opacity:.48;cursor:not-allowed}
 button.primary{background:var(--teal);border-color:var(--teal);color:var(--on-accent)}
@@ -30,7 +30,7 @@ button.primary:hover:not(:disabled){background:var(--teal-hover)}
 button.danger{color:var(--red);border-color:var(--danger-line)}
 button.link{border:0;background:transparent;padding:5px 0;color:var(--teal);text-align:left}
 :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
-input,select,textarea{width:100%;background:var(--input-bg);border:1px solid var(--control-line);border-radius:7px;padding:7px 10px;color:var(--ink)}
+input,select,textarea{width:100%;background:var(--input-bg);border:1px solid var(--control-line);border-radius:4px;padding:7px 10px;color:var(--ink)}
 input[type=checkbox]{width:auto;accent-color:var(--teal)}
 textarea{resize:vertical;min-height:52px;line-height:1.5}
 label{display:block;font-weight:600;margin-bottom:4px}
@@ -48,23 +48,23 @@ p+p{margin-top:8px}
 button.context-help[type="button"]{display:inline-flex;align-items:center;justify-content:center;flex:none;width:18px;height:18px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--wash);color:var(--muted);font-size:12px;line-height:1;font-weight:bold;cursor:help;vertical-align:middle}
 button.context-help:hover{background:var(--control-line);color:var(--ink)}
 button.context-help:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.context-tooltip{position:fixed;z-index:1000;width:max-content;max-width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:12px;background:var(--white);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 12px var(--shadow);font-size:13px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+.context-tooltip{position:fixed;z-index:1000;width:max-content;max-width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:12px;background:var(--white);color:var(--ink);border:1px solid var(--line);border-radius:4px;box-shadow:0 4px 12px var(--shadow);font-size:13px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
 .context-tooltip strong{display:block;margin-bottom:6px}
 .eyebrow{font-size:11px;letter-spacing:.15em;color:var(--teal);font-weight:700;margin-bottom:4px}
-.app-header{flex:none;padding:12px 22px 0;background:var(--white);border-bottom:1px solid var(--line)}
+.app-header{flex:none;padding:12px 18px 0;background:var(--white);border-bottom:1px solid var(--line)}
 .head-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
 .head-row p{font-size:12px;color:var(--muted);margin-top:3px}
 .brand{display:flex;gap:13px;align-items:center}
 .header-tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.top-nav{display:flex;gap:24px;margin-top:8px}
+.top-nav{display:flex;gap:20px;margin-top:6px}
 .top-nav button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:8px 1px;background:transparent;color:var(--muted)}
 .top-nav button[aria-current=page]{border-bottom-color:var(--teal);color:var(--teal)}
 .workspace{flex:1;display:grid;grid-template-columns:202px minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-height:0;overflow:hidden}
-.rail{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:16px 10px;border-right:1px solid var(--line)}
+.rail{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:10px 8px;border-right:1px solid var(--line)}
 .rail[hidden]{display:none}
 .rail-title{flex:none;margin:0 10px 10px;font-size:11px;font-weight:700;letter-spacing:.13em;color:var(--muted)}
 .steps{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;display:grid;grid-auto-rows:min-content;align-content:start;gap:3px;padding:3px}
-.step{display:flex;align-items:center;gap:9px;text-align:left;border-color:transparent;background:transparent;padding:8px;font-size:13px}
+.step{display:flex;align-items:center;gap:8px;text-align:left;border-color:transparent;background:transparent;padding:6px 8px;font-size:13px}
 .step[aria-current=step]{background:var(--wash);border-color:var(--selection-line)}
 .step-number{flex:none;display:grid;place-items:center;width:27px;height:27px;border:1px solid var(--step-line);border-radius:50%;font-size:11px;font-weight:500}
 .step.complete .step-number{background:var(--teal);border-color:var(--teal);color:var(--on-accent)}
@@ -77,10 +77,10 @@ button.context-help:focus-visible{outline:2px solid var(--focus);outline-offset:
 .intro{margin-bottom:16px}
 .intro .muted{margin-top:6px;max-width:760px}
 .progress-info{display:flex;gap:10px;align-items:baseline;margin-top:8px;font-size:12px}
-.tag{display:inline-block;font-size:11px;line-height:1.5;padding:4px 9px;border-radius:99px;background:var(--disabled-bg);color:var(--muted)}
+.tag{display:inline-block;font-size:11px;line-height:1.5;padding:4px 9px;border-radius:4px;background:var(--disabled-bg);color:var(--muted)}
 .tag.complete{background:var(--wash);color:var(--teal)}
 .tag.attention{background:var(--warning-bg);color:var(--amber)}
-.card{background:var(--white);border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin-top:8px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-top:6px}
 .card h3+.muted{margin-top:6px}
 .actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .grid{display:grid;gap:8px 12px;align-items:start}
@@ -102,7 +102,7 @@ button.context-help:focus-visible{outline:2px solid var(--focus);outline-offset:
 .instruction p{font-size:13px}
 .form-footer{display:flex;align-items:center;gap:13px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
 .form-footer .help{flex:1;margin:0}
-.field-card{padding:8px 10px;background:var(--field-bg);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+.field-card{padding:8px 10px;background:var(--field-bg);border:1px solid var(--line);border-radius:4px;margin:8px 0}
 .field-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .field-card label{font-size:12px}
 .field-card details{margin-top:10px}
@@ -115,14 +115,14 @@ summary{cursor:pointer;color:var(--teal);font-size:12px}
 .template-grid{grid-template-columns:minmax(0,1.3fr) minmax(220px,1fr)}
 .template-grid>.card{min-width:0}
 .template-grid .token-list{max-height:330px;overflow:auto;overscroll-behavior:contain;padding:3px}
-.preview{white-space:pre-wrap;word-break:break-word;background:var(--preview-bg);border-radius:9px;padding:14px;margin-top:10px;min-height:64px;font-family:inherit;font-size:13px}
+.preview{white-space:pre-wrap;word-break:break-word;background:var(--preview-bg);border-radius:4px;padding:14px;margin-top:10px;min-height:64px;font-family:inherit;font-size:13px}
 .preview-empty{color:var(--muted)}
 .action-row{display:flex;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
 .action-row:last-child{border-bottom:0}
 .action-row>div{flex:1}
 .action-row h3{font-size:14px}
 .action-row p{font-size:12px;color:var(--muted);margin-top:3px}
-.navigation-link,.sheet-open{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:34px;padding:7px 12px;border:1px solid var(--teal);border-radius:8px;background:var(--teal);color:var(--on-accent);font-family:inherit;font-size:13px;font-weight:700;line-height:1.5;text-decoration:none;cursor:pointer}
+.navigation-link,.sheet-open{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:34px;padding:7px 12px;border:1px solid var(--teal);border-radius:4px;background:var(--teal);color:var(--on-accent);font-family:inherit;font-size:13px;font-weight:700;line-height:1.5;text-decoration:none;cursor:pointer}
 .navigation-link[hidden],.sheet-open[hidden]{display:none}
 .navigation-link:hover,.sheet-open:hover{background:var(--teal-hover);border-color:var(--teal-hover);color:var(--on-accent)}
 .navigation-link:focus-visible,.sheet-open:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
@@ -131,7 +131,7 @@ summary{cursor:pointer;color:var(--teal);font-size:12px}
 .profile-file{margin-top:12px}
 .check-line{display:flex;gap:9px;align-items:flex-start;font-size:13px;font-weight:400}
 .check-line input{margin-top:5px}
-.status{flex:none;max-height:100px;overflow:auto;margin:0 16px 6px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--white);font-size:13px;white-space:pre-line;overflow-wrap:anywhere}
+.status{flex:none;max-height:100px;overflow:auto;margin:0 16px 6px;padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--white);font-size:13px;white-space:pre-line;overflow-wrap:anywhere}
 .status[data-kind=error]{color:var(--red);border-color:var(--error-line)}
 .status[data-kind=success]{color:var(--teal)}
 .status:empty{display:none}
@@ -139,7 +139,7 @@ summary{cursor:pointer;color:var(--teal);font-size:12px}
 .full-width{grid-column:1/-1}
 .loading{padding:50px;color:var(--muted)}
 .busy-line{height:3px;background:var(--teal);position:fixed;top:0;left:0;right:0;z-index:10}
-dialog{max-height:calc(100dvh - 24px);overflow:auto;width:min(520px,calc(100vw - 32px));padding:28px;border:1px solid var(--line);border-radius:16px;color:var(--ink);background:var(--white);box-shadow:0 20px 70px var(--shadow)}
+dialog{max-height:calc(100dvh - 24px);overflow:auto;width:min(520px,calc(100vw - 32px));padding:20px;border:1px solid var(--line);border-radius:4px;color:var(--ink);background:var(--white);box-shadow:0 20px 70px var(--shadow)}
 dialog::backdrop{background:var(--backdrop)}
 dialog h2{font-size:22px}
 dialog .summary{white-space:pre-line;margin:8px 0 20px;font-size:13px}
@@ -225,10 +225,10 @@ h2{font-size:21px}
 
 .extra-columns{margin:12px 0}.extra-column{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}.extra-column details{margin:0}.extra-column>.actions{margin:22px 0 0;gap:4px}.extra-column button{margin:0;padding:5px 10px}@media(max-width:600px){.extra-column{grid-template-columns:minmax(0,1fr) auto}.extra-column details{grid-column:1}.extra-column>.actions{grid-column:2;grid-row:1}}
 .form-table{width:100%;border-collapse:collapse;font-size:13px}.form-table th,.form-table td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:8px}.form-table .actions{margin:4px 0;gap:5px}.form-table button{padding:4px 8px;font-size:12px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.form-grid .wide{grid-column:1/-1}.form-table a,.form-links a{color:var(--teal);margin-right:10px}.form-labels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.material-settings{min-width:280px;max-width:480px;margin-bottom:12px}.material-settings label{display:block;margin-top:6px}.material-settings textarea{width:100%;min-height:72px}.form-table small{display:block;color:var(--muted)}.form-table td:first-child{min-width:150px}.form-entries{overflow-x:auto}.form-status{font-size:12px;font-weight:600}.operation-welcome{max-width:540px;margin:30px auto}.form-grid textarea{min-height:54px}.web-copy{margin-top:16px}@media(max-width:700px){.form-grid,.form-labels{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}}
-.grade-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.grade-toolbar select,.grade-toolbar input{width:auto;max-width:100%}.grade-steps{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0;color:var(--muted)}.grade-steps [aria-current]{font-weight:700;color:var(--text)}.grade-classes{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0}.grade-classes input{width:auto}.grade-issue{padding:16px;border:1px solid var(--border);border-radius:8px;margin:12px 0}.grade-response{padding:12px;border-bottom:1px solid var(--border)}.grade-preview{overflow:auto;max-height:65vh;margin:16px 0}.grade-preview th{position:sticky;top:0;background:var(--surface)}.grade-toolbar code{overflow-wrap:anywhere;max-width:80%}
+.grade-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.grade-toolbar select,.grade-toolbar input{width:auto;max-width:100%}.grade-steps{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0;color:var(--muted)}.grade-steps [aria-current]{font-weight:700;color:var(--text)}.grade-classes{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0}.grade-classes input{width:auto}.grade-issue{padding:16px;border:1px solid var(--border);border-radius:4px;margin:12px 0}.grade-response{padding:12px;border-bottom:1px solid var(--border)}.grade-preview{overflow:auto;max-height:65vh;margin:16px 0}.grade-preview th{position:sticky;top:0;background:var(--surface)}.grade-toolbar code{overflow-wrap:anywhere;max-width:80%}
 </style></head><body>
 <div class="busy-line" id="busyLine" hidden></div>
-<header class="app-header"><div class="head-row"><div class="brand"><div><h1>自動送信の設定と管理</h1><p>最初に整えて、毎日の処理は自動に。</p></div></div><div class="header-tools"><a id="scoringScreenLink" class="navigation-link" hidden target="_blank" rel="noopener">採点画面</a><a id="operationScreenLink" class="navigation-link" hidden target="_blank" rel="noopener">運用スプレッドシート</a><button type="button" data-panel="settings">設定を保存・出力</button><button type="button" data-command="refresh">状態を更新</button><button type="button" data-command="close">閉じる</button></div></div><nav class="top-nav" aria-label="管理メニュー"><button type="button" data-panel="setup" aria-current="page">設定</button><button type="button" data-panel="maintenance">管理</button><button type="button" data-panel="manual">手動実行</button><button type="button" data-panel="grades">成績出力</button></nav></header>
+<header class="app-header"><div class="head-row"><div class="brand"><div><h1>自動送信の設定と管理</h1></div></div><div class="header-tools"><a id="scoringScreenLink" class="navigation-link" hidden target="_blank" rel="noopener">採点画面</a><a id="operationScreenLink" class="navigation-link" hidden target="_blank" rel="noopener">運用スプレッドシート</a><button type="button" data-panel="settings">設定を保存・出力</button><button type="button" data-command="refresh">状態を更新</button><button type="button" data-command="close">閉じる</button></div></div><nav class="top-nav" aria-label="管理メニュー"><button type="button" data-panel="setup" aria-current="page">設定</button><button type="button" data-panel="maintenance">管理</button><button type="button" data-panel="manual">手動実行</button><button type="button" data-panel="grades">成績出力</button></nav></header>
 <div class="workspace setup-layout" id="workspace"><aside class="rail" id="rail"><p class="rail-title">セットアップガイド</p><nav class="steps" id="stepNav" aria-label="設定の手順"></nav><p class="rail-note">途中まででも保存できます。<br>毎日の操作は必要ありません。</p></aside><main class="content" id="content" tabindex="-1"><p class="loading">設定とシートの状態を読み込んでいます…</p></main></div>
 <div id="statusRegion" class="status" role="status" aria-live="polite" aria-atomic="true"></div><footer class="global-footer"><span id="draftStatus">保存済みの設定を確認しています</span><span>Classroom 自動送信</span></footer>
 <dialog id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmSummary"><h2 id="confirmTitle"></h2><p class="summary" id="confirmSummary"></p><label class="check-line"><input type="checkbox" id="confirmCheck">対象と影響を確認しました</label><form method="dialog" id="confirmForm"><div class="actions"><button type="submit" value="cancel" id="confirmCancel">キャンセル</button><button type="submit" value="confirm" class="primary" id="confirmAccept" disabled>実行する</button></div></form></dialog>
@@ -238,12 +238,12 @@ h2{font-size:21px}
 const steps = [
  {id:'prepare',title:'シートを準備',subtitle:'新規作成・JSONの再利用'},
  {id:'classes',title:'クラスと生徒',subtitle:'対象の選択・名簿の取得'},
- {id:'forms',title:'フォームを準備',subtitle:'ひな形・クラス別に作成・対応表'},
- {id:'columns',title:'評価・コメント列',subtitle:'回答タブを選んで列を追加'},
+ {id:'forms',title:'フォームを準備',subtitle:'ひな形・クラス別作成'},
+ {id:'columns',title:'評価・コメント列',subtitle:'回答列を追加'},
  {id:'sources',title:'回答先と通知先',subtitle:'通知先・通知利用の確認'},
  {id:'fields',title:'列と項目',subtitle:'列の役割・評価の変換'},
  {id:'template',title:'メッセージ',subtitle:'本文と差し込み'},
- {id:'publish',title:'資料を投稿',subtitle:'Classroomに配布・受付管理'},
+ {id:'publish',title:'資料を投稿',subtitle:'配布・受付管理'},
  {id:'automation',title:'自動実行',subtitle:'日本時間・開始と停止'}
 ];
 const requiredSteps=['prepare','classes','students','sources','mapping','fields','template'];
@@ -941,8 +941,12 @@ function validatePublishingDates(targets,changes){
 function acceptPublishingRecord(record){
  const index=state.forms.records.findIndex(r=>r.id===record.id);if(index<0)return;
  const previous=state.forms.records[index];
- for(const prefix of ['publish:','close:']){const key=prefix+record.id;if(state.scheduleDraftRevisions?.[key]===previous.revision)state.scheduleDraftRevisions[key]=record.revision;}
+ for(const prefix of ['publish:','close:']){const key=prefix+record.id;if(previous.revision&&state.scheduleDraftRevisions?.[key]===previous.revision)state.scheduleDraftRevisions[key]=record.revision;}
  state.forms.records[index]=record;
+}
+function acceptManagedPostingState(result){
+ if(result.publishProgress){state.forms.setupProgress??={};state.forms.setupProgress.publish=result.publishProgress;}
+ if(result.scheduleTimer)state.forms.scheduleTimer=result.scheduleTimer;
 }
 async function savePublishingDates(targets,changes,individual=false){
  if(!Object.keys(changes).length)return true;
@@ -1321,12 +1325,50 @@ async function formCommand(action,id,registration){
    if(!requireMaterialSettings(targets))return;
    if(targets.some(publishingDatesDirty)){status('個別設定の日時を保存してから投稿してください。','error');return;}
    if(!targets.length){status('操作対象のフォームがありません。');return !!registration;}
+   const byId=new Map(targets.map(r=>[r.id,r]));
+   const requests=targets.map(r=>{
+    const s=publishingSettings(r),action=s.scheduledTime?'schedule':'publish';
+    const options={...(s.scheduledTime?{scheduledTime:s.scheduledTime}:{}),...(s.closesAt||r.publishingSettings?{closesAt:s.closesAt}:{})};
+    return {id:r.id,action,options};
+   });
+   const classError=(id,error)=>(byId.get(id)?.label||id)+'：'+error;
    const previews=[],errors=[];
-   await task(async()=>{for(const r of targets){const s=publishingSettings(r),kind=s.scheduledTime?'schedule':'publish',options={...(s.scheduledTime?{scheduledTime:s.scheduledTime}:{}),...(s.closesAt||r.publishingSettings?{closesAt:s.closesAt}:{})};try{previews.push({record:r,kind,options,preview:await rpc('previewManagedFormAction',r.id,kind,options)});}catch(e){errors.push((r.label||r.id)+'：'+(e.message||e));}}});
+   await task(async()=>{
+    for(let start=0;start<requests.length;start+=10){
+     const group=requests.slice(start,start+10);
+     try{
+      const {results}=await rpc('previewManagedFormPostingBatch',group);
+      results.forEach((result,index)=>{
+       if(result.error)errors.push(classError(result.id,result.error));
+       else previews.push({request:group[index],preview:result.preview});
+      });
+     }catch(error){group.forEach(r=>errors.push(classError(r.id,error.message||error)));}
+    }
+   });
    if(!previews.length){status(errors.join('\n'),'error');return;}
-   if(!await confirmAction('一括投稿',previews.map(p=>managedActionSummary(p.preview,p.kind)).join('\n\n')+(errors.length?'\n\n対象外：\n'+errors.join('\n'):''),'確認済み・実行する'))return;
+   if(!await confirmAction('一括投稿',previews.map(p=>managedActionSummary(p.preview,p.request.action)).join('\n\n')+(errors.length?'\n\n対象外：\n'+errors.join('\n'):''),'確認済み・実行する'))return;
    let completed=false;
-   await task(async()=>{let done=0;try{for(const p of previews){try{const result=await rpc('runManagedFormAction',p.record.id,p.kind,p.preview.fingerprint,!!p.preview.emailNotice,p.options);if(result.id===p.record.id){const index=state.forms.records.findIndex(r=>r.id===result.id);if(index>=0)state.forms.records[index]=result;}done++;acceptScheduleResult(p.record.id,p.kind,result);}catch(e){errors.push((p.record.label||p.record.id)+'：'+(e.message||e));}}}finally{render();await reloadForms();}completed=!errors.length;status('完了 '+done+'件'+(errors.length?'\n'+errors.join('\n'):''),errors.length?'error':'success');});return completed;
+   await task(async()=>{
+    let done=0,reload=false,interrupted=false;
+    for(let start=0;start<previews.length;start+=3){
+     const group=previews.slice(start,start+3).map(p=>({...p.request,fingerprint:p.preview.fingerprint}));
+     try{
+      const result=await rpc('runManagedFormPostingBatch',group,true);
+      result.results.forEach((entry,index)=>{
+       if(entry.error){errors.push(classError(entry.id,entry.error));reload=true;return;}
+       acceptScheduleResult(entry.id,group[index].action,entry.record);
+       acceptPublishingRecord(entry.record);done++;
+      });
+      acceptManagedPostingState(result);render();status('完了 '+done+' / '+previews.length+'件');
+     }catch(error){
+      errors.push(String(error.message||error)+'。残りの送信を停止しました。各クラスの投稿状態を確認してください。');
+      reload=true;interrupted=true;break;
+     }
+    }
+    if(reload){try{await reloadForms();}catch(error){errors.push('状態の再取得に失敗しました。'+String(error.message||error));}}
+    completed=!errors.length;
+    status((interrupted?'完了応答を確認 ':'完了 ')+done+'件'+(errors.length?'\n'+errors.join('\n'):''),errors.length?'error':'success');
+   });return completed;
  }
  if(action==='column-up'||action==='column-down'){
   readColumnDraft();state.columnDraft=state.columnDraft||defaultColumnDraft();const columns=state.columnDraft.additionalColumns,index=Number(id),to=index+(action==='column-up'?-1:1);
@@ -1445,7 +1487,17 @@ async function formCommand(action,id,registration){
  let preview;await task(async()=>{preview=await rpc('previewManagedFormAction',id,action,options);});if(!preview)return;
  const label=managedActionLabel(action),summary=managedActionSummary(preview,action);
  if(!await confirmAction(label,summary,(preview.emailNotice?'確認済み・':'')+label+'する'))return;
- await task(async()=>{try{const result=await rpc('runManagedFormAction',id,action,preview.fingerprint,!!preview.emailNotice,options);acceptScheduleResult(id,action,result);status(label+'しました。','success');}finally{await reloadForms();}});
+ await task(async()=>{
+  const posting=['publish','schedule'].includes(action);let updated=false;
+  try{
+   const args=[id,action,preview.fingerprint,!!preview.emailNotice,options];if(posting)args.push(true);
+   const result=await rpc('runManagedFormAction',...args);
+   const record=posting?result.record:result;
+   acceptScheduleResult(id,action,record);
+   if(posting){acceptPublishingRecord(record);acceptManagedPostingState(result);render();updated=true;}
+   status(label+'しました。','success');
+  }finally{if(!updated)await reloadForms();}
+ });
 }
 // 成績出力の下書きはプリセットとは別に保存し、タブをまたいで保持する。
 const gradeUI={loaded:false,loading:false,step:1,profile:null,store:null,data:null,result:null,course:'',preset:'',saveChain:Promise.resolve(),saveTimer:null,dirty:false,version:0,remember:false,corrections:new Map()};

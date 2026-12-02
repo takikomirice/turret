@@ -223,7 +223,7 @@ function provisioningEnv(){
  c.DriveApp={getFolderById:()=>({getName:()=> 'folder'}),getFileById:()=>({getLastUpdated:()=>new Date('2026-09-29T00:00:00Z')})};
  function form(id){const state={published:false,accepting:false,destination:null};return {state,getId:()=>id,supportsAdvancedResponderPermissions:()=>true,
   getPublishedUrl:()=> 'https://docs.google.com/forms/d/'+id+'/viewform',getEditUrl:()=> 'https://docs.google.com/forms/d/'+id+'/edit',
-  setTitle(){},isPublished:()=>state.published,isAcceptingResponses:()=>state.accepting,
+  setTitle(){},isPublished:()=>state.published,isAcceptingResponses:()=>state.accepting,collectsEmail:()=>true,isQuiz:()=>false,getItems:()=>[],
   setPublished(v){state.published=v;state.accepting=v;},setAcceptingResponses(v){state.accepting=v;},getDestinationId:()=>state.destination,
   setDestination(type,destination){calls.destination++;state.destination=destination;const sheet=ss.insertSheet('Form Responses '+id);sheet.rows=[['メール','質問']];sheet.getFormUrl=()=>id;sheet.setName=name=>{sheets.delete(sheet.name);sheet.name=name;sheets.set(name,sheet);};}
  };}
@@ -415,6 +415,60 @@ test('seven classes provision once when separate RPC calls reorder label keys wi
  for(const r of resumed)c.prepareFormTarget(r.id,r.revision);
  assert.equal(calls.copies,7);assert.equal(calls.destination,7);assert.equal(calls.posts,0);
  assert.equal(c.getManagedRecords_().filter(r=>r.kind==='batch').length,1);
+});
+
+test('ten new forms open only their own response tabs even with ten historical tabs',()=>{
+ const e=sevenClassProvisioningEnv(),{c,ss,forms,sheets}=e;
+ for(let i=8;i<=10;i++){
+  const id=String(710000000000+i);
+  sheets.get('クラス一覧').rows.push(['第'+i+'組',id,'1']);
+  sheets.get('生徒一覧').rows.push(['kid'+i+'@example.com','生徒'+i,id]);
+ }
+ for(let i=0;i<10;i++){
+  const id='historical-'+i,s=ss.insertSheet(id);s.getFormUrl=()=>id;forms.set(id,{getId:()=>id});
+ }
+ const open=c.FormApp.openByUrl,opened=[];c.FormApp.openByUrl=url=>{opened.push(url);return open(url);};
+ const ready=e.begin().map(r=>c.prepareFormTarget(r.id,r.revision));
+ assert.equal(ready.length,10);assert.ok(ready.every(r=>r.stage==='registered'));
+ assert.deepEqual(opened,Array.from(ready,r=>r.formId));
+});
+
+test('a delayed response tab resumes with the same form and ignores an unrelated newly added tab',()=>{
+ const e=provisioningEnv(),{c,ss,forms,sheets}=e,copy=c.Drive.Files.copy,open=c.FormApp.openByUrl,opened=[];
+ const [pending]=e.begin();let delayed;
+ c.FormApp.openByUrl=url=>{opened.push(url);return open(url);};
+ c.Drive.Files.copy=(...args)=>{const result=copy(...args),form=forms.get(result.id),set=form.setDestination;
+  form.setDestination=(...dest)=>{
+   const other=ss.insertSheet('無関係な回答');other.getFormUrl=()=> 'unrelated';forms.set('unrelated',{getId:()=> 'unrelated'});
+   set(...dest);const name='Form Responses '+result.id;delayed=sheets.get(name);sheets.delete(name);
+  };return result;
+ };
+ const waiting=c.prepareFormTarget(pending.id,pending.revision);
+ assert.equal(waiting.stage,'linked');assert.match(waiting.lastError,/生成待ち/);assert.deepEqual(opened,['unrelated']);
+ sheets.set(delayed.name,delayed);
+ const ready=c.prepareFormTarget(waiting.id,waiting.revision);
+ assert.equal(ready.stage,'registered');assert.equal(ready.formId,waiting.formId);assert.equal(ready.responseSheetId,delayed.getSheetId());
+ assert.equal(e.calls.copies,1);assert.equal(e.calls.destination,1);
+});
+
+test('provisioning maps native items and grid rows without reading image bodies or choices',()=>{
+ const e=provisioningEnv(),{c,forms,sheets}=e,copy=c.Drive.Files.copy;
+ function items(start){
+  const f=new NativeForm('native');f.next=start;
+  const image=f.add('IMAGE').setTitle('画像');image.asImageItem=()=>image;
+  image.getImage=()=>{throw Error('画像本体の読み取り');};
+  const choice=f.addMultipleChoiceItem().setTitle('選択');choice.getChoices=()=>{throw Error('選択肢の読み取り');};
+  f.addGridItem().setTitle('評価表').setRows(['行1','行2']);return f.getItems();
+ }
+ forms.get(e.raw.templateId).getItems=()=>items(100);
+ c.formMetadata_=id=>({settings:{collectsEmail:true},items:forms.get(id).getItems().map(c.nativeFormItem_)});
+ c.Drive.Files.copy=(...args)=>{const result=copy(...args),f=forms.get(result.id),set=f.setDestination;
+  f.getItems=()=>items(200);f.setDestination=(...dest)=>{set(...dest);sheets.get('Form Responses '+result.id).rows=[['メール','選択','評価表 [行1]','評価表 [行2]']];};return result;
+ };
+ const [pending]=e.begin(),ready=c.prepareFormTarget(pending.id,pending.revision);
+ assert.deepEqual(plain(ready.formSync.itemMap),{'101':'201','102':'202','103':'203'});
+ assert.deepEqual(Object.values(ready.formSync.columns),['選択','評価表 [行1]','評価表 [行2]']);
+ assert.equal(Object.keys(ready.formSync.questionMap).length,3);
 });
 
 for(const change of ['label','roster','classes','template','config','columns'])test('seven-class setup rejects a real change before creating records or forms: '+change,()=>{
@@ -649,6 +703,19 @@ test('publication verifies updated permissions; no call occurs on stale preview'
  const p=c.previewManagedFormAction(r.id,'publish');permissions.get(r.formId).push({type:'anyone',role:'reader',view:'published'});
  assert.throws(()=>c.runManagedFormAction(r.id,'publish',p.fingerprint,true),/回答/);assert.equal(calls.posts,0);
 });
+test('posting reads settings only and scans the managed sheet once per phase',()=>{
+ const e=provisioningEnv(),{c,forms}=e;const [pending]=e.begin(),r=c.prepareFormTarget(pending.id,pending.revision);
+ let questions=0,reads=0,writes=0;const form=forms.get(r.formId),sheet=e.sheets.get('システム管理');
+ form.getItems=()=>{questions++;return [];};
+ const getRange=sheet.getRange.bind(sheet);
+ sheet.getRange=(...args)=>{const range=getRange(...args),read=range.getDisplayValues,write=range.setValues;
+  range.getDisplayValues=()=>{reads++;return read();};range.setValues=values=>{writes++;return write(values);};return range;};
+ c.formMetadata_=id=>({settings:{collectsEmail:true,quizSettings:{isQuiz:false}},items:forms.get(id).getItems()});
+ const p=c.previewManagedFormAction(r.id,'publish');assert.equal(reads,2);reads=0;
+ const result=c.runManagedFormAction(r.id,'publish',p.fingerprint,true,{},true);
+ assert.equal(questions,0);assert.equal(reads,4);assert.equal(writes,2);assert.equal(e.calls.posts,1);
+ assert.equal(result.record.stage,'published');assert.equal(result.publishProgress.state,'complete');
+});
 test('name column collision is rejected without overwriting response headers',()=>{
  const e=provisioningEnv(),{c,forms}=e;const [r]=e.begin(),copy=c.Drive.Files.copy;
  c.Drive.Files.copy=body=>{const result=copy(body);const f=forms.get(result.id),set=f.setDestination;f.setDestination=(...args)=>{set(...args);e.sheets.get('Form Responses '+result.id).rows=[['メール','名前']];};return result;};
@@ -726,6 +793,7 @@ test('setup requires explicit human confirmation of the verified email setting',
  assert.throws(()=>e.preview(),/確認済み/);assert.equal(e.calls.copies,0);
  e.raw.verifiedEmailConfirmed=true;assert.equal(e.preview().input.verifiedEmailConfirmed,true);
  e.c.formMetadata_=()=>({settings:{collectsEmail:false},items:[]});
+ e.forms.get(e.raw.templateId).collectsEmail=()=>false;
  assert.throws(()=>e.preview(),/メール収集/);
 });
 

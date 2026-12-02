@@ -107,14 +107,18 @@ test('batch scheduling retains successes and reports each failure without repeat
  const c=model();c.document={getElementById:()=>null,querySelectorAll:()=>[]};
  vm.runInContext(`state.forms={records:[{id:'a',kind:'form',stage:'registered',label:'A'},{id:'b',kind:'form',stage:'registered',label:'B'}]};
  state.forms.records.forEach(r=>r.publishingSettings={scheduledTime:'2027-10-01T01:00:00.000Z',closesAt:''});let calls=[],messages=[];
- readCurrent=()=>{};requireSaved=()=>true;task=async fn=>fn();confirmAction=async()=>true;reloadForms=async()=>{};status=(message)=>messages.push(message);
- rpc=async(method,id,action,...args)=>{calls.push([method,id,action,...args]);if(method==='previewManagedFormAction')return {fingerprint:'fp',title:id,className:id};if(id==='b')throw Error('拒否');state.forms.records[0].stage='scheduled';return state.forms.records[0];};`,c);
+ readCurrent=()=>{};requireSaved=()=>true;task=async fn=>fn();confirmAction=async()=>true;reloadForms=async()=>{};render=()=>{};status=(message)=>messages.push(message);
+ rpc=async(method,targets)=>{calls.push([method,targets]);return {results:targets.map(({id})=>{
+  if(method==='previewManagedFormPostingBatch')return {id,preview:{fingerprint:'fp',title:id,className:id}};
+  if(id==='b')return {id,error:'拒否'};
+  return {id,record:{...state.forms.records[0],stage:'scheduled'}};
+ })};};`,c);
  await vm.runInContext("formCommand('publish-all')",c);
- assert.equal(vm.runInContext("calls.filter(c=>c[0]==='runManagedFormAction').length",c),2);
+ assert.equal(vm.runInContext("calls.filter(c=>c[0]==='runManagedFormPostingBatch').length",c),1);
  assert.match(vm.runInContext('messages.at(-1)',c),/1件/);assert.match(vm.runInContext('messages.at(-1)',c),/B.*拒否/);
- assert.equal(vm.runInContext("calls.find(c=>c[0]==='runManagedFormAction')[5].scheduledTime",c),'2027-10-01T01:00:00.000Z');
+ assert.equal(vm.runInContext("calls.find(c=>c[0]==='runManagedFormPostingBatch')[1][0].options.scheduledTime",c),'2027-10-01T01:00:00.000Z');
  vm.runInContext('calls=[]',c);await vm.runInContext("formCommand('publish-all')",c);
- assert.equal(vm.runInContext("calls.some(c=>c[1]==='a')",c),false);
+ assert.equal(vm.runInContext("calls.some(c=>c[1].some(t=>t.id==='a'))",c),false);
 });
 
 test('saving a deadline keeps an unrelated unsaved publication date and explicitly clears a saved deadline',async()=>{
