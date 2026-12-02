@@ -359,10 +359,10 @@ test('refresh and background loading retain the requested history page',async()=
  `,c);
  await vm.runInContext('refresh(false)',c);
  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls)',c)),[
-  {method:'getAdminConsoleSnapshot',args:[]},{method:'getFormConsoleData',args:[{returnPage:2}]}
+  {method:'getAdminConsoleSnapshot',args:[]},{method:'getFormConsoleData',args:[{returnPage:2,watchPublications:true}]}
  ]);
  await vm.runInContext('refreshFormsInBackground()',c);
- assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls.at(-1))',c)),{method:'getFormConsoleData',args:[{returnPage:1}]});
+ assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls.at(-1))',c)),{method:'getFormConsoleData',args:[{returnPage:1,watchPublications:true}]});
 });
 
 test('new template autofills its URL while preserving form inputs and unrelated drafts',async()=>{

@@ -7,8 +7,11 @@ function model(){
  const c=vm.createContext({console,structuredClone});vm.runInContext(script.replace(/boot\(\);\s*$/,''),c);
  c.document={getElementById:()=>null,querySelectorAll:()=>[]};
  vm.runInContext(`state.panel='setup';state.step='publish';state.forms={classes:[],defaults:{},records:['a','b'].map(id=>({id,kind:'form',stage:'registered',label:id,revision:id+'1',materialSettingsSaved:true,input:{materialTitlePattern:'{class_label} 資料',description:'元の本文',policy:{domains:[],emails:[]}}}))};
- let calls=[],messages=[];task=async fn=>fn();requireSaved=()=>true;confirmAction=async()=>true;render=()=>{};reloadForms=async()=>{};status=m=>messages.push(m);
- rpc=async(method,...args)=>{calls.push([method,...args]);if(method==='previewManagedFormSettings')return {targets:args[0].targets.map(t=>({...t,fingerprint:t.id+'fp'}))};if(method==='runManagedFormSettings'){const r=state.forms.records.find(r=>r.id===args[0]);return {...r,revision:r.id+'2',materialSettingsSaved:true,...(args[4]?{materialSettingsBaseline:copy(args[1])}:{}),input:{...r.input,...args[1]}};}if(method==='previewManagedFormAction')return {fingerprint:'fp',title:args[0]};const record={...state.forms.records.find(r=>r.id===args[0]),stage:'published'};return args[5]?{record}:record;};`,c);
+ let calls=[],messages=[],batchSaveError=()=>'';task=async fn=>fn();requireSaved=()=>true;confirmAction=async()=>true;render=()=>{};reloadForms=async()=>{};status=m=>messages.push(m);
+ const saveMaterial=(id,changes,common)=>{const r=state.forms.records.find(r=>r.id===id);return {...r,revision:r.id+'2',materialSettingsSaved:true,...(common?{materialSettingsBaseline:copy(changes)}:{}),input:{...r.input,...changes}};};
+ rpc=async(method,...args)=>{calls.push([method,...args]);if(method==='previewManagedFormSettings')return {targets:args[0].targets.map(t=>({...t,fingerprint:t.id+'fp'}))};if(method==='runManagedFormSettings')return saveMaterial(args[0],args[1],args[4]);
+ if(method==='runManagedMaterialSettingsBatch')return {results:args[0].map(({id})=>{const error=batchSaveError(id);return error?{id,error}:{id,record:saveMaterial(id,args[1],true)};})};
+ if(method==='previewManagedFormAction')return {fingerprint:'fp',title:args[0]};const record={...state.forms.records.find(r=>r.id===args[0]),stage:'published'};return args[5]?{record}:record;};`,c);
  return c;
 }
 test('publishing groups common settings above two individual columns with compact controls',()=>{
@@ -36,18 +39,18 @@ test('common text is previewed once and saved to all editable forms',async()=>{
  const c=model();vm.runInContext("state.batchMaterialDraft={materialTitlePattern:'{class_label} 共通',description:''};state.forms.records.push({...copy(state.forms.records[0]),id:'blocked',formUpdate:{}});",c);
  await vm.runInContext("formCommand('apply-batch-material-settings')",c);
  assert.equal(vm.runInContext("calls.filter(c=>c[0]==='previewManagedFormSettings').length",c),1);
- assert.equal(vm.runInContext("calls.filter(c=>c[0]==='runManagedFormSettings').length",c),2);
+ assert.equal(vm.runInContext("calls.find(c=>c[0]==='runManagedMaterialSettingsBatch')[1].length",c),2);
  assert.equal(vm.runInContext("state.forms.records.slice(0,2).every(r=>r.input.description===''&&materialSettingsReady(r))",c),true);
  assert.equal(vm.runInContext('state.forms.records[2].input.description',c),'元の本文');
 });
 test('partial common save retains failed inputs and retry skips successfully saved forms',async()=>{
- const c=model();vm.runInContext("state.batchMaterialDraft={materialTitlePattern:'共通',description:'新本文'};const normalRpc=rpc;let fail=true;rpc=async(method,...args)=>{if(method==='runManagedFormSettings'&&args[0]==='b'&&fail)throw Error('保存失敗');return normalRpc(method,...args);};",c);
+ const c=model();vm.runInContext("state.batchMaterialDraft={materialTitlePattern:'共通',description:'新本文'};let fail=true;batchSaveError=id=>id==='b'&&fail?'保存失敗':'';",c);
  await vm.runInContext("formCommand('apply-batch-material-settings')",c);
  assert.equal(vm.runInContext('materialSettingsReady(state.forms.records[0])',c),true);
  assert.equal(vm.runInContext('materialSettingsReady(state.forms.records[1])',c),false);
  assert.equal(vm.runInContext('state.materialDrafts.b.description',c),'新本文');assert.match(vm.runInContext('messages.at(-1)',c),/保存失敗/);
  vm.runInContext('calls=[];fail=false;',c);await vm.runInContext("formCommand('apply-batch-material-settings')",c);
- assert.equal(vm.runInContext("calls.filter(c=>c[0]==='runManagedFormSettings').map(c=>c[1]).join(',')",c),'b');
+ assert.equal(vm.runInContext("calls.find(c=>c[0]==='runManagedMaterialSettingsBatch')[1].map(t=>t.id).join(',')",c),'b');
 });
 test('bulk post targets saved unposted forms and retry skips successes',async()=>{
  const c=model();vm.runInContext(`state.forms.records.push({...copy(state.forms.records[0]),id:'scheduled',stage:'scheduled'},{...copy(state.forms.records[0]),id:'deleted',stage:'deleted'},{...copy(state.forms.records[0]),id:'blocked',formUpdate:{}});
@@ -99,7 +102,7 @@ test('common text preview batches at most 100 classes per request',async()=>{
  const c=model();vm.runInContext("state.forms.records=Array.from({length:101},(_,i)=>({...copy(state.forms.records[0]),id:'class-'+i,revision:'r1'}));state.batchMaterialDraft={materialTitlePattern:'{class_label} 共通',description:'共通本文'};const normalRpc=rpc;rpc=async(method,...args)=>{if(method==='previewManagedFormSettings'&&args[0].targets.length>100)throw Error('100件上限');return normalRpc(method,...args);};",c);
  await vm.runInContext("formCommand('apply-batch-material-settings')",c);
  assert.equal(vm.runInContext("calls.filter(c=>c[0]==='previewManagedFormSettings').map(c=>c[1].targets.length).join(',')",c),'100,1');
- assert.equal(vm.runInContext("calls.filter(c=>c[0]==='runManagedFormSettings').length",c),101);
+ assert.deepEqual(Array.from(vm.runInContext("calls.filter(c=>c[0]==='runManagedMaterialSettingsBatch').map(c=>c[1].length)",c)),[...Array(10).fill(10),1]);
 });
 test('a newly prepared form does not replace the persisted common text during initial display',()=>{
  const c=model();vm.runInContext("state.forms.records[0].materialSettingsBaseline={materialTitlePattern:'{class_label} 共通資料',description:'登録済み共通本文'};state.forms.records[1].materialSettingsSaved=false;",c);
