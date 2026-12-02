@@ -179,6 +179,32 @@ test('cancelled aggregate confirmation does not change backend records, topics, 
  const e=environment(),before=plain(e.read());vm.runInContext('confirmAction=async()=>false;',e.ui);await vm.runInContext("formCommand('register-all')",e.ui);
  assert.deepEqual(plain(e.read()),before);assert.equal(e.topicCalls.length,0);assert.equal(e.posts.size,0);assert.equal(e.form.published,false);
 });
+for(const [registration,posting,batch] of [['save-material-settings','publish',false],['register-all','publish-all',true]]){
+ test(`${registration} creates a topic typed into the form after confirmation and posts under it`,async()=>{
+  const e=environment(),c=e.ui;
+  vm.runInContext('state.batchMaterialDraft=null;state.scheduleDrafts={};',c);
+  const dataset=name=>batch?{batchMaterialField:name}:{materialField:name,record:'f1'};
+  const fields=[{dataset:dataset('topicChange'),type:'checkbox',checked:true},
+   {dataset:dataset('topicName'),value:'',selectedOptions:[{dataset:{newMaterialTopic:'true'}}]},
+   {dataset:dataset('newTopicName'),value:'　新単元　 振り返り  '}];
+  c.document.querySelectorAll=selector=>selector===(batch?'[data-batch-material-field]':'[data-material-field]')?fields:[];
+  vm.runInContext('confirmAction=async(title,summary)=>{confirmations.push(summary);return false;};',c);
+  await vm.runInContext(`formCommand('${registration}','f1')`,c);
+  assert.match(vm.runInContext('confirmations[0]',c),/同名トピックがないクラス：\nテスト：新単元 振り返り/);
+  assert.equal(e.topicCalls.length,0);
+  vm.runInContext('confirmAction=async()=>true;',c);
+  await vm.runInContext(`formCommand('${registration}','f1')`,c);
+  assert.deepEqual(e.topicCalls,[{name:'新単元 振り返り',courseId:'100',topicId:'topic-one'}]);
+  assert.equal(e.read().input.topicName,'新単元 振り返り');assert.equal(e.posts.size,0);
+  c.document.querySelectorAll=()=>[];
+  if(batch){
+   const html=vm.runInContext('renderBatchMaterialSettings()',c);
+   assert.match(html,/<option value="新単元 振り返り" selected>/);
+  }
+  await vm.runInContext(`formCommand('${posting}','f1')`,c);
+  assert.equal([...e.posts.values()][0].topicId,'topic-one');
+ });
+}
 test('aggregate deadline extension works against real server validation of the previous deadline',async()=>{
  const e=environment(),r=e.read();r.closesAt='2026-10-03T01:00:00Z';e.c.saveManagedRecord_(r);e.ui.savedRecord=plain(e.read());vm.runInContext('state.forms.records=[savedRecord];',e.ui);
  await vm.runInContext("formCommand('register-all')",e.ui);

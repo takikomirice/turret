@@ -17,6 +17,37 @@ test('topic select has a blank default and uses first-course candidates without 
  assert.match(html,/<select[^>]+data-batch-material-field="topicName"[^>]*><option value="" selected><\/option>/);
  assert.match(html,/&lt;復習&gt;/);
 });
+test('new topic mode reveals its input and preserves the name across a redraw',()=>{
+ const c=environment(true);
+ const getHtml=()=>vm.runInContext('renderBatchMaterialSettings()',c);
+ assert.match(getHtml(),/<option[^>]*data-new-material-topic[^>]*>＋ 新しいトピックを作成<\/option>/);
+ assert.match(getHtml(),/id="batch-topicName-new-field" hidden/);
+ const toggle={type:'checkbox',checked:true,dataset:{batchMaterialField:'topicChange'}};
+ const select={id:'batch-topicName',value:'',selectedOptions:[{dataset:{newMaterialTopic:'true'}}],dataset:{batchMaterialField:'topicName'}};
+ const input={value:'',dataset:{batchMaterialField:'newTopicName'},disabled:true},field={hidden:true};
+ c.document={getElementById:id=>id==='batch-topicName-new'?input:id==='batch-topicName-new-field'?field:null,
+  querySelectorAll:selector=>selector==='[data-batch-material-field]'?[toggle,select,input]:selector.includes('[data-batch-material-field="topicName"]')?[select]:[]};
+ vm.runInContext('readMaterialSettingsDrafts();updateMaterialSettingsControls()',c);
+ assert.equal(field.hidden,false);assert.equal(input.disabled,false);
+ input.value='<単元 & 復習>';vm.runInContext('readMaterialSettingsDrafts()',c);
+ const html=getHtml();assert.match(html,/data-new-material-topic="true" selected/);assert.match(html,/value="&lt;単元 &amp; 復習&gt;"/);
+ select.selectedOptions=[{dataset:{}}];vm.runInContext('readMaterialSettingsDrafts();updateMaterialSettingsControls()',c);
+ assert.equal(field.hidden,true);assert.equal(input.disabled,true);
+});
+
+for(const action of ['save-material-settings','apply-batch-material-settings'])test(`${action} refuses empty or oversized new topic names before preview`,async()=>{
+ const c=environment(true),batch=action==='apply-batch-material-settings';
+ const field=name=>batch?{batchMaterialField:name}:{materialField:name,record:'a'};
+ const input={dataset:field('newTopicName'),value:'　 '};
+ const fields=[{dataset:field('topicChange'),type:'checkbox',checked:true},
+  {dataset:field('topicName'),value:'',selectedOptions:[{dataset:{newMaterialTopic:'true'}}]},input];
+ c.document={getElementById:()=>null,querySelectorAll:selector=>selector===(batch?'[data-batch-material-field]':'[data-material-field]')?fields:[]};
+ for(const [value,error] of [['　 ',/新しいトピック名を入力/],['科'.repeat(101),/100文字/]]){
+  input.value=value;
+  await assert.rejects(vm.runInContext(`formCommand('${action}','a')`,c),error);
+ }
+ assert.equal(vm.runInContext('calls.length',c),0);
+});
 test('topic changes make a saved material dirty and are sent only with material settings',async()=>{
  const c=environment(true);vm.runInContext(`materialSettingsDraft(state.forms.records[0]).topicName='復習';materialSettingsDraft(state.forms.records[0]).topicChange=true;`,c);
  assert.equal(vm.runInContext('materialSettingsReady(state.forms.records[0])',c),false);

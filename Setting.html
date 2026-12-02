@@ -732,11 +732,23 @@ function materialSettingsDirty(r){
 // トピック欄の初期値を変更指示と混同しない。空欄の解除にも明示チェックが必要。
 function materialSettingsChanges(d){
  const changes={materialTitlePattern:d.materialTitlePattern,description:d.description};
- if(d.topicChange===true){changes.topicName=d.topicName||'';changes.topicChange=true;}
+ if(d.topicChange===true){
+  changes.topicName=d.topicName||'';
+  if(d.newTopic===true){
+   changes.topicName=(d.newTopicName||'').trim().replace(/\s+/g,' ');
+   if(!changes.topicName)throw Error('新しいトピック名を入力してください。');
+   if(changes.topicName.length>100)throw Error('トピック名は100文字以内で指定してください。');
+  }
+  changes.topicChange=true;
+ }
  return changes;
 }
 function materialTopicIntent(d,attributes,id){
- return '<label><input type="checkbox" id="'+esc(id)+'-change" '+attributes.replace('topicName','topicChange')+(d.topicChange===true?' checked':'')+'>トピックを変更する（空欄は解除）</label>'+materialTopicSelect(d.topicName||'',attributes+(d.topicChange===true?'':' disabled'),id)+'<p class="help">チェックしない場合、Classroomで設定済みのトピックをそのまま保持します。</p>';
+ const showNew=d.topicChange===true&&d.newTopic===true;
+ return '<label><input type="checkbox" id="'+esc(id)+'-change" '+attributes.replace('topicName','topicChange')+(d.topicChange===true?' checked':'')+'>トピックを変更する（空欄は解除）</label>'+
+  materialTopicSelect(d,attributes+(d.topicChange===true?'':' disabled'),id)+
+  '<div id="'+esc(id)+'-new-field"'+(showNew?'':' hidden')+'><label for="'+esc(id)+'-new">新しいトピック名</label><input type="text" id="'+esc(id)+'-new" '+attributes.replace('topicName','newTopicName')+' value="'+esc(d.newTopicName||'')+'"'+(showNew?'':' disabled')+'></div>'+
+  '<p class="help">チェックしない場合、Classroomで設定済みのトピックをそのまま保持します。</p>';
 }
 function materialTopicSummary(changes,preview){
  if(changes.topicChange!==true)return '変更しない（既存のまま）';
@@ -744,14 +756,26 @@ function materialTopicSummary(changes,preview){
  return (changes.topicName||'（なし・登録済みのトピックを解除）')+(detail.length?'\n'+detail.join('\n'):'');
 }
 function materialSettingsReady(r){return r.materialSettingsSaved!==false&&!materialSettingsDirty(r);}
+function readMaterialSettingsField(d,field,el){
+ let modeChanged=false;
+ if(field==='topicName'){
+  const newTopic=el.selectedOptions?.[0]?.dataset.newMaterialTopic==='true';
+  modeChanged=(d.newTopic===true)!==newTopic;
+  d.newTopic=newTopic;
+  if(newTopic)return modeChanged;
+ }
+ const value=el.type==='checkbox'?el.checked:el.value,changed=d[field]!==value;
+ d[field]=value;
+ return changed||modeChanged;
+}
 function readMaterialSettingsDrafts(){
  if(typeof document==='undefined')return;
  document.querySelectorAll('[data-material-field]').forEach(el=>{
   const r=state.forms&&state.forms.records.find(r=>r.id===el.dataset.record);
-  if(r)materialSettingsDraft(r)[el.dataset.materialField]=el.type==='checkbox'?el.checked:el.value;
+  if(r)readMaterialSettingsField(materialSettingsDraft(r),el.dataset.materialField,el);
  });
  document.querySelectorAll('[data-batch-material-field]').forEach(el=>{
-  if(['materialTitlePattern','description','topicName','topicChange'].includes(el.dataset.batchMaterialField)){const d=batchMaterialSettingsDraft(),value=el.type==='checkbox'?el.checked:el.value;if(d[el.dataset.batchMaterialField]!==value)delete state.batchMaterialTopicProgress;d[el.dataset.batchMaterialField]=value;}
+  if(readMaterialSettingsField(batchMaterialSettingsDraft(),el.dataset.batchMaterialField,el))delete state.batchMaterialTopicProgress;
  });
 }
 function batchMaterialSettingsTargets(){return (state.forms&&state.forms.records||[]).filter(editableFormSettingsRecord).reverse();}
@@ -766,7 +790,8 @@ function batchMaterialSettingsDraft(){
 // 一括欄の編集中の文面ではなく、最後に登録した共通文面と比較する。
 function individualMaterialSettings(r){
  batchMaterialSettingsDraft();const d=materialSettingsDraft(r),base=r.materialSettingsBaseline||state.batchMaterialBaseline;
- return d.materialTitlePattern.trim()!==base.materialTitlePattern.trim()||d.description.trim()!==base.description.trim()||(d.topicName||'')!==(base.topicName||'');
+ const topicName=d.topicChange&&d.newTopic?d.newTopicName:d.topicName;
+ return d.materialTitlePattern.trim()!==base.materialTitlePattern.trim()||d.description.trim()!==base.description.trim()||(topicName||'')!==(base.topicName||'');
 }
 function capturePublishDetails(){
  if(typeof document==='undefined')return;
@@ -777,10 +802,13 @@ function publishDetailsAttributes(id,defaultOpen=false){
  const saved=state.publishDetails||{},open=Object.prototype.hasOwnProperty.call(saved,id)?saved[id]:defaultOpen;
  return ' id="'+esc(id)+'" data-publish-details'+(open?' open':'');
 }
-function materialTopicSelect(value,attributes,id){
+function materialTopicSelect(d,attributes,id){
+ const value=d.topicName||'',newTopic=d.newTopic===true;
  const data=state.materialTopics,topics=data&&data.topics||[],names=Array.from(new Set(topics.map(t=>t.name)));
  if(value&&!names.includes(value))names.unshift(value);
- return '<label for="'+esc(id)+'">トピック</label><select id="'+esc(id)+'" '+attributes+'><option value=""'+(!value?' selected':'')+'></option>'+names.map(name=>'<option value="'+esc(name)+'"'+(value===name?' selected':'')+'>'+esc(name)+'</option>').join('')+'</select>';
+ return '<label for="'+esc(id)+'">トピック</label><select id="'+esc(id)+'" '+attributes+'><option value=""'+(!newTopic&&!value?' selected':'')+'></option>'+
+  names.map(name=>'<option value="'+esc(name)+'"'+(!newTopic&&value===name?' selected':'')+'>'+esc(name)+'</option>').join('')+
+  '<option value="" data-new-material-topic="true"'+(newTopic?' selected':'')+'>＋ 新しいトピックを作成</option></select>';
 }
 async function refreshMaterialTopics(){
  const first=(state.forms&&state.forms.classes||[])[0],courseId=first&&String(first.courseId)||'';
@@ -818,7 +846,10 @@ function updateMaterialSettingsControls(){
  if(!state.forms)return;
  document.querySelectorAll('[data-material-field="topicName"],[data-batch-material-field="topicName"]').forEach(el=>{
   const r=state.forms.records.find(r=>r.id===el.dataset.record),d=el.dataset.batchMaterialField?batchMaterialSettingsDraft():r&&materialSettingsDraft(r);
-  if(d)el.disabled=state.busy||d.topicChange!==true;
+  if(!d)return;
+  el.disabled=state.busy||d.topicChange!==true;
+  const field=$(el.id+'-new-field'),input=$(el.id+'-new');
+  if(field&&input){field.hidden=el.disabled||d.newTopic!==true;input.disabled=field.hidden;}
  });
  document.querySelectorAll('[data-material-required]').forEach(el=>{
   const targets=el.dataset.materialRequired==='batch'?batchPostTargets():state.forms.records.filter(r=>r.id===el.dataset.materialRequired);
@@ -1120,7 +1151,7 @@ function acceptFormConsoleData(data){
   // 未編集の欄だけ最新値へ同期し、再描画時に古い表示を下書きとして拾わない。
   if(typeof document!=='undefined')document.querySelectorAll('[data-material-field]').forEach(el=>{
    const r=data.records.find(r=>r.id===el.dataset.record);
-   if(r&&clean.includes(r.id)){const value=materialSettingsDraft(r)[el.dataset.materialField];if(el.type==='checkbox')el.checked=value===true;else el.value=value;}
+   if(r&&clean.includes(r.id)){const value=materialSettingsDraft(r)[el.dataset.materialField];if(el.type==='checkbox')el.checked=value===true;else el.value=value??'';}
   });
  if(data.returnHistory)state.formPage=data.returnHistory.page;
 }
@@ -1213,14 +1244,24 @@ async function formCommand(action,id,registration){
    state.batchMaterialBaseline=copy(changes);
    if(changes.topicChange===true&&(!state.batchMaterialTopicProgress||state.batchMaterialTopicProgress.key!==topicKey))state.batchMaterialTopicProgress={key:topicKey,targets:allTargets.map(r=>r.id),completed:{}};
    // 失敗したクラスの入力は残し、成功したクラスは再実行から除外する。
-   targets.forEach(r=>Object.assign(materialSettingsDraft(r),changes));
+   targets.forEach(r=>{
+    const draft=Object.assign(materialSettingsDraft(r),changes);
+    if(changes.topicChange===true){draft.newTopic=false;draft.newTopicName='';}
+   });
    let done=0;const errors=[];
    try{
     for(const p of preview.targets){
       try{const result=await rpc('runManagedFormSettings',p.id,changes,p.fingerprint,true,true,!!p.missingTopic);acceptPublishingRecord(result);delete state.materialDrafts[p.id];if(changes.topicChange===true)state.batchMaterialTopicProgress.completed[p.id]=result.revision;done++;}
      catch(e){errors.push((targets.find(r=>r.id===p.id)?.label||p.id)+'：'+(e.message||e));}
     }
-   }finally{if(!errors.length){batchMaterialSettingsDraft().topicChange=false;delete state.batchMaterialTopicProgress;}render();await reloadForms();}
+   }finally{
+    if(!errors.length){
+     const draft=batchMaterialSettingsDraft();draft.topicChange=false;
+     if(changes.topicChange===true)Object.assign(draft,{topicName:changes.topicName,newTopic:false,newTopicName:''});
+     delete state.batchMaterialTopicProgress;
+    }
+    render();await reloadForms();
+   }
    completed=!errors.length;
    status('反映完了 '+done+'件'+(errors.length?'\n'+errors.join('\n'):''),errors.length?'error':'success');
   });return completed;
