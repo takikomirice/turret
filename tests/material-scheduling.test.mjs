@@ -80,8 +80,49 @@ test('unknown public state and failed journal writes never trigger another creat
  assert.equal(r.stage,'scheduled');assert.equal(e.calls.filter(c=>c[0]==='create').length,1);
 });
 
+test('posting relocates and checks the journal when rows move during external requests',()=>{
+ const e=schedulingEnvironment(),{c,sheets}=e,other=c.saveManagedRecord_({...e.read(),id:'other'}),sheet=sheets.get('システム管理');
+ const moveRows=()=>{[sheet.rows[1],sheet.rows[2]]=[sheet.rows[2],sheet.rows[1]];};
+ const list=c.Drive.Permissions.list;
+ const preview=e.preview('publish');
+ c.Drive.Permissions.list=(...args)=>{moveRows();return list(...args);};
+ const create=e.service.create;e.service.create=(...args)=>{moveRows();return create(...args);};
+ const result=c.runManagedFormAction('f1','publish',preview.fingerprint,true,{},true);
+ assert.equal(e.read().materialId,result.record.materialId);assert.deepEqual(plain(c.loadManagedRecord_('other')),plain(other));
+ assert.equal(e.calls.filter(call=>call[0]==='create').length,1);
+});
+
 test('scheduled forms are prepared, and progress distinguishes reservation from publication',()=>{
  const e=schedulingEnvironment();e.run('schedule',scheduled);
  const progress=plain(e.c.getFormSetupProgress_(true,e.c.getManagedRecords_()));
  assert.equal(progress.forms.state,'complete');assert.match(progress.publish.detail,/予約/);assert.match(progress.publish.detail,/0.*投稿済み|投稿済み.*0/);
+});
+
+test('posting batches reject duplicate IDs, oversized requests, unsupported actions and unconfirmed execution before side effects',()=>{
+ const {c,calls}=schedulingEnvironment(),target={id:'f1',action:'publish',options:{}};
+ const runTarget={...target,fingerprint:'test'};
+ assert.throws(()=>c.previewManagedFormPostingBatch([target,target]),/重複/);
+ assert.throws(()=>c.previewManagedFormPostingBatch(Array.from({length:11},(_,i)=>({...target,id:'f'+i}))),/10件/);
+ assert.throws(()=>c.runManagedFormPostingBatch(Array.from({length:4},(_,i)=>({...runTarget,id:'f'+i})),true),/3件/);
+ assert.throws(()=>c.runManagedFormPostingBatch([runTarget,runTarget],true),/重複/);
+ assert.throws(()=>c.runManagedFormPostingBatch([{...runTarget,action:'delete'}],true),/操作/);
+ assert.throws(()=>c.runManagedFormPostingBatch([runTarget],false),/確認済み/);assert.equal(calls.length,0);
+});
+
+test('bulk execution rechecks permissions and preserves other successes after a lost Classroom response',()=>{
+ const e=schedulingEnvironment(),{c}=e,initial=e.read(),forms=new Map();
+ const targets=Array.from({length:3},(_,i)=>{
+  const id='f'+(i+1),formUrl=initial.formUrl.replace('/f/','/'+id+'/');
+  forms.set(id,{...e.form,getPublishedUrl:()=>formUrl});
+  c.saveManagedRecord_({...initial,id,formId:id,formUrl,materialTitle:'資料 '+id});
+  return {id,action:'publish',options:{}};
+ });
+ c.FormApp.openById=id=>forms.get(id);
+ const preview=c.previewManagedFormPostingBatch(targets),permissions=c.Drive.Permissions.list;
+ c.Drive.Permissions.list=id=>id==='f1'?{permissions:[{type:'anyone',role:'reader',view:'published'}]}:permissions(id);
+ const create=e.service.create;e.service.create=(body,course)=>{const post=create(body,course);if(body.title==='資料 f2')throw Error('応答消失');return post;};
+ const result=c.runManagedFormPostingBatch(targets.map((t,i)=>({...t,fingerprint:preview.results[i].preview.fingerprint})),true);
+ assert.match(result.results[0].error,/回答/);assert.match(result.results[1].error,/応答消失/);assert.equal(result.results[2].record.stage,'published');
+ assert.equal(c.loadManagedRecord_('f1').stage,'registered');const waiting=c.loadManagedRecord_('f2');assert.equal(waiting.stage,'publish_review');
+ assert.equal(c.reconcileManagedPost('f2',waiting.revision).stage,'published');assert.equal(e.calls.filter(call=>call[0]==='create').length,2);
 });

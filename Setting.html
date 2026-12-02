@@ -941,8 +941,12 @@ function validatePublishingDates(targets,changes){
 function acceptPublishingRecord(record){
  const index=state.forms.records.findIndex(r=>r.id===record.id);if(index<0)return;
  const previous=state.forms.records[index];
- for(const prefix of ['publish:','close:']){const key=prefix+record.id;if(state.scheduleDraftRevisions?.[key]===previous.revision)state.scheduleDraftRevisions[key]=record.revision;}
+ for(const prefix of ['publish:','close:']){const key=prefix+record.id;if(previous.revision&&state.scheduleDraftRevisions?.[key]===previous.revision)state.scheduleDraftRevisions[key]=record.revision;}
  state.forms.records[index]=record;
+}
+function acceptManagedPostingState(result){
+ if(result.publishProgress){state.forms.setupProgress??={};state.forms.setupProgress.publish=result.publishProgress;}
+ if(result.scheduleTimer)state.forms.scheduleTimer=result.scheduleTimer;
 }
 async function savePublishingDates(targets,changes,individual=false){
  if(!Object.keys(changes).length)return true;
@@ -1321,12 +1325,50 @@ async function formCommand(action,id,registration){
    if(!requireMaterialSettings(targets))return;
    if(targets.some(publishingDatesDirty)){status('個別設定の日時を保存してから投稿してください。','error');return;}
    if(!targets.length){status('操作対象のフォームがありません。');return !!registration;}
+   const byId=new Map(targets.map(r=>[r.id,r]));
+   const requests=targets.map(r=>{
+    const s=publishingSettings(r),action=s.scheduledTime?'schedule':'publish';
+    const options={...(s.scheduledTime?{scheduledTime:s.scheduledTime}:{}),...(s.closesAt||r.publishingSettings?{closesAt:s.closesAt}:{})};
+    return {id:r.id,action,options};
+   });
+   const classError=(id,error)=>(byId.get(id)?.label||id)+'：'+error;
    const previews=[],errors=[];
-   await task(async()=>{for(const r of targets){const s=publishingSettings(r),kind=s.scheduledTime?'schedule':'publish',options={...(s.scheduledTime?{scheduledTime:s.scheduledTime}:{}),...(s.closesAt||r.publishingSettings?{closesAt:s.closesAt}:{})};try{previews.push({record:r,kind,options,preview:await rpc('previewManagedFormAction',r.id,kind,options)});}catch(e){errors.push((r.label||r.id)+'：'+(e.message||e));}}});
+   await task(async()=>{
+    for(let start=0;start<requests.length;start+=10){
+     const group=requests.slice(start,start+10);
+     try{
+      const {results}=await rpc('previewManagedFormPostingBatch',group);
+      results.forEach((result,index)=>{
+       if(result.error)errors.push(classError(result.id,result.error));
+       else previews.push({request:group[index],preview:result.preview});
+      });
+     }catch(error){group.forEach(r=>errors.push(classError(r.id,error.message||error)));}
+    }
+   });
    if(!previews.length){status(errors.join('\n'),'error');return;}
-   if(!await confirmAction('一括投稿',previews.map(p=>managedActionSummary(p.preview,p.kind)).join('\n\n')+(errors.length?'\n\n対象外：\n'+errors.join('\n'):''),'確認済み・実行する'))return;
+   if(!await confirmAction('一括投稿',previews.map(p=>managedActionSummary(p.preview,p.request.action)).join('\n\n')+(errors.length?'\n\n対象外：\n'+errors.join('\n'):''),'確認済み・実行する'))return;
    let completed=false;
-   await task(async()=>{let done=0;try{for(const p of previews){try{const result=await rpc('runManagedFormAction',p.record.id,p.kind,p.preview.fingerprint,!!p.preview.emailNotice,p.options);if(result.id===p.record.id){const index=state.forms.records.findIndex(r=>r.id===result.id);if(index>=0)state.forms.records[index]=result;}done++;acceptScheduleResult(p.record.id,p.kind,result);}catch(e){errors.push((p.record.label||p.record.id)+'：'+(e.message||e));}}}finally{render();await reloadForms();}completed=!errors.length;status('完了 '+done+'件'+(errors.length?'\n'+errors.join('\n'):''),errors.length?'error':'success');});return completed;
+   await task(async()=>{
+    let done=0,reload=false,interrupted=false;
+    for(let start=0;start<previews.length;start+=3){
+     const group=previews.slice(start,start+3).map(p=>({...p.request,fingerprint:p.preview.fingerprint}));
+     try{
+      const result=await rpc('runManagedFormPostingBatch',group,true);
+      result.results.forEach((entry,index)=>{
+       if(entry.error){errors.push(classError(entry.id,entry.error));reload=true;return;}
+       acceptScheduleResult(entry.id,group[index].action,entry.record);
+       acceptPublishingRecord(entry.record);done++;
+      });
+      acceptManagedPostingState(result);render();status('完了 '+done+' / '+previews.length+'件');
+     }catch(error){
+      errors.push(String(error.message||error)+'。残りの送信を停止しました。各クラスの投稿状態を確認してください。');
+      reload=true;interrupted=true;break;
+     }
+    }
+    if(reload){try{await reloadForms();}catch(error){errors.push('状態の再取得に失敗しました。'+String(error.message||error));}}
+    completed=!errors.length;
+    status((interrupted?'完了応答を確認 ':'完了 ')+done+'件'+(errors.length?'\n'+errors.join('\n'):''),errors.length?'error':'success');
+   });return completed;
  }
  if(action==='column-up'||action==='column-down'){
   readColumnDraft();state.columnDraft=state.columnDraft||defaultColumnDraft();const columns=state.columnDraft.additionalColumns,index=Number(id),to=index+(action==='column-up'?-1:1);
@@ -1445,7 +1487,17 @@ async function formCommand(action,id,registration){
  let preview;await task(async()=>{preview=await rpc('previewManagedFormAction',id,action,options);});if(!preview)return;
  const label=managedActionLabel(action),summary=managedActionSummary(preview,action);
  if(!await confirmAction(label,summary,(preview.emailNotice?'確認済み・':'')+label+'する'))return;
- await task(async()=>{try{const result=await rpc('runManagedFormAction',id,action,preview.fingerprint,!!preview.emailNotice,options);acceptScheduleResult(id,action,result);status(label+'しました。','success');}finally{await reloadForms();}});
+ await task(async()=>{
+  const posting=['publish','schedule'].includes(action);let updated=false;
+  try{
+   const args=[id,action,preview.fingerprint,!!preview.emailNotice,options];if(posting)args.push(true);
+   const result=await rpc('runManagedFormAction',...args);
+   const record=posting?result.record:result;
+   acceptScheduleResult(id,action,record);
+   if(posting){acceptPublishingRecord(record);acceptManagedPostingState(result);render();updated=true;}
+   status(label+'しました。','success');
+  }finally{if(!updated)await reloadForms();}
+ });
 }
 // 成績出力の下書きはプリセットとは別に保存し、タブをまたいで保持する。
 const gradeUI={loaded:false,loading:false,step:1,profile:null,store:null,data:null,result:null,course:'',preset:'',saveChain:Promise.resolve(),saveTimer:null,dirty:false,version:0,remember:false,corrections:new Map()};

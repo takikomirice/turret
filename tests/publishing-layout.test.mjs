@@ -8,7 +8,7 @@ function model(){
  c.document={getElementById:()=>null,querySelectorAll:()=>[]};
  vm.runInContext(`state.panel='setup';state.step='publish';state.forms={classes:[],defaults:{},records:['a','b'].map(id=>({id,kind:'form',stage:'registered',label:id,revision:id+'1',materialSettingsSaved:true,input:{materialTitlePattern:'{class_label} 資料',description:'元の本文',policy:{domains:[],emails:[]}}}))};
  let calls=[],messages=[];task=async fn=>fn();requireSaved=()=>true;confirmAction=async()=>true;render=()=>{};reloadForms=async()=>{};status=m=>messages.push(m);
- rpc=async(method,...args)=>{calls.push([method,...args]);if(method==='previewManagedFormSettings')return {targets:args[0].targets.map(t=>({...t,fingerprint:t.id+'fp'}))};if(method==='runManagedFormSettings'){const r=state.forms.records.find(r=>r.id===args[0]);return {...r,revision:r.id+'2',materialSettingsSaved:true,...(args[4]?{materialSettingsBaseline:copy(args[1])}:{}),input:{...r.input,...args[1]}};}if(method==='previewManagedFormAction')return {fingerprint:'fp',title:args[0]};return {...state.forms.records.find(r=>r.id===args[0]),stage:'published'};};`,c);
+ rpc=async(method,...args)=>{calls.push([method,...args]);if(method==='previewManagedFormSettings')return {targets:args[0].targets.map(t=>({...t,fingerprint:t.id+'fp'}))};if(method==='runManagedFormSettings'){const r=state.forms.records.find(r=>r.id===args[0]);return {...r,revision:r.id+'2',materialSettingsSaved:true,...(args[4]?{materialSettingsBaseline:copy(args[1])}:{}),input:{...r.input,...args[1]}};}if(method==='previewManagedFormAction')return {fingerprint:'fp',title:args[0]};const record={...state.forms.records.find(r=>r.id===args[0]),stage:'published'};return args[5]?{record}:record;};`,c);
  return c;
 }
 test('publishing groups common settings above two individual columns with compact controls',()=>{
@@ -50,12 +50,17 @@ test('partial common save retains failed inputs and retry skips successfully sav
  assert.equal(vm.runInContext("calls.filter(c=>c[0]==='runManagedFormSettings').map(c=>c[1]).join(',')",c),'b');
 });
 test('bulk post targets saved unposted forms and retry skips successes',async()=>{
- const c=model();vm.runInContext("state.forms.records.push({...copy(state.forms.records[0]),id:'scheduled',stage:'scheduled'},{...copy(state.forms.records[0]),id:'deleted',stage:'deleted'},{...copy(state.forms.records[0]),id:'blocked',formUpdate:{}});const normalRpc=rpc;rpc=async(method,...args)=>{if(method==='runManagedFormAction'&&args[0]==='b'){calls.push([method,...args]);throw Error('投稿失敗');}return normalRpc(method,...args);};",c);
+ const c=model();vm.runInContext(`state.forms.records.push({...copy(state.forms.records[0]),id:'scheduled',stage:'scheduled'},{...copy(state.forms.records[0]),id:'deleted',stage:'deleted'},{...copy(state.forms.records[0]),id:'blocked',formUpdate:{}});
+ rpc=async(method,targets)=>{calls.push([method,targets]);return {results:targets.map(({id})=>{
+  if(method==='previewManagedFormPostingBatch')return {id,preview:{fingerprint:'fp',title:id}};
+  if(id==='b')return {id,error:'投稿失敗'};
+  return {id,record:{...state.forms.records.find(r=>r.id===id),stage:'published'}};
+ })};};`,c);
  await vm.runInContext("formCommand('publish-all')",c);
- assert.equal(vm.runInContext("calls.filter(c=>c[0]==='runManagedFormAction').map(c=>c[1]).join(',')",c),'a,b');
+ assert.equal(vm.runInContext("calls.find(c=>c[0]==='runManagedFormPostingBatch')[1].map(t=>t.id).join(',')",c),'a,b');
  assert.equal(vm.runInContext('state.forms.records[0].stage',c),'published');assert.match(vm.runInContext('messages.at(-1)',c),/投稿失敗/);
  vm.runInContext('calls=[];',c);await vm.runInContext("formCommand('publish-all')",c);
- assert.equal(vm.runInContext("calls.filter(c=>c[0]==='runManagedFormAction').map(c=>c[1]).join(',')",c),'b');
+ assert.equal(vm.runInContext("calls.find(c=>c[0]==='runManagedFormPostingBatch')[1].map(t=>t.id).join(',')",c),'b');
 });
 test('individual execution validates available actions and unsaved text',async()=>{
  const c=model();c.document.getElementById=id=>id==='form-operation-a'?{value:'publish'}:null;
