@@ -5,14 +5,14 @@
 <!-- 採点画面と式作成にも配信する共通配色。色の追加・変更はここに集約する。 -->
 <style id="app-theme">
 :root{
- --paper:#f3f3f2;--white:#fff;--ink:#202020;--muted:#606060;
- --line:#dedede;--teal:#292929;--teal-hover:#444;--wash:#eaeaea;
- --red:#343434;--amber:#4b4b4b;--input-bg:#fff;--on-accent:#fff;
- --control-line:#bcbcbc;--placeholder:#767676;--disabled-bg:#ededed;
- --focus:#333;--focus-ring:#33333333;--selection-line:#aaa;--step-line:#aaa;
- --danger-line:#999;--error-line:#888;--warning-bg:#eee;--warning-line:#999;
- --field-bg:#f7f7f7;--token-bg:#f7f7f7;--preview-bg:#f1f1f1;
- --shadow:#00000026;--backdrop:#00000066;
+ --paper:#f3f4f6;--white:#fff;--ink:#22262c;--muted:#606b7a;
+ --line:#dfe3e8;--teal:#394fd2;--teal-hover:#2e40b4;--wash:#ebefff;
+ --red:#a03535;--amber:#795a1d;--input-bg:#fff;--on-accent:#fff;
+ --control-line:#b7bec9;--placeholder:#6f7885;--disabled-bg:#eceef1;
+ --focus:#394fd2;--focus-ring:#394fd233;--selection-line:#b9c4fa;--step-line:#b7bec9;
+ --danger-line:#d9aaaa;--error-line:#dfbcbc;--warning-bg:#f5f0df;--warning-line:#d4c28c;
+ --field-bg:#f7f8fa;--token-bg:#f5f7fa;--preview-bg:#f1f3f6;
+ --shadow:#202b4026;--backdrop:#202b4066;
 }
 .grade-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.grade-toolbar select,.grade-toolbar input{width:auto;max-width:100%}.grade-apply{position:sticky;top:0;z-index:2;padding:8px 0;background:var(--surface)}.grade-steps{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0;color:var(--muted)}.grade-steps [aria-current]{font-weight:700;color:var(--text)}.grade-classes{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0}.grade-classes input{width:auto}.grade-issue{padding:16px;border:1px solid var(--border);border-radius:8px;margin:12px 0}.grade-response{padding:12px;border-bottom:1px solid var(--border)}.grade-preview{overflow:auto;max-height:65vh;margin:16px 0}.grade-preview th{position:sticky;top:0;background:var(--surface)}.grade-toolbar code{overflow-wrap:anywhere;max-width:80%}
 .schedule-row,.operation-row{display:flex;align-items:flex-end;gap:8px;margin:10px 0}.schedule-row>div{flex:1;min-width:0}.schedule-row label{display:block;margin-bottom:4px}.schedule-row input{width:100%;min-width:0}.schedule-row>button,.operation-row>button{flex-shrink:0;white-space:nowrap}.operation-row select{flex:1;min-width:160px}.individual-registration{min-width:320px}.individual-registration details{margin-bottom:8px}.individual-marker{font-size:11px;color:var(--teal);font-weight:600}.individual-marker[hidden]{display:none}#batchSchedules section+section{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.batch-post{border-top:1px solid var(--line);padding-top:14px}#batchSchedules .schedule-row{max-width:640px}
