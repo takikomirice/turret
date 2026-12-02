@@ -5,14 +5,14 @@
 <!-- 採点画面と式作成にも配信する共通配色。色の追加・変更はここに集約する。 -->
 <style id="app-theme">
 :root{
- --paper:#f6f5f0;--white:#fffefa;--ink:#1b3436;--muted:#5e7070;
- --line:#dce3df;--teal:#176b61;--teal-hover:#105449;--wash:#e7f0ea;
- --red:#9e352c;--amber:#895719;--input-bg:#fff;--on-accent:#fff;
- --control-line:#bdcbc5;--placeholder:#8a9494;--disabled-bg:#eceee8;
- --focus:#d69c41;--focus-ring:#d69c4133;--selection-line:#cbded3;--step-line:#b6c6bc;
- --danger-line:#d8aaa4;--error-line:#dfbcb6;--warning-bg:#f8efdd;--warning-line:#d6b77e;
- --field-bg:#f4f6f1;--token-bg:#f4f7f2;--preview-bg:#f0f4ee;
- --shadow:#14342a33;--backdrop:#18332d66;
+ --paper:#f3f3f2;--white:#fff;--ink:#202020;--muted:#606060;
+ --line:#dedede;--teal:#292929;--teal-hover:#444;--wash:#eaeaea;
+ --red:#343434;--amber:#4b4b4b;--input-bg:#fff;--on-accent:#fff;
+ --control-line:#bcbcbc;--placeholder:#767676;--disabled-bg:#ededed;
+ --focus:#333;--focus-ring:#33333333;--selection-line:#aaa;--step-line:#aaa;
+ --danger-line:#999;--error-line:#888;--warning-bg:#eee;--warning-line:#999;
+ --field-bg:#f7f7f7;--token-bg:#f7f7f7;--preview-bg:#f1f1f1;
+ --shadow:#00000026;--backdrop:#00000066;
 }
 .grade-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.grade-toolbar select,.grade-toolbar input{width:auto;max-width:100%}.grade-apply{position:sticky;top:0;z-index:2;padding:8px 0;background:var(--surface)}.grade-steps{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0;color:var(--muted)}.grade-steps [aria-current]{font-weight:700;color:var(--text)}.grade-classes{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0}.grade-classes input{width:auto}.grade-issue{padding:16px;border:1px solid var(--border);border-radius:8px;margin:12px 0}.grade-response{padding:12px;border-bottom:1px solid var(--border)}.grade-preview{overflow:auto;max-height:65vh;margin:16px 0}.grade-preview th{position:sticky;top:0;background:var(--surface)}.grade-toolbar code{overflow-wrap:anywhere;max-width:80%}
 .schedule-row,.operation-row{display:flex;align-items:flex-end;gap:8px;margin:10px 0}.schedule-row>div{flex:1;min-width:0}.schedule-row label{display:block;margin-bottom:4px}.schedule-row input{width:100%;min-width:0}.schedule-row>button,.operation-row>button{flex-shrink:0;white-space:nowrap}.operation-row select{flex:1;min-width:160px}.individual-registration{min-width:320px}.individual-registration details{margin-bottom:8px}.individual-marker{font-size:11px;color:var(--teal);font-weight:600}.individual-marker[hidden]{display:none}#batchSchedules section+section{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.batch-post{border-top:1px solid var(--line);padding-top:14px}#batchSchedules .schedule-row{max-width:640px}
@@ -51,7 +51,7 @@ button.context-help:focus-visible{outline:2px solid var(--focus);outline-offset:
 .context-tooltip{position:fixed;z-index:1000;width:max-content;max-width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:12px;background:var(--white);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 12px var(--shadow);font-size:13px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
 .context-tooltip strong{display:block;margin-bottom:6px}
 .eyebrow{font-size:11px;letter-spacing:.15em;color:var(--teal);font-weight:700;margin-bottom:4px}
-.app-header{flex:none;padding:12px 22px 0;background:var(--white);border-bottom:1px solid var(--line)}
+.app-header{flex:none;padding:16px 22px 0;background:var(--white);border-bottom:1px solid var(--line)}
 .head-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
 .head-row p{font-size:12px;color:var(--muted);margin-top:3px}
 .brand{display:flex;gap:13px;align-items:center}
@@ -80,7 +80,7 @@ button.context-help:focus-visible{outline:2px solid var(--focus);outline-offset:
 .tag{display:inline-block;font-size:11px;line-height:1.5;padding:4px 9px;border-radius:99px;background:var(--disabled-bg);color:var(--muted)}
 .tag.complete{background:var(--wash);color:var(--teal)}
 .tag.attention{background:var(--warning-bg);color:var(--amber)}
-.card{background:var(--white);border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin-top:8px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:4px;padding:14px 16px;margin-top:8px}
 .card h3+.muted{margin-top:6px}
 .actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .grid{display:grid;gap:8px 12px;align-items:start}
@@ -228,7 +228,7 @@ h2{font-size:21px}
 .grade-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.grade-toolbar select,.grade-toolbar input{width:auto;max-width:100%}.grade-steps{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0;color:var(--muted)}.grade-steps [aria-current]{font-weight:700;color:var(--text)}.grade-classes{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0}.grade-classes input{width:auto}.grade-issue{padding:16px;border:1px solid var(--border);border-radius:8px;margin:12px 0}.grade-response{padding:12px;border-bottom:1px solid var(--border)}.grade-preview{overflow:auto;max-height:65vh;margin:16px 0}.grade-preview th{position:sticky;top:0;background:var(--surface)}.grade-toolbar code{overflow-wrap:anywhere;max-width:80%}
 </style></head><body>
 <div class="busy-line" id="busyLine" hidden></div>
-<header class="app-header"><div class="head-row"><div class="brand"><div><h1>自動送信の設定と管理</h1><p>最初に整えて、毎日の処理は自動に。</p></div></div><div class="header-tools"><a id="scoringScreenLink" class="navigation-link" hidden target="_blank" rel="noopener">採点画面</a><a id="operationScreenLink" class="navigation-link" hidden target="_blank" rel="noopener">運用スプレッドシート</a><button type="button" data-panel="settings">設定を保存・出力</button><button type="button" data-command="refresh">状態を更新</button><button type="button" data-command="close">閉じる</button></div></div><nav class="top-nav" aria-label="管理メニュー"><button type="button" data-panel="setup" aria-current="page">設定</button><button type="button" data-panel="maintenance">管理</button><button type="button" data-panel="manual">手動実行</button><button type="button" data-panel="grades">成績出力</button></nav></header>
+<header class="app-header"><div class="head-row"><div class="brand"><div><h1>自動送信の設定と管理</h1></div></div><div class="header-tools"><a id="scoringScreenLink" class="navigation-link" hidden target="_blank" rel="noopener">採点画面</a><a id="operationScreenLink" class="navigation-link" hidden target="_blank" rel="noopener">運用スプレッドシート</a><button type="button" data-panel="settings">設定を保存・出力</button><button type="button" data-command="refresh">状態を更新</button><button type="button" data-command="close">閉じる</button></div></div><nav class="top-nav" aria-label="管理メニュー"><button type="button" data-panel="setup" aria-current="page">設定</button><button type="button" data-panel="maintenance">管理</button><button type="button" data-panel="manual">手動実行</button><button type="button" data-panel="grades">成績出力</button></nav></header>
 <div class="workspace setup-layout" id="workspace"><aside class="rail" id="rail"><p class="rail-title">セットアップガイド</p><nav class="steps" id="stepNav" aria-label="設定の手順"></nav><p class="rail-note">途中まででも保存できます。<br>毎日の操作は必要ありません。</p></aside><main class="content" id="content" tabindex="-1"><p class="loading">設定とシートの状態を読み込んでいます…</p></main></div>
 <div id="statusRegion" class="status" role="status" aria-live="polite" aria-atomic="true"></div><footer class="global-footer"><span id="draftStatus">保存済みの設定を確認しています</span><span>Classroom 自動送信</span></footer>
 <dialog id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmSummary"><h2 id="confirmTitle"></h2><p class="summary" id="confirmSummary"></p><label class="check-line"><input type="checkbox" id="confirmCheck">対象と影響を確認しました</label><form method="dialog" id="confirmForm"><div class="actions"><button type="submit" value="cancel" id="confirmCancel">キャンセル</button><button type="submit" value="confirm" class="primary" id="confirmAccept" disabled>実行する</button></div></form></dialog>
