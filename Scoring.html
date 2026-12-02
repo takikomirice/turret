@@ -23,6 +23,7 @@
 
       /* ===== 統一フォームスタイル ===== */
       --ctrl-h: 34px;
+      --nav-button-h: 28px;
       --ctrl-r: 4px;
       --ctrl-b: 2px;
     }
@@ -305,7 +306,7 @@
     }
     .score-cell{
       display:grid;
-      grid-template-rows: repeat(2, var(--cell-h));
+      grid-template-rows: var(--nav-button-h) var(--cell-h);
       gap: 6px; /* ここを変えれば段間隔も一括調整できる */
       min-width:0;
     }
@@ -384,6 +385,7 @@
       font-weight: 800;
       color: var(--ink);
     }
+    .score-cell input.score-label-input{ height:var(--nav-button-h); }
     .score-label-input::placeholder{
       color: var(--placeholder);
       font-weight: 400;
@@ -442,7 +444,7 @@
     .nav button{
       border:2px solid var(--line);
       border-radius:4px;
-      height:28px;
+      height:var(--nav-button-h);
       padding:0 6px;
       font-size:11px;
       line-height:1.15;
