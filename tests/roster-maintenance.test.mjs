@@ -47,7 +47,7 @@ function delivery(){const e=harness(),c=e.context,config=completeConfig(c);e.pro
 for(const mode of ['deleted','excluded','changed ID'])test('queued delivery rechecks current roster: '+mode,()=>{
  const e=delivery(),s=e.sheets.get('生徒一覧');if(mode==='deleted')s.rows.splice(1);if(mode==='excluded')s.rows[1][7]='1';if(mode==='changed ID')s.rows[1][6]='other';
  const send=e.sheets.get('送信シート');
- e.c.sendMessagesUnlocked_();assert.equal(e.posts.length,0);assert.equal(e.source.rows[1][2],'送信確認待ち');
+ e.c.sendMessagesUnlocked_();assert.equal(e.posts.length,0);assert.equal(e.source.rows[1][2],'要確認');
  assert.equal(send.rows[1][send.rows[0].indexOf('送信状態')],'送信確認待ち');
 });
 test('a valid queued recipient still sends after unrelated roster rows are reordered',()=>{
@@ -59,12 +59,12 @@ test('duplicate recipient keys stop queued delivery without any post',()=>{
 for(const mappedCourse of ['', 'a'])test('excluding one course never redirects its answer into another active course: '+(mappedCourse||'unmapped'),()=>{
  const e=delivery(),roster=e.sheets.get('生徒一覧');roster.rows[1][7]='1';roster.rows.push(student('s@x','S','b'));e.sheets.get('送信シート').rows.splice(1);
  if(mappedCourse)e.sheets.set('対応表',sheet([['元SS_ID','元スプシ名','元シート名','クラス名','courseId','メモ'],['abcdefghijklmnopqrstuv','回答','Responses 1','クラス2',mappedCourse,'']]));
- e.c.prepareSendDataUnlocked_();assert.equal(e.sheets.get('送信シート').rows.length,1);assert.equal(e.source.rows[1][2],'準備×');
+ e.c.prepareSendDataUnlocked_();assert.equal(e.sheets.get('送信シート').rows.length,1);assert.equal(e.source.rows[1][2],'要確認');
 });
 test('exclusion edited during the first post blocks a later queued recipient in the same run',()=>{
  const e=delivery(),s=e.sheets.get('生徒一覧');s.rows.push(student('two@x','Two'));e.source.rows.push(['two@x','Two','','A']);
  const send=e.sheets.get('送信シート'),copy=send.rows[1].slice(),h=send.rows[0];copy[h.indexOf('元行番号')]=3;copy[h.indexOf('メールアドレス')]='two@x';copy[h.indexOf('studentId')]='id-two@x';send.rows.push(copy);
- const post=e.c.Classroom.Courses.Announcements.create;e.c.Classroom.Courses.Announcements.create=(...args)=>{s.rows[2][7]='1';return post(...args);};e.c.sendMessagesUnlocked_();assert.equal(e.posts.length,1);assert.equal(e.source.rows[2][2],'送信確認待ち');
+ const post=e.c.Classroom.Courses.Announcements.create;e.c.Classroom.Courses.Announcements.create=(...args)=>{s.rows[2][7]='1';return post(...args);};e.c.sendMessagesUnlocked_();assert.equal(e.posts.length,1);assert.equal(e.source.rows[2][2],'要確認');
 });
 for(const columns of [6,7])test('a roster trimmed to '+columns+' physical columns migrates without losing cells',()=>{
  const e=adminEnvironment(),old=columns===6?['No','メールアドレス','名前','クラス名','コースID','studentId']:headers.slice(0,7),row=columns===6?[1,'s@x','=A2','A','a','s']:[1,'s@x','01','=A2','A','a','s'],s=new AdminSheet('生徒一覧',[old,row]);s.maxColumns=columns;

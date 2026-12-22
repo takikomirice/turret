@@ -95,7 +95,7 @@ test('ordinary preparation retains the fixed reply and numeric score', () => {
   const headers = e.target.rows[0], row = e.target.rows[1];
   assert.equal(row[headers.indexOf('Reply')], '評価：5\n授業の振り返り');
   assert.equal(row[headers.indexOf('studentId')], 'student');
-  assert.equal(e.source.rows[1][2], '準備〇');
+  assert.equal(e.source.rows[1][2], '送信待ち');
 });
 
 const classHeaders = ['クラス名', 'コースID', '同期対象(1)'];

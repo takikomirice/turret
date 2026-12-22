@@ -157,8 +157,8 @@ function checkReminder(emails, expected) {
   const [message] = emails;
   assert.equal(message.to, expected.to);
   const totals = message.body.split('【全体集計】\n')[1];
-  for (const [label, count] of [['未採点', expected.ungraded], ['未送信', expected.pending],
-    ['エラー', expected.errors], ['重複の確認待ち', expected.duplicateReview]]) {
+  for (const [label, count] of [['未採点', expected.ungraded], ['送信待ち', expected.pending],
+    ['要確認', expected.errors + expected.duplicateReview], ['重複の確認待ち', expected.duplicateReview]]) {
     assert.ok(totals.includes(`・${label}　：${count}件`), label);
   }
 }

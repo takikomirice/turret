@@ -4625,7 +4625,7 @@ function initHelpPopovers_() {
         var details=document.createElement('span');details.className='review-details';box.appendChild(details);
         var text=document.createElement('span');text.textContent=reviewLabel_(item && Object.assign({},item,{saveFailed:false}));details.appendChild(text);
         if(item && ['pending','adopted','excluded'].indexOf(item.state)>=0)text.className='status-warning';
-        if(item){var status=document.createElement('span');status.textContent='返却状態: '+item.returnState;details.appendChild(status);}
+        if(item){var status=document.createElement('span');status.textContent='返却状態: '+(item.returnState||'—');details.appendChild(status);}
         if(item && item.saveFailed){var failed=document.createElement('span');failed.textContent='採点の保存が未完了・再保存してください';details.appendChild(failed);}
         var target=state.targets && state.targets[state.currentSheet];
         if(target && target.warning){var warning=document.createElement('span');warning.textContent=target.warning;details.appendChild(warning);}
@@ -4636,7 +4636,7 @@ function initHelpPopovers_() {
       }
       function comparisonCard_(response) {
         if(!response)return '';
-        return '<h3>'+scoringEscape_(response.name)+' · '+scoringEscape_(response.target.sheetName)+' '+response.rowNumber+'行</h3><p>提出: '+scoringEscape_(response.submittedAt || '記録なし')+' / 授業日: '+scoringEscape_(response.date)+'</p><p>'+scoringEscape_(reviewLabel_(response))+' · 返却: '+scoringEscape_(response.returnState)+'</p><dl>'+response.answers.map(function(a){return '<dt>'+scoringEscape_(a.header)+'</dt><dd>'+scoringEscape_(a.value)+'</dd>';}).join('')+'</dl>';
+        return '<h3>'+scoringEscape_(response.name)+' · '+scoringEscape_(response.target.sheetName)+' '+response.rowNumber+'行</h3><p>提出: '+scoringEscape_(response.submittedAt || '記録なし')+' / 授業日: '+scoringEscape_(response.date)+'</p><p>'+scoringEscape_(reviewLabel_(response))+' · 返却: '+scoringEscape_(response.returnState||'—')+'</p><dl>'+response.answers.map(function(a){return '<dt>'+scoringEscape_(a.header)+'</dt><dd>'+scoringEscape_(a.value)+'</dd>';}).join('')+'</dl>';
       }
       function renderComparison_() {
         var comparison=state.comparison;if(!comparison)return;

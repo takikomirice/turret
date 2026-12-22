@@ -154,6 +154,6 @@ test('health distinguishes unresolved queue rows from historical logs and suppli
   const health=plain(e.c.getAdminConsoleData().health);
   assert.equal(health.status,'attention');assert.equal(health.items.find(i=>i.code==='SEND_REVIEW').count,1);
   assert.ok(health.items.find(i=>i.code==='SEND_REVIEW').action.includes('投稿'));
-  assert.ok(health.items.find(i=>i.code==='FORM_UPDATE_ERROR').action.includes('列'));
-  assert.ok(health.items.find(i=>i.code==='ERROR_LOG').detail.includes('過去'));
+  assert.ok(health.history.find(i=>i.code==='FORM_UPDATE_ERROR').action.includes('列'));
+  assert.ok(health.history.find(i=>i.code==='ERROR_LOG').detail.includes('過去'));
 });

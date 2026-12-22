@@ -271,7 +271,7 @@ test('permission rejection remains an error and is not automatically resent', ()
   e.c.sendMessages(); e.c.sendMessages();
   assert.equal(requests, 1);
   assert.equal(e.sheets.get('送信シート').rows[1][9], 'エラー');
-  assert.equal(e.source.rows[1][2], '送信エラー');
+  assert.equal(e.source.rows[1][2], '要確認');
 });
 
 test('source update and even its logging failure cannot roll back a successful send', () => {

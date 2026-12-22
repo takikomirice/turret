@@ -44,6 +44,9 @@ function pipeline(count = 500, { uncachedStatusUpdates = false } = {}) {
   } };
   calls.lastPostFlush = 0;
   if (uncachedStatusUpdates) {
+    c.writePreparationStatuses_ = (config,cache,updates) => {
+      for (const u of updates) c.updateFormStatus_(config,u.srcSsId,u.srcSheetName,u.srcRow,u.srcState);
+    };
     const update = c.updateFormStatus_;
     // Exercise the backward-compatible uncached call path as the I/O baseline.
     c.updateFormStatus_ = (config, id, name, row, status) => update(config, id, name, row, status);
@@ -118,7 +121,7 @@ for (const failure of ['missing sheet', 'missing status column']) {
     assert.ok(errors.some(row => row[5] === 'FORM_UPDATE_ERROR'));
     e.missing.sheet = false;
     e.source.rows[0][2] = 'Status';
-    assert.equal(e.source.rows[1][2], '準備〇');
+    assert.equal(e.source.rows[1][2], '送信待ち');
     e.c.prepareSendData();
     e.c.sendMessages();
     assert.equal(e.source.rows[1][2], '済');
@@ -138,13 +141,13 @@ test('next run resumes prepared rows while preserving an uncertain post for revi
   const send = e.sheets.get('送信シート'), status = send.rows[0].indexOf('送信状態');
   send.rows[2][status] = '保留';
   e.c.sendMessages();
-  assert.equal(e.source.rows[1][2], '送信確認待ち');
+  assert.equal(e.source.rows[1][2], '要確認');
   send.rows[2][status] = '';
   announcements.create = create;
   e.c.prepareSendData();
   e.c.sendMessages();
   assert.deepEqual(send.rows.slice(1).map(row => row[status]), ['送信確認待ち', '済']);
-  assert.deepEqual(e.source.rows.slice(1).map(row => row[2]), ['送信確認待ち', '済']);
+  assert.deepEqual(e.source.rows.slice(1).map(row => row[2]), ['要確認', '済']);
   assert.equal(e.calls.posts.length, 2);
 });
 
@@ -154,7 +157,7 @@ test('a rejected post is marked for retry and completes on the next run', () => 
   const announcements = e.c.Classroom.Courses.Announcements, create = announcements.create;
   announcements.create = () => { throw Error('HTTP 429: RESOURCE_EXHAUSTED'); };
   e.c.sendMessages();
-  assert.equal(e.source.rows[1][2], '再送待ち');
+  assert.equal(e.source.rows[1][2], '送信待ち');
   assert.equal(e.calls.posts.length, 0);
   announcements.create = create;
   e.c.prepareSendData();
@@ -174,11 +177,11 @@ test('the next preparation repairs the source after interruption at the send che
   };
   assert.throws(() => e.c.sendMessages(), /stopped at send checkpoint/);
   assert.equal(e.calls.posts.length, 0);
-  assert.deepEqual(e.source.rows.slice(1).map(row => row[2]), ['準備〇', '準備〇']);
+  assert.deepEqual(e.source.rows.slice(1).map(row => row[2]), ['送信待ち', '送信待ち']);
   e.c.SpreadsheetApp.flush = flush;
   e.c.prepareSendData();
   e.c.sendMessages();
-  assert.deepEqual(e.source.rows.slice(1).map(row => row[2]), ['送信確認待ち', '済']);
+  assert.deepEqual(e.source.rows.slice(1).map(row => row[2]), ['要確認', '済']);
   assert.equal(e.calls.posts.length, 1);
   assert.deepEqual(e.calls.posts[0].data.individualStudentsOptions.studentIds, ['student-2']);
 });

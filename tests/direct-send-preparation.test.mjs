@@ -27,7 +27,7 @@ test('direct preparation converts answers into a fixed send body without creatin
   assert.equal(e.sheets.has('評価データ'), false);
   assert.equal(e.value('Reply'), '生徒：優');
   assert.equal(e.value('studentId'), 'student');
-  assert.equal(e.source.rows[1][2], '準備〇');
+  assert.equal(e.source.rows[1][2], '送信待ち');
   e.source.rows[1][3] = 4;
   e.config.messageTemplate = '変更：＜grade＞';
   e.properties.set('APP_CONFIG', JSON.stringify(e.config));
@@ -106,7 +106,7 @@ test('lost append response is recovered using the committed send key', () => {
   assert.throws(() => e.c.prepareSendData(), /lost append response/);
   send.getRange = range; e.c.prepareSendData();
   assert.equal(send.rows.length, 2);
-  assert.equal(e.source.rows[1][2], '準備〇');
+  assert.equal(e.source.rows[1][2], '送信待ち');
 });
 
 test('failed batch flush never advances source or legacy state', () => {
@@ -116,7 +116,7 @@ test('failed batch flush never advances source or legacy state', () => {
   assert.equal(e.source.rows[1][2], ''); assert.equal(old.rows[1][5], '');
 });
 
-for (const [status, expected] of [['済','済'],['送信確認待ち','送信確認待ち'],['エラー','送信エラー'],['未','再送待ち']]) test('preparation reflects ' + status + ' without regenerating the send row', () => {
+for (const [status, expected] of [['済','済'],['送信確認待ち','要確認'],['エラー','要確認'],['未','送信待ち']]) test('preparation reflects ' + status + ' without regenerating the send row', () => {
   const e = setup(); e.c.prepareSendData();
   e.send().rows[1][e.send().rows[0].indexOf('送信状態')] = status;
   e.legacy(); e.source.rows[1][2] = '準備〇';
@@ -125,11 +125,11 @@ for (const [status, expected] of [['済','済'],['送信確認待ち','送信確
   assert.equal(e.value('Reply'), '生徒：優'); assert.equal(e.source.rows[1][2], expected);
 });
 
-for (const conflict of ['宛先の不一致','送信行の重複','送信行なし','元回答が送信済み']) test('preparation preserves the source state with ' + conflict, () => {
+for (const conflict of ['宛先の不一致','送信行の重複','送信行なし','元回答が送信済み']) test('preparation protects the source with ' + conflict, () => {
   const e = setup(); e.c.prepareSendData();
   const send = e.send(), header = send.rows[0], row = send.rows[1];
   row[header.indexOf('送信状態')] = '済';
-  let expected = '準備〇';
+  let expected = '要確認';
   if (conflict === '宛先の不一致') row[header.indexOf('メールアドレス')] = 'other@example.test';
   if (conflict === '送信行の重複') send.rows.push([...row]);
   if (conflict === '送信行なし') send.rows.pop();

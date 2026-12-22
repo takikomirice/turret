@@ -75,7 +75,7 @@ test('pointer departure dismisses help and hovering the explanation keeps it rea
 test('routine explanations move to help across setup, automation, and settings',()=>{
   const c=model();
   for(const [expression,explanation] of [
-    ["renderStep('sources')",'未採点・未送信・エラー'],
+    ["renderStep('sources')",'未採点・送信待ち・要確認'],
     ['renderFields()','差し込み名は半角英数字'],
     ['renderTemplate()','本文のカーソル位置に挿入'],
     ['renderAutomation()','指定した1時間の間に実行'],
@@ -97,6 +97,15 @@ test('errors, pending drafts, operational counts and destructive warnings stay v
   assert.match(visible(vm.runInContext('renderSettings()',c)),/時間帯の入力は未確定/);
   assert.match(visible(vm.runInContext("renderForms('prepare')",c)),/通信エラー/);
   assert.match(visible(vm.runInContext('renderMaintenance()',c)),/移行前にクリアしないでください/);
-  assert.match(visible(vm.runInContext('renderManual()',c)),/未送信|確認待ち/);
+  assert.match(visible(vm.runInContext('renderManual()',c)),/送信待ち|要確認/);
   assert.match(html,/id="confirmDialog"/);assert.match(html,/対象と影響を確認しました/);
+});
+
+test('管理画面はクラス別の対応と件数を安全に表示し、移行済みなら案内を隠す',()=>{
+ const c=model();
+ vm.runInContext("state.forms={overview:{ungraded:1,waiting:2,returned:3,review:4,tabs:[{className:'<A>',reasons:[{action:'重複回答の選択',count:4}]}]}};state.data.counts={evalRows:20,legacyPending:0};",c);
+ const html=vm.runInContext('renderReturnOverview()',c);
+ assert.match(html,/未採点.*送信待ち.*返却済み.*要確認/);
+ assert.match(html,/&lt;A&gt;.*重複回答の選択.*4件/);
+ assert.equal(vm.runInContext('renderLegacyMigration()',c),'');
 });

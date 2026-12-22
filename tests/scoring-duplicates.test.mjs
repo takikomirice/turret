@@ -103,7 +103,7 @@ test('only adopted ungraded answers are counted after choosing among duplicates'
 for(const graded of [false,true])test('unresolved duplicates share one reminder and are counted separately from ungraded answers: graded='+graded,()=>{
  const e=setup();repeat(e);if(!graded){e.answer.rows[1][3]='';e.answer.rows[2][3]='';}
  const messages=remind(e);assert.equal(messages.length,1);
- assert.match(messages[0].body,/回答ブック \/ 回答 1：未採点 0件, 未送信 0件, エラー 0件, 重複の確認待ち 2件/);
+ assert.match(messages[0].body,/回答ブック \/ 回答 1：未採点 0件, 送信待ち 0件, 要確認 2件/);
  assert.match(messages[0].body,/重複の確認待ち　：2件/);
  assert.match(messages[0].body,/採点画面/);
 });
@@ -139,11 +139,11 @@ test('accepting both duplicates counts both missing scores but treats zero as gr
  e.answer.rows[2][scoreCol]=0;assert.equal(remind(e).length,0);
 });
 
-test('pending delivery and send errors remain visible alongside duplicate review',()=>{
+test('unresolved duplicates count once and an adopted orphan still needs review',()=>{
  const e=setup();repeat(e);e.answer.rows[1][2]='準備〇';e.answer.rows[2][2]='送信エラー';
- const [message]=remind(e);assert.match(message.body,/未送信　：1件/);assert.match(message.body,/エラー　：1件/);
+ const [message]=remind(e);assert.match(message.body,/送信待ち　：0件/);assert.match(message.body,/要確認　：2件/);
  assert.match(message.body,/重複の確認待ち　：2件/);
- choose(e,[0]);const [after]=remind(e);assert.match(after.body,/エラー　：1件/);assert.match(after.body,/重複の確認待ち　：0件/);
+ choose(e,[0]);const [after]=remind(e);assert.match(after.body,/要確認　：1件/);assert.match(after.body,/重複の確認待ち　：0件/);
 });
 
 test('reminders use the send record when the response status write failed',()=>{
@@ -151,13 +151,13 @@ test('reminders use the send record when the response status write failed',()=>{
  e.c.prepareSendData();
  const send=e.sheets.get('送信シート'),status=send.rows[0].indexOf('送信状態');
  send.rows[1][status]='済';
- assert.equal(e.answer.rows[1][2],'準備〇');
+ assert.equal(e.answer.rows[1][2],'送信待ち');
  assert.equal(remind(e).length,0);
  send.rows[1][status]='送信確認待ち';
  const [message]=remind(e);
- assert.match(message.body,/未送信　：0件/);
- assert.match(message.body,/送信確認待ち　：1件/);
- assert.equal(e.answer.rows[1][2],'準備〇');
+ assert.match(message.body,/送信待ち　：0件/);
+ assert.match(message.body,/要確認　：1件/);
+ assert.equal(e.answer.rows[1][2],'送信待ち');
 });
 
 test('legacy forms without lesson dates keep ordinary ungraded reminders',()=>{

@@ -416,7 +416,7 @@ function renderStep(id) {
  if(id==='forms')return renderForms('prepare');
  if(id==='columns')return renderResponseColumns();
  if(id==='publish')return renderForms('publish');
- if(id==='sources'){const c=draftValue(id),hasRecipients=c.reminderTo.some(v=>v.trim());return '<div class="card"><p class="help">フォームの回答先は、この運用スプレッドシートへ自動接続します。</p><div class="help-label"><label>未採点リマインダー/エラーの通知先メールアドレス</label>'+helpButton('未採点リマインダー/エラーの通知先メールアドレス','未採点・未送信・エラーの件数を担当者へメールで知らせる通知先です。生徒へのClassroom返却先には使いません。自動通知するには「自動実行」でリマインダーを有効にしてください。登録は任意です。利用しない場合は下の確認にチェックして保存してください。')+'</div>'+sourceEntries('reminderTo',c.reminderTo,'メールアドレス',false)+'<label class="check-line"><input type="checkbox" id="reminderOptOutConfirmed"'+(c.reminderOptOutConfirmed&&!hasRecipients?' checked':'')+(hasRecipients?' disabled':'')+'> メール通知を利用しないことを確認しました</label><p class="help">通知先を登録するか、利用しないことを確認してから「この手順を保存」を押してください。</p>'+saveFooter(id)+'</div>';}
+ if(id==='sources'){const c=draftValue(id),hasRecipients=c.reminderTo.some(v=>v.trim());return '<div class="card"><p class="help">フォームの回答先は、この運用スプレッドシートへ自動接続します。</p><div class="help-label"><label>未採点リマインダー/エラーの通知先メールアドレス</label>'+helpButton('未採点リマインダー/エラーの通知先メールアドレス','未採点・送信待ち・要確認の件数を担当者へメールで知らせる通知先です。生徒へのClassroom返却先には使いません。自動通知するには「自動実行」でリマインダーを有効にしてください。登録は任意です。利用しない場合は下の確認にチェックして保存してください。')+'</div>'+sourceEntries('reminderTo',c.reminderTo,'メールアドレス',false)+'<label class="check-line"><input type="checkbox" id="reminderOptOutConfirmed"'+(c.reminderOptOutConfirmed&&!hasRecipients?' checked':'')+(hasRecipients?' disabled':'')+'> メール通知を利用しないことを確認しました</label><p class="help">通知先を登録するか、利用しないことを確認してから「この手順を保存」を押してください。</p>'+saveFooter(id)+'</div>';}
  if(id==='fields')return renderFields();
  if(id==='template')return renderTemplate();
  return renderAutomation()+renderDiagnostics();
@@ -427,7 +427,8 @@ function sourceEntries(key,values,label,multiline){
 }
 function renderMapping(){
  const data=state.data||{},needed=!!data.mappingNeeded,c=data.config||{},sourceReady=(c.formSources||[]).length&&(c.formSheetNamePrefix||[]).length;
- return '<section class="card">'+helpHeading('回答シートとクラスの対応表','回答の送信先クラスを指定します。フォーム作成時に自動登録され、クラス名を選ぶとcourseIdが自動反映されます。')+(needed&&progressFor('mapping').state!=='complete'?'<p class="notice">'+esc(progressFor('mapping').detail)+'</p>':'')+'<div class="actions">'+sheetButton('mapping','対応表シートへ')+button('対応表を更新','data-action="mapping"'+(sourceReady?'':' disabled'))+'</div><p class="help">クラス追加後や既存行の自動反映を整えるときに更新してください。割り当てとメモは保持します。'+(sourceReady?'':'先にフォームを準備して回答先を接続してください。')+'</p></section>';
+ const card='<section class="card">'+helpHeading('回答シートとクラスの対応表','回答の送信先クラスを指定します。フォーム作成時に自動登録され、クラス名を選ぶとcourseIdが自動反映されます。')+(needed&&progressFor('mapping').state!=='complete'?'<p class="notice">'+esc(progressFor('mapping').detail)+'</p>':'')+'<div class="actions">'+sheetButton('mapping','対応表シートへ')+button('対応表を更新','data-action="mapping"'+(sourceReady?'':' disabled'))+'</div><p class="help">クラス追加後や既存行の自動反映を整えるときに更新してください。割り当てとメモは保持します。'+(sourceReady?'':'先にフォームを準備して回答先を接続してください。')+'</p></section>';
+ return progressFor('mapping').state==='complete'?'<details><summary>クラスの割り当てを確認・変更</summary>'+card+'</details>':card;
 }
 function sheetHelp(){return '<p class="help">この画面を移動してシートを編集できます。閉じた場合は「自動送信システム」メニューから開き直し、「状態を更新」してください。</p>';}
 function renderFields(){
@@ -485,7 +486,7 @@ function renderHealth(){
  const h=state.data.health;
  if(!h)return '';
  const allowed=['classes','students','mapping','evaluation','send','errors'];
- return '<section class="card" aria-labelledby="healthTitle"><h3 id="healthTitle">運用の状態</h3>'+(h.items&&h.items.length?h.items.map(item=>'<div class="action-row"><div><h3>'+esc(item.title)+(item.count!=null?' <span class="tag">'+esc(item.count)+'件</span>':'')+'</h3><details><summary>原因・次にすること</summary><p>'+esc(item.detail||'')+'</p>'+(item.action?'<p>'+esc(item.action)+'</p>':'')+'</details></div>'+(allowed.includes(item.sheetKey)?sheetButton(item.sheetKey,'シートを確認'):'')+'</div>').join(''):'<p class="help">'+(h.status==='ok'?'対応が必要な項目はありません。':'状態を更新し、エラーと直近の実行を確認してください。')+'</p>')+(Array.isArray(h.lastRuns)?'<details><summary>直近の実行</summary>'+renderLastRuns(h.lastRuns)+'</details>':'')+'</section>';
+ return '<section class="card" aria-labelledby="healthTitle"><h3 id="healthTitle">運用の状態</h3>'+(h.items&&h.items.length?h.items.map(item=>'<div class="action-row"><div><h3>'+esc(item.title)+(item.count!=null?' <span class="tag">'+esc(item.count)+'件</span>':'')+'</h3><details><summary>原因・次にすること</summary><p>'+esc(item.detail||'')+'</p>'+(item.action?'<p>'+esc(item.action)+'</p>':'')+'</details></div>'+(allowed.includes(item.sheetKey)?sheetButton(item.sheetKey,'シートを確認'):'')+'</div>').join(''):'<p class="help">'+(h.status==='ok'?'設定・送信シート・直近の実行に問題はありません。':'状態を更新し、エラーと直近の実行を確認してください。')+'</p>')+(h.history&&h.history.length?'<details><summary>過去のエラー履歴</summary>'+h.history.map(item=>'<p>'+esc(item.title)+' '+esc(item.count)+'件 · '+esc(item.action)+'</p>').join('')+sheetButton('errors','履歴を確認')+'</details>':'')+(Array.isArray(h.lastRuns)?'<details><summary>直近の実行</summary>'+renderLastRuns(h.lastRuns)+'</details>':'')+'</section>';
 }
 async function runDiagnostics(){
  readCurrent();if(!requireSaved())return;
@@ -501,8 +502,17 @@ function maintenanceSheetLinks(){
  const id=state.bootstrap&&state.bootstrap.spreadsheetId;
  return id?'<a class="sheet-open" href="https://docs.google.com/spreadsheets/d/'+encodeURIComponent(id)+'/edit" target="_blank" rel="noopener noreferrer">スプレッドシートを開く</a>':button('スプレッドシート未接続','disabled');
 }
+function renderReturnOverview(){
+ const data=state.forms||{},summary=data.overview;
+ const start='<section class="card" aria-live="polite"><h3>返却状況</h3>';
+ if(state.formsLoading)return start+'<p>集計しています…</p></section>';
+ if(!summary||data.overviewError||state.formsError)return start+'<p class="notice">'+esc(state.formsError||data.overviewError||'状態を更新して返却状況を確認してください。')+'</p></section>';
+ const issues=summary.tabs.flatMap(tab=>tab.reasons.map(reason=>'<li>'+esc(tab.className)+' · '+esc(reason.action)+'（'+esc(reason.count)+'件）</li>'));
+ return start+'<div class="stats">'+stat('未採点',summary.ungraded)+stat('送信待ち',summary.waiting)+stat('返却済み',summary.returned)+stat('要確認',summary.review)+'</div>'+
+  (issues.length?'<h4>要確認の内容</h4><ul>'+issues.join('')+'</ul>':'')+'</section>';
+}
 function renderMaintenance(){
- return renderHealth()+'<div class="actions">'+button('フォームの受付・資料投稿','data-step="publish"')+'</div>'+renderReturnHistory()+renderOperationCopy()+'<div class="card"><h3>シートを確認・編集</h3><div class="sheet-links">'+maintenanceSheetLinks()+'</div></div><div class="card"><h3>データのクリア</h3>'+(count('evalRows')?actionRow('旧評価データ（移行元）',count('evalRows')+' 行 · 未移行 '+count('legacyPending')+' 件。移行前にクリアしないでください。','clearEval','クリア',true):'')+actionRow('送信シート',count('sendRows')+' 行 · 未送信 '+count('pendingSend')+' 件 · 確認待ち '+count('reviewSend')+' 件','clearSend','クリア',true)+actionRow('エラーログ',count('errorRows')+' 行','clearErrors','クリア',true)+'</div>';
+ return renderReturnOverview()+renderHealth()+'<div class="actions">'+button('フォームの受付・資料投稿','data-step="publish"')+'</div>'+renderReturnHistory()+renderOperationCopy()+'<div class="card"><h3>シートを確認・編集</h3><div class="sheet-links">'+maintenanceSheetLinks()+'</div></div><div class="card"><h3>データのクリア</h3>'+(count('evalRows')?actionRow('旧評価データ（移行元）',count('evalRows')+' 行 · 未移行 '+count('legacyPending')+' 件。移行前にクリアしないでください。','clearEval','クリア',true):'')+actionRow('送信シート',count('sendRows')+' 行 · 未送信 '+count('pendingSend')+' 件 · 確認待ち '+count('reviewSend')+' 件','clearSend','クリア',true)+actionRow('エラーログ',count('errorRows')+' 行','clearErrors','クリア',true)+'</div>';
 }
 function renderSettings(){
  const choices=[...gradeKinds,
@@ -515,8 +525,8 @@ function renderSettings(){
  const detected=state.profile&&choices.find(choice=>choice.kind===state.profile.kind);
  return '<div class="compact-heading"><h2>設定を保存・出力</h2>'+button('前の画面に戻る','data-command="settings-back"')+'</div><div class="card"><div class="compact-heading"><div>'+helpHeading('編集中の設定','フォーム・項目・本文をまとめて保存')+'</div>'+button('変更を保存','data-command="save-all"',true)+'</div>'+(state.drafts.automation?'<p class="notice">時間帯の入力は未確定です。ここで保存しても自動実行は変わりません。</p><div class="actions">'+button('自動実行で時間帯を確定','data-step="automation"')+'</div>':'')+'<p class="help">書き出しは保存済みの内容が対象です。管理・採点・テンプレ編集の各画面で変更を保存してください。時間帯は自動実行画面で確定します。</p></div><div class="card">'+helpHeading('JSONの入出力','名簿・送信履歴・自動実行の有効状態に加え、回答・採点結果・フォーム受付終了予約も含みません。')+'<p class="help">名簿・回答・採点結果・送信履歴の移行はスプレッドシート側で行ってください。</p><div class="grid two configuration-io"><section><h3>出力</h3><label for="configurationExportKind">出力する種類</label><select id="configurationExportKind">'+choices.map(choice=>'<option value="'+choice.kind+'"'+(selected.kind===choice.kind?' selected':'')+'>'+choice.title+'</option>').join('')+'</select><p class="help">'+esc(selected.description)+'</p><label class="check-line"'+(!['settings','bundle'].includes(selected.kind)?' hidden':'')+'><input type="checkbox" id="includeTemplateFormUrl"'+(state.includeTemplateFormUrl?' checked':'')+'>ひな形フォームのURLを含める</label><label class="check-line"'+(!['settings','bundle'].includes(selected.kind)?' hidden':'')+'><input type="checkbox" id="includeReminderTo"'+(state.includeReminderTo?' checked':'')+'>通知先メールを含める</label><div class="actions">'+button('JSONを書き出す','data-command="export"',true)+'</div></section><section><h3>入力</h3><label for="profileFile">読み込むJSONファイル</label><input id="profileFile" class="profile-file" data-profile-kind="auto" type="file" accept=".json,application/json"><p class="help">種類はファイルの内容から自動判定します。内容を確認してから適用してください。</p>'+(detected?'<div class="notice"><strong>判定結果：'+esc(detected.title)+'</strong><p class="profile-summary">'+esc(profileSummary(state.profile.inspection))+'</p>'+renderGradeConflicts()+'</div><div class="actions">'+button('確認した設定を適用','data-command="apply-profile"',true)+button('読み込みを取り消す','data-command="cancel-profile"')+'</div>':'')+'</section></div></div>';
 }
-function renderLegacyMigration(){return count('evalRows')?'<div class="card">'+helpHeading('旧評価データの移行','「送信データを準備」で、旧取り込み値を優先して引き継ぎます。旧シートは確認用に残ります。')+'<p>未移行 '+count('legacyPending')+' 件</p>'+sheetButton('evaluation','旧評価データを確認')+'</div>':'';}
-function renderManual(){return '<div class="card"><div class="stats">'+stat('送信データ',count('sendRows'))+stat('未送信',count('pendingSend'))+stat('確認待ち',count('reviewSend'))+'</div>'+actionRow('1　送信データを準備','採点済みの回答 → 返信本文と宛先を送信シートに保存','prepare','準備する')+actionRow('2　生徒に送信','保存済みの未送信本文 → Classroom','send','送信内容を確認')+'<p class="help">準備後の採点・テンプレート変更で、保存済みの本文は自動更新されません。</p></div>'+renderLegacyMigration()+renderDiagnostics()+'<div class="card">'+actionRow('担当者に通知','未採点・エラーのリマインダー','remind','通知先を確認')+'</div><div class="actions">'+sheetButton('send','送信シート')+sheetButton('errors','エラー')+'</div>';}
+function renderLegacyMigration(){return count('legacyPending')?'<div class="card">'+helpHeading('旧評価データの移行','「送信データを準備」で、旧取り込み値を優先して引き継ぎます。旧シートは確認用に残ります。')+'<p>未移行 '+count('legacyPending')+' 件</p>'+sheetButton('evaluation','旧評価データを確認')+'</div>':'';}
+function renderManual(){return '<div class="card"><div class="stats">'+stat('送信データ',count('sendRows'))+stat('送信待ち',count('pendingSend'))+stat('要確認',count('reviewSend'))+'</div>'+actionRow('1　送信データを準備','採点済みの回答 → 返信本文と宛先を送信シートに保存','prepare','準備する')+actionRow('2　生徒に送信','保存済みの未送信本文 → Classroom','send','送信内容を確認')+'<p class="help">準備後の採点・テンプレート変更で、保存済みの本文は自動更新されません。</p></div>'+renderLegacyMigration()+renderDiagnostics()+'<div class="card">'+actionRow('担当者に通知','未採点・エラーのリマインダー','remind','通知先を確認')+'</div><div class="actions">'+sheetButton('send','送信シート')+sheetButton('errors','エラー')+'</div>';}
 
 
 function readCurrent(){
@@ -1158,7 +1168,7 @@ function acceptFormConsoleData(data){
 function refreshFormsInBackground(){
  if(state.formsLoadingPromise)return state.formsLoadingPromise;
  state.formsLoading=true;state.formsError='';renderUpdatedForms();
- state.formsLoadingPromise=rpc('getFormConsoleData',{returnPage:state.formPage||0,watchPublications:true}).then(async data=>{acceptFormConsoleData(data);if(state.panel==='setup'&&state.step==='publish')await refreshMaterialTopics();}).catch(error=>{state.formsError=String(error.message||error);}).finally(()=>{
+ state.formsLoadingPromise=rpc('getFormConsoleData',{returnPage:state.formPage||0,watchPublications:true,...(state.panel==='maintenance'?{overview:true}:{})}).then(async data=>{acceptFormConsoleData(data);if(state.panel==='setup'&&state.step==='publish')await refreshMaterialTopics();}).catch(error=>{state.formsError=String(error.message||error);}).finally(()=>{
   state.formsLoading=false;state.formsLoadingPromise=null;renderUpdatedForms();
  });
  return state.formsLoadingPromise;
@@ -1507,7 +1517,8 @@ async function formCommand(action,id,registration){
   readCurrent();
   await task(async()=>{
    const page=Math.max(0,(state.formPage||0)+(action==='next-page'?1:-1));
-   acceptFormConsoleData(await rpc('getFormConsoleData',{returnPage:page}));
+   const {overview,overviewError}=state.forms;
+   acceptFormConsoleData({...await rpc('getFormConsoleData',{returnPage:page}),overview,overviewError});
    renderUpdatedForms();
   });return;
  }
