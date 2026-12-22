@@ -788,6 +788,7 @@ function scoringManagementColumn_(sheet,create,statusHeader,rows) {
   }
   if(column && create)column=scoringArrangeManagement_(sheet,column,statusHeader,headers);
   // 採点保存は対象行を含む範囲を一度に読み、全行を確認する移行処理では開始行を2にする。
+  if(rows && !rows.length)return {sheet:sheet,column:column,values:[],firstRow:2};
   const firstRow=rows?Math.min.apply(null,rows):2;
   const lastRow=rows?Math.max.apply(null,rows):column && sheet.getLastRow();
   const values=column && lastRow>=firstRow?sheet.getRange(firstRow,column,lastRow-firstRow+1,1).getValues():[];
@@ -816,18 +817,22 @@ function scoringPreviousLayoutRevision_(sheet) {
   const headers=sheet.getRange(1,1,1,sheet.getLastColumn()).getDisplayValues()[0],layout=scoringManagementLayout_(sheet,headers);
   return layout && layout.configKey===scoringLayoutConfigKey_(scoringLegacyApiGetConfig_())?layout.writeRevision:null;
 }
+function scoringRememberLayout_(sheet,column,headers) {
+  const layout=scoringManagementLayout_(sheet,headers);
+  if(!layout || layout.configKey!==scoringLayoutConfigKey_(scoringLegacyApiGetConfig_())) {
+    const cfg=scoringLegacyApiGetConfig_(),key=scoringLayoutConfigKey_(cfg);
+    scoringLegacyApplyHeaderResolutionToConfig_(cfg,scoringLegacyBuildHeaderMeta_(headers));
+    const bindings={};['nameHeader','displayHeaders','scoreHeaders','commentHeader','ruleOutputSlots'].forEach(function(k){bindings[k]=cfg[k];});
+    const note=JSON.stringify({type:'turret-management-layout',v:1,headers:layout ? layout.headers : headers.filter(function(h){return h!==SCORING_MANAGEMENT_HEADER;}),configKey:key,bindings:bindings,writeRevision:scoringWriteRevision_(cfg)});
+    sheet.getRange(1,column).setNote(note);SpreadsheetApp.flush();
+    if(sheet.getRange(1,column).getNote()!==note)throw new Error('管理列の移行前情報を保存確認できません。');
+  }
+}
 function scoringArrangeManagement_(sheet,column,statusHeader,headers) {
   const status=statusHeader || getConfig_().formStatusHeader,statusIndex=headers.indexOf(status);
   if(!status || status===SCORING_MANAGEMENT_HEADER || statusIndex<0 || headers.filter(function(h){return h===status;}).length!==1)throw new Error('送信状態列を一意に確認できません。管理列は送信状態と分けてください。');
   if(headers[headers.length-2]===SCORING_MANAGEMENT_HEADER && headers[headers.length-1]===status)return column;
-  if(!scoringManagementLayout_(sheet,headers)) {
-    const cfg=scoringLegacyApiGetConfig_(),key=scoringLayoutConfigKey_(cfg);
-    scoringLegacyApplyHeaderResolutionToConfig_(cfg,scoringLegacyBuildHeaderMeta_(headers));
-    const bindings={};['nameHeader','displayHeaders','scoreHeaders','commentHeader','ruleOutputSlots'].forEach(function(k){bindings[k]=cfg[k];});
-    const note=JSON.stringify({type:'turret-management-layout',v:1,headers:headers.filter(function(h){return h!==SCORING_MANAGEMENT_HEADER;}),configKey:key,bindings:bindings,writeRevision:scoringWriteRevision_(cfg)});
-    sheet.getRange(1,column).setNote(note);SpreadsheetApp.flush();
-    if(sheet.getRange(1,column).getNote()!==note)throw new Error('管理列の移行前情報を保存確認できません。');
-  }
+  scoringRememberLayout_(sheet,column,headers);
   const width=headers.length;
   // 後続列を左へまとめて移し、フォーム回答のテーブルでも範囲外へ移動しない。
   if(column!==width)sheet.moveColumns(sheet.getRange(1,column+1,sheet.getMaxRows(),width-column),column);
@@ -1311,14 +1316,14 @@ function getConfigRevision_(config) {
   return JSON.stringify(normalizeAppConfig_(config));
 }
 
-function saveSetupSection(section, payload, expectedRevision) {
+function saveSetupSection(section, payload, expectedRevision, columnRequest) {
   const sections = {};
   Object.defineProperty(sections, section, { value: payload, enumerable: true });
-  return saveSetupSections(sections, expectedRevision);
+  return saveSetupSections(sections, expectedRevision, columnRequest);
 }
 
 /** 編集された初期設定項目をまとめて保存する。自動処理の設定は別に行う。 */
-function saveSetupSections(payload, expectedRevision) {
+function saveSetupSections(payload, expectedRevision, columnRequest) {
   return withAppLock_(function() {
     const sections = {
       sources: ['formSources', 'reminderTo', 'reminderOptOutConfirmed', 'formSheetNamePrefix'],
@@ -1341,6 +1346,8 @@ function saveSetupSections(payload, expectedRevision) {
         config[key] = values[key];
       });
     });
+    if (columnRequest && payload.fields) return saveCommonColumns_(config,expectedRevision,columnRequest);
+    if (typeof assertNoPendingColumns_==='function')assertNoPendingColumns_();
     return applyConfigDraft_(config, expectedRevision);
   });
 }
@@ -1359,9 +1366,10 @@ function applyConfigDraft_(rawConfig, expectedRevision) {
 }
 
 /** 設定保存と管理フォーム準備で共用する、読み取り専用の事前確認。 */
-function validateConfigSheetLayouts_(config) {
+function validateConfigSheetLayouts_(config, skipSend) {
   const ss = getAppSpreadsheet_();
   [[EVAL_SHEET_NAME, getConfiguredEvalHeaders_(config)], [SEND_SHEET_NAME, getConfiguredSendHeaders_(config)]].forEach(function(entry) {
+    if(skipSend && entry[0]===SEND_SHEET_NAME)return;
     const sheet = ss.getSheetByName(entry[0]);
     if (entry[0] === EVAL_SHEET_NAME && sheet && sheet.getLastRow() > 1) {
       const values = sheet.getDataRange().getDisplayValues(), h = createHeaderMap_(values[0]);
@@ -1459,8 +1467,11 @@ function collectAvailableSourceHeaders_(urlList, prefix) {
  * 設定シートから formSources と formSheetNamePrefix を読み取り、ヘッダー候補を返す（保存は行わない）。
  * @returns {{ headers: string[], warnings: string[] }}
  */
-function fetchHeadersFromSources() {
-  return withAppLock_(fetchHeadersFromSourcesUnlocked_);
+function fetchHeadersFromSources(includeColumns) {
+  return withAppLock_(function(){
+    if(includeColumns===true)return commonColumnHeaders_();
+    return fetchHeadersFromSourcesUnlocked_();
+  });
 }
 
 function fetchHeadersFromSourcesUnlocked_() {
@@ -1794,35 +1805,30 @@ function buildLegacyDefaultConfig_() {
         key: 'lesson_date',
         sourceHeader: '授業の日付を入力してください。',
         evalHeader: '授業日付',
-        sendHeader: '授業日付',
         type: 'date'
       },
       {
         key: 'submission',
         sourceHeader: '改行除去',
         evalHeader: '提出内容',
-        sendHeader: '提出内容',
         type: 'text'
       },
       {
         key: 'score',
         sourceHeader: '評価',
         evalHeader: '評価',
-        sendHeader: '評価',
         type: 'score_grade'
       },
       {
         key: 'reason',
         sourceHeader: '評価理由',
         evalHeader: '評価理由',
-        sendHeader: '評価理由',
         type: 'text'
       },
       {
         key: 'advice',
         sourceHeader: '改善点',
         evalHeader: '改善点',
-        sendHeader: '改善点',
         type: 'text'
       }
     ],
@@ -1868,7 +1874,6 @@ function normalizeFieldConfig_(field, fallbackIndex) {
     key: String(field && field.key || '').trim(),
     sourceHeader: String(field && field.sourceHeader || '').trim(),
     evalHeader: String(field && field.evalHeader || '').trim(),
-    sendHeader: String(field && field.sendHeader || '').trim(),
     type: String(field && field.type || 'text').trim() || 'text'
   };
 
@@ -1898,10 +1903,6 @@ function getFieldGradeScale_(field, config) {
 
 function getFieldEvalHeader_(field) {
   return String(field && (field.evalHeader || field.sourceHeader) || '').trim();
-}
-
-function getFieldSendHeader_(field) {
-  return String(field && (field.sendHeader || field.sourceHeader) || '').trim();
 }
 
 function normalizeAppConfig_(rawConfig) {
@@ -1970,7 +1971,7 @@ function validateAppConfig_(config) {
   let hasScoreField = false;
 
   config.fields.forEach(function(field) {
-    const sendHeader = getFieldSendHeader_(field);
+    const sendHeader = String(field.sourceHeader || '').trim();
 
     if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(field.key)) {
       throw new Error('項目キーは半角英数字とアンダースコアで入力してください: ' + field.key);
@@ -2045,7 +2046,7 @@ function validateConfigDraft_(config) {
     if (['text', 'date', 'score_grade'].indexOf(field.type || 'text') < 0) throw new Error('未対応の項目タイプです: ' + field.type);
     if (!String(field.sourceHeader || '').trim()) throw new Error('フォーム側ヘッダを入力してください: ' + key);
     if(field.sourceHeader.trim()===SCORING_MANAGEMENT_HEADER)throw new Error('「管理」はシステム専用列です。本文の項目には指定できません。');
-    const sendHeader = getFieldSendHeader_(field);
+    const sendHeader = String(field.sourceHeader || '').trim();
     if (sendHeaders.has(sendHeader)) throw new Error('項目の列名が重複しています: ' + key);
     sendHeaders.add(sendHeader);
   });
@@ -2312,7 +2313,7 @@ function getConfiguredEvalHeaders_(config) {
 function getConfiguredSendHeaders_(config) {
   const headers = SEND_BASE_HEADERS.slice();
   config.fields.forEach(function(field) {
-    headers.push(getFieldSendHeader_(field));
+    headers.push(String(field.sourceHeader || '').trim());
   });
   headers.push(config.replyBodyHeader);
   return uniqueHeaders_(headers);
@@ -2497,7 +2498,7 @@ function buildTemplateLabelMap_(config) {
 
   (config && config.fields || []).forEach(function(field) {
     if (!field || !field.key) return;
-    labels[field.key] = String(field.sendHeader || field.evalHeader || field.sourceHeader || field.key).trim();
+    labels[field.key] = String(field.sourceHeader || field.key).trim();
   });
 
   return labels;
@@ -3300,7 +3301,7 @@ function prepareSendDataUnlocked_() {
     sendRow[sendHeaderMap[config.replyBodyHeader]] = replyBody;
 
     config.fields.forEach(function(field) {
-      const sendHeader = getFieldSendHeader_(field);
+      const sendHeader = String(field.sourceHeader || '').trim();
       if (sendHeader && sendHeaderMap[sendHeader] != null) {
         sendRow[sendHeaderMap[sendHeader]] = context[field.key];
       }

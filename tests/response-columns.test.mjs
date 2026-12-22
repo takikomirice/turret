@@ -11,9 +11,9 @@ function env(){
  c.FormApp={openById:id=>({getDestinationId:()=>ss.getId(),getId:()=>id}),openByUrl:()=>({getId:()=> 'form-one'})};
  const sheet=ss.insertSheet('回答 1-1');sheet.getFormUrl=()=> 'form-one';
  sheet.rows=[['メール','質問','名前','管理','状態'],['kid@example.test','回答','生徒','{"v":1}','済']];
- sheet.validations=[];sheet.validationClears=[];
+ sheet.appliedRules=[];sheet.validationClears=[];
  const range=sheet.getRange.bind(sheet);
- sheet.getRange=(...args)=>Object.assign(range(...args),{setDataValidation(rule){sheet.validations.push({column:args[1],rule});return this;},clearDataValidations(){sheet.validationClears.push(args[1]);return this;}});
+ sheet.getRange=(...args)=>Object.assign(range(...args),{setDataValidation(rule){sheet.appliedRules.push({column:args[1],rule});return this;},clearDataValidations(){sheet.validationClears.push(args[1]);return this;}});
  c.SpreadsheetApp.newDataValidation=()=>({requireValueInList(values){this.values=plain(values);return this;},setAllowInvalid(){return this;},build(){return this.values;}});
  const record=c.saveManagedRecord_({id:'r1',kind:'form',stage:'registered',formId:'form-one',responseSheetId:sheet.getSheetId(),sheetName:sheet.name,label:'1-1',input:{emailHeader:'メール',nameHeader:'名前',statusHeader:'状態',additionalColumns:[]},baseHeaders:['メール','質問'],baseColumnCount:2});
  const raw={recordIds:[record.id],additionalColumns:[{header:'点数',choices:['1','2','3']},{header:'コメント',choices:[]}]};
@@ -33,15 +33,15 @@ test('second step appends evaluation columns, registers fields and preserves ans
  assert.deepEqual(plain(e.c.getConfig_().fields[0]),old);
  assert.equal(e.c.getConfig_().scoreSourceHeader,'点数');
  assert.deepEqual(plain(e.c.getConfig_().fields.map(f=>f.sourceHeader)),['点数','コメント']);
- assert.deepEqual(e.sheet.validations[0],{column:4,rule:['1','2','3']});
+ assert.deepEqual(e.sheet.appliedRules[0],{column:4,rule:['1','2','3']});
  assert.equal(e.isLocked(),false);
 });
 
 test('name-only setup creates free-input columns and preserves existing validation and recorded choices',()=>{
- const e=env();e.apply();const validations=e.sheet.validations.length;e.sheet.validationClears=[];
+ const e=env();e.apply();const validations=e.sheet.appliedRules.length;e.sheet.validationClears=[];
  e.raw.columnNamesOnly=true;e.raw.additionalColumns=[{header:'点数'},{header:'観点'}];
  const p=e.preview();assert.equal(p.columnNamesOnly,true);assert.equal(e.apply().completed,1);
- assert.equal(e.sheet.validations.length,validations);
+ assert.equal(e.sheet.appliedRules.length,validations);
  assert.deepEqual(e.sheet.validationClears,[e.sheet.rows[0].indexOf('観点')+1]);
  const stored=e.c.loadManagedRecord_('r1').input.additionalColumns;
  assert.deepEqual(plain(stored.find(c=>c.header==='点数').choices),['1','2','3']);
@@ -204,8 +204,7 @@ test('form creation and evaluation setup have separate controls and system colum
  const c=ui();const form=vm.runInContext('renderForms()',c);
  assert.doesNotMatch(form,/data-extra-header|data-form-command="add-column"|id="form-statusHeader"/);
  assert.match(form,/管理/);assert.match(form,/状態/);
- const columns=vm.runInContext('renderResponseColumns()',c);
- assert.match(columns,/data-column-target="r1"/);assert.match(columns,/data-form-command="add-column"/);
+ assert.match(form,/data-step="fields"/);
  const fields=vm.runInContext('renderFields()',c);
  assert.doesNotMatch(fields,/<(?:input|select)[^>]*id="formStatusHeader"/);
  assert.match(fields,/状態/);
@@ -218,79 +217,116 @@ test('creation request discards evaluation draft so step one cannot add evaluati
  assert.deepEqual(JSON.parse(vm.runInContext("JSON.stringify(calls.find(c=>c.method==='previewFormSetup').args[0].additionalColumns)",c)),[]);
 });
 
-test('evaluation draft collects selection and names while navigation preserves the form draft',()=>{
- const c=ui();c.document={getElementById:id=>id==='responseColumns'?{}:null,querySelectorAll:selector=>selector==='[data-column-target]'?[{checked:true,dataset:{columnTarget:'r1'}},{checked:false,dataset:{columnTarget:'r2'}}]:selector==='[data-extra-column]'?[{querySelector:sel=>({value:sel==='[data-extra-header]'?'観点':'A,B'})}]:[]};
- vm.runInContext("state.panel='setup';state.step='columns';state.formDraft={description:'保持'};readCurrent();state.step='forms';readCurrent();",c);
- assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(state.columnDraft)',c)),{recordIds:['r1'],additionalColumns:[{header:'観点'}]});
- assert.equal(vm.runInContext('state.formDraft.description',c),'保持');
-});
 
-test('column progress and target list show saved names for current and legacy records',()=>{
- const c=ui();
- vm.runInContext(`state.forms.records[0].input={additionalColumns:[{header:'点数'},{header:'<コメント>'}]};state.forms.records.push({id:'r2',kind:'form',stage:'registered',responseSheetId:2,sheetName:'回答 1-2',input:{gradeHeader:'旧評価',commentHeader:'旧コメント'}});`,c);
- const progress=vm.runInContext("visibleProgress('columns')",c);
- assert.equal(progress.state,'complete');assert.match(progress.detail,/2 \/ 2件/);
- for(const header of ['点数','<コメント>','旧評価','旧コメント'])assert.ok(progress.detail.includes(header));
- const markup=vm.runInContext('renderResponseColumns()',c);
- assert.match(markup,/設定済み：点数、&lt;コメント&gt;/);assert.match(markup,/設定済み：旧評価、旧コメント/);
- assert.doesNotMatch(markup,/<コメント>/);
-});
-
-test('additional column guidance is available through help instead of visible prose',()=>{
- const c=ui(),markup=vm.runInContext('renderResponseColumns()',c);
- assert.match(markup,/data-help-title="追加する列"/);
- assert.match(markup,/data-help-body="[^"]*新しい列は入力した順に追加/);
- assert.doesNotMatch(markup.replace(/<[^>]*>/g,''),/新しい列は入力した順に追加|追加列はメッセージへの取り込みルールにも登録/);
-});
-
-function columnConfirmationUi(e,recordIds=['r1'],additionalColumns=[]){
- const c=ui(),region={textContent:'',dataset:{}},calls=[],nodes={statusRegion:region};
- for(const id of ['workspace','rail','content','stepNav','draftStatus'])nodes[id]={classList:{toggle(){}},innerHTML:'',textContent:''};
- c.clearTimeout=clearTimeout;
- c.document={getElementById:id=>nodes[id]||null,querySelectorAll:()=>[]};
- c.rpc=async(method,...args)=>{
-  calls.push(method);
-  if(method==='getFormConsoleData')return {records:[plain(e.c.loadManagedRecord_('r1'))],defaults:{statusHeader:'状態'},configRevision:e.c.getConfigRevision_(e.c.getConfig_())};
-  if(method==='previewResponseColumns'||method==='applyResponseColumns')return e.c[method](...args);
-  throw Error('Unexpected RPC: '+method);
- };
- c.draft={recordIds,additionalColumns};
- vm.runInContext("state.panel='setup';state.step='columns';state.columnDraft=draft;readCurrent=()=>{};readColumnDraft=()=>{};requireSaved=()=>true;task=async f=>f();confirmAction=async()=>{throw Error('Read-only confirmation must not request writes');};",c);
- return {c,region,calls,nodes};
+function fieldsSave(e, names, create=[], options={}){
+ const c=e.c,config=c.getConfig_();
+ const fields=names.map((name,i)=>config.fields.find(f=>f.sourceHeader===name)||{key:'x'+i,sourceHeader:name,type:'text'});
+ const payload={fields:{fields,scoreSourceHeader:'点数'}};
+ return c.saveSetupSections(payload,c.getConfigRevision_(config),{...options,create,revision:options.revision||c.fetchHeadersFromSources(true).columns.revision});
 }
-
-test('empty addition draft confirms latest saved columns without changing sheets or settings',async()=>{
- const e=env();e.apply();
- const {c,region,calls}=columnConfirmationUi(e),before=JSON.stringify({rows:e.sheet.rows,props:[...e.props]});
- await vm.runInContext("formCommand('preview-columns')",c);
- assert.match(region.textContent,/回答 1-1.*設定済み.*点数、コメント/);
- assert.notEqual(region.dataset.kind,'error');
- assert.deepEqual(calls,['getFormConsoleData']);
- assert.equal(JSON.stringify({rows:e.sheet.rows,props:[...e.props]}),before);
- assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(state.columnDraft)',c)),{recordIds:['r1'],additionalColumns:[]});
+function secondTab(e){
+ const sheet=e.ss.insertSheet('回答 1-2');sheet.rows=[['メール','質問','名前','管理','状態']];sheet.getFormUrl=()=> 'form-two';
+ e.c.FormApp.openByUrl=id=>({getId:()=>id});
+ e.c.saveManagedRecord_({...plain(e.record),id:'r2',formId:'form-two',responseSheetId:sheet.getSheetId(),sheetName:sheet.name,label:'1-2'});
+ return sheet;
+}
+test('列設定の保存で全クラスに作成し、並べ替えても回答・採点値・メモ・設定を保持する',()=>{
+ const e=env(),other=secondTab(e);
+ const before=JSON.stringify(e.sheet.rows);
+ const info=e.c.fetchHeadersFromSources(true);
+ assert.equal(info.columns.count,2);assert.equal(JSON.stringify(e.sheet.rows),before);
+ const names=['点数','質問','講評'];
+ fieldsSave(e,names,['点数','講評']);
+ for(const s of [e.sheet,other])assert.deepEqual(s.rows[0],['メール','質問','名前','点数','講評','管理','状態']);
+ e.sheet.rows[1][3]=0;e.sheet.rows[1][4]='=A2';e.sheet.getRange(2,5).setNote('残す');e.sheet.getRange(2,5).setDataValidations([['規則']]);
+ const saved=fieldsSave(e,['講評','点数','質問']);
+ assert.deepEqual(plain(saved.config.fields.map(f=>f.sourceHeader)),['講評','点数','質問']);
+ assert.deepEqual(e.sheet.rows[1],['kid@example.test','回答','生徒','=A2',0,'{"v":1}','済']);
+ assert.equal(e.sheet.getRange(2,4).getNote(),'残す');assert.equal(e.sheet.getRange(2,4).getDataValidations()[0][0],'規則');
+ assert.deepEqual(other.rows[0],e.sheet.rows[0]);
+ assert.deepEqual(plain(e.c.loadManagedRecord_('r1').input.additionalColumns.map(c=>c.header)),['講評','点数']);
+ fieldsSave(e,['点数','質問']);
+ assert.ok(e.sheet.rows[0].includes('講評'));
+ assert.equal(e.sheet.rows[1][e.sheet.rows[0].indexOf('講評')],'=A2');
 });
-
-test('empty addition draft explains how to add columns on an unconfigured target',async()=>{
- const e=env(),{c,region}=columnConfirmationUi(e);
- await vm.runInContext("formCommand('preview-columns')",c);
- assert.match(region.textContent,/回答 1-1.*未設定/);assert.match(region.textContent,/＋ 列を追加/);
- assert.notEqual(region.dataset.kind,'error');assert.equal(e.sheet.rows[0].length,5);
-});
-
-test('checking saved columns updates visible names and preserves target selection',async()=>{
- const e=env();e.apply();const {c,nodes}=columnConfirmationUi(e);
- vm.runInContext("state.forms.records[0].input={additionalColumns:[{header:'古い表示'}]};render()",c);
- assert.match(nodes.content.innerHTML,/古い表示/);
- await vm.runInContext("formCommand('preview-columns')",c);
- assert.doesNotMatch(nodes.content.innerHTML,/古い表示/);
- assert.match(nodes.content.innerHTML,/設定済み：点数、コメント/);
- assert.match(nodes.content.innerHTML,/data-column-target="r1" checked/);
-});
-
-test('checking saved columns rejects stale targets and still validates blank new column names',async()=>{
- for(const [recordIds,columns] of [[['missing'],[]],[[],[]],[['r1','r1'],[]],[['r1'],[{header:' '}]]]){
-  const e=env(),{c}=columnConfirmationUi(e,recordIds,columns),before=JSON.stringify(e.sheet.rows);
-  await assert.rejects(vm.runInContext("formCommand('preview-columns')",c),/対象|列/);
-  assert.equal(JSON.stringify(e.sheet.rows),before);
+test('古いプレビュー、質問の欠落と重複、予約列、未登録の列で全クラス変更前に止まる',()=>{
+ const e=env(),other=secondTab(e),before=JSON.stringify(e.sheet.rows);
+ const revision=e.c.fetchHeadersFromSources(true).columns.revision;
+ for(const bad of ['名前','質問','管理','状態','メール','タイムスタンプ','=1+1']){
+  assert.throws(()=>fieldsSave(e,['点数',bad],['点数',bad]));
  }
+ assert.throws(()=>fieldsSave(e,['点数','点数'],['点数']));
+ assert.throws(()=>fieldsSave(e,['点数','見つからない質問'],['点数']),/見つからない質問/);
+ other.rows[0][1]='別の質問';
+ assert.throws(()=>fieldsSave(e,['点数'],['点数'],{revision}),/変更|再取得/);
+ assert.throws(()=>fieldsSave(e,['点数','質問'],['点数']),/質問/);
+ assert.equal(JSON.stringify(e.sheet.rows),before);
+ assert.doesNotThrow(()=>e.c.assertNoManagedFormUpdate_());
+});
+test('2クラス目で中断後に再開し、重複追加なしで設定を確定する',()=>{
+ const e=env(),other=secondTab(e);
+ other.beforeWrite=()=>{throw Error('中断')};
+ assert.throws(()=>fieldsSave(e,['点数','講評'],['点数','講評']),/中断/);
+ assert.throws(()=>e.c.assertNoManagedFormUpdate_(),/途中/);
+ assert.equal(e.c.getConfig_().fields.length,1);
+ const pending=e.c.fetchHeadersFromSources(true).columns.pending;
+ assert.ok(pending);
+ other.beforeWrite=null;
+ const result=e.c.resumeCommonColumns(pending);
+ assert.equal(result.config.fields.length,2);
+ assert.deepEqual(other.rows[0],e.sheet.rows[0]);
+ assert.equal(other.rows[0].filter(h=>h==='講評').length,1);
+ assert.doesNotThrow(()=>e.c.assertNoManagedFormUpdate_());
+});
+test('設定保存失敗でも元の判定列を維持し、ブラウザを閉じても再開できる',()=>{
+ const e=env(),save=e.c.saveConfig_;
+ e.c.saveConfig_=()=>{throw Error('書き込み失敗')};
+ assert.throws(()=>fieldsSave(e,['点数','講評'],['点数','講評']),/失敗/);
+ e.c.saveConfig_=save;
+ const pending=e.c.fetchHeadersFromSources(true).columns.pending;
+ assert.throws(()=>e.c.resumeCommonColumns('stale'),/変更|更新/);
+ e.c.resumeCommonColumns(pending);
+ assert.equal(e.c.getConfig_().fields.length,2);
+});
+
+test('送信履歴の本文と状態を列名で保持し、旧列の削除は変更前に拒否する',()=>{
+ const e=env(),c=e.c,send=c.ensureSendSheet_(c.getConfig_());
+ send.rows.push(send.rows[0].map(h=>({'点数':0,'返信本文':'送った本文','送信状態':'済'}[h]??'')));
+ fieldsSave(e,['講評','点数'],['講評','点数']);
+ assert.equal(c.ensureSendSheet_(c.getConfig_()),send);
+ for(const [h,value] of [['送信状態','済'],['返信本文','送った本文'],['点数',0],['講評','']])assert.equal(send.rows[1][send.rows[0].indexOf(h)],value);
+ const before=plain(send.rows);
+ assert.throws(()=>fieldsSave(e,['点数']),/送信履歴/);
+ assert.deepEqual(send.rows,before);
+ assert.doesNotThrow(()=>c.assertNoManagedFormUpdate_());
+});
+
+test('採点設定が列記号だけでも入れ替え後に点数と講評の保存先が逆にならない',()=>{
+ const e=env(),c=e.c;
+ fieldsSave(e,['点数','講評'],['点数','講評']);
+ e.props.set('TURRET_SCORING_CONFIG',JSON.stringify({nameCol:'C',displayCols:['B'],scoreCols:['D'],commentCol:'E'}));
+ fieldsSave(e,['講評','点数']);
+ const cfg=c.scoringLegacyApiGetConfig_();c.scoringValidateResolvedConfig_(cfg,e.sheet,true);
+ assert.equal(cfg.scoreCols[0],'E');assert.equal(cfg.commentCol,'D');
+ assert.equal(cfg.displayCols[0],'B');
+});
+
+test('新規作成に指定していない質問を勝手に作らず、JSONの得点・講評の出力先だけを候補にする',()=>{
+ const e=env(),c=e.c;
+ e.props.set('TURRET_SCORING_CONFIG',JSON.stringify({displayHeaders:['旧質問'],scoreHeaders:['点数'],commentHeader:'講評',ruleOutputSlots:[{header:'講評'}]}));
+ const result=c.fetchHeadersFromSources(true);
+ assert.deepEqual(plain(result.columns.outputs),['点数','講評']);
+ assert.throws(()=>fieldsSave(e,['点数'],['点数','登録なし']),/登録|候補/);
+ assert.doesNotThrow(()=>c.assertNoManagedFormUpdate_());
+});
+
+test('保存失敗を管理画面で案内し、再開前に他の設定で上書きしない',()=>{
+ const e=env(),c=e.c,save=c.saveConfig_;
+ c.saveConfig_=()=>{throw Error('書き込み失敗')};
+ assert.throws(()=>fieldsSave(e,['点数'],['点数']),/失敗/);c.saveConfig_=save;
+ const consoleData=c.getAdminConsoleData();
+ assert.equal(consoleData.progress.find(s=>s.id==='fields').state,'attention');
+ assert.throws(()=>c.saveSetupSection('template',{messageTemplate:'別の本文'},consoleData.revision),/途中/);
+ c.resumeCommonColumns(c.fetchHeadersFromSources(true).columns.pending);
+ assert.equal(c.getConfig_().fields.length,1);
 });

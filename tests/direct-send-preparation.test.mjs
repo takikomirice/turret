@@ -178,13 +178,22 @@ test('pending legacy values retain their column-layout protection', () => {
   assert.throws(() => e.c.validateConfigSheetLayouts_(e.c.normalizeAppConfig_(config)), /列|構成/);
 });
 
-test('direct fields can reuse a source header with distinct send columns', () => {
-  const e = setup();
+test('送信先の別名は使わず、同じ回答を複数の項目に重複登録しない',()=>{
+  const e=setup();
   e.config.fields.push({key:'raw',sourceHeader:'Grade',sendHeader:'元点数',type:'text'});
-  e.config.fields.push({key:'name',sourceHeader:'Name',sendHeader:'回答者名',type:'text',evalHeader:'名前'});
-  e.properties.set('APP_CONFIG', JSON.stringify(e.config));
+  e.properties.set('APP_CONFIG',JSON.stringify(e.config));
+  assert.throws(()=>e.c.validateConfigDraft_(e.config),/重複/);
+  assert.throws(()=>e.c.prepareSendData(),/保存済み設定/);
+});
+
+test('v7.1.0の別名つき設定でも新しい送信列名は回答の見出しと一致する',()=>{
+  const e=setup();
+  e.config.fields[0].sendHeader='別名';
+  e.properties.set('APP_CONFIG',JSON.stringify(e.config));
   e.c.prepareSendData();
-  assert.equal(e.value('元点数'),'5');assert.equal(e.value('回答者名'),'生徒');
+  assert.ok(e.send().rows[0].includes(e.config.fields[0].sourceHeader));
+  assert.ok(!e.send().rows[0].includes('別名'));
+  assert.equal(e.c.getConfig_().fields[0].sendHeader,undefined);
 });
 
 test('ambiguous legacy headers cannot select a different recipient', () => {
@@ -197,10 +206,10 @@ test('ambiguous legacy headers cannot select a different recipient', () => {
 
 test('pending migration rejects ambiguous field mappings even when send headers differ', () => {
   const e = setup();e.legacy();
-  e.config.fields.push({key:'raw',sourceHeader:'Grade',sendHeader:'元点数',type:'text'});
+  e.config.fields.push({key:'raw',sourceHeader:'元点数',evalHeader:'Grade',type:'text'});
   assert.throws(() => e.c.validateConfigSheetLayouts_(e.config), /旧評価データ.*重複/);
   e.properties.set('APP_CONFIG',JSON.stringify(e.config));
-  assert.throws(() => e.c.prepareSendData(), /旧評価データ.*重複/);
+  assert.throws(() => e.c.prepareSendData(), /重複/);
 });
 
 test('extra duplicate recipient column on a populated send sheet is rejected before preparing or sending',()=>{

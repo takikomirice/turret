@@ -91,7 +91,7 @@ test('empty send sheet from initial setup can adapt to later settings without a 
 test('diagnosis rejects ambiguous legacy field mappings before migration',()=>{
   const e=environment(),config=e.c.getConfig_();
   e.sheets.set('評価データ',new AdminSheet('評価データ',[plain(e.c.getConfiguredEvalHeaders_(config)),[sourceId,'回答1',2,'student@example.invalid','生徒','','A']]));
-  config.fields.push({...config.fields[0],key:'raw',sendHeader:'元点数',type:'text'});
+  config.fields.push({...config.fields[0],key:'raw',sourceHeader:'元点数',type:'text'});
   e.props.set('APP_CONFIG',JSON.stringify(config));
   const result=e.run();assert.equal(result.status,'error');
   assert.ok(result.checks.some(c=>/旧評価データ/.test(c.title)&&/重複/.test(c.detail)));

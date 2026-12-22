@@ -182,3 +182,25 @@ test('移行完了後の旧評価データは古い項目列の重複を診断�
  c.prepareSendData();
  assert.equal(queue().rows.length,2);
 });
+
+test('列追加・移動後も同じ回答に採点し、評価を変換して一度だけ返却する',()=>{
+ const {c,answer,ss,run,posts,queue}=setup();
+ answer.getFormUrl=()=> 'form';
+ c.FormApp={openById:()=>({getDestinationId:()=>ss.getId()}),openByUrl:()=>({getId:()=> 'form'})};
+ c.saveManagedRecord_({id:'target',kind:'form',stage:'registered',formId:'form',responseSheetId:answer.getSheetId(),sheetName:answer.name,
+  baseHeaders:['メール','授業の日付を入力してください'],input:{emailHeader:'メール',nameHeader:'名前',statusHeader:'状態',additionalColumns:[{header:'点数',choices:[]}]}});
+ const save=(fields,create)=>c.saveSetupSections({fields:{fields},template:{messageTemplate:'結果：{score}　{comment}'}},
+   c.getConfigRevision_(c.getConfig_()),{create,revision:c.fetchHeadersFromSources(true).columns.revision});
+ const score=c.getConfig_().fields[0],comment={key:'comment',sourceHeader:'講評',type:'text'};
+ save([score,comment],['講評']);
+ c.scoringSetConfig({headerRow:1,startRow:2,nameCol:'B',displayCols:['C'],scoreCols:['D','','','',''],commentCol:'E',ruleOutputSlots:[]});
+ save([comment,score],[]);
+ const target={spreadsheetId:ss.getId(),sheetId:answer.getSheetId()};
+ const result=c.scoringSaveRows({target,rows:[{rowNumber:2,scores:[5,'','','',''],comment:'よい'}]});
+ assert.equal(result.ok,true);
+ const value=h=>answer.rows[1][answer.rows[0].indexOf(h)];
+ assert.equal(value('点数'),5);assert.equal(value('講評'),'よい');
+ run();run();
+ assert.equal(posts.length,1);assert.equal(value('状態'),'済');
+ const q=queue();assert.equal(q.rows[1][q.rows[0].indexOf('返信本文')],'結果：A　よい');
+});

@@ -41,14 +41,10 @@ test('adding or reordering columns keeps the expanded creation form open after a
  assert.match(vm.runInContext("renderForms('prepare')",c),/<details id="formCreateDetails" open>/);
 });
 
-test('extra column up/down moves keep dropdown choices with their header and enforce boundaries',async()=>{
+test('列順の変更で変換表と値の扱いが項目から外れない',()=>{
  const c=model();
-  vm.runInContext("readColumnDraft=()=>{};render=()=>{};state.columnDraft={additionalColumns:[{header:'評価',choices:'1,2,3'},{header:'コメント',choices:''},{header:'観点',choices:'A,B'}]};",c);
- await vm.runInContext("formCommand('column-up','2')",c);
-  assert.equal(vm.runInContext('JSON.stringify(state.columnDraft.additionalColumns)',c),JSON.stringify([{header:'評価',choices:'1,2,3'},{header:'観点',choices:'A,B'},{header:'コメント',choices:''}]));
- await vm.runInContext("formCommand('column-down','0')",c);
- await vm.runInContext("formCommand('column-up','0')",c);
-  assert.equal(vm.runInContext('state.columnDraft.additionalColumns[0].header',c),'観点');
+ vm.runInContext("state.data={config:{fields:[{key:'a',gradeScale:[{from:'1',to:'A'}],type:'score_grade'},{key:'b'}]}};readCurrent=()=>{};render=()=>{};moveField(0,1);moveField(1,2)",c);
+ assert.deepEqual(JSON.parse(vm.runInContext("JSON.stringify(draftValue('fields').fields)",c)),[{key:'b'},{key:'a',gradeScale:[{from:'1',to:'A'}],type:'score_grade'}]);
 });
 
 test('form update and resume controls distinguish finished forms from interrupted updates',()=>{
@@ -139,7 +135,7 @@ test('console is modeless so sheet tables can be edited', () => {
   assert.equal(existsSync('Sidebar.html'), false);
 });
 test('guided console offers every step, local JSON files, and accessible confirmation', () => {
-  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(steps.map(s=>s.id))', model())), ['prepare','classes','forms','columns','sources','fields','template','publish','automation']);
+  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(steps.map(s=>s.id))', model())), ['prepare','classes','forms','fields','sources','template','publish','automation']);
   assert.match(html,/data-panel="setup"[^>]*>設定<\/button>/);
   assert.doesNotMatch(html,/data-panel="forms"/);
   assert.match(html, /<dialog[^>]+id="confirmDialog"/);
@@ -630,7 +626,7 @@ test('grade conversion draft preserves empty and custom scales, with legacy migr
 
 test('grade scale is saved with the fields section and used in token examples',async()=>{
  const c=interactiveModel();
- vm.runInContext("state.data.config.gradeScale=[];const fields=draftValue('fields');fields.gradeScale=[{from:'1',to:'再提出'}];fields.fields=[{key:'grade',sourceHeader:'結果',type:'score_grade'}];putDraft('fields',fields);",c);
+ vm.runInContext("state.columns={legacy:[],outputs:[],known:[],revision:'layout'};state.headersRevision=state.data.revision;state.data.config.gradeScale=[];const fields=draftValue('fields');fields.gradeScale=[{from:'1',to:'再提出'}];fields.fields=[{key:'grade',sourceHeader:'結果',type:'score_grade'}];putDraft('fields',fields);",c);
  assert.equal(vm.runInContext("tokenItems().find(t=>t.key==='grade').example",c),'再提出');
  await vm.runInContext("saveSection('fields')",c);
  assert.equal(vm.runInContext('calls[0].args[1].gradeScale[0].to',c),'再提出');
@@ -907,28 +903,14 @@ test('form columns start empty and class guidance disables preparation until sel
  const markup=vm.runInContext('renderForms()',c);
  assert.match(markup,/クラスを選択してください/);assert.match(markup,/data-step="classes"/);
  assert.match(markup,/data-form-command="preview"[^>]*disabled/);
- assert.match(markup,/data-step="columns"/);
- assert.match(vm.runInContext('renderResponseColumns()',c),/総合/);
+ assert.match(markup,/data-step="fields"/);
  assert.doesNotMatch(markup,/id="form-gradeHeader"|id="form-commentHeader"|id="form-gradeChoices"/);
 });
 
-test('custom columns render escaped names without input-domain controls',()=>{
- const c=model();vm.runInContext("state.forms={classes:[{courseId:'1',className:'化学'}],defaults:{},records:[]};state.columnDraft=defaultColumnDraft();state.columnDraft.additionalColumns=[{header:'<観点>',choices:'1,2,3'}]",c);
- const markup=vm.runInContext('renderResponseColumns()',c);
- assert.match(markup,/&lt;観点&gt;/);assert.match(markup,/data-extra-header/);assert.doesNotMatch(markup,/data-extra-choices/);
- assert.match(markup,/data-form-command="add-column"/);assert.match(markup,/data-form-command="remove-column"/);
+test('フォーム作成画面から統合した列設定を開ける',()=>{
+ const c=model();vm.runInContext("state.forms={classes:[{courseId:'1',className:'化学'}],defaults:{},records:[]}",c);
  assert.match(vm.runInContext('renderForms()',c),/data-class-label="1"/);
-});
-
-test('add and remove custom columns preserve current inputs without invoking a server mutation',async()=>{
- const c=interactiveModel();
- vm.runInContext("state.forms={defaults:{},classes:[],records:[]};state.columnDraft=defaultColumnDraft();state.columnDraft.additionalColumns=[{header:'理解',choices:'1,2'},{header:'表現',choices:''}];readColumnDraft=()=>{};const focused=[];document={getElementById:id=>({focus:()=>focused.push(id)})}",c);
- await vm.runInContext("formCommand('add-column')",c);
- assert.equal(vm.runInContext('state.columnDraft.additionalColumns.length',c),3);
- assert.equal(vm.runInContext('focused[0]',c),'extra-header-2');
- await vm.runInContext("formCommand('remove-column','1')",c);
- assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(state.columnDraft.additionalColumns)',c)),[{header:'理解',choices:'1,2'},{header:''}]);
- assert.equal(vm.runInContext('calls.length',c),0);
+ assert.doesNotMatch(vm.runInContext('renderForms()',c),/data-extra-header|data-column-target/);
 });
 
 test('form draft collects labels and leaves evaluation columns for the separate step',()=>{

@@ -102,9 +102,23 @@ button.context-help:focus-visible{outline:2px solid var(--focus);outline-offset:
 .instruction p{font-size:13px}
 .form-footer{display:flex;align-items:center;gap:13px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
 .form-footer .help{flex:1;margin:0}
-.field-card{padding:8px 10px;background:var(--field-bg);border:1px solid var(--line);border-radius:4px;margin:8px 0}
-.field-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.field-card label{font-size:12px}
+.field-editor{overflow:auto}
+#fieldsContainer{min-width:560px}
+.field-line{display:grid;align-items:center;grid-template-columns:32px minmax(160px,1.25fr) minmax(100px,1fr) minmax(145px,1fr) 32px;gap:8px}
+.field-line>*{min-width:0}
+.field-line button{padding:6px}
+.field-grip{cursor:grab;color:var(--muted);font-size:18px;line-height:1.2}
+.field-labels{font-size:13px;font-weight:600;color:var(--muted);padding-top:12px}
+.field-card{border-bottom:1px solid var(--line);padding:8px 0}
+.field-card details{margin:4px 0 0 40px;font-size:12px;color:var(--muted)}
+.field-card summary{display:list-item;cursor:pointer}
+.field-drop{outline:2px solid var(--teal);outline-offset:-2px;background:var(--wash)}
+.creating{position:relative}
+.creating input{padding-right:64px;border-color:var(--teal)}
+.creating small{position:absolute;right:8px;top:50%;transform:translateY(-50%);color:var(--teal);pointer-events:none}
+.missing-header{color:var(--red)}
+.sr-field{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+#field-blank{margin:10px 0;color:var(--teal)}
 .field-card details{margin-top:10px}
 summary{cursor:pointer;color:var(--teal);font-size:12px}
 .token-list{display:grid;gap:6px;margin-top:10px}
@@ -239,9 +253,8 @@ const steps = [
  {id:'prepare',title:'シートを準備',subtitle:'新規作成・JSONの再利用'},
  {id:'classes',title:'クラスと生徒',subtitle:'対象の選択・名簿の取得'},
  {id:'forms',title:'フォームを準備',subtitle:'ひな形・クラス別作成'},
- {id:'columns',title:'評価・コメント列',subtitle:'回答列を追加'},
+ {id:'fields',title:'列の設定',subtitle:'追加・順序・変換'},
  {id:'sources',title:'回答先と通知先',subtitle:'通知先・通知利用の確認'},
- {id:'fields',title:'列と項目',subtitle:'列の役割・評価の変換'},
  {id:'template',title:'メッセージ',subtitle:'本文と差し込み'},
  {id:'publish',title:'資料を投稿',subtitle:'配布・受付管理'},
  {id:'automation',title:'自動実行',subtitle:'日本時間・開始と停止'}
@@ -254,7 +267,7 @@ const copy = value => JSON.parse(JSON.stringify(value));
 function progressFor(id) { return ((state.data&&state.data.progress)||[]).find(item=>item.id===id)||{id,state:'pending',detail:'未確認'}; }
 function automationReady() { return !!state.data&&!state.data.recoveryRequired&&!state.data.configParseError&&state.data.ready!==false&&requiredSteps.every(id=>progressFor(id).state==='complete'); }
 function visibleProgress(id){
-  if(id==='columns'){const records=(state.forms&&state.forms.records||[]).filter(r=>r.kind==='form'),pending=records.some(r=>r.columnSetup),configured=records.filter(r=>configuredColumnHeaders(r).length),headers=[...new Set(configured.flatMap(configuredColumnHeaders))];return {id,state:pending?'attention':configured.length?'complete':'pending',detail:pending?'列の設定を再開してください':configured.length?'列を設定済み：'+configured.length+' / '+records.length+'件。設定済みの列：'+headers.join('、'):'必要な評価・コメント列を、フォーム作成後に追加します。既存の列と値は保持します。'};}
+ if(id==='fields'&&state.columns?.pending)return {id,state:'attention',detail:'列の設定を再開してください。'};
  if(['forms','publish'].includes(id)&&state.formsError&&showsFormData())return {id,state:'attention',detail:'最新情報を取得できません。手順を開いて再取得してください。'};
  if(id==='forms'||id==='publish'){const progress=!state.formsStale&&state.forms&&state.forms.setupProgress&&state.forms.setupProgress[id]||progressFor(id);if(id==='forms'&&state.data&&(state.data.mappingNeeded||count('mappings'))&&progressFor('mapping').state!=='complete')return {id,state:'attention',detail:progressFor('mapping').detail};return progress;}
  if(id!=='classes')return progressFor(id);
@@ -373,10 +386,10 @@ function formItem(id,label,value,help) {
 }
 function saveFooter(section) { return '<div class="form-footer">'+button('この手順を保存','data-save="'+section+'"',true)+helpButton('設定の保存','未完成でも保存できます。')+button('入力を戻す','data-discard="'+section+'"')+'</div>'; }
 function headerInput(id,label,value,help) { return '<div>'+helpLabel(id,label,help)+'<select id="'+id+'">'+headerOptions(value)+'</select></div>'; }
-function headerOptions(value) {
+function headerOptions(value,allowCreate=false) {
  const reserved=['管理',state.data&&state.data.config&&state.data.config.formStatusHeader||'送信状態'];
- const headers=Array.from(new Set([value].concat(state.headers||[]).filter(h=>typeof h==='string'&&h&&!reserved.includes(h))));
- return '<option value="">列を選択</option>'+headers.map(h=>'<option value="'+esc(h)+'"'+(h===value?' selected':'')+'>'+esc(h)+'</option>').join('');
+ const headers=Array.from(new Set([value].concat(state.headers||[],draftValue('fields').fields.map(f=>f.sourceHeader)).filter(h=>typeof h==='string'&&h&&!reserved.includes(h))));
+ return '<option value="">列を選択</option>'+(allowCreate?'<option data-new value="">＋ 新規作成…</option>':'')+headers.map(h=>'<option value="'+esc(h)+'"'+(h===value?' selected':'')+'>'+esc(h)+'</option>').join('');
 }
 
 /** 候補取得の結果を反映するときも、編集中の列選択と変換ルールを保持する。 */
@@ -384,8 +397,9 @@ function refreshHeadersInBackground(force=false){
  if(state.headersLoadingPromise)return state.headersLoadingPromise;
  if(!state.data || (!force&&state.headersRevision===state.data.revision))return Promise.resolve();
  const revision=state.data.revision;state.headersLoading=true;state.headersError='';
- state.headersLoadingPromise=Promise.resolve(state.formsLoadingPromise).then(()=>rpc('fetchHeadersFromSources')).then(result=>{
+ state.headersLoadingPromise=Promise.resolve(state.formsLoadingPromise).then(()=>rpc('fetchHeadersFromSources',true)).then(result=>{
   if(state.data.revision!==revision)return;
+  state.columns=result.columns;
   state.headers=result.headers||[];state.headersRevision=revision;state.headersError=(result.warnings||[]).join('\n');
  }).catch(error=>{state.headersError=String(error.message||error);}).finally(()=>{
   state.headersLoading=false;state.headersLoadingPromise=null;
@@ -414,7 +428,6 @@ function renderStep(id) {
  if(id==='prepare')return '<div class="actions prepare-actions">'+button('必要なシートを準備','data-action="initialize"',true)+button('前の設定を再利用(JSON)','data-panel="settings"')+'</div>';
  if(id==='classes')return '<div class="card"><div class="stats">'+stat('クラス',count('classes'))+stat('選択中',count('selectedClasses'))+stat('生徒',count('students'))+'</div>'+actionRow('1　クラス一覧を取得','取得時にクラス名の数字順で整列します。','classes','取得・更新')+'<div class="action-row"><div><h3>2　対象クラスを選択</h3><p>シートの「同期対象(1)」に 1 を入力</p></div>'+sheetButton('classes','クラス一覧を開く')+'</div>'+actionRow('3　選んだクラスの生徒を取得',progressFor('students').detail||'','students','生徒を取得・更新')+'<p class="help">生徒はクラス別・出席番号順（空欄は名前順）で整列します。転退学者は生徒一覧の「除外(1)」に 1 を入力してください。再取得後も除外を保持し、送信・名前補完・成績出力の対象から外します。行を削除しただけの場合は、Classroomに登録が残っていると再取得で戻ります。</p><div class="actions">'+sheetButton('students','生徒一覧を確認')+button('選択状態を更新','data-command="refresh"')+'</div><p class="help">並べ替えは各シート上で行ってください。手編集後は「選択状態を更新」で管理画面へ反映します。生徒の再取得時はNoを連番で振り直します。</p></div>';
  if(id==='forms')return renderForms('prepare');
- if(id==='columns')return renderResponseColumns();
  if(id==='publish')return renderForms('publish');
  if(id==='sources'){const c=draftValue(id),hasRecipients=c.reminderTo.some(v=>v.trim());return '<div class="card"><p class="help">フォームの回答先は、この運用スプレッドシートへ自動接続します。</p><div class="help-label"><label>未採点リマインダー/エラーの通知先メールアドレス</label>'+helpButton('未採点リマインダー/エラーの通知先メールアドレス','未採点・送信待ち・要確認の件数を担当者へメールで知らせる通知先です。生徒へのClassroom返却先には使いません。自動通知するには「自動実行」でリマインダーを有効にしてください。登録は任意です。利用しない場合は下の確認にチェックして保存してください。')+'</div>'+sourceEntries('reminderTo',c.reminderTo,'メールアドレス',false)+'<label class="check-line"><input type="checkbox" id="reminderOptOutConfirmed"'+(c.reminderOptOutConfirmed&&!hasRecipients?' checked':'')+(hasRecipients?' disabled':'')+'> メール通知を利用しないことを確認しました</label><p class="help">通知先を登録するか、利用しないことを確認してから「この手順を保存」を押してください。</p>'+saveFooter(id)+'</div>';}
  if(id==='fields')return renderFields();
@@ -431,9 +444,32 @@ function renderMapping(){
  return progressFor('mapping').state==='complete'?'<details><summary>クラスの割り当てを確認・変更</summary>'+card+'</details>':card;
 }
 function sheetHelp(){return '<p class="help">この画面を移動してシートを編集できます。閉じた場合は「自動送信システム」メニューから開き直し、「状態を更新」してください。</p>';}
+function columnMessages(){
+ const info=state.columns;
+ if(!info)return '';
+ let html=info.pending?'<p class="notice">全クラスへの反映が途中です。'+button('列の設定を再開','data-command="resume-common"')+'</p>':'';
+ for(const r of info.legacy)html+='<p class="notice">'+esc(r.label)+'：'+button('列の設定を再開','data-form-command="resume-columns" data-record="'+esc(r.id)+'"')+'</p>';
+ const planned=Object.entries(info.missing).filter(([h])=>info.known.includes(h)||info.outputs.includes(h));
+ if(planned.length)html+='<p class="notice">作成予定（保存時に不足分のみ追加）　'+planned.map(([h,n])=>esc(h)+'（'+n+'クラス）').join('、')+'</p>';
+ return html;
+}
+
 function renderFields(){
-  const c=draftValue('fields');
-  return '<div class="card">'+helpHeading('列の役割','回答シートにある列名をプルダウンから選択します。保存済みの列名も候補に残します。')+'<div class="actions">'+button('回答シートから列名候補を取得','data-command="headers"')+'<span class="help">'+(state.headersLoading?'列名候補を取得しています…':state.headers.length+'件の候補')+'</span></div>'+(state.headersError?'<p class="notice">'+esc(state.headersError)+'</p>':'')+'<hr class="divider"><p class="help">システム専用列：管理 / '+esc(c.formStatusHeader||'送信状態')+'（自動作成・列名変更不可）</p><div class="grid field-grid">'+headerInput('emailHeader','生徒メールの列',c.emailHeader,'回答者を名簿と照合します。')+headerInput('studentNameHeader','生徒名の列',c.studentNameHeader,'取り込んだ回答の名前表示に使います。')+headerInput('scoreSourceHeader','採点済みを判定する列',c.scoreSourceHeader,'空でない回答を取り込みます。下の項目にも追加します。')+'</div><p class="help">本文の保存列：'+esc(c.replyBodyHeader||'返信本文')+'（固定）</p></div><div class="card">'+helpHeading('各列のメッセージへの取り込みルール','メッセージ本文に差し込む項目を、ここで登録します。授業の日付や生徒の回答文など、回答シートの列を選んで追加できます。\n\n差し込み名は半角英数字・アンダースコア。値をそのまま使うか、項目ごとに変換するかを設定できます。')+'<p class="help">メッセージに使う列を選び、値をそのまま使うか、変換するかを設定します。</p><div id="fieldsContainer">'+c.fields.map(fieldCard).join('')+(c.fields.length?'':'<p class="notice">項目はまだありません。「項目を追加」から始めてください。</p>')+'</div><div class="actions">'+button('＋ 項目を追加','data-command="add-field"')+'</div>'+renderGradeScale()+saveFooter('fields')+'</div>';
+ if(state.columns?.pending)return columnMessages();
+ const c=draftValue('fields');
+ const roles=headerInput('emailHeader','生徒メールの列',c.emailHeader,'回答者を名簿と照合します。')+
+  headerInput('studentNameHeader','生徒名の列',c.studentNameHeader,'取り込んだ回答の名前表示に使います。')+
+  headerInput('scoreSourceHeader','採点済みを判定する列',c.scoreSourceHeader,'空でない回答を取り込みます。項目に未登録なら自動で追加します。');
+ const add='<div class="field-line"><span></span><select id="field-blank" aria-label="取り込み項目を追加">'+headerOptions('',true)+'</select></div>';
+ return columnMessages()+'<section class="card"><div class="compact-heading">'+helpHeading('列の役割','全クラスで共通の列を使います。保存済みの列名も候補に残します。')+
+  button('回答シートから列名候補を取得','data-command="headers"')+'</div>'+
+  (state.headersError?'<p class="notice">'+esc(state.headersError)+'</p>':'')+
+  '<div class="grid field-grid">'+roles+'</div><p class="help">'+(state.headersLoading?'列名候補を取得しています…　':'')+
+  'システム専用列：管理 / '+esc(c.formStatusHeader||'送信状態')+'（自動作成・列名変更不可）　本文の保存列：'+esc(c.replyBodyHeader||'返信本文')+'（固定）</p></section>'+
+  '<section class="card">'+helpHeading('各列のメッセージへの取り込みルール','最下行で既存の列を選ぶか「新規作成」で列名を入力します。差し込み名は半角英数字とアンダースコアで指定します。同名の既存列と回答・採点値・入力規則は保持します。× は取り込みの解除だけで、作成済みの列と回答は残ります。')+
+  '<p class="help">最下行で項目を追加できます。左端をドラッグして並べ替えると、保存時に全クラスの追加列がこの順に並びます。フォームの質問順は変わりません。</p>'+
+  '<div class="field-editor"><div id="fieldsContainer"><div class="field-line field-labels"><span></span><span>回答シートの列名</span><span>差し込み名</span><span>値の扱い</span></div>'+
+  c.fields.map(fieldCard).join('')+add+'</div></div>'+renderGradeScale()+saveFooter('fields')+'</section>';
 }
 function gradeExample(field){const scale=effectiveScale(field);return scale.length?scale[0].to:'元の評価値';}
 function effectiveScale(field){return field&&Array.isArray(field.gradeScale)?field.gradeScale:draftValue('fields').gradeScale;}
@@ -452,11 +488,107 @@ function renderFieldScale(field,index){
  return '<details class="field-scale" data-scale-details="'+index+'"'+(state.openGrades.includes(index)?' open':'')+'><summary>評価の変換：'+esc(scaleSummary(effectiveScale(field)))+(own?'':'（共通）')+'</summary><div class="actions">'+button(own?'共通の変換表を使う':'この項目専用に変更','data-scale-mode="'+index+'"')+'</div>'+(own?gradeRows(field.gradeScale,index)+'<div class="actions">'+button('＋ 変換を追加','data-add-field-grade="'+index+'"')+'</div>':''+helpButton('項目別の評価変換','下の共通の変換表を使います。専用に変更すると、項目ごとに編集できます。')+'')+'</details>';
 }
 function fieldCard(field,index){
- const input=(name,label,hint)=>'<div><label for="field-'+index+'-'+name+'">'+label+'</label>'+(name==='sourceHeader'?'<select id="field-'+index+'-'+name+'" data-field-prop="'+name+'">'+headerOptions(field[name])+'</select>':'<input id="field-'+index+'-'+name+'" data-field-prop="'+name+'" value="'+esc(field[name]||'')+'"'+(hint?' placeholder="'+esc(hint)+'"':'')+'>')+'</div>';
- return '<div class="field-card" data-field-index="'+index+'" data-custom-grade-rendered="'+(field.type==='score_grade'&&Array.isArray(field.gradeScale))+'"><div class="field-heading"><h3>項目 '+(index+1)+'</h3>'+button('削除','data-remove-field="'+index+'" aria-label="項目'+(index+1)+'を削除"')+'</div><div class="grid field-grid">'+input('sourceHeader','回答シートの列名')+input('key','差し込み名','例：feedback')+'<div><label for="field-'+index+'-type">値の扱い</label><select id="field-'+index+'-type" data-field-prop="type">'+[['text','文字（そのまま）'],['date','日付'],['score_grade','評価（段階に変換）']].map(t=>'<option value="'+t[0]+'"'+((field.type||'text')===t[0]?' selected':'')+'>'+t[1]+'</option>').join('')+'</select></div></div>'+renderFieldScale(field,index)+'<details><summary>保存先の列名を指定する（任意）'+helpButton('保存先の列名','空欄なら回答シートと同じ列名を使います。')+'</summary><div class="grid two">'+(count('legacyPending')?input('evalHeader','旧評価データの列名（移行用）'):'')+input('sendHeader','送信シートの列名')+'</div></details></div>';
+ const name=field.sourceHeader||'',prefix='field-'+index+'-',id=prefix+'sourceHeader';
+ const missing=state.columns&&state.columns.missing[name];
+ const pending=missing&&(state.columns.known.includes(name)||state.columns.outputs.includes(name));
+ const source=field.creating?'<div class="creating"><input id="'+id+'" data-field-prop="sourceHeader" aria-label="新しい列名" maxlength="150" placeholder="新しい列名" value="'+esc(name)+'"><small>作成予定</small></div>':
+  '<select id="'+id+'" data-field-prop="sourceHeader">'+headerOptions(name,true)+'</select>';
+ const types=[['text','文字（そのまま）'],['date','日付'],['score_grade','評価（段階に変換）']];
+ return '<div class="field-card" data-field-index="'+index+'" data-custom-grade-rendered="'+(field.type==='score_grade'&&Array.isArray(field.gradeScale))+'">'+
+  '<div class="field-line"><button type="button" class="field-grip" draggable="true" aria-label="項目'+(index+1)+'を移動" title="ドラッグまたは上下キーで移動">⠿</button>'+
+  '<div><label class="sr-field" for="'+id+'">回答シートの列名</label>'+source+'</div>'+
+  '<input id="'+prefix+'key" aria-label="差し込み名" data-field-prop="key" value="'+esc(field.key)+'" placeholder="例：feedback">'+
+  '<select aria-label="値の扱い" data-field-prop="type">'+types.map(([v,label])=>'<option value="'+v+'"'+((field.type||'text')===v?' selected':'')+'>'+label+'</option>').join('')+'</select>'+
+  button('×','data-remove-field="'+index+'" aria-label="項目'+(index+1)+'を取り込みから外す"')+'</div>'+
+  (missing&&!pending&&!field.creating?'<p class="help missing-header">'+missing+'クラスで不足しています。質問名を選び直すか、追加列なら「新規作成」を選んでください。</p>':'')+
+  renderFieldScale(field,index)+'</div>';
+}
+
+function appendField(draft,name,creating){
+ let n=1;
+ while(draft.fields.some(f=>f.key==='field_'+n))n++;
+ const field={sourceHeader:name,key:'field_'+n,type:'text',evalHeader:''};
+ if(creating)field.creating=true;
+ draft.fields.push(field);
+}
+
+function fieldChange(target){
+ if(target.dataset.fieldProp==='type'){render();return;}
+ if(state.step!=='fields'||state.panel!=='setup')return;
+ const d=draftValue('fields');
+ if(target.id==='scoreSourceHeader'){
+  if(!target.value||d.fields.some(f=>f.sourceHeader===target.value))return;
+  appendField(d,target.value,false);
+ }else if(target.id==='field-blank'){
+  const creating=target.selectedOptions[0].hasAttribute('data-new');
+  if(!creating&&!target.value)return;
+  appendField(d,target.value,creating);
+ }else if(target.dataset.fieldProp==='sourceHeader'){
+  if(target.tagName==='INPUT'){updateFieldOptions(d);return;}
+  const index=Number(target.closest('[data-field-index]').dataset.fieldIndex);
+  const f=d.fields[index];
+  if(target.selectedOptions[0].hasAttribute('data-new')){
+   f.creating=true;
+   f.sourceHeader=target.querySelector('option[selected]')?.value||'';
+   if(state.headers.includes(f.sourceHeader))f.sourceHeader='';
+  }
+  putDraft('fields',d);render();
+  if(f.creating)$('field-'+index+'-sourceHeader').focus();
+  return;
+ }else return;
+ putDraft('fields',d);render();
+ const last=d.fields.length-1;
+ $('field-'+last+'-'+(d.fields[last].creating?'sourceHeader':'key')).focus();
+}
+
+function updateFieldOptions(d){
+ const judge=$('scoreSourceHeader');
+ if(judge)judge.innerHTML=headerOptions(d.scoreSourceHeader);
+}
+
+function moveField(from,to){
+ readCurrent();
+ const d=draftValue('fields');
+ if(!Number.isInteger(from)||!Number.isInteger(to)||from===to||Math.min(from,to)<0||Math.max(from,to)>=d.fields.length)return;
+ d.fields.splice(to,0,d.fields.splice(from,1)[0]);
+ state.openGrades=[];putDraft('fields',d);render();
+}
+
+function bindFieldOrder(){
+ let from=null;
+ const row=e=>e.target.closest?.('[data-field-index]');
+ function reset(){
+  from=null;
+  document.querySelectorAll('.field-drop').forEach(el=>el.classList.remove('field-drop'));
+ }
+ document.addEventListener('dragstart',e=>{
+  if(state.busy||!e.target.matches?.('.field-grip'))return;
+  from=Number(row(e).dataset.fieldIndex);
+  e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(from));
+ });
+ document.addEventListener('dragover',e=>{
+  const el=row(e);
+  if(from===null||!el)return;
+  e.preventDefault();
+  document.querySelector('.field-drop')?.classList.remove('field-drop');
+  el.classList.add('field-drop');
+ });
+ document.addEventListener('drop',e=>{
+  if(from===null)return;
+  e.preventDefault();
+  const start=from,el=row(e);reset();
+  if(el&&!state.busy)moveField(start,Number(el.dataset.fieldIndex));
+ });
+ document.addEventListener('dragend',reset);
+ document.addEventListener('keydown',e=>{
+  if(state.busy||!['ArrowUp','ArrowDown'].includes(e.key)||!e.target.matches?.('.field-grip'))return;
+  e.preventDefault();
+  const i=Number(row(e).dataset.fieldIndex),to=i+(e.key==='ArrowUp'?-1:1);
+  moveField(i,to);document.querySelector('[data-field-index="'+to+'"] .field-grip')?.focus();
+ });
 }
 function tokenItems(){
- return [{key:'student_name',label:'生徒の名前',source:'生徒一覧・名前',example:'山田 はな'},{key:'class_name',label:'クラス名',source:'生徒一覧・クラス名',example:'1年A組'},{key:'course_id',label:'ClassroomのコースID',source:'生徒一覧・コースID',example:'123456789'},{key:'row_no',label:'送信の通し番号',source:'送信シート・No',example:'1'}].concat(draftValue('fields').fields.filter(f=>f.key).map(f=>({key:f.key,label:f.sendHeader||f.evalHeader||f.sourceHeader||'取り込み項目',source:'回答シート・'+f.sourceHeader,example:f.type==='date'?'2026/04/01':f.type==='score_grade'?gradeExample(f):'確認用の値'})));
+ return [{key:'student_name',label:'生徒の名前',source:'生徒一覧・名前',example:'山田 はな'},{key:'class_name',label:'クラス名',source:'生徒一覧・クラス名',example:'1年A組'},{key:'course_id',label:'ClassroomのコースID',source:'生徒一覧・コースID',example:'123456789'},{key:'row_no',label:'送信の通し番号',source:'送信シート・No',example:'1'}].concat(draftValue('fields').fields.filter(f=>f.key).map(f=>({key:f.key,label:f.sourceHeader||'取り込み項目',source:'回答シート・'+f.sourceHeader,example:f.type==='date'?'2026/04/01':f.type==='score_grade'?gradeExample(f):'確認用の値'})));
 }
 function renderTemplate(){
  return '<div class="grid two template-grid"><div class="card">'+helpLabel('messageTemplate','生徒に送る本文','候補から {student_name} などを挿入できます。値が空の項目は対応する行が省略されます。')+'<textarea id="messageTemplate" class="template-box" rows="8" placeholder="ここに本文を入力してください">'+esc(draftValue('template').messageTemplate)+'</textarea><div class="actions">'+'<span class="help">入力に合わせて仕上がりを自動更新します。</span>'+button('プレビューを更新','data-command="preview"')+'</div></div><div class="card">'+helpHeading('差し込み候補','候補を押すと、本文のカーソル位置に挿入します。')+'<div class="token-list">'+tokenItems().map(t=> '<div class="token-row"><button type="button" class="token" data-token="'+esc(t.key)+'"><strong>{'+esc(t.key)+'}</strong><span>'+esc(t.label)+'</span></button>'+helpButton(t.label,'差し込み名：{'+t.key+'}\n取得元：'+t.source+'\n例：'+t.example)+'</div>').join('')+'</div></div></div><div class="card"><h3>仕上がりの確認 <span class="tag">架空のデータ・送信しません</span></h3><pre class="preview'+(state.preview?'':' preview-empty')+'" id="previewText">'+esc(state.preview?state.preview.text:'仕上がりを更新しています…')+'</pre><p class="help" id="previewStatus" role="status" aria-live="polite">入力に合わせて自動更新します。</p><p class="help" id="previewWarnings" hidden></p>'+saveFooter('template')+'</div>';
@@ -537,11 +669,10 @@ function readCurrent(){
  readFormSettingsDraft();
  readScheduleDrafts();
  if(state.panel==='setup'&&state.step==='forms'){readFormDraft();return;}
- if(state.panel==='setup'&&state.step==='columns'){readColumnDraft();return;}
  if(state.panel!=='setup'||!state.data)return;
  const id=state.step,val=key=>$(key).value;
  if(id==='sources'){const c=draftValue(id),reminderTo=Array.from(document.querySelectorAll('[data-source-entry="reminderTo"]')).flatMap(el=>lines(el.value)),optOut=$('reminderOptOutConfirmed');if(reminderTo.length)optOut.checked=false;optOut.disabled=!!reminderTo.length;c.reminderTo=reminderTo;c.reminderOptOutConfirmed=!reminderTo.length&&optOut.checked;putDraft(id,c);}
-  if(id==='fields'){const base=sectionBase('fields'),p={formStatusHeader:base.formStatusHeader,replyBodyHeader:base.replyBodyHeader||'返信本文'};['emailHeader','studentNameHeader','scoreSourceHeader'].forEach(key=>p[key]=val(key).trim());p.fields=Array.from(document.querySelectorAll('[data-field-index]')).map(row=>{const old=draftValue('fields').fields[Number(row.dataset.fieldIndex)]||{},f={evalHeader:old.evalHeader||''};if(Array.isArray(old.gradeScale))f.gradeScale=copy(old.gradeScale);row.querySelectorAll('[data-field-prop]').forEach(el=>f[el.dataset.fieldProp]=el.value.trim());if(f.type==='score_grade'&&row.dataset.customGradeRendered==='true'&&Array.isArray(f.gradeScale))f.gradeScale=Array.from(row.querySelectorAll('[data-field-grade]')).map(r=>({from:r.querySelector('[data-grade-prop="from"]').value.trim(),to:r.querySelector('[data-grade-prop="to"]').value.trim()}));return f;});p.gradeScale=Array.from(document.querySelectorAll('[data-grade-index]')).map(row=>({from:row.querySelector('[data-grade-prop="from"]').value.trim(),to:row.querySelector('[data-grade-prop="to"]').value.trim()}));putDraft(id,p);}
+  if(id==='fields'&&!state.columns?.pending){const base=sectionBase('fields'),p={formStatusHeader:base.formStatusHeader,replyBodyHeader:base.replyBodyHeader||'返信本文'};['emailHeader','studentNameHeader','scoreSourceHeader'].forEach(key=>p[key]=val(key).trim());p.fields=Array.from(document.querySelectorAll('[data-field-index]')).map(row=>{const old=draftValue('fields').fields[Number(row.dataset.fieldIndex)]||{},f={evalHeader:old.evalHeader||''};if(old.creating)f.creating=true;if(Array.isArray(old.gradeScale))f.gradeScale=copy(old.gradeScale);row.querySelectorAll('[data-field-prop]').forEach(el=>f[el.dataset.fieldProp]=el.value.trim());if(f.type==='score_grade'&&row.dataset.customGradeRendered==='true'&&Array.isArray(f.gradeScale))f.gradeScale=Array.from(row.querySelectorAll('[data-field-grade]')).map(r=>({from:r.querySelector('[data-grade-prop="from"]').value.trim(),to:r.querySelector('[data-grade-prop="to"]').value.trim()}));return f;});p.gradeScale=Array.from(document.querySelectorAll('[data-grade-index]')).map(row=>({from:row.querySelector('[data-grade-prop="from"]').value.trim(),to:row.querySelector('[data-grade-prop="to"]').value.trim()}));putDraft(id,p);}
  if(id==='template')putDraft(id,{messageTemplate:val('messageTemplate')});
  if(id==='automation')putDraft(id,{importHour:Number(val('importHour')),deliveryHour:Number(val('deliveryHour')),reminderHour:Number(val('reminderHour')),reminderEnabled:$('reminderEnabled').checked});
  updateDirtyStatus();
@@ -553,6 +684,7 @@ function updateDirtyStatus(){const sections=dirtySections();$('draftStatus').tex
 function requireSaved(except){const pending=dirtySections().filter(s=>s!==except);if(pending.length){status('先に未保存の手順を保存するか「入力を戻す」を選んでください：'+pending.map(id=>steps.find(s=>s.id===id).title).join('、')+'\n入力内容は保持しています。','error');return false;}return true;}
 async function refresh(initial,adminData){
  state.formsStale=true;
+ state.headersRevision=null;
  const hadDiagnostic=!!state.diagnostic;state.diagnostic=null;if(hadDiagnostic&&state.data)render();
  const getAutomation=async()=>{try{return {status:'fulfilled',value:await rpc('getAutomationState')};}catch(reason){return {status:'rejected',reason};}};
  // 通信やロックの失敗で両方を取得できなかったときは、停止操作のために自動実行状態だけ再取得する。
@@ -566,23 +698,56 @@ async function refresh(initial,adminData){
   state.panel='setup';state.step='automation';render();throw admin.reason;
  }
  acceptData(admin.value);
-  if(initial){state.panel=['setup','maintenance','manual'].includes(state.data.initialPanel)?state.data.initialPanel:'setup';state.step=(steps.find(s=>s.id!=='columns'&&visibleProgress(s.id).state!=='complete')||steps[steps.length-1]).id;}
+  if(initial){state.panel=['setup','maintenance','manual'].includes(state.data.initialPanel)?state.data.initialPanel:'setup';state.step=(steps.find(s=>visibleProgress(s.id).state!=='complete')||steps[steps.length-1]).id;}
  render();
  if(showsFormData())await refreshFormsInBackground();
  if(state.panel==='setup'&&state.step==='fields')await refreshHeadersInBackground();
  if(automation.status==='rejected')throw automation.reason;
 }
+async function saveWithColumns(sections,revision,single){
+ const payload=Object.fromEntries(sections.map(section=>[section,draftValue(section)]));
+ const args=single?[single,payload[single],revision]:[payload,revision];
+ if(payload.fields){
+  await refreshHeadersInBackground();
+  const info=state.columns;
+  if(!info || state.headersRevision!==state.data.revision)throw Error('回答列を確認できません。候補を再取得してください。');
+  if(info.pending||info.legacy.length)throw Error('先に列の設定を再開してください。');
+  const create=[];
+  payload.fields.fields.forEach(f=>{
+   if(f.creating&&!f.sourceHeader)throw Error('新しい列名を入力してください。');
+   if(f.creating)create.push(f.sourceHeader);
+   delete f.creating;
+  });
+  const planned=Array.from(new Set([...create,...info.outputs,...info.known.filter(h=>info.missing[h])]));
+  const extra=info.outputs.filter(h=>!create.includes(h)&&!info.known.includes(h));
+  if(planned.length&&!await confirmAction('追加する列を確認',planned.join('、')+'\n'+(info.count?'全'+info.count+'クラスの不足分を追加します。':'今後作成するフォームの回答タブに追加します。')+'既存の回答と採点値は保持します。','保存する'))return;
+  args.push({revision:info.revision,create:create.concat(extra)});
+ }
+ try{
+  const result=await rpc(single?'saveSetupSection':'saveSetupSections',...args);
+  sections.forEach(section=>delete state.drafts[section]);
+  rebaseDrafts(revision,result.revision);
+  state.data.config=result.config;state.data.revision=result.revision;
+  if(payload.fields)state.headersRevision=null;
+  await refresh(false);
+  status((result.message||'設定を保存しました。')+(state.drafts.automation?'時間帯の入力は保持しています。':''),'success');
+ }catch(error){
+  if(payload.fields)await refreshHeadersInBackground(true);
+  throw error;
+ }
+}
 async function saveSection(section){
- readCurrent();const payload=draftValue(section),revision=draftRevision(section);
- await task(async()=>{const result=await rpc('saveSetupSection',section,payload,revision);delete state.drafts[section];rebaseDrafts(revision,result.revision);state.data.config=result.config;state.data.revision=result.revision;await refresh(false);status(result.message||'この手順を保存しました。','success');});
+ readCurrent();
+ await task(()=>saveWithColumns([section],draftRevision(section),section));
 }
 async function saveAllSettings(){
  readCurrent();const sections=dirtySections().filter(section=>section!=='automation');
+ if(!sections.includes('fields')&&state.columns&&state.headersRevision===state.data.revision&&
+    (state.columns.outputs.length||state.columns.known.some(h=>state.columns.missing[h])))sections.push('fields');
  if(!sections.length){status(state.drafts.automation?'時間帯は「自動実行」で確定してください。入力は保持しています。':'保存する変更はありません。');return;}
  const revision=state.data.revision;
  if(sections.some(section=>draftRevision(section)!==revision)){status('外部で設定が変更されています。各手順の入力を確認し、競合を解消してから保存してください。入力は保持しています。','error');return;}
- const payload=Object.fromEntries(sections.map(section=>[section,draftValue(section)]));
- await task(async()=>{const result=await rpc('saveSetupSections',payload,revision);sections.forEach(section=>delete state.drafts[section]);rebaseDrafts(revision,result.revision);state.data.config=result.config;state.data.revision=result.revision;await refresh(false);status('設定を保存しました。'+(state.drafts.automation?'時間帯の入力は保持しています。「自動実行」で確定してください。':''),'success');});
+ await task(()=>saveWithColumns(sections,revision));
 }
 function confirmAction(title,summary,label){return new Promise(resolve=>{
  const dialog=$('confirmDialog'),active=document.activeElement;
@@ -628,7 +793,7 @@ async function configureSchedule(stop){
 }
 function profileSummary(inspection){const summary=typeof inspection.summary==='string'?inspection.summary:JSON.stringify(inspection.summary,null,2);return summary+((inspection.warnings||[]).length?'\n\n確認事項：\n'+inspection.warnings.join('\n'):'');}
 async function inspectFile(file,kind='auto'){if(!file)return;state.profile=null;render();if(gradeUI.loaded)await gradePersist();const limit=kind==='settings'?131072:1048576;if(file.size>limit){status('設定ファイルは'+(kind==='settings'?'128KiB':'1MiB')+'以下のJSONを選んでください。','error');return;}await task(async()=>{const json=await file.text();const inspection=await rpc('inspectConfigurationFile',kind,json);state.profile={kind:inspection.kind||kind,json,inspection,revision:inspection.revision};render();status('読み込んだ設定の内容を確認してください。まだ適用していません。');});}
-async function applyProfile(){if(!state.profile)return;readCurrent();if(!requireSaved())return;const profile=state.profile;const choices={};if(profile.kind?.startsWith('grade-'))document.querySelectorAll('[data-grade-conflict]').forEach(e=>choices[e.dataset.gradeConflict]=e.value);if(!await confirmAction('読み込んだ設定を適用する',profileSummary(profile.inspection),'適用する'))return;await task(async()=>{const result=profile.kind?.startsWith('grade-')?await rpc('applyConfigurationFile',profile.kind,profile.json,profile.revision,choices):await rpc('applyConfigurationFile',profile.kind||'settings',profile.json,profile.revision);if(profile.kind?.startsWith('grade-')){gradeUI.loaded=false;await gradeLoad();}const imported=JSON.parse(profile.json),management=profile.kind==='bundle'?imported.management:profile.kind==='settings'?imported:null;if(management?.templateFormUrl&&state.formDraft&&(!state.formDraft.templateId||state.formDraft.templateId===state.forms?.defaults?.templateUrl))state.formDraft.templateId=management.templateFormUrl;state.profile=null;state.preview=null;status(result.message||'設定を適用しました。','success');try{await refresh(false);}catch(error){status('設定は適用しましたが、画面の更新に失敗しました。「状態を更新」で再取得してください。\n'+String(error.message||error),'error');}});}
+async function applyProfile(){if(!state.profile)return;readCurrent();if(!requireSaved())return;const profile=state.profile;const choices={};if(profile.kind?.startsWith('grade-'))document.querySelectorAll('[data-grade-conflict]').forEach(e=>choices[e.dataset.gradeConflict]=e.value);if(!await confirmAction('読み込んだ設定を適用する',profileSummary(profile.inspection),'適用する'))return;await task(async()=>{const result=profile.kind?.startsWith('grade-')?await rpc('applyConfigurationFile',profile.kind,profile.json,profile.revision,choices):await rpc('applyConfigurationFile',profile.kind||'settings',profile.json,profile.revision);if(profile.kind?.startsWith('grade-')){gradeUI.loaded=false;await gradeLoad();}const imported=JSON.parse(profile.json),management=profile.kind==='bundle'?imported.management:profile.kind==='settings'?imported:null;if(management?.templateFormUrl&&state.formDraft&&(!state.formDraft.templateId||state.formDraft.templateId===state.forms?.defaults?.templateUrl))state.formDraft.templateId=management.templateFormUrl;state.profile=null;state.preview=null;if(['settings','bundle','scoring'].includes(profile.kind)){state.panel='setup';state.step='fields';state.columns=null;}status(result.message||'設定を適用しました。','success');try{await refresh(false);}catch(error){status('設定は適用しましたが、画面の更新に失敗しました。「状態を更新」で再取得してください。\n'+String(error.message||error),'error');}});}
 async function command(name,exportKind=state.exportKind){
  if(name==='save-all'){await saveAllSettings();return;}
  if(name==='settings-back'){const previous=state.returnPanel||{panel:'setup',step:'prepare'};state.panel=previous.panel;state.step=previous.step;render();if(showsFormData())refreshFormsInBackground();else if(state.panel==='setup'&&state.step==='fields')refreshHeadersInBackground();return;}
@@ -638,7 +803,20 @@ async function command(name,exportKind=state.exportKind){
  if(name==='close'){readCurrent();if(dirtySections().length&&!await confirmAction('未保存の入力があります','画面を閉じると、未保存の入力は失われます。\n保存する場合はキャンセルして、各手順の保存ボタンを押してください。','保存せず閉じる'))return;status('このブラウザーのタブを閉じてください。');return;}
  if(name==='refresh'){readCurrent();await task(async()=>{await refresh(false);status(dirtySections().length?'状態を更新しました。未保存の入力は保持しています。外部で設定が変わった場合、保存時に競合をお知らせします。':'最新の状態を読み込みました。','success');});return;}
  if(name==='headers'){readCurrent();if(state.drafts.sources){status('列名候補は保存済みの参照元から取得します。先に「回答先と通知先」を保存してください。','error');return;}await task(async()=>{await refreshHeadersInBackground(true);status(state.headers.length+'件の列名候補を取得しました。'+(state.headersError?'\n'+state.headersError:''),state.headersError?'error':'success');});return;}
- if(name==='add-field'){readCurrent();const c=draftValue('fields');c.fields.push({key:'',sourceHeader:'',evalHeader:'',sendHeader:'',type:'text',gradeScale:[]});putDraft('fields',c);render();$('field-'+(c.fields.length-1)+'-sourceHeader').focus();return;}
+ if(name==='resume-common'){
+  await task(async()=>{
+   const result=await rpc('resumeCommonColumns',state.columns.pending);
+   const revision=state.data.revision;
+   state.data.config=result.config;state.data.revision=result.revision;
+   delete state.drafts.fields;
+   for(const section of ['sources','template']){
+    if(state.drafts[section]&&stableJson(draftValue(section))===stableJson(sectionBase(section)))delete state.drafts[section];
+   }
+   rebaseDrafts(revision,result.revision);
+   state.columns=null;
+   await refresh(false);status('全クラスの列設定を完了しました。','success');
+  });return;
+ }
  if(name==='preview'){readCurrent();await scheduleTemplatePreview(true);return;}
  if(name==='automation-start'||name==='automation-stop'){await configureSchedule(name==='automation-stop');return;}
  if(name==='export'){readCurrent();if(!requireSaved())return;const include={templateFormUrl:$('includeTemplateFormUrl')?.checked===true,reminderTo:$('includeReminderTo')?.checked===true};await task(async()=>{const result=await rpc('exportConfigurationFile',exportKind,include);status('設定ファイルを書き出しました。自動で保存されない場合はリンクから保存してください。','success');offerSettingsDownload(result,$('statusRegion'));});return;}
@@ -1072,7 +1250,7 @@ function renderForms(mode){
  const d=state.formDraft||defaultFormDraft(),classes=state.forms.classes||[];
   const input=templateFormInput(d)+formInput('folderId','保存先フォルダURL',d,true)+formInput('titlePattern','フォーム名（{class_label} は下の短い表記）',d)+formInput('domains','回答を許可する学校ドメイン（@なし・例：school.example）',d)+formInput('emails','個別に許可するメール（個人テスト用など）',d);
  const columns=formInput('emailHeader','既存のメール列名',d)+formInput('nameHeader','名前を補完する列',d);
- const extraSettings='<p class="help">名前補完・管理・'+esc(d.statusHeader)+'の列は自動作成します。管理・送信状態の列名は変更できません。評価・コメント列は、作成後に次の手順で追加します。</p><div class="actions">'+button('評価・コメント列へ','data-step="columns"')+'</div>';
+ const extraSettings='<p class="help">名前補完・管理・'+esc(d.statusHeader)+'の列は自動作成します。管理・送信状態の列名は変更できません。評価・コメント列は全クラス共通です。</p><div class="actions">'+button('列の設定へ','data-step="fields"')+'</div>';
  const labels=classes.map(c=>'<div><label>'+esc(c.className)+'<input id="form-class-'+esc(c.courseId)+'" data-class-label="'+esc(c.courseId)+'" value="'+esc(d.labels[c.courseId]||c.className)+'" aria-label="'+esc(c.className)+'の短い表記"></label></div>').join('');
  return notice+renderMapping()+renderFormRecords('prepare')+'<section class="card"><details id="formCreateDetails"'+(state.formCreateOpen===true||(state.formCreateOpen==null&&!state.forms.records.some(r=>r.kind==='form'))?' open':'')+'><summary>ひな形からフォームを作成'+helpButton('ひな形からフォームを作成','ひな形は「確認済みメールを収集」に設定。作成時は非公開で準備します。')+'</summary><div class="form-grid">'+input+'</div><details><summary>回答タブと管理用の列</summary><div class="form-grid">'+columns+'</div></details>'+extraSettings+'<h3>クラスの表記</h3>'+(classes.length?'<div class="form-labels">'+labels+'</div>':'<p class="notice">'+esc(state.forms.classWarning||'対象クラスを選択してください。')+'</p>'+button('クラスを選択する','data-step="classes"'))+'<div class="actions">'+button('作成内容を確認','data-form-command="preview"'+(!classes.length?' disabled':''),true)+'</div></details></section>';
 }
@@ -1106,29 +1284,6 @@ function renderFormRecords(mode){
  const title=mode==='prepare'?'準備したフォーム':mode==='returns'?'個別返却の履歴':'配布するフォーム';
  return '<section class="card"><div class="section-head"><h3>'+title+'</h3><span>'+records.length+'件</span></div><div class="form-entries"><table class="form-table"><thead><tr><th>対象</th><th>状態</th>'+(mode==='publish'?'<th>個別登録</th><th>個別操作</th>':'<th>操作</th>')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'+(mode==='returns'&&total>50?'<div class="actions">'+button('前の50件','data-form-command="previous-page"'+(!state.formPage?' disabled':''))+'<span>返却 '+(state.formPage*50+1)+'〜'+Math.min(total,state.formPage*50+50)+' / '+total+'件</span>'+button('次の50件','data-form-command="next-page"'+((state.formPage+1)*50>=total?' disabled':''))+'</div>':'')+(!rows?'<p class="muted">'+(mode==='publish'?'turretで作成したフォームはありません。既存フォームの資料共有はClassroom側で確認してください。':'まだ作成履歴がありません。')+'</p>':'')+'</section>';
 }
-function defaultColumnDraft(){return {recordIds:[],additionalColumns:[]};}
-function configuredColumnHeaders(record){
- const input=record.input||{},headers=Array.isArray(input.additionalColumns)?input.additionalColumns.map(c=>c&&c.header):[input.gradeHeader,input.commentHeader];
- return [...new Set(headers.filter(h=>typeof h==='string'&&h.trim()))];
-}
-function readColumnDraft(){
- if(state.panel!=='setup'||state.step!=='columns')return;
- if(!$('responseColumns'))return;
- const draft=state.columnDraft||defaultColumnDraft();
- draft.recordIds=Array.from(document.querySelectorAll('[data-column-target]')).filter(el=>el.checked).map(el=>el.dataset.columnTarget);
- draft.additionalColumns=Array.from(document.querySelectorAll('[data-extra-column]')).map(row=>({header:row.querySelector('[data-extra-header]').value}));
- state.columnDraft=draft;
-}
-function columnTargets(){return (state.forms&&state.forms.records||[]).filter(r=>r.kind==='form'&&r.responseSheetId!=null&&!r.formUpdate&&!r.columnSetup&&['registered','published','scheduled','draft','deleted'].includes(r.stage));}
-function renderResponseColumns(){
- if(!state.forms)return '<p role="status">回答タブを取得しています…</p>';
- const d=state.columnDraft||defaultColumnDraft(),targets=columnTargets();
- const notice=state.formsError?'<p class="notice">'+esc(state.formsError)+' '+button('再取得','data-form-command="refresh-list"')+'</p>':state.formsLoading?'<p role="status">最新の回答タブを取得中…</p>':'';
- const pending=state.forms.records.filter(r=>r.kind==='form'&&r.columnSetup).map(r=>'<p class="notice">'+esc(r.label)+'：列の設定が途中です。 '+formRecordButton('列の設定を再開','resume-columns',r)+'</p>').join('');
- const selection=targets.map(r=>{const headers=configuredColumnHeaders(r);return '<label class="check-line"><input type="checkbox" data-column-target="'+esc(r.id)+'"'+(d.recordIds.includes(r.id)?' checked':'')+'>'+esc(r.sheetName||r.label)+'（'+(headers.length?'設定済み：'+esc(headers.join('、')):'未設定')+'）</label>';}).join('');
- const extras=d.additionalColumns.map((c,i)=>'<div class="extra-column" data-extra-column="'+i+'"><div><label for="extra-header-'+i+'">追加する列名</label><input id="extra-header-'+i+'" data-extra-header value="'+esc(c.header)+'" placeholder="例：思考・判断"></div><div class="actions">'+button('↑','data-form-command="column-up" data-record="'+i+'" aria-label="追加列'+(i+1)+'を上へ"'+(i===0?' disabled':''))+button('↓','data-form-command="column-down" data-record="'+i+'" aria-label="追加列'+(i+1)+'を下へ"'+(i===d.additionalColumns.length-1?' disabled':''))+button('削除','data-form-command="remove-column" data-record="'+i+'" aria-label="追加列'+(i+1)+'を削除"')+'</div></div>').join('');
- return notice+pending+'<section class="card" id="responseColumns">'+helpHeading('評価・コメント列を設定','turretで作成した回答タブを選び、必要な列を追加します。同名の既存列と回答・採点値・入力規則は保持します。新しい列は自由入力です。')+'<h3>対象の回答タブ</h3>'+selection+(targets.length?'<div class="actions">'+button('すべて選択','data-form-command="select-columns"')+button('選択を解除','data-form-command="clear-column-selection"')+'</div>':'<p class="help">先にフォームと回答先を準備してください。既存フォームの回答列はスプレッドシートで追加できます。</p>')+'<p class="help">管理・'+esc(state.forms.defaults&&state.forms.defaults.statusHeader||'送信状態')+'は自動作成するシステム専用列です。列名は変更できません。</p><div class="extra-columns"><div class="compact-heading">'+helpHeading('追加する列','新しい列は入力した順に追加します。既存列の削除・並べ替えは行いません。追加列はメッセージへの取り込みルールにも登録します。値はそのまま取り込み、必要に応じて「列と項目」で変換を設定できます。追加欄が空の場合は、選択した回答タブの設定済みの列を確認できます。')+button('＋ 列を追加','data-form-command="add-column"')+'</div>'+extras+'</div><div class="actions">'+button('列の設定内容を確認','data-form-command="preview-columns"'+(!targets.length?' disabled':''),true)+'</div><p class="help">採点済み判定：'+esc(state.forms.defaults&&state.forms.defaults.scoreSourceHeader||'未設定')+'</p><div class="actions">'+button('採点済み判定・取り込みルールを設定','data-step="fields"')+'</div></section>';
-}
 function renderOperationCopy(){return (state.bootstrap&&state.bootstrap.canCopyOperation?'<details id="operationCopyDetails" class="card web-copy"><summary>次の期間用に複製'+helpButton('次の期間用に複製','名簿を複製し、設定JSONを出力します。複製先でJSONを読み込み、Webデプロイと自動実行を設定してください。')+'</summary><label for="copyName">新しい運用名</label><input id="copyName"><label for="copyFolder">保存先フォルダURL</label><input id="copyFolder"><div class="actions">'+button('複製内容を確認','data-form-command="copy-operation"')+'</div></details>':'');}
 function renderReturnHistory(){
  const notice=state.formsLoading?'<p class="notice" role="status">最新情報を取得中… '+(state.forms?'前回取得した内容を表示しています。':'')+'</p>':state.formsError?'<div class="notice" role="status">最新情報を取得できませんでした。'+esc(state.formsError)+(state.forms?' 前回取得した内容を表示しています。':'')+' '+button('再取得','data-form-command="refresh-list"')+'</div>':'';
@@ -1136,13 +1291,12 @@ function renderReturnHistory(){
  return '<details id="formReturnDetails" class="card"><summary>個別返却の投稿を管理'+helpButton('個別返却の投稿管理','削除しても回答・採点・送信済み状態は保持され、再送しません。')+'</summary>'+notice+renderFormRecords('returns')+'</details>';
 }
 
-function showsFormData(){return state.panel==='maintenance'||state.panel==='setup'&&['forms','columns','publish'].includes(state.step);}
+function showsFormData(){return state.panel==='maintenance'||state.panel==='setup'&&['forms','publish'].includes(state.step);}
 function renderUpdatedForms(){
  if(!showsFormData())return;
   readFormSettingsDraft();
   readMaterialSettingsDrafts();
  readFormDraft();
- readColumnDraft();
  const content=$('content'),scroll=content.scrollTop,active=document.activeElement;
  const focused=active&&active.id,selection=active&&typeof active.selectionStart==='number'?[active.selectionStart,active.selectionEnd]:null;
  const details=Array.from(content.querySelectorAll('details')).map(el=>({id:el.id,open:el.open}));
@@ -1390,34 +1544,10 @@ async function formCommand(action,id,registration){
   if(r.settingsUpdate?.plan?.topic&&r.settingsUpdate.plan.topicChange!==true&&!await confirmAction('旧バージョンの設定更新を再開','トピックは変更せず、現在のClassroomの設定を保持して他の変更を再開します。トピックを変更する場合は、再開完了後に「トピックを変更する」をチェックして保存してください。','再開する'))return;
   await task(async()=>{try{await rpc('resumeManagedFormSettings',r.id,r.revision);status('設定の更新が完了しました。','success');}finally{await reloadForms();}});return;
  }
- if(action==='select-columns'||action==='clear-column-selection'){
-  readColumnDraft();state.columnDraft=state.columnDraft||defaultColumnDraft();state.columnDraft.recordIds=action==='select-columns'?columnTargets().map(r=>r.id):[];render();return;
- }
  if(action==='resume-columns'){
   readCurrent();if(!requireSaved())return;
-  const r=state.forms.records.find(r=>r.id===id);if(!r)return;
+  const r=state.columns.legacy.find(r=>r.id===id);if(!r)return;
   await task(async()=>{try{await rpc('resumeResponseColumns',r.id,r.revision);status('列の設定を完了しました。','success');}finally{await reloadForms();}});return;
- }
- if(action==='preview-columns'){
-  readCurrent();readColumnDraft();if(!requireSaved())return;
-  const draft=state.columnDraft||defaultColumnDraft(),raw={recordIds:copy(draft.recordIds),additionalColumns:draft.additionalColumns.map(c=>({header:c.header})),columnNamesOnly:true};let p;
-  await task(async()=>{
-   acceptFormConsoleData(await rpc('getFormConsoleData',{returnPage:state.formPage||0}));
-   if(!raw.additionalColumns.length){
-    render();
-    const targets=columnTargets();
-    if(!raw.recordIds.length||raw.recordIds.length>100||new Set(raw.recordIds).size!==raw.recordIds.length)throw new Error('対象の回答タブを1〜100件選択してください。');
-    const summary=raw.recordIds.map(id=>{
-     const record=targets.find(r=>r.id===id);if(!record)throw new Error('対象の回答タブが更新されました。選択し直してください。');
-     const headers=configuredColumnHeaders(record);return (record.sheetName||record.label)+'：'+(headers.length?'設定済み：'+headers.join('、'):'未設定');
-    });
-    status(summary.join('\n')+'\n列を追加する場合は「＋ 列を追加」から列名を入力してください。');return;
-   }
-   p=await rpc('previewResponseColumns',raw,state.forms.configRevision);
-  });if(!p)return;
-  const summary=p.targets.map(t=>t.sheetName+'：新規追加 '+(t.added.join('、')||'なし（既存列を利用）')).join('\n')+'\n設定する列：'+p.additionalColumns.map(c=>c.header).join('、')+'\n\n回答・採点値と既存列の入力規則は保持します。同名列は再利用し、新しい列は自由入力にします。管理・送信状態は右端に配置します。採点済み判定は既存設定を保持します。';
-  if(!await confirmAction('評価・コメント列を設定',summary,'設定する'))return;
-  await task(async()=>{try{const result=await rpc('applyResponseColumns',raw,p.configRevision,p.fingerprint);status('列の設定完了 '+result.completed+'件'+(result.errors.length?'\n'+result.errors.map(e=>e.label+'：'+e.message).join('\n')+'\n途中の設定は「列の設定を再開」で続けられます。':''),result.errors.length?'error':'success');}finally{await reloadForms();}});return;
  }
  if(action==='repair-timer'){
   if(!await confirmAction('予約確認・受付終了タイマーを修復','予約投稿の公開状態と受付終了の確認を復旧します。','修復する'))return;
@@ -1474,11 +1604,6 @@ async function formCommand(action,id,registration){
     status((interrupted?'完了応答を確認 ':'完了 ')+done+'件'+(errors.length?'\n'+errors.join('\n'):''),errors.length?'error':'success');
    });return completed;
  }
- if(action==='column-up'||action==='column-down'){
-  readColumnDraft();state.columnDraft=state.columnDraft||defaultColumnDraft();const columns=state.columnDraft.additionalColumns,index=Number(id),to=index+(action==='column-up'?-1:1);
-  if(!Number.isInteger(index)||index<0||index>=columns.length||to<0||to>=columns.length)return;
-  columns.splice(to,0,columns.splice(index,1)[0]);render();return;
- }
  if(action==='update-form'||action==='update-all'){
   const targets=state.forms.records.filter(r=>r.kind==='form'&&['registered','published','scheduled','draft','deleted'].includes(r.stage)&&!r.formUpdate&&!r.settingsUpdate&&(action==='update-all'||r.id===id));
   const previews=[];let ready=false;
@@ -1506,13 +1631,6 @@ async function formCommand(action,id,registration){
   });return;
  }
  if(action==='refresh-list'){refreshFormsInBackground();return;}
- if(action==='add-column'||action==='remove-column'){
-  readColumnDraft();state.columnDraft=state.columnDraft||defaultColumnDraft();
-  const columns=state.columnDraft.additionalColumns;
-  if(action==='add-column'){if(columns.length>=50){status('追加列は50列以内にしてください。','error');return;}columns.push({header:''});}
-  else {const index=Number(id);if(!Number.isInteger(index)||index<0||index>=columns.length)return;columns.splice(index,1);}
-  render();if(action==='add-column')$('extra-header-'+(columns.length-1)).focus();return;
- }
  if(['previous-page','next-page'].includes(action)){
   readCurrent();
   await task(async()=>{
@@ -1541,7 +1659,7 @@ async function formCommand(action,id,registration){
   if(!remaining.length){status('選択したクラスはすべて準備済みです。作成済みのフォームをスキップしました。','success');return;}
   const actionLabels={create:'新規作成',resume:'準備を再開',reconcile:'照合して再開',recreate:'再作成',skip:'スキップ（準備済み）'};
   const recreate=remaining.filter(t=>t.action==='recreate');
-  const summary=plan.targets.map(t=>(actionLabels[t.action]||'新規作成')+'：'+t.className+' → '+t.title+' / '+t.sheetName).join('\n')+'\n\n準備済みのフォームは変更しません。途中のフォームは保存済みの設定で再開します。\n名前・管理・'+raw.statusHeader+'は自動作成します。\n評価・コメント列は次の「評価・コメント列」で設定します。\n\n非公開のフォームと回答タブを準備します。資料投稿は別操作です。'+(recreate.length?'\n\n再作成の対象：'+recreate.map(t=>t.className).join('、')+'\n前回の作成処理が終了し、Driveの保存先フォルダにも対象のフォームがないことを確認してください。実行直前にも照合し、見つかったフォームは再作成せず利用します。':'');
+  const summary=plan.targets.map(t=>(actionLabels[t.action]||'新規作成')+'：'+t.className+' → '+t.title+' / '+t.sheetName).join('\n')+'\n\n準備済みのフォームは変更しません。途中のフォームは保存済みの設定で再開します。\n名前・管理・'+raw.statusHeader+'は自動作成します。\n評価・コメント列は「列の設定」で確認できます。\n\n非公開のフォームと回答タブを準備します。資料投稿は別操作です。'+(recreate.length?'\n\n再作成の対象：'+recreate.map(t=>t.className).join('、')+'\n前回の作成処理が終了し、Driveの保存先フォルダにも対象のフォームがないことを確認してください。実行直前にも照合し、見つかったフォームは再作成せず利用します。':'');
   if(!await confirmAction('フォームを準備する',summary,'準備する'))return;
   await task(async()=>{
    const records=await rpc('beginFormSetup',raw,plan.configRevision,plan.fingerprint);let failures=[];
@@ -1561,7 +1679,7 @@ async function formCommand(action,id,registration){
      if(result.stage!=='registered')failures.push(r.label+': '+(result.lastError||'準備が途中です。「準備を続ける」で再開してください。'));
     }catch(e){failures.push(r.label+': '+(e.message||e));}
    }
-   await reloadForms();status(failures.length?failures.join('\n'):'未完了のフォームと回答先を準備しました。準備済みのフォームはスキップしました。次の「評価・コメント列」で必要な列を設定してください。',failures.length?'error':'success');
+   await reloadForms();status(failures.length?failures.join('\n'):'未完了のフォームと回答先を準備しました。準備済みのフォームはスキップしました。次の「列の設定」で必要な列を設定してください。',failures.length?'error':'success');
   });return;
  }
   const r=state.forms.records.find(item=>item.id===id);if(!r)return;
@@ -1912,13 +2030,14 @@ async function gradeChange(event){const e=event.target;if(state.panel!=='grades'
 }
 function boot(){
  initHelp();
+ bindFieldOrder();
  window.setInterval?.(refreshDueMaterialPublications,60000);
  document.addEventListener('click',event=>{handleClick(event).catch(error=>status(error.message||String(error),'error'));});
  document.addEventListener('input',event=>{const target=syncDateInput(event.target);if(state.panel!=='grades'&&target.closest('#content')){readCurrent();updateMaterialSettingsControls();updateScheduleInputPreview(target);if(event.target.id==='messageTemplate'&&!event.isComposing)scheduleTemplatePreview();}});
  document.addEventListener('focusout',event=>{if(event.target.dataset?.dateInput)syncDateInput(event.target,true);});
  document.addEventListener('compositionstart',event=>{if(event.target.id==='messageTemplate'){cancelTemplatePreview();templatePreview.composing=true;updateTemplatePreview();}});
  document.addEventListener('compositionend',event=>{if(event.target.id==='messageTemplate'){templatePreview.composing=false;readCurrent();scheduleTemplatePreview();}});
- document.addEventListener('change',event=>{const target=syncDateInput(event.target,true);gradeChange({target}).catch(error=>status(error.message,'error'));if(target.dataset.profileKind)inspectFile(target.files[0],target.dataset.profileKind);else if(target.id==='configurationExportKind'){state.exportKind=target.value;render();}else if(target.id==='includeTemplateFormUrl')state.includeTemplateFormUrl=target.checked;else if(target.id==='includeReminderTo')state.includeReminderTo=target.checked;else if(state.panel!=='grades'&&target.closest('#content')){readCurrent();updateMaterialSettingsControls();updateScheduleInputPreview(target);if(target.dataset.fieldProp==='type')render();}});
+ document.addEventListener('change',event=>{const target=syncDateInput(event.target,true);gradeChange({target}).catch(error=>status(error.message,'error'));if(target.dataset.profileKind)inspectFile(target.files[0],target.dataset.profileKind);else if(target.id==='configurationExportKind'){state.exportKind=target.value;render();}else if(target.id==='includeTemplateFormUrl')state.includeTemplateFormUrl=target.checked;else if(target.id==='includeReminderTo')state.includeReminderTo=target.checked;else if(state.panel!=='grades'&&target.closest('#content')){readCurrent();updateMaterialSettingsControls();updateScheduleInputPreview(target);fieldChange(target);}});
  document.addEventListener('toggle',event=>{const element=event.target;if(state.panel==='grades'&&element.matches('details[data-grade-response],details[data-grade-individual]'))gradeOpenDetails(element).catch(error=>status(error.message,'error'));},true);
  $('confirmCheck').addEventListener('change',()=>{$('confirmAccept').disabled=!$('confirmCheck').checked;});
  window.addEventListener('beforeunload',event=>{readFormSettingsDraft();readMaterialSettingsDrafts();readScheduleDrafts();if(Object.keys(dateInputDrafts).length||dirtySections().length||gradeUI.dirty||gradeHasCorrections()||Object.keys(formSettingsPatch()).length||(state.forms&&state.forms.records||[]).some(r=>materialSettingsDirty(r)||publishingDatesDirty(r))){event.preventDefault();event.returnValue='';}});

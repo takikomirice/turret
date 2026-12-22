@@ -61,7 +61,7 @@ export class AdminSheet {
   insertColumnsAfter(start,count) { this.maxColumns+=count; return this; }
   insertColumnBefore(col) { this.rows.forEach(r=>r.splice(col-1,0,''));this.maxColumns++;return this; }
   deleteColumn(col) { this.rows.forEach(r=>r.splice(col-1,1));this.maxColumns--;return this; }
-  moveColumns(range,to) {const from=range.getColumn()-1,count=range.getNumColumns(),width=this.getLastColumn();for(const rows of [this.rows,this.notes])for(const row of rows){if(!row)continue;while(row.length<width)row.push('');const values=row.splice(from,count);row.splice(to-1-(from<to-1?count:0),0,...values);}return this;}
+  moveColumns(range,to) {const from=range.getColumn()-1,count=range.getNumColumns(),width=this.getLastColumn();for(const rows of [this.rows,this.notes,this.validations])for(const row of rows){if(!row)continue;while(row.length<width)row.push('');const values=row.splice(from,count);row.splice(to-1-(from<to-1?count:0),0,...values);}return this;}
   setFrozenRows() { return this; }
   setColumnWidths() { return this; }
   insertRowsAfter(start,count) { return this; }

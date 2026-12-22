@@ -655,13 +655,13 @@ function getFormConsoleData(options) {
     const ss = getAppSpreadsheet_();
     const records = getManagedRecords_();
     // 開いたままの旧管理画面からの呼び出しには、従来の応答形式を維持する。
-    let visibleRecords=records.filter(function(r){return !r.kind.startsWith('grade-');}), returnHistory;
+    let visibleRecords=records.filter(function(r){return r.kind!=='column-plan' && !r.kind.startsWith('grade-');}), returnHistory;
     if(options && options.returnPage != null) {
       if(!Number.isSafeInteger(options.returnPage) || options.returnPage<0)throw new Error('履歴のページ番号が不正です。');
       const history=records.filter(function(r){return r.kind==='announcement';}).reverse(), pageSize=50;
       const page=Math.min(options.returnPage,Math.max(0,Math.ceil(history.length/pageSize)-1));
       returnHistory={page:page,pageSize:pageSize,total:history.length};
-      visibleRecords=records.filter(function(r){return r.kind!=='announcement' && !r.kind.startsWith('grade-');}).concat(history.slice(page*pageSize,(page+1)*pageSize).reverse());
+      visibleRecords=records.filter(function(r){return r.kind!=='announcement' && r.kind!=='column-plan' && !r.kind.startsWith('grade-');}).concat(history.slice(page*pageSize,(page+1)*pageSize).reverse());
     }
     let scheduleTimer=getManagedFormScheduleSummary_();
     if(options&&options.watchPublications===true&&!scheduleTimer.registered){
@@ -790,14 +790,15 @@ function managedSourceConfig_(input, config) {
   });
   if (!config.replyBodyHeader) config.replyBodyHeader = '返信本文';
   if (legacy && !config.fields.length) config.fields = [
-    {key:'score',sourceHeader:input.gradeHeader,evalHeader:input.gradeHeader,sendHeader:input.gradeHeader,type:'text'},
-    {key:'comment',sourceHeader:input.commentHeader,evalHeader:input.commentHeader,sendHeader:input.commentHeader,type:'text'}
+    {key:'score',sourceHeader:input.gradeHeader,evalHeader:input.gradeHeader,type:'text'},
+    {key:'comment',sourceHeader:input.commentHeader,evalHeader:input.commentHeader,type:'text'}
   ];
-  if (!legacy) managedCustomColumns_(input).forEach(function(column) {
+  // 共通設定には、取り込み対象から外した列や採点専用の列もある。
+  if (!legacy && !input.inheritColumns) managedCustomColumns_(input).forEach(function(column) {
     if (config.fields.some(function(field) { return field.sourceHeader === column.header; })) return;
     let n = 1;
     while (config.fields.some(function(field) { return field.key === 'field_' + n; })) n++;
-    config.fields.push({key:'field_' + n,sourceHeader:column.header,evalHeader:column.header,sendHeader:column.header,type:'text'});
+    config.fields.push({key:'field_' + n,sourceHeader:column.header,evalHeader:column.header,type:'text'});
   });
   validateConfigDraft_(config);
   validateConfigSheetLayouts_(config);
@@ -904,12 +905,21 @@ function previewFormSetupUnlocked_(raw, expectedConfigRevision) {
   const config = getConfig_();
   if (expectedConfigRevision !== getConfigRevision_(config)) throw new Error('設定が更新されました。状態を更新してください。');
   const input = normalizeFormSetup_(raw), ss = getAppSpreadsheet_();
-  managedSourceConfig_(input, config); // 作成を始める前に列の登録内容を検証する。
+  const records=getManagedRecords_(),common=records.find(r=>r.id==='columns:common');
+  if(common){
+    assertManagedOwner_(common);
+    if(common.pending)throw Error('列の設定が途中です。列の設定を再開してください。');
+    if(input.additionalColumns && !input.additionalColumns.length){
+      input.additionalColumns=common.headers.map(header=>({header,choices:[]}));
+      input.inheritColumns=true;
+    }
+  }
+  managedSourceConfig_(input, config);
   const template = FormApp.openById(input.templateId);
   if (!template.supportsAdvancedResponderPermissions()) throw new Error('ひな形を新しい公開方式のフォームへ更新してください。');
   if (!template.collectsEmail()) throw new Error('ひな形のメール収集を有効にしてください。');
   DriveApp.getFolderById(input.folderId).getName();
-  const labels = new Set(), records=getManagedRecords_(), rosterContext={};
+  const labels = new Set(), rosterContext={};
   const targets = getSelectedClassRecords_().map(function(c) {
     const label = input.labels[c.courseId] || c.className;
     const sheetName = input.prefix + ' ' + label;
@@ -1437,6 +1447,178 @@ function resumeManagedFormSettingsUnlocked_(r) {
   delete r.settingsUpdate;r.lastError='';return saveManagedRecord_(r);
 }
 
+/** 共通の列設定。回答・採点データは読まず、管理記録と実際の見出しを照合する。 */
+function commonColumnState_() {
+  const cache={},records=getManagedRecords_(getAppSpreadsheet_(),cache);
+  cache.records=records;
+  const plan=records.find(r=>r.id==='columns:common');
+  if(plan)assertManagedOwner_(plan);
+  const targets=records.filter(r=>r.kind==='form' && r.responseSheetId!=null &&
+    ['registered','published','scheduled','draft','deleted'].includes(r.stage)).map(r=>{
+      assertManagedOwner_(r);
+      const sheet=managedAnswerSheet_(r,cache);
+      return {r,sheet,headers:managedSheetHeaders_(sheet)};
+    });
+  const known=new Set(plan ? plan.headers : []);
+  targets.forEach(t=>managedCustomColumns_(t.r.input).forEach(c=>{if(c.header)known.add(c.header);}));
+  const outputs=scoringOutputHeaders_();
+  const revision=adminDigest_([plan && plan.revision,outputs,targets.map(t=>[t.r.id,t.r.revision,t.headers])]);
+  return {cache,plan,targets,known,outputs,revision};
+}
+
+function scoringOutputHeaders_() {
+  const cfg=scoringLegacyApiGetConfig_();
+  return Array.from(new Set((cfg.scoreHeaders||[]).concat(cfg.commentHeader,(cfg.ruleOutputSlots||[]).map(s=>s.header)).filter(Boolean)));
+}
+
+function assertNoPendingColumns_(records=getManagedRecords_()) {
+  if(records.some(r=>r.kind==='column-plan' && r.pending))throw Error('列の設定が途中です。「列の設定」で再開してください。');
+}
+
+function commonColumnHeaders_() {
+  const {targets,known,outputs,revision,plan}=commonColumnState_();
+  const legacy=targets.filter(t=>t.r.columnSetup).map(t=>({id:t.r.id,revision:t.r.revision,label:t.r.label||t.r.sheetName}));
+  const result=targets.length?{headers:[],warnings:[]}:fetchHeadersFromSourcesUnlocked_();
+  const headers=new Set(result.headers);
+  targets.forEach(t=>t.headers.forEach(h=>headers.add(h)));
+  const missing={};
+  const possible=targets.length ? outputs.filter(h=>!headers.has(h)&&!targets.some(t=>(t.r.baseHeaders||[]).includes(h))) : [];
+  const expected=new Set([...headers,...known,...possible,...getConfig_().fields.map(f=>f.sourceHeader)]);
+  expected.forEach(h=>{
+    const count=targets.filter(t=>!t.headers.includes(h)).length;
+    if(count)missing[h]=count;
+  });
+  result.headers=Array.from(new Set([...headers,...known,...possible]));
+  result.columns={revision,count:targets.length,known:Array.from(known),outputs:possible,missing,legacy,
+    pending:plan && plan.pending ? plan.revision : ''};
+  return result;
+}
+
+function saveCommonColumns_(raw,expected,request) {
+  const previous=getConfig_();
+  if(expected!==getConfigRevision_(previous))throw Error('設定が変更されました。再読み込みしてください。');
+  validateConfigDraft_(raw);
+  const config=normalizeAppConfig_(raw),state=commonColumnState_();
+  assertNoPendingColumns_(state.cache.records);
+  if(!state.targets.length && previous.formSources.length && request.create?.length)throw Error('turretで作成した回答タブがありません。手動接続の回答シートにはスプレッドシートで列を追加してください。');
+  if(request.revision!==state.revision)throw Error('回答列が変更されました。列名候補を再取得してください。');
+  if(!Array.isArray(request.create)||request.create.some(h=>typeof h!=='string'||!h.trim()||h!==h.trim()||/^[=']/.test(h)))
+    throw Error('新しい列名が不正です。');
+  const names=config.fields.map(f=>f.sourceHeader);
+  if(new Set(names).size!==names.length || new Set(request.create).size!==request.create.length)throw Error('回答シートの列名が重複しています。');
+  if(config.scoreSourceHeader && !names.includes(config.scoreSourceHeader))throw Error('採点済み判定に使う列を取り込み項目にも登録してください。');
+  if(config.fields.some(f=>f.type==='score_grade'&&!getFieldGradeScale_(f,config).length))throw Error('評価変換表を設定してください。');
+  request.create.forEach(h=>{
+    if(!names.includes(h)&&!state.outputs.includes(h))throw Error('作成候補の列を登録してください：'+h);
+    if([config.emailHeader,config.studentNameHeader,config.formStatusHeader,SCORING_MANAGEMENT_HEADER,'タイムスタンプ','Timestamp'].includes(h) ||
+      state.targets.some(t=>t.headers.includes(h) || (t.r.baseHeaders||[]).includes(h)))throw Error('既存列・質問列・システム列と重複しています：'+h);
+    state.known.add(h);
+  });
+  const order=names.filter(h=>state.known.has(h));
+  // 項目から外した列もデータを残し、元の管理順で末尾に保持する。
+  const headers=order.concat(Array.from(state.known).filter(h=>!order.includes(h)));
+  normalizeManagedColumns_(headers.map(header=>({header})));
+  const plan={kind:'column-plan',id:'columns:common',headers,
+    pending:{config,previous:adminDigest_(expected)}};
+  return finishCommonColumns_(state,plan,false);
+}
+
+function resumeCommonColumns(revision) {
+  return withAppLock_(function(){
+    const state=commonColumnState_(),plan=state.plan;
+    if(!plan || !plan.pending || plan.revision!==revision)throw Error('列設定の記録が更新されました。状態を更新してください。');
+    return finishCommonColumns_(state,plan,true);
+  });
+}
+
+/** すべての対象を検証してから、追加・移動のみを行う。途中停止後も同じ見出しに収束させる。 */
+function finishCommonColumns_(state,plan,resuming) {
+  const {cache,targets}=state,{headers,pending}=plan,config=pending.config;
+  const before=getConfig_(),revision=getConfigRevision_(before);
+  if(pending.previous!==adminDigest_(revision) && revision!==getConfigRevision_(config))
+    throw Error('列設定の途中で管理設定が変更されました。以前の設定を確認してください。');
+  validateConfigDraft_(config);
+  if(utf8ByteLength_(JSON.stringify(config))>8000)throw Error('設定データが大きすぎます。取り込み項目を減らしてください。');
+  validateConfigSheetLayouts_(config,true);
+  const send=getAppSpreadsheet_().getSheetByName(SEND_SHEET_NAME),desired=getConfiguredSendHeaders_(config);
+  const hasHistory=send && send.getLastRow()>1;
+  if(hasHistory){
+    const actual=managedSheetHeaders_(send);
+    managedUniqueHeaders_(actual);
+    if((!resuming && JSON.stringify(actual)!==JSON.stringify(getConfiguredSendHeaders_(before))) ||
+       actual.some(h=>!desired.includes(h)) || getConfiguredSendHeaders_(before).some(h=>!actual.includes(h)))
+      throw Error('送信履歴がある列は削除・改名できません。既存の送信シートの列名を確認してください。');
+  }
+  const columns=headers.map(header=>({header,choices:[]}));
+  const required=[config.emailHeader,config.studentNameHeader].concat(config.fields.map(f=>f.sourceHeader));
+  if(cache.records.filter(r=>r.kind==='form'&&r.responseSheetId!=null).length!==targets.length)
+    throw Error('準備または投稿確認が途中の回答タブがあります。「フォームを準備」「資料を投稿」で状態を確認してください。');
+  const ids=new Set();
+  const identity=targets.map(t=>{
+    const {r,sheet}=t;
+    if(r.columnSetup || r.formUpdate || r.settingsUpdate)throw Error(r.sheetName+' の更新を再開してください。');
+    if(ids.has(sheet.getSheetId()))throw Error('回答タブが重複しています。');
+    ids.add(sheet.getSheetId());
+    if(r.input.statusHeader!==config.formStatusHeader)throw Error('送信状態列が設定と一致しません。');
+    validateResponseColumns_(r,columns,t.headers);
+    const fixed=t.headers.filter(h=>!headers.includes(h)&&h!==SCORING_MANAGEMENT_HEADER&&h!==config.formStatusHeader);
+    const missing=required.filter(h=>h&&!fixed.includes(h)&&!headers.includes(h));
+    if(missing.length)throw Error(r.sheetName+' の列がありません：'+missing.join('、')+'。既存の質問を選ぶか「新規作成」で追加してください。');
+    if((r.baseHeaders||[]).some(h=>!fixed.includes(h)))throw Error(r.sheetName+' の質問列が変更されました。');
+    t.order=fixed.concat(headers,SCORING_MANAGEMENT_HEADER,config.formStatusHeader);
+    const existing=managedCustomColumns_(r.input);
+    t.columns=columns.map(c=>existing.find(old=>old.header===c.header)||c);
+    if(JSON.stringify({...r,input:{...r.input,additionalColumns:t.columns}}).length>40000)
+      throw Error(r.sheetName+' の管理情報が大きすぎます。追加列を減らしてください。');
+    t.move=JSON.stringify(t.headers)!==JSON.stringify(t.order);
+    if(t.move){
+      responseColumnsContext_(r);
+      scoringManagementLayout_(sheet,t.headers);
+    }
+    return [r.id,r.formId,sheet.getSheetId(),fixed];
+  });
+  const signature=adminDigest_(identity);
+  if(resuming && pending.signature!==signature)throw Error('対象フォームまたは質問列が変更されました。元の構成を確認してください。');
+  pending.signature=signature;
+  const sendChange=hasHistory&&!hasMatchingHeaders_(send,desired);
+  if(!resuming && !sendChange && !targets.some(t=>t.move) &&
+     (!headers.length || state.plan && JSON.stringify(headers)===JSON.stringify(state.plan.headers)))return applyConfigDraft_(config,revision);
+  if(!resuming)saveManagedRecord_(plan,cache);
+  try {
+    targets.forEach(t=>{
+      if(t.move){
+        if(JSON.stringify(managedSheetHeaders_(t.sheet))!==JSON.stringify(t.headers))throw Error('保存中に回答列が変更されました。');
+        const management=scoringManagementColumn_(t.sheet,true,config.formStatusHeader,[]);
+        scoringRememberLayout_(t.sheet,management.column,managedSheetHeaders_(t.sheet));
+        alignColumnOrder_(t.sheet,t.order);
+      }
+      if(JSON.stringify(t.r.input.additionalColumns)!==JSON.stringify(t.columns)){
+        t.r.input.additionalColumns=t.columns;
+        saveManagedRecord_(t.r,cache);
+      }
+    });
+    if(sendChange)alignColumnOrder_(send,desired);
+    const result=applyConfigDraft_(config,revision);
+    delete plan.pending;
+    saveManagedRecord_(plan,cache);
+    return result;
+  } catch(error){
+    throw Error('列の設定が途中です。「列の設定を再開」で続けてください。'+String(error.message||error));
+  }
+}
+
+function alignColumnOrder_(sheet,order) {
+  const actual=managedSheetHeaders_(sheet);
+  const added=order.filter(h=>!actual.includes(h));
+  if(added.length){
+    const width=actual.length+added.length,max=sheet.getMaxColumns();
+    if(width>max)sheet.insertColumnsAfter(max,width-max);
+    sheet.getRange(1,actual.length+1,1,added.length).setValues([added.map(managedLiteral_)]);
+    SpreadsheetApp.flush();
+  }
+  arrangeManagedFormColumns_(sheet,{order,restoreHeaders:[],archivedHeaders:[],statusHeader:order[order.length-1]});
+}
+
 /** フォーム作成とは別に、準備済みの回答タブへ評価・コメント列を追加する。 */
 function previewResponseColumns(raw, expectedRevision) {
   return withAppLock_(function() {return previewResponseColumnsUnlocked_(raw,expectedRevision);});
@@ -1458,6 +1640,7 @@ function validateResponseColumns_(record, columns, headers) {
 }
 
 function previewResponseColumnsUnlocked_(raw, expectedRevision) {
+  assertNoPendingColumns_();
   const config=getConfig_();
   if (expectedRevision!==getConfigRevision_(config)) throw new Error('設定が更新されました。状態を更新してください。');
   if (!raw || !Array.isArray(raw.recordIds) || !raw.recordIds.length || raw.recordIds.length>100 || raw.recordIds.some(function(id){return typeof id!=='string' || !id;}) || new Set(raw.recordIds).size!==raw.recordIds.length) throw new Error('対象の回答タブを1〜100件選択してください。');
@@ -1470,7 +1653,7 @@ function previewResponseColumnsUnlocked_(raw, expectedRevision) {
     if (r.columnSetup) throw new Error('列の設定が途中です。「列の設定を再開」を実行してください。');
     const sheet=responseColumnsContext_(r).sheet,headers=managedSheetHeaders_(sheet);
     validateResponseColumns_(r,columns,headers);
-    managedSourceConfig_(Object.assign({},r.input,{additionalColumns:columns}),config);
+    managedSourceConfig_(Object.assign({},r.input,{additionalColumns:columns,inheritColumns:false}),config);
     return {id:r.id,revision:r.revision,label:r.label,sheetName:sheet.getName(),sheetId:sheet.getSheetId(),headers:headers,added:columns.filter(function(c){return !headers.includes(c.header);}).map(function(c){return c.header;})};
   });
   const preview={additionalColumns:columns,targets:targets,configRevision:expectedRevision};
@@ -1517,6 +1700,7 @@ function finishResponseColumns_(r) {
   const merged=existing.map(function(c){return namesOnly ? c : columns.find(function(n){return n.header===c.header;}) || c;});
   columns.forEach(function(c){if(!merged.some(function(old){return old.header===c.header;}))merged.push(c);});
   const input=Object.assign({},r.input,{additionalColumns:merged});
+  delete input.inheritColumns;
   const config=managedSourceConfig_(input,getConfig_());
   const added=columns.filter(function(c){return !headers.includes(c.header);});
   if (added.length) {
@@ -1872,11 +2056,15 @@ function arrangeManagedFormColumns_(sheet, plan) {
   });
   let order = plan.order.concat(retained);
   if(order.includes(SCORING_MANAGEMENT_HEADER))order=order.filter(function(h){return h!==SCORING_MANAGEMENT_HEADER && h!==plan.statusHeader;}).concat([SCORING_MANAGEMENT_HEADER,plan.statusHeader]);
+  // 変更しない列ごとの読み直しを避け、最後にシート上の全見出しを照合する。
+  headers = managedSheetHeaders_(sheet);
   order.forEach(function(header,index) {
-    headers = managedSheetHeaders_(sheet);
     const current = headers.indexOf(header);
     if (current < 0) throw new Error('並べ替え対象の回答列がありません: ' + header);
-    if (current !== index) sheet.moveColumns(sheet.getRange(1,current+1, sheet.getMaxRows(),1),index+1);
+    if (current !== index) {
+      sheet.moveColumns(sheet.getRange(1,current+1, sheet.getMaxRows(),1),index+1);
+      headers.splice(index,0,headers.splice(current,1)[0]);
+    }
   });
   SpreadsheetApp.flush();
   if (JSON.stringify(managedSheetHeaders_(sheet)) !== JSON.stringify(order)) throw new Error('回答列の並べ替え結果を確認できません。「更新を再開」で再確認してください。');
@@ -1885,7 +2073,8 @@ function arrangeManagedFormColumns_(sheet, plan) {
 
 function assertNoManagedFormUpdate_() {
   const records=getManagedRecords_();
-  if (records.some(function(r) {return r.kind==='form' && r.columnSetup;})) throw new Error('回答列の設定が途中です。「評価・コメント列」の「列の設定を再開」を完了してから処理してください。');
+  assertNoPendingColumns_(records);
+  if (records.some(function(r) {return r.kind==='form' && r.columnSetup;})) throw new Error('回答列の設定が途中です。「列の設定」の「列の設定を再開」を完了してから処理してください。');
   if (records.some(function(r) {return r.kind === 'form' && r.formUpdate;})) throw new Error('フォームの更新が途中です。「資料を投稿」の「更新を再開」を完了してから処理してください。');
   return records;
 }
@@ -1904,6 +2093,7 @@ function previewManagedFormUpdate(id) {
 function previewManagedFormUpdateUnlocked_(id) {
   const r = loadManagedRecord_(id);
   if (r.settingsUpdate) throw new Error('設定の更新を再開して完了してください。');
+  assertNoPendingColumns_();
   if (r.columnSetup) throw new Error('回答列の設定を再開し、完了してからフォームを更新してください。');
   if (r.formUpdate) throw new Error('フォームの更新が途中です。「更新を再開」を実行してください。');
   const context = managedUpdateContext_(r), target = managedUpdateMetadata_(r.formId), template = managedUpdateMetadata_(r.input.templateId);
@@ -2690,7 +2880,11 @@ function getAdminConsoleDataUnlocked_() {
     { id: 'automation', title: '自動実行', state: automation.enabled ? 'complete' : 'pending', detail: automation.enabled ? '管理トリガーを設定済み。自動実行画面で稼働状態を確認してください' : '希望の時間帯を選び、確認して開始します' }
   ];
   try {
-    const formProgress = getFormSetupProgress_(sourceReady);
+    const records=getManagedRecords_();
+    if(records.some(r=>r.kind==='column-plan' && r.pending || r.kind==='form' && r.columnSetup)){
+      Object.assign(progress.find(s=>s.id==='fields'),{state:'attention',detail:'列の設定が途中です。列の設定を再開してください。'});
+    }
+    const formProgress = getFormSetupProgress_(sourceReady,records);
     progress.push(formProgress.forms, formProgress.publish);
   } catch (error) {
     ['forms','publish'].forEach(function(id) { progress.push({id:id,title:id==='forms'?'フォームを準備':'資料を投稿',state:'attention',detail:'フォームの履歴を確認できません。該当手順で再取得してください。'}); });
@@ -2770,7 +2964,7 @@ function diagnoseSetup(expectedRevision) {
     };
     const requireHeaders = function(values, required, name, ordered) {
       const headers = new Set(values[0] || []), missing = required.filter(function(h) { return !headers.has(h); });
-      if (missing.length) { check('error', name + 'の列', '不足している列: ' + missing.join('、'), '列と項目の設定、またはシートの見出しを確認してください。'); return false; }
+      if (missing.length) { check('error', name + 'の列', '不足している列: ' + missing.join('、'), '列の設定、またはシートの見出しを確認してください。'); return false; }
       const duplicates = (values[0] || []).filter(function(h, i, all) { return h && all.indexOf(h) !== i; });
       if (duplicates.length) { check('error', name + 'の列', '重複した列名: ' + duplicates.join('、'), '同じ名前の列を整理してください。'); return false; }
       if (ordered && ((values[0] || []).length !== required.length || required.some(function(h, i) { return values[0][i] !== h; }))) {
@@ -3038,7 +3232,7 @@ function previewReplyTemplate(payload) {
   ];
   config.fields.forEach(function(field) {
     const scale = field.type === 'score_grade' ? getFieldGradeScale_(field, config) : [];
-    tokens.push({ key: field.key, label: getFieldSendHeader_(field) || getFieldEvalHeader_(field),
+    tokens.push({ key: field.key, label: field.sourceHeader,
       source: 'フォームの「' + field.sourceHeader + '」列',
       example: field.type === 'score_grade' ? (scale.length ? scale[0].to : '（変換先未設定）') : (field.type === 'date' ? '2026/04/01' : '「' + field.sourceHeader + '」の回答例') });
   });
@@ -3234,6 +3428,7 @@ function applyConfigurationFile(kind, json, expectedRevision, choices) {
   const parsed = parseConfigurationFile_(kind, json);
   return withAppLock_(function() {
     if (typeof expectedRevision !== 'string' || expectedRevision !== configurationFileRevision_(kind, json)) throw new Error('確認後にファイルまたは設定が変更されました。再読み込みしてから適用してください。');
+    assertNoPendingColumns_();
     const ss = getAppSpreadsheet_(), props = PropertiesService.getScriptProperties();
     let management, oldSchedule, currentTemplates, templates, snapshot;
     if (parsed.management) {
@@ -3338,6 +3533,8 @@ function parseSettingsProfile_(json) {
   if (profile.schedule.importHour >= profile.schedule.deliveryHour || (profile.schedule.reminderEnabled && profile.schedule.deliveryHour >= profile.schedule.reminderHour)) {
     throw new Error('時間帯は送信データ準備→送信→リマインダーの順に分けてください。');
   }
+  // v7.1.0の旧キーは読み込み時に破棄し、回答側の見出しをそのまま使う。
+  profile.config.fields.forEach(field=>{delete field.sendHeader;});
   validateConfigDraft_(profile.config);
   return profile;
 }

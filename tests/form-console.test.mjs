@@ -828,3 +828,11 @@ test('publishing requires a fresh human confirmation and closing never needs ema
  p=c.previewManagedFormAction(r.id,'close');c.runManagedFormAction(r.id,'close',p.fingerprint);
  assert.equal(e.forms.get(r.formId).state.accepting,false);
 });
+
+test('新しいクラスは共通の追加列を継承し、取り込み対象外の採点列を返却項目に増やさない',()=>{
+ const e=provisioningEnv();flexibleInput(e);
+ e.c.saveManagedRecord_({id:'columns:common',kind:'column-plan',headers:['点数','採点メモ']});
+ const [r]=e.begin();e.c.prepareFormTarget(r.id,r.revision);
+ assert.deepEqual(e.sheets.get('回答 1-1').rows[0],['メール','質問','名前','点数','採点メモ','管理','状態']);
+ assert.deepEqual(plain(e.c.getConfig_().fields.map(f=>f.sourceHeader)),['点数']);
+});

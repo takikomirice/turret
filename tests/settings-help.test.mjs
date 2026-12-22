@@ -81,7 +81,7 @@ test('routine explanations move to help across setup, automation, and settings',
     ['renderAutomation()','指定した1時間の間に実行'],
     ['renderSettings()','名簿・送信履歴・自動実行の有効状態'],
     ["renderForms('prepare')",'作成時は非公開で準備します'],
-    ['renderResponseColumns()','同名の既存列と回答・採点値・入力規則は保持します'],
+    ['renderFields()','同名の既存列と回答・採点値・入力規則は保持します'],
     ["renderForms('publish')",'Classroomの「授業」に資料を即時投稿'],
   ]){
     const markup=vm.runInContext(expression,c);
