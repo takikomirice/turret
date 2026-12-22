@@ -24,10 +24,10 @@ test('import reuses duplicate-check raw grids and observes new answers on the ne
   e.sheets.set('生徒一覧',roster);
   const getRange=e.answer.getRange.bind(e.answer);
   e.answer.getRange=(r,c,h=1,w=1)=>{const range=getRange(r,c,h,w),read=range.getValues;range.getValues=()=>{if(r===1&&h>1&&w===10)raw++;return read();};return range;};
-  e.c.importFromFormsToEvalUnlocked_();
+  e.c.importFromFormsToEval();
   assert.equal(raw,1);assert.equal(e.sheets.get('送信シート').rows.length,501);
   const added=[...e.answer.rows[1]];added[0]='new@example.invalid';added[2]='';e.answer.rows.push(added);roster.rows.push(['new@example.invalid','架空の生徒','クラス0','course-0','new-student']);
-  e.c.importFromFormsToEvalUnlocked_();
+  e.c.importFromFormsToEval();
   assert.equal(raw,2);assert.equal(e.sheets.get('送信シート').rows.length,502);
 });
 

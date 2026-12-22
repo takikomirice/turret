@@ -62,3 +62,41 @@ test('empty history clamps to page zero; malformed page requests release the loc
  for(const page of [-1,0.5,'1',Infinity,NaN])assert.throws(()=>e.c.getFormConsoleData({returnPage:page}),/ページ番号/);
  assert.equal(e.isLocked(),false);assert.equal(JSON.stringify(e.sheets.get('フォーム管理').rows),before);
 });
+
+for(const failure of ['none','registry','status','flush','lost'])test('投稿前の確定を維持し、投稿後の記録失敗でも後続の返却を上書きしない '+failure,()=>{
+ const e=queued();e.add(2);e.add(3);
+ e.answer.rows.push([...e.answer.rows[1]]);
+ e.c.scoringBuildReturnGuard_=()=>null;
+ let posts=0,flushes=0,failed=false;
+ const stop=stage=>{if(stage===failure&&!failed){failed=true;throw Error(stage);}};
+ const registry=e.c.managedSheet_(true);
+ registry.beforeWrite=()=>stop('registry');
+ e.sheet.beforeWrite=values=>{if(values[0][0]==='済')stop('status');};
+ const status=e.sheet.rows[0].indexOf('送信状態');
+ e.c.SpreadsheetApp.flush=()=>{
+  flushes++;
+  if(posts!==1 || failed)return;
+  // 投稿後の書き込みが両方失われても、投稿前に確定した状態だけは残る。
+  if(failure==='lost'){
+   registry.rows.length=1;
+   e.sheet.rows[1][status]='送信確認待ち';
+   stop('lost');
+  }
+  stop('flush');
+ };
+ e.c.Classroom={Courses:{Announcements:{create(){
+  if(failure==='none')assert.equal(flushes,posts*2+1);
+  return {id:'post-'+(++posts)};
+ }}}};
+ e.c.sendMessagesUnlocked_();
+ if(failure==='none')assert.equal(flushes,4);
+ else assert.equal(failed,true);
+ assert.equal(e.sheet.rows[1][status],['none','flush'].includes(failure)?'済':'送信確認待ち');
+ // 投稿IDだけ記録できた場合、次回は再投稿せずに済へ復旧する。
+ const missingId=['registry','lost'].includes(failure);
+ e.c.sendMessagesUnlocked_();
+ assert.equal(posts,2);
+ assert.deepEqual(Array.from(e.c.getManagedRecords_(),r=>r.postId),missingId?['post-2']:['post-1','post-2']);
+ assert.equal(e.sheet.rows[1][status],missingId?'送信確認待ち':'済');
+ assert.equal(e.sheet.rows[2][status],'済');
+});

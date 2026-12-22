@@ -1072,7 +1072,6 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
         // テンプレートルールの一括ロード機能（入力時の通信をゼロにするため）
         currentTemplateId: '', // 現在選択中のテンプレID
         currentRules: null, // 現在選択中のテンプレのルール配列（null=未ロード、[]=ルールなし）
-        currentRulesHeaders: null, // 現在選択中のテンプレのルールヘッダー配列（キー名の解決用）
         allHeaders: [], // ヘッダ行から取得した全ヘッダ（列移動追従用）
         templateGeneration: 0, // 非同期の世代管理（テンプレ切替時にインクリメント、古い世代の応答を無視）
         ruleOutputSlotsResolved: null, // 現在テンプレから解決された出力スロット（最大3）
@@ -1415,7 +1414,7 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
         (els.ruleOutEnableInputs || []).forEach(function (cb, idx) {
           if (!cb) return;
           cb.addEventListener('change', function () {
-            var slots = state.ruleOutputSlotsResolved || resolveRuleOutputSlots_(state.config || {}, state.currentRules || [], state.currentRulesHeaders || []);
+            var slots = state.ruleOutputSlotsResolved || resolveRuleOutputSlots_(state.config || {}, state.currentRules || []);
             if (slots[idx]) {
               slots[idx].enabled = !!cb.checked;
             }
@@ -2053,11 +2052,6 @@ function initHelpPopovers_() {
         clearAutoFlushTimer(); // 保存済みの場合はタイマーをクリア（差分がないため）
       }
 
-      // GAS送信中状態を表示
-      function setSendingStatus() {
-        setStatus('送信中...', 'sending');
-      }
-
       function focusScoreInput(index) {
         if (!els.scoreInputs.length) return;
         if (index < 0) index = 0;
@@ -2189,19 +2183,6 @@ function initHelpPopovers_() {
         return '';
       }
 
-      function findRuleMessageKey_(headers) {
-        var candidates = ['message', 'text', 'output', 'result', 'comment'];
-        var list = Array.isArray(headers) ? headers : [];
-        for (var c = 0; c < candidates.length; c++) {
-          for (var i = 0; i < list.length; i++) {
-            var h = list[i];
-            if (!h) continue;
-            if (normalizeHeaderKey_(h) === candidates[c]) return h;
-          }
-        }
-        return '';
-      }
-
       function loadRuleTemplates_() {
         if (!els.ruleTemplateSelect || !state.config) return;
         var requestId = ++state.templateListRequestId;
@@ -2322,29 +2303,21 @@ function initHelpPopovers_() {
 
       // ルール一覧を表示
       // 出力別の判定データは維持し、一覧だけを元のシート行にまとめる。
-      function buildRulesSummaryRows_(rules, headers) {
-        var rows=[],byRow=new Map();
-        var whenKey=findHeaderKey_(headers,['whenexpr','when','expr','condition','if']);
-        var labelKey=findHeaderKey_(headers,['whenlabel']);
-        var messageKey=findRuleMessageKey_(headers);
-        var visibleKey=findHeaderKey_(headers,['visible','show','display']);
-        var targetKey=findHeaderKey_(headers,['target','dest','group','outputtarget']);
-        (rules || []).forEach(function(rule,index){
-          if(visibleKey && !isEnabled_(rule[visibleKey]))return;
-          var message=messageKey?String(rule[messageKey]==null?'':rule[messageKey]):'';
-          if(message==='')return;
-          var rowNumber=rule._rowNumber || null;
-          var key=rule._tableConditions && rowNumber!=null?'row:'+rowNumber:'item:'+index;
-          var row=byRow.get(key);
+      function buildRulesSummaryRows_(rules) {
+        var rows=new Map();
+        (rules || []).forEach(function(rule){
+          if(!isEnabled_(rule.visible) || !rule.message || !Array.isArray(rule._tableConditions))return;
+          var row=rows.get(rule._rowNumber);
           if(!row){
-            var when=labelKey?String(rule[labelKey] || ''):'';
-            if(rule._tableConditions)when=rule._tableConditions.map(function(c,i){return c.op==='any'?'':'①②③④⑤'[i]+':'+(c.op==='='?'':c.op)+String(c.value);}).filter(Boolean).join('・') || '条件なし';
-            else if(!when)when=whenKey?String(rule[whenKey] || ''):'';
-            row={rowNumber:rowNumber,when:when || '条件なし',outputs:[]};byRow.set(key,row);rows.push(row);
+            var when=rule._tableConditions.map(function(c,i){
+              return c.op==='any'?'':'①②③④⑤'[i]+':'+(c.op==='='?'':c.op)+String(c.value);
+            }).filter(Boolean).join('・');
+            row={rowNumber:rule._rowNumber,when:when || '条件なし',outputs:[]};
+            rows.set(rule._rowNumber,row);
           }
-          row.outputs.push({target:targetKey?normalizeTargetName_(rule[targetKey]):'講評・改善点',text:message});
+          row.outputs.push({target:rule.target,text:rule.message});
         });
-        return rows;
+        return Array.from(rows.values());
       }
 
       function renderRulesSummary(templateId) {
@@ -2355,7 +2328,7 @@ function initHelpPopovers_() {
         var res=state.currentRulesResult;
         if(state.currentTemplateId!==tid || !res){els.rulesSummary.textContent='ルールを読み込み中…';return;}
         if(!res.ok){els.rulesSummary.textContent='（ルール取得失敗 / 未設定）'+(res.error?' '+String(res.error).substring(0,80):'');return;}
-        var rows=buildRulesSummaryRows_(res.rules || [],res.headers || []);
+        var rows=buildRulesSummaryRows_(res.rules);
         if(!rows.length){els.rulesSummary.textContent=(res.rules || []).length?'（表示対象のルールがありません）':'（ルール未設定）';return;}
         rows.forEach(function(row,index){
           var line=document.createElement('div');line.className='rule-line';
@@ -2387,380 +2360,6 @@ function initHelpPopovers_() {
         }
       }
 
-      // 列記号 "AA" → 1始まり列番号（クライアント側版）
-      function colA1ToIndexClient_(col) {
-        col = String(col || '').toUpperCase().trim();
-        if (!col) return 0;
-        var sum = 0;
-        for (var i = 0; i < col.length; i++) {
-          var c = col.charCodeAt(i);
-          if (c < 65 || c > 90) return 0; // 不正な文字は0を返す
-          sum = sum * 26 + (c - 64);
-        }
-        return sum;
-      }
-
-      // message式をクライアント側で計算する
-      // - 公開仕様: & 連結 / label1..5 / "..." / map(x,"1=×,2=△") など
-      // - 内部互換: + / , / : / / / 単一スロット（採点値入力列の統合ルール用途では使わない）
-      function computeMerge_(rule, slotValues, slotLabels) {
-        // slotValues: [{ slot: number, value: any }]（枠番号と値の組の配列）
-        if (!rule || typeof rule !== 'string') return null;
-        var text = rule.trim();
-        if (!text) return null;
-
-        // スロット→値のマップ（未入力は未定義）
-        var valueMap = {};
-        (slotValues || []).forEach(function (sv) {
-          if (!sv) return;
-          valueMap[sv.slot] = sv.value;
-        });
-        var labels = normalizeSlotLabels_(slotLabels || []);
-
-        function hasNewSyntax_(s) {
-          return s.indexOf('&') >= 0 || /label\s*[1-5]\b/i.test(s) || /\bmap\s*\(/i.test(s) || s.indexOf('"') >= 0;
-        }
-
-        function splitTopLevel_(s, delimChar) {
-          var parts = [];
-          var buf = '';
-          var inStr = false;
-          var esc = false;
-          var depth = 0;
-          for (var i = 0; i < s.length; i++) {
-            var ch = s[i];
-            if (inStr) {
-              buf += ch;
-              if (esc) {
-                esc = false;
-              } else if (ch === '\\') {
-                esc = true;
-              } else if (ch === '"') {
-                inStr = false;
-              }
-              continue;
-            }
-            if (ch === '"') {
-              inStr = true;
-              buf += ch;
-              continue;
-            }
-            if (ch === '(') {
-              depth++;
-              buf += ch;
-              continue;
-            }
-            if (ch === ')') {
-              depth = Math.max(0, depth - 1);
-              buf += ch;
-              continue;
-            }
-            if (depth === 0 && ch === delimChar) {
-              parts.push(buf.trim());
-              buf = '';
-              continue;
-            }
-            buf += ch;
-          }
-          parts.push(buf.trim());
-          return parts;
-        }
-
-        function parseStringLiteral_(s) {
-          s = String(s || '');
-          if (!s || s[0] !== '"') return { ok: false, error: '文字列リテラルは "..." で指定してください' };
-          var out = '';
-          var esc = false;
-          for (var i = 1; i < s.length; i++) {
-            var ch = s[i];
-            if (esc) {
-              // 最低限のエスケープ
-              if (ch === '"' || ch === '\\') out += ch;
-              else out += ch;
-              esc = false;
-              continue;
-            }
-            if (ch === '\\') {
-              esc = true;
-              continue;
-            }
-            if (ch === '"') {
-              var rest = s.slice(i + 1).trim();
-              if (rest) return { ok: false, error: '文字列リテラルの後に余分な文字があります' };
-              return { ok: true, value: out };
-            }
-            out += ch;
-          }
-          return { ok: false, error: '文字列リテラルの " が閉じていません' };
-        }
-
-        function parseMapDict_(dictStr) {
-          var dict = {};
-          var raw = String(dictStr == null ? '' : dictStr);
-          if (!raw.trim()) return { ok: false, error: 'map の辞書が空です' };
-          var parts = raw.split(',');
-          for (var i = 0; i < parts.length; i++) {
-            var p = parts[i];
-            if (p == null) continue;
-            var t = String(p).trim();
-            if (!t) continue;
-            var eq = t.indexOf('=');
-            if (eq <= 0) return { ok: false, error: 'map の辞書は "key=value" の形式で指定してください' };
-            var k = t.slice(0, eq).trim();
-            var v = t.slice(eq + 1).trim();
-            if (!k) return { ok: false, error: 'map のキーが空です' };
-            dict[k] = v;
-          }
-          return { ok: true, dict: dict };
-        }
-
-        function evalTerm_(term) {
-          var t = String(term || '').trim();
-          if (!t) return { ok: false, error: '空の項が含まれています' };
-
-          // "..."（文字列）
-          if (t[0] === '"') {
-            var lit = parseStringLiteral_(t);
-            if (!lit.ok) return lit;
-            return { ok: true, value: lit.value };
-          }
-
-          // labelN（項目名の参照）
-          var mLabel = t.match(/^label\s*([1-5])$/i);
-          if (mLabel) {
-            var li = parseInt(mLabel[1], 10);
-            return { ok: true, value: labels[li - 1] || '' };
-          }
-
-          // scoreN（得点の参照）
-          var mScore = t.match(/^score\s*([1-5])$/i);
-          if (mScore) {
-            var si = parseInt(mScore[1], 10);
-            var scoreValue = valueMap.hasOwnProperty(si) ? valueMap[si] : null;
-            if (scoreValue === '' || scoreValue === null || scoreValue === undefined) return { ok: true, value: null };
-            return { ok: true, value: String(scoreValue) };
-          }
-
-          // map(arg,"k=v,...") の形式を扱う。
-          var mMap = t.match(/^map\s*\(([\s\S]*)\)$/i);
-          if (mMap) {
-            var inner = String(mMap[1] || '').trim();
-            if (!inner) return { ok: false, error: 'map() の引数が空です' };
-            // トップレベルの "," で2分割（文字列/括弧を考慮）
-            var args = splitTopLevel_(inner, ',');
-            if (!args || args.length !== 2) return { ok: false, error: 'map(arg,"k=v,...") の形式で指定してください' };
-            var argRaw = args[0].trim();
-            var dictRaw = args[1].trim();
-            var dictLit = parseStringLiteral_(dictRaw);
-            if (!dictLit.ok) return dictLit;
-            var dictParsed = parseMapDict_(dictLit.value);
-            if (!dictParsed.ok) return dictParsed;
-
-            var argValRes = evalTerm_(argRaw);
-            if (!argValRes.ok) return argValRes;
-            // map の対象は null になりうる（スロット未入力など）
-            if (argValRes.value === null || argValRes.value === undefined || String(argValRes.value) === '') {
-              return { ok: true, value: null };
-            }
-            var key = String(argValRes.value).trim();
-            if (dictParsed.dict.hasOwnProperty(key)) {
-              return { ok: true, value: String(dictParsed.dict[key]) };
-            }
-            return { ok: true, value: String(argValRes.value) };
-          }
-
-          // slot N（1..5）
-          var nSlot = parseInt(t, 10);
-          if (!isNaN(nSlot) && String(nSlot) === t && nSlot >= 1 && nSlot <= 5) {
-            var v = valueMap[nSlot];
-            if (v === '' || v === null || v === undefined) return { ok: true, value: null };
-            return { ok: true, value: String(v) };
-          }
-
-          return { ok: false, error: '解釈できない項: ' + t };
-        }
-
-        if (hasNewSyntax_(text)) {
-          // & 連結（単一項も許可）
-          var terms = splitTopLevel_(text, '&');
-          if (!terms || !terms.length) return null;
-          var out = '';
-          for (var i = 0; i < terms.length; i++) {
-            var r = evalTerm_(terms[i]);
-            if (!r.ok) return null;
-            if (r.value === null) return null; // 必須値欠損
-            out += String(r.value);
-          }
-          return out;
-        }
-
-        function getNumericToken_(token) {
-          var t = String(token || '').trim();
-          if (!t) return null;
-          var mScore = t.match(/^score\s*([1-5])$/i);
-          if (mScore) {
-            var si = parseInt(mScore[1], 10);
-            var scoreValue = valueMap.hasOwnProperty(si) ? valueMap[si] : null;
-            if (scoreValue === '' || scoreValue === null || scoreValue === undefined) return null;
-            var scoreNumber = parseFloat(scoreValue);
-            if (isNaN(scoreNumber)) return null;
-            return scoreNumber;
-          }
-          var slot = parseInt(t, 10);
-          if (isNaN(slot) || String(slot) !== t || slot < 1 || slot > 5) return null;
-          var v = valueMap[slot];
-          if (v === '' || v === null || v === undefined) return null;
-          var n = parseFloat(v);
-          if (isNaN(n)) return null;
-          return n;
-        }
-
-        // 合計: 1+2+3 または score1+score2（数値のみ）
-        if (text.indexOf('+') >= 0) {
-          var sumParts = text.split('+').map(function (p) { return p.trim(); });
-          var total = 0;
-          for (var i = 0; i < sumParts.length; i++) {
-            var n = getNumericToken_(sumParts[i]);
-            if (n == null) return null;
-            total += n;
-          }
-          return total;
-        }
-
-        // 配列: 1,2,3 → "[1,2,3]"（数値のみ）
-        if (text.indexOf(',') >= 0) {
-          var arrParts = text.split(',').map(function (p) { return p.trim(); });
-          var arr = [];
-          for (var j = 0; j < arrParts.length; j++) {
-            var num = getNumericToken_(arrParts[j]);
-            if (num == null) return null;
-            arr.push(num);
-          }
-          return '[' + arr.join(',') + ']';
-        }
-
-        // 連結（区切り文字）: 1:2 or 1/2（数値のみ。旧仕様維持）
-        if (text.indexOf(':') >= 0 || text.indexOf('/') >= 0) {
-          var sep = text.indexOf(':') >= 0 ? ':' : '/';
-          var concatParts = text.split(sep).map(function (p) { return p.trim(); });
-          var strs = [];
-          for (var k = 0; k < concatParts.length; k++) {
-            var num2 = getNumericToken_(concatParts[k]);
-            if (num2 == null) return null;
-            strs.push(String(num2));
-          }
-          return strs.join(sep);
-        }
-
-        // 単一スロット参照（数値のみ。旧仕様維持）
-        var nSingle = getNumericToken_(text);
-        if (nSingle != null) {
-          return nSingle;
-        }
-
-        return null;
-      }
-
-      function evaluateRuleMessageLocal_(rawText, evalVars, slotLabels) {
-        // サーバー側 evaluateRuleMessage_ と同じ仕様。
-        // & / label / map を使う新構文と + の単純加算は同一式内で混在させない。
-        var original = (rawText === null || rawText === undefined) ? '' : String(rawText);
-        var trimmed = original.trim();
-        if (!trimmed) return '';
-        if (trimmed.charAt(0) === '\'') return trimmed.slice(1);
-        if (trimmed.charAt(0) !== '=') return original;
-
-        var expr = trimmed.slice(1).trim();
-        if (!expr) return '';
-
-        var vars = (evalVars && typeof evalVars === 'object') ? evalVars : {};
-        var slotValues = [];
-        for (var i = 1; i <= 5; i++) {
-          var key = 'score' + i;
-          var v = vars.hasOwnProperty(key) ? vars[key] : null;
-          slotValues.push({ slot: i, value: v });
-        }
-        var out = computeMerge_(expr, slotValues, slotLabels || []);
-        if (out === null || out === undefined) return '';
-        return String(out);
-      }
-
-      // ルールAPIへ渡す vars を作る（score1..5 / total）
-      function buildRuleVars_(scores) {
-        var scoreNums = [null, null, null, null, null];
-
-        // すべてのスコア値を変数として利用可能にする
-        for (var i = 0; i < 5; i++) {
-          var value = scores[i];
-          var n = toNumberIfNumeric_(value);
-          if (!isNaN(n)) {
-            scoreNums[i] = n;
-          }
-        }
-
-        // vars構築（score1..5 / total）
-        var vars = {};
-        for (var i = 0; i < 5; i++) {
-          vars['score' + (i + 1)] = scoreNums[i];
-        }
-        vars.total = computeWhenExprTotal_(vars);
-        vars._rawScores = scores.slice(0,5);
-
-        return vars;
-      }
-
-      function buildEvalVars(vars) {
-        var evalVars = {};
-        for (var key in vars) {
-          if (vars.hasOwnProperty(key)) {
-            evalVars[key] = vars[key];
-          }
-        }
-        return evalVars;
-      }
-
-      // ========================================
-      // whenExpr DSL 評価器（クライアント側、eval禁止）
-      // ========================================
-
-      /**
-       * 変数パスから値を取得（ドット記法対応）
-       * @param {Object} vars - 変数辞書
-       * @param {string} path - 変数パス（例: "score1", "a.b.c"）
-       * @return {*} 変数の値（未定義時は undefined）
-       */
-      function getVarByPath_(vars, path) {
-        if (!path || typeof path !== 'string') return undefined;
-        var cur = vars;
-        var parts = path.split('.');
-        for (var i = 0; i < parts.length; i++) {
-          var p = parts[i];
-          if (!p) return undefined;
-          if (!cur || typeof cur !== 'object') return undefined;
-          cur = cur[p];
-        }
-        return cur;
-      }
-
-      /**
-       * 値をbooleanに変換（whenExpr仕様準拠）
-       * @param {*} v - 変換する値
-       * @return {boolean}
-       */
-      function toBooleanWhenExpr_(v) {
-        if (v === true) return true;
-        if (v === false) return false;
-        if (v === null || v === undefined) return false;
-        if (typeof v === 'number') return !isNaN(v) && v !== 0;
-        if (typeof v === 'string') return v.trim() !== '';
-        return true;
-      }
-
-      /**
-       * 値を数値に変換（可能な場合）
-       * @param {*} v - 変換する値
-       * @return {number|NaN} 数値またはNaN
-       */
       function toNumberIfNumeric_(v) {
         if (typeof v === 'number') return v;
         if (typeof v === 'string') {
@@ -2771,404 +2370,7 @@ function initHelpPopovers_() {
         return NaN;
       }
 
-      function toNumberForArithmetic_(v) {
-        var n = toNumberIfNumeric_(v);
-        return isNaN(n) ? 0 : n;
-      }
-
-      function computeWhenExprTotal_(vars) {
-        var sum = 0;
-        for (var i = 1; i <= 5; i++) {
-          sum += toNumberForArithmetic_(getVarByPath_(vars || {}, 'score' + i));
-        }
-        return sum;
-      }
-
-      function getWhenExprVar_(vars, name) {
-        if (String(name || '') === 'total') return computeWhenExprTotal_(vars || {});
-        return getVarByPath_(vars || {}, name);
-      }
-
-      /**
-       * 比較演算を実行（whenExpr仕様準拠）
-       * @param {*} a - 左辺
-       * @param {string} op - 演算子（==, !=, <, <=, >, >=）
-       * @param {*} b - 右辺
-       * @return {boolean}
-       */
-      function compareWhenExpr_(a, op, b) {
-        var an = toNumberIfNumeric_(a);
-        var bn = toNumberIfNumeric_(b);
-        var bothNumeric = (!isNaN(an) && !isNaN(bn));
-
-        if (op === '==' || op === '!=') {
-          var eq;
-          if (bothNumeric) {
-            eq = (an === bn);
-          } else if (typeof a === 'boolean' || typeof b === 'boolean') {
-            eq = (toBooleanWhenExpr_(a) === toBooleanWhenExpr_(b));
-          } else {
-            eq = (String(a === undefined ? '' : a) === String(b === undefined ? '' : b));
-          }
-          return (op === '==') ? eq : !eq;
-        }
-
-        if (bothNumeric) {
-          if (op === '>=') return an >= bn;
-          if (op === '<=') return an <= bn;
-          if (op === '>') return an > bn;
-          if (op === '<') return an < bn;
-          return false;
-        }
-
-        var as = String(a === undefined ? '' : a);
-        var bs = String(b === undefined ? '' : b);
-        if (op === '>=') return as >= bs;
-        if (op === '<=') return as <= bs;
-        if (op === '>') return as > bs;
-        if (op === '<') return as < bs;
-        return false;
-      }
-
-      /**
-       * whenExprをトークン化
-       * and/or/not と &&/||/! を同じ種別に正規化し、+ を数値加算として扱う
-       * @param {string} expr - 式文字列
-       * @return {Array<{type:string, value:*}>} トークン配列
-       * @throws {Error} 構文エラー時
-       */
-      function tokenizeWhenExpr(expr) {
-        if (typeof expr !== 'string') {
-          throw new Error('式は文字列である必要があります');
-        }
-        expr = expr.trim();
-        if (!expr) {
-          return [];
-        }
-
-        var tokens = [];
-        var i = 0;
-
-        function push(type, value) {
-          tokens.push({ type: type, value: value });
-        }
-
-        while (i < expr.length) {
-          var ch = expr[i];
-
-          // 空白をスキップ
-          if (/\s/.test(ch)) {
-            i++;
-            continue;
-          }
-
-          // 2文字演算子を先にチェック
-          var two = expr.slice(i, i + 2);
-          if (two === '&&' || two === '||' || two === '==' || two === '!=' || two === '>=' || two === '<=') {
-            push('op', two);
-            i += 2;
-            continue;
-          }
-
-          // 1文字演算子・括弧
-          if (ch === '(' || ch === ')') {
-            push('paren', ch);
-            i++;
-            continue;
-          }
-          if (ch === '!' || ch === '>' || ch === '<' || ch === '+') {
-            push('op', ch);
-            i++;
-            continue;
-          }
-
-          // 文字列リテラル
-          if (ch === '"' || ch === "'") {
-            var quote = ch;
-            i++;
-            var out = '';
-            var closed = false;
-            while (i < expr.length) {
-              var c = expr[i];
-              if (c === '\\') {
-                var n = expr[i + 1];
-                if (n === 'n') out += '\n';
-                else if (n === 't') out += '\t';
-                else if (n === 'r') out += '\r';
-                else if (n === '\\') out += '\\';
-                else if (n === quote) out += quote;
-                else out += n;
-                i += 2;
-                continue;
-              }
-              if (c === quote) {
-                i++;
-                closed = true;
-                break;
-              }
-              out += c;
-              i++;
-            }
-            if (!closed) {
-              throw new Error('文字列が閉じられていません');
-            }
-            push('string', out);
-            continue;
-          }
-
-          // 数値リテラル
-          if (/[0-9]/.test(ch) || (ch === '.' && /[0-9]/.test(expr[i + 1]))) {
-            var start = i;
-            i++;
-            while (i < expr.length && /[0-9.]/.test(expr[i])) i++;
-            var raw = expr.slice(start, i);
-            var num = Number(raw);
-            if (isNaN(num)) {
-              throw new Error('無効な数値: ' + raw);
-            }
-            push('number', num);
-            continue;
-          }
-
-          // 識別子（変数名、予約語）
-          if (/[A-Za-z_]/.test(ch)) {
-            var s = i;
-            i++;
-            while (i < expr.length && /[A-Za-z0-9_.]/.test(expr[i])) i++;
-            var id = expr.slice(s, i);
-            var normalizedId = id.toLowerCase();
-
-            // 予約語を正規化
-            if (normalizedId === 'and') {
-              push('op', '&&');
-            } else if (normalizedId === 'or') {
-              push('op', '||');
-            } else if (normalizedId === 'not') {
-              push('op', '!');
-            } else if (normalizedId === 'true') {
-              push('boolean', true);
-            } else if (normalizedId === 'false') {
-              push('boolean', false);
-            } else if (normalizedId === 'null') {
-              push('null', null);
-            } else {
-              push('identifier', id);
-            }
-            continue;
-          }
-
-          throw new Error('予期しない文字: ' + ch);
-        }
-
-        return tokens;
-      }
-
-      /**
-       * トークン列をASTにパース（再帰下降パーサー）
-       * 優先順位: NOT > 加算 > 比較 > AND > OR
-       * @param {Array} tokens - トークン配列
-       * @return {Object} ASTノード
-       * @throws {Error} 構文エラー時
-       */
-      function parseWhenExpr(tokens) {
-        if (!Array.isArray(tokens) || tokens.length === 0) {
-          throw new Error('トークンが空です');
-        }
-
-        var idx = 0;
-
-        function peek() {
-          return idx < tokens.length ? tokens[idx] : null;
-        }
-
-        function next() {
-          return idx < tokens.length ? tokens[idx++] : null;
-        }
-
-        function expect(type, value) {
-          var t = next();
-          if (!t || t.type !== type || (value !== undefined && t.value !== value)) {
-            throw new Error('予期しないトークン: ' + (t ? JSON.stringify(t) : 'EOF'));
-          }
-          return t;
-        }
-
-        // 最上位: OR（優先順位最低）
-        function parseOr() {
-          var left = parseAnd();
-          while (peek() && peek().type === 'op' && peek().value === '||') {
-            next();
-            var right = parseAnd();
-            left = { type: 'logical', op: '||', left: left, right: right };
-          }
-          return left;
-        }
-
-        // AND（優先順位3）
-        function parseAnd() {
-          var left = parseNot();
-          while (peek() && peek().type === 'op' && peek().value === '&&') {
-            next();
-            var right = parseNot();
-            left = { type: 'logical', op: '&&', left: left, right: right };
-          }
-          return left;
-        }
-
-        // NOT（優先順位1、最高）
-        function parseNot() {
-          if (peek() && peek().type === 'op' && peek().value === '!') {
-            next();
-            var operand = parseNot();
-            return { type: 'unary', op: '!', operand: operand };
-          }
-          return parseCompare();
-        }
-
-        // 比較（優先順位2）
-        function parseCompare() {
-          var left = parseAddition();
-          var t = peek();
-          if (t && t.type === 'op' && (t.value === '==' || t.value === '!=' || t.value === '>=' || t.value === '<=' || t.value === '>' || t.value === '<')) {
-            var op = next().value;
-            var right = parseAddition();
-            return { type: 'compare', op: op, left: left, right: right };
-          }
-          return left;
-        }
-
-        // 加算（左結合、数値として解釈できない値は0扱い）
-        function parseAddition() {
-          var left = parsePrimary();
-          while (peek() && peek().type === 'op' && peek().value === '+') {
-            next();
-            var right = parsePrimary();
-            left = { type: 'binary', op: '+', left: left, right: right };
-          }
-          return left;
-        }
-
-        // 基本要素（リテラル、変数、括弧）
-        function parsePrimary() {
-          var t = peek();
-          if (!t) {
-            throw new Error('予期しない終端');
-          }
-
-          if (t.type === 'paren' && t.value === '(') {
-            next();
-            var expr = parseOr();
-            expect('paren', ')');
-            return expr;
-          }
-
-          t = next();
-          if (t.type === 'number' || t.type === 'string' || t.type === 'boolean' || t.type === 'null') {
-            return { type: 'literal', value: t.value };
-          }
-          if (t.type === 'identifier') {
-            return { type: 'variable', name: t.value };
-          }
-
-          throw new Error('予期しないトークン: ' + JSON.stringify(t));
-        }
-
-        var ast = parseOr();
-        if (idx < tokens.length) {
-          throw new Error('余分なトークンがあります');
-        }
-        return ast;
-      }
-
-      // 値（生値）を返す：比較の左右はこれを使う
-      function evaluateWhenValue(ast, evalVars) {
-        if (!ast || typeof ast !== 'object') throw new Error('無効なAST');
-        if (!evalVars || typeof evalVars !== 'object') evalVars = {};
-
-        switch (ast.type) {
-          case 'literal':
-            return ast.value;
-
-          case 'variable': {
-            var v = getWhenExprVar_(evalVars, ast.name);
-            return (v === undefined) ? null : v; // 未定義はnull扱い
-          }
-
-          case 'binary':
-            if (ast.op === '+') {
-              return toNumberForArithmetic_(evaluateWhenValue(ast.left, evalVars)) +
-                toNumberForArithmetic_(evaluateWhenValue(ast.right, evalVars));
-            }
-            throw new Error('未知の二項演算子: ' + ast.op);
-
-          // compare/logical/unary は「値」というより boolean を返すノードだが、
-          // 上位が値として扱う可能性があるので boolean のまま返す
-          case 'unary':
-            if (ast.op === '!') return !toBooleanWhenExpr_(evaluateWhenValue(ast.operand, evalVars));
-            throw new Error('未知の単項演算子: ' + ast.op);
-
-          case 'compare': {
-            var leftVal = evaluateWhenValue(ast.left, evalVars);
-            var rightVal = evaluateWhenValue(ast.right, evalVars);
-            return compareWhenExpr_(leftVal, ast.op, rightVal);
-          }
-
-          case 'logical': {
-            if (ast.op === '&&') {
-              var lb = toBooleanWhenExpr_(evaluateWhenValue(ast.left, evalVars));
-              if (!lb) return false; // 左辺が偽なら右辺を評価しない。
-              return toBooleanWhenExpr_(evaluateWhenValue(ast.right, evalVars));
-            }
-            if (ast.op === '||') {
-              var lb2 = toBooleanWhenExpr_(evaluateWhenValue(ast.left, evalVars));
-              if (lb2) return true; // 左辺が真なら右辺を評価しない。
-              return toBooleanWhenExpr_(evaluateWhenValue(ast.right, evalVars));
-            }
-            throw new Error('未知の論理演算子: ' + ast.op);
-          }
-
-          default:
-            throw new Error('未知のASTノードタイプ: ' + ast.type);
-        }
-      }
-
-      // boolean を返す（外部向け）
-      function evaluateWhenExpr(ast, evalVars) {
-        return toBooleanWhenExpr_(evaluateWhenValue(ast, evalVars));
-      }
-
-      function evaluateWhenExprSafe(expr, evalVars) {
-        try {
-          if (!expr || typeof expr !== 'string' || !expr.trim()) {
-            return { ok: true, result: true, error: null };
-          }
-          var cache=state.currentRuleAsts || (state.currentRuleAsts=new Map());
-          if(!cache.has(expr)) {
-            try { cache.set(expr,{ast:parseWhenExpr(tokenizeWhenExpr(expr))}); }
-            catch(error) { cache.set(expr,{error:error && error.message ? String(error.message) : String(error)}); }
-          }
-          var compiled=cache.get(expr);
-          if(compiled.error)return {ok:false,result:false,error:compiled.error};
-          var result = evaluateWhenExpr(compiled.ast, evalVars);
-          return { ok: true, result: result, error: null };
-        } catch (e) {
-          return { ok: false, result: false, error: e && e.message ? String(e.message) : String(e) };
-        }
-      }
-
-      /**
-       * 現在のテンプレートルールをクリア（単一テンプレ運用の徹底）
-       * テンプレ切替時に旧ルール・古いAST・古いタイマーを確実に破棄する
-       *
-       * 破棄対象:
-       * - state.currentRules: ルール配列
-       * - state.currentRulesHeaders: ヘッダー配列
-       * - state.currentRuleAsts: ASTキャッシュ（あれば）
-       * - state.applyRulesDebounceTimer: デバウンスタイマー
-       * - state.lastMatchedRule: マッチ情報（テンプレ切替時は無効）
-       * - state.lastApplyRulesKey: 適用キー（テンプレ切替時は無効）
-       * @param {boolean} [keepPendingFeedback=false] 同じテンプレートの再取得中は講評の計算待ちを引き継ぐ
-       */
+      // 同じテンプレートの再取得中は講評の計算待ちを引き継ぐ。
       function clearCurrentTemplate(keepPendingFeedback) {
         if (!keepPendingFeedback) {
           cancelPendingFeedback_();
@@ -3179,9 +2381,7 @@ function initHelpPopovers_() {
 
         // ルールデータを破棄
         state.currentRules = null; // null=未ロード状態に戻す（参照を切る）
-        state.currentRulesHeaders = null; // ヘッダーもクリア
 
-        state.currentRuleAsts = null;
 
         // マッチ情報をクリア（テンプレ切替時は古いマッチ情報は無効）
         state.lastMatchedRule = { templateId: '', matchedRowNumber: null };
@@ -3190,7 +2390,7 @@ function initHelpPopovers_() {
         state.templateGeneration = (state.templateGeneration || 0) + 1;
 
         // 出力枠は「設定のみ」でいったん反映（テンプレ未ロード状態のUIを安定させる）
-        applyRuleOutputSlotsToUI_(resolveRuleOutputSlots_(state.config || {}, [], []));
+        applyRuleOutputSlotsToUI_(resolveRuleOutputSlots_(state.config || {}, []));
       }
 
       /**
@@ -3203,7 +2403,6 @@ function initHelpPopovers_() {
         if (!templateId) {clearCurrentTemplate();return;}
         var generation=(state.templateGeneration || 0)+1;
         state.templateGeneration=generation;state.currentTemplateId=templateId;
-        state.currentRuleAsts=null;
         state.currentRules=null;state.currentRulesResult=null;
         renderRulesSummary(templateId);
         function failed(error) {
@@ -3216,8 +2415,7 @@ function initHelpPopovers_() {
           if(state.templateGeneration!==generation)return;
           if(!res || !res.ok){failed(res && res.error);return;}
           state.currentRulesResult=res;state.currentRules=Array.isArray(res.rules)?res.rules:[];
-          state.currentRulesHeaders=Array.isArray(res.headers)?res.headers:[];
-          applyRuleOutputSlotsToUI_(resolveRuleOutputSlots_(state.config || {},state.currentRules,state.currentRulesHeaders));
+          applyRuleOutputSlotsToUI_(resolveRuleOutputSlots_(state.config || {},state.currentRules));
           renderRulesSummary(templateId);
           var waiting=state.feedbackAwaitingRules,row=state.rows[state.currentIndex];
           if(waiting && waiting.target===state.currentSheet && row && waiting.row===row.rowNumber && waiting.request===state.commentReqId){
@@ -3232,102 +2430,19 @@ function initHelpPopovers_() {
       // ルール出力スロット（最大3）の解決・UI反映
       // -----------------------------
 
-      function normalizeRuleOutputSlotsClient_(slots) {
-        var out = [];
-        if (!Array.isArray(slots)) return out;
-        for (var i = 0; i < slots.length && out.length < 3; i++) {
-          var s = slots[i];
-          if (!s || typeof s !== 'object') continue;
-          var target = String(s.target == null ? '' : s.target).trim();
-          var col = String(s.col == null ? '' : s.col).trim().toUpperCase();
-          var header = String(s.header == null ? '' : s.header).trim();
-          var enabled = !!s.enabled;
-          if (!target && !col && !enabled && !header) continue;
-          out.push({ target: target, col: col, enabled: enabled, header: header });
-        }
-        return out;
-      }
-
-      function normalizeTargetName_(v) {
-        var s = String(v == null ? '' : v).trim();
-        // 空は既定名へ（後方互換・入力漏れ対策）
-        return s || '講評・改善点';
-      }
-
-      function extractTargetsFromRules_(rules, headers) {
-        if (!Array.isArray(rules) || !Array.isArray(headers)) return [];
-        var targetKey = findHeaderKey_(headers, ['target', 'dest', 'group', 'outputtarget']);
-        if (!targetKey) return [];
-        var out = [];
-        var seen = {};
-        for (var i = 0; i < rules.length; i++) {
-          var r = rules[i];
-          if (!r || typeof r !== 'object') continue;
-          var t = normalizeTargetName_(r[targetKey]);
-          if (!t) continue;
-          if (seen[t]) continue;
-          seen[t] = true;
-          out.push(t);
-          if (out.length >= 3) break;
-        }
-        return out;
-      }
-
-      function resolveRuleOutputSlots_(config, rules, headers) {
-        var cfg = config || {};
-        if ((rules || []).some(function(r){return !!r._tableConditions;}) || (state.currentRulesResult && state.currentRulesResult.tableFormat)) {
-          return [0,1,2].map(function(i){var s=(cfg.ruleOutputSlots || [])[i] || {};return {target:'出力'+(i+1),col:s.col || (i===0?cfg.commentCol || '':''),header:s.header || (i===0?cfg.commentHeader || '':''),enabled:s.enabled==null?i===0:!!s.enabled};});
-        }
-        var saved = normalizeRuleOutputSlotsClient_(cfg.ruleOutputSlots);
-
-        // ルールからtarget一覧を抽出（priority順のまま）
-        var targets = extractTargetsFromRules_(rules, headers);
-
-        // まず saved を target→slot で引けるようにする
-        var byTarget = {};
-        saved.forEach(function (s) {
-          if (s && s.target) byTarget[s.target] = s;
+      // 表の出力は常に1〜3の固定位置。未選択時は既存の設定名と講評列を保つ。
+      function resolveRuleOutputSlots_(config, rules) {
+        var cfg=config || {};
+        var selected=(rules && rules.length) || (state.currentRulesResult && state.currentRulesResult.tableFormat);
+        return [0,1,2].map(function(i){
+          var slot=(cfg.ruleOutputSlots || [])[i] || {};
+          return {
+            target:selected?'出力'+(i+1):slot.target || (i===0?'講評・改善点':''),
+            col:slot.col || (i===0?cfg.commentCol || '':''),
+            header:slot.header || (i===0?cfg.commentHeader || '':''),
+            enabled:slot.enabled==null?i===0:!!slot.enabled
+          };
         });
-
-        var out = [];
-        if (targets && targets.length) {
-          for (var i = 0; i < targets.length && out.length < 3; i++) {
-            var t = targets[i];
-            var ss = byTarget[t];
-            out.push({
-              target: t,
-              col: ss ? (ss.col || '') : '',
-              header: ss ? (ss.header || '') : '',
-              enabled: ss ? !!ss.enabled : false
-            });
-          }
-        } else if (saved.length) {
-          // ルール未ロード/target無しでも、保存済みがあればそれを表示（設定画面を壊さない）
-          out = saved.slice(0, 3).map(function (s) {
-            return { target: normalizeTargetName_(s.target), col: s.col || '', header: s.header || '', enabled: !!s.enabled };
-          });
-        } else {
-          // 完全初期
-          out.push({
-            target: '講評・改善点',
-            col: cfg.commentCol ? String(cfg.commentCol).trim().toUpperCase() : '',
-            header: cfg.commentHeader ? String(cfg.commentHeader).trim() : '',
-            enabled: true
-          });
-        }
-
-        if (!out.length) {
-          out.push({ target: '講評・改善点', col: cfg.commentCol ? String(cfg.commentCol).trim().toUpperCase() : '', header: cfg.commentHeader ? String(cfg.commentHeader).trim() : '', enabled: true });
-        }
-        if (cfg.commentCol && !out[0].col) {
-          out[0].col = String(cfg.commentCol).trim().toUpperCase();
-        }
-        if (cfg.commentHeader && !out[0].header) {
-          out[0].header = String(cfg.commentHeader).trim();
-        }
-        while (out.length < 3) out.push({ target: '', col: '', header: '', enabled: false });
-        if (out.length > 3) out = out.slice(0, 3);
-        return out;
       }
 
       function applyRuleOutputSlotsToUI_(slots) {
@@ -3379,94 +2494,47 @@ function initHelpPopovers_() {
         });
       }
 
-      /**
-       * ローカルでルールを「targetごと」に評価して、最大3枠分の出力を返す
-       * - priority順に走査し、各targetで最初にマッチした1件を採用
-       * - target列がない/空の場合は既定のtarget（講評・改善点）扱い
-       *
-       * @param {Array} rules
-       * @param {Array} headers
-       * @param {Object} evalVars
-       * @param {Array<{target:string,col?:string,enabled?:boolean}>} slotsResolved - 表示枠（最大3）
-       * @return {{outputs:string[], matchedRowNumberForSlot1:number|null, error:string|null}}
-       */
-      function evaluateRulesLocallyMulti_(rules, headers, evalVars, slotsResolved) {
-        var slots = Array.isArray(slotsResolved) ? slotsResolved : [];
-        var out = ['', '', ''];
-        var tableRule=(rules || []).find(function(r){return !!r._tableConditions;});
-        var tableResult=state.currentRulesResult;
-        var policy=tableRule?tableRule._scorePolicy:tableResult && tableResult.scorePolicy;
-        if(tableRule || (tableResult && tableResult.tableFormat))for(var k=0;k<5;k++){
-          var score=evalVars['score'+(k+1)],restriction=policy && policy[k];
-          var raw=evalVars._rawScores && evalVars._rawScores[k];
-          if(raw!=null && String(raw).trim()!=='' && (score==null || !isFinite(Number(score))))return {outputs:out,error:'枠'+(k+1)+'には数値を入力してください。'};
-          if(score!=null && score!=='' && restriction && restriction.mode==='list' && restriction.values.indexOf(Number(score))<0)return {outputs:out,error:'枠'+(k+1)+'はテンプレートで設定した点数から入力してください。'};
+      // サーバーで検証した表の条件を上から照合し、各出力で最初に一致した行を採用する。
+      function evaluateRulesLocallyMulti_(rules, scores, slots) {
+        var out=['','',''],matched={},values=[],total=0;
+        var policy=rules.length && rules[0]._scorePolicy || state.currentRulesResult && state.currentRulesResult.scorePolicy;
+        for(var i=0;i<5;i++){
+          var raw=scores[i],restriction=policy && policy[i];
+          if(raw==null || String(raw).trim()===''){values.push(null);continue;}
+          var n=toNumberIfNumeric_(raw);
+          if(!Number.isFinite(n))return {outputs:out,error:'枠'+(i+1)+'には数値を入力してください。'};
+          if(restriction && restriction.mode==='list' && !restriction.values.includes(n))
+            return {outputs:out,error:'枠'+(i+1)+'はテンプレートで設定した点数から入力してください。'};
+          values.push(n);total+=n;
         }
-        if (!Array.isArray(rules) || !rules.length || !Array.isArray(headers)) {
-          return { outputs: out, matchedRowNumberForSlot1: null, matchedRowsByTarget: {}, error: null };
-        }
-
-        var whenKey = findHeaderKey_(headers, ['whenexpr', 'when', 'expr', 'condition', 'if']);
-        var textKey = findRuleMessageKey_(headers);
-        var enabledKey = findHeaderKey_(headers, ['enabled', 'enable', 'active', 'isenabled', 'isactive']);
-        var targetKey = findHeaderKey_(headers, ['target', 'dest', 'group', 'outputtarget']);
-
-        if (!whenKey) return { outputs: out, matchedRowNumberForSlot1: null, error: 'whenExpr列が見つかりません' };
-        if (!textKey) return { outputs: out, matchedRowNumberForSlot1: null, error: 'message列が見つかりません' };
-
-        // target→text（最初のマッチのみ）
-        var matchedByTarget = {};
-        var rowByTarget = {};
-        var slotLabelsForRules = normalizeSlotLabels_(state && state.config && state.config.slotLabels ? state.config.slotLabels : []);
-
-        for (var i = 0; i < rules.length; i++) {
-          var rule = rules[i];
-          if (!rule || typeof rule !== 'object') continue;
-
-          if (enabledKey) {
-            var en = rule[enabledKey];
-            if (!isEnabled_(en)) continue;
+        function matches(condition,index){
+          if(condition.op==='any')return true;
+          var value=values[index],limit=condition.value;
+          if(value==null)return false;
+          switch(condition.op){
+            case '=': return value===limit;
+            case '>': return value>limit;
+            case '>=': return value>=limit;
+            case '<': return value<limit;
+            case '<=': return value<=limit;
+            default: return false;
           }
-
-          var tName = targetKey ? normalizeTargetName_(rule[targetKey]) : '講評・改善点';
-          if (Object.prototype.hasOwnProperty.call(matchedByTarget,tName)) continue;
-          if (!slots.some(function(slot){return slot && slot.target && normalizeTargetName_(slot.target)===tName;})) continue;
-          var whenExpr = rule[whenKey];
-          if (!whenExpr || typeof whenExpr !== 'string') whenExpr = String(whenExpr || '').trim();
-
-          var isMatch = false;
-          if (rule._tableConditions) {
-            isMatch=rule._tableConditions.every(function(c,i){
-              if(c.op==='any')return true;
-              var value=evalVars['score'+(i+1)];if(value==null || value==='' || !isFinite(Number(value)))return false;
-              var n=Number(value);return c.op==='='?n===c.value:c.op==='>'?n>c.value:c.op==='>='?n>=c.value:c.op==='<'?n<c.value:n<=c.value;
-            });
-          } else if (!whenExpr) {
-            isMatch = true;
-          } else {
-            var evalResult = evaluateWhenExprSafe(whenExpr, evalVars);
-            if (!evalResult.ok) continue;
-            isMatch = (evalResult.result === true);
-          }
-          if (!isMatch) continue;
-
-
-          var text = rule._tableConditions ? String(rule[textKey]).replace(/\{(枠[1-5]|合計)\}/g,function(_,key){var v=key==='合計'?computeWhenExprTotal_(evalVars):evalVars['score'+key.slice(1)];return v==null?'':String(v);}) : evaluateRuleMessageLocal_(rule[textKey], evalVars, slotLabelsForRules);
-          matchedByTarget[tName] = (text === null || text === undefined) ? '' : String(text);
-          rowByTarget[tName] = rule._rowNumber || null;
         }
-
-        // slotsResolved の順に詰める
-        for (var s = 0; s < 3; s++) {
-          var slot = slots[s];
-          if (!slot || !slot.target) continue;
-          var tt = normalizeTargetName_(slot.target);
-          out[s] = matchedByTarget[tt] || '';
+        var targets=slots.map(function(slot){return slot && slot.target;});
+        for(var j=0;j<rules.length;j++){
+          var rule=rules[j],index=targets.indexOf(rule.target);
+          if(index<0 || Object.prototype.hasOwnProperty.call(matched,rule.target))continue;
+          if(rule.enabled!=null && !isEnabled_(rule.enabled))continue;
+          if(!Array.isArray(rule._tableConditions) || rule._tableConditions.length!==5)
+            return {outputs:out,error:'採点テンプレの条件を読み直してください。'};
+          if(!rule._tableConditions.every(matches))continue;
+          out[index]=String(rule.message).replace(/\{(枠[1-5]|合計)\}/g,function(_,key){
+            var value=key==='合計'?total:values[Number(key.slice(1))-1];
+            return value==null?'':String(value);
+          });
+          matched[rule.target]=rule._rowNumber || null;
         }
-
-        var slot1Target = slots[0] && slots[0].target ? normalizeTargetName_(slots[0].target) : '講評・改善点';
-        var matchedRowNumberForSlot1 = Object.prototype.hasOwnProperty.call(rowByTarget,slot1Target) ? rowByTarget[slot1Target] : null;
-        return { outputs: out, matchedRowNumberForSlot1: matchedRowNumberForSlot1, matchedRowsByTarget: rowByTarget, error: null };
+        return {outputs:out,matchedRowNumberForSlot1:matched[targets[0]] || null,matchedRowsByTarget:matched,error:null};
       }
 
       // 講評は手元で評価する。未保存の変更は、元の対象と行に紐付ける。
@@ -3481,11 +2549,6 @@ function initHelpPopovers_() {
         state.feedbackAwaitingRules=null;
 
         var scores = buildScoresForCalc_();
-        // 生値の vars を構築（表示/保存用）
-        var vars = buildRuleVars_(scores);
-        // 評価用の evalVars を構築
-        var evalVars = buildEvalVars(vars);
-
         // requestId（最新だけ反映）
         state.commentReqId = (state.commentReqId || 0) + 1;
         var reqId = state.commentReqId;
@@ -3510,8 +2573,7 @@ function initHelpPopovers_() {
         var targetKey=state.currentSheet,currentRow=state.rows[state.currentIndex];
         var rowNumber=currentRow && currentRow.rowNumber;
 
-        // ★同一内容の連打を抑止（evalVars を使用）
-        var applyKey = templateId + '|' + JSON.stringify(evalVars);
+        var applyKey = templateId + '|' + JSON.stringify(scores);
         state.lastApplyRulesKey = applyKey;
 
         // ★デバウンス：短時間の連続入力をまとめる
@@ -3525,7 +2587,6 @@ function initHelpPopovers_() {
 
           // ローカルでルール評価（通信ゼロ、即座に反映）
           var rules = state.currentRules;
-          var headers = state.currentRulesHeaders;
 
           if (!Array.isArray(rules)) {
             state.feedbackAwaitingRules={target:targetKey,row:rowNumber,request:reqId};
@@ -3534,13 +2595,13 @@ function initHelpPopovers_() {
           }
 
           // 出力枠を解決（テンプレ切替や設定変更でズレないようにする）
-          var slots = state.ruleOutputSlotsResolved || resolveRuleOutputSlots_(state.config || {}, rules, headers);
+          var slots = state.ruleOutputSlotsResolved || resolveRuleOutputSlots_(state.config || {}, rules);
           if (!state.ruleOutputSlotsResolved) {
             applyRuleOutputSlotsToUI_(slots);
           }
 
           // ローカル評価（targetごと）を実行
-          var result2 = evaluateRulesLocallyMulti_(rules, headers, evalVars, slots);
+          var result2 = evaluateRulesLocallyMulti_(rules, scores, slots);
           if(result2.error){setStatus(result2.error+' 講評は保持しています。','error');return;}
 
           state.lastMatchedRule={templateId:templateId,matchedRowNumber:result2.matchedRowNumberForSlot1,matchedRowsByTarget:result2.matchedRowsByTarget || {}};
@@ -3562,13 +2623,10 @@ function initHelpPopovers_() {
         if (!isFinite(idx) || idx < 0 || idx > 2) return;
 
         var scores = buildScoresForCalc_();
-        var vars = buildRuleVars_(scores);
-        var evalVars = buildEvalVars(vars);
         var templateId = (state.config && state.config.ruleTemplateId) ? String(state.config.ruleTemplateId).trim() : '';
         if (!templateId) return;
 
         var rules = state.currentRules;
-        var headers = state.currentRulesHeaders;
         cancelPendingFeedback_();
         if (!Array.isArray(rules)) {
           markDirty();var row=state.rows[state.currentIndex];
@@ -3577,12 +2635,12 @@ function initHelpPopovers_() {
           setStatus('ルール取得待ちです。入力内容は保持しています。','info');return;
         }
 
-        var slots = state.ruleOutputSlotsResolved || resolveRuleOutputSlots_(state.config || {}, rules, headers);
+        var slots = state.ruleOutputSlotsResolved || resolveRuleOutputSlots_(state.config || {}, rules);
         if (!state.ruleOutputSlotsResolved) {
           applyRuleOutputSlotsToUI_(slots);
         }
 
-        var result = evaluateRulesLocallyMulti_(rules, headers, evalVars, slots);
+        var result = evaluateRulesLocallyMulti_(rules, scores, slots);
         if(result.error){setStatus(result.error+' 講評は保持しています。','error');return;}
         var output = '';
         if (result && Array.isArray(result.outputs)) {
@@ -3996,7 +3054,7 @@ function initHelpPopovers_() {
             state.currentIndex = nextIndex;
             applySlotLabelsToUI_(state.config);
             // 講評/改善点の出力枠を反映（列設定変更に追従）
-            applyRuleOutputSlotsToUI_(resolveRuleOutputSlots_(state.config || {}, state.currentRules || [], state.currentRulesHeaders || []));
+            applyRuleOutputSlotsToUI_(resolveRuleOutputSlots_(state.config || {}, state.currentRules || []));
 
             if (els.applyStartBtn) els.applyStartBtn.disabled = false;
             els.navFlush.disabled = state.saving;
@@ -4130,7 +3188,7 @@ function initHelpPopovers_() {
         refreshHeaderSelectOptions_(config);
 
         // ルール出力枠（最大3）は解決関数でまとめて反映
-        applyRuleOutputSlotsToUI_(resolveRuleOutputSlots_(config || {}, [], []));
+        applyRuleOutputSlotsToUI_(resolveRuleOutputSlots_(config || {}, []));
         if (els.ruleTemplateSelect) {
           els.ruleTemplateSelect.value = config.ruleTemplateId || '';
         }
@@ -4239,7 +3297,7 @@ function initHelpPopovers_() {
         cfg.scoreCols = scoreCols;
 
         // ルール出力枠（最大3）を設定に反映
-        var resolvedSlots = state.ruleOutputSlotsResolved || resolveRuleOutputSlots_(cfg, state.currentRules || [], state.currentRulesHeaders || []);
+        var resolvedSlots = state.ruleOutputSlotsResolved || resolveRuleOutputSlots_(cfg, state.currentRules || []);
         var newRuleOutputSlots = [];
         var enabledCount = 0;
         var colCount = 0;
@@ -4307,7 +3365,7 @@ function initHelpPopovers_() {
             state.config = Object.assign({}, saved, {ruleTemplateId:state.config.ruleTemplateId});
             applySlotLabelsToUI_(saved);
             // 保存結果で出力枠を再反映（target名や有効化状態のズレを防ぐ）
-            applyRuleOutputSlotsToUI_(resolveRuleOutputSlots_(saved || {}, state.currentRules || [], state.currentRulesHeaders || []));
+            applyRuleOutputSlotsToUI_(resolveRuleOutputSlots_(saved || {}, state.currentRules || []));
             els.settingsStatus.textContent = headerRowChanged
               ? 'ヘッダ行を保存しました。読み込み後に列設定を確認してください。'
               : '保存しました';
@@ -4581,15 +3639,7 @@ function initHelpPopovers_() {
       if (typeof window !== 'undefined' && window.__SCORING_TOOL_ENABLE_TEST_HOOKS__) {
         window.__scoringToolTestHooks = {
           buildRulesSummaryRows_: buildRulesSummaryRows_,
-          buildRuleVars_: buildRuleVars_,
-          buildEvalVars: buildEvalVars,
-          computeMerge_: computeMerge_,
-          evaluateRuleMessageLocal_: evaluateRuleMessageLocal_,
-          evaluateWhenExprSafe: evaluateWhenExprSafe,
-          evaluateRulesLocallyMulti_: evaluateRulesLocallyMulti_,
-          findRuleMessageKey_: findRuleMessageKey_,
-          parseWhenExpr: parseWhenExpr,
-          tokenizeWhenExpr: tokenizeWhenExpr
+          evaluateRulesLocallyMulti_: evaluateRulesLocallyMulti_
         };
       }
 

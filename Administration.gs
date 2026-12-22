@@ -212,12 +212,15 @@ function gradeValidate_(input) {
 
 /** 二つの保存領域を交互に使い、読戻し後に参照を切り替える。途中失敗は旧版を保持する。 */
 function gradeReadStore_(records=getManagedRecords_(),operationId) {
-  const head=records.find(function(r){return r.id==='grade:head';});
+  const gradeRecords=new Map();
+  records.forEach(function(r){if(String(r.id).startsWith('grade:'))gradeRecords.set(r.id,r);});
+  const head=gradeRecords.get('grade:head');
   if(!head)return {revision:'',value:{draft:gradeDefault_(),presets:[]}};
+  if(head.kind!=='grade-head')throw new Error('成績出力の管理行が不正です。');
   assertManagedOwner_(head,operationId);
   let text='';for(let i=0;i<head.count;i++){
-    const part=records.find(function(r){return r.id==='grade:part:'+head.bank+':'+i;});
-    if(!part || part.generation!==head.generation)throw new Error('成績出力の保存内容が不完全です。JSONから復元してください。');text+=part.text;
+    const part=gradeRecords.get('grade:part:'+head.bank+':'+i);
+    if(!part || part.kind!=='grade-part' || part.generation!==head.generation)throw new Error('成績出力の保存内容が不完全です。JSONから復元してください。');text+=part.text;
   }
   if(gradeDigest_(text)!==head.digest)throw new Error('成績出力の保存内容が一致しません。');
   return {revision:head.generation,bank:head.bank,value:JSON.parse(text)};
@@ -229,18 +232,59 @@ function gradeWriteStore_(value, expected, operation=getAppSpreadsheet_(), recor
   const text=JSON.stringify(value);if(text.length>4000000)throw new Error('保存量が上限を超えました。不要なプリセットをJSONに退避して削除してください。');
   const bank=previous.bank==='a'?'b':'a',generation=Utilities.getUuid(),parts=[];
   for(let i=0;i<text.length;i+=24000)parts.push(text.slice(i,i+24000));
-  const cache={records:records,sheet:managedSheet_(true,operation)};
-  parts.forEach(function(part,i){
-    const record={schema:1,kind:'grade-part',id:'grade:part:'+bank+':'+i,generation:generation,text:part,ownerSpreadsheetId:operationId,ownerScriptId:scriptId,revision:generation,updatedAt:new Date().toISOString()};
-    const at=cache.records.findIndex(function(r){return r.id===record.id;});if(at<0)cache.records.push(record);else{assertManagedOwner_(cache.records[at],operationId,scriptId);cache.records[at]=record;}
+  const sheet=managedSheet_(true,operation),positions=new Map();
+  records.forEach(function(r,i){if(String(r.id).startsWith('grade:'))positions.set(r.id,i);});
+  let length=records.length;
+  const rowFor=function(data) {
+    const record=Object.assign({schema:1,ownerSpreadsheetId:operationId,ownerScriptId:scriptId,
+      revision:generation,updatedAt:new Date().toISOString()},data);
+    const index=positions.has(record.id)?positions.get(record.id):length++;
+    if(records[index])assertManagedOwner_(records[index],operationId,scriptId);
+    return {index:index,values:[record.kind,record.id,JSON.stringify(record)]};
+  };
+  // 手動の行移動はスクリプトロックでは防げない。触れる範囲だけを直前・直後に照合する。
+  const write=function(rows) {
+    const blocks=managedRowBlocks_(rows);
+    blocks.forEach(function(block){
+      const existing=Math.max(0,Math.min(block.values.length,records.length-block.index));
+      if(existing>0){
+        const current=sheet.getRange(block.index+2,1,existing,3).getDisplayValues();
+        current.forEach(function(row,i){
+          const old=records[block.index+i];
+          if(row[0]!==old.kind || row[1]!==old.id || row[2]!==JSON.stringify(old))
+            throw new Error('管理記録が移動または変更されました。再読み込みしてください。');
+        });
+      }
+      if(existing<block.values.length && sheet.getLastRow()!==block.index+existing+1)
+        throw new Error('管理記録の行数が変更されました。再読み込みしてください。');
+      block.expected=JSON.stringify(block.values);
+      sheet.getRange(block.index+2,1,block.values.length,3).setValues(block.values);
+    });
+    SpreadsheetApp.flush();
+    blocks.forEach(function(block){
+      const saved=sheet.getRange(block.index+2,1,block.values.length,3).getDisplayValues();
+      if(JSON.stringify(saved)!==block.expected)throw new Error('成績出力設定の保存を確認できません。再読み込みしてください。');
+    });
+  };
+  const rows=parts.map(function(part,i){
+    return rowFor({kind:'grade-part',id:'grade:part:'+bank+':'+i,generation:generation,text:part});
   });
-  // 既存の確定参照はそのまま残し、分割内容を一括で書き込む。
-  cache.sheet.getRange(2,1,cache.records.length,3).setValues(cache.records.map(function(r){return [r.kind,r.id,JSON.stringify(r)];}));SpreadsheetApp.flush();
-  const verify=getManagedRecords_(operation);
-  if(parts.some(function(part,i){const r=verify.find(function(x){return x.id==='grade:part:'+bank+':'+i;});return !r || r.text!==part || r.generation!==generation;}))throw new Error('成績出力設定の保存を確認できません。旧設定を保持しています。');
-  saveManagedRecord_({kind:'grade-head',id:'grade:head',bank:bank,generation:generation,count:parts.length,digest:gradeDigest_(text)},cache);
-  return gradeReadStore_(getManagedRecords_(operation),operationId);
+  write(rows);
+  const head=rowFor({kind:'grade-head',id:'grade:head',bank:bank,generation:generation,count:parts.length,digest:gradeDigest_(text)});
+  write([head]);
+  return {revision:generation,bank:bank,value:value};
 }
+
+function managedRowBlocks_(rows) {
+  const blocks=[];
+  rows.sort(function(a,b){return a.index-b.index;}).forEach(function(row){
+    const last=blocks[blocks.length-1];
+    if(last && last.index+last.values.length===row.index)last.values.push(row.values);
+    else blocks.push({index:row.index,values:[row.values]});
+  });
+  return blocks;
+}
+
 function gradeResponseFingerprint_(id,row,names,statusHeader) {
   return gradeDigest_([id,row.filter(function(_,i){return names[i]!==SCORING_MANAGEMENT_HEADER && names[i]!==statusHeader;})]);
 }
@@ -513,7 +557,7 @@ function saveManagedRecord_(record, cache) {
     const sheet = cache && cache.sheet || managedSheet_(true);
     if(cache)cache.sheet=sheet;
     sheet.getRange(at < 0 ? records.length + 2 : at + 2, 1, 1, 3).setValues([[record.kind, record.id, json]]);
-    SpreadsheetApp.flush();
+    if(!cache || !cache.flushWithSendStatus)SpreadsheetApp.flush();
     if(cache){if(at<0)records.push(record);else records[at]=record;cache.records=records;cache.failed=false;}
   } catch(error){if(cache)cache.failed=true;throw error;}
   return record;
@@ -2081,7 +2125,7 @@ function saveManagedPublishingSettings(targets, changes) {
     });
     const byId=new Map(updated.map(function(r){return [r.id,r];})),rows=[];
     records.forEach(function(r,i){const next=byId.get(r.id);if(!next)return;const json=JSON.stringify(next);if(json.length>40000)throw new Error('管理情報が大きすぎます。');rows.push({index:i,values:[next.kind,next.id,json]});});
-    const blocks=[];rows.forEach(function(row){const last=blocks[blocks.length-1];if(last&&last.index+last.values.length===row.index)last.values.push(row.values);else blocks.push({index:row.index,values:[row.values]});});
+    const blocks=managedRowBlocks_(rows);
     const sheet=managedSheet_(true);blocks.forEach(function(block){sheet.getRange(block.index+2,1,block.values.length,3).setValues(block.values);});SpreadsheetApp.flush();
     const saved=sheet.getRange(2,1,records.length,3).getDisplayValues();
     if(rows.some(function(row){return row.values.some(function(value,j){return value!==saved[row.index][j];});}))throw new Error('日時の保存結果を確認できません。状態を更新してください。');

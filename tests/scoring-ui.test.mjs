@@ -13,7 +13,7 @@ function page(){
  const window={__SCORING_TOOL_ENABLE_TEST_HOOKS__:true,addEventListener(name,fn){events["window:"+name]=fn;}};
  const c=vm.createContext({document,window,console,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},setTimeout:()=>1,clearTimeout(){},google:{script:{get run(){const run={withSuccessHandler(fn){this.success=fn;return this;},withFailureHandler(fn){this.failure=fn;return this;}};return new Proxy(run,{get:(o,k)=>k in o?o[k]:(...args)=>calls.push({method:k,payload:args[0],args,success:o.success,failure:o.failure})});}}}});
  const script=html.match(/<script>([\s\S]*?)<\/script>/)[1].replace('window.__scoringToolTestHooks = {','window.__scoringToolTestHooks = {state,els,loadRuleTemplates_,resolveRuleOutputSlots_,loadInitData,saveConfig,markDirty,reviewLabel_,comparisonCard_,handleScoresChanged,finishPendingFeedback_,saveCurrentRow,loadPendingEditFromLocalStorage,loadCurrentTemplateRules,renderRulesSummary,updateRulesSummaryHighlight_,renderCurrentRow,openComparison_,adoptComparison_,');
- vm.runInContext(script.replace('function tokenizeWhenExpr(expr) {','function tokenizeWhenExpr(expr) { window.parseCount=(window.parseCount||0)+1;'),c);return {events,calls,elements,window,storage,document,c,h:window.__scoringToolTestHooks};
+ vm.runInContext(script,c);return {events,calls,elements,window,storage,document,c,h:window.__scoringToolTestHooks};
 }
 
 test('screen title is editable and persists only in browser preferences',()=>{
@@ -513,7 +513,7 @@ test('a template retry begun during restore cannot supply feedback for the previ
  receiveScoringSetup(p,setup,server);
  const answers=p.calls.at(-1);answers.success(server.c.scoringGetInitData(answers.payload));
  const list=(...names)=>({ok:true,headers:['templateId','enabled','name'],templates:names.map(name=>({templateId:name,enabled:true,name}))});
- const rules=message=>({ok:true,headers:['whenExpr','message','target'],rules:[{whenExpr:'',message,target:'講評・改善点'}]});
+ const rules=message=>tableResult([message]);
  p.calls.findLast(call=>call.method==='scoringGetRuleTemplates').success(list('T','U'));
  p.calls.at(-1).success(rules('Uの講評'));
  const after=p.calls.length;
@@ -542,17 +542,24 @@ test('comparison escapes student content and clearly shows held and returned sta
  assert.match(card,/返却保留/);assert.match(card,/返却: 済/);assert.match(card,/&lt;img/);assert.doesNotMatch(card,/<img/);
 });
 
-function rulesPage(){const p=readyPage();p.h.state.config.ruleTemplateId='test';p.h.state.currentRulesHeaders=['whenExpr','message','target'];p.h.state.currentRules=[{whenExpr:'',message:'auto A',target:'A'},{whenExpr:'',message:'auto B',target:'B'},{whenExpr:'',message:'auto C',target:'C'}];p.h.state.ruleOutputSlotsResolved=[{target:'A'},{target:'B'},{target:'C'}];return p;}
-test('condition parsing is reused but results follow scores and the cache expires on template reload',()=>{
- const p=rulesPage(),expr='score1 >= 3';
- assert.equal(p.h.evaluateWhenExprSafe(expr,{score1:3}).result,true);
- assert.equal(p.h.evaluateWhenExprSafe(expr,{score1:2}).result,false);
- assert.equal(p.window.parseCount,1);
- p.h.loadCurrentTemplateRules('next');
- assert.equal(p.h.evaluateWhenExprSafe(expr,{score1:4}).result,true);
- assert.equal(p.window.parseCount,2);
- for(let i=0;i<2;i++)assert.equal(p.h.evaluateWhenExprSafe('score1 == "3',{score1:3}).ok,false);
- assert.equal(p.window.parseCount,3);
+function tableResult(messages,min){
+ const rules=messages.map((message,i)=>({target:'出力'+(i+1),enabled:1,visible:1,message,_rowNumber:2,
+  _tableConditions:Array.from({length:5},(_,slot)=>slot===0&&min!=null?{op:'>=',value:min}:{op:'any'}),_scorePolicy:anyPolicy()}));
+ return {ok:true,tableFormat:true,scorePolicy:anyPolicy(),headers:['target','message','visible','enabled'],rules};
+}
+function rulesPage(){
+ const p=readyPage(),result=tableResult(['auto A','auto B','auto C']);
+ p.h.state.config.ruleTemplateId='test';
+ p.h.state.currentRulesResult=result;p.h.state.currentRules=result.rules;
+ p.h.state.ruleOutputSlotsResolved=result.rules.map(({target})=>({target}));
+ return p;
+}
+test('テンプレート再取得時は前の条件を破棄し新しい点数で判定する',()=>{
+ const p=rulesPage();p.h.loadCurrentTemplateRules('next');
+ assert.equal(p.h.state.currentRules,null);
+ p.calls.at(-1).success(tableResult(['new'],3));
+ const evaluate=score=>p.h.evaluateRulesLocallyMulti_(p.h.state.currentRules,[score],p.h.state.ruleOutputSlotsResolved);
+ assert.equal(evaluate(2).outputs[0],'');assert.equal(evaluate(3).outputs[0],'new');
 });
 test('pending re-evaluation is saved under the old target before switching sheets',()=>{
  const p=rulesPage();p.h.handleScoresChanged();p.h.els.sheetSelect.value='["other-book",2]';p.h.els.sheetSelect.onchange();
@@ -580,10 +587,10 @@ for (const phase of ['scheduled','waiting for rules']) test('initial template li
   const refresh=p.calls.at(-1);assert.equal(refresh.method,'scoringGetRuleTemplates');
   refresh.success(setupTemplate);
   rules=p.calls.at(-1);assert.equal(rules.method,'scoringGetRules');assert.notEqual(rules,oldRules);
-  oldRules.success({ok:true,headers:['whenExpr','message'],rules:[{whenExpr:'',message:'古い講評'}]});
+  oldRules.success(tableResult(['古い講評']));
   assert.equal(p.h.els.ruleOutInputs[0].value,'');
  }
- rules.success({ok:true,headers:['whenExpr','message'],rules:[{whenExpr:'score1 >= 4',message:'入力した点数の講評'}]});
+ rules.success(tableResult(['入力した点数の講評'],4));
  p.h.finishPendingFeedback_();
  assert.equal(p.h.els.ruleOutInputs[0].value,'入力した点数の講評');
  assert.equal(p.h.saveCurrentRow(),true);
@@ -594,11 +601,11 @@ test('unavailable rules preserve feedback and delay saving until the same row ca
  const p=rulesPage();p.h.els.ruleOutInputs[0].value='existing';p.h.loadCurrentTemplateRules('test');const request=p.calls.at(-1);
  p.h.handleScoresChanged();p.h.finishPendingFeedback_();assert.equal(p.h.els.ruleOutInputs[0].value,'existing');assert.equal(p.h.saveCurrentRow(),false);
  request.failure(Error('offline'));assert.equal(p.h.els.ruleOutInputs[0].value,'existing');assert.equal(p.h.saveCurrentRow(),false);
- p.h.loadCurrentTemplateRules('test');p.calls.at(-1).success({ok:true,headers:['whenExpr','message'],rules:[{whenExpr:'',message:'ready'}]});assert.equal(p.h.els.ruleOutInputs[0].value,'ready');assert.equal(p.h.saveCurrentRow(),true);
+ p.h.loadCurrentTemplateRules('test');p.calls.at(-1).success(tableResult(['ready']));assert.equal(p.h.els.ruleOutInputs[0].value,'ready');assert.equal(p.h.saveCurrentRow(),true);
 });
 test('manual feedback cancels pending evaluation including a late rule load',()=>{
  const p=rulesPage();p.h.loadCurrentTemplateRules('test');const request=p.calls.at(-1);p.h.handleScoresChanged();p.h.finishPendingFeedback_();
- p.h.els.ruleOutInputs[0].value='manual';p.h.els.ruleOutInputs[0].oninput();request.success({ok:true,headers:['whenExpr','message'],rules:[{whenExpr:'',message:'automatic'}]});p.h.finishPendingFeedback_();assert.equal(p.h.els.ruleOutInputs[0].value,'manual');assert.equal(p.h.saveCurrentRow(),true);
+ p.h.els.ruleOutInputs[0].value='manual';p.h.els.ruleOutInputs[0].oninput();request.success(tableResult(['automatic']));p.h.finishPendingFeedback_();assert.equal(p.h.els.ruleOutInputs[0].value,'manual');assert.equal(p.h.saveCurrentRow(),true);
 });
 test('reapplying slot one does not replace manually edited slots two and three',()=>{
  const p=rulesPage();p.h.els.ruleOutInputs.forEach((e,i)=>{e.value='manual '+i;});p.h.els.reapplyRulesBtn.onclick();p.h.finishPendingFeedback_();assert.deepEqual(Array.from(p.h.els.ruleOutInputs,e=>e.value),['auto A','manual 1','manual 2']);
@@ -612,7 +619,7 @@ test('grading loads summaries and comparison details are requested only when ope
 test('closing the page warns when rule loading prevents local persistence',()=>{const p=rulesPage();p.h.state.currentRules=null;p.h.handleScoresChanged();let prevented=false;const event={preventDefault(){prevented=true;}};p.events['window:beforeunload'](event);assert.equal(prevented,true);assert.equal(event.returnValue,'');});
 test('retrying one slot after rule fetch failure preserves the other manual slots',()=>{
  const p=rulesPage();p.h.state.currentRules=null;p.h.state.currentRulesResult={ok:false};p.h.els.ruleOutInputs.forEach((e,i)=>{e.value='manual '+i;});p.h.els.reapplyRulesBtn.onclick();assert.equal(p.calls.at(-1).method,'scoringGetRules');
- p.calls.at(-1).success({ok:true,headers:['whenExpr','message','target'],rules:[{whenExpr:'',message:'retried',target:'講評・改善点'}]});assert.deepEqual(Array.from(p.h.els.ruleOutInputs,e=>e.value),['retried','manual 1','manual 2']);
+ p.calls.at(-1).success(tableResult(['retried']));assert.deepEqual(Array.from(p.h.els.ruleOutInputs,e=>e.value),['retried','manual 1','manual 2']);
 });
 test('adoption updates the summary in one RPC',()=>{
  const p=readyPage();p.h.state.comparison={group:{id:'group',fingerprint:'fingerprint'},current:'one',other:'two'};p.elements.get('comparisonDialog').open=true;const before=p.calls.length;p.h.adoptComparison_(['one']);const request=p.calls.at(-1);assert.equal(request.payload.reviewMode,'summary');request.success({ok:true,review:{rows:{},groups:[],detailsDeferred:true}});assert.equal(p.calls.length,before+1);assert.equal(p.elements.get('comparisonDialog').open,false);
@@ -621,8 +628,11 @@ test('adoption updates the summary in one RPC',()=>{
 test('comparison rejects a fresh group that no longer contains the displayed response',()=>{const p=readyPage();p.h.openComparison_('group','old-row');p.calls.at(-1).success({id:'group',responses:[{key:'other-row'}]});assert.equal(p.h.state.comparison,null);assert.match(p.elements.get('comparisonMessage').textContent,/読み直/);});
 
 test('rule evaluation skips conditions for filled or unused output targets',()=>{
- const p=rulesPage();let evaluated=0;const skipped=()=>({target:'A',get whenExpr(){evaluated++;return 'score1 > 0';},message:'later'});const rules=[{target:'A',whenExpr:'',message:'first'},...Array.from({length:2000},skipped),{target:'unused',get whenExpr(){evaluated++;return 'score1 > 0';},message:'unused'}];
- const result=p.h.evaluateRulesLocallyMulti_(rules,['target','whenExpr','message'],{score1:5},[{target:'A'}]);assert.equal(result.outputs[0],'first');assert.equal(evaluated,0);
+ const p=rulesPage();let evaluated=0;
+ const skipped=()=>({target:'出力1',get _tableConditions(){evaluated++;return [];},message:'later'});
+ const rules=[...tableResult(['first']).rules,...Array.from({length:2000},skipped),{...skipped(),target:'出力3'}];
+ evaluated=0;
+ const result=p.h.evaluateRulesLocallyMulti_(rules,[5],[{target:'出力1'}]);assert.equal(result.outputs[0],'first');assert.equal(evaluated,0);
 });
 
 
@@ -632,7 +642,7 @@ test('table outputs keep fixed positions and reject invalid scores without repla
  const headers=['target','whenExpr','message','enabled'];p.h.state.currentRules=[r];p.h.state.currentRulesHeaders=headers;
  const slots=p.h.resolveRuleOutputSlots_({ruleOutputSlots:[{col:'E',enabled:true},{col:'F',enabled:true},{col:'G',enabled:true}]},[r],headers);
  assert.deepEqual(Array.from(slots,s=>s.target),['出力1','出力2','出力3']);assert.equal(slots[2].col,'G');
- const evaluate=value=>p.h.evaluateRulesLocallyMulti_([r],headers,p.h.buildEvalVars(p.h.buildRuleVars_([value,'','','',''])),slots);
+ const evaluate=value=>p.h.evaluateRulesLocallyMulti_([r],[value,'','','',''],slots);
  assert.deepEqual(Array.from(evaluate('.5').outputs),['','','値0.5']);assert.equal(evaluate('1.').outputs[2],'値1');assert.equal(evaluate('').outputs[2],'');assert.match(evaluate('oops').error,/数値/);
  p.h.state.ruleOutputSlotsResolved=slots;p.h.els.ruleOutInputs[0].value='手直し';p.h.els.scoreInputs[0].value='oops';p.h.handleScoresChanged();p.h.finishPendingFeedback_();assert.equal(p.h.els.ruleOutInputs[0].value,'手直し');
 });
@@ -660,14 +670,14 @@ test('summary preserves comparison operators and never merges separate original 
 test('table evaluation uses optional policy and reports matches independently of visibility',()=>{
  const p=readyPage(),a=compactRule(2,1,'A',0),b=compactRule(3,2,'B');b._tableConditions=Array.from({length:5},()=>({op:'any'}));
  const slots=[{target:'出力1'},{target:'出力2'},{target:'出力3'}],headers=['target','whenExpr','message','enabled'];
- const evaluate=scores=>p.h.evaluateRulesLocallyMulti_([a,b],headers,p.h.buildEvalVars(p.h.buildRuleVars_(scores)),slots);
+ const evaluate=scores=>p.h.evaluateRulesLocallyMulti_([a,b],scores,slots);
  let result=evaluate(['1','1','','','']);assert.deepEqual(Array.from(result.outputs),['A','B','']);assert.equal(result.matchedRowsByTarget['出力1'],2);assert.equal(result.matchedRowsByTarget['出力2'],3);
  result=evaluate(['-1.5','','','','']);assert.equal(result.error,null);assert.deepEqual(Array.from(result.outputs),['','B','']);
  a._scorePolicy[0]={mode:'list',values:[0,1]};assert.match(evaluate(['2','','','','']).error,/設定した点数/);assert.equal(evaluate(['0','','','','']).error,null);assert.equal(evaluate(['','','','','']).error,null);
 });
 test('empty table rules still enforce score policy from the table response',()=>{
  const p=readyPage();p.h.state.currentRulesResult={tableFormat:true,scorePolicy:[{mode:'list',values:[0]},...anyPolicy().slice(1)]};
- const result=p.h.evaluateRulesLocallyMulti_([],[],p.h.buildRuleVars_(['2','','','','']),[]);assert.match(result.error,/設定した点数/);
+ const result=p.h.evaluateRulesLocallyMulti_([],['2','','','',''],[]);assert.match(result.error,/設定した点数/);
 });
 test('summary highlights only the visible output adopted from its own source row',()=>{
  const p=readyPage(),a=compactRule(2,1,'A',0),b=compactRule(3,2,'B'),c=compactRule(4,2,'C');
@@ -690,6 +700,6 @@ test('rendering another answer clears output highlights from the previous studen
 });
 test('finite exponent-form scores round-trip stored decimal values without bypassing restrictions',()=>{
  const p=readyPage(),r=compactRule(2,1,'値{枠1}');r._tableConditions=Array.from({length:5},()=>({op:'any'}));r._scorePolicy[0]={mode:'list',values:[1e-7]};
- const evaluate=value=>p.h.evaluateRulesLocallyMulti_([r],['target','whenExpr','message'],p.h.buildRuleVars_([value,'','','','']),[{target:'出力1'}]);
+ const evaluate=value=>p.h.evaluateRulesLocallyMulti_([r],[value,'','','',''],[{target:'出力1'}]);
  assert.equal(evaluate('1e-7').error,null);assert.equal(evaluate('1e-7').outputs[0],'値1e-7');assert.match(evaluate('2e-7').error,/設定した点数/);assert.match(evaluate('1e999').error,/数値/);
 });

@@ -27,22 +27,50 @@ function addSheet(e,name,rows) {
  e.sheets.set(name,sheet);return sheet;
 }
 
-test('grade saving reuses the initial management rows and reads back both write stages',()=>{
+test('成績保存は管理記録を1回取得し、分割行と確定行だけを書いて順に照合する',()=>{
  const {e,p}=setup();
- const original=save(e,p),sheet=e.sheets.get('システム管理'),reads=[];
+ save(e,p);
+ const original=save(e,p),sheet=e.sheets.get('システム管理'),events=[];
+ const history=Array.from({length:2999},(_,i)=>['announcement','post:'+i,JSON.stringify({schema:1,kind:'announcement',id:'post:'+i})]);
+ sheet.rows.push(...history);
  const getRange=sheet.getRange.bind(sheet);
- sheet.getRange=(...args)=>{
-  const range=getRange(...args),read=range.getDisplayValues;
-  range.getDisplayValues=()=>{if(args[0]===2)reads.push(sheet.rows.find(row=>row[1]==='grade:head')?.[2]);return read();};
+ sheet.getRange=(row,col,height=1,width=1)=>{
+  const range=getRange(row,col,height,width);
+  for(const method of ['getDisplayValues','setValues']){
+   const call=range[method];
+   range[method]=(...args)=>{events.push([method,row,height*width]);return call(...args);};
+  }
   return range;
  };
  p.base.sort='number';
  const next=e.c.gradeSave({action:'draft',profile:p,revision:original.revision});
- assert.equal(reads.length,3);
- assert.equal(JSON.parse(reads[0]).generation,original.revision);
- assert.equal(JSON.parse(reads[1]).generation,original.revision);
- assert.equal(JSON.parse(reads[2]).generation,next.revision);
+ const writes=events.filter(([m])=>m==='setValues');
+ assert.deepEqual(writes,[['setValues',2,3],['setValues',3,3]]);
+ // 管理3,002行と、見出し2回・対象2行の前後確認。
+ assert.equal(events.filter(([m])=>m==='getDisplayValues').reduce((n,x)=>n+x[2],0),9006+6+12);
+ for(const write of writes){
+  const index=events.indexOf(write),limit=write===writes[0]?events.indexOf(writes[1]):events.length;
+  assert.ok(events.slice(index+1,limit).some(([m,r,size])=>m==='getDisplayValues'&&r===write[1]&&size===3));
+ }
+ assert.deepEqual(sheet.rows.slice(4),history);
  assert.equal(next.value.draft.base.sort,'number');
+ assert.equal(state(e).revision,next.revision);
+});
+
+test('保存直前に行が移動しても別の管理記録を上書きしない',()=>{
+ const {e,p}=setup();save(e,p);const current=save(e,p);
+ const sheet=e.sheets.get('システム管理'),records=e.c.getManagedRecords_();
+ sheet.rows.reverse();sheet.rows.unshift(sheet.rows.pop());
+ const before=plain(sheet.rows);
+ assert.throws(()=>e.c.gradeWriteStore_(current.value,current.revision,e.ss,records),/変更|移動/);
+ assert.deepEqual(sheet.rows,before);
+});
+
+test('分割行の書き込み後に値が違えば確定行は切り替えない',()=>{
+ const {e,p}=setup();save(e,p);const before=state(e);
+ const sheet=e.sheets.get('システム管理');
+ sheet.beforeWrite=rows=>{for(const row of rows)if(row[0]==='grade-part'&&row[1]==='grade:part:b:0')row[2]=JSON.stringify({...JSON.parse(row[2]),text:'{}'});};
+ assert.throws(()=>save(e,p),/確認|一致/);assert.deepEqual(state(e),before);
 });
 
 for(const kind of kinds)test(kind+' export auto-detects and round trips without including answer data',()=>{

@@ -27,10 +27,6 @@ function createProps(initial = {}) {
   };
 }
 
-function plain(value) {
-  return JSON.parse(JSON.stringify(value));
-}
-
 test('apiSetConfig はルールテンプレ未選択保存で他設定を既存CONFIGに巻き戻さない', () => {
   const props = createProps({
     TURRET_SCORING_CONFIG: JSON.stringify({
@@ -65,22 +61,4 @@ test('apiSetConfig はルールテンプレ未選択保存で他設定を既存C
   assert.deepEqual(stored.scoreCols, ['BA', 'BB', 'BC', 'BD', 'BE']);
   assert.deepEqual(stored.displayCols, ['R', 'S', 'T', '', '']);
   assert.equal(stored.sheetName, '');
-});
-
-test('readSheetObjects_ はヘッダ行だけのシートでもheadersを返す', () => {
-  const gas = loadCodeGs();
-  const sheet = {
-    getDataRange() {
-      return {
-        getValues() {
-          return [['templateId', 'name', 'enabled']];
-        }
-      };
-    }
-  };
-
-  assert.deepEqual(plain(gas.scoringLegacyReadSheetObjects_(sheet)), {
-    headers: ['templateId', 'name', 'enabled'],
-    rows: []
-  });
 });

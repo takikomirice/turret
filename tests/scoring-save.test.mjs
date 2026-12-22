@@ -140,3 +140,13 @@ test('legacy scoring journals remain read-only until explicit migration',()=>{
  assert.equal(e.c.scoringSaveRows({target:e.target,rows:[{rowNumber:2,scores:[0,'','','',''],comment:'new'}]}).ok,true);
  assert.deepEqual(journal.rows[0],['key','JSON']);assert.deepEqual(states(e),['complete']);assert.equal(e.c.scoringReadRecords_('_scoring_saves').records.get('prior').data.state,'complete');
 });
+
+test('採点の保存は更新中の検査とタブ解決で同じ管理記録を使う',()=>{
+ const e=setup(),read=e.c.getManagedRecords_;let reads=0;
+ e.c.getManagedRecords_=(...args)=>{reads++;return read(...args);};
+ const payload={target:e.target,rows:[{rowNumber:2,scores:[0,'','','',''],comment:'保存'}]};
+ assert.equal(e.c.scoringSaveRows(payload).ok,true);
+ assert.equal(reads,1);
+ e.c.getManagedRecords_=()=>[{kind:'form',formUpdate:{}}];
+ assert.throws(()=>e.c.scoringSaveRows(payload),/更新が途中/);
+});
