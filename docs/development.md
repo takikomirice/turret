@@ -236,7 +236,7 @@ try {
 - Chromeで設定ダイアログを開き、設定読込み、列設定・参照元の切替、ヘッダー候補取得の未設定警告を確認。
 - 本番反映、Classroom・Gmailへの実送信、実サービスでの障害注入、設定保存によるシート再生成は未実施。Googleサービスとの送信結合動作は未確認。
 
-通常のUI、公開関数名、シート列は維持しています。異常時の`送信確認待ち`と手動復旧は[README](../README.md#エラー時の挙動)を参照してください。
+通常のUI、公開関数名、シート列は維持しています。異常時の`送信確認待ち`と手動復旧は[エラー時の挙動](returns.md#エラー時の挙動)を参照してください。
 
 参考：[Google公式claspガイド](https://developers.google.com/apps-script/guides/clasp)、[clasp公式リポジトリ](https://github.com/google/clasp)、[高度なサービスのマニフェスト](https://developers.google.com/apps-script/manifest/dependencies)。
 
