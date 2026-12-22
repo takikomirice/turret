@@ -146,6 +146,20 @@ test('pending delivery and send errors remain visible alongside duplicate review
  choose(e,[0]);const [after]=remind(e);assert.match(after.body,/エラー　：1件/);assert.match(after.body,/重複の確認待ち　：0件/);
 });
 
+test('reminders use the send record when the response status write failed',()=>{
+ const e=setup();
+ e.c.prepareSendData();
+ const send=e.sheets.get('送信シート'),status=send.rows[0].indexOf('送信状態');
+ send.rows[1][status]='済';
+ assert.equal(e.answer.rows[1][2],'準備〇');
+ assert.equal(remind(e).length,0);
+ send.rows[1][status]='送信確認待ち';
+ const [message]=remind(e);
+ assert.match(message.body,/未送信　：0件/);
+ assert.match(message.body,/送信確認待ち　：1件/);
+ assert.equal(e.answer.rows[1][2],'準備〇');
+});
+
 test('legacy forms without lesson dates keep ordinary ungraded reminders',()=>{
  const e=setup();e.props.delete('TURRET_SCORING_CONFIG');e.answer.rows[0][5]='自由記述';e.answer.rows[1][3]='';
  const [message]=remind(e);assert.match(message.body,/未採点　：1件/);assert.match(message.body,/重複の確認待ち　：0件/);

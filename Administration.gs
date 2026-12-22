@@ -2671,7 +2671,7 @@ function buildAdminHealth_(values, recoveryRequired) {
     '生徒・対応表・本文を確認してください。', '設定診断で原因を確認し、修正後に対象の評価データの処理状態を空欄にして本文を再生成します。既存の送信行がある場合は先に照合してください。', 'evaluation');
   const errors = adminNonemptyRows_(values.errors || []);
   add('FORM_UPDATE_ERROR', '元フォームへの書き戻しの記録', errors.filter(function(row) { return row[5] === 'FORM_UPDATE_ERROR'; }).length,
-    '過去の失敗ログです。すでに復旧済みの場合も残ります。', '元フォームのシート名・状態列・アクセス権を確認し、評価データ・送信シートと照合して元回答の状態を補正してください。投稿済みの行を再送しないでください。', 'errors');
+    '過去の失敗ログです。すでに復旧済みの場合も残ります。', '元フォームのシート名・状態列・アクセス権を確認し、「送信データを準備」を実行すると、照合できた送信行の状態を回答タブに反映します。', 'errors');
   add('ERROR_LOG', 'エラー履歴', errors.length, '過去のログ件数です。現在の未解決件数とは異なります。', '日時と対象行を照合してください。ログのクリアだけでは原因や送信状態は修復されません。', 'errors');
   let lastRuns = [];
   try {

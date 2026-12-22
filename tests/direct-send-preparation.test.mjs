@@ -106,6 +106,7 @@ test('lost append response is recovered using the committed send key', () => {
   assert.throws(() => e.c.prepareSendData(), /lost append response/);
   send.getRange = range; e.c.prepareSendData();
   assert.equal(send.rows.length, 2);
+  assert.equal(e.source.rows[1][2], '準備〇');
 });
 
 test('failed batch flush never advances source or legacy state', () => {
@@ -115,13 +116,40 @@ test('failed batch flush never advances source or legacy state', () => {
   assert.equal(e.source.rows[1][2], ''); assert.equal(old.rows[1][5], '');
 });
 
-for (const status of ['済','送信確認待ち','エラー']) test('existing ' + status + ' and its body survive preparation', () => {
+for (const [status, expected] of [['済','済'],['送信確認待ち','送信確認待ち'],['エラー','送信エラー'],['未','再送待ち']]) test('preparation reflects ' + status + ' without regenerating the send row', () => {
   const e = setup(); e.c.prepareSendData();
   e.send().rows[1][e.send().rows[0].indexOf('送信状態')] = status;
-  e.legacy(); e.source.rows[1][2] = '';
+  e.legacy(); e.source.rows[1][2] = '準備〇';
   e.c.prepareSendData();
   assert.equal(e.send().rows.length, 2); assert.equal(e.value('送信状態'), status);
-  assert.equal(e.value('Reply'), '生徒：優'); assert.equal(e.source.rows[1][2], '');
+  assert.equal(e.value('Reply'), '生徒：優'); assert.equal(e.source.rows[1][2], expected);
+});
+
+for (const conflict of ['宛先の不一致','送信行の重複','送信行なし','元回答が送信済み']) test('preparation preserves the source state with ' + conflict, () => {
+  const e = setup(); e.c.prepareSendData();
+  const send = e.send(), header = send.rows[0], row = send.rows[1];
+  row[header.indexOf('送信状態')] = '済';
+  let expected = '準備〇';
+  if (conflict === '宛先の不一致') row[header.indexOf('メールアドレス')] = 'other@example.test';
+  if (conflict === '送信行の重複') send.rows.push([...row]);
+  if (conflict === '送信行なし') send.rows.pop();
+  if (conflict === '元回答が送信済み') {
+    row[header.indexOf('送信状態')] = '未';
+    e.source.rows[1][2] = expected = '済';
+  }
+  const before = plain(send.rows);
+  e.c.prepareSendData();
+  assert.equal(e.source.rows[1][2], expected);
+  assert.deepEqual(send.rows, before);
+});
+
+test('preparation restores a sent state even when a grading header is missing', () => {
+  const e = setup(); e.c.prepareSendData();
+  e.send().rows[1][e.send().rows[0].indexOf('送信状態')] = '済';
+  e.source.rows[0][3] = '変更した見出し';
+  e.c.prepareSendData();
+  assert.equal(e.source.rows[1][2], '済');
+  assert.equal(e.send().rows.length, 2);
 });
 
 for (const migrated of [false,true]) test('return guard blocks ' + (migrated ? 'migration' : 'direct preparation'), () => {

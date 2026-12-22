@@ -1140,7 +1140,7 @@ function scoringBuildReturnGuard_(cache, studentValues) {
       books.get(source.id).getSheets().forEach(function(sheet){
         if(isManagedInternalSheet_(sheet.getName(),source.id) || !sheetMatchesPrefixes_(sheet.getName(),app.formSheetNamePrefix) || !sheet.getLastColumn())return;
         const headers=sheet.getRange(1,1,1,sheet.getLastColumn()).getDisplayValues()[0];
-        if(cache)cache.targets.set(JSON.stringify([source.id,sheet.getName(),app.formStatusHeader]),{sheet:sheet,statusColumn:headers.indexOf(app.formStatusHeader)+1});
+        if(cache)cache.targets.set(JSON.stringify([source.id,sheet.getName(),app.formStatusHeader]),{sheet:sheet,statusColumn:headers.indexOf(app.formStatusHeader)+1,emailColumn:headers.indexOf(app.emailHeader)+1});
         if(headers.indexOf('授業の日付を入力してください')>=0)hasDefaultDate=true;
         if(headers.includes(SCORING_MANAGEMENT_HEADER))hasManagement=true;
       });
@@ -1620,6 +1620,36 @@ function collectResponseKeys_(values, headerMap) {
     if (key) keys.add(key);
   }
   return keys;
+}
+
+/** 送信シートと回答タブで表記が異なる状態を対応づける。 */
+function formStatusForSendStatus_(status) {
+  switch (status) {
+    case '': return '準備〇';
+    case '未': return '再送待ち';
+    case 'エラー': return '送信エラー';
+    case '済':
+    case SEND_REVIEW_STATUS: return status;
+    default: return '';
+  }
+}
+
+function indexSendRowsByResponse_(values, headers) {
+  const records = new Map();
+  values.slice(1).forEach(function(row) {
+    const key = makeResponseKey_(row[headers['元SS_ID']], row[headers['元シート名']], row[headers['元行番号']]);
+    if (!key) return;
+    // 元回答が重複する送信行からは、回答タブへ状態を転記しない。
+    records.set(key, records.has(key) ? null : {
+      email: String(row[headers['メールアドレス']] || '').trim().toLowerCase(),
+      formStatus: headers['送信状態'] == null ? '' : formStatusForSendStatus_(String(row[headers['送信状態']] || '').trim())
+    });
+  });
+  return records;
+}
+
+function matchingFormStatus_(record, email) {
+  return record && email && record.email === email.trim().toLowerCase() ? record.formStatus : '';
 }
 
 function buildCourseIdFormulaForRow_(rowNum, classRecords) {
@@ -2618,7 +2648,7 @@ function createFormStatusCache_() {
   return { spreadsheets: new Map(), targets: new Map() };
 }
 
-function updateFormStatus_(config, ssId, sheetName, rowIndex, status, invocationCache) {
+function updateFormStatus_(config, ssId, sheetName, rowIndex, status, invocationCache, expectedEmail) {
   if (!ssId || !sheetName || !rowIndex) return;
 
   try {
@@ -2629,12 +2659,21 @@ function updateFormStatus_(config, ssId, sheetName, rowIndex, status, invocation
       const sheet = cache.spreadsheets.get(ssId).getSheetByName(sheetName);
       const headers = sheet && sheet.getLastColumn() > 0
         ? sheet.getRange(1, 1, 1, sheet.getLastColumn()).getDisplayValues()[0].map(String) : [];
-      cache.targets.set(key, { sheet: sheet, statusColumn: headers.indexOf(config.formStatusHeader) + 1 });
+      cache.targets.set(key, { sheet: sheet, statusColumn: headers.indexOf(config.formStatusHeader) + 1,
+        emailColumn: headers.indexOf(config.emailHeader) + 1 });
     }
     const target = cache.targets.get(key);
     if (!target.sheet) throw new Error('元回答シートが見つかりません: ' + sheetName);
     if (!target.statusColumn) throw new Error('元回答シートの状態列が見つかりません: ' + config.formStatusHeader);
-    target.sheet.getRange(rowIndex, target.statusColumn).setValue(status);
+    const cell = target.sheet.getRange(rowIndex, target.statusColumn);
+    if (expectedEmail) {
+      const email = target.emailColumn && target.sheet.getRange(rowIndex, target.emailColumn).getValue();
+      if (String(email || '').trim().toLowerCase() !== expectedEmail.toLowerCase()) {
+        throw new Error('元回答と送信シートのメールアドレスが一致しません。');
+      }
+      if (String(cell.getValue()).trim() === '済') return;
+    }
+    cell.setValue(status);
   } catch (e) {
     ensureErrorSheet_().appendRow([
       new Date(),
@@ -3038,8 +3077,8 @@ function readLegacyEvaluation_(config) {
 }
 
 /** 旧取り込み値を優先し、新しい回答は変換結果をメモリ上だけに保持する。 */
-function collectSendPreparationCandidates_(config, cache, guard, sendKeys) {
-  const legacy = readLegacyEvaluation_(config), candidates = [], lh = legacy.headerMap;
+function collectSendPreparationCandidates_(config, cache, guard, sendRecords) {
+  const legacy = readLegacyEvaluation_(config), candidates = [], stateUpdates = [], lh = legacy.headerMap;
   legacy.values.slice(1).forEach(function(row, index) {
     if (!row.some(function(value) { return String(value).trim(); }) || String(row[lh['処理状態']] || '').trim()) return;
     const item = { sourceId: String(row[lh['元SS_ID']] || '').trim(), sourceSheet: String(row[lh['元シート名']] || '').trim(),
@@ -3061,14 +3100,27 @@ function collectSendPreparationCandidates_(config, cache, guard, sendKeys) {
       if (lastRow <= 1 || !lastCol) return;
       const values = snapshot ? snapshot.values : sheet.getRange(1,1,lastRow,lastCol).getValues();
       const display = sheet.getRange(1,1,lastRow,lastCol).getDisplayValues(), headers = values[0].map(String), h = createHeaderMap_(headers);
-      cache.targets.set(JSON.stringify([source.id,name,config.formStatusHeader]), {sheet:sheet,statusColumn:headers.indexOf(config.formStatusHeader)+1});
+      const statusColumn = headers.indexOf(config.formStatusHeader);
+      const emailColumn = headers.indexOf(config.emailHeader);
+      cache.targets.set(JSON.stringify([source.id,name,config.formStatusHeader]),
+        {sheet:sheet,statusColumn:statusColumn+1,emailColumn:emailColumn+1});
       const missing = [config.emailHeader,config.studentNameHeader,config.formStatusHeader].concat(config.fields.map(function(field){return field.sourceHeader;}))
         .filter(function(header){return !(header in h);});
-      if (missing.length) { ensureErrorSheet_().appendRow([new Date(),name,'-','','','CONFIG','不足ヘッダ: '+missing.join(', ')]); return; }
+      if (missing.length) ensureErrorSheet_().appendRow([new Date(),name,'-','','','CONFIG','不足ヘッダ: '+missing.join(', ')]);
+      const canRestore = statusColumn >= 0 && statusColumn === headers.lastIndexOf(config.formStatusHeader)
+        && emailColumn >= 0 && emailColumn === headers.lastIndexOf(config.emailHeader);
       values.slice(1).forEach(function(row,index) {
         const sourceRow = index + 2, key = makeResponseKey_(source.id,name,sourceRow), score = row[h[scoreField.sourceHeader]];
         const email = String(row[h[config.emailHeader]] || '').trim();
-        if (!email || String(row[h[config.formStatusHeader]] || '').trim() || String(score == null ? '' : score).trim() === '' || seen.has(key) || sendKeys.has(key)) return;
+        const sourceStatus = String(row[h[config.formStatusHeader]] || '').trim();
+        if (sendRecords.has(key)) {
+          const restored = matchingFormStatus_(sendRecords.get(key), email);
+          if (canRestore && restored && restored !== sourceStatus && sourceStatus !== '済') {
+            stateUpdates.push({srcSsId:source.id,srcSheetName:name,srcRow:sourceRow,srcState:restored,expectedEmail:email});
+          }
+          return;
+        }
+        if (missing.length || !email || sourceStatus || String(score == null ? '' : score).trim() === '' || seen.has(key)) return;
         if (!scoringMayReturn_(guard,key)) return;
         const item = {sourceId:source.id,sourceSheet:name,sourceRow:sourceRow,email:email,name:String(row[h[config.studentNameHeader]] || '').trim(),fields:{}};
         config.fields.forEach(function(field) { item.fields[field.key] = processConfiguredFieldValue_(field,row[h[field.sourceHeader]],display[index+1][h[field.sourceHeader]],config); });
@@ -3076,7 +3128,7 @@ function collectSendPreparationCandidates_(config, cache, guard, sendKeys) {
       });
     });
   });
-  return {legacy:legacy,candidates:candidates};
+  return {legacy:legacy,candidates:candidates,stateUpdates:stateUpdates};
 }
 
 function prepareSendDataUnlocked_() {
@@ -3116,8 +3168,9 @@ function prepareSendDataUnlocked_() {
 
   const sendHeaders = sendSheet.getRange(1, 1, 1, sendSheet.getLastColumn()).getDisplayValues()[0].map(String);
   const sendHeaderMap = createHeaderMap_(sendHeaders);
-  const existingResponses = collectResponseKeys_(sendSheet.getDataRange().getDisplayValues(), sendHeaderMap);
-  const input = collectSendPreparationCandidates_(config, formStatusCache, scoringGuard, existingResponses);
+  const sendRecords = indexSendRowsByResponse_(sendSheet.getDataRange().getDisplayValues(), sendHeaderMap);
+  const input = collectSendPreparationCandidates_(config, formStatusCache, scoringGuard, sendRecords);
+  const existingResponses = new Set(sendRecords.keys());
 
   let nextNo = 1;
   if (sendSheet.getLastRow() > 1 && sendHeaderMap.No != null) {
@@ -3126,7 +3179,7 @@ function prepareSendDataUnlocked_() {
   }
 
   const sendRows = [];
-  const stateUpdates = [];
+  const stateUpdates = input.stateUpdates;
   const errorSheet = ensureErrorSheet_();
 
   for (const item of input.candidates) {
@@ -3295,7 +3348,7 @@ function prepareSendDataUnlocked_() {
   stateUpdates.forEach(function(update) {
     if (update.legacyRow) input.legacy.sheet.getRange(update.legacyRow, input.legacy.headerMap['処理状態'] + 1).setValue(update.state);
     if (update.srcSsId && update.srcSheetName && update.srcRow) {
-      updateFormStatus_(config, update.srcSsId, update.srcSheetName, update.srcRow, update.srcState, formStatusCache);
+      updateFormStatus_(config, update.srcSsId, update.srcSheetName, update.srcRow, update.srcState, formStatusCache, update.expectedEmail);
     }
   });
 }
@@ -3441,6 +3494,7 @@ function sendMessagesUnlocked_() {
     if(!recipient || recipient.studentId!==studentId) {
       statusCell.setValue(SEND_REVIEW_STATUS);
       errorSheet.appendRow([new Date(),SEND_SHEET_NAME,r+1,email,SEND_REVIEW_STATUS,'ROSTER_RECIPIENT_CHANGED','生徒が名簿から削除・除外されたか、studentIdが変更されています。宛先を確認してください。']);
+      updateFormStatus_(config, srcSsId, srcSheetName, srcRow, SEND_REVIEW_STATUS, formStatusCache, email);
       reviewCount++;
       continue;
     }
@@ -3477,7 +3531,11 @@ function sendMessagesUnlocked_() {
         reviewCount++;
       } else {
         errorCount++;
-        if (newStatus === 'エラー') updateFormStatus_(config, srcSsId, srcSheetName, srcRow, '送信エラー', formStatusCache);
+      }
+      if (newStatus === 'エラー') {
+        updateFormStatus_(config, srcSsId, srcSheetName, srcRow, '送信エラー', formStatusCache);
+      } else {
+        updateFormStatus_(config, srcSsId, srcSheetName, srcRow, formStatusForSendStatus_(newStatus), formStatusCache, email);
       }
       continue;
     }
@@ -3493,6 +3551,7 @@ function sendMessagesUnlocked_() {
         SEND_REVIEW_STATUS, 'SEND_RECORD_ERROR',
         'Classroom投稿は成功。投稿ID: ' + String(announcement && announcement.id || '不明') +
         '。送信状態の保存を確認してください。' + String(e)]);
+      updateFormStatus_(config, srcSsId, srcSheetName, srcRow, SEND_REVIEW_STATUS, formStatusCache, email);
       reviewCount++;
       continue;
     }
@@ -3530,9 +3589,13 @@ function remindUngradedAndErrorsUnlocked_() {
   // 採点画面と同じ判定を一括取得し、追加回答で無効になった採用判断も反映する。
   const formStatusCache = createFormStatusCache_();
   const scoringGuard = scoringBuildReturnGuard_(formStatusCache);
+  const sendSheet = getAppSpreadsheet_().getSheetByName(SEND_SHEET_NAME);
+  const sendValues = sendSheet && sendSheet.getLastRow() > 1 ? sendSheet.getDataRange().getDisplayValues() : [];
+  const sendRecords = indexSendRowsByResponse_(sendValues, createHeaderMap_(sendValues[0] || []));
   const lines = [];
   let totalUngraded = 0;
   let totalPending = 0;
+  let totalSendReview = 0;
   let totalError = 0;
   let totalDuplicateReview = 0;
 
@@ -3563,6 +3626,7 @@ function remindUngradedAndErrorsUnlocked_() {
 
       let ungraded = 0;
       let pending = 0;
+      let sendReview = 0;
       let errorCnt = 0;
       let duplicateReview = 0;
 
@@ -3570,33 +3634,37 @@ function remindUngradedAndErrorsUnlocked_() {
         const row = values[r];
         const submission = String(row[idxSubmission] || '').trim();
         const score = String(row[idxScore] || '').trim();
-        const status = idxStatus != null ? String(row[idxStatus] || '').trim() : '';
-
-        const review = scoringGuard && scoringGuard.bySource.get(makeResponseKey_(source.id, sheetName, r + 1));
+        const sourceKey = makeResponseKey_(source.id, sheetName, r + 1);
+        const sourceStatus = idxStatus != null ? String(row[idxStatus] || '').trim() : '';
+        const status = matchingFormStatus_(sendRecords.get(sourceKey), submission) || sourceStatus;
+        const review = scoringGuard && scoringGuard.bySource.get(sourceKey);
         // 未決定の重複は回答行単位で別集計し、不採用とともに未採点から除く。
         if (submission && review && review.state === 'pending') duplicateReview++;
         else if (submission && !score && (!review || review.state !== 'excluded')) ungraded++;
-        if (status === '準備〇') pending++;
+        if (status === '準備〇' || status === '再送待ち') pending++;
+        if (status === SEND_REVIEW_STATUS) sendReview++;
         if (status === '準備×' || status === '送信エラー') errorCnt++;
       }
 
-      if (ungraded > 0 || pending > 0 || errorCnt > 0 || duplicateReview > 0) {
+      if (ungraded > 0 || pending > 0 || sendReview > 0 || errorCnt > 0 || duplicateReview > 0) {
         lines.push(
           fileName + ' / ' + sheetName +
           '：未採点 ' + ungraded + '件, ' +
           '未送信 ' + pending + '件, ' +
+          (sendReview ? '送信確認待ち ' + sendReview + '件, ' : '') +
           'エラー ' + errorCnt + '件, ' +
           '重複の確認待ち ' + duplicateReview + '件'
         );
         totalUngraded += ungraded;
         totalPending += pending;
+        totalSendReview += sendReview;
         totalError += errorCnt;
         totalDuplicateReview += duplicateReview;
       }
     });
   });
 
-  if (totalUngraded === 0 && totalPending === 0 && totalError === 0 && totalDuplicateReview === 0) {
+  if (totalUngraded === 0 && totalPending === 0 && totalSendReview === 0 && totalError === 0 && totalDuplicateReview === 0) {
     return;
   }
 
@@ -3609,6 +3677,7 @@ function remindUngradedAndErrorsUnlocked_() {
   body += '【全体集計】\n';
   body += '・未採点　：' + totalUngraded + '件\n';
   body += '・未送信　：' + totalPending + '件（送信シートは作成済み）\n';
+  body += '・送信確認待ち　：' + totalSendReview + '件（送信シートとClassroomの投稿を照合）\n';
   body += '・エラー　：' + totalError + '件（準備×／送信エラー）\n';
   body += '・重複の確認待ち　：' + totalDuplicateReview + '件（回答数）\n\n';
   if (totalDuplicateReview > 0) body += '同じ生徒・クラス・授業日の回答が重複しています。採点画面で採用する回答を選んでください。\n\n';
