@@ -5,39 +5,39 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>成績出力 ｜ 授業日の確認（操作モック）</title>
 <style>
-:root{--ink:#18263f;--muted:#5d6b80;--line:#dde3ed;--blue:#364fd2;--pale:#eef2ff;--green:#087556}
+:root{--ink:#18263f;--muted:#5d6b80;--line:#dde3ed;--blue:#364fd2;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px}
 *{box-sizing:border-box}
 body{margin:0;background:#f5f7fb;color:var(--ink);font:14px/1.55 "Segoe UI","Yu Gothic UI",Meiryo,sans-serif}
-button,input{font:inherit;color:inherit;border-radius:8px;border:1px solid #b0bbcd;background:white;padding:8px 14px}
+button,input{font:inherit;color:inherit;border-radius:8px;border:1px solid #b0bbcd;background:white;padding:var(--space-2) var(--space-3)}
 button{font-weight:600;cursor:pointer;min-height:40px;white-space:nowrap}
-button:hover:enabled{color:var(--blue);border-color:var(--blue);background:var(--pale)}
+button:hover:enabled{color:var(--blue);border-color:var(--blue);background:#eef2ff}
 .primary,.primary:hover:enabled{color:white;background:var(--blue);border-color:var(--blue)}
 .primary:hover:enabled{background:#293db7}
 button:disabled{background:#e9edf4;border-color:#e9edf4;color:#687587;cursor:default}
 .link{color:var(--blue);border-color:transparent;background:none;padding:4px 8px;min-height:32px}
 :focus-visible{outline:3px solid #748cff;outline-offset:2px}
 header{background:white;border-bottom:1px solid var(--line)}
-.wrap,main{max-width:1180px;margin:auto;padding:0 28px}
-.row,.wrap,.group{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.wrap,main{max-width:1180px;margin:auto;padding:0 var(--space-6)}
+.row,.wrap,.group{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap}
 .wrap,.row{justify-content:space-between}
 .wrap{min-height:64px}
 .brand{font-size:17px;font-weight:bold}
 .brand b{letter-spacing:.3px}
 .brand span{color:#b0bbcd;margin:0 10px}
 .demo{color:var(--muted);font-size:13px}
-nav{display:flex;align-items:center;gap:12px;color:var(--muted);margin:24px 0;overflow:auto;white-space:nowrap}
+nav{display:flex;align-items:center;gap:var(--space-2);color:var(--muted);margin:var(--space-3) 0;overflow:auto;white-space:nowrap}
 nav b{color:var(--blue)}
 nav span{color:#8c9bb1}
 h1,h2,p{margin:0}
-h1{font-size:25px;letter-spacing:.03em}
-h2{font-size:17px}
+h1{font-size:21px;line-height:1.4}
+h2{font-size:16px}
 p,small{color:var(--muted)}
 small{font-size:13px}
-section{margin:20px 0;background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 12px #1423490a}
-.pad{padding:18px 22px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}
-.stat{display:flex;align-items:center;gap:10px;background:white;min-height:72px;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
-.stat b{margin-left:auto;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+section{margin:var(--space-3) 0;background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 12px #1423490a}
+.pad{padding:var(--space-3) var(--space-4)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-4);margin:var(--space-3) 0}
+.stat{display:flex;align-items:center;gap:var(--space-2);background:white;border:1px solid var(--line);border-radius:8px;padding:var(--space-3)}
+.stat b{margin-left:auto;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
 .stat small{margin-left:-6px}
 .blank{--tone:#a32831;--bg:#ffe3e4}
 .off{--tone:#7c5800;--bg:#fff2b9}
@@ -47,58 +47,47 @@ section{margin:20px 0;background:white;border:1px solid var(--line);border-radiu
 .tag{display:inline-block;color:var(--tone);background:var(--bg);padding:3px 9px;border-radius:6px;font-size:13px;font-weight:600;white-space:nowrap}
 .scroll{overflow:auto}
 table{border-collapse:collapse;text-align:left;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}
-th,td{padding:12px 16px;border-top:1px solid var(--line)}
+th,td{padding:var(--space-2) var(--space-3);border-top:1px solid var(--line)}
 th{background:#f6f8fb;font-weight:600;color:var(--muted);font-size:13px}
-th:first-child,td:first-child{padding-left:22px}
+th:first-child,td:first-child{padding-left:var(--space-4)}
 tr:hover td{background:#f8faff}
 .actions{border-top:1px solid var(--line);background:#fcfdff;border-radius:0 0 16px 16px}
-#status{color:var(--green);font-weight:600}
-#sheet table{font-size:14px}
-#sheet :is(td,th){border-right:1px solid var(--line);padding:10px 14px}
-#sheet th:first-child,#sheet td:first-child{background:#f6f8fb;text-align:center;color:var(--muted)}
-#sheet .focus td:first-child{background:var(--pale);color:var(--blue);font-weight:bold}
-#sheet .focus td{background-color:#f7f9ff}
-#sheet td.date{padding:0;background:var(--bg,white);color:var(--tone,var(--ink))}
-#sheet .date button{width:100%;border:0;border-radius:0;color:inherit;background:transparent}
-#sheet .focus .date{box-shadow:inset 0 0 0 2px var(--blue)}
-#sheet .date button:hover{box-shadow:inset 0 0 0 2px #8195eb}
-#sheet .date button:focus-visible{outline-offset:-3px}
-#editor{border-top:1px solid var(--line);padding:18px 22px}
-#editor p{margin:6px 0 14px}
-#editor input{max-width:160px}
-#editor .group{gap:8px}
+a{color:var(--blue);font-weight:600;text-underline-offset:3px}
+a.primary{padding:9px 16px;border-radius:8px;text-decoration:none}
+#book{background:white;min-height:100vh;display:flex;flex-direction:column;color:#202124}
+#book header{padding:16px 24px}
+#book h1{font-weight:500;font-size:19px}
+#book .file{display:flex;gap:12px;align-items:center}
+#book svg{width:32px;height:40px}
+#book .hint{background:#f0f5f3;border-bottom:1px solid #d6e4dd;padding:10px 24px}
+#book .hint span{display:flex;gap:6px;align-items:center;font-size:13px}
+#book .dot{border-radius:2px;width:16px;height:16px}
+.formula{padding:6px 0;gap:0;border-bottom:1px solid var(--line)}
+.formula b{width:98px;text-align:center;border-right:1px solid var(--line);font-weight:500}
+.formula i{font:italic 17px Georgia;color:#747c87;margin:0 18px}
+#grid{flex:1}
+#grid table{table-layout:fixed;min-width:1050px;font:14px Arial,Meiryo,sans-serif}
+#grid :is(td,th){border:1px solid #d9dce0;padding:0 10px;height:34px}
+#grid th{text-align:center;font-weight:400;background:#f8f9fa;color:#495057;font-size:13px}
+#grid thead tr:first-child th{height:28px}
+#grid thead tr:last-child td{font-weight:bold;background:#f0f6f3;border-bottom:3px solid #bccbc5}
+#grid tbody :is(td:nth-child(2),td:last-child){text-align:right}
+#grid td{background:white}
+#grid td.date{padding:0;background:var(--bg,white)}
+#grid input{border:0;border-radius:0;background:transparent;width:100%;height:33px;padding:0 10px;text-align:right;font:inherit}
+#grid input:focus{outline:2px solid #1a73e8;outline-offset:-2px}
+#grid input[aria-invalid=true]{outline:2px solid #b42318;outline-offset:-2px}
+#grid .selected{background:#d3e3fd;color:#174ea6}
+#book footer{background:#f8f9fa;border-top:1px solid #dadce0;padding:0 24px}
+#book footer b{padding:12px 22px;background:#d3e3fd;color:#174ea6}
+#book footer span{color:var(--muted)}
 .note{font-size:13px;margin:16px 0 30px;color:var(--muted)}
-dialog{color:inherit;border:0;padding:24px;border-radius:16px;width:min(460px,94%);box-shadow:0 20px 70px #07163133}
-dialog::backdrop{background:#10203f60}
-dialog p{margin:16px 0}
-dialog .group{justify-content:flex-end;margin-top:24px}
-.summary{background:#f5f7fb;padding:14px;border-radius:8px;line-height:2;white-space:pre-line}
 .done{padding:32px 22px;color:var(--green);font-weight:600}
 [hidden]{display:none!important}
-@media(max-width:760px){
- .wrap,main{padding:0 14px}.wrap{gap:3px;padding-block:10px}.demo{font-size:12px}.brand{font-size:15px}
- nav{font-size:12px;margin:16px 0;gap:6px}h1{font-size:21px}
- .stats{grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0}.stat{min-height:50px;padding:6px 10px;font-size:13px;gap:7px}.stat b{font-size:18px}
- .pad,#editor{padding:14px}.group{gap:6px}
- .actions button{flex:1}.actions .group{width:100%}
- #checks table,#checks tbody{display:block;white-space:normal}
- #checks thead{display:none}
- #checks tr{display:grid;grid-template-columns:1fr auto;border-top:1px solid var(--line);padding:12px 14px;gap:6px 4px;align-items:center}
- #checks td{border:0;padding:0}#checks td:nth-child(2){grid-column:1;grid-row:1;font-weight:bold}
- #checks td:first-child{grid-column:2;grid-row:1;text-align:right}
- #checks td:nth-child(3),#checks td:nth-child(4){font-size:13px;color:var(--muted)}
- #checks td:nth-child(4){grid-row:3}#checks td:nth-child(5){grid-row:4;grid-column:1/-1}
- #checks td:last-child{grid-area:2/2/4/3;text-align:right}
- #checks td:nth-child(3)::before{content:"提出 " }#checks td:nth-child(4)::before{content:"授業日 "}
- #sheet :is(td,th){padding:6px;font-size:13px}
- #sheet :is(td,th):nth-child(4){display:none}
- #sheet .date button{padding-inline:8px}
- #sheet tr td:nth-child(6){white-space:normal;min-width:180px}
- #editor .group{align-items:center}
-}
 </style>
 </head>
 <body>
+<div id="dashboard">
 <header><div class="wrap">
  <div class="brand"><b>turret</b><span>/</span>成績出力</div>
  <div class="group"><span class="demo">操作モック ・ 架空データ</span><button class="link" onclick="location.reload()">最初に戻す</button></div>
@@ -113,17 +102,35 @@ dialog .group{justify-content:flex-end;margin-top:24px}
 <section id="panel"></section>
 <div class="note">このモックの変更は画面内だけに反映されます。実際の回答シートの更新や生徒への送信はありません。</div>
 </main>
-<dialog id="confirmMark" aria-labelledby="confirmTitle">
- <h2 id="confirmTitle">回答シートに色を付けますか？</h2>
- <p>対象のセルに色を付けます。日付の値は変わりません。</p>
- <div class="summary" id="targets"></div>
- <p>シートで直接直した授業日は、採点・返却・成績出力で共通して使います。再チェックすると、解決したセルの色が消えます。</p>
- <div class="group"><button onclick="byId('confirmMark').close()">キャンセル</button><button class="primary" onclick="mark()">色を付けて開く</button></div>
-</dialog>
+</div>
+<div id="book" hidden>
+ <header class="row">
+  <div class="file">
+   <svg viewBox="0 0 32 40" aria-hidden="true"><path fill="#14865a" d="M0 3Q0 0 3 0H21L32 11V37Q32 40 29 40H3Q0 40 0 37Z"/><path fill="#88d2ab" d="M21 0V11H32Z"/><path stroke="white" stroke-width="2" fill="none" d="M7 16H25V31H7ZM7 23.5H25M16 16V31"/></svg>
+   <div><h1>1年A組　生物基礎（回答）</h1><small>スプレッドシートのモック ・ 架空データ</small></div>
+  </div>
+  <div class="group"><a href="#dashboard">成績出力に戻る</a><button onclick="check();location.hash='dashboard'" class="primary">再チェックして戻る</button></div>
+ </header>
+ <div class="row hint">
+  <div class="group" id="legend"></div>
+  <p id="message" role="status">授業日を直接入力できます。例　9/17</p>
+ </div>
+ <div class="group formula"><b id="address">A1</b><i>fx</i><span id="value">提出日時</span></div>
+ <div class="scroll" id="grid">
+  <table aria-label="回答 1">
+   <colgroup><col style="width:54px"><col style="width:17%"><col style="width:12%"><col style="width:10%"><col style="width:13%"><col><col style="width:8%"></colgroup>
+   <thead>
+    <tr><th></th><th>A</th><th>B</th><th>C</th><th id="dateColumn">D</th><th>E</th><th>F</th></tr>
+    <tr><th>1</th><td>提出日時</td><td>氏名</td><td>クラス</td><td>授業日</td><td>振り返り</td><td>評価</td></tr>
+   </thead>
+   <tbody id="answers"></tbody>
+  </table>
+ </div>
+ <footer class="row"><b>回答 1</b><span>授業予定　9/10 ・ 9/17 ・ 9/24</span></footer>
+</div>
 <script>
 const byId=id=>document.getElementById(id);
 const labels={blank:'日付不明',off:'授業予定外',future:'提出日より後',dup:'同日重複'};
-const explain={blank:'空欄です。前後の投稿や回答内容を確認してください。',off:'授業予定にない日です。予定の変更があればそのまま残せます。',future:'授業日が提出日より後です。提出日時と照合してください。',dup:'同じ生徒の回答が重なっています。再提出なら使う回答を1件選べます。'};
 const lessons=['09/10','09/17','09/24'];
 const rows=[
  [15,'09/10 14:34','青木 葵','09/10','顕微鏡の使い方を確認した。',3],
@@ -137,7 +144,7 @@ const rows=[
  [23,'09/24 14:40','佐伯 陸','09/24','追記。気泡が毎分5個から12個に増えた。',5]
 ].map(([id,time,name,date,text,score])=>({id,time,name,date,text,score}));
 const sameDay=r=>rows.filter(x=>x.name===r.name&&x.date===r.date);
-let marked=false,current=18,changed=false,issues=[];
+let changed=false,issues=[];
 function check(){
  issues=[];
  for(const r of rows){
@@ -157,57 +164,80 @@ function list(){
  byId('title').textContent='授業日の確認';
  byId('stats').hidden=false;
  byId('step').style.color='';byId('last').style.color='';
- byId('controls').innerHTML='<button onclick="check()">再チェック</button>'+(issues.length?(marked?'<button class="primary" onclick="sheet(issues[0].r.id)">回答シートを開く</button>':'<button class="primary" onclick="confirmCells()">回答シートに色を付ける</button>'):'');
+ byId('controls').innerHTML='<button onclick="check()">再チェック</button><a class="primary" href="#sheet">対象シート　回答 1 ↗</a>';
+ const message=changed?'シートが変更されました。再チェックで一覧とセルの色を更新できます。':ready?'授業日の確認が完了しました。':'回答シートの授業日列に色を付けました。日付を修正したら再チェックしてください。';
  byId('panel').innerHTML='<div class="row pad"><h2>確認が必要な回答　'+issues.length+'件</h2><small>授業予定　'+lessons.join(' ・ ')+'</small></div>'+
- (issues.length?'<div class="scroll" id="checks"><table><thead><tr><th>確認理由</th><th>生徒名</th><th>提出日時</th><th>授業日</th><th>回答の内容</th><th>回答シート</th></tr></thead><tbody>'+
- issues.map(({r,kind})=>'<tr><td><span class="tag '+kind+'">'+labels[kind]+'</span></td><td>'+r.name+'</td><td>'+r.time+'</td><td>'+(r.date||'空欄')+'</td><td>'+r.text+'</td><td><button class="link" onclick="sheet('+r.id+')">D'+r.id+' を開く ↗</button></td></tr>').join('')+'</tbody></table></div>':'<div class="done">✓　確認が完了しました。成績のプレビューに進めます。</div>')+
- '<div class="row pad actions"><p role="status">'+(changed?'回答を変更しました。再チェックして一覧を更新してください。':marked?'再チェックすると、解決したセルの色が消えます。':'セルを開くと、前後の回答を見ながら授業日を修正できます。')+'</p><button class="primary" onclick="preview()" '+(ready?'':'disabled')+'>出力プレビューへ →</button></div>';
-}
-function confirmCells(){
- byId('targets').textContent='1年A組 ／ 回答 1 ／ 授業日（D列）\n対象 '+issues.length+'セル　'+issues.map(i=>'D'+i.r.id).join('、');
- byId('confirmMark').showModal();
-}
-function mark(){
- marked=true;byId('confirmMark').close();sheet(issues[0].r.id);
-}
-function sheet(id,message=''){
- current=id;
- const r=rows.find(x=>x.id===id),kind=issues.find(i=>i.r===r)?.kind;
- byId('title').textContent='回答シート　／　回答 1';
- byId('controls').innerHTML='<button class="link" onclick="list()">一覧に戻る</button>'+(marked?'':'<button onclick="confirmCells()">色を付ける</button>')+'<button class="primary" onclick="check()">再チェック</button>';
- const next=issues.find(i=>i.r.id>id)||issues[0];
- byId('panel').innerHTML='<div class="row pad"><h2>授業日　D'+id+'　'+r.name+'</h2><div class="group"><span id="status" role="status">'+message+'</span><button class="link" onclick="sheet('+next.r.id+')">次の確認セルへ ↓</button></div></div>'+
- '<div class="scroll" id="sheet"><table><thead><tr><th></th><th>A　提出日時</th><th>B　氏名</th><th>C　クラス</th><th>D　授業日</th><th>E　振り返り</th><th>F　評価</th></tr></thead><tbody>'+
- rows.map(x=>{
-  const flag=issues.find(i=>i.r===x)?.kind||'';
-  return '<tr class="'+(x===r?'focus':'')+'"><td>'+x.id+'</td><td>'+x.time+'</td><td>'+x.name+'</td><td>1年A組</td><td class="date '+(marked?flag:'')+'"><button aria-label="D'+x.id+' '+(labels[flag]||'授業日')+'" onclick="sheet('+x.id+')">'+(x.date||'空欄')+'</button></td><td>'+x.text+(x.adopted?'　✓ 採用':'')+(x.extra?'　予定外':'')+'</td><td>'+x.score+'</td></tr>';
- }).join('')+'</tbody></table></div>'+
- '<div id="editor"><div class="group"><b>D'+id+'　'+r.name+'</b>'+(kind?'<span class="tag '+kind+'">'+labels[kind]+'</span>':'')+'<span>'+r.text+'</span></div>'+
- '<p>'+(message||explain[kind]||'授業日を確認してください。')+'</p>'+
- '<div class="group"><label>授業日　<input type="date" min="2026-09-01" max="2026-09-30" id="date" value="'+(r.date?'2026-'+r.date.replace('/','-'):'')+'"></label>'+
- '<button class="primary" onclick="save()">セルを更新</button><small>授業予定</small>'+lessons.map(d=>'<button onclick="byId(\'date\').value=\'2026-'+d.replace('/','-')+'\'">'+d+'</button>').join('')+
- (kind==='off'?'<button onclick="save(\'extra\')">予定外として残す</button>':'')+
- (kind==='dup'?'<button onclick="save(\'adopt\')">この回答を採用</button>':'')+'</div></div>';
- const cell=document.querySelector('.focus .date');
- const scroller=byId('sheet');
- if(cell.getBoundingClientRect().right>scroller.getBoundingClientRect().right)scroller.scrollLeft=cell.offsetLeft-scroller.clientWidth/2;
-}
-function save(mode){
- const r=rows.find(x=>x.id===current),field=byId('date');
- if(mode==='adopt'&&sameDay(r).length>1){
-  sameDay(r).forEach(x=>x.adopted=x===r);
- }else if(mode==='extra'&&r.date&&!lessons.includes(r.date)&&r.date<=r.time.slice(0,5)){
-  r.extra=true;
- }else{
-  if(!field.reportValidity())return;
-  const date=field.value.slice(5).replace('-','/');
-  if(date!==r.date){
-   sameDay(r).forEach(x=>x.adopted=false);r.date=date;r.extra=false;
-   sameDay(r).forEach(x=>x.adopted=false);
+ (issues.length?'<div class="scroll" id="checks"><table><thead><tr><th>確認理由</th><th>生徒名</th><th>提出日時</th><th>授業日</th><th>回答の内容</th><th>日付を変えない場合</th></tr></thead><tbody>'+
+ issues.map(({r,kind})=>{
+  let action='';
+  if(!changed&&(kind==='off'||kind==='dup')){
+   action='<button class="link" onclick="resolveIssue('+r.id+')">'+(kind==='off'?'予定外として残す':'この回答を採用')+'</button>';
   }
+  return '<tr><td><span class="tag '+kind+'">'+labels[kind]+'</span></td><td>'+r.name+'</td><td>'+r.time+'</td><td>'+(r.date||(r.invalid?'不正な日付':'空欄'))+'</td><td>'+r.text+'</td><td>'+action+'</td></tr>';
+ }).join('')+'</tbody></table></div>':'<div class="done">'+(ready?'✓　確認が完了しました。成績のプレビューに進めます。':'最新の回答を確認してください。')+'</div>')+
+ '<div class="row pad actions"><p role="status">'+message+'</p><button class="primary" onclick="preview()" '+(ready?'':'disabled')+'>出力プレビューへ →</button></div>';
+}
+function resolveIssue(id){
+ const {r,kind}=issues.find(i=>i.r.id===id);
+ if(kind==='off')r.extra=true;
+ if(kind==='dup')sameDay(r).forEach(x=>x.adopted=x===r);
+ check();
+}
+function editDate(r,input){
+ const text=input.value.trim();
+ const match=text.match(/^(?:2026[/-])?0?9[/-](0?[1-9]|[12]\d|30)$/);
+ const date=match?'09/'+match[1].padStart(2,'0'):'';
+ r.invalid=date?'':text;
+ input.value=r.invalid||date;
+ input.setAttribute('aria-invalid',String(!!r.invalid));
+ byId('value').textContent=input.value;
+ if(date!==r.date){
+  sameDay(r).forEach(x=>x.adopted=false);
+  r.date=date;r.extra=false;
+  sameDay(r).forEach(x=>x.adopted=false);
  }
  changed=true;
- sheet(current,'変更を反映しました。再チェックで色を更新します。');
+ byId('message').textContent=r.invalid?'2026年9月の日付を入力してください。例　9/17':'変更しました。再チェックすると色が更新されます。';
+}
+function showSheet(){
+ byId('legend').innerHTML=Object.entries(labels).map(([kind,label])=>'<span class="'+kind+'"><i class="dot"></i>'+label+'</span>').join('');
+ byId('address').textContent='A1';byId('value').textContent='提出日時';
+ byId('dateColumn').classList.remove('selected');
+ byId('message').textContent='授業日を直接入力できます。例　9/17';
+ const body=byId('answers');
+ body.replaceChildren();
+ rows.forEach((r,index)=>{
+  const kind=issues.find(i=>i.r===r)?.kind||'';
+  const row=body.insertRow(),number=index+2;
+  row.innerHTML='<th>'+number+'</th><td>2026/'+r.time+'</td><td>'+r.name+'</td><td>1年A組</td><td class="date '+kind+'"><input aria-label="'+r.name+'の授業日 '+number+'行目" autocomplete="off"></td><td>'+r.text+'</td><td>'+r.score+'</td>';
+  const input=row.querySelector('input');
+  input.value=r.invalid||r.date;
+  input.title=labels[kind]||'授業日';
+  input.onfocus=()=>{
+   body.querySelector('.selected')?.classList.remove('selected');
+   row.cells[0].classList.add('selected');
+   byId('dateColumn').classList.add('selected');
+   byId('address').textContent='D'+number;
+   byId('value').textContent=input.value;
+   input.select();
+  };
+  input.oninput=()=>byId('value').textContent=input.value;
+  input.onchange=()=>editDate(r,input);
+  input.onkeydown=event=>{
+   if(event.key==='Enter'&&!event.isComposing){
+    const next=row.nextElementSibling?.querySelector('input');
+    if(next)next.focus();else input.blur();
+   }
+  };
+ });
+ for(let i=0;i<5;i++)body.insertRow().innerHTML='<th>'+(body.rows.length+1)+'</th>'+'<td></td>'.repeat(6);
+}
+function route(){
+ const sheet=location.hash==='#sheet';
+ byId('dashboard').hidden=sheet;
+ byId('book').hidden=!sheet;
+ if(sheet)showSheet();else list();
+ window.scrollTo(0,0);
 }
 function preview(){
  byId('stats').hidden=true;
@@ -223,6 +253,8 @@ function preview(){
  }).join('')+'</tr>').join('')+'</tbody></table></div><div class="pad">モックはここまでです。CSVの作成は行いません。</div>';
 }
 check();
+window.addEventListener('hashchange',route);
+if(location.hash==='#sheet')route();
 </script>
 </body>
 </html>
