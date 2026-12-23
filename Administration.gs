@@ -743,6 +743,13 @@ function getManagedRecords_(operation, cache) {
     if (!record || record.schema !== 1 || !record.id || record.id !== row[1] || record.kind !== row[0]) {
       throw new Error('システム管理の記録形式・IDが不正です。');
     }
+    // 旧版が確定した削除・予約解除に付けた警告だけを除く。読取時は書き込まず、時計で保存する。
+    if(record.kind==='form'&&(
+      record.stage==='deleted'&&record.materialWarning==='資料が削除されたため予約確認を停止しました。'||
+      record.stage==='draft'&&record.materialWarning==='資料の予約が解除されたため予約確認を停止しました。')){
+      delete record.materialWarning;
+      cache?.resolvedWarnings?.add(record.id);
+    }
     if(partial)cache.positions.set(record.id,index);
     return record;
   });
@@ -3612,6 +3619,7 @@ function runAdminAction(action, confirmed, expectedRevision) {
       default:
         const names = { clearEval: EVAL_SHEET_NAME, clearSend: SEND_SHEET_NAME, clearErrors: ERROR_SHEET_NAME };
         const sheet = getAppSpreadsheet_().getSheetByName(names[action]);
+        if(action==='clearErrors')PropertiesService.getScriptProperties().deleteProperty(sendBoundaryKey_(getAppSpreadsheet_()));
         if (action==='clearSend') clearResolvedSendRows_(sheet,config,getManagedRecords_());
         else if (sheet && sheet.getLastRow() > 1) sheet.getRange(2, 1, sheet.getLastRow() - 1, sheet.getLastColumn()).clearContent();
         message = '「' + names[action] + '」のデータ行をクリアしました。';
@@ -4067,7 +4075,7 @@ function managedFormScheduleTick_(event) {
     const registration=readManagedFormSchedule_();
     if(!registration||!event||String(event.triggerUid)!==registration.id||registration.owner!==PropertiesService.getUserProperties().getProperty(AUTOMATION_OWNER_KEY_)||
       registration.spreadsheetId!==getAppSpreadsheet_().getId()||registration.scriptId!==ScriptApp.getScriptId())return;
-    const started=Date.now(),cache={kinds:['form']},records=getManagedRecords_(undefined,cache);
+    const started=Date.now(),cache={kinds:['form'],resolvedWarnings:new Set()},records=getManagedRecords_(undefined,cache);
     const owned=records.filter(function(r){return r.kind==='form'&&r.ownerSpreadsheetId===registration.spreadsheetId&&r.ownerScriptId===registration.scriptId;});
     const due=owned.filter(function(r){return managedCloseIsDue_(r)&&r.closeState!=='closed';});
     due.sort(function(a,b){return String(a.closeCheckedAt||'').localeCompare(String(b.closeCheckedAt||''));});
@@ -4089,12 +4097,11 @@ function managedFormScheduleTick_(event) {
     for(const r of owned){
       if(Date.now()-started>200000)break;
       if(r.formUpdate||r.settingsUpdate||r.columnSetup)continue;
-      let updated=false;
+      let updated=cache.resolvedWarnings.has(r.id);
       if(isManagedMaterialScheduled_(r)&&Date.parse(r.scheduledTime)<=started&&!(Date.parse(r.materialRetryAt)>started)){
         try{
           const post=Classroom.Courses.CourseWorkMaterials.get(r.courseId,r.materialId);
           applyManagedMaterialState_(r,post);
-          if(r.stage==='deleted'||r.stage==='draft')r.materialWarning=r.stage==='deleted'?'資料が削除されたため予約確認を停止しました。':'資料の予約が解除されたため予約確認を停止しました。';
         }catch(error){
           r.materialFailures=Math.min(3,(r.materialFailures||0)+1);
           const minutes=[5,15,60][r.materialFailures-1];
@@ -4450,7 +4457,7 @@ function recordAutomationRun_(kind, status, startedAt, deliveryResult, errorDelt
     }
     if(status==='missed')message='ロック競合のため未実行です。';
     if(budget?.remaining!==undefined){
-      message='完了 '+budget.completed+'件、保留 '+budget.pending+'件、未着手 '+budget.remaining+'件。'+
+      message='完了 '+budget.completed+'件、保留 '+budget.pending+'件、'+remainingDeliveryText_(budget)+
         (budget.noPreparation?'当日の準備が未実行です。':'')+(budget.reason||'');
       if(status==='success'&&budget.pending)status='attention';
     }
@@ -4460,7 +4467,7 @@ function recordAutomationRun_(kind, status, startedAt, deliveryResult, errorDelt
     }
     const finishedAt = new Date().toISOString();
     const elapsedMs = Math.max(0, Date.parse(finishedAt) - Date.parse(startedAt));
-    runs.unshift({ kind: kind, status: status, remaining:budget?.remaining, startedAt: startedAt, finishedAt: finishedAt, elapsedMs: isFinite(elapsedMs) ? elapsedMs : 0, message: message });
+    runs.unshift({ kind: kind, status: status, remaining:budget?.remaining, rateLimited:budget?.rateLimited, startedAt: startedAt, finishedAt: finishedAt, elapsedMs: isFinite(elapsedMs) ? elapsedMs : 0, message: message });
     runs=runs.slice(0,20);
     while(runs.length>1&&encodeURIComponent(JSON.stringify(runs)).replace(/%../g,'x').length>8000)runs.pop();
     properties.setProperty(AUTOMATION_RUNS_KEY_,JSON.stringify(runs));

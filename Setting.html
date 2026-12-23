@@ -1698,7 +1698,7 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path style="stroke-w
 root.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
 const time=()=>scheduleIsoToInput(new Date().toISOString());
 const fmt=v=>v?Number(v.slice(5,7))+'/'+Number(v.slice(8,10))+'（'+'日月火水木金土'[new Date(v.slice(0,10)).getUTCDay()]+'）'+v.slice(11):'';
-const stamp=(s)=>'<span class="pill '+s+'">'+icon(({wait:'wait',later:'clock',done:'done'})[s])+({wait:'未投稿',later:'予約済み',done:'投稿済み'})[s]+'</span>';
+const stamp=(s,stage)=>'<span class="pill '+s+'">'+icon(({wait:'wait',later:'clock',done:'done'})[s])+({wait:stage==='deleted'?'削除済み':stage==='draft'?'予約解除':'未投稿',later:'予約済み',done:'投稿済み'})[s]+'</span>';
 let t;
 function notify(msg){clearTimeout(t);$('toast').textContent=msg;$('toast').hidden=false;t=setTimeout(()=>$('toast').hidden=true,3300)}
 function dialog(title,body,label,run,back='キャンセル'){
@@ -1718,7 +1718,7 @@ function badges(r){
  const stopped=['paused','closed'].includes(record.openState)||record.closeState==='closed'||record.accepting===false&&record.stage==='published'&&!record.openState;
  const intake=accepting?['active','done','受付中']:stopped?['stopped','pause','受付停止']:['before','clock','受付前'];
  const check=reason=>'<button class="pill check" data-k="more" title="'+esc(reason)+'">'+icon('info')+'要確認</button>';
- const post=r.locked?check(r.conflict?'登録内容が変わりました。未保存の変更を確認してください。':managedStage(record.stage)):stamp(r.state);
+ const post=r.locked?check(r.conflict?'登録内容が変わりました。未保存の変更を確認してください。':managedStage(record.stage)):stamp(r.state,record.stage);
  return '<div aria-label="Classroom">'+post+'</div><div aria-label="フォーム">'+(error?check(error):'<span class="pill '+intake[0]+'">'+icon(intake[1])+intake[2]+'</span>')+'</div>';
 }
 function content(r){

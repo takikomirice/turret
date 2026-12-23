@@ -460,16 +460,21 @@ test('内部設定の保存失敗からの復旧が未完了なら自動通知�
  assert.throws(fire,/復旧が未完了/);assert.equal(mail.length,0);
 });
 
-for(const admin of [false,true])test('未確定行のクリアを拒否し、解消後は先生のメモを残して再利用 '+admin,()=>{
+for(const admin of [false,true])for(const reason of ['SEND_RESULT_UNKNOWN','SEND_RECORD_ERROR'])
+test('未確定行のクリアを拒否し、解消後は先生のメモと旧ログを残して再利用 '+admin+' '+reason,()=>{
  const {c,queue,answer,list,decide,posts}=uncertain(),s=queue(),cell=s.getRange(2,10);
  cell.setNote('先生のメモ\n'+cell.getNote());s.getRange(2,3).setNote('別列');
  c.SpreadsheetApp.getUi=()=>({alert:()=>1,ButtonSet:{OK_CANCEL:1},Button:{OK:1}});
  const clear=()=>admin?c.runAdminAction('clearSend',{confirmed:true,revision:c.adminActionRevision_('clearSend',c.getConfig_())},c.getConfigRevision_(c.getConfig_())):c.clearSendSheet();
  assert.throws(clear,/2、3行目.*確認/);assert.match(cell.getNote(),/Turret返却確認/);
+ const log=c.getAppSpreadsheet_().getSheetByName('エラー');
+ log.rows[1][5]=reason;
+ const original=structuredClone(log.rows);
  for(const item of list().items)decide(item,'sent');
- clear();assert.equal(cell.getNote(),'先生のメモ');assert.equal(s.getRange(2,3).getNote(),'別列');
+ clear();assert.deepEqual(structuredClone(log.rows),original);assert.equal(cell.getNote(),'先生のメモ');assert.equal(s.getRange(2,3).getNote(),'別列');
  answer.rows.push([...answer.rows[1]]);answer.rows[3][2]='';answer.rows[3][4]='2026-10-02';
- c.prepareSendData();c.sendMessagesUnlocked_();assert.equal(posts.length,1);
+ c.prepareSendData();s.rows[1][9]='未';assert.equal(list().items.length,0);
+ c.sendMessagesUnlocked_();assert.equal(posts.length,1);
 });
 test('同じ行と宛先の旧エラーだけで別の回答に投稿IDを紐づけない',()=>{
  const {c,email,queue,answer,put,posts}=setup();c.prepareSendData();
@@ -707,4 +712,116 @@ for(const reason of ['SEND_RESULT_UNKNOWN','SEND_RECORD_ERROR'])test('旧エラ�
  put('エラー',[['日時','シート','行','メール','状態','種別','内容'],['old','送信シート',2,email,'送信確認待ち',reason,'投稿ID: old']]);
  c.sendMessagesUnlocked_();assert.equal(posts.length,0);
  const issue=c.getFormConsoleData({overview:true}).recovery.items[0];assert.equal(issue.postId,'');
+});
+
+for(const count of [1,4])test('429打切りで当該行を含む残数を履歴と通知に出し、再実行で未投稿分だけ送る '+count,()=>{
+ const e=deliveryWindow(),api=e.c.Classroom.Courses.Announcements,ids=[];let failures=0;
+ api.create=()=>{if(ids.length===5-count){failures++;throw Error('HTTP 429');}return {id:String(ids.push(1))};};
+ e.deliver();assert.equal(failures,3);assert.equal(e.resume(),undefined);
+ const run=e.history()[0];
+ assert.equal(run.status,'stopped');assert.equal(run.remaining,count);assert.equal(e.queue().rows[6-count][9],'未');
+ assert.match(run.message,new RegExp('保留 0件、再処理対象 '+count+'件.*制限.*1件.*未着手 '+(count-1)+'件'));
+ e.fire();assert.match(e.mail[0][2],new RegExp('再処理対象 '+count+'件.*制限.*1件.*未着手 '+(count-1)+'件'));
+ api.create=()=>({id:String(ids.push(1))});e.c.sendMessagesUnlocked_();e.c.sendMessagesUnlocked_();
+ assert.equal(ids.length,5);assert.ok(e.answer.rows.slice(1).every(r=>r[2]==='済'));
+});
+test('手動429打切りでも当該行と未着手を分けて表示',()=>{
+ const e=deliveryWindow();
+ e.c.Classroom.Courses.Announcements.create=()=>{throw Error('HTTP 429');};
+ assert.match(e.c.sendMessagesUnlocked_(),/再処理対象 5件.*制限.*1件.*未着手 4件/);
+});
+test('投稿直前の期限では試行を取り消して残数に戻し、再開で一度だけ返却する',()=>{
+ const e=deliveryWindow(),{c,queue}=e,s=queue(),cell=s.getRange(3,10),flush=c.SpreadsheetApp.flush;
+ cell.setNote('先生のメモ');
+ c.SpreadsheetApp.flush=()=>{flush();if(cell.getValue()==='送信確認待ち')e.advance(271000);};
+ e.deliver();assert.equal(e.posts.length,1);assert.equal(e.history()[0].remaining,4);
+ assert.equal(cell.getValue(),'');assert.equal(cell.getNote(),'先生のメモ');
+ assert.equal(c.getFormConsoleData({overview:true}).recovery.items.length,0);
+ c.SpreadsheetApp.flush=flush;
+ const first=e.resume();e.execute(first);assert.equal(e.posts.length,2);
+ e.execute(first);assert.equal(e.posts.length,2);
+ e.execute(e.triggers.at(-1));
+ assert.equal(e.posts.length,5);
+});
+test('単独再送の投稿前に期限に達しても元の結果不明の試行を保持',()=>{
+ const {c,list,queue,posts}=uncertain(),item=list().items[0],cell=queue().getRange(item.row,10);
+ const before=cell.getNote(),budget={deadline:Date.now()+270000};
+ c.SpreadsheetApp.flush=()=>{budget.deadline=0;};
+ const result=c.sendMessagesUnlocked_({action:'resend',row:item.row,revision:item.revision},false,budget);
+ assert.equal(posts.length,0);assert.equal(cell.getNote(),before);assert.equal(budget.remaining,1);assert.match(result.message,/未着手/);
+});
+
+test('クリア後に発生した旧形式の投稿結果不明は、同じ行・宛先でも再投稿しない',()=>{
+ const {c,list,queue,decide,answer,posts,email}=uncertain();
+ for(const item of list().items)decide(item,'sent');
+ c.clearResolvedSendRows_(queue(),c.getConfig_(),c.getManagedRecords_());
+ answer.rows.push([...answer.rows[1]]);answer.rows[3][2]='';answer.rows[3][4]='2026-10-02';
+ c.prepareSendData();queue().rows[1][9]='未';
+ c.ensureErrorSheet_().appendRow(['new','送信シート',2,email,'送信確認待ち','SEND_RECORD_ERROR','新しい履歴']);
+ c.sendMessagesUnlocked_();assert.equal(list().items[0].reason,'SEND_RECORD_ERROR');assert.equal(posts.length,0);
+});
+for(const [stage,materialWarning] of [['deleted','資料が削除されたため予約確認を停止しました。'],['draft','資料の予約が解除されたため予約確認を停止しました。'],['scheduled','資料の予約状態を確認できません。5分後に再確認します。']])
+test('旧資料の確定済みの警告だけを管理と定期通知から除く '+stage,()=>{
+ const e=daily(),{c,answer,start,fire,mail}=e;answer.rows[1][2]='済';start();
+ c.saveManagedRecord_({id:'form-old',kind:'form',stage,materialWarning});
+ const data=c.getFormConsoleData({overview:true}),unresolved=stage==='scheduled';
+ assert.equal(Boolean(data.records.find(r=>r.id==='form-old').materialWarning),unresolved);
+ assert.equal(data.overview.publicationProblems||0,Number(unresolved));
+ fire();assert.equal(mail.length,Number(unresolved));
+ if(unresolved)assert.match(mail[0][2],/資料の予約確認1件/);
+});
+
+test('先行投稿中に別の試行が付いた行を未のまま上書きしない',()=>{
+ const e=interruptReturn(({c,queue})=>c.returnNote_(queue().getRange(3,10),{attempt:'別の試行'}));
+ assert.equal(e.posts.length,1);assert.equal(e.c.returnEvidence_(e.queue().getRange(3,10).getNote()).attempt,'別の試行');
+});
+test('1投稿の各書込境界で照合し、同一区間の送信表と元回答の二重読取を避ける',t=>{
+ const {c,queue,answer,posts}=setup();c.prepareSendData();
+ const reads={queue:0,answer:0};
+ for(const [key,sheet] of [['queue',queue()],['answer',answer]]){
+  const range=sheet.getRange.bind(sheet);
+  sheet.getRange=(row,col,h=1,w=1)=>{
+   const x=range(row,col,h,w);
+   if(row===2)for(const method of ['getDisplayValues','getValues','getValue']){
+    const orig=x[method];x[method]=()=>{reads[key]++;return orig();};
+   }
+   return x;
+  };
+ }
+ c.sendMessagesUnlocked_();assert.equal(posts.length,1);assert.equal(answer.rows[1][2],'済');
+ t.diagnostic(JSON.stringify(reads));assert.deepEqual(reads,{queue:4,answer:4});
+});
+for(const phase of ['投稿ID','送信済み'])for(const change of ['元回答','宛先','試行','状態','対応表'])
+test('先行保存後の変更は元回答を確定させない '+phase+change,()=>{
+ const {c,queue,answer,posts,map}=setup();c.prepareSendData();const s=queue(),cell=s.getRange(2,10);
+ let changed=false;
+ c.SpreadsheetApp.flush=()=>{
+  if(changed||!posts.length||cell.getValue()!==(phase==='投稿ID'?'送信確認待ち':'済'))return;
+  assert.equal(c.getManagedRecords_().find(r=>r.kind==='announcement').postId,'post-1');
+  changed=true;
+  if(change==='元回答')answer.rows[1][4]='2027-10-01';
+  if(change==='宛先')s.rows[1][8]='別ID';
+  if(change==='試行')c.returnNote_(cell,{...c.returnEvidence_(cell.getNote()),attempt:'別の試行'});
+  if(change==='状態')cell.setValue('未');
+  if(change==='対応表')map.rows[1][4]='別クラス';
+ };
+ c.sendMessagesUnlocked_();assert.equal(changed,true);assert.notEqual(answer.rows[1][2],'済');
+ if(phase==='投稿ID')assert.notEqual(cell.getValue(),'済');
+ c.sendMessagesUnlocked_();assert.equal(posts.length,1);
+});
+
+for(const change of ['メール','状態'])test('最終の対応表照会中に変わった回答の宛先・状態を上書きしない '+change,()=>{
+ const {c,answer,queue,posts}=setup();c.prepareSendData();
+ const read=c.readMappingEntries_;let changed=false;
+ c.readMappingEntries_=(...args)=>{
+  const result=read(...args);
+  if(!changed&&queue().rows[1][9]==='済'){
+   changed=true;
+   if(change==='メール')answer.rows[1][0]='different@example.invalid';
+   else answer.rows[1][2]='要確認';
+  }
+  return result;
+ };
+ c.sendMessagesUnlocked_();assert.equal(changed,true);assert.equal(posts.length,1);
+ assert.notEqual(answer.rows[1][2],'済');
 });

@@ -119,7 +119,7 @@ test('予約時計はフォームだけを取得し、別種の管理行を維�
 for(const [stage,patch] of [['deleted',{state:'DELETED'}],['draft',{state:'DRAFT',scheduledTime:''}],['scheduled',{state:'DRAFT',scheduledTime:'2026-10-02T00:00:00Z'}]])test('外部で変更された資料は確定後の照会を止める '+stage,()=>{
  const e=schedulingEnvironment();e.run('schedule',publication);
  Object.assign(e.posts.get(e.read().materialId),patch);e.advance(3600000);e.fire();
- assert.equal(e.read().stage,stage);const count=e.calls.length;e.advance(300000);e.fire();assert.equal(e.calls.length,count);
+ assert.equal(e.read().stage,stage);assert.ok(!e.read().materialWarning);const count=e.calls.length;e.advance(300000);e.fire();assert.equal(e.calls.length,count);
  assert.equal(e.form.accepting,false);
 });
 test('資料照合は障害時5分、15分、60分と延長し、受付終了を待たせず復旧する',()=>{
@@ -133,4 +133,14 @@ test('資料照合は障害時5分、15分、60分と延長し、受付終了を
  assert.match(e.c.reminderMessage_(snapshot,[]).body,/予約/);
  e.posts.get(e.read().materialId).state='PUBLISHED';e.service.get=get;e.advance(50*60000);e.fire();
  assert.equal(e.read().stage,'published');assert.ok(!e.read().materialWarning);assert.equal(e.form.accepting,false);
+});
+
+for(const [stage,materialWarning] of [['deleted','資料が削除されたため予約確認を停止しました。'],['draft','資料の予約が解除されたため予約確認を停止しました。']])
+test('旧警告は状態照会ですぐ解消し、タイマーが再照会せずに保存する '+stage,()=>{
+ const e=schedulingEnvironment();e.run('schedule',publication);
+ e.c.saveManagedRecord_({...e.read(),stage,scheduledTime:'',materialWarning});
+ const before=e.calls.length;
+ assert.ok(!e.c.getManagedPublicationStatus([e.record.id]).records[0].materialWarning);
+ e.fire();assert.equal(e.calls.length,before);
+ assert.ok(!JSON.parse(e.c.managedSheet_(false).rows[1][2]).materialWarning);
 });

@@ -3523,16 +3523,22 @@ function legacyReturnConflict_(cache,config,id,name,row,email){
 // 投稿前と確定前で同じ回答、同じ送信行、同じ割当を照合する。
 function readCurrentReturn_(expected,phase){
   const {cache,config,sendSheet,headers,row,index,column,id,name,number,email,courseId,review}=expected;
-  const changed=reason=>({ok:false,reason});
+  const changed=(reason,sendChanged=false)=>({ok:false,reason,sendChanged});
   const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   const current=row.slice();
   if(phase==='attempt')current[column]=SEND_REVIEW_STATUS;
+  // 対応表の照会を先に済ませ、書き戻す元回答の行は最後に読む。
+  const read=cache.read,lookup=makeMappingLookupKey_(id,name);
+  const assigned=phase==='send'?undefined:readMappingEntries_(true,read.operation).get(lookup)?.courseId;
   if(!same(headers,sendSheet.getRange(1,1,1,headers.length).getDisplayValues()[0])||
-     !same(current,sendSheet.getRange(index,1,1,headers.length).getDisplayValues()[0]))return changed('送信行が変更されました。');
-  if(expected.trial&&!same(returnEvidence_(sendSheet.getRange(index,column+1).getNote()),expected.trial))
-    return changed('投稿の試行が変わりました。');
-  if(phase==='send')return {ok:true};
-  const read=cache.read,book=scoringBook_(read,id),sheet=book.getSheetByName(name);
+     !same(current,sendSheet.getRange(index,1,1,headers.length).getDisplayValues()[0]))return changed('送信行が変更されました。',true);
+  const note=expected.withEvidence?sendSheet.getRange(index,column+1).getNote():'';
+  if(expected.withEvidence&&!same(returnEvidence_(note),expected.trial))
+    return changed('投稿の試行が変わりました。',true);
+  if(phase==='send')return {ok:true,note};
+  if(assigned!==read.mappings.get(lookup)?.courseId||assigned&&assigned!==courseId||review?.courseId&&review.courseId!==courseId)
+    return changed('クラスの対応が変更されました。');
+  const book=scoringBook_(read,id),sheet=book.getSheetByName(name);
   if(!sheet||sheet.getName()!==name||number>sheet.getLastRow())return changed('元回答タブ・行を確認してください。');
   const key=JSON.stringify([id,name,config.formStatusHeader]);
   const target=cache.targets.get(key);
@@ -3547,23 +3553,20 @@ function readCurrentReturn_(expected,phase){
     !same(labels,snapshot.values[0].map(v=>String(v).trim()))||!same(source,snapshot.values[number-1])||
     String(source[address]).trim().toLowerCase()!==email.toLowerCase()||
     (phase!=='repair'&&String(source[status]).trim()==='済'))return changed('元回答または状態・メール列を確認してください。');
-  const lookup=makeMappingLookupKey_(id,name);
-  const assigned=readMappingEntries_(true,read.operation).get(lookup)?.courseId;
-  if(assigned!==read.mappings.get(lookup)?.courseId||assigned&&assigned!==courseId||review?.courseId&&review.courseId!==courseId)
-    return changed('クラスの対応が変更されました。');
   cache.targets.set(key,{...target,sheet,statusColumn:status+1,emailColumn:address+1});
-  if(expected.withEvidence){
+  // 以後も同じタブ・見出し・全列を初回の値と比較するので、同一行の識別子は一度だけ計算する。
+  if(expected.withEvidence&&!expected.identityChecked){
     const identity=scoringDigest_([sheet.getSheetId?.(),labels,source.map((v,i)=>i===status?null:v)]);
     if(expected.identity&&expected.identity!==identity)return changed('元回答が投稿時から変わりました。');
     expected.identity=identity;
+    expected.identityChecked=true;
   }
-  return {ok:true};
+  return {ok:true,note,returned:String(source[status]).trim()==='済'};
 }
 
 // 投稿結果が確定しない行だけに照合情報を残す。本文や生徒向けの投稿には識別子を付けない。
 const RETURN_NOTE_PREFIX_='Turret返却確認 ';
-function returnNote_(cell,data){
-  const existing=cell.getNote();
+function returnNote_(cell,data,existing=cell.getNote()){
   const lines=existing?existing.split('\n').filter(s=>!s.startsWith(RETURN_NOTE_PREFIX_)):[];
   if(data)lines.push(RETURN_NOTE_PREFIX_+JSON.stringify(data));
   cell.setNote(lines.join('\n'));
@@ -3589,10 +3592,20 @@ function logReturnFix_(row,action){
   }catch(error){Logger.log('返却の復旧履歴を保存できませんでした。');}
 }
 
+// 送信表をクリアした時点のエラー末尾を記録する。表の作り直しや境界の改変時は旧ログも照合する。
+function sendBoundaryKey_(ss){return 'TURRET_SEND_CLEAR_'+ss.getId();}
+function sendBoundary_(sheet,row){
+  return scoringDigest_([sheet.getSheetId(),sheet.getRange(row,1,1,7).getValues()[0]]);
+}
 // 旧版は送信エラーにだけ投稿IDが残る場合がある。最新の同じ送信行・宛先の記録だけを参照する。
 function previousSendErrors_(){
-  const sheet=getAppSpreadsheet_().getSheetByName(ERROR_SHEET_NAME),errors=new Map();
-  if(sheet&&sheet.getLastRow()>1)sheet.getDataRange().getDisplayValues().slice(1).forEach(row=>{
+  const ss=getAppSpreadsheet_(),sheet=ss.getSheetByName(ERROR_SHEET_NAME),errors=new Map();
+  const last=sheet?.getLastRow();
+  if(!last||last<2)return errors;
+  const [n,signature]=(PropertiesService.getScriptProperties().getProperty(sendBoundaryKey_(ss))||'').split(':');
+  const row=Number(n);
+  const start=Number.isSafeInteger(row)&&row>=2&&row<=last&&signature===sendBoundary_(sheet,row)?row+1:2;
+  if(start<=last)sheet.getRange(start,1,last-start+1,6).getDisplayValues().forEach(row=>{
     if(row[1]===SEND_SHEET_NAME)errors.set(Number(row[2]),row);
   });
   return errors;
@@ -3647,7 +3660,7 @@ function returnIssues_(sheet,values,managed,config,records){
     let kind=conflict?'conflict':invalid?'blocked':id?'verify':status==='エラー'?'error':
       reason==='SEND_RECORD_ERROR'?'record':reason&&reason!=='SEND_RESULT_UNKNOWN'?'blocked':'unknown';
     const revision=scoringDigest_([index,values[0],row,note,id,kind]);
-    issues.set(index,{row:index,key,revision,kind,postId:id,reason,courseId,email,studentId:get('studentId'),
+    issues.set(index,{row:index,key,revision,kind,trial:note,postId:id,reason,courseId,email,studentId:get('studentId'),
       name:get('名前'),className:get('クラス名')||get('元シート名'),source:get('元シート名')+' ／ '+get('元行番号')+'行',
       identity:note?.identity||post?.identity,at:note?.at||'',body:get(config.replyBodyHeader)});
   }
@@ -3665,7 +3678,7 @@ function returnSnapshot_(config,managed,ss,grids){
 }
 function returnDashboard_(config,managed,ss,grids){
   const {overview,issues}=returnSnapshot_(config,managed,ss,grids);
-  const items=Array.from(issues.values(),({key,studentId,identity,...item})=>item);
+  const items=Array.from(issues.values(),({key,studentId,identity,trial,...item})=>item);
   return {overview,recovery:{items,history:returnHistory_()}};
 }
 // キュー全体を送る経路とは分離し、現在の行が画面を開いた時と一致したときだけ処理する。
@@ -3694,6 +3707,10 @@ function confirmedAnnouncement_(issue){
   if(String(p?.courseId)!==issue.courseId||String(p?.id)!==issue.postId||p.state!=='PUBLISHED'||
     p.assigneeMode!=='INDIVIDUAL_STUDENTS'||ids?.length!==1||String(ids[0])!==issue.studentId)return {status:'mismatch'};
   return {status:'matched',post:p};
+}
+
+function remainingDeliveryText_({remaining,rateLimited}){
+  return rateLimited?'再処理対象 '+remaining+'件（利用制限で未投稿 1件、未着手 '+(remaining-1)+'件）。':'未着手 '+remaining+'件。';
 }
 
 function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.now()+270000}) {
@@ -3751,7 +3768,7 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
     const issue=issues.get(i+1);
     if(single||issue?.kind==='verify'||!issue&&request?.action!=='check'&&['','未'].includes(String(row[headerMap['送信状態']]).trim()))todo.add(i);
   });
-  const fingerprint=()=>scoringDigest_([...todo].map(i=>{
+  const fingerprint=()=>scoringDigest_([...todo].sort((a,b)=>a-b).map(i=>{
     const row=values[i],id=row[headerMap['元SS_ID']],name=row[headerMap['元シート名']],n=Number(row[headerMap['元行番号']]);
     const review=scoringGuard?.bySource.get(makeResponseKey_(id,name,n));
     const tab=review?formStatusCache.read.snapshots.get(review.target.key):formStatusCache.targets.get(JSON.stringify([id,name,config.formStatusHeader]));
@@ -3801,14 +3818,20 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
     const mapping=mappings.get(makeMappingLookupKey_(srcSsId,srcSheetName));
     const expected={cache:formStatusCache,config,sendSheet,headers,row,index:r+1,column:headerMap['送信状態'],
       id:srcSsId,name:srcSheetName,number:srcRow,email,courseId,review,withEvidence:!!postRegistry,
-      identity:issue?.identity};
+      identity:issue?.identity,trial:issue?.trial||null};
     const matches=phase=>readCurrentReturn_(expected,phase).ok;
-    if(!matches('send')){reviewCount++;continue;}
+    // 元回答・宛先・状態を一緒に再取得した直後に限り、同じセルの再読を省く。
+    const finishSource=phase=>{
+      const current=readCurrentReturn_(expected,phase);
+      return current.ok&&(current.returned||updateFormStatus_(config,srcSsId,srcSheetName,srcRow,'済',formStatusCache));
+    };
     if(issue?.kind==='verify'){
+      if(!matches('send')){reviewCount++;continue;}
       const {status:match,post}=confirmedAnnouncement_(issue);
       if(match==='mismatch'){
-        if(matches('send'))returnNote_(statusCell,{...returnEvidence_(statusCell.getNote()),postId:issue.postId,
-          reason:'MISMATCH',fingerprint:returnContent_(row,headerMap,config)});
+        const current=readCurrentReturn_(expected,'send');
+        if(current.ok)returnNote_(statusCell,{...expected.trial,postId:issue.postId,
+          reason:'MISMATCH',fingerprint:returnContent_(row,headerMap,config)},current.note);
         if(scheduled)alertReturnOwner_('MISMATCH','投稿IDと公開状態・宛先の照合に失敗しました。');
         if(single)throw new Error('投稿先との矛盾があるため、記録を変更できません。');
         reviewCount++;continue;
@@ -3819,7 +3842,7 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
       if(postRegistry&&!postRegistry.records.some(p=>p.kind==='announcement'&&p.sourceKey===responseKey)){
         recordManagedAnnouncement_(post,{courseId,name,sourceKey:responseKey},postRegistry);
       }
-      if(!matches('repair')||!updateFormStatus_(config,srcSsId,srcSheetName,srcRow,'済',formStatusCache,email)){
+      if(!finishSource('repair')){
         reviewCount++;continue;
       }
       if(!matches('send')){reviewCount++;continue;}
@@ -3837,7 +3860,8 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
     if (!studentId) missingFields.push('studentId');
     if (!body) missingFields.push(config.replyBodyHeader);
     if (missingFields.length > 0) {
-      sendSheet.getRange(r + 1, headerMap['送信状態'] + 1).setValue('エラー');
+      if(!matches('send')){reviewCount++;continue;}
+      statusCell.setValue('エラー');
       errorSheet.appendRow([
         new Date(),
         SEND_SHEET_NAME,
@@ -3855,6 +3879,7 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
     }
 
     if (records.get(responseKey)===null) {
+      if(!matches('send')){reviewCount++;continue;}
       statusCell.setValue(SEND_REVIEW_STATUS);
       updateFormStatus_(config,srcSsId,srcSheetName,srcRow,'要確認',formStatusCache,email);
       errorSheet.appendRow([new Date(), SEND_SHEET_NAME, r + 1, email,
@@ -3872,7 +3897,7 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
         throw new Error('元回答とクラスの対応を確認してください。');
       }
       if(request.action==='sent'){
-        if(!matches('repair')||!updateFormStatus_(config,srcSsId,srcSheetName,srcRow,'済',formStatusCache,email)){
+        if(!finishSource('repair')){
           throw new Error('元回答を更新できませんでした。回答シートを確認してください。');
         }
         if(!matches('send'))throw new Error('送信行が変更されました。');
@@ -3882,7 +3907,9 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
         return {status:'success',message:'送信済みに修正しました。再送はしていません。'};
       }
     }
-    if (!matches('before') ||
+    const before=readCurrentReturn_(expected,'before');
+    if(before.sendChanged){reviewCount++;continue;}
+    if (!before.ok ||
         (mapping && mapping.courseId && mapping.courseId!==courseId) ||
         (review && (review.returned || review.email!==email.toLowerCase() || (review.courseId && review.courseId!==courseId)))) {
       statusCell.setValue(SEND_REVIEW_STATUS);
@@ -3919,11 +3946,12 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
 
     if(Date.now()>=budget.deadline){todo.add(r);break;}
     const started=new Date().toISOString(),attempt=postRegistry&&Utilities.getUuid();
-    const mark=(reason,postId='')=>{
+    const previousTrial=expected.trial;
+    const mark=(reason,postId='',existing)=>{
       expected.trial={reason,postId,at:started,attempt,identity:expected.identity,fingerprint:returnContent_(row,headerMap,config)};
-      returnNote_(statusCell,expected.trial);
+      returnNote_(statusCell,expected.trial,existing);
     };
-    if(postRegistry)mark('SEND_RESULT_UNKNOWN');
+    if(postRegistry)mark('SEND_RESULT_UNKNOWN','',before.note);
     // 外部 API を呼ぶ前に処理位置を保存する。ここで停止した場合や結果が不明な場合、
     // 次の実行で再投稿してはならない。
     statusCell.setValue(SEND_REVIEW_STATUS);
@@ -3937,9 +3965,16 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
       updateFormStatus_(config,srcSsId,srcSheetName,srcRow,'要確認',formStatusCache,email);
       reviewCount++;continue;
     }
+    if(Date.now()>=budget.deadline){
+      // 照合済みの試行だけを取り消す。単独再送なら元の結果不明を引き続き保護する。
+      if(postRegistry)returnNote_(statusCell,previousTrial);
+      statusCell.setValue(row[expected.column]);
+      SpreadsheetApp.flush();
+      todo.add(r);
+      break;
+    }
     let announcement;
     try {
-      if(Date.now()>=budget.deadline){reviewCount++;break;}
       announcement = postAnnouncementIndividual_(courseId, studentId, name, body,budget,()=>matches('attempt')&&recipientMatches());
       if(!announcement?.id)throw new Error('投稿IDが返されず、結果を確認できません。');
     } catch (e) {
@@ -3967,13 +4002,15 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
         errType,
         msg
       ]);
-      if (newStatus === SEND_REVIEW_STATUS) {
-        reviewCount++;
-      } else {
-        errorCount++;
-      }
       updateFormStatus_(config, srcSsId, srcSheetName, srcRow, formStatusForSendStatus_(newStatus), formStatusCache, email);
-      if(errType==='RETRYABLE'){budget.reason='Classroomの利用制限が続いています。';break;}
+      if(errType==='RETRYABLE'){
+        budget.rateLimited=true;
+        budget.reason='Classroomの利用制限が続いています。時間をおいて再実行してください。';
+        todo.add(r);
+        break;
+      }
+      if(newStatus===SEND_REVIEW_STATUS)reviewCount++;
+      else errorCount++;
       continue;
     }
 
@@ -4003,14 +4040,14 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
     if(single)logReturnFix_(r+1,'再送完了');
     sentCount++;
     expected.row=row.slice();expected.row[expected.column]='済';
-    if(matches('before'))updateFormStatus_(config, srcSsId, srcSheetName, srcRow, '済', formStatusCache, email);
+    finishSource('before');
     Utilities.sleep(120);
   }
 
   Object.assign(budget,{completed:sentCount+repaired,pending:reviewCount+errorCount,remaining:todo.size});
-  if(todo.size&&scheduled)budget.next=fingerprint();
-  const remaining=todo.size?' 未着手 '+todo.size+'件。':'';
-  if(request&&remaining)return {status:'pending',message:'時間の上限に達しました。'+remaining+'情報更新して続きを確認してください。'};
+  if(todo.size&&scheduled&&!budget.reason)budget.next=fingerprint();
+  const remaining=todo.size?' '+remainingDeliveryText_(budget)+(budget.reason||''):'';
+  if(request&&remaining)return {status:'pending',message:budget.reason?remaining:'時間の上限に達しました。'+remaining+'情報更新して続きを確認してください。'};
   if(request?.action==='check')return {status:reviewCount?'pending':'success',message:'照合結果　修復 '+repaired+' 件、保留 '+reviewCount+' 件。'};
   if(single)return sentCount?{status:'success',message:'対象の1件を再送しました。'}:
     errorCount?{status:'error',message:'再送に失敗しました。権限・宛先とエラーを確認してください。'}:
@@ -4065,7 +4102,9 @@ const REMINDER_CAUSES_={
 
 function reminderMessage_(snapshot,runs,details=true) {
   const {overview,countsByCause}=snapshot;
-  const deliveryActive=snapshot.deliveryActive&&!['error','missed','blocked','stopped'].includes(runs.find(r=>r.kind==='delivery')?.status);
+  const delivery=runs.find(r=>r.kind==='delivery');
+  const limited=delivery?.status==='stopped'&&delivery.rateLimited===true&&Number.isSafeInteger(delivery.remaining)&&delivery.remaining>0;
+  const deliveryActive=snapshot.deliveryActive&&!['error','missed','blocked','stopped'].includes(delivery?.status);
   const totals=o=>[['未採点',o.ungraded],['送信待ち',o.waiting],['要確認',o.review]]
     .filter(([,count])=>count).map(([label,count])=>label+count+'件').join('・');
   const lines=[],title=totals(overview);
@@ -4078,7 +4117,7 @@ function reminderMessage_(snapshot,runs,details=true) {
     if(!details)lines.push(totals(tab));
     else {
       if(tab.ungraded)lines.push(action('未採点',tab.ungraded,'採点する'));
-      if(tab.waiting)lines.push(action('送信待ち',tab.waiting,deliveryActive?'次回の自動返却を待つ（操作不要）':'自動実行の設定を確認'));
+      if(tab.waiting)lines.push(action('送信待ち',tab.waiting,deliveryActive?'次回の自動返却を待つ（操作不要）':limited?'利用制限の解除後に再実行':'自動実行の設定を確認'));
       for(const [code,count] of countsByCause.get(tab)){
         const [name,what]=REMINDER_CAUSES_[code];
         lines.push(action(name,count,code==='verify'?(deliveryActive?'次回の自動照合を待つ（操作不要）':'自動実行の設定を確認'):what));
@@ -4086,7 +4125,8 @@ function reminderMessage_(snapshot,runs,details=true) {
     }
     lines.push('');
   }
-  if(overview.publicationProblems)lines.push(action('資料の予約確認',overview.publicationProblems,'管理で予約の解除・削除・再確認待ちを確認'));
+  if(limited&&overview.waiting)lines.push('前回の自動返却停止時　'+remainingDeliveryText_(delivery));
+  if(overview.publicationProblems)lines.push(action('資料の予約確認',overview.publicationProblems,'管理で再確認の予定と通信状況を確認'));
   if(overview.orphan)lines.push(action('元回答のない問題',overview.orphan,'管理で送信記録を確認'));
   const failures=['import','delivery'].filter(kind=>
     ['error','uncertain','missed','blocked','stopped'].includes(runs.find(r=>r.kind===kind)?.status));
@@ -4221,7 +4261,13 @@ function clearResolvedSendRows_(sheet,config,managed) {
   notes.forEach(([note],i)=>{
     if(returnEvidence_(note))returnNote_(sheet.getRange(i+2,column),null);
   });
+  const ss=getAppSpreadsheet_(),log=ss.getSheetByName(ERROR_SHEET_NAME),last=log?.getLastRow();
+  const boundary=last>1?last+':'+sendBoundary_(log,last):'';
   sheet.getRange(2,1,values.length-1,values[0].length).clearContent();
+  if(boundary){
+    SpreadsheetApp.flush();
+    PropertiesService.getScriptProperties().setProperty(sendBoundaryKey_(ss),boundary);
+  }
 }
 
 function clearSendSheet() {

@@ -93,3 +93,10 @@ test('一括編集と予約の下書きを画面切替後に再開し、確認�
  const {plan,...submitted}=requests[1][1][0][0];assert.ok(plan);assert.deepEqual(submitted,expected);
  assert.equal(e.read().stage,'scheduled');assert.equal(e.read().input.description,'一括の本文');assert.equal(e.posts.size,1);
 });
+
+for(const [stage,caption] of [['draft','予約解除'],['deleted','削除済み']])test('外部で確定した予約状態を投稿ボードの通常表示にする '+stage,()=>{
+ const {c,e}=setup();c.current={...e.read(),stage};
+ vm.runInContext("state.forms={records:[current]};state.panel='setup';state.step='publish'",c);
+ const html=mountBoard(c).node('list').innerHTML;
+ assert.match(html,new RegExp(caption));assert.doesNotMatch(html,/要確認/);
+});
