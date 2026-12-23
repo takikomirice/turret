@@ -199,3 +199,25 @@ test('読込後に区別できない同一回答が挿入されても保存し�
  const result=e.c.scoringSaveRows({target:e.target,rows:[{...row,scores:[2,'','','',''],comment:'保持'}]});
  assert.equal(result.ok,false);assert.equal(cell(e,2,'点数'),'');assert.equal(cell(e,3,'点数'),'');
 });
+
+for(const label of [42,new Date('2026-10-01T00:00:00Z')])test('数値・日付見出しがあっても元回答の版を一致させる '+label,()=>{
+ const e=setup();e.answer.rows[0].push(label);e.answer.rows[1].push('識別用');
+ const [row]=loadedRows(e);
+ const save=()=>e.c.scoringSaveRows({target:e.target,rows:[{...row,scores:[4,'','','',''],comment:'初回'}]});
+ assert.equal(save().ok,true);
+ e.answer.rows[1][e.answer.rows[0].indexOf(label)]='別回答';assert.equal(save().ok,false);
+});
+for(const score of ['4.0','04','0.50'])test('得点の数値読戻し後の応答消失、直後の再編集と途中保存 '+score,()=>{
+ for(const interrupt of [false,true]){
+  const e=setup();prepare(e);const [row]=loadedRows(e);
+  const save=(revision,comment='04')=>e.c.scoringSaveRows({target:e.target,rows:[{...row,gradeRevision:revision,scores:[score,'','','',''],comment}]});
+  if(interrupt)e.answer.beforeWrite=values=>{if(JSON.stringify(values).includes('complete'))throw Error('中断');};
+  assert.equal(save(row.gradeRevision).ok,!interrupt);
+  e.answer.rows[1][e.answer.rows[0].indexOf('点数')]=Number(score);
+  let writes=0;e.answer.beforeWrite=()=>writes++;
+  const repeated=save(row.gradeRevision);assert.equal(repeated.ok,true);if(!interrupt)assert.equal(writes,0);
+  const next=save(repeated.results[0].gradeRevision,'4.0');assert.equal(next.ok,true);
+  e.answer.rows[1][e.answer.rows[0].indexOf('講評')]='4';
+  assert.equal(save(next.results[0].gradeRevision,'変更').ok,false);
+ }
+});

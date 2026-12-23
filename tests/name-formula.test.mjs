@@ -148,3 +148,10 @@ test('repair rollback restores a moved array anchor without writing its calculat
  assert.equal(e.sheet.rows[2][1],formula);assert.equal(e.sheet.rows[3][1],'');
  assert.deepEqual(e.sheet.rows.map(r=>r[2]),['点数',1,2,3]);
 });
+
+test('回答イベントはフォームだけを対象にする',()=>{
+ const e=environment();e.c.scoringRefreshNames(e.target);const event=responseEvent(e);
+ const read=e.c.getManagedRecords_;let kinds;
+ e.c.getManagedRecords_=(ss,cache)=>{kinds=cache?.kinds;return read(ss,cache);};
+ e.c.managedFormResponseReceived_(event);assert.deepEqual([...kinds],['form']);
+});

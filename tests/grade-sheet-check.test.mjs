@@ -134,3 +134,23 @@ test('重複の採否後は関係する両タブだけ色を消し、先生の�
  c.gradeCheckSheet_(active(),'adopt');
  assert.deepEqual([answer.formats.length,other.formats.length],[1,1]);assert.equal(other.formats[0],teacher);assert.equal(b.formats,unrelated);
 });
+
+test('シート再チェックは管理記録・対応表を1回ずつ読み直す',t=>{
+ const {c,run,active}=setup();run();const counts={};
+ for(const fn of ['getManagedRecords_','readMappingEntries_']){
+  const original=c[fn];counts[fn]=0;c[fn]=(...args)=>{counts[fn]++;return original(...args);};
+ }
+ c.gradeCheckSheet_(active(),'check');t.diagnostic(JSON.stringify(counts));assert.deepEqual(Object.values(counts),[1,1]);
+});
+
+test('採用を保存する直前の管理版変更は拒否する',()=>{
+ const {c,answer,run,active}=setup();
+ answer.rows[1][5]='2026-09-20';answer.rows.push([...answer.rows[1]]);run();
+ const sheet=c.managedSheet_(false),write=c.gradeWriteStore_;
+ c.gradeWriteStore_=(...args)=>{
+  const head=sheet.rows.find(row=>row[0]==='grade-head');
+  head[2]=JSON.stringify({...JSON.parse(head[2]),revision:'new'});
+  return write(...args);
+ };
+ assert.throws(()=>c.gradeCheckSheet_(active(),'adopt'),/変更|移動/);
+});

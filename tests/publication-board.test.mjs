@@ -74,3 +74,22 @@ test('save and post buttons use confirmed edits and leave existing posts in plac
  assert.equal(e.posts.size,1);assert.equal(e.posts.get(e.read().materialId).description,'修正済み');
  assert.equal(c.publicationDirty(),false);
 });
+
+test('一括編集と予約の下書きを画面切替後に再開し、確認した要求だけを実行する',async()=>{
+ const {c,e}=setup(),requests=[];
+ c.current=e.read;
+ c.backend=(name,...args)=>{requests.push([name,structuredClone(args)]);return e.c[name](...structuredClone(args));};
+ vm.runInContext(`state.forms={records:[current()]};state.panel='setup';state.step='publish';
+ task=async work=>work();requireSaved=()=>true;status=()=>{};rpc=backend;confirmAction=async()=>true;
+ refreshFormsInBackground=async()=>{state.forms.records=[current()]};`,c);
+ const {model}=mountBoard(c),r=model.rows[0];model.edit(r,{title:'個別の題名'});model.apply([r],{body:'一括の本文',pub:'2026-10-01T10:00'});
+ const expected=structuredClone(model.job(r,true));
+ c.document.querySelectorAll=()=>[];c.document.getElementById=()=>null;
+ vm.runInContext("readCurrent();state.panel='maintenance';readCurrent();state.panel='setup';state.step='publish'",c);
+ const again=mountBoard(c);assert.deepEqual(structuredClone(again.model.job(again.model.rows[0],true)),expected);
+ await again.node('next').onclick();
+ assert.deepEqual(requests.map(([method])=>method),['previewPublicationEdits','runPublicationEdits']);
+ assert.deepEqual(requests[0][1][0][0],expected);
+ const {plan,...submitted}=requests[1][1][0][0];assert.ok(plan);assert.deepEqual(submitted,expected);
+ assert.equal(e.read().stage,'scheduled');assert.equal(e.read().input.description,'一括の本文');assert.equal(e.posts.size,1);
+});

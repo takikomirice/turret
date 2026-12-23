@@ -25,7 +25,8 @@ test('sent, review and blank rows do not build the answer guard; review count is
 test('eligible queued rows build even a null guard only once and retain send checkpoints',()=>{
  const e=queued();e.add(2);e.add(3);let guards=0,posts=0;
  e.answer.rows.push([...e.answer.rows[1]]);
- e.c.scoringBuildReturnGuard_=()=>{guards++;return null;};
+ e.answer.rows[0][5]='旧日付';
+ const guard=e.c.scoringBuildReturnGuard_;e.c.scoringBuildReturnGuard_=(...args)=>{guards++;return guard(...args);};
  e.c.Classroom={Courses:{Announcements:{create(){
   assert.equal(e.sheet.rows[posts+1][e.sheet.rows[0].indexOf('送信状態')],'送信確認待ち');
   return {id:'post-'+(++posts)};
@@ -66,7 +67,7 @@ test('empty history clamps to page zero; malformed page requests release the loc
 for(const failure of ['none','registry','status','flush','lost'])test('投稿前の確定を維持し、投稿後の記録失敗でも後続の返却を上書きしない '+failure,()=>{
  const e=queued();e.add(2);e.add(3);
  e.answer.rows.push([...e.answer.rows[1]]);
- e.c.scoringBuildReturnGuard_=()=>null;
+ e.answer.rows[0][5]='旧日付';
  let posts=0,flushes=0,failed=false;
  const stop=stage=>{if(stage===failure&&!failed){failed=true;throw Error(stage);}};
  const registry=e.c.managedSheet_(true);
@@ -85,13 +86,13 @@ for(const failure of ['none','registry','status','flush','lost'])test('投稿前
   stop('flush');
  };
  e.c.Classroom={Courses:{Announcements:{create(){
-  if(failure==='none')assert.equal(flushes,posts*2+1);
+  if(failure==='none')assert.equal(flushes,posts*3+1);
   return {id:'post-'+(++posts)};
  }}}};
  e.c.sendMessagesUnlocked_();
- if(failure==='none')assert.equal(flushes,4);
+ if(failure==='none')assert.equal(flushes,6);
  else assert.equal(failed,true);
- assert.equal(e.sheet.rows[1][status],['none','flush'].includes(failure)?'済':'送信確認待ち');
+ assert.equal(e.sheet.rows[1][status],failure==='none'?'済':'送信確認待ち');
  // 投稿IDだけ記録できた場合、次回は再投稿せずに済へ復旧する。
  const missingId=['registry','lost'].includes(failure);
  e.c.Classroom.Courses.Announcements.get=(courseId,id)=>{
@@ -103,4 +104,17 @@ for(const failure of ['none','registry','status','flush','lost'])test('投稿前
  assert.deepEqual(Array.from(e.c.getManagedRecords_(),r=>r.postId),missingId?['post-2']:['post-1','post-2']);
  assert.equal(e.sheet.rows[1][status],missingId?'送信確認待ち':'済');
  assert.equal(e.sheet.rows[2][status],'済');
+});
+
+test('管理情報更新で集計と送信表・管理記録を共用し、集計失敗時も自動実行を返す',t=>{
+ const e=queued();e.add(2);
+ let managed=0,send=0;const records=e.c.getManagedRecords_,range=e.sheet.getRange.bind(e.sheet);
+ e.c.getManagedRecords_=(...a)=>{managed++;return records(...a);};
+ e.sheet.getRange=(...a)=>{const x=range(...a),read=x.getDisplayValues;x.getDisplayValues=()=>{send++;return read();};return x;};
+ const snap=e.c.getAdminConsoleSnapshot({overview:true,returnPage:0});
+ if(!snap.forms)e.c.getFormConsoleData({overview:true});
+ t.diagnostic(JSON.stringify({managed,send}));assert.equal(managed,1);assert.equal(send,1);
+ assert.equal(snap.forms.value.overview.waiting,1);assert.equal(snap.automation.status,'fulfilled');
+ e.c.returnDashboard_=()=>{throw Error('集計失敗');};
+ const failed=e.c.getAdminConsoleSnapshot({overview:true});assert.equal(failed.automation.status,'fulfilled');assert.match(failed.forms.value.overviewError,/集計失敗/);
 });

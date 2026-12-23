@@ -745,7 +745,7 @@ test('deployed send path records IDs and preserves uncertain journal outcomes wi
   const row=headers.map(h=>({'元SS_ID':'source_12345678901234567890','元シート名':'回答 1','元行番号':'2','No':'1','メールアドレス':'kid@example.com','名前':'生徒','コースID':'100','studentId':'student-1','送信状態':'未','返信本文':'確認用','点数':'5'}[h]||''));
   const send=new AdminSheet('送信シート',[headers,row]);sheets.set('送信シート',send);
   c.Classroom={Courses:{Announcements:{create:()=>{posts++;return {id:'sent-1'};}}}};
-  const source=new AdminSheet('回答 1',[['状態'],['']]);
+  const source=new AdminSheet('回答 1',[['メール','状態'],['kid@example.com','送信待ち']]);
   c.SpreadsheetApp.openById=()=>({getSheets:()=>[source],getSheetByName:()=>source});
   if(fails){const original=ss.insertSheet;ss.insertSheet=name=>{const sheet=original(name);if(name==='システム管理')sheet.beforeWrite=values=>{if(values[0][0]==='announcement')throw Error('registry storage unavailable');};return sheet;};}
   c.sendMessages();assert.equal(posts,1);

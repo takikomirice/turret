@@ -32,6 +32,8 @@ test('saving a batch checks an older layout revision once and rejects unrelated 
  let headers=0,notes=0;
  e.answer.getRange=(row,col,height,width)=>{
   const range=getRange(row,col,height,width),display=range.getDisplayValues,note=range.getNote;
+  const raw=range.getValues;
+  range.getValues=()=>{if(row===1 && col===1 && width>1)headers++;return raw();};
   range.getDisplayValues=()=>{if(row===1 && col===1 && width>1)headers++;return display();};
   range.getNote=()=>{notes++;return note();};
   return range;

@@ -87,9 +87,10 @@ test('過去のエラー履歴だけでは要確認にしない',()=>{
 });
 
 test('同一ブックは外部接続せず、登録IDで接頭辞の違うタブの宛先を特定する',()=>{
- const {c,answer,map,roster,email,diagnose,run,posts,put}=setup();
+ const {c,answer,map,roster,email,diagnose,run,posts,put,ss}=setup();
  c.SpreadsheetApp.openById=()=>{throw Error('外部接続は禁止');};
  answer.name='振り返りA';
+ const lookup=ss.getSheetByName;ss.getSheetByName=name=>name===answer.name?answer:lookup.call(ss,name);
  map.rows.pop();
  roster.rows.push([2,email,'S','B','course-b','id']);
  c.saveManagedRecord_({kind:'form',id:'form:a',responseSheetId:answer.sheetId,sheetName:answer.name,courseId:'course-a'});
@@ -377,7 +378,7 @@ function daily(){
  const recipients=list=>{config.reminderTo=list;props.set('APP_CONFIG',JSON.stringify(config));};
  recipients([' Teacher@example.invalid ','teacher@example.invalid']);
  c.ScriptApp.newTrigger=handler=>({
-   timeBased(){return this;},atHour(){return this;},everyDays(){return this;},inTimezone(){return this;},
+   timeBased(){return this;},after(ms){assert.ok(ms>=60000);return this;},atHour(){return this;},everyDays(){return this;},inTimezone(){return this;},
    create(){const uid=c.Utilities.getUuid(),t={getUniqueId:()=>uid,getEventType:()=>'CLOCK',getHandlerFunction:()=>handler};triggers.push(t);return t;}
  });
  const start=()=>c.configureAutomation({...c.getAutomationSchedule_(),reminderEnabled:true},c.getAutomationState().revision,false,c.getConfigRevision_(c.getConfig_()));
@@ -457,4 +458,253 @@ test('内部設定の保存失敗からの復旧が未完了なら自動通知�
  const {start,fire,props,mail}=daily();start();
  props.set('APP_CONFIG_SAVE_ERROR','復元失敗');
  assert.throws(fire,/復旧が未完了/);assert.equal(mail.length,0);
+});
+
+for(const admin of [false,true])test('未確定行のクリアを拒否し、解消後は先生のメモを残して再利用 '+admin,()=>{
+ const {c,queue,answer,list,decide,posts}=uncertain(),s=queue(),cell=s.getRange(2,10);
+ cell.setNote('先生のメモ\n'+cell.getNote());s.getRange(2,3).setNote('別列');
+ c.SpreadsheetApp.getUi=()=>({alert:()=>1,ButtonSet:{OK_CANCEL:1},Button:{OK:1}});
+ const clear=()=>admin?c.runAdminAction('clearSend',{confirmed:true,revision:c.adminActionRevision_('clearSend',c.getConfig_())},c.getConfigRevision_(c.getConfig_())):c.clearSendSheet();
+ assert.throws(clear,/2、3行目.*確認/);assert.match(cell.getNote(),/Turret返却確認/);
+ for(const item of list().items)decide(item,'sent');
+ clear();assert.equal(cell.getNote(),'先生のメモ');assert.equal(s.getRange(2,3).getNote(),'別列');
+ answer.rows.push([...answer.rows[1]]);answer.rows[3][2]='';answer.rows[3][4]='2026-10-02';
+ c.prepareSendData();c.sendMessagesUnlocked_();assert.equal(posts.length,1);
+});
+test('同じ行と宛先の旧エラーだけで別の回答に投稿IDを紐づけない',()=>{
+ const {c,email,queue,answer,put,posts}=setup();c.prepareSendData();
+ queue().rows[1][9]='送信確認待ち';
+ put('エラー',[['日時','シート','行','メール','状態','種別','内容'],['old','送信シート',2,email,'送信確認待ち','SEND_RECORD_ERROR','投稿ID: old']]);
+ c.Classroom.Courses.Announcements.get=(courseId,id)=>({courseId,id,state:'PUBLISHED',assigneeMode:'INDIVIDUAL_STUDENTS',individualStudentsOptions:{studentIds:['id']}});
+ c.sendMessagesUnlocked_();assert.notEqual(answer.rows[1][2],'済');assert.equal(posts.length,0);
+});
+
+function interruptReturn(change,scheduled=false){
+ const e=setup(),{c,answer,queue}=e;
+ answer.rows.push([...answer.rows[1]]);answer.rows[2][4]='2026-10-01';
+ c.prepareSendData();const api=c.Classroom.Courses.Announcements,create=api.create;
+ api.create=(...args)=>{const result=create(...args);if(e.posts.length===1)change(e);return result;};
+ c.sendMessagesUnlocked_(null,scheduled);return e;
+}
+for(const [label,change] of [
+ ['状態',e=>e.queue().rows[2][9]='済'],['本文',e=>e.queue().rows[2][11]='別本文'],
+ ['宛先',e=>e.queue().rows[2][8]='別ID'],['元回答',e=>e.answer.rows[2][4]='2027-01-01'],
+ ['クラス',e=>e.map.rows[1][4]='別クラス'],['元タブ',e=>e.answer.name='改名']
+])test('一括・定時で先行投稿中に変更された2件目を送信しない '+label,()=>{
+ for(const auto of [false,true])assert.equal(interruptReturn(change,auto).posts.length,1);
+});
+test('投稿中に送信行が入れ替わっても別の回答を済にせず投稿IDを保持する',()=>{
+ const e=interruptReturn(({queue})=>{const rows=queue().rows;[rows[1],rows[2]]=[rows[2],rows[1]];});
+ assert.equal(e.posts.length,1);assert.equal(e.queue().rows[1][9],'');assert.notEqual(e.answer.rows[2][2],'済');
+ assert.equal(e.c.getManagedRecords_().find(x=>x.postId==='post-1').sourceKey,e.c.makeResponseKey_(sourceId,'回答 1',2));
+});
+test('投稿直後に同一生徒の元回答が移動した場合は済にしない',()=>{
+ const e=interruptReturn(({answer})=>{const rows=answer.rows;[rows[1],rows[2]]=[rows[2],rows[1]];});
+ assert.notEqual(e.answer.rows[1][2],'済');assert.notEqual(e.queue().rows[1][9],'済');
+});
+test('投稿前の試行を記録し、チェックポイントで中断後に状態を戻しても再送しない',()=>{
+ const {c,queue,posts}=setup();c.prepareSendData();
+ const flush=c.SpreadsheetApp.flush;c.SpreadsheetApp.flush=()=>{throw Error('中断');};
+ assert.throws(()=>c.sendMessagesUnlocked_(),/中断/);c.SpreadsheetApp.flush=flush;
+ assert.ok(c.returnEvidence_(queue().getRange(2,10).getNote()).attempt);
+ queue().rows[1][9]='未';c.sendMessagesUnlocked_();assert.equal(posts.length,0);
+});
+test('前後空白だけの回答見出しを許可し、重複なら列名を記録して準備しない',()=>{
+ for(const dup of [false,true]){
+  const {c,queue,answer,ss,posts}=setup();answer.rows[0][2]=' 状態 ';
+  if(dup)answer.rows[0].push('状態');
+  c.prepareSendData();c.sendMessagesUnlocked_();assert.equal(posts.length,dup?0:1);
+  if(dup)assert.match(JSON.stringify(ss.getSheetByName('エラー').rows),/重複.*状態/);
+ }
+});
+
+for(const mismatch of [{courseId:'other'},{id:'other'},{state:'DRAFT'},{individualStudentsOptions:{studentIds:['wrong']}}])test('照合の矛盾を更新後も保持し個別操作を拒否 '+JSON.stringify(mismatch),()=>{
+ const {run,c,queue,answer}=setup();run();queue().rows[1][9]='送信確認待ち';answer.rows[1][2]='送信待ち';
+ const api=c.Classroom.Courses.Announcements;api.list=()=>assert.fail('一覧取得禁止');
+ api.get=(courseId,id)=>({courseId,id,state:'PUBLISHED',assigneeMode:'INDIVIDUAL_STUDENTS',individualStudentsOptions:{studentIds:['id']},...mismatch});
+ const result=c.recoverReturn({action:'check'});
+ const item=c.getFormConsoleData({overview:true}).recovery.items[0];
+ assert.equal(item.kind,'conflict');assert.equal(result.status,'pending');
+ for(const action of ['sent','resend'])assert.throws(()=>c.recoverReturn({action,row:item.row,revision:item.revision}),/変更|更新/);
+});
+test('投稿IDがない成功応答を保留し再投稿しない',()=>{
+ const {c,run,queue}=setup();let n=0;c.Classroom.Courses.Announcements.create=()=>{n++;return {};};
+ run();run();assert.equal(n,1);assert.equal(queue().rows[1][9],'送信確認待ち');
+ assert.equal(c.getFormConsoleData({overview:true}).recovery.items[0].kind,'unknown');
+});
+test('再送結果を完了・不明・拒否に分ける',()=>{
+ for(const [error,status] of [[null,'success'],['timeout','pending'],['HTTP 403','error']]){
+  const {api,decide,list}=uncertain();if(error)api.create=()=>{throw Error(error);};
+  assert.equal(decide(list().items[0],'resend').status,status);
+ }
+});
+
+function deliveryWindow(){
+ const e=daily(),{c,start,answer,triggers,props}=e;
+ for(let i=1;i<=4;i++)answer.rows.push([...answer.rows[1]]);
+ answer.rows.slice(1).forEach((r,i)=>{r[3]=4;r[4]='2026-10-0'+(i+1);});
+ let now=Date.now();
+ c.Date=class extends Date {constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}};
+ start();const execute=t=>c[t.getHandlerFunction()]({triggerUid:t.getUniqueId()});
+ execute(triggers[0]);
+ const create=c.Classroom.Courses.Announcements.create;
+ c.Classroom.Courses.Announcements.create=(...args)=>{const result=create(...args);if(e.posts.length===2)now+=271000;return result;};
+ return {...e,execute,deliver:()=>execute(triggers[1]),resume:()=>triggers.find(t=>t.getHandlerFunction()==='managedAutomationResume_'),history:()=>c.getAutomationState().lastRuns,advance:n=>now+=n};
+}
+test('270秒を跨いだ2件を記録し、残り3件だけを当日再開する',()=>{
+ const e=deliveryWindow();e.deliver();assert.equal(e.posts.length,2);
+ const first=e.history()[0];assert.equal(first.status,'continuing');assert.equal(first.remaining,3);
+ const t=e.resume();e.deliver();assert.equal(e.posts.length,2);e.execute(t);e.execute(t);
+ assert.equal(e.posts.length,5);assert.equal(e.history()[0].remaining,0);
+ assert.ok(e.answer.rows.slice(1).every(r=>r[2]==='済'));
+});
+for(const reason of ['停止','変更','翌日','入替'])test('続行前の状態変化で古い再開を無効化 '+reason,()=>{
+ const e=deliveryWindow();e.deliver();const t=e.resume();assert.ok(t);
+ if(reason==='停止')e.c.stopAutomation(e.c.getAutomationState().revision,false);
+ if(reason==='変更')e.start();if(reason==='翌日')e.tomorrow();
+ if(reason==='入替')e.queue().rows[3][11]='他の本文';
+ e.execute(t);assert.equal(e.posts.length,2);
+});
+test('再開予約失敗時は残数と停止理由を保持',()=>{
+ const e=deliveryWindow();e.c.ScriptApp.newTrigger=()=>{throw Error('limit');};e.deliver();
+ assert.equal(e.history()[0].remaining,3);assert.match(e.history()[0].message,/予約.*失敗/);
+});
+for(const i of [0,1,2])test('日次ロック競合は共通履歴を上書きせず当日1回だけ再試行 '+i,()=>{
+ const e=deliveryWindow(),{c,props,triggers}=e,lock=c.LockService.getScriptLock,history=props.get('APP_AUTOMATION_RUNS');
+ c.LockService.getScriptLock=()=>({tryLock:ms=>{assert.equal(ms,10000);return false;}});
+ e.execute(triggers[i]);e.execute(triggers[i]);c.LockService.getScriptLock=lock;
+ assert.equal(props.get('APP_AUTOMATION_RUNS'),history);assert.equal(e.history()[0].status,'missed');
+ assert.equal(triggers.length,4);const t=e.resume();e.execute(t);assert.notEqual(e.history()[0].status,'missed');
+});
+test('手動は期限直前で止めて残数を表示し予約しない',()=>{
+ const e=deliveryWindow();assert.match(e.c.sendMessagesUnlocked_(),/未着手.*3件/);assert.equal(e.posts.length,2);assert.equal(e.resume(),undefined);
+});
+test('長い制限待ちに入る直前に期限を確認',()=>{
+ const e=deliveryWindow();let attempts=0;
+ e.c.Classroom.Courses.Announcements.create=()=>{attempts++;e.advance(269900);throw Error('HTTP 429');};
+ e.deliver();assert.equal(attempts,1);assert.equal(e.resume(),undefined);assert.match(e.history()[0].message,/進捗|制限/);
+});
+test('先に返却が起動した日は準備の未実行を表示する',()=>{
+ const e=deliveryWindow();e.props.delete('APP_AUTOMATION_RUNS');e.deliver();
+ assert.match(e.history()[0].message,/準備.*未実行/);
+});
+
+test('ロック例外でも5分タイマーと別の未実行記録を残す',()=>{
+ const e=deliveryWindow(),before=e.props.get('APP_AUTOMATION_RUNS');
+ const lock=e.c.LockService.getScriptLock;
+ e.c.LockService.getScriptLock=()=>({tryLock:()=>{throw Error('busy');}});
+ e.deliver();e.c.LockService.getScriptLock=lock;
+ assert.equal(e.props.get('APP_AUTOMATION_RUNS'),before);
+ e.c.recordAutomationRun_('import','success',new e.c.Date().toISOString());
+ assert.equal(e.history()[0].status,'missed');assert.equal(e.history()[1].kind,'import');
+});
+test('同日3回の続行後は未着手を残して停止する',()=>{
+ const e=deliveryWindow(),api=e.c.Classroom.Courses.Announcements,create=api.create;
+ api.create=(...args)=>{const result=create(...args);e.advance(271000);return result;};
+ e.deliver();for(let i=0;i<3;i++)e.execute(e.resume());
+ assert.equal(e.posts.length,4);assert.equal(e.resume(),undefined);
+ assert.equal(e.history()[0].remaining,1);assert.match(e.history()[0].message,/上限/);
+});
+
+for(const change of ['名前','重複','除外','宛先'])test('名簿再照合で別行を含む変更を検出 '+change,()=>{
+ const e=interruptReturn(({roster})=>{
+  if(change==='名前')roster.rows[1][2]='訂正';
+  if(change==='重複')roster.rows.push(roster.rows[1].slice());
+  if(change==='除外'){roster.rows[0].push('除外(1)');roster.rows[1].push('1');}
+  if(change==='宛先')roster.rows[1][5]='other';
+ });
+ assert.equal(e.posts.length,1);
+});
+test('要確認100件のメモはタブ単位で取得し返却済みの表示値は準備で取得しない',t=>{
+ const e=setup(),{answer,c}=e;
+ for(let i=0;i<99;i++)answer.rows.push(answer.rows[1].slice());
+ answer.rows.slice(1).forEach((r,i)=>{r[2]='要確認';r[0]=i+'@example.invalid';});
+ const range=answer.getRange.bind(answer);
+ const reads={single:0,batch:0,display:0};
+ answer.getRange=(r,col,h=1,w=1)=>{
+  const x=range(r,col,h,w);
+  for(const [method,key] of [['getNote','single'],['getNotes','batch'],['getDisplayValues','display']]){
+   const read=x[method];x[method]=()=>{if(r>1||h>1)reads[key]++;return read();};
+  }return x;
+ };
+ c.prepareSendData();const preparation={...reads};reads.single=reads.batch=reads.display=0;
+ snapshot(e);const overview={...reads};answer.rows.slice(1).forEach(r=>r[2]='済');reads.display=0;c.prepareSendData();
+ t.diagnostic(JSON.stringify({preparation,overview,returned:reads.display}));
+ assert.equal(reads.display,0);assert.equal(preparation.batch,1);assert.equal(overview.batch,1);assert.equal(preparation.single+overview.single,0);
+});
+test('管理履歴の種類とIDを絞り、重複と破損を見落とさない',t=>{
+ const {c}=setup(),sheet=c.managedSheet_(true);
+ for(let i=0;i<500;i++){
+  const kind=i===250?'form':i%2?'announcement':'grade',id=kind+':'+i;
+  sheet.rows.push([kind,id,JSON.stringify({schema:1,id,kind})]);
+ }
+ const parse=JSON.parse;let count=0;c.JSON={...JSON,stringify:JSON.stringify,parse:s=>{if(s.includes('"schema"'))count++;return parse(s);}};
+ const selected=c.getManagedRecords_(undefined,{kinds:['form'],ids:['form:250']});
+ t.diagnostic('管理JSON '+count);assert.equal(count,1);assert.equal(selected.length,1);
+ sheet.rows.push([...sheet.rows[1]]);assert.throws(()=>c.getManagedRecords_(undefined,{kinds:['form']}),/ID/);sheet.rows.pop();
+ sheet.rows[251][2]='bad';assert.throws(()=>c.getManagedRecords_(undefined,{kinds:['form']}),/読/);
+});
+
+for(const missing of ['名前','取込','メール','状態'])test('必要列不足でも現存する送信行を元回答なしにしない '+missing,()=>{
+ const e=setup(),{c,answer,queue,props}=e;c.prepareSendData();
+ queue().rows[1][9]='送信確認待ち';
+ answer.rows.push(['another@example.org','別','','','2026-10-01','']);
+ if(missing==='取込'){
+  const config=c.getConfig_();config.fields.push({key:'other',sourceHeader:'取込',type:'text'});props.set('APP_CONFIG',JSON.stringify(config));
+ }else answer.rows[0][answer.rows[0].indexOf(missing)]='なし';
+ const s=snapshot(e),causes=s.countsByCause.get(s.overview.tabs[0]);
+ assert.equal(s.overview.orphan,0);assert.equal(causes.get('header'),1);
+ if(['名前','取込'].includes(missing)){assert.equal(s.overview.ungraded,1);assert.equal(causes.get('unknown'),1);}
+});
+test('破損した通知履歴は再配信せず管理で停止できる',()=>{
+ for(const bad of ['{broken','{}','null']){
+  const {c,start,fire,props,mail}=daily();start();props.set('TURRET_REMINDER_'+sourceId,bad);
+  const state=c.getAutomationState();assert.match(state.reminderWarning,/通知.*記録/);fire();assert.equal(mail.length,0);
+  assert.equal(c.stopAutomation(c.getAutomationState().revision,false).enabled,false);
+ }
+});
+test('宛先変更の保存失敗で設定が復旧すれば元の確認内容を維持する',()=>{
+ const {c,start,props,fire,mail}=daily();start();
+ const store=c.PropertiesService.getScriptProperties,old=props.get('APP_AUTOMATION_STATE');
+ let fault=true;c.PropertiesService.getScriptProperties=()=>{const p=store(),write=p.setProperty;return {...p,setProperty(k,v){if(k==='APP_CONFIG'&&fault){fault=false;throw Error('保存不能');}return write(k,v);}};};
+ assert.throws(()=>c.saveSetupSection('sources',{reminderTo:['new@example.invalid']},c.getConfigRevision_(c.getConfig_())),/保存不能/);
+ assert.equal(props.get('APP_AUTOMATION_STATE'),old);fire();assert.equal(mail[0][0],'teacher@example.invalid');
+});
+
+for(const change of ['試行','名簿','宛先'])test('投稿前の確定中に変わった試行・宛先には送らない '+change,()=>{
+ const {c,queue,roster,posts}=setup();c.prepareSendData();
+ const cell=queue().getRange(2,10);
+ let once=true;c.SpreadsheetApp.flush=()=>{
+  if(!once)return;once=false;
+  if(change==='試行')c.returnNote_(cell,{...c.returnEvidence_(cell.getNote()),attempt:'別の試行'});
+  if(change==='名簿')roster.rows[1][2]='';
+  if(change==='宛先')roster.rows[1][5]='別ID';
+ };
+ c.sendMessagesUnlocked_();assert.equal(posts.length,0);
+});
+test('投稿中に試行が変わったら済を記録せず照合・クリアとも保留する',()=>{
+ const {c,queue,posts}=setup();c.prepareSendData();
+ const cell=queue().getRange(2,10),api=c.Classroom.Courses.Announcements,create=api.create;
+ api.create=(...args)=>{c.returnNote_(cell,{...c.returnEvidence_(cell.getNote()),attempt:'他の操作'});return create(...args);};
+ c.sendMessagesUnlocked_();assert.equal(posts.length,1);assert.notEqual(cell.getValue(),'済');
+ assert.equal(c.getFormConsoleData({overview:true}).recovery.items[0].kind,'conflict');
+ assert.throws(()=>c.clearResolvedSendRows_(queue(),c.getConfig_(),c.getManagedRecords_()),/未解決/);
+});
+test('日を跨いだ継続予約を管理の継続待ちに残さず理由を表示',()=>{
+ const e=deliveryWindow();e.deliver();e.tomorrow();e.execute(e.resume());
+ assert.equal(e.history()[0].status,'stopped');assert.match(e.history()[0].message,/日付/);
+});
+test('ロック競合による再試行も再度競合したら打ち切る',()=>{
+ const e=deliveryWindow(),lock=e.c.LockService.getScriptLock;
+ e.c.LockService.getScriptLock=()=>({tryLock:()=>false});e.deliver();const retry=e.resume();e.execute(retry);e.deliver();
+ e.c.LockService.getScriptLock=lock;
+ assert.equal(e.triggers.length,4);assert.match(e.history()[0].message,/上限/);
+});
+
+for(const reason of ['SEND_RESULT_UNKNOWN','SEND_RECORD_ERROR'])test('旧エラーだけが残り「未」に戻された行を再投稿しない '+reason,()=>{
+ const {c,email,queue,put,posts}=setup();c.prepareSendData();
+ queue().rows[1][9]='未';
+ put('エラー',[['日時','シート','行','メール','状態','種別','内容'],['old','送信シート',2,email,'送信確認待ち',reason,'投稿ID: old']]);
+ c.sendMessagesUnlocked_();assert.equal(posts.length,0);
+ const issue=c.getFormConsoleData({overview:true}).recovery.items[0];assert.equal(issue.postId,'');
 });

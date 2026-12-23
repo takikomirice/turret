@@ -44,7 +44,7 @@ test('next-period copy keeps settings and roster but never changes the source or
  sheets.set('回答 1',new AdminSheet('回答 1',[['回答'],['元回答']]));
  c.DriveApp={getFolderById:()=>({getName:()=> 'folder'})};
  c.Drive={Files:{copy:()=>{copies++;for(const [name,s]of sheets)copied.set(name,new AdminSheet(name,s.rows));return {id:'new-copy'};}}};
- c.SpreadsheetApp.openById=id=>{assert.equal(id,'new-copy');return {getSheets:()=>[...copied.values()],getSheetByName:n=>copied.get(n),deleteSheet:s=>copied.delete(s.name),insertSheet:n=>{const s=new AdminSheet(n);copied.set(n,s);return s;}};};
+ c.SpreadsheetApp.openById=id=>{assert.equal(id,'new-copy');for(const sheet of copied.values())sheet.getParent=()=>({getId:()=>id});return {getId:()=>id,getSheets:()=>[...copied.values()],getSheetByName:n=>copied.get(n),deleteSheet:s=>copied.delete(s.name),insertSheet:n=>{const s=new AdminSheet(n);copied.set(n,s);return s;}};};
  const p=c.previewNextOperation('次の期間','folder_12345678901234567890');
  const result=c.createNextOperation(p.name,p.folderId,p.fingerprint);
  assert.equal(result.stage,'ready');assert.equal(copies,1);
@@ -226,4 +226,18 @@ test('template menu launches the verified web editor route with a usable popup f
  assert.equal(label,'採点テンプレ作成画面');assert.match(html,/exec\?page=templates/);assert.doesNotMatch(html,/docs\.google\.com|↗/);
  const status={};vm.runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)[1],{window:{open:()=>null},document:{getElementById:()=>status}});
  assert.match(status.textContent,/採点テンプレ作成画面/);
+});
+
+for(const wrongBook of [false,true])test('次期コピーの対象と削除失敗を確認し再実行で新回答を消さない '+wrongBook,()=>{
+ const {c,ss,sheets}=adminEnvironment();c.ScriptApp.getScriptId=()=> 'script-one';
+ sheets.set('回答 1',new AdminSheet('回答 1',[['回答'],['元回答']]));
+ const answer=new AdminSheet('回答 1',[['回答'],['旧回答']]),classes=new AdminSheet('クラス一覧',[['クラス名']]);
+ answer.getParent=()=>({getId:()=> 'copy-x'});
+ let copies=0,deletes=0;c.DriveApp={getFolderById:()=>({getName:()=> 'folder'})};
+ c.Drive={Files:{copy:()=>{copies++;return {id:'copy-x'};}}};
+ c.SpreadsheetApp.openById=()=>({getId:()=>wrongBook?ss.getId():'copy-x',getSheetByName:n=>n==='クラス一覧'?classes:answer,getSheets:()=>[classes,answer],deleteSheet:()=>{deletes++;throw Error('denied');}});
+ const p=c.previewNextOperation('次の期間','folder_12345678901234567890'),run=()=>c.createNextOperation(p.name,p.folderId,p.fingerprint);
+ assert.throws(run,wrongBook?/複製先.*ID/:/初期化.*回答 1.*https:.*copy-x/);
+ answer.rows.push(['新回答']);assert.throws(run,/確認/);
+ assert.equal(copies,1);assert.equal(deletes,wrongBook?0:1);assert.equal(answer.rows.at(-1)[0],'新回答');assert.equal(sheets.get('回答 1').rows[1][0],'元回答');
 });

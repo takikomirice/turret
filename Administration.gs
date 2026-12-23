@@ -322,8 +322,8 @@ function gradeResponseFields_(names,display) {
   return fields;
 }
 
-function gradeReadData_(base, strict, focusCourse, sheets) {
-  const read=scoringReadContext_(),classes=new Map(),issues=[],headers=new Set(),responses=[],excludedStudents=[],roster=read.operation.getSheetByName(STUDENT_SHEET_NAME);
+function gradeReadData_(base, strict, focusCourse, sheets, read=scoringReadContext_()) {
+  const classes=new Map(),issues=[],headers=new Set(),responses=[],excludedStudents=[],roster=read.operation.getSheetByName(STUDENT_SHEET_NAME);
   const bookDates=new Map();
   let legacySaves;
   if(strict){
@@ -335,7 +335,7 @@ function gradeReadData_(base, strict, focusCourse, sheets) {
     ['メールアドレス','名前','コースID'].forEach(function(k){if(h[k]==null)throw new Error('生徒一覧に必要な列がありません: '+k);});
     readStudentRosterRecords_(roster,studentValues).forEach(function(s){const c=classes.get(s.courseId)||{id:s.courseId,name:s.className||s.courseId,students:[]};if(s.excluded)excludedStudents.push({courseId:s.courseId,email:s.email});else c.students.push({email:s.email,name:s.name,number:s.number,no:s.no});classes.set(s.courseId,c);});
   }
-  const mappings=readMappingEntries_(true,read.operation);
+  const mappings=read.mappings||(read.mappings=readMappingEntries_(true,read.operation));
   getScoringTargets_(null,read).forEach(function(target){
     const mapping=mappings.get(makeMappingLookupKey_(target.spreadsheetId,target.sheetName)),courseId=gradeText_(mapping && mapping.courseId || target.courseId);
     if(focusCourse && courseId!==focusCourse)return;
@@ -534,16 +534,17 @@ function gradeCheckSheet_(active,action){
   return withAppLock_(function(){
     const operation=getAppSpreadsheet_(),records=getManagedRecords_(operation),store=gradeReadStore_(records,operation.getId());
     if(!store.revision||PropertiesService.getUserProperties().getProperty('TURRET_GRADE_CHECK')!==store.revision)throw new Error('成績出力の「出力前チェック」で情報更新してから再実行してください。');
-    const profile=store.value.draft,read=scoringReadContext_();
+    const profile=store.value.draft,read=scoringReadContext_(null,records);
+    read.mappings=readMappingEntries_(true,operation);
     let revision=store.revision;
     if(!profile.base.valueHeader)throw new Error('先に成績出力の対象と列を設定してください。');
     const target=getScoringTargets_(null,read).find(t=>t.spreadsheetId===active.spreadsheetId&&t.sheetId===active.sheetId);
     if(!target)throw new Error('成績出力の回答シートを開いてください。');
-    const mapping=readMappingEntries_(true,operation).get(makeMappingLookupKey_(active.spreadsheetId,target.sheetName));
+    const mapping=read.mappings.get(makeMappingLookupKey_(active.spreadsheetId,target.sheetName));
     const courseId=gradeText_(mapping&&mapping.courseId||target.courseId);
     if(!courseId||(profile.base.classIds.length&&!profile.base.classIds.includes(courseId)))throw new Error('この回答シートは成績出力の対象外です。');
     const base={...profile.base,classIds:[courseId]},entries=[];
-    const data=gradeReadData_(base,true,courseId,entries);
+    const data=gradeReadData_(base,true,courseId,entries,read);
     const entry=entries.find(e=>e.target.key===target.key);
     if(!entry||!entry.column)throw new Error('回答シートの列とクラスの対応を確認してください。');
     const build=()=>gradeBuild_(data,{...profile,base});
@@ -720,13 +721,29 @@ function getManagedRecords_(operation, cache) {
   if (cache && sheet && sheet.getName() === MANAGED_FORM_SHEET_) cache.sheet = sheet;
   if (!sheet || sheet.getLastRow() < 2) return [];
   const ids = new Set();
-  return sheet.getRange(2, 1, sheet.getLastRow() - 1, 3).getDisplayValues().map(function(row) {
+  const partial=cache&&(cache.kinds||cache.ids);
+  const rows=sheet.getRange(2,1,sheet.getLastRow()-1,partial?2:3).getDisplayValues();
+  const selected=[];
+  rows.forEach(([kind,id],i)=>{
+    if(!kind||!id||ids.has(id))throw new Error('システム管理の記録形式・IDが不正です。');
+    ids.add(id);
+    if(!partial||(!cache.kinds||cache.kinds.includes(kind))&&(!cache.ids||cache.ids.includes(id)))selected.push({index:i+2});
+  });
+  if(partial){
+    cache.positions=new Map();
+    for(const block of managedRowBlocks_(selected)){
+      const part=sheet.getRange(block.index,3,block.values.length,1).getDisplayValues();
+      part.forEach(([json],i)=>{rows[block.index+i-2][2]=json;});
+    }
+  }
+  return selected.map(function({index}) {
+    const row=rows[index-2];
     let record;
     try { record = JSON.parse(row[2]); } catch (error) { throw new Error('システム管理の記録を読み取れません。'); }
-    if (!record || record.schema !== 1 || !record.id || record.id !== row[1] || record.kind !== row[0] || ids.has(record.id)) {
+    if (!record || record.schema !== 1 || !record.id || record.id !== row[1] || record.kind !== row[0]) {
       throw new Error('システム管理の記録形式・IDが不正です。');
     }
-    ids.add(record.id);
+    if(partial)cache.positions.set(record.id,index);
     return record;
   });
 }
@@ -748,7 +765,7 @@ function loadManagedRecord_(id, revision, records = getManagedRecords_()) {
 /** 呼び出し元はアプリ共通ロックを保持する。削除を含む外部変更より先に保存する。 */
 function saveManagedRecord_(record, cache) {
   if (record.ownerSpreadsheetId) assertManagedOwner_(record);
-  const records = cache && !cache.failed ? cache.records : getManagedRecords_();
+  const records = cache && !cache.failed && !cache.positions ? cache.records : cache?.positions?[record]:getManagedRecords_();
   const at = records.findIndex(function(item) { return item.id === record.id; });
   if (at >= 0) assertManagedOwner_(records[at]);
   Object.assign(record, { schema: 1, ownerSpreadsheetId: getAppSpreadsheet_().getId(), ownerScriptId: ScriptApp.getScriptId(),
@@ -758,9 +775,14 @@ function saveManagedRecord_(record, cache) {
   try {
     const sheet = cache && cache.sheet || managedSheet_(true);
     if(cache)cache.sheet=sheet;
-    sheet.getRange(at < 0 ? records.length + 2 : at + 2, 1, 1, 3).setValues([[record.kind, record.id, json]]);
+    let row=at<0?records.length+2:at+2;
+    if(cache?.positions){
+      row=cache.positions.get(record.id);
+      if(!row||sheet.getRange(row,2).getDisplayValues()[0][0]!==record.id)throw new Error('システム管理の記録位置が変更されました。');
+    }
+    sheet.getRange(row, 1, 1, 3).setValues([[record.kind, record.id, json]]);
     if(!cache || !cache.flushWithSendStatus)SpreadsheetApp.flush();
-    if(cache){if(at<0)records.push(record);else records[at]=record;cache.records=records;cache.failed=false;}
+    if(cache&&!cache.positions){if(at<0)records.push(record);else records[at]=record;cache.records=records;cache.failed=false;}
   } catch(error){if(cache)cache.failed=true;throw error;}
   return record;
 }
@@ -856,12 +878,18 @@ function getReturnCourseLink(courseId){
 }
 function getFormConsoleData(options) {
   if(options&&options.overview)assertWebOperator_();
-  return withAppLock_(function() {
+  return withAppLock_(()=>formConsoleDataUnlocked_(options));
+}
+function formConsoleDataUnlocked_(options,shared={}) {
     const config = getConfig_();
+    if(options?.overview&&options.overviewOnly){
+      validateAppConfig_(config);
+      return returnDashboard_(config,getManagedRecords_(),getAppSpreadsheet_());
+    }
     let classes = [], classWarning = '';
-    try { classes = getSelectedClassRecords_(); } catch (error) { classWarning = String(error.message || error); }
+    try { classes = getSelectedClassRecords_(shared.values?.classes); } catch (error) { classWarning = String(error.message || error); }
     const ss = getAppSpreadsheet_();
-    const records = getManagedRecords_();
+    const records = shared.records||getManagedRecords_(ss);
     // 開いたままの旧管理画面からの呼び出しには、従来の応答形式を維持する。
     let visibleRecords=records.filter(function(r){return r.kind!=='column-plan' && !r.kind.startsWith('grade-');}), returnHistory;
     if(options && options.returnPage != null) {
@@ -885,11 +913,10 @@ function getFormConsoleData(options) {
     if (options && options.overview) {
       try {
         validateAppConfig_(config);
-        Object.assign(result,returnDashboard_(config,records,ss));
+        Object.assign(result,returnDashboard_(config,records,ss,shared.values));
       } catch(error) { result.overviewError=String(error.message || error); }
     }
     return result;
-  });
 }
 
 /** 開いた投稿画面には、タイマーが保存した状態だけを返す。 */
@@ -2364,8 +2391,8 @@ function arrangeManagedFormColumns_(sheet, plan) {
   return {deleted:deleted,retained:retained};
 }
 
-function assertNoManagedFormUpdate_() {
-  const records=getManagedRecords_();
+function assertNoManagedFormUpdate_(selection) {
+  const records=getManagedRecords_(undefined,selection);
   assertNoPendingColumns_(records);
   if (records.some(function(r) {return r.kind==='form' && r.columnSetup;})) throw new Error('回答列の設定が途中です。「列の設定」の「列の設定を再開」を完了してから処理してください。');
   if (records.some(function(r) {return r.kind === 'form' && r.formUpdate;})) throw new Error('フォームの更新が途中です。「資料を投稿」の「更新を再開」を完了してから処理してください。');
@@ -2668,6 +2695,7 @@ function applyManagedMaterialState_(record, post) {
   record.stage=post.state==='PUBLISHED'?'published':post.state==='DELETED'?'deleted':post.scheduledTime?'scheduled':'draft';
   record.postUrl=post.alternateLink||'';record.postedAt=post.creationTime||record.postedAt||'';
   record.materialCheckedAt=new Date().toISOString();delete record.materialChange;
+  delete record.materialFailures;delete record.materialRetryAt;delete record.materialWarning;
   return record;
 }
 
@@ -2904,7 +2932,7 @@ function reconcileManagedPost(id, expectedRevision) {
 function recordManagedAnnouncement_(announcement, info, cache) {
   if (!announcement || !announcement.id) throw new Error('投稿IDを取得できませんでした。');
   return saveManagedRecord_({id:'announcement:'+info.courseId+':'+announcement.id,kind:'announcement',postId:String(announcement.id),courseId:info.courseId,
-    title:info.name+'さんへの返却',sourceKey:info.sourceKey,stage:'published',postedAt:announcement.creationTime||new Date().toISOString(),postUrl:announcement.alternateLink||''},cache);
+    title:info.name+'さんへの返却',sourceKey:info.sourceKey,identity:info.identity,attempt:info.attempt,stage:'published',postedAt:announcement.creationTime||new Date().toISOString(),postUrl:announcement.alternateLink||''},cache);
 }
 
 function assertWebOperator_() {
@@ -3080,18 +3108,36 @@ function createNextOperation(name, folder, fingerprint) {
       if(!file||!file.id)throw new Error('複製したスプシIDを確認できません。Driveで作成結果を確認してください。');
       record.copyId=file.id;record.stage='copied';saveManagedRecord_(record);
     }
-    if(record.copyId===p.sourceId)throw new Error('複製元は変更できません。');
+    if(!record.copyId||record.copyId===p.sourceId)throw new Error('複製元は変更できません。複製先IDを確認してください。');
     const copy=SpreadsheetApp.openById(record.copyId);
+    if(copy.getId()!==record.copyId)throw new Error('複製先のIDが一致しません。Driveで確認してください。');
     record.stage='sanitizing';saveManagedRecord_(record);
+    let stage='名簿の確認';
+    const url='https://docs.google.com/spreadsheets/d/'+record.copyId+'/edit';
+    try{
     // 新規作成したコピーだけを初期化し、コピー元の運用データは消さない。
     const keep=['クラス一覧',STUDENT_SHEET_NAME];
     // 設定前に作成したコピーでも、表示可能な名簿タブを必ず残す。
     const classes=copy.getSheetByName('クラス一覧')||copy.insertSheet('クラス一覧');
     if(!classes.getLastRow())classes.getRange(1,1,1,3).setValues([['クラス名','コースID','同期対象(1)']]);
     classes.showSheet();
-    copy.getSheets().forEach(function(s){if(!keep.includes(s.getName()))copy.deleteSheet(s);});
+    for(const sheet of copy.getSheets()){
+      const name=sheet.getName();
+      if(keep.includes(name))continue;
+      stage='タブ「'+name+'」の削除';
+      if(copy.getId()!==record.copyId||sheet.getParent().getId()!==record.copyId||
+         copy.getSheetByName(name)?.getSheetId()!==sheet.getSheetId())throw new Error('複製先の対象タブが変更されました。');
+      copy.deleteSheet(sheet);
+    }
+    stage='削除結果の確認';
     SpreadsheetApp.flush();
-    record.stage='ready';record.url='https://docs.google.com/spreadsheets/d/'+record.copyId+'/edit';return nextOperationResult_(saveManagedRecord_(record));
+    stage='完了記録の保存';
+    record.stage='ready';record.url=url;
+    return nextOperationResult_(saveManagedRecord_(record));
+    }catch(error){
+      // 最終保存の応答が消失した場合も、初期化済みの記録を巻き戻さない。
+      throw new Error('次期コピーの初期化を停止しました。'+stage+'で失敗しました。複製先の名簿・残ったタブ・新回答を確認してください。'+url+' '+String(error.message||error));
+    }
   });
 }
 
@@ -3138,17 +3184,21 @@ function adminActionRevision_(action, config, snapshots) {
 function getAdminConsoleData() { return withAppLock_(getAdminConsoleDataUnlocked_); }
 
 /** 管理データを取得できないときも、自動実行の状態を返して停止操作を可能にする。 */
-function getAdminConsoleSnapshot() {
+function getAdminConsoleSnapshot(options) {
+  if(options?.overview)assertWebOperator_();
   return withAppLock_(function() {
     const read = function(get) {
       try { return { status: 'fulfilled', value: get() }; }
       catch (error) { return { status: 'rejected', reason: String(error.message || error) }; }
     };
-    return { admin: read(getAdminConsoleDataUnlocked_), automation: read(getAutomationStateUnlocked_) };
+    const shared={};
+    const result={admin:read(()=>getAdminConsoleDataUnlocked_(shared)),automation:read(getAutomationStateUnlocked_)};
+    if(options?.overview)result.forms=read(()=>formConsoleDataUnlocked_(options,shared));
+    return result;
   });
 }
 
-function getAdminConsoleDataUnlocked_() {
+function getAdminConsoleDataUnlocked_(shared={}) {
   let config, recoveryRequired = false;
   const warnings = [];
   try { migrateConfigStorageUnlocked_(); config = getConfig_(); } catch (error) {
@@ -3162,6 +3212,7 @@ function getAdminConsoleDataUnlocked_() {
   }
   const ss = getAppSpreadsheet_();
   const values = {}, snapshots = {};
+  shared.values=values;
   const sheets = ADMIN_SHEETS.map(function(item) {
     const sheet = ss.getSheetByName(item.label);
     values[item.key] = adminSheetValues_(sheet);
@@ -3234,7 +3285,7 @@ function getAdminConsoleDataUnlocked_() {
     { id: 'automation', title: '自動実行', state: automation.enabled ? 'complete' : 'pending', detail: automation.enabled ? '管理トリガーを設定済み。自動実行画面で稼働状態を確認してください' : '希望の時間帯を選び、確認して開始します' }
   ];
   try {
-    const records=getManagedRecords_();
+    const records=shared.records=getManagedRecords_(ss);
     if(records.some(r=>r.kind==='column-plan' && r.pending || r.kind==='form' && r.columnSetup)){
       Object.assign(progress.find(s=>s.id==='fields'),{state:'attention',detail:'列の設定が途中です。列の設定を再開してください。'});
     }
@@ -3276,7 +3327,7 @@ function buildAdminHealth_(values, recoveryRequired) {
   const history=items.splice(liveCount);
   let lastRuns = [];
   try {
-    const runs = JSON.parse(PropertiesService.getScriptProperties().getProperty('APP_AUTOMATION_RUNS') || '[]');
+    const runs = automationRuns_();
     if (!Array.isArray(runs)) throw new Error('履歴の形式');
     const seen = new Set();
     lastRuns = runs.filter(function(run) {
@@ -3561,7 +3612,8 @@ function runAdminAction(action, confirmed, expectedRevision) {
       default:
         const names = { clearEval: EVAL_SHEET_NAME, clearSend: SEND_SHEET_NAME, clearErrors: ERROR_SHEET_NAME };
         const sheet = getAppSpreadsheet_().getSheetByName(names[action]);
-        if (sheet && sheet.getLastRow() > 1) sheet.getRange(2, 1, sheet.getLastRow() - 1, sheet.getLastColumn()).clearContent();
+        if (action==='clearSend') clearResolvedSendRows_(sheet,config,getManagedRecords_());
+        else if (sheet && sheet.getLastRow() > 1) sheet.getRange(2, 1, sheet.getLastRow() - 1, sheet.getLastColumn()).clearContent();
         message = '「' + names[action] + '」のデータ行をクリアしました。';
     }
     SpreadsheetApp.flush();
@@ -3812,7 +3864,9 @@ function applyConfigurationFile(kind, json, expectedRevision, choices) {
     let templatesAttempted = false, scheduleAttempted = false;
     try {
       if (management) {
+        const before=getConfig_();
         scheduleAttempted = true; saveAutomationScheduleDraft_(parsed.management.schedule); saveConfig_(management);
+        invalidateReminderRecipients_(before,management);
         if (parsed.management.templateFormUrl) {
           const savedUrl = savedTemplateFormUrl_(parsed.management.templateFormUrl);
           props.setProperty(TEMPLATE_FORM_URL_KEY_, savedUrl);
@@ -4013,7 +4067,7 @@ function managedFormScheduleTick_(event) {
     const registration=readManagedFormSchedule_();
     if(!registration||!event||String(event.triggerUid)!==registration.id||registration.owner!==PropertiesService.getUserProperties().getProperty(AUTOMATION_OWNER_KEY_)||
       registration.spreadsheetId!==getAppSpreadsheet_().getId()||registration.scriptId!==ScriptApp.getScriptId())return;
-    const started=Date.now(),cache={},records=getManagedRecords_(undefined,cache);cache.records=records;
+    const started=Date.now(),cache={kinds:['form']},records=getManagedRecords_(undefined,cache);
     const owned=records.filter(function(r){return r.kind==='form'&&r.ownerSpreadsheetId===registration.spreadsheetId&&r.ownerScriptId===registration.scriptId;});
     const due=owned.filter(function(r){return managedCloseIsDue_(r)&&r.closeState!=='closed';});
     due.sort(function(a,b){return String(a.closeCheckedAt||'').localeCompare(String(b.closeCheckedAt||''));});
@@ -4036,11 +4090,18 @@ function managedFormScheduleTick_(event) {
       if(Date.now()-started>200000)break;
       if(r.formUpdate||r.settingsUpdate||r.columnSetup)continue;
       let updated=false;
-      if(isManagedMaterialScheduled_(r)&&Date.parse(r.scheduledTime)<=started){
+      if(isManagedMaterialScheduled_(r)&&Date.parse(r.scheduledTime)<=started&&!(Date.parse(r.materialRetryAt)>started)){
         try{
           const post=Classroom.Courses.CourseWorkMaterials.get(r.courseId,r.materialId);
-          if(post.state==='PUBLISHED'){applyManagedMaterialState_(r,post);updated=true;}
-        }catch(error){Logger.log('予約投稿の公開状態を確認できませんでした。次回に再確認します。');}
+          applyManagedMaterialState_(r,post);
+          if(r.stage==='deleted'||r.stage==='draft')r.materialWarning=r.stage==='deleted'?'資料が削除されたため予約確認を停止しました。':'資料の予約が解除されたため予約確認を停止しました。';
+        }catch(error){
+          r.materialFailures=Math.min(3,(r.materialFailures||0)+1);
+          const minutes=[5,15,60][r.materialFailures-1];
+          r.materialRetryAt=new Date(started+minutes*60000).toISOString();
+          r.materialWarning='資料の予約状態を確認できません。'+minutes+'分後に再確認します。';
+        }
+        updated=true;
       }
       if(intakeDue_(r)&&['published','scheduled','draft'].includes(r.stage)){
         try{
@@ -4079,7 +4140,7 @@ function managedFormResponseReceived_(event) {
   if(initialRegistration.id!==String(event.triggerUid)||initialRegistration.owner!==PropertiesService.getUserProperties().getProperty(AUTOMATION_OWNER_KEY_)||initialRegistration.spreadsheetId!==operation.getId()||event.source.getId()!==operation.getId())return;
   const initialSheet=event.range.getSheet();
   if(event.range.getRow()<2||event.range.getNumRows()!==1||initialSheet.getParent().getId()!==operation.getId())return;
-  const initialRecord=getManagedRecords_().find(function(r){return r.kind==='form'&&String(r.responseSheetId)===String(initialSheet.getSheetId());});
+  const initialRecord=getManagedRecords_(operation,{kinds:['form']}).find(function(r){return r.kind==='form'&&String(r.responseSheetId)===String(initialSheet.getSheetId());});
   if(!initialRecord || !initialRecord.nameFormulaVersion)return;
   assertManagedOwner_(initialRecord);
   if(initialRecord.formUpdate||initialRecord.settingsUpdate||initialRecord.columnSetup)return;
@@ -4091,7 +4152,7 @@ function managedFormResponseReceived_(event) {
     if(registration.id!==String(event.triggerUid)||registration.owner!==PropertiesService.getUserProperties().getProperty(AUTOMATION_OWNER_KEY_)||registration.spreadsheetId!==ss.getId()||event.source.getId()!==ss.getId())return;
     const sheet=event.range.getSheet(),start=event.range.getRow();
     if(start<2 || event.range.getNumRows()!==1 || sheet.getParent().getId()!==ss.getId())return;
-    const record=getManagedRecords_().find(function(r){return r.kind==='form'&&String(r.responseSheetId)===String(sheet.getSheetId());});
+    const record=getManagedRecords_(ss,{kinds:['form']}).find(function(r){return r.kind==='form'&&String(r.responseSheetId)===String(sheet.getSheetId());});
     if(!record || !record.nameFormulaVersion)return;
     assertManagedOwner_(record);
     if(record.formUpdate||record.settingsUpdate||record.columnSetup)return;
@@ -4217,13 +4278,24 @@ function reminderConfirmed_(record,config){
     !!record.confirmedReminderTo&&record.confirmedReminderTo===reminderRecipients_(config);
 }
 
+function reminderAttempt_(key){
+  const raw=PropertiesService.getScriptProperties().getProperty(key);
+  if(raw==null)return null;
+  try{
+    const attempt=JSON.parse(raw);
+    if(/^\d{4}-\d{2}-\d{2}$/.test(attempt?.date)&&['sent','uncertain'].includes(attempt.status)&&attempt.count===1)return attempt;
+  }catch(error){Logger.log('通知の送信記録を読み取れません。');}
+  return {invalid:true};
+}
+
 function reminderWarning_(record,rows,runs){
   if(!record.enabled||!record.activeSchedule?.reminderEnabled)return '';
   const confirm='通知先の再確認が必要です。「開始・変更」で反映してください。';
   try{if(!reminderConfirmed_(record,getConfig_()))return confirm;}catch(error){return confirm;}
   if(!record.active.some(t=>t.kind==='reminder'&&rows.some(row=>row.kind===t.kind&&row.id===t.id)))return '通知トリガーが見つかりません。「開始・変更」で作り直してください。';
   const last=runs.find(run=>run.kind==='reminder');
-  const attempt=JSON.parse(PropertiesService.getScriptProperties().getProperty('TURRET_REMINDER_'+record.reminderSpreadsheetId)||'null');
+  const attempt=reminderAttempt_('TURRET_REMINDER_'+record.reminderSpreadsheetId);
+  if(attempt?.invalid)return '通知の送信記録を確認できないため、再送を停止しています。実行履歴と送信済みメールを確認してください。';
   if(attempt?.status==='uncertain'&&attempt.date===Utilities.formatDate(new Date(),AUTOMATION_TIMEZONE_,'yyyy-MM-dd'))
     return '通知の送信結果不明です。同日中の再送を止めています。';
   if(last&&!['sent','empty','success','blocked'].includes(last.status))return last.status==='uncertain'?'通知の送信結果不明です。同日中の再送を止めています。':'通知の実行に失敗しました。';
@@ -4258,7 +4330,7 @@ function getAutomationStateUnlocked_() {
     warnings.push('稼働予定のトリガーが見つかりません。「開始・変更」で作り直してください。');
   }
   let lastRuns = [];
-  try { lastRuns = JSON.parse(PropertiesService.getScriptProperties().getProperty(AUTOMATION_RUNS_KEY_) || '[]'); } catch (error) { warnings.push('最近の実行結果を読み取れませんでした。'); }
+  try { lastRuns = automationRuns_(); } catch (error) { warnings.push('最近の実行結果を読み取れませんでした。'); }
   const reminderWarning=reminderWarning_(record,rows,Array.isArray(lastRuns)?lastRuns:[]);
   if(reminderWarning)warnings.push(reminderWarning);
   return { reminderWarning, schedule: record.schedule, activeSchedule:record.activeSchedule||null, timezone: AUTOMATION_TIMEZONE_, enabled: record.enabled, legacyCount: legacyCount,
@@ -4310,6 +4382,7 @@ function configureAutomation(schedule, expectedRevision, replaceLegacy, expected
     }
     record.schedule = desired;
     record.activeSchedule = desired;
+    record.spreadsheetId=getAppSpreadsheet_().getId();
     record.owner = owner;
     record.enabled = true;
     record.active = created.map(function(row) { return { id: row.id, kind: row.kind }; });
@@ -4319,6 +4392,7 @@ function configureAutomation(schedule, expectedRevision, replaceLegacy, expected
       if (legacy.length) throw new Error(error.message + ' 旧トリガーは削除済みで時間帯を復元できません。状態を確認して開始を再実行してください。');
       throw error;
     }
+    cancelDailyTickets_();
     // ここで失敗しても、確定済みの世代しかイベントの許可リストを通れない。
     cleanupAutomationTriggers_(existing.filter(function(row) { return row.managed; }));
     return getAutomationStateUnlocked_();
@@ -4338,6 +4412,7 @@ function stopAutomation(expectedRevision, includeLegacy) {
     delete record.reminderSpreadsheetId;
     delete record.reminderStartedAt;
     writeAutomationRecord_(record);
+    cancelDailyTickets_();
     const failed = cleanupAutomationTriggers_(existing.filter(function(row) { return row.managed || (includeLegacy === true && row.legacy); }));
     const state = getAutomationStateUnlocked_();
     if (failed.some(function(row) { return row.legacy; })) state.warnings.push('旧トリガーを一部停止できませんでした。旧処理が動く可能性があります。残った旧トリガーを停止してください。');
@@ -4352,7 +4427,7 @@ function automationErrorRowCount_() {
   } catch (error) { return null; }
 }
 
-function recordAutomationRun_(kind, status, startedAt, deliveryResult, errorDelta) {
+function recordAutomationRun_(kind, status, startedAt, deliveryResult, errorDelta, budget) {
   try {
     const properties = PropertiesService.getScriptProperties();
     let runs;
@@ -4373,23 +4448,123 @@ function recordAutomationRun_(kind, status, startedAt, deliveryResult, errorDelt
       const labels={sent:'定期メールを送信しました。',empty:'通知対象なし（0件）。',uncertain:'送信結果不明のため同日中の再送を止めています。',blocked:'通知先の再確認が必要です。自動実行で開始・変更を行ってください。'};
       if(labels[status])message=labels[status];
     }
-    if (kind!=='reminder' && status !== 'error' && (errorDelta === null || errorDelta > 0)) {
+    if(status==='missed')message='ロック競合のため未実行です。';
+    if(budget?.remaining!==undefined){
+      message='完了 '+budget.completed+'件、保留 '+budget.pending+'件、未着手 '+budget.remaining+'件。'+
+        (budget.noPreparation?'当日の準備が未実行です。':'')+(budget.reason||'');
+      if(status==='success'&&budget.pending)status='attention';
+    }
+    if (kind!=='reminder' && status === 'success' && (errorDelta === null || errorDelta > 0)) {
       status = 'attention';
       message += errorDelta === null ? ' エラー記録を確認できませんでした。保守画面で状態を確認してください。' : ' 新しいエラー記録が' + errorDelta + '件あります。保守画面で確認してください。';
     }
     const finishedAt = new Date().toISOString();
     const elapsedMs = Math.max(0, Date.parse(finishedAt) - Date.parse(startedAt));
-    runs.unshift({ kind: kind, status: status, startedAt: startedAt, finishedAt: finishedAt, elapsedMs: isFinite(elapsedMs) ? elapsedMs : 0, message: message });
-    properties.setProperty(AUTOMATION_RUNS_KEY_, JSON.stringify(runs.slice(0, 20)));
+    runs.unshift({ kind: kind, status: status, remaining:budget?.remaining, startedAt: startedAt, finishedAt: finishedAt, elapsedMs: isFinite(elapsedMs) ? elapsedMs : 0, message: message });
+    runs=runs.slice(0,20);
+    while(runs.length>1&&encodeURIComponent(JSON.stringify(runs)).replace(/%../g,'x').length>8000)runs.pop();
+    properties.setProperty(AUTOMATION_RUNS_KEY_,JSON.stringify(runs));
   } catch (error) { Logger.log('自動実行の結果概要を保存できませんでした。'); }
 }
 
-function runManagedAutomation_(kind, event) {
-  return withAppLock_(function() {
-    const record = readAutomationRecord_();
-    const owner = PropertiesService.getUserProperties().getProperty(AUTOMATION_OWNER_KEY_);
-    if (!event || !event.triggerUid || !record.enabled || !record.owner || record.owner !== owner || !record.active.some(function(row) { return row.id === String(event.triggerUid) && row.kind === kind; })) return;
-    const startedAt = new Date().toISOString();
+function automationDay_(date=new Date()){
+  return Utilities.formatDate(date,AUTOMATION_TIMEZONE_,'yyyy-MM-dd');
+}
+function dailyTicket_(kind){
+  return JSON.parse(PropertiesService.getScriptProperties().getProperty('TURRET_DAILY_'+kind)||'null');
+}
+function automationRuns_(){
+  const runs=JSON.parse(PropertiesService.getScriptProperties().getProperty(AUTOMATION_RUNS_KEY_)||'[]');
+  for(const kind of Object.keys(AUTOMATION_HANDLERS_)){
+    const ticket=dailyTicket_(kind);
+    if(ticket?.missed)runs.unshift(ticket.missed);
+    if(ticket?.uid&&ticket.day!==automationDay_()){
+      const previous=runs.find(r=>r.kind===kind);
+      if(previous&&['continuing','missed'].includes(previous.status)){
+        previous.status='stopped';
+        previous.message='日付が変わったため当日の再開を停止しました。未着手 '+(ticket.remaining||0)+'件。';
+      }
+    }
+  }
+  return runs;
+}
+function cancelDailyTickets_(){
+  const props=PropertiesService.getScriptProperties();
+  for(const kind of Object.keys(AUTOMATION_HANDLERS_))if(props.getProperty('TURRET_DAILY_'+kind))props.deleteProperty('TURRET_DAILY_'+kind);
+  cleanupAutomationTriggers_(ScriptApp.getProjectTriggers().filter(t=>t.getHandlerFunction()==='managedAutomationResume_'));
+}
+function scheduleDailyTicket_(ticket){
+  const props=PropertiesService.getScriptProperties(),key='TURRET_DAILY_'+ticket.kind;
+  ticket.uid='';
+  try{
+    if(automationDay_()!==ticket.day)throw new Error('日付変更');
+    const trigger=ScriptApp.newTrigger('managedAutomationResume_').timeBased().after(60000).create();
+    ticket.uid=String(trigger.getUniqueId());
+    props.setProperty(key,JSON.stringify(ticket));
+    return true;
+  }catch(error){
+    if(ticket.missed){
+      ticket.uid='';
+      ticket.missed.message+=' 再試行の予約に失敗しました。';
+      props.setProperty(key,JSON.stringify(ticket));
+    }
+    return false;
+  }
+}
+function managedAutomationResume_(event){
+  if(!event?.triggerUid)return;
+  for(const kind of Object.keys(AUTOMATION_HANDLERS_)){
+    const ticket=dailyTicket_(kind);
+    if(ticket?.uid===String(event.triggerUid))return runManagedAutomation_(kind,event,true);
+  }
+}
+
+function runManagedAutomation_(kind, event, resume=false) {
+  if(!event?.triggerUid)return;
+  const started=new Date(),startedAt=started.toISOString(),day=automationDay_(started);
+  const props=PropertiesService.getScriptProperties(),key='TURRET_DAILY_'+kind;
+  const uid=String(event.triggerUid);
+  function context(){
+    const record=readAutomationRecord_(),ticket=dailyTicket_(kind);
+    const owner=PropertiesService.getUserProperties().getProperty(AUTOMATION_OWNER_KEY_);
+    const id=record.active.find(t=>t.kind===kind)?.id;
+    if(!record.enabled||!id||!owner||record.owner!==owner||day!==automationDay_())return;
+    const book=getAppSpreadsheet_().getId();
+    if(record.spreadsheetId&&record.spreadsheetId!==book)return;
+    if(resume){
+      if(!ticket||ticket.uid!==uid||ticket.kind!==kind||ticket.id!==id||ticket.day!==day||
+        ticket.book!==book||ticket.owner!==owner||ticket.revision!==record.revision)return;
+    }else if(id!==uid||ticket?.day===day&&ticket.id===id&&(ticket.uid||ticket.retried))return;
+    return {record,ticket:resume?ticket:{kind,day,book,id,owner,revision:record.revision,count:0}};
+  }
+  // スクリプトロックの取得に失敗したときは、所有者の別ロックで予約だけを直列化する。
+  function busy(){
+    const lock=LockService.getUserLock();
+    if(!lock.tryLock(10000))return;
+    try{
+      const active=context();if(!active)return;
+      const ticket=active.ticket;
+      ticket.missed={kind,status:'missed',startedAt,message:'ロック競合のため未実行です。',remaining:ticket.remaining||0};
+      if(!ticket.retried){
+        ticket.retried=true;
+        scheduleDailyTicket_(ticket);
+      }else{
+        ticket.uid='';
+        ticket.missed.message+=' 再試行の上限です。';
+        props.setProperty(key,JSON.stringify(ticket));
+      }
+    }finally{lock.releaseLock();}
+  }
+  let entered=false;
+  try{return withAppLock_(function() {
+    entered=true;
+    const active=context();if(!active)return;
+    const {record,ticket}=active;
+    if(props.getProperty(key)){
+      if(ticket.missed)recordAutomationRun_(kind,'missed',ticket.missed.startedAt);
+      props.deleteProperty(key);
+    }
+    if(resume)cleanupAutomationTriggers_(ScriptApp.getProjectTriggers().filter(t=>String(t.getUniqueId())===uid));
     const errorsBefore = automationErrorRowCount_();
     try {
       let deliveryResult;
@@ -4402,25 +4577,40 @@ function runManagedAutomation_(kind, event) {
           return;
         }
         const rows=listAutomationTriggers_();
-        if(!rows.some(t=>t.kind===kind&&t.id===String(event.triggerUid)))return;
+        if(!rows.some(t=>t.kind===kind&&t.id===ticket.id))return;
         const result=remindUngradedAndErrorsUnlocked_(config,record,rows);
         if(result)recordAutomationRun_(kind,result.status,startedAt);
         return result;
       }
-      if (kind === 'import') prepareSendDataUnlocked_();
-      if (kind === 'delivery') deliveryResult = sendMessagesUnlocked_(null,true);
-      const errorsAfter = automationErrorRowCount_();
-      recordAutomationRun_(kind, 'success', startedAt, deliveryResult,
-        errorsBefore === null || errorsAfter === null ? null : Math.max(0, errorsAfter - errorsBefore));
+      let status='success',budget;
+      if(kind==='import')prepareSendDataUnlocked_();
+      if(kind==='delivery'){
+        budget={deadline:started.getTime()+270000,expected:ticket.expected};
+        deliveryResult=sendMessagesUnlocked_(null,true,budget);
+        if(budget.remaining!==undefined){
+          const prep=automationRuns_().find(r=>r.kind==='import');
+          budget.noPreparation=!prep||automationDay_(new Date(prep.startedAt))!==day||['missed','error'].includes(prep.status);
+          if(budget.remaining&&!budget.reason){
+            if(!budget.completed)budget.reason='進捗がないため停止しました。';
+            else if(ticket.count>=3)budget.reason='同日の再開上限です。';
+            else if(scheduleDailyTicket_({...ticket,missed:null,count:ticket.count+1,expected:budget.next,remaining:budget.remaining}))status='continuing';
+            else budget.reason='再開予約に失敗しました。';
+          }
+          if(budget.reason||budget.noPreparation&&status==='success')status='stopped';
+        }
+      }
+      const errorsAfter=automationErrorRowCount_();
+      recordAutomationRun_(kind,status,startedAt,deliveryResult,
+        errorsBefore===null||errorsAfter===null?null:Math.max(0,errorsAfter-errorsBefore),budget);
     } catch (error) {
       try {
-        const runs=JSON.parse(PropertiesService.getScriptProperties().getProperty(AUTOMATION_RUNS_KEY_)||'[]');
-        if(runs.find(run=>run.kind===kind)?.status==='error')alertReturnOwner_('FAILED_'+kind,'同じ自動処理が連続して失敗しています。');
+        if(automationRuns_().find(run=>run.kind===kind)?.status==='error')alertReturnOwner_('FAILED_'+kind,'同じ自動処理が連続して失敗しています。');
       } catch(historyError) { Logger.log('自動実行の連続失敗を判定できませんでした。'); }
-      recordAutomationRun_(kind, 'error', startedAt);
+      recordAutomationRun_(kind,'error',startedAt);
       throw error;
     }
-  });
+  },10000,()=>{entered=true;return busy();});}
+  catch(error){if(entered)throw error;return busy();}
 }
 
 function managedAutomationImport_(event) { return runManagedAutomation_('import', event); }

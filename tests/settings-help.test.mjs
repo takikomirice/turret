@@ -136,3 +136,9 @@ test('管理に元回答のない問題の集計と停止中の照合手順を�
  const c=model();vm.runInContext("state.forms.overview={orphan:2,tabs:[]}",c);
  assert.match(c.renderReturnOverview(),/元回答のない問題.*2件/);
 });
+
+test('通知トリガー欠損があるとき管理トップで緑の稼働表示を出さない',()=>{
+ const c=model();
+ vm.runInContext("state.forms.overview={tabs:[]};Object.assign(state.automation,{enabled:true,activeSchedule:state.automation.schedule,reminderWarning:'通知トリガーが見つかりません。'})",c);
+ assert.doesNotMatch(c.renderReturnOverview(),/tag complete[^>]*>自動実行中/);
+});

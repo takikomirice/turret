@@ -108,20 +108,20 @@ test('missing email during preparation creates an actionable error record', () =
 });
 
 for (const failure of ['missing sheet', 'missing status column']) {
-  test(failure + ' logs FORM_UPDATE_ERROR after successful posting and keeps sent checkpoint', () => {
+  test(failure + ' blocks posting until the source is verified', () => {
     const e = pipeline(1);
     e.c.importFromFormsToEval(); e.c.evalToSendSheet();
     if (failure === 'missing sheet') e.missing.sheet = true;
     else e.source.rows[0][2] = 'Renamed';
     e.c.sendMessages(); e.c.sendMessages();
     const send = e.sheets.get('送信シート');
-    assert.equal(send.rows[1][send.rows[0].indexOf('送信状態')], '済');
-    assert.equal(e.calls.posts.length, 1);
-    const errors = e.sheets.get('エラー').rows;
-    assert.ok(errors.some(row => row[5] === 'FORM_UPDATE_ERROR'));
+    assert.equal(send.rows[1][send.rows[0].indexOf('送信状態')], '送信確認待ち');
+    assert.equal(e.calls.posts.length, 0);
+    assert.ok(e.sheets.get('エラー').rows.some(row=>row[5]==='SOURCE_CHANGED'));
     e.missing.sheet = false;
     e.source.rows[0][2] = 'Status';
     assert.equal(e.source.rows[1][2], '送信待ち');
+    send.rows[1][send.rows[0].indexOf('送信状態')]='未';
     e.c.prepareSendData();
     e.c.sendMessages();
     assert.equal(e.source.rows[1][2], '済');
@@ -195,6 +195,22 @@ test('separate send invocations reread source headers instead of reusing a stale
   send.rows[2][statusColumn] = '';
   e.source.rows[0][2] = 'Renamed';
   e.c.sendMessages();
-  assert.equal(e.calls.posts.length, 2);
-  assert.ok(e.sheets.get('エラー').rows.some(row => row[5] === 'FORM_UPDATE_ERROR'));
+  assert.equal(e.calls.posts.length, 1);
+  assert.ok(e.sheets.get('エラー').rows.some(row => row[5] === 'SOURCE_CHANGED'));
+});
+
+test('500件の投稿に必要な名簿・元回答・送信表の読取量を計測する',t=>{
+ const e=pipeline();e.c.prepareSendData();
+ const reads={fullRoster:0,rosterCells:0,sourceCells:0,sendCells:0};
+ for(const [key,s] of [['rosterCells',e.sheets.get('生徒一覧')],['sourceCells',e.source],['sendCells',e.sheets.get('送信シート')]]){
+  const range=s.getRange.bind(s);
+  s.getRange=(r,c,h=1,w=1)=>{
+   const x=range(r,c,h,w);
+   for(const method of ['getValues','getDisplayValues']){
+    const read=x[method];x[method]=()=>{reads[key]+=h*w;if(key==='rosterCells'&&h>=500&&w>=6)reads.fullRoster++;return read();};
+   }
+   return x;
+  };
+ }
+ e.c.sendMessages();assert.equal(e.calls.posts.length,500);t.diagnostic(JSON.stringify(reads));assert.ok(reads.fullRoster<500);assert.ok(reads.rosterCells<500000);
 });

@@ -97,3 +97,23 @@ test('saving 1, 25 or 100 rows reads and verifies only the affected management r
    assert.equal(result.ok,true);assert.deepEqual(reads,Array(3).fill([502,column,size]));
  }
 });
+
+test('500件の採点保存で同一アドレスの回答を全て照合し他の生徒の長文を読まない',t=>{
+ const e=scoringWorkload(500,1),init=e.c.scoringGetInitData({target:e.target,reviewMode:'summary'});
+ e.resetMetrics();
+ const read=e.c.getManagedRecords_;let kinds;
+ e.c.getManagedRecords_=(ss,cache)=>{kinds=cache?.kinds;return read(ss,cache);};
+ const result=saveLoaded(e.c,{target:e.target,rows:[{rowNumber:2,scores:[4,'','','',''],comment:'講評'}]},init);
+ assert.deepEqual([...kinds],['form','column-plan']);
+ assert.equal(result.ok,true);t.diagnostic('保存時の回答セル '+e.metrics.cells);assert.ok(e.metrics.cells<2000);
+});
+
+test('比較と採用は同じクラスと未確定だけ読み、他クラスを開かない',t=>{
+ const e=scoringWorkload(10),mapping=e.sheets.get('対応表');
+ mapping.rows[2][3]='course-0';mapping.rows[3][3]='';
+ const summary=e.c.scoringGetInitData({target:e.target,reviewMode:'summary'});e.resetMetrics();
+ const group=e.c.scoringGetComparison({target:e.target,groupId:summary.review.rows[2].groupId});
+ const comparison=e.metrics.valueReads;e.resetMetrics();
+ e.c.scoringChooseResponses({target:e.target,groupId:group.id,fingerprint:group.fingerprint,accepted:[group.responses[0].key]});
+ t.diagnostic(JSON.stringify({comparison,choose:e.metrics.valueReads}));assert.equal(comparison,3);assert.equal(e.metrics.valueReads,7,'回答タブ3回と管理列の変更確認4回');
+});

@@ -13,7 +13,7 @@ const sendRow = [...origin, 1, 'student@example.invalid', '生徒', '授業', 'c
 
 // GAS I/O only is replaced; the application entrypoints and helpers run unchanged.
 class Sheet {
-  constructor(name, rows = []) { this.name = name; this.rows = rows.map(r => [...r]); }
+  constructor(name, rows = []) { this.notes=new Map(); this.name = name; this.rows = rows.map(r => [...r]); }
   getName() { return this.name; }
   getLastRow() { return this.rows.length; }
   getLastColumn() { return Math.max(0, ...this.rows.map(r => r.length)); }
@@ -23,6 +23,9 @@ class Sheet {
   getRange(row, col, height = 1, width = 1) {
     const read = () => Array.from({ length: height }, (_, y) => Array.from({ length: width }, (_, x) => this.rows[row - 1 + y]?.[col - 1 + x] ?? ''));
     return {
+      getNote:()=>this.notes.get(row+','+col)||'',
+      setNote:v=>this.notes.set(row+','+col,v),
+      getNotes:()=>Array.from({length:height},(_,i)=>[this.notes.get((row+i)+','+col)||'']),
       getValues: read,
       getDisplayValues: () => read().map(r => r.map(String)),
       getValue: () => read()[0][0],
@@ -84,6 +87,7 @@ function environment() {
     Classroom: { Courses: { Announcements: { create: (data, course) => { posts.push({ data, course }); return { id: `post-${posts.length}` }; } } } }
   });
   vm.runInContext(code, c);
+  const clear=c.clearSendSheet;c.clearSendSheet=()=>{c.getManagedRecords_=()=>[];return clear();};
   return { c, config, sheets, source, posts, messages, isLocked: () => locked, flushes: () => flushes };
 }
 
@@ -363,4 +367,18 @@ test('empty intermediate rows do not block preparation or become send errors', (
   assert.equal(e.posts.length, 1);
   assert.ok(send.rows[1].every(v => v === ''));
   assert.equal(send.rows[2][9], '済');
+});
+
+for (const [error,count,state] of [[{details:{code:429}},2,'済'],[{code:403},1,'エラー'],[new Error('HTTP 429 timeout'),1,'送信確認待ち'],[{code:500,message:'HTTP 429'},1,'送信確認待ち'],[{code:429,details:{code:403}},1,'送信確認待ち'],[new Error('HTTP 500: RESOURCE_EXHAUSTED'),1,'送信確認待ち']]){
+ test('明示的な拒否だけ再試行 '+(error.message||JSON.stringify(error)),()=>{
+  const e=environment(),send=e.sheets.get('送信シート');send.rows.push([...sendRow]);let calls=0;
+  e.c.Classroom.Courses.Announcements.create=()=>{if(++calls===1)throw error;return {id:'ok'};};
+  e.c.sendMessages();assert.equal(calls,count);assert.equal(send.rows[1][9],state);
+ });
+}
+test('継続する429で後続行の開始を止める',()=>{
+ const e=environment(),send=e.sheets.get('送信シート');const next=sendRow.slice();next[2]=3;
+ e.source.rows.push([...e.source.rows[1]]);send.rows.push([...sendRow],next);let calls=0;
+ e.c.Classroom.Courses.Announcements.create=()=>{calls++;throw Error('HTTP 429');};
+ e.c.sendMessages();assert.equal(calls,3);assert.equal(send.rows[2][9],'');
 });

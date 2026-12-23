@@ -27,7 +27,7 @@ function environment() {
   const config = { reminderTo: [] };
   const worker = kind => () => { assert.equal(locked, true); calls.push(kind); if (faults.logOnWorker === kind) faults.errorRows++; if (faults.worker === kind) throw Error('private student content'); return faults.result?.[kind]; };
   const c = vm.createContext({
-    console, Logger: { log() {} }, Utilities: { getUuid: () => 'uuid-' + (++serial) },
+    console, Logger: { log() {} }, Utilities: { formatDate:date=>date.toISOString().slice(0,10), getUuid: () => 'uuid-' + (++serial) },
     SpreadsheetApp: { getActiveSpreadsheet: () => ({ getId:()=> 'book', getSheetByName: () => ({ getLastRow: () => { if (faults.errorInventory) throw Error('read error'); return faults.errorRows + 1; } }) }) },
     PropertiesService: { getScriptProperties: () => store(props), getUserProperties: () => {
       if (!users.has(user)) users.set(user, new Map()); return store(users.get(user));

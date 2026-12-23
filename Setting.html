@@ -753,7 +753,7 @@ function renderRecipients(){
 }
 function renderAutomation(){
  const a=state.automation||{},s=draftValue('automation');
- return '<div class="card"><div class="schedule-line">'+helpHeading('毎日の時間帯','日本時間。指定した1時間の間に実行（分単位の定刻指定ではありません）')+'<span class="tag '+(a.enabled?'complete':'')+'">'+(a.enabled?'自動実行中':'停止中')+'</span></div><div class="hour-grid">'+hourSelect('importHour','① 送信データを準備',s.importHour)+hourSelect('deliveryHour','② 生徒に送信',s.deliveryHour)+hourSelect('reminderHour','③ 定期メール',s.reminderHour)+'</div>'+
+ return '<div class="card"><div class="schedule-line">'+helpHeading('毎日の時間帯','日本時間。指定した1時間の間に実行（分単位の定刻指定ではありません）')+'<span class="tag '+(a.enabled&&!a.reminderWarning?'complete':'')+'">'+(a.enabled?a.reminderWarning?'稼働状況を確認':'自動実行中':'停止中')+'</span></div><div class="hour-grid">'+hourSelect('importHour','① 送信データを準備',s.importHour)+hourSelect('deliveryHour','② 生徒に送信',s.deliveryHour)+hourSelect('reminderHour','③ 定期メール',s.reminderHour)+'</div>'+
    '<label class="check-line"><input type="checkbox" id="reminderEnabled"'+(s.reminderEnabled?' checked':'')+'>定期メールを送る</label>'+
    '<label class="check-line"><input type="checkbox" id="reminderDetails"'+(s.reminderDetails!==false?' checked':'')+'>エラーの種類と対処を載せる</label>'+
    '<p>通知先　'+esc((state.data.config.reminderTo||[]).join('、')||'未登録')+'</p>'+
@@ -761,7 +761,7 @@ function renderAutomation(){
    (a.reminderWarning?'<p class="notice">'+esc(a.reminderWarning)+'</p>':'')+(!automationReady()?'<p class="notice">開始するには、手順1〜5を完了してください。各手順の状態を確認できます。</p>':'')+'<div class="actions">'+button(a.enabled?'時間帯を変更して更新':'自動実行を開始','data-command="automation-start"'+(!automationReady()?' disabled':''),true)+button('自動実行を停止','data-command="automation-stop"'+(!a.enabled&&!a.legacyCount&&!(a.triggers||[]).length?' disabled':''))+button('時間帯の入力を戻す','data-discard="automation"')+'</div>'+(a.legacyCount?'<p class="help">以前の処理のトリガーが '+Number(a.legacyCount)+' 件あります。開始・停止時に対象を確認します。</p>':'')+helpButton('トリガーの管理','このアカウントの管理対象トリガーだけを操作します。別の管理者のトリガーは表示できません。管理者を1人に決めて運用してください。')+'</div>'+((a.warnings||[]).length?'<details class="card"><summary>自動実行の補足（'+a.warnings.length+'件）</summary><p class="help">'+a.warnings.map(esc).join('<br>')+'</p></details>':'')+'<details class="card"><summary>直近の実行</summary>'+renderLastRuns(a.lastRuns||[])+'</details>';
 }
 function renderLastRuns(runs){
- return runs.length?runs.map(r=>'<div class="last-run">'+esc(({import:'送信データ準備',delivery:'送信',reminder:'通知'}[r.kind]||r.kind))+' · '+esc(({success:'完了',attention:'要確認',error:'失敗',sent:'送信済み',empty:'対象なし',uncertain:'送信結果不明',blocked:'再確認待ち',missed:'未実行'}[r.status]||'未確認'))+' · '+esc(r.finishedAt||r.startedAt||'')+(typeof r.elapsedMs==='number'&&Number.isFinite(r.elapsedMs)&&r.elapsedMs>=0?' · 所要時間 '+(r.elapsedMs/1000).toFixed(1)+'秒':'')+'<br>'+esc(r.message||'')+'</div>').join(''):'<p class="help">まだ実行記録はありません。</p>';
+ return runs.length?runs.map(r=>'<div class="last-run">'+esc(({import:'送信データ準備',delivery:'送信',reminder:'通知'}[r.kind]||r.kind))+' · '+esc(({success:'完了',attention:'要確認',error:'失敗',sent:'送信済み',empty:'対象なし',uncertain:'送信結果不明',blocked:'再確認待ち',missed:'未実行',continuing:'継続待ち',stopped:'要確認'}[r.status]||'未確認'))+' · '+esc(r.finishedAt||r.startedAt||'')+(typeof r.elapsedMs==='number'&&Number.isFinite(r.elapsedMs)&&r.elapsedMs>=0?' · 所要時間 '+(r.elapsedMs/1000).toFixed(1)+'秒':'')+'<br>'+esc(r.message||'')+'</div>').join(''):'<p class="help">まだ実行記録はありません。</p>';
 }
 function renderDiagnostics(){
  const d=state.diagnostic,c=d&&d.counts||{};
@@ -806,7 +806,8 @@ function recoveryButton(label,action,index='',primary=false){
 function renderReturnOverview(){
  const data=state.forms||{},summary=data.overview,a=state.automation||{};
  const schedule=a.activeSchedule||a.schedule;
- const running=a.enabled&&schedule&&a.managedByCurrentUser!==false&&
+ const reminderWarning=a.reminderWarning||state.data?.health?.items?.find(h=>h.code==='REMINDER')?.detail;
+ const running=a.enabled&&schedule&&!reminderWarning&&a.managedByCurrentUser!==false&&
    (!a.triggers||['import','delivery'].every(k=>a.triggers.some(t=>t.active&&t.kind===k)));
  const badge=running?'自動実行中':a.enabled?'稼働状況を確認':state.automation?'自動実行停止中':'自動実行の状態不明';
  const top=`<div class="compact-heading"><div class="return-row"><h2>返却状況</h2><span class="tag ${running?'complete':'attention'}">${badge}</span></div>
@@ -815,12 +816,12 @@ function renderReturnOverview(){
  if(!summary||data.overviewError||state.formsError||state.formsStale)return top+'<p class="notice">'+esc(state.formsError||data.overviewError||'情報更新で最新の返却状況を確認してください。')+'</p>';
  const issues=data.recovery?.items||[],health=state.data.health||{};
  const alert=health.items?.some(h=>h.code==='AUTOMATION_RESULT'
-   ? health.lastRuns?.some(r=>r.kind!=='reminder'&&r.status==='error')
+   ? health.lastRuns?.some(r=>r.kind!=='reminder'&&['error','missed','stopped'].includes(r.status))
    : !['SEND_ERROR','SEND_REVIEW'].includes(h.code));
- const reminderWarning=a.reminderWarning||health.items?.find(h=>h.code==='REMINDER')?.detail;
- const warning=reminderWarning||summary.orphan||issues.length||summary.review||alert||state.data.recoveryRequired||!running;
+ const publication=(data.records||[]).find(r=>r.materialWarning)?.materialWarning;
+ const warning=publication||reminderWarning||summary.orphan||issues.length||summary.review||alert||state.data.recoveryRequired||!running;
  const message=issues.some(x=>x.kind==='unknown')?'投稿結果を確認してください':warning?'確認が必要です':'正常に稼働しています';
- const hint=reminderWarning?esc(reminderWarning):issues.length?'対象の送信行は自動で再送しません。':summary.review?'クラスの内訳から原因を確認してください。':
+ const hint=reminderWarning?esc(reminderWarning):publication?esc(publication):issues.length?'対象の送信行は自動で再送しません。':summary.review?'クラスの内訳から原因を確認してください。':
    !running?'自動実行の設定を確認してください。':warning?'メンテナンスで実行結果を確認してください。':'手動で対応する問題はありません。';
  const hour=k=>running?`毎日　${Number(schedule[k+'Hour'])}時台`:'—';
  const banner=`<div class="card return-status">
@@ -904,8 +905,8 @@ async function recoveryAction(action,index){
      state.formsStale=true;render();
      status('復旧結果を確認できませんでした。情報更新してから状態を確認してください。'+error.message,'error');return;
    }
-   try{await refresh(false);status(result,'success');}
-   catch(error){status(result+'　画面の更新に失敗しました。情報更新してください。','error');}
+   try{await refresh(false);status(result.message,result.status==='success'?'success':result.status==='error'?'error':'warning');}
+   catch(error){status(result.message+'　画面の更新に失敗しました。情報更新してください。','error');}
  });
 }
 function renderSettings(){
@@ -924,9 +925,7 @@ function renderBulkReturn(){return '<div class="card"><div class="stats">'+stat(
 
 
 function readCurrent(){
- state.formOperations=state.formOperations||{};
- document.querySelectorAll('[data-form-operation]').forEach(el=>{state.formOperations[el.dataset.formOperation]=el.value;});
-  readMaterialSettingsDrafts();
+ readMaterialSettingsDrafts();
  readFormSettingsDraft();
  readScheduleDrafts();
  if(state.panel==='setup'&&state.step==='forms'){readFormDraft();return;}
@@ -955,9 +954,9 @@ async function refresh(initial,adminData){
  const hadDiagnostic=!!state.diagnostic;state.diagnostic=null;if(hadDiagnostic&&state.data)render();
  const getAutomation=async()=>{try{return {status:'fulfilled',value:await rpc('getAutomationState')};}catch(reason){return {status:'rejected',reason};}};
  // 通信やロックの失敗で両方を取得できなかったときは、停止操作のために自動実行状態だけ再取得する。
- const {admin,automation}=adminData
+ const {admin,automation,forms}=adminData
   ? {admin:{status:'fulfilled',value:adminData},automation:await getAutomation()}
-  : await rpc('getAdminConsoleSnapshot').catch(async reason=>({admin:{status:'rejected',reason},automation:await getAutomation()}));
+  : await rpc('getAdminConsoleSnapshot',...(state.panel==='maintenance'?[{overview:true,watchPublications:true,returnPage:state.formPage||0}]:[])).catch(async reason=>({admin:{status:'rejected',reason},automation:await getAutomation()}));
  if(automation.status==='fulfilled')state.automation=automation.value;
  if(admin.status==='rejected'){
   if(!state.automation)throw admin.reason;
@@ -965,9 +964,11 @@ async function refresh(initial,adminData){
   state.panel='setup';state.step='automation';render();throw admin.reason;
  }
  acceptData(admin.value);
+ if(forms?.status==='fulfilled')acceptFormConsoleData(forms.value);
+ else if(forms)state.formsError=String(forms.reason);
   if(initial){state.panel=['maintenance','manual'].includes(state.data.initialPanel)?'maintenance':'setup';state.step=(steps.find(s=>visibleProgress(s.id).state!=='complete')||steps[steps.length-1]).id;}
  render();
- if(showsFormData())await refreshFormsInBackground();
+ if(!forms&&showsFormData())await refreshFormsInBackground();
  if(state.panel==='setup'&&state.step==='fields')await refreshHeadersInBackground();
  if(automation.status==='rejected')throw automation.reason;
 }
@@ -1294,11 +1295,6 @@ function updateMaterialSettingsControls(){
  document.querySelectorAll('[data-material-save-status]').forEach(el=>{
   const r=state.forms.records.find(r=>r.id===el.dataset.materialSaveStatus);
   if(r)el.textContent=materialSettingsReady(r)?'保存済み':'未保存：保存してから投稿してください。';
- });
- document.querySelectorAll('[data-form-operation]').forEach(el=>{
-  const r=state.forms.records.find(r=>r.id===el.dataset.formOperation);if(!r)return;
-  Array.from(el.options).forEach(option=>{option.disabled=option.value==='publish'&&!materialSettingsReady(r);});
-  const execute=$('execute-operation-'+r.id);if(execute)execute.disabled=state.busy||!el.value||el.value==='publish'&&!materialSettingsReady(r);
  });
  document.querySelectorAll('[data-individual-material]').forEach(el=>{
   const r=state.forms.records.find(r=>r.id===el.dataset.individualMaterial);if(r)el.hidden=!individualMaterialSettings(r);
@@ -1717,7 +1713,7 @@ const targets=a=>'<div class="target">対象　'+esc(names(a))+'</div>';
 const display=(k,v)=>['pub','start','end'].includes(k)?fmt(v)||({pub:'今すぐ投稿',start:'公開と同時',end:'終了なし'})[k]:v||(k==='topic'?'指定なし':'（空欄）');
 function badges(r){
  const record=r.record;
- const error=record.openError||record.closeError;
+ const error=record.openError||record.closeError||record.materialWarning;
  const accepting=record.accepting===true;
  const stopped=['paused','closed'].includes(record.openState)||record.closeState==='closed'||record.accepting===false&&record.stage==='published'&&!record.openState;
  const intake=accepting?['active','done','受付中']:stopped?['stopped','pause','受付停止']:['before','clock','受付前'];
@@ -1938,7 +1934,7 @@ function individual(b,r){
   if(!/^https:\/\//.test(url||''))continue;
   const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;pop.appendChild(a);
  }
- const issue=rec.lastError||rec.openError||rec.closeError;
+ const issue=rec.lastError||rec.openError||rec.closeError||rec.materialWarning;
  if(issue){const p=document.createElement('p');p.textContent=issue;p.className='err';pop.appendChild(p)}
  position()
 }
@@ -2088,6 +2084,7 @@ function renderUpdatedForms(){
  content.scrollTop=scroll;
 }
 function acceptFormConsoleData(data){
+  state.formsVersion=(state.formsVersion||0)+1;
   readMaterialSettingsDrafts();
   const clean=(state.forms&&state.forms.records||[]).filter(r=>!materialSettingsDirty(r)).map(r=>r.id);
   clean.forEach(id=>{if(state.materialDrafts)delete state.materialDrafts[id];});
@@ -2102,7 +2099,17 @@ function acceptFormConsoleData(data){
 function refreshFormsInBackground(){
  if(state.formsLoadingPromise)return state.formsLoadingPromise;
  state.formsLoading=true;state.formsError='';renderUpdatedForms();
- state.formsLoadingPromise=rpc('getFormConsoleData',{returnPage:state.formPage||0,watchPublications:true,...(state.panel==='maintenance'?{overview:true}:{})}).then(async data=>{acceptFormConsoleData(data);if(state.panel==='setup'&&state.step==='publish')await refreshMaterialTopics();}).catch(error=>{state.formsError=String(error.message||error);}).finally(()=>{
+ const version=state.formsVersion,overview=state.panel==='maintenance';
+ state.formsLoadingPromise=rpc('getFormConsoleData',{returnPage:state.formPage||0,watchPublications:true,...(overview?{overview:true}:{})}).then(async data=>{
+  if(version!==state.formsVersion)return;
+  if(!overview&&state.panel==='maintenance'&&!data.overview){
+   const summary=await rpc('getFormConsoleData',{overview:true,overviewOnly:true});
+   if(version!==state.formsVersion)return;
+   Object.assign(data,summary);
+  }
+  acceptFormConsoleData(data);
+  if(state.panel==='setup'&&state.step==='publish')await refreshMaterialTopics();
+ }).catch(error=>{if(version===state.formsVersion)state.formsError=String(error.message||error);}).finally(()=>{
   state.formsLoading=false;state.formsLoadingPromise=null;renderUpdatedForms();
  });
  return state.formsLoadingPromise;
@@ -2433,7 +2440,15 @@ async function formCommand(action,id,registration){
   const name=$('copyName').value,folder=$('copyFolder').value;let preview;
   await task(async()=>{preview=await rpc('previewNextOperation',name,folder);});if(!preview)return;
   if(!await confirmAction('次の期間用に複製',name+'\n名簿を複製し、設定JSONを出力します。複製先でJSONを読み込んでください。回答・送信待ち・旧フォームへの接続は引き継ぎません。元の運用は保持します。','複製する'))return;
-  await task(async()=>{const r=await rpc('createNextOperation',name,folder,preview.fingerprint);status('複製しました。設定JSONを保存し、新しい運用の管理画面で読み込んでください。');$('statusRegion').insertAdjacentHTML('beforeend',' <a class="sheet-open" target="_blank" rel="noopener" href="'+esc(r.url)+'">新しい運用を開く</a>');offerSettingsDownload(r.settingsProfile,$('statusRegion'));});return;
+  await task(async()=>{let r;
+   try{r=await rpc('createNextOperation',name,folder,preview.fingerprint);}
+   catch(error){
+    const message=String(error.message||error),url=message.match(/https:\/\/docs\.google\.com\/spreadsheets\/d\/[\w-]+\/edit/)?.[0];
+    status(message,'error');
+    if(url)$('statusRegion').insertAdjacentHTML('beforeend',' <a class="sheet-open" target="_blank" rel="noopener" href="'+esc(url)+'">複製先を確認</a>');
+    return;
+   }
+   status('複製しました。設定JSONを保存し、新しい運用の管理画面で読み込んでください。');$('statusRegion').insertAdjacentHTML('beforeend',' <a class="sheet-open" target="_blank" rel="noopener" href="'+esc(r.url)+'">新しい運用を開く</a>');offerSettingsDownload(r.settingsProfile,$('statusRegion'));});return;
  }
  if(action==='preview'){
    const raw=copy(state.formDraft||defaultFormDraft());raw.deferMaterialSettings=true;raw.additionalColumns=[];raw.statusHeader=state.forms&&state.forms.defaults&&state.forms.defaults.statusHeader||'送信状態';let plan;

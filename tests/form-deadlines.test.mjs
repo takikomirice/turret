@@ -13,7 +13,7 @@ test('the shared clock checks scheduled materials with no deadline and records p
  e.c.managedFormScheduleTick_({triggerUid:'foreign'});assert.equal(e.read().stage,'scheduled');
  const get=e.service.get;e.service.get=()=>{throw Error('Classroom unavailable');};
  e.fire();assert.equal(e.read().stage,'scheduled');assert.equal(e.form.accepting,false);
- e.service.get=get;e.fire();assert.equal(e.read().stage,'published');assert.equal(e.read().postUrl,post.alternateLink);
+ e.service.get=get;e.advance(300000);e.fire();assert.equal(e.read().stage,'published');assert.equal(e.read().postUrl,post.alternateLink);
  const currentCalls=e.calls.length;e.fire();assert.equal(e.calls.length,currentCalls);
  assert.equal(e.c.getManagedPublicationStatus(['f1']).publishProgress.state,'complete');
 });
@@ -103,4 +103,34 @@ test('clock stops other forms after one failure and retries failed result persis
  const other=e.c.saveManagedRecord_({...e.read(),id:'f2',formId:'f2',revision:undefined});
  const form2={...e.form};e.c.FormApp.openById=id=>{if(id==='f')throw Error('inaccessible');return form2;};
  e.advance(7200000);e.fire();assert.equal(e.read().closeState,'error');assert.equal(e.c.loadManagedRecord_(other.id).closeState,'closed');assert.equal(form2.accepting,false);
+});
+
+test('予約時計はフォームだけを取得し、別種の管理行を維持する',()=>{
+ const e=schedulingEnvironment();e.run('set-close',deadline);
+ e.c.saveManagedRecord_({kind:'announcement',id:'post:1',postId:'p'});
+ const sheet=e.c.managedSheet_(true),rows=sheet.rows;
+ [rows[1],rows[2]]=[rows[2],rows[1]];
+ const before=JSON.stringify(rows[1]),read=e.c.getManagedRecords_;let selected;
+ e.c.getManagedRecords_=(book,cache)=>{selected=cache?.kinds;return read(book,cache);};
+ e.advance(7200000);e.fire();assert.deepEqual([...selected],['form']);
+ assert.equal(JSON.stringify(rows[1]),before);assert.equal(e.read().closeState,'closed');
+});
+
+for(const [stage,patch] of [['deleted',{state:'DELETED'}],['draft',{state:'DRAFT',scheduledTime:''}],['scheduled',{state:'DRAFT',scheduledTime:'2026-10-02T00:00:00Z'}]])test('外部で変更された資料は確定後の照会を止める '+stage,()=>{
+ const e=schedulingEnvironment();e.run('schedule',publication);
+ Object.assign(e.posts.get(e.read().materialId),patch);e.advance(3600000);e.fire();
+ assert.equal(e.read().stage,stage);const count=e.calls.length;e.advance(300000);e.fire();assert.equal(e.calls.length,count);
+ assert.equal(e.form.accepting,false);
+});
+test('資料照合は障害時5分、15分、60分と延長し、受付終了を待たせず復旧する',()=>{
+ const e=schedulingEnvironment();e.run('schedule',{...publication,closesAt:'2026-10-01T10:30:00+09:00'});
+ const get=e.service.get;let calls=0;e.service.get=()=>{calls++;throw Error('ネットワーク障害');};
+ e.advance(3600000);e.fire();e.fire();assert.equal(calls,1);
+ for(const [delay,count] of [[5,2],[5,2],[10,3],[10,3]]){e.advance(delay*60000);e.fire();assert.equal(calls,count);}
+ assert.equal(e.read().closeState,'closed');assert.equal(e.read().stage,'scheduled');
+ assert.match(e.read().materialWarning,/60分/);
+ const snapshot={overview:{tabs:[],review:0,waiting:0,ungraded:0,publicationProblems:1}};
+ assert.match(e.c.reminderMessage_(snapshot,[]).body,/予約/);
+ e.posts.get(e.read().materialId).state='PUBLISHED';e.service.get=get;e.advance(50*60000);e.fire();
+ assert.equal(e.read().stage,'published');assert.ok(!e.read().materialWarning);assert.equal(e.form.accepting,false);
 });

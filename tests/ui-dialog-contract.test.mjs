@@ -356,7 +356,7 @@ test('refresh and background loading retain the requested history page',async()=
  `,c);
  await vm.runInContext('refresh(false)',c);
  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls)',c)),[
-  {method:'getAdminConsoleSnapshot',args:[]},{method:'getFormConsoleData',args:[{returnPage:2,watchPublications:true,overview:true}]}
+  {method:'getAdminConsoleSnapshot',args:[{overview:true,watchPublications:true,returnPage:2}]},{method:'getFormConsoleData',args:[{returnPage:2,watchPublications:true,overview:true}]}
  ]);
  await vm.runInContext('refreshFormsInBackground()',c);
  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls.at(-1))',c)),{method:'getFormConsoleData',args:[{returnPage:1,watchPublications:true,overview:true}]});
@@ -999,4 +999,18 @@ test('maintenance always links to the connected workbook and handles no connecti
  const c=model();vm.runInContext("state.bootstrap={spreadsheetId:'book'}",c);
  assert.match(vm.runInContext('maintenanceSheetLinks()',c),/https:\/\/docs.google.com\/spreadsheets\/d\/book\/edit/);
  vm.runInContext('state.bootstrap=null',c);assert.match(vm.runInContext('maintenanceSheetLinks()',c),/未接続/);
+});
+
+test('フォーム読込中に管理へ移動したら不足集計を1回だけ追加する',async()=>{
+ const c=backgroundModel();
+ vm.runInContext("const sent=[];rpc=(m,x)=>{sent.push(x);return x.overview?Promise.resolve({records:[],overview:{waiting:3}}):new Promise(r=>finish=r)};state.panel='setup';state.step='forms';refreshFormsInBackground();state.panel='maintenance';refreshFormsInBackground();refreshFormsInBackground();finish({records:[]});",c);
+ await vm.runInContext('state.formsLoadingPromise',c);
+ assert.equal(vm.runInContext('sent.length',c),2);assert.equal(vm.runInContext('state.forms.overview.waiting',c),3);
+});
+
+test('進行中の古い取得で更新済みの管理集計を置き換えない',async()=>{
+ const c=backgroundModel();
+ const pending=vm.runInContext("state.panel='maintenance';refreshFormsInBackground()",c);
+ vm.runInContext("acceptFormConsoleData({records:[],overview:{waiting:7}});finish({records:[],overview:{waiting:2}})",c);
+ await pending;assert.equal(vm.runInContext('state.forms.overview.waiting',c),7);
 });

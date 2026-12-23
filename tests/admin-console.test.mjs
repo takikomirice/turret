@@ -178,3 +178,14 @@ test('readiness derives actual roster selection and becomes incomplete when clas
   e.sheets.get('クラス一覧').rows.push(['新しい授業','course-2',1]);
   assert.equal(e.c.getAdminConsoleData().ready,false);
 });
+
+test('個別復旧の画面更新後に完了だけを成功色で表示する',async()=>{
+ const html=(await import('node:fs')).readFileSync('Setting.html','utf8');
+ const body=html.slice(html.indexOf('async function recoveryAction('),html.indexOf('function renderSettings()'));
+ const styles=[];let refreshes=0;
+ for(const result of ['success','pending','error']){
+  const action=Function('state','$','task','rpc','refresh','status',body+';return recoveryAction;')({forms:{}},()=>({}),fn=>fn(),async()=>({status:result,message:'結果'}),async()=>refreshes++,(msg,style)=>styles.push(style==='success'));
+  await action('check');
+ }
+ assert.equal(refreshes,3);assert.deepEqual(styles,[true,false,false]);
+});
