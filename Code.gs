@@ -1245,6 +1245,9 @@ function onOpen() {
     .addItem('管理画面を開く', 'connectWebConsole')
     .addItem('採点画面を開く', 'connectScoringConsole')
     .addItem('採点テンプレ作成画面へ', 'openScoringRuleEditor')
+    .addItem('このシートを再チェック', 'gradeRecheckSheet')
+    .addItem('選択した回答を採用', 'gradeAdoptRow')
+    .addItem('選択した授業日を予定外として残す', 'gradeKeepExtraRow')
     .addToUi();
 }
 

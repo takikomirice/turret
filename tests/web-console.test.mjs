@@ -75,7 +75,8 @@ for(const url of ['https://script.google.com/macros/s/test/exec',null])test('web
 test('spreadsheet menu opens both independent web screens',()=>{
  const {c}=adminEnvironment();const entries=[];const menu={addItem(label,handler){entries.push([label,handler]);return this;},addToUi(){}};
  c.SpreadsheetApp.getUi=()=>({createMenu:()=>menu});c.onOpen();
- assert.deepEqual(entries,[['管理画面を開く','connectWebConsole'],['採点画面を開く','connectScoringConsole'],['採点テンプレ作成画面へ','openScoringRuleEditor']]);
+ assert.deepEqual(entries.slice(0,3),[['管理画面を開く','connectWebConsole'],['採点画面を開く','connectScoringConsole'],['採点テンプレ作成画面へ','openScoringRuleEditor']]);
+ assert.deepEqual(entries.slice(3).map(([,fn])=>fn),['gradeRecheckSheet','gradeAdoptRow','gradeKeepExtraRow']);
 });
 
 for(const [page,file] of [[undefined,'Setting'],['settings','Setting'],['scoring','Scoring'],['templates','Scoring'],['../../Code','Setting']])test('web routing validates page and keeps operator authorization: '+page,()=>{
