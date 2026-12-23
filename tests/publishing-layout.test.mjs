@@ -17,6 +17,7 @@ function model(){
 }
 test('posting panel renders two-line rows with a separate body editor and live statuses',()=>{
  const c=model(),{root,node,model:b}=mountBoard(c);
+ assert.equal(root.theme.id,'app-theme');
  const html=node('list').innerHTML;
  assert.match(root.innerHTML,/設定を保存/);assert.match(root.innerHTML,/クラスに投稿/);assert.match(root.innerHTML,/適用を取り消す/);
  assert.equal(node('batch').hidden,true);assert.equal(node('next').disabled,true);

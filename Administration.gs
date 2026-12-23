@@ -2707,21 +2707,21 @@ function assertWebOperator_() {
   }
 }
 
-/** 採点テンプレの専用画面と埋め込み画面で同じHTML・配色を使う。配置ファイルは増やさない。 */
+/** 管理・採点・採点テンプレで同じ部品スタイルを配信する。 */
 function createAppHtmlOutput_(name) {
   const html = HtmlService.createHtmlOutputFromFile(name === 'Templates' ? 'Scoring' : name);
   if (name === 'Templates') {
     const editor=html.getContent().match(/<template id="ruleBuilderTemplate">([\s\S]*?)<\/template>/);
     if(!editor)throw new Error('採点テンプレ作成画面が見つかりません。Scoring.html を更新してください。');
     const url=getVerifiedWebConsoleUrl_();
-    const navigation='<nav class="toolbar" aria-label="画面の移動"><strong>採点テンプレ作成</strong>'+
-      (url?' <a class="link" href="'+escapeWebLink_(url)+'" target="_blank" rel="noopener">管理画面</a> <a class="link" href="'+escapeWebLink_(url+'?page=scoring')+'" target="_blank" rel="noopener">採点画面</a>':'')+'</nav>';
+    const navigation='<nav class="toolbar" aria-label="画面の移動"><h1>採点テンプレ作成</h1>'+
+      (url?' <a class="navigation-link" href="'+escapeWebLink_(url)+'" target="_blank" rel="noopener">管理画面</a> <a class="navigation-link" href="'+escapeWebLink_(url+'?page=scoring')+'" target="_blank" rel="noopener">採点画面</a>':'')+'</nav>';
     html.setContent(editor[1].replace('<body>','<body>'+navigation));
   }
   if (name === 'Scoring' || name === 'Templates') {
     const setting = HtmlService.createHtmlOutputFromFile('Setting').getContent();
     const theme = setting.match(/<style id="app-theme">[\s\S]*?<\/style>/);
-    if (!theme) throw new Error('共通配色が見つかりません。Setting.html を更新してください。');
+    if (!theme) throw new Error('共通スタイルが見つかりません。Setting.html を更新してください。');
     html.setContent(html.getContent().replace(/<head>/g, '<head>\n' + theme[0]));
   }
   return html;

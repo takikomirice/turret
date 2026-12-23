@@ -5,681 +5,112 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>採点くん</title>
   <style>
-    :root{
-      --bg:var(--paper); --panel:var(--white);
-      --line-soft:var(--control-line);
+:root{--answer-h:300px;--grid-cols:5;--rules-panel-h:130px}
+.wrap{max-width:1200px;margin-inline:auto;padding:var(--space-4)}
+.scoring-navigation{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap;padding-block:var(--space-3)}
+#screenTitle{margin-right:var(--space-2);overflow-wrap:anywhere}
+.scoring-navigation .hint{margin-left:auto;white-space:nowrap;color:var(--muted);font-size:13px}
+.help-icon,.context-help{margin-inline-start:var(--space-1)}
+.popover-content{display:none}
+.rich-help code{background:var(--wash);padding:2px var(--space-1);border-radius:var(--radius-control)}
 
-      --radius:4px; --pad:8px; --gap:6px;
+.top,.score-sheet{padding:var(--space-4);display:grid;gap:var(--space-3);min-width:0}
+.student-bar,.student-controls{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap}
+.student-bar{padding-bottom:var(--space-3);border-bottom:1px solid var(--line)}
+.student-name{font-size:18px;font-weight:700;overflow-wrap:anywhere}
+.student-meta{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.student-controls{margin-left:auto;max-width:100%}
+.btn--xs,.btn--icon{font-size:13px}
+.btn--icon,.modal-close{width:var(--control-height);height:var(--control-height);padding:0;font-size:18px}
+.ctrl--xs{width:80px}
+.ctrl--sm{width:clamp(140px,20vw,240px);max-width:100%}
+.duplicate-status{display:flex;gap:var(--space-2) var(--space-3);align-items:center;flex-wrap:wrap;font-size:13px}
+.duplicate-status:empty{display:none}
+.submission-timing{font-variant-numeric:tabular-nums}
+.review-details{display:flex;gap:var(--space-2);align-items:center;flex-wrap:wrap}
+.review-details button{min-height:var(--control-compact);padding-block:var(--space-1);font-size:13px}
+.status-warning{color:var(--amber)}
+.answers{height:var(--answer-h);min-height:220px;max-height:70vh;resize:vertical;overflow:auto}
+.answers details{padding:var(--space-2) 0;border-bottom:1px solid var(--line)}
+.answers details:last-child{border-bottom:0}
+.answers summary{cursor:pointer;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.qtag{font-weight:700;color:var(--ink);margin-right:var(--space-2)}
+.qcount{font-weight:600;font-size:12px;white-space:nowrap}
+.answer-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:15px;padding:var(--space-2) 0 var(--space-1)}
 
-      /* 上段（生徒文）を固定高さ＋スクロール */
-      --answer-h: 300px;
+.bottom{margin-top:var(--space-3)}
+.score-sheet{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}
+.score-sheet-left{display:grid;gap:var(--space-2);min-width:0}
+.score-grid,.skip-grid{display:grid;grid-template-columns:repeat(var(--grid-cols),minmax(0,1fr));gap:var(--space-2)}
+.score-cell{display:grid;gap:var(--space-1);min-width:0}
+.score-label-input,.score-input{width:100%;padding:var(--space-1);text-align:center}
+.score-label-input{min-height:var(--control-compact);font-size:12px;font-weight:650}
+.score-input{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.score-input:disabled{background:var(--disabled-bg);color:var(--muted);cursor:not-allowed}
+.skip-cell{display:grid;place-items:center}
+.skip-checkbox,.start-last-checkbox{width:16px;height:16px;margin:0;vertical-align:middle}
+.rules-panel{background:var(--field-bg);padding:var(--space-2) var(--space-3);height:var(--rules-panel-h);display:grid;grid-template-rows:auto minmax(0,1fr);gap:var(--space-1);min-width:0}
+.rules-panel-title{font-size:12px;font-weight:700;padding-bottom:var(--space-1);border-bottom:1px solid var(--line)}
+#rulesSummary{overflow:auto;font-size:12px;line-height:1.4}
+.rule-line{padding:2px 0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rule-num{font-weight:700;color:var(--muted)}
+.rule-output--matched{background:var(--wash);color:var(--teal);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.advice-bar,.save-status{grid-column:1/-1}
+.advice-bar{display:grid;gap:var(--space-2);padding-top:var(--space-3);border-top:1px solid var(--line);min-width:0}
+.advice-row{display:grid;grid-template-columns:minmax(100px,auto) minmax(0,1fr) auto;gap:var(--space-2);align-items:center}
+.advice-label{font-weight:650;font-size:13px}
+.advice-text{width:100%;text-overflow:ellipsis}
+.advice-chip{min-width:var(--control-height);padding-inline:var(--space-2)}
+.save-status{display:flex;justify-content:flex-end;align-items:center;gap:var(--space-1)}
+.status-inline,.muted{font-size:13px;color:var(--muted)}
 
-      /* 採点マス */
-      --grid-cols: 5;
-      --cell-h: var(--ctrl-h);
+.modal{position:fixed;inset:0;align-items:center;justify-content:center;z-index:100}
+.modal-backdrop{position:absolute;inset:0;background:var(--backdrop)}
+.modal-content{position:relative;width:min(920px,calc(100vw - var(--space-6)));z-index:101}
+.modal-top,.integration-dialog header{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);margin-bottom:var(--space-3)}
+.modal-content label{font-size:13px;font-weight:650}
+.settings-row{display:grid;grid-template-columns:minmax(140px,190px) minmax(0,1fr);gap:var(--space-2) var(--space-3);align-items:center;margin-bottom:var(--space-3)}
+.settings-row .settings-actions{margin-top:0}
+.settings-row .settings-actions select{flex:1}
+.settings-grid5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--space-2);align-items:end}
+.settings-grid5 select{width:100%}
+.settings-mini{display:block;font-size:12px;color:var(--muted);margin-bottom:var(--space-1)}
+.settings-divider{border:0;border-top:1px solid var(--line);margin:var(--space-4) 0}
+#settingsDesc{margin-bottom:var(--space-4)}
+.settings-section{border-top:1px solid var(--line);margin-top:var(--space-4);padding-top:var(--space-4)}
+.settings-section h3{margin-bottom:var(--space-1)}
+.settings-actions{display:flex;align-items:center;gap:var(--space-2);flex-wrap:wrap;margin-top:var(--space-2)}
+.settings-feedback{margin-top:var(--space-2);font-size:13px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.integration-dialog{width:min(1100px,calc(100vw - var(--space-6)))}
+.integration-dialog p{font-size:13px;margin-bottom:var(--space-2)}
+.comparison-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3);margin-block:var(--space-3)}
+.comparison-grid section{max-height:48vh;overflow:auto;padding:var(--space-3)}
+.comparison-grid dt{font-size:12px;color:var(--muted);margin-top:var(--space-3)}
+.comparison-grid dd{white-space:pre-wrap;overflow-wrap:anywhere;margin:var(--space-1) 0 var(--space-2)}
+#adoptionChoices label{display:block;margin-block:var(--space-1)}
+#ruleBuilderFrame{display:block;border:0;width:100%;height:65vh}
 
-      /* 右パネル（ルール表示）の固定高さ */
-      --rules-panel-h: 130px;
-
-      /* ===== 統一フォームスタイル ===== */
-      --ctrl-h: 34px;
-      --nav-button-h: 28px;
-      --ctrl-r: 4px;
-      --ctrl-b: 2px;
-    }
-
-    *{ box-sizing:border-box; }
-    body{
-      margin:0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
-      color:var(--ink);
-      background:var(--bg);
-    }
-    .wrap{ max-width:1200px; margin:0 auto; padding:10px; }
-    .frame{
-      background:var(--panel);
-      border:2px solid var(--line);
-      border-radius:var(--radius);
-      padding:var(--pad);
-    }
-    /* ===== 設定モーダル ===== */
-    .modal{
-      position:fixed;
-      inset:0;
-      display:none;
-      align-items:center;
-      justify-content:center;
-      z-index:100;
-    }
-    .modal-backdrop{
-      position:absolute;
-      inset:0;
-      background: var(--backdrop);
-    }
-    .modal-content{
-      position:relative;
-      width: min(980px, calc(100vw - 24px));
-      max-height: min(86vh, calc(100vh - 24px));
-      overflow:auto;
-      z-index:101;
-    }
-    .modal-top{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:10px;
-    }
-    .modal-close{
-      border:1px solid var(--line-soft);
-      border-radius:4px;
-      background:var(--input-bg);
-      width:34px;
-      height:34px;
-      font-size:18px;
-      line-height:1;
-    }
-
-    /* ===== 上段：生徒文（縮めてスクロール） ===== */
-    .top{ display:grid; gap:var(--gap); }
-
-    .student-bar{
-      display:flex; align-items:baseline; gap:12px;
-      padding-bottom:6px;
-      border-bottom:1px solid var(--line-soft);
-    }
-    .student-name{ font-size:18px; font-weight:800; }
-    .student-meta{ font-size:13px; color:var(--muted); }
-    .student-controls{
-      margin-left:auto;
-      display:flex;
-      flex-wrap:wrap;
-      gap:8px;
-      align-items:flex-end;
-    }
-    .btn--xs{
-      height: var(--ctrl-h);
-      padding:0 10px;
-      font-size:12px;
-    }
-    .btn--icon{
-      height: var(--ctrl-h);
-      width: var(--ctrl-h);
-      padding:0;
-      font-size:16px;
-      display:inline-flex;
-      align-items:center;
-      justify-content:center;
-    }
-
-    .answers{
-      border:1px solid var(--line-soft);
-      border-radius:4px;
-      padding:8px 10px;
-      background:var(--input-bg);
-      height: var(--answer-h);
-      resize: vertical;
-      min-height: 220px;
-      max-height: 70vh;
-      overflow:auto;
-    }
-
-    /* details/summary で“列ごと”を詰めて表示 */
-    details{ border-bottom:1px dashed var(--line-soft); padding:6px 0; }
-    details:last-child{ border-bottom:none; }
-    summary{
-      cursor:pointer;
-      display:flex; gap:10px; align-items:center;
-      font-size:13px; color:var(--muted);
-      list-style:none;
-      -webkit-user-select:none;
-      user-select:none;
-    }
-    summary::-webkit-details-marker{ display:none; }
-    .qtag{ font-weight:900; color:var(--ink); }
-    .qcount{
-      font-weight:800;
-      color:var(--muted);
-      font-size:12px;
-      white-space:nowrap;
-    }
-    .answer-body{
-      white-space:pre-wrap;
-      line-height:1.55;
-      font-size:15px;
-      padding:8px 2px 4px;
-      color:var(--ink);
-    }
-
-    /* ===== 講評（定型）を“複数行バー”で常時表示 ===== */
-    .advice-bar{
-      border:0;
-      border-top:1px solid var(--line-soft);
-      border-radius:0;
-      padding:8px 0 0;
-      background:transparent;
-      display:grid;
-      grid-template-columns: 1fr;
-      gap:6px;
-      align-items:stretch;
-      min-width:0;
-    }
-    .advice-row{
-      display:grid;
-      grid-template-columns: 120px 1fr auto;
-      gap:8px;
-      align-items:center;
-      min-width:0;
-    }
-    .advice-label{
-      font-weight:900;
-      color:var(--ink);
-      font-size:13px;
-      white-space:nowrap;
-    }
-    .advice-text{
-      border:2px solid var(--line);
-      border-radius:4px;
-      padding:4px 6px;
-      height: 28px;
-      font-size:13px;
-      line-height:1.2;
-      background:var(--input-bg);
-      outline:none;
-      width:100%;
-      min-width:0;
-      white-space:nowrap;
-      overflow:hidden;
-      text-overflow:ellipsis;
-    }
-    .advice-text:focus{
-      border-color:var(--focus);
-      box-shadow:0 0 0 3px var(--focus-ring);
-    }
-    .advice-chip{
-      justify-self:end;
-      font-size:12px;
-      color:var(--muted);
-      border:1px solid var(--line-soft);
-      border-radius:4px;
-      padding:2px 8px;
-      background:var(--input-bg);
-      white-space:nowrap;
-    }
-    .status-inline{
-      font-size:12px;
-      color:var(--muted);
-      text-align:right;
-      margin-top:-2px;
-    }
-
-    /* ===== 下段：採点マス＋上下ナビ ===== */
-    .bottom{
-      margin-top:10px;
-      display:grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap:10px;
-      align-items:stretch;
-    }
-
-    .score-sheet{
-      background:var(--panel);
-      border:2px solid var(--line);
-      border-radius:var(--radius);
-      padding:10px;
-      display:grid;
-      grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
-      column-gap:6px;
-      row-gap:10px;
-      min-width:0; /* grid内で縮めて、右ナビに食い込まない */
-    }
-    .score-sheet-left{
-      display:grid;
-      gap:8px;
-      min-width:0;
-    }
-    .rules-panel{
-      border:2px solid var(--line);
-      border-radius:var(--radius);
-      padding:6px;
-      background:var(--panel);
-      display:grid;
-      grid-template-rows: auto 1fr;
-      gap:5px;
-      min-width:0;
-      height:var(--rules-panel-h);
-      min-height:var(--rules-panel-h);
-      max-height:var(--rules-panel-h);
-      overflow:hidden;
-    }
-    .rules-panel-title{
-      font-size:11px;
-      font-weight:900;
-      color:var(--ink);
-      padding-bottom:2px;
-      border-bottom:1px solid var(--line-soft);
-      line-height:1.2;
-    }
-    #rulesSummary{
-      overflow-y:auto;
-      overflow-x:hidden;
-      font-size:11px;
-      line-height:1.25;
-      color:var(--ink);
-      min-height:0;
-    }
-    .rule-line{
-      padding:2px 0;
-      border-bottom:1px solid transparent;
-      overflow:hidden;
-      white-space:nowrap;
-      text-overflow:ellipsis;
-    }
-    .rule-line:last-child{
-      border-bottom:none;
-    }
-    .rule-num{
-      font-weight:700;
-      color:var(--muted);
-    }
-    .rule-when,
-    .rule-msg{
-      word-break:break-word;
-      overflow-wrap:anywhere;
-    }
-    .rule-output--matched{
-      background:var(--wash);color:var(--teal);font-weight:800;text-decoration:underline;text-underline-offset:3px;
-    }
-    .rule-line--matched{
-      background-color:var(--wash);
-      border-left:3px solid var(--teal);
-      padding-left:4px;
-      font-weight:600;
-    }
-    .rule-line--matched .rule-num::before{
-      content:'▶ ';
-      color:var(--teal);
-    }
-
-    .score-grid{
-      display:grid;
-      grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
-      gap:6px;
-      align-items:start;
-      min-width:0;
-    }
-    .score-cell{
-      display:grid;
-      grid-template-rows: var(--nav-button-h) var(--cell-h);
-      gap: 6px; /* ここを変えれば段間隔も一括調整できる */
-      min-width:0;
-    }
-    .metric{
-      border:2px solid var(--line);
-      border-radius:4px;
-      padding:4px 6px;
-      font-size:12px;
-      font-weight:900;
-      display:flex; align-items:center; justify-content:center;
-      background:var(--input-bg);
-      white-space:nowrap;
-      overflow:hidden;
-      text-overflow:ellipsis;
-      min-width:0;
-      width:100%;
-      cursor:text;
-    }
-    .metric[contenteditable="true"]:focus{
-      border-color:var(--focus);
-      box-shadow:0 0 0 3px var(--focus-ring);
-      outline:none;
-    }
-    .score-input:disabled{
-      opacity:0.5;
-      background:var(--disabled-bg);
-      border-color:var(--control-line);
-      cursor:not-allowed;
-    }
-    .score-input{
-      border:2px solid var(--line);
-      border-radius:4px;
-      padding:4px 6px;
-      font-size:14px;
-      font-weight:900;
-      text-align:center;
-      outline:none;
-      background:var(--input-bg);
-      min-width:0;
-      width:100%;
-    }
-    .score-input:focus{
-      border-color:var(--focus);
-      box-shadow:0 0 0 3px var(--focus-ring);
-    }
-
-    /* 追加行（後で関数等を仕込む用）：保存対象にしない */
-    .score-label-input{
-      border:2px solid var(--line);
-      border-radius:4px;
-      padding:4px 6px;
-      font-size:12px;
-      outline:none;
-      background:var(--input-bg);
-      min-width:0;
-      width:100%;
-    }
-    .score-label-input:focus{
-      border-color:var(--focus);
-      box-shadow:0 0 0 3px var(--focus-ring);
-    }
-    /* ===== 採点マス：高さ・余白を完全に揃える ===== */
-    .score-label-input,
-    .score-input{
-      height: var(--cell-h);
-      padding: 0 10px;       /* 上下paddingを消して高さズレ防止 */
-      line-height: 1;        /* 文字の上下ブレ防止 */
-      display: flex;
-      align-items: center;   /* 縦中央 */
-      justify-content: center; /* 横中央（特に項目名） */
-    }
-
-    /* 項目名を中央揃え（要望） */
-    .score-label-input{
-      text-align: center;
-      font-weight: 800;
-      color: var(--ink);
-    }
-    .score-cell input.score-label-input{ height:var(--nav-button-h); }
-    .score-label-input::placeholder{
-      color: var(--placeholder);
-      font-weight: 400;
-      opacity: 1;
-    }
-
-    /* 点数は数字なので中央のまま強め */
-    .score-input{
-      text-align: center;
-    }
-
-    /* 列ごとチェックボックス（将来の仕込み用） */
-    .skip-grid{
-      display:grid;
-      grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
-      gap:6px;
-      align-items:center;
-      min-width:0;
-    }
-    .skip-cell{
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      min-width:0;
-    }
-    .skip-checkbox{
-      width:16px;
-      height:16px;
-      margin:0;
-      accent-color: var(--focus);
-    }
-    .start-last-checkbox{
-      width:16px;
-      height:16px;
-      margin:0;
-      accent-color: var(--focus);
-    }
-
-    /* Popover（ヘルプツールチップ） */
-    .help-icon {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: var(--wash);
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: bold;
-      cursor: help;
-      margin-left: 6px;
-      vertical-align: middle;
-      transition: background 0.2s;
-    }
-    .help-icon:hover, .help-icon:focus {
-      background: var(--control-line);
-      outline: 2px solid var(--focus);
-      outline-offset: 2px;
-    }
-    .popover-container {
-      position: relative;
-      display: inline-block;
-    }
-    .popover-content {
-      position: absolute;
-      top: 50%;
-      left: calc(100% + 8px);
-      transform: translateY(-50%);
-      z-index: 1000;
-      background: var(--white);
-      border: 1px solid var(--control-line);
-      border-radius: 4px;
-      padding: 12px;
-      box-shadow: 0 4px 12px var(--shadow);
-      min-width: 240px;
-      max-width: 360px;
-      font-size: 13px;
-      line-height: 1.5;
-      display: none;
-      pointer-events: auto;
-    }
-    .popover-content.show {
-      display: block;
-    }
-    /* 左側に表示するポップオーバー */
-    .popover-content.popover-left {
-      left: auto;
-      right: calc(100% + 8px);
-    }
-    .popover-content h4 {
-      margin: 0 0 8px 0;
-      font-size: 14px;
-      font-weight: bold;
-      color: var(--ink);
-    }
-    .popover-content p {
-      margin: 6px 0;
-      color: var(--muted);
-    }
-    .popover-content code {
-      background: var(--wash);
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-family: monospace;
-      font-size: 12px;
-    }
-
-    /* レスポンシブ */
-    @media (max-width: 900px){
-      .bottom{ grid-template-columns: 1fr; }
-      .advice-row{ grid-template-columns: 120px 1fr; }
-      .advice-chip{ grid-column: 1 / -1; justify-self:start; }
-      .score-sheet{ grid-template-columns: 1fr; }
-      .rules-panel{ height:var(--rules-panel-h); min-height:var(--rules-panel-h); max-height:var(--rules-panel-h); }
-    }
-
-    label{
-      font-size:12px;
-      font-weight:800;
-      color:var(--ink);
-    }
-
-    input[type="text"], input[type="number"], select, button{
-      height: var(--ctrl-h);
-      border: var(--ctrl-b) solid var(--line);
-      border-radius: var(--ctrl-r);
-      background:var(--input-bg);
-      padding: 6px 10px;
-      font-size:13px;
-      line-height:1;
-    }
-
-    select{ padding-right: 28px; }
-
-    input[type="text"]:focus,
-    input[type="number"]:focus,
-    select:focus,
-    button:focus{
-      outline:none;
-      border-color: var(--focus);
-      box-shadow: 0 0 0 3px var(--focus-ring);
-    }
-
-    /* ボタンの見た目を統一 */
-    button{
-      font-weight:900;
-      cursor:pointer;
-    }
-    input,select,textarea,button{color:var(--ink)}
-    input[type="checkbox"]{accent-color:var(--teal)}
-    a{color:var(--teal)}
-    button{background:var(--white)}
-    button:hover:not(:disabled){background:var(--wash);border-color:var(--teal)}
-    button:disabled{opacity:.48;cursor:not-allowed}
-    #openRuleBuilder,#refreshNamesBtn,#btnFlush{height:var(--nav-button-h)}
-    #btnFlush,#saveConfigBtn{background:var(--teal);border-color:var(--teal);color:var(--on-accent)}
-    #btnFlush:hover:not(:disabled),#saveConfigBtn:hover:not(:disabled){background:var(--teal-hover)}
-    button:active{ transform: translateY(1px); }
-
-    /* 設定パネル内の区切り線や余白を統一 */
-    #settingsPanel h2{
-      font-size:15px;
-      margin:0 0 10px;
-    }
-
-    /* フィールド（ラベル＋入力）を統一 */
-    .field label{
-      display:block;
-      margin:0 0 2px;
-      font-size:12px;
-      font-weight:800;
-      color:var(--muted);
-    }
-    .field--inline label{ display:inline; margin:0; }
-
-    /* 小さめ入力（開始行など） */
-    .ctrl--xs{ width:80px; }
-    .ctrl--sm{ min-width:140px; }
-
-    /* 設定パネルの「見出し＋1行グリッド」の統一 */
-    .settings-grid{
-      display:grid;
-      grid-template-columns: 160px 1fr auto auto auto;
-      gap:6px 12px;
-      align-items:center;
-      margin-bottom:12px;
-      padding-bottom:12px;
-      border-bottom:1px solid var(--line-soft);
-    }
-
-    .settings-row2{
-      display:grid;
-      grid-template-columns: 190px 140px 190px 1fr;
-      gap:6px 12px 6px 20px;
-      align-items:center;
-      margin-bottom:12px;
-    }
-
-    /* ===== 設定パネル：左端を完全統一 ===== */
-    /* 設定フォーム：行は必ず2カラム（左ラベル / 右コンテンツ） */
-    .settings-row{
-      display:grid;
-      grid-template-columns: 190px 1fr;
-      gap: 6px 12px;
-      align-items:center;
-      margin-bottom:12px;
-    }
-
-    /* 右側を横分割したい場合 */
-    .settings-row__cols{
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 6px;
-    }
-
-    /* 右側を2分割したい場合 */
-    .settings-row__pair{
-      display: grid;
-      grid-template-columns: 140px 1fr;
-      gap: 12px;
-    }
-
-    /* 設定行の右側を「採点値入力列」と同じ 5等分にする */
-    .settings-row__grid5{
-      display:grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 6px;
-      align-items: end;
-      min-width: 0;
-    }
-
-    .settings-field{
-      min-width:0;
-    }
-
-    .settings-field > label{
-      display:block;
-      font-size:11px;
-      color: var(--muted);
-      margin: 0 0 2px;
-      font-weight: 800;
-    }
-
-    .settings-field > input{
-      width:100%;
-    }
-
-    /* 右側：5等分グリッド（統一クラス） */
-    .settings-grid5{
-      display:grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap:6px;
-      align-items:end;
-      min-width:0;
-    }
-
-    .settings-grid5 > *{ min-width:0; }
-
-    /* 右側グリッド内の小見出し（必要な所だけ使う） */
-    .settings-mini{
-      display:block;
-      font-size:11px;
-      color:var(--muted);
-      margin:0 0 2px;
-      font-weight:800;
-    }
-
-    /* 補助行を必要時だけ表示するためのクラス */
-    .is-hidden{ display:none !important; }
-
-    .scoring-navigation .hint{margin-left:auto;white-space:nowrap}
-    .scoring-navigation{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;padding:4px 0}
-    .navigation-link{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:34px;padding:7px 12px;border:1px solid var(--teal);border-radius:4px;background:var(--teal);color:var(--on-accent);font-family:inherit;font-size:13px;font-weight:700;line-height:1.5;text-decoration:none;cursor:pointer}
-    .navigation-link[hidden]{display:none}
-    .navigation-link:hover:not(:disabled){background:var(--teal-hover);border-color:var(--teal-hover);color:var(--on-accent)}
-    .navigation-link:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
-    .navigation-link:disabled{opacity:.48;cursor:not-allowed}
-    .duplicate-status{display:flex;gap:12px;align-items:center;padding:5px 0;font-size:12px;color:#111;overflow-x:auto}.submission-timing{flex:0 0 14em;white-space:nowrap;font-variant-numeric:tabular-nums}.review-details{display:flex;gap:12px;align-items:center;white-space:nowrap}.duplicate-status .status-warning{color:var(--amber)}.submission-timing:focus-visible{outline:2px solid var(--teal);outline-offset:2px}.integration-dialog{max-width:1100px;width:92vw;max-height:90vh;overflow:auto;border:1px solid var(--line);border-radius:4px;padding:18px;color:var(--ink);background:var(--input-bg)}.integration-dialog::backdrop{background:var(--backdrop)}.integration-dialog header{display:flex;align-items:center;justify-content:space-between}.integration-dialog p{font-size:13px;line-height:1.5}.comparison-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.comparison-grid section{min-width:0;max-height:48vh;overflow:auto;padding:12px;border:1px solid var(--line);border-radius:4px}.comparison-grid dt{font-size:12px;color:var(--muted);margin-top:12px}.comparison-grid dd{white-space:pre-wrap;overflow-wrap:anywhere;margin:3px 0 8px;font-size:14px}.comparison-grid h3{font-size:15px}#adoptionChoices label{display:block;margin:6px 0}#ruleBuilderFrame{border:0;width:100%;height:65vh}@media(max-width:600px){.comparison-grid{grid-template-columns:1fr}.integration-dialog{width:96vw}}
-
-button.help-icon,button.context-help{display:inline-flex;align-items:center;justify-content:center;flex:none;width:18px;height:18px;min-width:18px;padding:0;margin:0 0 0 6px;border:1px solid var(--line);border-radius:50%;background:var(--wash);color:var(--muted);font-size:12px;line-height:1;font-weight:bold;cursor:help;vertical-align:middle}
-button.help-icon:hover,button.context-help:hover{background:var(--control-line);color:var(--ink)}
-button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.context-tooltip{position:fixed;z-index:10000;width:max-content;max-width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:12px;background:var(--white);color:var(--ink);border:1px solid var(--line);border-radius:4px;box-shadow:0 4px 12px var(--shadow);font-size:13px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
-.context-tooltip.rich-help{white-space:normal}.context-tooltip[hidden]{display:none!important}.context-tooltip h4{margin:0 0 6px;font-size:13px}.context-tooltip p{margin:6px 0;line-height:1.5}
-</style>
+@media(max-width:760px){
+ .wrap,.top,.score-sheet,.modal-content,.integration-dialog{padding:var(--space-3)}
+ .score-sheet{grid-template-columns:minmax(0,1fr)}
+ .student-controls{margin-left:0}
+ .settings-row{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:520px){
+ .comparison-grid{grid-template-columns:minmax(0,1fr)}
+ .score-grid,.skip-grid,.settings-grid5{gap:var(--space-1)}
+ .settings-grid5 select{padding-inline:var(--space-1)}
+ .settings-grid5.outputs{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .advice-row{grid-template-columns:minmax(0,1fr) auto}
+ .advice-label{grid-column:1/-1}
+ .scoring-navigation .hint{margin-left:0}
+}
+  </style>
 </head>
 
 <body>
-  <div class="wrap">
-    <nav aria-label="画面の移動" class="scoring-navigation"><strong id="screenTitle">turret 採点</strong> <a id="scoringSettingsLink" class="navigation-link" hidden target="_blank" rel="noopener">管理画面</a> <a id="scoringOperationLink" class="navigation-link" hidden target="_blank" rel="noopener">運用スプレッドシート</a> <button id="openRuleBuilder" type="button">採点テンプレ</button> <button id="refreshNamesBtn" type="button" class="btn--xs" disabled title="名前の自動表示を設定・修復（初回・異常時のみ）">名前の自動表示</button><button type="button" class="context-help" aria-label="名前の自動表示の説明" data-help-title="名前の自動表示" data-help-body="既存フォームへの初回設定や、名前の数式を消したときの修復に使います。設定後は回答のクラスとメールアドレスで生徒一覧を参照し、スプシを閉じていても名前を自動表示します。通常は押す必要はありません。名簿と異なる既存名や独自数式がある場合は、変更せず該当行を案内します。回答・採点・コメントは保持します。未照合の場合は生徒一覧を確認してください。">?</button><span id="nameRefreshStatus" class="student-meta" role="status"></span><button type="button" id="btnFlush" aria-label="まとめて保存（未送信の差分をGASへ一括反映）" title="未送信の差分をまとめてGASへ保存">まとめて保存</button> <div class="hint">
+  <header class="screen-header">
+    <nav aria-label="画面の移動" class="wrap scoring-navigation"><h1 id="screenTitle">turret 採点</h1> <a id="scoringSettingsLink" class="navigation-link" hidden target="_blank" rel="noopener">管理画面</a> <a id="scoringOperationLink" class="navigation-link" hidden target="_blank" rel="noopener">運用スプレッドシート</a> <button id="openRuleBuilder" type="button">採点テンプレ</button> <button id="refreshNamesBtn" type="button" class="btn--xs" disabled title="名前の自動表示を設定・修復（初回・異常時のみ）">名前の自動表示</button><button type="button" class="context-help" aria-label="名前の自動表示の説明" data-help-title="名前の自動表示" data-help-body="既存フォームへの初回設定や、名前の数式を消したときの修復に使います。設定後は回答のクラスとメールアドレスで生徒一覧を参照し、スプシを閉じていても名前を自動表示します。通常は押す必要はありません。名簿と異なる既存名や独自数式がある場合は、変更せず該当行を案内します。回答・採点・コメントは保持します。未照合の場合は生徒一覧を確認してください。">?</button><span id="nameRefreshStatus" class="student-meta" role="status"></span><button type="button" class="primary" id="btnFlush" aria-label="まとめて保存（未送信の差分をGASへ一括反映）" title="未送信の差分をまとめてGASへ保存">まとめて保存</button> <div class="hint">
           キー操作
           <span class="popover-container">
             <button type="button" class="help-icon" aria-label="ショートカットの説明" aria-expanded="false" aria-controls="help-keys">?</button>
@@ -700,8 +131,10 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
             </div>
           </span>
         </div></nav>
+  </header>
+  <main class="wrap">
     <!-- 上段：生徒文（コンパクト表示） -->
-    <section class="frame top" aria-label="生徒の提出内容">
+    <section class="card top" aria-label="生徒の提出内容">
       <div class="student-bar">
         <div class="student-name" id="studentName">生徒名：-</div>
         <div class="student-meta">行: <span id="rowIndex">-</span> / ヘッダ: <span id="headerRowIndex">-</span></div>
@@ -719,13 +152,13 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
 
       <div id="targetListError" class="student-meta" role="alert" style="color:var(--red);overflow-wrap:anywhere" hidden></div>
       <div id="duplicateStatus" class="duplicate-status" role="status"></div>
-      <div class="answers" id="answers" aria-label="回答表示（スクロール）">
+      <div class="answers inset-panel" id="answers" aria-label="回答表示（スクロール）">
       </div>
     </section>
 
     <!-- 下段：採点型紙 -->
     <section class="bottom" aria-label="採点入力エリア">
-      <div class="score-sheet" role="group" aria-label="採点指標と得点入力">
+      <div class="card score-sheet" role="group" aria-label="採点指標と得点入力">
         <div class="score-sheet-left">
           <div class="score-grid" id="scoreGrid">
             <!-- 5枠：採点入力列 -->
@@ -761,13 +194,13 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
         </div>
 
         <!-- ルール表示パネル -->
-        <div class="rules-panel" aria-label="現在のテンプレ条件">
+        <div class="rules-panel inset-panel" aria-label="現在のテンプレ条件">
           <div class="rules-panel-title" id="rulesPanelTitle">現在のテンプレ条件</div>
           <div id="rulesSummary"></div>
         </div>
 
         <!-- 講評（定型）を常時表示（最大3枠） -->
-        <div class="advice-bar" aria-label="講評・改善点（最大3枠）" style="grid-column: 1 / -1;">
+        <div class="advice-bar" aria-label="講評・改善点（最大3枠）">
           <div class="advice-row" data-ruleout-row="0">
             <div class="advice-label" id="ruleOutLabel1">講評・改善点</div>
             <input id="ruleOutInput1" class="advice-text" type="text" placeholder="「再評価」ボタンで講評を生成します（必要なら編集）" />
@@ -784,7 +217,7 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
             <button id="reapplyRulesBtn3" type="button" class="advice-chip" title="この枠を再評価（ルール）">🔄</button>
           </div>
         </div>
-        <div class="save-status" style="grid-column:1 / -1;display:flex;align-items:center;justify-content:flex-end;gap:6px">
+        <div class="save-status">
           <div id="statusText" class="status-inline" aria-live="polite">状態: 初期化中...</div>
           <button type="button" class="context-help" aria-label="採点入力の保存の説明" data-help-title="採点入力の保存" data-help-body="入力はブラウザーの下書きにも保持され、約60秒ごとにシートへ自動保存します。画面下の保存状態を確認してください。列チェックは点数の編集をロックします。">?</button>
         </div>
@@ -795,17 +228,15 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
     <!-- 設定モーダル -->
     <div id="settingsModal" class="modal" aria-hidden="true" style="display:none;">
       <div class="modal-backdrop" data-close="1" aria-hidden="true"></div>
-      <section id="settingsPanel" class="frame modal-content" aria-label="設定" role="dialog" aria-modal="true" aria-describedby="settingsDesc">
+      <section id="settingsPanel" class="modal-content" aria-label="設定" role="dialog" aria-modal="true" aria-describedby="settingsDesc">
         <div class="modal-top">
-          <h2 style="margin:0; font-size:16px;">設定<button type="button" class="context-help" aria-label="採点設定の適用範囲の説明" data-help-title="採点設定の適用範囲" data-help-body="回答先は管理画面の登録から取得します。列・採点枠の設定は全クラス共通です。">?</button></h2>
+          <h2>設定<button type="button" class="context-help" aria-label="採点設定の適用範囲の説明" data-help-title="採点設定の適用範囲" data-help-body="回答先は管理画面の登録から取得します。列・採点枠の設定は全クラス共通です。">?</button></h2>
           <button id="closeSettingsBtn" type="button" class="modal-close" aria-label="設定を閉じる" title="閉じる">×</button>
         </div>
-        <div class="settings-row"><label for="screenTitleInput">画面タイトル（このブラウザのみ）</label><input id="screenTitleInput" type="text" maxlength="80" autocomplete="off"></div>
-        <div id="settingsDesc" style="font-size:12px; color:var(--muted); margin:6px 0 10px;">
+        <p id="settingsDesc" class="muted">
           採点対象・列設定・講評ルールなどを変更します。
-        </div>
-
-
+        </p>
+        <div class="settings-row"><label for="screenTitleInput">画面タイトル（このブラウザのみ）</label><input id="screenTitleInput" type="text" maxlength="80" autocomplete="off"></div>
           <p id="columnSettingsNotice" class="settings-mini" role="status" hidden>列設定を変更するには、対象の回答を読み込んでください。</p>
           <div class="settings-row"><label for="lessonDateHeader">授業日の列（重複判定）<button type="button" class="context-help" aria-label="重複回答の判定の説明" data-help-title="重複回答の判定" data-help-body="同じ生徒・クラス・授業日の回答を比較します。授業日が不明な回答と未確認の重複は返却を保留します。比較画面で採用する回答を選んでください。">?</button></label><select id="lessonDateHeader"></select></div>
           <div class="settings-row">
@@ -822,12 +253,7 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
               </span>
             </label>
 
-            <div class="settings-grid5">
-              <div style="grid-column:1 / span 1;">
-                <input id="headerRowInput" type="number" min="1" placeholder="1" />
-              </div>
-              <div style="grid-column:2 / span 4;"></div>
-            </div>
+            <input id="headerRowInput" class="ctrl--xs" type="number" min="1" placeholder="1" />
           </div>
 
           <div class="settings-row">
@@ -843,12 +269,7 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
               </span>
             </label>
 
-            <div class="settings-grid5">
-              <div style="grid-column:1 / span 2;">
-                <select id="nameHeaderSelect"></select>
-              </div>
-              <div style="grid-column:3 / span 3;"></div>
-            </div>
+            <select id="nameHeaderSelect"></select>
           </div>
 
           <div class="settings-row">
@@ -889,7 +310,7 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
           </div>
 
           <!-- 文字数は本文ヘッダに常時表示（設定不要） -->
-            <div style="border-top:1px solid var(--line-soft); margin:12px 0;"></div>
+            <hr class="settings-divider">
 
             <div class="settings-row">
               <label>
@@ -942,7 +363,7 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
                 </span>
               </label>
 
-              <div class="settings-grid5" id="ruleOutputColsGrid">
+              <div class="settings-grid5 outputs" id="ruleOutputColsGrid">
                 <div>
                   <label for="ruleOutCol1Input" class="settings-mini" id="ruleOutName1">（枠1）</label>
                   <select id="ruleOutCol1Input" style="width:100%;"></select>
@@ -955,7 +376,6 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
                   <label for="ruleOutCol3Input" class="settings-mini" id="ruleOutName3">（枠3）</label>
                   <select id="ruleOutCol3Input" style="width:100%;"></select>
                 </div>
-                <div style="grid-column:4 / span 2;"></div>
               </div>
             </div>
 
@@ -971,7 +391,7 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
                   </div>
                 </span>
               </label>
-              <div class="settings-grid5">
+              <div class="settings-grid5 outputs">
                 <div style="display:flex; align-items:center; gap:6px;">
                   <input id="ruleOutEnable1" type="checkbox" />
                   <span class="settings-mini">1</span>
@@ -984,63 +404,64 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
                   <input id="ruleOutEnable3" type="checkbox" />
                   <span class="settings-mini">3</span>
                 </div>
-                <div style="grid-column:4 / span 2;"></div>
               </div>
             </div>
             <div id="ruleOutSaveWarn" style="grid-column: 1 / -1; font-size:11px; color:var(--amber); margin-top:-4px; display:none;"></div>
-            <div style="margin-top: 12px;"></div>
-            <label for="ruleTemplateSelect">ルールテンプレ<button type="button" class="context-help" aria-label="ルールテンプレの説明" data-help-title="ルールテンプレ" data-help-body="保存済みのテンプレートから1件を選びます。点数の入力に応じて講評を作成します。選択後は設定を保存してください。">?</button></label>
-            <div style="display:flex; gap:4px; align-items:center;">
-              <select id="ruleTemplateSelect" title="自動講評に使うルールテンプレを選択" style="padding:4px 6px; flex:1;">
-                <option value="">読み込み中...</option>
-              </select>
-              <button id="reloadTemplatesBtn" type="button" style="padding:4px 8px; display:none;" title="テンプレ一覧を再読み込み">再読み込み</button>
+            <div class="settings-row">
+              <label for="ruleTemplateSelect">ルールテンプレ<button type="button" class="context-help" aria-label="ルールテンプレの説明" data-help-title="ルールテンプレ" data-help-body="保存済みのテンプレートから1件を選びます。点数の入力に応じて講評を作成します。選択後は設定を保存してください。">?</button></label>
+              <div class="settings-actions">
+                <select id="ruleTemplateSelect" title="自動講評に使うルールテンプレを選択">
+                  <option value="">読み込み中...</option>
+                </select>
+                <button id="reloadTemplatesBtn" type="button" style="display:none;" title="テンプレ一覧を再読み込み">再読み込み</button>
+              </div>
             </div>
 
-            <label>ルール編集</label>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button id="ensureRuleSheetsBtn" type="button">採点テンプレシートを準備</button>
-              <button id="openRulesBtn" class="navigation-link" type="button">ルール（設定用スプシ）を開く</button>
+            <div class="settings-row">
+              <label>ルール編集</label>
+              <div class="settings-actions">
+                <button id="ensureRuleSheetsBtn" type="button">採点テンプレシートを準備</button>
+                <button id="openRulesBtn" class="navigation-link" type="button">ルール（設定用スプシ）を開く</button>
+              </div>
             </div>
 
-            <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--line-soft); margin-bottom:8px;">
-              <button id="saveConfigBtn" type="button">設定を保存</button>
+            <div class="settings-section settings-actions">
+              <button id="saveConfigBtn" class="primary" type="button">設定を保存</button>
               <span id="settingsStatus" style="font-size:12px; margin-left:8px; color:var(--muted);"></span>
             </div>
-            <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--line-soft);">
-              <div style="font-size:13px; font-weight:900; margin-bottom:8px;">採点設定のエクスポート/インポート</div>
+            <section class="settings-section">
+              <h3>採点設定のエクスポート/インポート</h3>
               <p class="muted">保存済みの設定をJSONファイルに保存します。編集中の設定は先に「設定を保存」で保存してください。テンプレート本体は別のテンプレパックに含まれます。</p>
-              <div style="display:flex; gap:8px;">
+              <div class="settings-actions">
                 <button id="exportConfigBtn" type="button">エクスポート</button>
                 <button id="importConfigBtn" type="button">インポート</button>
                 <button id="restoreConfigBtn" type="button">インポート前に復元</button>
               </div>
               <input id="importConfigFileInput" type="file" accept=".json,.txt,application/json,text/plain" style="display:none;" />
-              <div id="exportResult" style="margin-top:8px; font-size:12px; color:var(--muted); display:none; white-space:pre-wrap; word-break:break-all;"></div>
-            </div>
-            <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--line-soft);">
-              <div style="font-size:13px; font-weight:900; margin-bottom:8px;">テンプレパックのエクスポート/インポート</div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <div id="exportResult" class="settings-feedback" style="display:none;"></div>
+            </section>
+            <section class="settings-section">
+              <h3>テンプレパックのエクスポート/インポート</h3>
+              <div class="settings-actions">
                 <button id="exportTemplatePackBtn" type="button">テンプレパックをエクスポート</button>
                 <button id="importTemplatePackBtn" type="button">テンプレパックをインポート</button>
               </div>
               <input id="importTemplatePackFileInput" type="file" accept=".json,.txt,application/json,text/plain" style="display:none;" />
-              <div id="templatePackResult" style="margin-top:8px; font-size:12px; color:var(--muted); display:none; white-space:pre-wrap; word-break:break-all;"></div>
-            </div>
+              <div id="templatePackResult" class="settings-feedback" style="display:none;"></div>
+            </section>
           </div>
       </section>
     </div>
 
-  </div>
-
+  </main>
 
 <dialog id="comparisonDialog" class="integration-dialog" aria-labelledby="comparisonTitle">
  <header><h2 id="comparisonTitle">同じ授業日の回答を比較</h2><button id="comparisonClose" type="button">閉じる</button></header>
  <p>シートに保存済みの回答・評価です。返却済みの投稿は残し、新しく採用した回答を追加で返却します。</p>
- <label for="compareResponse">右側に表示する回答</label><select id="compareResponse"></select><button type="button" id="comparisonJump">比較先の採点に移動</button>
- <div class="comparison-grid"><section id="comparisonLeft"></section><section id="comparisonRight"></section></div>
+ <div class="settings-actions"><label for="compareResponse">右側に表示する回答</label><select id="compareResponse"></select><button type="button" id="comparisonJump">比較先の採点に移動</button></div>
+ <div class="comparison-grid"><section class="inset-panel" id="comparisonLeft"></section><section class="inset-panel" id="comparisonRight"></section></div>
  <fieldset><legend>返却に採用する回答（同日に複数の授業があれば複数選択）</legend><div id="adoptionChoices"></div></fieldset>
- <p id="comparisonMessage" role="status"></p><button type="button" id="comparisonAdopt">選択した回答を採用</button><button type="button" id="comparisonHold">採用判断を保留に戻す</button>
+ <p id="comparisonMessage" role="status"></p><div class="settings-actions"><button type="button" class="primary" id="comparisonAdopt">選択した回答を採用</button><button type="button" id="comparisonHold">採用判断を保留に戻す</button></div>
 </dialog>
 <dialog id="ruleBuilderDialog" class="integration-dialog" aria-label="採点テンプレ"><header><h2>採点テンプレ</h2><button type="button" id="closeRuleBuilder">閉じる</button></header><iframe id="ruleBuilderFrame" title="採点テンプレの編集"></iframe></dialog>
   <script>
@@ -1097,7 +518,7 @@ button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px sol
         } else if (type === 'local' || type === 'dirty') {
           color = 'var(--amber)'; // ローカル保存済み（未送信）
         } else if (type === 'ok') {
-          color = 'var(--teal)'; // 保存済み（すべて送信済み）
+          color = 'var(--green)'; // 保存済み（すべて送信済み）
         } else if (type === 'info') {
           color = 'var(--muted)'; // 情報表示
         }
@@ -3791,33 +3212,53 @@ function initHelpPopovers_() {
 <template id="ruleBuilderTemplate"><!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_blank">
 <style>
-*{box-sizing:border-box}body{font:14px/1.5 system-ui,sans-serif;margin:12px;color:var(--ink);background:var(--paper)}fieldset{border:0;padding:0;margin:0;min-width:0}button,input,select,textarea,a.link{font:inherit;color:var(--ink);border:1px solid var(--control-line);border-radius:6px;padding:6px 9px;background:var(--input-bg)}button,a.link{cursor:pointer;font-weight:700}button:hover{background:var(--wash)}button.primary,a.link{background:var(--teal);color:var(--on-accent);text-decoration:none}button:disabled{opacity:.5;cursor:wait}input::placeholder,textarea::placeholder{color:var(--placeholder)}input:focus-visible,textarea:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline-offset:1px}input[type=checkbox]{accent-color:var(--teal)}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.toolbar select{min-width:160px;max-width:100%}.toolbar label{display:flex;align-items:center;gap:5px}.toolbar input.name{width:190px}.panel{background:var(--white);border:1px solid var(--line);border-radius:4px;padding:12px;margin:12px 0}summary{cursor:pointer;font-weight:700}.domains,.scores{display:flex;flex-wrap:wrap;gap:8px}.domains label,.scores label{display:grid;gap:4px}.domains input{width:140px}.scores input{width:84px}.scroll{overflow:auto;max-height:48vh;border:1px solid var(--line)}table{border-collapse:separate;border-spacing:0;min-width:1080px;width:100%;background:var(--white)}th{position:sticky;top:0;background:var(--wash);z-index:1;white-space:nowrap;font-size:12px}td,th{padding:5px;border-bottom:1px solid var(--line);vertical-align:top}td input[type=text]{width:80px}td textarea{width:170px;min-height:62px;resize:vertical}td.actions{min-width:125px}td.actions button{padding:2px 6px;margin:1px}td.number{font-size:12px;min-width:60px}#status{white-space:pre-wrap;overflow-wrap:anywhere;min-height:24px}#status.error{color:var(--red)}#issues{padding-left:22px}#issues li{margin:7px 0;white-space:pre-wrap}.error{color:var(--red)}.warning{color:var(--amber)}.muted{color:var(--muted);font-size:12px}#aiText,#pasteText,#draftText{width:100%;min-height:150px}#previewResult{white-space:pre-wrap;overflow-wrap:anywhere}.help{border-radius:50%;min-width:32px}dialog{width:min(700px,95vw);max-height:90vh;border:1px solid var(--line);border-radius:4px;color:var(--ink);background:var(--white)}dialog::backdrop{background:var(--backdrop)}[hidden]{display:none!important}@media(max-width:500px){body{margin:8px}.toolbar{gap:6px}.scroll{max-height:55vh}.domains input{width:125px}td.number{position:sticky;left:0;background:var(--white)}h3{font-size:15px}}
-
-button.help-icon,button.context-help{display:inline-flex;align-items:center;justify-content:center;flex:none;width:18px;height:18px;min-width:18px;padding:0;margin:0 0 0 6px;border:1px solid var(--line);border-radius:50%;background:var(--wash);color:var(--muted);font-size:12px;line-height:1;font-weight:bold;cursor:help;vertical-align:middle}
-button.help-icon:hover,button.context-help:hover{background:var(--control-line);color:var(--ink)}
-button.help-icon:focus-visible,button.context-help:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.context-tooltip{position:fixed;z-index:10000;width:max-content;max-width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:12px;background:var(--white);color:var(--ink);border:1px solid var(--line);border-radius:4px;box-shadow:0 4px 12px var(--shadow);font-size:13px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
-.context-tooltip.rich-help{white-space:normal}.context-tooltip[hidden]{display:none!important}.context-tooltip h4{margin:0 0 6px;font-size:13px}.context-tooltip p{margin:6px 0;line-height:1.5}
+body{padding:var(--space-4)}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+.toolbar{display:flex;gap:var(--space-2);align-items:center;flex-wrap:wrap;margin-bottom:var(--space-3)}
+.toolbar select{min-width:160px;max-width:100%}
+.toolbar label{display:flex;align-items:center;gap:var(--space-2);max-width:100%;white-space:nowrap}
+.toolbar input.name{width:min(190px,100%)}
+.card{padding:var(--space-3);margin-block:var(--space-3)}
+summary{cursor:pointer;font-weight:650}
+.scores{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-block:var(--space-2)}
+.scores label{display:grid;gap:var(--space-1)}
+.scores input{width:84px}
+.scroll{overflow:auto;max-height:48vh;margin-bottom:var(--space-2);border:1px solid var(--line);border-radius:var(--radius-control)}
+table{border-collapse:separate;border-spacing:0;min-width:1080px;width:100%;background:var(--white)}
+th{position:sticky;top:0;background:var(--field-bg);color:var(--muted);z-index:1;white-space:nowrap;font-size:12px}
+td,th{padding:var(--space-1);border-bottom:1px solid var(--line);vertical-align:top}
+td.actions{min-width:125px}
+td.actions button{min-height:var(--control-compact);padding:var(--space-1) var(--space-2);margin:1px}
+td.number{font-size:12px;min-width:60px}
+#status{white-space:pre-wrap;overflow-wrap:anywhere;min-height:var(--space-6)}
+#issues{padding-left:var(--space-6)}
+#issues li{margin-block:var(--space-2);white-space:pre-wrap}
+.error{color:var(--red)}.warning{color:var(--amber)}.muted{color:var(--muted);font-size:13px}
+#aiText,#pasteText,#draftText{width:100%;min-height:150px}
+#previewResult{white-space:pre-wrap;overflow-wrap:anywhere}
+button.context-help{margin-inline-start:var(--space-1)}
+dialog{width:min(700px,calc(100vw - var(--space-6)))}
+@media(max-width:520px){body{padding:var(--space-2)}.scroll{max-height:55vh}td.number{position:sticky;left:0;background:var(--white)}}
 </style></head><body>
 <style>
 .policies{display:flex;flex-wrap:wrap;gap:12px;padding-top:10px}.policy{display:grid;gap:5px;min-width:145px}.policy input{width:160px}.policy-error{font-size:12px;color:var(--red);max-width:180px}.grid-toolbar{margin-top:12px}.grid-toolbar button{font-weight:500}#ruleGrid{border-collapse:collapse;table-layout:fixed;min-width:1350px}#ruleGrid td,#ruleGrid th{border:1px solid var(--line)}#ruleGrid th{height:38px;padding:5px;text-align:left}#ruleGrid th:first-child{width:72px}#ruleGrid th:nth-child(n+2):nth-child(-n+6){width:86px}#ruleGrid th:nth-child(n+7):nth-child(-n+9){width:185px}#ruleGrid th:nth-child(n+10):nth-child(-n+13){width:56px;text-align:center}#ruleGrid th:last-child{width:146px}#ruleGrid td.grid-cell{padding:0;position:relative;vertical-align:stretch;background:var(--input-bg)}#ruleGrid .grid-cell textarea{display:block;width:100%;min-height:64px;height:100%;margin:0;padding:8px;border:0;border-radius:0;resize:none;background:transparent;outline:none;box-shadow:none;caret-color:transparent;font-weight:400;line-height:1.5;overflow:auto}#ruleGrid .grid-cell.is-selected{background:var(--wash)}#ruleGrid .grid-cell.is-active{box-shadow:inset 0 0 0 2px var(--focus)}#ruleGrid .grid-cell.is-editing{box-shadow:inset 0 0 0 2px var(--teal);background:var(--input-bg)}#ruleGrid .grid-cell.is-editing textarea{caret-color:auto}#ruleGrid .grid-cell textarea:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}#ruleGrid .flag{text-align:center;vertical-align:middle;padding:8px 0}#ruleGrid .number{white-space:pre-line;vertical-align:middle}#ruleGrid .actions{vertical-align:middle}#ruleGrid .actions button{font-size:12px}#ruleGrid tr.disabled-rule .grid-cell{opacity:.6}
 </style>
 <fieldset id="work">
 <div class="toolbar"><select id="templateSelect" aria-label="編集するテンプレート"></select><button id="newTemplate">新規</button><button id="duplicateTemplate">複製</button><button id="help" aria-label="書き方とAI向け説明">書き方・AIへの依頼文</button><button type="button" class="context-help" aria-label="テンプレートの編集の説明" data-help-title="テンプレートの編集" data-help-body="新規作成または複製して編集し、「シートに保存」で反映します。選択を変えても編集中の内容は保持します。再読込すると未保存の内容を破棄します。">?</button></div>
-<div class="toolbar"><button id="save" class="primary">シートに保存</button><button id="reload">シートから再読込</button><a id="sheetLink" class="link" target="_blank" rel="noopener">スプシを開く</a></div>
+<div class="toolbar"><button id="save" class="primary">シートに保存</button><button id="reload">シートから再読込</button><a id="sheetLink" class="navigation-link" target="_blank" rel="noopener">スプシを開く</a></div>
 <div id="selected">
 <div class="toolbar"><label>名前 <input id="templateName" class="name" maxlength="100"></label><button id="deleteTemplate">削除</button></div>
-<details class="panel"><summary>点数の入力制限<button type="button" class="context-help" aria-label="入力制限の説明" data-help-title="点数の入力制限" data-help-body="初期値は制限なしで、0・負数・小数を含む数値を入力できます。「一覧から」を選ぶと 1,2,3 のように指定した点数だけを使います。未使用の枠は採点画面の列設定で指定します。制限はこの画面で設定し、テンプレJSONにも含まれます。">?</button></summary><div id="scorePolicies" class="policies"></div></details>
+<details class="card"><summary>点数の入力制限<button type="button" class="context-help" aria-label="入力制限の説明" data-help-title="点数の入力制限" data-help-body="初期値は制限なしで、0・負数・小数を含む数値を入力できます。「一覧から」を選ぶと 1,2,3 のように指定した点数だけを使います。未使用の枠は採点画面の列設定で指定します。制限はこの画面で設定し、テンプレJSONにも含まれます。">?</button></summary><div id="scorePolicies" class="policies"></div></details>
 <div class="toolbar grid-toolbar"><button id="undo" disabled>元に戻す</button><button id="redo" disabled>やり直し</button><button id="clearCells">選択範囲を消去</button><button type="button" class="context-help" aria-label="表の操作の説明" data-help-title="表の操作" data-help-body="矢印・Tabで移動、文字入力で置き換えます。Enter・F2・ダブルクリックで編集し、編集中は改行も入力できます。Escは編集取消、Tabは確定して移動。Shift＋矢印で範囲選択し、コピー・貼り付け・Deleteで消去できます。元に戻すはCtrl／⌘＋Z、やり直しはCtrl／⌘＋Shift＋Zです。">?</button><span id="gridPosition" class="muted" aria-live="polite"></span></div>
 <div class="scroll"><table id="ruleGrid" role="grid" aria-label="採点ルールの条件と出力" aria-multiselectable="true"><thead><tr><th>順番<button type="button" class="context-help" aria-label="条件の優先順の説明" data-help-title="条件の優先順" data-help-body="上の行から評価し、出力1〜3それぞれで最初に一致する空欄でない文言を使います。行の「上」「下」で優先順位を変えられます。">?</button></th><th>枠1<button type="button" class="context-help" aria-label="枠の条件の説明" data-help-title="枠の条件" data-help-body="数値、&gt;1、&gt;=2、&lt;3、&lt;=2 を指定できます。空欄は条件なし。同じ行の条件はすべて満たす必要があります。点数未入力と0は区別します。">?</button></th><th>枠2</th><th>枠3</th><th>枠4</th><th>枠5</th><th>出力1<button type="button" class="context-help" aria-label="出力の文言の説明" data-help-title="出力の文言" data-help-body="条件に一致したときの文言です。空欄なら次の行を調べます。一致する文言がなければ空欄にします。{枠1}〜{枠5} と {合計} で点数を差し込めます。">?</button></th><th>出力2</th><th>出力3</th><th>表示1<button type="button" class="context-help" aria-label="出力別表示の説明" data-help-title="条件一覧への表示" data-help-body="出力1〜3それぞれの条件を採点画面に表示するか指定します。チェックを外しても文言の生成・保存は続けます。">?</button></th><th>表示2</th><th>表示3</th><th>使用<button type="button" class="context-help" aria-label="ルールを使用の説明" data-help-title="ルールを使用" data-help-body="チェックした行を採点に使います。外すとその行を評価しません。">?</button></th><th>行の操作</th></tr></thead><tbody id="rules"></tbody></table></div>
 <div class="toolbar"><button id="addRule">行を追加</button><button id="copyTable">表をコピー</button><button id="showPaste">CSVを取り込む</button><button id="validate">ルールを検査</button></div>
-<details id="pastePanel" class="panel"><summary>CSVの貼り付け・読み込み<button type="button" class="context-help" aria-label="CSVの取り込みの説明" data-help-title="CSVの取り込み" data-help-body="1行目は列名のガイドです。見出しは取り込みません。その下に8列のデータを貼り付けてください。見出し付きCSVへの置き換えや、スプシからのコピーにも対応します。 確認して末尾に追加した後、シートに保存してください。">?</button></summary>
+<details id="pastePanel" class="card"><summary>CSVの貼り付け・読み込み<button type="button" class="context-help" aria-label="CSVの取り込みの説明" data-help-title="CSVの取り込み" data-help-body="1行目は列名のガイドです。見出しは取り込みません。その下に8列のデータを貼り付けてください。見出し付きCSVへの置き換えや、スプシからのコピーにも対応します。 確認して末尾に追加した後、シートに保存してください。">?</button></summary>
 
 <div class="toolbar"><label>CSVファイル <input id="csvFile" type="file" accept=".csv,text/csv"></label><label>文字コード <select id="csvEncoding"><option value="utf-8">UTF-8</option><option value="shift_jis">Shift_JIS（Excelなど）</option></select></label></div>
 <textarea id="pasteText" aria-label="枠1〜5・出力1〜3のCSV"></textarea>
 <button id="previewPaste">取り込み内容を確認</button><button id="appendPaste" disabled>末尾に追加</button><div id="pasteSummary" role="status"></div>
 <div id="pastePreview" class="scroll" hidden></div></details>
-<details class="panel"><summary>点数を入れて試す<button type="button" class="context-help" aria-label="文言の試算の説明" data-help-title="文言の試算" data-help-body="現在編集中のテンプレートに点数を入れて出力を確認します。シートへの保存や生徒への送信は行いません。">?</button></summary><div id="previewScores" class="scores"></div><button id="preview">試す</button><div id="previewResult" role="status"></div></details>
+<details class="card"><summary>点数を入れて試す<button type="button" class="context-help" aria-label="文言の試算の説明" data-help-title="文言の試算" data-help-body="現在編集中のテンプレートに点数を入れて出力を確認します。シートへの保存や生徒への送信は行いません。">?</button></summary><div id="previewScores" class="scores"></div><button id="preview">試す</button><div id="previewResult" role="status"></div></details>
 </div>
 </fieldset>
 <div id="status" role="status" aria-live="polite"></div><ul id="issues"></ul>

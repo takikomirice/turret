@@ -87,7 +87,7 @@ for(const [page,file] of [[undefined,'Setting'],['settings','Setting'],['scoring
  c.Session.getActiveUser=()=>({getEmail:()=> 'other@example.com'});assert.throws(()=>c.doGet({parameter:{page}}),/本人/);
 });
 
-test('scoring and standalone template editor share HTML and palette without a sidebar',()=>{
+test('scoring and the template editor receive the common styles in each document',()=>{
  const {c}=adminEnvironment();c.ScriptApp.getScriptId=()=> 'current';
  c.Session.getActiveUser=c.Session.getEffectiveUser=()=>({getEmail:()=> 'owner@example.com'});
  c.HtmlService={createHtmlOutputFromFile:name=>({content:fs.readFileSync(name+'.html','utf8'),getContent(){return this.content;},setContent(value){this.content=value;return this;},setTitle(){return this;}})};
@@ -103,7 +103,7 @@ test('scoring and standalone template editor share HTML and palette without a si
  assert.equal(dedicated.split(theme).length-1,1);assert.match(dedicated,/採点テンプレ作成/);assert.match(dedicated,/id="templateSelect"/);assert.doesNotMatch(dedicated,/<iframe|id="sheetSelect"|rule-sidebar/);
  assert.doesNotMatch(fs.readFileSync('Administration.gs','utf8'),/showSidebar/);
  c.HtmlService.createHtmlOutputFromFile=()=>({getContent:()=>'<head></head>'});
- assert.throws(()=>c.createAppHtmlOutput_('Scoring'),/共通配色/);
+ assert.throws(()=>c.createAppHtmlOutput_('Scoring'),/共通スタイル/);
 });
 
 test('scoring menu preserves the verified deployment and adds the scoring route',()=>{
