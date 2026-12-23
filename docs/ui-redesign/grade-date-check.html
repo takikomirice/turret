@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>成績出力 ｜ 授業日の確認（操作モック）</title>
+<style>
+:root{--ink:#18263f;--muted:#5d6b80;--line:#dde3ed;--blue:#364fd2;--pale:#eef2ff;--green:#087556}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fb;color:var(--ink);font:14px/1.55 "Segoe UI","Yu Gothic UI",Meiryo,sans-serif}
+button,input{font:inherit;color:inherit;border-radius:8px;border:1px solid #b0bbcd;background:white;padding:8px 14px}
+button{font-weight:600;cursor:pointer;min-height:40px;white-space:nowrap}
+button:hover:enabled{color:var(--blue);border-color:var(--blue);background:var(--pale)}
+.primary,.primary:hover:enabled{color:white;background:var(--blue);border-color:var(--blue)}
+.primary:hover:enabled{background:#293db7}
+button:disabled{background:#e9edf4;border-color:#e9edf4;color:#687587;cursor:default}
+.link{color:var(--blue);border-color:transparent;background:none;padding:4px 8px;min-height:32px}
+:focus-visible{outline:3px solid #748cff;outline-offset:2px}
+header{background:white;border-bottom:1px solid var(--line)}
+.wrap,main{max-width:1180px;margin:auto;padding:0 28px}
+.row,.wrap,.group{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.wrap,.row{justify-content:space-between}
+.wrap{min-height:64px}
+.brand{font-size:17px;font-weight:bold}
+.brand b{letter-spacing:.3px}
+.brand span{color:#b0bbcd;margin:0 10px}
+.demo{color:var(--muted);font-size:13px}
+nav{display:flex;align-items:center;gap:12px;color:var(--muted);margin:24px 0;overflow:auto;white-space:nowrap}
+nav b{color:var(--blue)}
+nav span{color:#8c9bb1}
+h1,h2,p{margin:0}
+h1{font-size:25px;letter-spacing:.03em}
+h2{font-size:17px}
+p,small{color:var(--muted)}
+small{font-size:13px}
+section{margin:20px 0;background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 12px #1423490a}
+.pad{padding:18px 22px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}
+.stat{display:flex;align-items:center;gap:10px;background:white;min-height:72px;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.stat b{margin-left:auto;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.stat small{margin-left:-6px}
+.blank{--tone:#a32831;--bg:#ffe3e4}
+.off{--tone:#7c5800;--bg:#fff2b9}
+.future{--tone:#6438aa;--bg:#efe5ff}
+.dup{--tone:#944111;--bg:#ffdfc2}
+.dot{width:12px;height:12px;border-radius:4px;background:var(--bg);border:1px solid color-mix(in srgb,var(--tone) 45%,white);flex-shrink:0}
+.tag{display:inline-block;color:var(--tone);background:var(--bg);padding:3px 9px;border-radius:6px;font-size:13px;font-weight:600;white-space:nowrap}
+.scroll{overflow:auto}
+table{border-collapse:collapse;text-align:left;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{padding:12px 16px;border-top:1px solid var(--line)}
+th{background:#f6f8fb;font-weight:600;color:var(--muted);font-size:13px}
+th:first-child,td:first-child{padding-left:22px}
+tr:hover td{background:#f8faff}
+.actions{border-top:1px solid var(--line);background:#fcfdff;border-radius:0 0 16px 16px}
+#status{color:var(--green);font-weight:600}
+#sheet table{font-size:14px}
+#sheet :is(td,th){border-right:1px solid var(--line);padding:10px 14px}
+#sheet th:first-child,#sheet td:first-child{background:#f6f8fb;text-align:center;color:var(--muted)}
+#sheet .focus td:first-child{background:var(--pale);color:var(--blue);font-weight:bold}
+#sheet .focus td{background-color:#f7f9ff}
+#sheet td.date{padding:0;background:var(--bg,white);color:var(--tone,var(--ink))}
+#sheet .date button{width:100%;border:0;border-radius:0;color:inherit;background:transparent}
+#sheet .focus .date{box-shadow:inset 0 0 0 2px var(--blue)}
+#sheet .date button:hover{box-shadow:inset 0 0 0 2px #8195eb}
+#sheet .date button:focus-visible{outline-offset:-3px}
+#editor{border-top:1px solid var(--line);padding:18px 22px}
+#editor p{margin:6px 0 14px}
+#editor input{max-width:160px}
+#editor .group{gap:8px}
+.note{font-size:13px;margin:16px 0 30px;color:var(--muted)}
+dialog{color:inherit;border:0;padding:24px;border-radius:16px;width:min(460px,94%);box-shadow:0 20px 70px #07163133}
+dialog::backdrop{background:#10203f60}
+dialog p{margin:16px 0}
+dialog .group{justify-content:flex-end;margin-top:24px}
+.summary{background:#f5f7fb;padding:14px;border-radius:8px;line-height:2;white-space:pre-line}
+.done{padding:32px 22px;color:var(--green);font-weight:600}
+[hidden]{display:none!important}
+@media(max-width:760px){
+ .wrap,main{padding:0 14px}.wrap{gap:3px;padding-block:10px}.demo{font-size:12px}.brand{font-size:15px}
+ nav{font-size:12px;margin:16px 0;gap:6px}h1{font-size:21px}
+ .stats{grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0}.stat{min-height:50px;padding:6px 10px;font-size:13px;gap:7px}.stat b{font-size:18px}
+ .pad,#editor{padding:14px}.group{gap:6px}
+ .actions button{flex:1}.actions .group{width:100%}
+ #checks table,#checks tbody{display:block;white-space:normal}
+ #checks thead{display:none}
+ #checks tr{display:grid;grid-template-columns:1fr auto;border-top:1px solid var(--line);padding:12px 14px;gap:6px 4px;align-items:center}
+ #checks td{border:0;padding:0}#checks td:nth-child(2){grid-column:1;grid-row:1;font-weight:bold}
+ #checks td:first-child{grid-column:2;grid-row:1;text-align:right}
+ #checks td:nth-child(3),#checks td:nth-child(4){font-size:13px;color:var(--muted)}
+ #checks td:nth-child(4){grid-row:3}#checks td:nth-child(5){grid-row:4;grid-column:1/-1}
+ #checks td:last-child{grid-area:2/2/4/3;text-align:right}
+ #checks td:nth-child(3)::before{content:"提出 " }#checks td:nth-child(4)::before{content:"授業日 "}
+ #sheet :is(td,th){padding:6px;font-size:13px}
+ #sheet :is(td,th):nth-child(4){display:none}
+ #sheet .date button{padding-inline:8px}
+ #sheet tr td:nth-child(6){white-space:normal;min-width:180px}
+ #editor .group{align-items:center}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="brand"><b>turret</b><span>/</span>成績出力</div>
+ <div class="group"><span class="demo">操作モック ・ 架空データ</span><button class="link" onclick="location.reload()">最初に戻す</button></div>
+</div></header>
+<main>
+<nav>対象と期間 <span>›</span> 列の設定 <span>›</span> 授業予定 <span>›</span> <b id="step">出力前チェック</b> <span>›</span> <strong id="last">プレビュー</strong></nav>
+<div class="row">
+ <div><h1 id="title">授業日の確認</h1><p>1年A組　生物基礎　｜　2026年9月</p></div>
+ <div class="group" id="controls"></div>
+</div>
+<div id="stats" class="stats"></div>
+<section id="panel"></section>
+<div class="note">このモックの変更は画面内だけに反映されます。実際の回答シートの更新や生徒への送信はありません。</div>
+</main>
+<dialog id="confirmMark" aria-labelledby="confirmTitle">
+ <h2 id="confirmTitle">回答シートに色を付けますか？</h2>
+ <p>対象のセルに色を付けます。日付の値は変わりません。</p>
+ <div class="summary" id="targets"></div>
+ <p>シートで直接直した授業日は、採点・返却・成績出力で共通して使います。再チェックすると、解決したセルの色が消えます。</p>
+ <div class="group"><button onclick="byId('confirmMark').close()">キャンセル</button><button class="primary" onclick="mark()">色を付けて開く</button></div>
+</dialog>
+<script>
+const byId=id=>document.getElementById(id);
+const labels={blank:'日付不明',off:'授業予定外',future:'提出日より後',dup:'同日重複'};
+const explain={blank:'空欄です。前後の投稿や回答内容を確認してください。',off:'授業予定にない日です。予定の変更があればそのまま残せます。',future:'授業日が提出日より後です。提出日時と照合してください。',dup:'同じ生徒の回答が重なっています。再提出なら使う回答を1件選べます。'};
+const lessons=['09/10','09/17','09/24'];
+const rows=[
+ [15,'09/10 14:34','青木 葵','09/10','顕微鏡の使い方を確認した。',3],
+ [16,'09/17 14:31','大野 凛','09/17','葉の裏側で気孔を観察できた。',4],
+ [17,'09/17 14:33','佐伯 陸','09/17','気孔の数を表と裏で比べた。',4],
+ [18,'09/17 14:35','青木 葵','','葉の裏に気孔が多い理由を考えた。',5],
+ [19,'09/17 14:37','石井 蓮','09/16','気孔と蒸散の関係が分かった。',4],
+ [20,'09/24 14:31','青木 葵','09/24','光の強さで気泡の数が変わった。',4],
+ [21,'09/24 14:35','大野 凛','09/25','光合成の実験で酸素を確認した。',5],
+ [22,'09/24 14:36','佐伯 陸','09/24','光を当てると気泡が増えた。',3],
+ [23,'09/24 14:40','佐伯 陸','09/24','追記。気泡が毎分5個から12個に増えた。',5]
+].map(([id,time,name,date,text,score])=>({id,time,name,date,text,score}));
+const sameDay=r=>rows.filter(x=>x.name===r.name&&x.date===r.date);
+let marked=false,current=18,changed=false,issues=[];
+function check(){
+ issues=[];
+ for(const r of rows){
+  let kind='';
+  if(!r.date)kind='blank';
+  else if(r.date>r.time.slice(0,5))kind='future';
+  else if(!lessons.includes(r.date)&&!r.extra)kind='off';
+  else if(sameDay(r).length>1&&!sameDay(r).some(x=>x.adopted))kind='dup';
+  if(kind)issues.push({r,kind});
+ }
+ changed=false;
+ byId('stats').innerHTML=Object.entries(labels).map(([k,label])=>'<div class="stat '+k+'"><span class="dot"></span>'+label+'<b>'+issues.filter(i=>i.kind===k).length+'</b><small>件</small></div>').join('');
+ list();
+}
+function list(){
+ const ready=!issues.length&&!changed;
+ byId('title').textContent='授業日の確認';
+ byId('stats').hidden=false;
+ byId('step').style.color='';byId('last').style.color='';
+ byId('controls').innerHTML='<button onclick="check()">再チェック</button>'+(issues.length?(marked?'<button class="primary" onclick="sheet(issues[0].r.id)">回答シートを開く</button>':'<button class="primary" onclick="confirmCells()">回答シートに色を付ける</button>'):'');
+ byId('panel').innerHTML='<div class="row pad"><h2>確認が必要な回答　'+issues.length+'件</h2><small>授業予定　'+lessons.join(' ・ ')+'</small></div>'+
+ (issues.length?'<div class="scroll" id="checks"><table><thead><tr><th>確認理由</th><th>生徒名</th><th>提出日時</th><th>授業日</th><th>回答の内容</th><th>回答シート</th></tr></thead><tbody>'+
+ issues.map(({r,kind})=>'<tr><td><span class="tag '+kind+'">'+labels[kind]+'</span></td><td>'+r.name+'</td><td>'+r.time+'</td><td>'+(r.date||'空欄')+'</td><td>'+r.text+'</td><td><button class="link" onclick="sheet('+r.id+')">D'+r.id+' を開く ↗</button></td></tr>').join('')+'</tbody></table></div>':'<div class="done">✓　確認が完了しました。成績のプレビューに進めます。</div>')+
+ '<div class="row pad actions"><p role="status">'+(changed?'回答を変更しました。再チェックして一覧を更新してください。':marked?'再チェックすると、解決したセルの色が消えます。':'セルを開くと、前後の回答を見ながら授業日を修正できます。')+'</p><button class="primary" onclick="preview()" '+(ready?'':'disabled')+'>出力プレビューへ →</button></div>';
+}
+function confirmCells(){
+ byId('targets').textContent='1年A組 ／ 回答 1 ／ 授業日（D列）\n対象 '+issues.length+'セル　'+issues.map(i=>'D'+i.r.id).join('、');
+ byId('confirmMark').showModal();
+}
+function mark(){
+ marked=true;byId('confirmMark').close();sheet(issues[0].r.id);
+}
+function sheet(id,message=''){
+ current=id;
+ const r=rows.find(x=>x.id===id),kind=issues.find(i=>i.r===r)?.kind;
+ byId('title').textContent='回答シート　／　回答 1';
+ byId('controls').innerHTML='<button class="link" onclick="list()">一覧に戻る</button>'+(marked?'':'<button onclick="confirmCells()">色を付ける</button>')+'<button class="primary" onclick="check()">再チェック</button>';
+ const next=issues.find(i=>i.r.id>id)||issues[0];
+ byId('panel').innerHTML='<div class="row pad"><h2>授業日　D'+id+'　'+r.name+'</h2><div class="group"><span id="status" role="status">'+message+'</span><button class="link" onclick="sheet('+next.r.id+')">次の確認セルへ ↓</button></div></div>'+
+ '<div class="scroll" id="sheet"><table><thead><tr><th></th><th>A　提出日時</th><th>B　氏名</th><th>C　クラス</th><th>D　授業日</th><th>E　振り返り</th><th>F　評価</th></tr></thead><tbody>'+
+ rows.map(x=>{
+  const flag=issues.find(i=>i.r===x)?.kind||'';
+  return '<tr class="'+(x===r?'focus':'')+'"><td>'+x.id+'</td><td>'+x.time+'</td><td>'+x.name+'</td><td>1年A組</td><td class="date '+(marked?flag:'')+'"><button aria-label="D'+x.id+' '+(labels[flag]||'授業日')+'" onclick="sheet('+x.id+')">'+(x.date||'空欄')+'</button></td><td>'+x.text+(x.adopted?'　✓ 採用':'')+(x.extra?'　予定外':'')+'</td><td>'+x.score+'</td></tr>';
+ }).join('')+'</tbody></table></div>'+
+ '<div id="editor"><div class="group"><b>D'+id+'　'+r.name+'</b>'+(kind?'<span class="tag '+kind+'">'+labels[kind]+'</span>':'')+'<span>'+r.text+'</span></div>'+
+ '<p>'+(message||explain[kind]||'授業日を確認してください。')+'</p>'+
+ '<div class="group"><label>授業日　<input type="date" min="2026-09-01" max="2026-09-30" id="date" value="'+(r.date?'2026-'+r.date.replace('/','-'):'')+'"></label>'+
+ '<button class="primary" onclick="save()">セルを更新</button><small>授業予定</small>'+lessons.map(d=>'<button onclick="byId(\'date\').value=\'2026-'+d.replace('/','-')+'\'">'+d+'</button>').join('')+
+ (kind==='off'?'<button onclick="save(\'extra\')">予定外として残す</button>':'')+
+ (kind==='dup'?'<button onclick="save(\'adopt\')">この回答を採用</button>':'')+'</div></div>';
+ const cell=document.querySelector('.focus .date');
+ const scroller=byId('sheet');
+ if(cell.getBoundingClientRect().right>scroller.getBoundingClientRect().right)scroller.scrollLeft=cell.offsetLeft-scroller.clientWidth/2;
+}
+function save(mode){
+ const r=rows.find(x=>x.id===current),field=byId('date');
+ if(mode==='adopt'&&sameDay(r).length>1){
+  sameDay(r).forEach(x=>x.adopted=x===r);
+ }else if(mode==='extra'&&r.date&&!lessons.includes(r.date)&&r.date<=r.time.slice(0,5)){
+  r.extra=true;
+ }else{
+  if(!field.reportValidity())return;
+  const date=field.value.slice(5).replace('-','/');
+  if(date!==r.date){
+   sameDay(r).forEach(x=>x.adopted=false);r.date=date;r.extra=false;
+   sameDay(r).forEach(x=>x.adopted=false);
+  }
+ }
+ changed=true;
+ sheet(current,'変更を反映しました。再チェックで色を更新します。');
+}
+function preview(){
+ byId('stats').hidden=true;
+ byId('title').textContent='出力プレビュー';
+ byId('step').style.color='inherit';byId('last').style.color='var(--blue)';
+ byId('controls').innerHTML='<button onclick="list()">確認に戻る</button>';
+ const dates=lessons.concat([...new Set(rows.filter(r=>r.extra).map(r=>r.date))].sort());
+ const names=[...new Set(rows.map(r=>r.name))].sort((a,b)=>a.localeCompare(b,'ja'));
+ byId('panel').innerHTML='<div class="pad"><h2>1年A組　評価</h2><p>未回答は空欄です。</p></div><div class="scroll"><table><thead><tr><th>氏名</th>'+dates.map(d=>'<th>'+d+(lessons.includes(d)?'':'（予定外）')+'</th>').join('')+'</tr></thead><tbody>'+
+ names.map(name=>'<tr><td>'+name+'</td>'+dates.map(d=>{
+  const matches=rows.filter(r=>r.name===name&&r.date===d);
+  return '<td>'+((matches.find(x=>x.adopted)||matches[0])?.score??'')+'</td>';
+ }).join('')+'</tr>').join('')+'</tbody></table></div><div class="pad">モックはここまでです。CSVの作成は行いません。</div>';
+}
+check();
+</script>
+</body>
+</html>

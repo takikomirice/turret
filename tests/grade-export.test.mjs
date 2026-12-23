@@ -101,6 +101,14 @@ test('compact preview omits long answer fields and keeps the same download revis
  assert.ok(JSON.stringify(review).length<JSON.stringify(full).length/4);
 });
 
+test('opening with a saved class filter still loads headers for a later class switch',()=>{
+ const e=scoringEnvironment(),base=plain(e.c.gradeDefault_().base);
+ e.sheets.set('対応表',new AdminSheet('対応表',[['元SS_ID','元シート名','クラス名','courseId','メモ'],[sourceId,'回答 1','授業A','course-a','']]));
+ base.classIds=['course-b'];
+ assert.ok(e.c.gradeReadData_(base,false).headers.includes('点数'));
+ assert.deepEqual(plain(e.c.gradeReadData_(base,true).responses),[]);
+});
+
 test('opening the console only reads answer headers and response details validate the current row',()=>{
  const e=scoringEnvironment();
  e.answer.rows[1][3]=0;e.answer.rows[1][6]='回答の本文';

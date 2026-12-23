@@ -39,6 +39,17 @@ test('class selection distinguishes all selected from no classes and captures pe
  e.selectors.set('[data-grade-class]:checked',[]);e.c.gradeReadInputs();assert.deepEqual(plain(e.g.profile.base.classIds),['__none__']);assert.equal(e.g.profile.base.start,'2026-09-01');
 });
 
+test('switching classes refreshes options for grades and leading fields without a reload',()=>{
+ const e=client();e.g.step=2;e.g.data.headers.push('発表点');
+ e.g.data.classes[0].headers=['授業日','点数'];e.g.data.classes[1].headers=['授業日','発表点'];
+ e.g.profile.base.classIds=['a'];
+ assert.doesNotMatch(e.c.renderGrades(),/発表点/);
+ e.g.profile.base.classIds=['b'];
+ const html=e.c.renderGrades();
+ assert.match(html,/value="発表点"/);assert.match(html,/value="field:発表点"/);
+ assert.doesNotMatch(html,/value="field:点数"/);assert.equal(e.calls.length,0);
+});
+
 test('failed autosave retains current inputs, dirty state and revision, then retry succeeds',async()=>{
  const e=client();e.g.profile.base.sort='number';e.c.gradeChanged();e.c.rpc=async()=>{throw Error('offline');};
  await assert.rejects(e.c.gradePersist(),/offline/);assert.equal(e.g.dirty,true);assert.equal(e.g.store.revision,'');assert.equal(e.g.profile.base.sort,'number');
@@ -56,9 +67,27 @@ test('autosave response cannot mark edits made during a pending request as saved
 test('named preset excludes scope by default while preserving the current working scope',async()=>{
  const e=client();e.g.profile.base.classIds=['a'];e.g.profile.base.start='2026-09-01';e.g.profile.base.end='2026-09-30';e.g.profile.base.sort='number';e.c.gradeChanged();e.element('gradePresetName','年間');
  await e.c.gradeAction('save-as',{});const saved=plain(e.backend.c.gradeReadStore_().value);
+ assert.equal(e.calls.length,1);assert.equal(e.g.dirty,false);
  assert.equal(saved.presets.length,1);assert.equal(saved.presets[0].name,'年間');assert.deepEqual(saved.presets[0].profile.base.classIds,[]);assert.equal(saved.presets[0].profile.base.start,'');
  assert.deepEqual(saved.draft.base.classIds,['a']);assert.equal(saved.draft.base.start,'2026-09-01');assert.equal(saved.presets[0].profile.base.sort,'number');
  e.g.profile.base.sort='name';e.c.gradeChanged();await e.c.gradePersist();assert.equal(e.backend.c.gradeReadStore_().value.presets[0].profile.base.sort,'number');
+});
+
+test('saving a scoped preset keeps the scope in both records',async()=>{
+ const e=client();e.g.remember=true;e.g.profile.base.classIds=['b'];e.element('gradePresetName','B組');
+ await e.c.gradeAction('save-as',{});
+ const saved=plain(e.backend.c.gradeReadStore_().value);
+ assert.deepEqual(saved.presets[0].profile.base.classIds,['b']);assert.deepEqual(saved.presets[0].profile,saved.draft);
+});
+
+test('empty lesson dates share the individual answer key and never create a class correction',async()=>{
+ const e=client(),r={courseId:'a',date:'',id:'row',fingerprint:'f'},issue={courseId:'a',type:'date',date:'',responses:[r]};
+ e.g.course='a';e.g.result={issues:[issue],responses:[r]};
+ assert.equal(e.c.gradeCorrectionKey('date-rule',issue),e.c.gradeCorrectionKey('answer-rule',r));
+ const draft={date:'2026-09-24',mode:'planned'};
+ assert.deepEqual(plain(e.c.gradeCorrectionRule('date-rule',issue,draft)),['answers',{id:'row',fingerprint:'f',to:draft.date,mode:'planned'}]);
+ const details={open:true,dataset:{},hasAttribute:()=>true,lastElementChild:{}};
+ await e.c.gradeOpenDetails(details);assert.equal(details.lastElementChild.innerHTML,'');
 });
 
 test('load preset makes an independent draft and saves it without changing the preset',async()=>{

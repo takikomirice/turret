@@ -69,7 +69,10 @@ function gradeBuild_(data, profile) {
   const responsesByCourse=new Map(),answerRules=new Map(),dateRules=new Map(),duplicateRules=new Map(),fieldRules=new Map();
   data.responses.forEach(function(r){const list=responsesByCourse.get(r.courseId)||[];list.push(r);responsesByCourse.set(r.courseId,list);});
   rules.answers.forEach(function(r){answerRules.set(r.id,r);});
-  rules.dates.forEach(function(r){dateRules.set(gradeKey_([r.courseId,r.from]),r);});
+  rules.dates.forEach(function(r){
+    // 旧設定で日付不明を特定の日に一括補正していても、回答ごとに再確認する。
+    if(r.from || !r.to)dateRules.set(gradeKey_([r.courseId,r.from]),r);
+  });
   rules.duplicates.forEach(function(r){duplicateRules.set(r.key,r);});
   rules.fields.forEach(function(r){fieldRules.set(r.key,r);});
   const selected=data.classes.filter(function(c){return !base.classIds.length || base.classIds.includes(c.id);});
@@ -96,7 +99,7 @@ function gradeBuild_(data, profile) {
       if(!gradeInPeriod_(r.date,base))return;
       if(!byEmail.has(r.email)){issues.push({type:'roster',courseId:course.id,message:'生徒一覧にない回答です。名簿を確認してください: '+r.email,response:r});return;}
       if(!rule && (!r.date || (base.mapping[course.id] && !calendarByDate.has(r.date) && !lessonsByDate.has(r.date)))){
-        const key=gradeKey_([course.id,original.date]);let issue=dateIssues.get(key);
+        const key=original.date?gradeKey_([course.id,original.date]):gradeKey_([course.id,'',original.id]);let issue=dateIssues.get(key);
         if(!issue){issue={type:'date',key:key,courseId:course.id,date:original.date,message:original.date?'ICSにない授業日です。扱いを選んでください。':'授業日が不明です。日付を指定するか、予定外として残してください。',responses:[]};dateIssues.set(key,issue);}
         issue.responses.push(original);
         return;
@@ -307,12 +310,18 @@ function gradeReadData_(base, strict, focusCourse) {
   getScoringTargets_(null,read).forEach(function(target){
     const mapping=mappings.get(makeMappingLookupKey_(target.spreadsheetId,target.sheetName)),courseId=gradeText_(mapping && mapping.courseId || target.courseId);
     if(focusCourse && courseId!==focusCourse)return;
-    if(base.classIds.length && courseId && !base.classIds.includes(courseId))return;
     if(!strict){
       const sheet=scoringBook_(read,target.spreadsheetId).getSheetByName(target.sheetName),width=sheet && sheet.getLastColumn();
-      if(width)sheet.getRange(1,1,1,width).getValues()[0].forEach(function(name){if(String(name)!==SCORING_MANAGEMENT_HEADER)headers.add(String(name));});
+      if(width){
+        const names=sheet.getRange(1,1,1,width).getValues()[0].map(String).filter(name=>name && name!==SCORING_MANAGEMENT_HEADER);
+        names.forEach(name=>headers.add(name));
+        // クラスを切り替えたときも、回答本体を読まずに列候補を更新できるようにする。
+        const course=classes.get(courseId);
+        if(course)course.headers=Array.from(new Set((course.headers||[]).concat(names)));
+      }
       return;
     }
+    if(base.classIds.length && courseId && !base.classIds.includes(courseId))return;
     const snapshot=scoringSnapshot_(read,target),values=snapshot.values;if(!values.length)return;
     const names=values[0].map(String),h=createHeaderMap_(names);names.forEach(function(n){if(n!==SCORING_MANAGEMENT_HEADER)headers.add(n);});
     if(!courseId){issues.push({type:'mapping',message:target.label+' のクラス対応を設定の「対応表」で指定してください。'});return;}
@@ -361,7 +370,13 @@ function gradeSave(payload) {
     }
     if(payload.action==='delete'){value.presets=value.presets.filter(function(p){return p.id!==payload.id;});}
     else {const profile=proposed || gradeValidate_(payload.profile);value.draft=profile;
-      if(payload.action==='preset'){const name=gradeText_(payload.name).trim();if(!name||name.length>100)throw new Error('プリセット名は1〜100文字で入力してください。');let preset=value.presets.find(function(p){return p.id===payload.id;});if(!preset){preset={id:Utilities.getUuid()};value.presets.push(preset);}Object.assign(preset,{name:name,profile:profile});}
+      if(payload.action==='preset'){
+        const name=gradeText_(payload.name).trim();if(!name||name.length>100)throw new Error('プリセット名は1〜100文字で入力してください。');
+        let preset=value.presets.find(function(p){return p.id===payload.id;});
+        if(!preset){preset={id:Utilities.getUuid()};value.presets.push(preset);}
+        preset.name=name;
+        preset.profile=payload.includeScope===false ? {...profile,base:{...profile.base,classIds:[],start:'',end:''}} : profile;
+      }
       else if(payload.action!=='draft')throw new Error('保存操作が不正です。');
     }
     const saved=gradeWriteStore_(value,current.revision,operation,records);
