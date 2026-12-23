@@ -42,9 +42,12 @@ test('回答への書き戻し失敗時も通知せず、次回復旧する',()=
  answer.beforeWrite=null;
  c.remindUngradedAndErrors();
  assert.deepEqual(mail,[]);
+ assert.equal(c.returnHistory_().length,0);
  run();
  assert.equal(answer.rows[1][2],'済');
  assert.equal(posts.length,1);
+ assert.equal(c.returnHistory_()[0].action,'回答表示を修復');
+ assert.equal(c.returnHistory_()[0].row,2);
 });
 test('送信行消失は要確認のまま維持し、再生成しない',()=>{
  const {c,run,queue,posts,answer,diagnose}=setup();
@@ -95,7 +98,8 @@ test('同一ブックは外部接続せず、登録IDで接頭辞の違うタブ
  assert.deepEqual(posts,['course-a']);
 });
 test('投稿IDが残っていれば送信シートの記録中断後も再投稿しない',()=>{
- const {run,posts,queue,answer}=setup();
+ const {run,posts,queue,answer,c}=setup();
+ c.Classroom.Courses.Announcements.get=(courseId,id)=>({id,courseId,state:'PUBLISHED',assigneeMode:'INDIVIDUAL_STUDENTS',individualStudentsOptions:{studentIds:['id']}});
  run();
  queue().rows[1][9]='送信確認待ち';answer.rows[1][2]='準備〇';
  run();
@@ -203,4 +207,129 @@ test('列追加・移動後も同じ回答に採点し、評価を変換して�
  run();run();
  assert.equal(posts.length,1);assert.equal(value('状態'),'済');
  const q=queue();assert.equal(q.rows[1][q.rows[0].indexOf('返信本文')],'結果：A　よい');
+});
+
+function uncertain(){
+ const e=setup(),{c,answer,queue,posts}=e;
+ answer.rows.push([...answer.rows[1]]);answer.rows[2][4]='2026-10-01';
+ c.prepareSendData();
+ const api=c.Classroom.Courses.Announcements,create=api.create;
+ api.create=()=>{throw Error('response lost')};
+ c.sendMessagesUnlocked_();api.create=create;
+ const list=()=>c.getFormConsoleData({overview:true}).recovery;
+ const decide=(item,action)=>c.recoverReturn({action,row:item.row,revision:item.revision});
+ return {...e,api,list,decide};
+}
+test('投稿IDがないときは本人が判断し、1件だけ再送する。古い画面の再実行は拒否',()=>{
+ const {c,list,decide,posts,answer,queue,api}=uncertain();
+ api.get=api.list=()=>assert.fail('IDのない投稿は検索しない');
+ const [a,b]=list().items;
+ assert.equal(a.kind,'unknown');assert.equal(a.body,'評価：B+');
+ assert.equal(list().items.length,2);
+ decide(a,'sent');
+ assert.equal(posts.length,0);assert.equal(answer.rows[1][2],'済');
+ assert.throws(()=>decide(a,'resend'),/更新|変更/);
+ assert.equal(queue().rows[2][9],'送信確認待ち');
+ decide(b,'resend');
+ assert.equal(posts.length,1);assert.equal(answer.rows[2][2],'済');
+ assert.throws(()=>decide(b,'resend'),/更新|変更/);
+ c.sendMessagesUnlocked_();assert.equal(posts.length,1);
+ assert.equal(list().items.length,0);assert.equal(list().history.length,2);
+});
+test('再送の結果が再び不明なら同じ確認操作で二重投稿しない',()=>{
+ const {list,decide,api}=uncertain();let n=0;
+ const item=list().items[0];
+ api.create=()=>{n++;throw Error('timeout')};
+ decide(item,'resend');
+ assert.throws(()=>decide(item,'resend'),/更新|変更/);
+ assert.equal(n,1);assert.equal(list().items[0].kind,'unknown');
+});
+test('本文変更・宛先変更・権限不一致・他の未送信行を巻き込まない',()=>{
+ const {list,decide,posts,queue,c,roster}=uncertain();
+ const [a,b]=list().items;
+ queue().rows[1][queue().rows[0].indexOf('返信本文')]='別の本文';
+ assert.throws(()=>decide(a,'resend'),/変更|更新/);
+ roster.rows[1][5]='new-id';
+ decide(b,'resend');assert.equal(posts.length,0);
+ c.Session.getActiveUser=()=>({getEmail:()=>''});
+ assert.throws(()=>decide(b,'sent'),/本人/);
+});
+test('保存中断で残ったIDのみ照合する。API失敗時は保留、次回修復し以後は再照合しない',()=>{
+ const {c,posts,answer,queue}=setup();
+ c.prepareSendData();const registry=c.managedSheet_(true);
+ registry.beforeWrite=()=>{throw Error('lost')};
+ c.sendMessagesUnlocked_();registry.beforeWrite=null;
+ const api=c.Classroom.Courses.Announcements;let n=0;
+ api.get=(course,id)=>{
+  n++;assert.equal(course,'course-a');assert.equal(id,'post-1');
+  if(n===1)throw Error('timeout');
+  return {id,courseId:course,state:'PUBLISHED',assigneeMode:'INDIVIDUAL_STUDENTS',individualStudentsOptions:{studentIds:['id']}};
+ };
+ c.sendMessagesUnlocked_();assert.equal(n,1);assert.equal(queue().rows[1][9],'送信確認待ち');
+ c.sendMessagesUnlocked_();c.sendMessagesUnlocked_();
+ assert.equal(n,2);assert.equal(queue().rows[1][9],'済');assert.equal(answer.rows[1][2],'済');
+ assert.equal(posts.length,1);assert.equal(c.getManagedRecords_()[0].postId,'post-1');
+});
+test('同じ元回答に複数の投稿IDがある場合は停止して運用本人だけに一度通知する',()=>{
+ const {c,posts,run,queue}=setup();run();
+ const r=c.getManagedRecords_()[0];
+ c.saveManagedRecord_({...r,id:'announcement:course-a:other',postId:'other'});
+ const sent=[];c.GmailApp.sendEmail=(...args)=>sent.push(args);
+ c.sendMessagesUnlocked_(null,true);c.sendMessagesUnlocked_(null,true);
+ assert.equal(sent.length,1);assert.equal(sent[0][0],'owner@example.org');
+ assert.doesNotMatch(sent[0][2],/test@example|評価：/);
+ assert.equal(posts.length,1);assert.equal(queue().rows[1][9],'済');
+ assert.equal(c.getFormConsoleData({overview:true}).recovery.items[0].kind,'conflict');
+});
+test('確認中に元回答が変われば済にせず、本人以外には本文を返さない',()=>{
+ const {c,list,decide,answer,queue}=uncertain();
+ const item=list().items[0];
+ answer.rows[1][0]='other@example.org';
+ assert.throws(()=>decide(item,'sent'),/元回答|確認/);
+ assert.equal(queue().rows[1][9],'送信確認待ち');
+ c.Session.getActiveUser=()=>({getEmail:()=>''});
+ assert.throws(list,/本人/);
+});
+test('対応表が任意の1クラスでも対象の1行だけ再送できる',()=>{
+ const {map,posts,list,decide}=uncertain();
+ map.rows.pop();
+ decide(list().items[0],'resend');
+ assert.equal(posts.length,1);
+});
+test('台帳にIDが残っていてもGETに失敗したら準備・集計で済にしない',()=>{
+ const {c,answer,run,queue,posts}=setup();run();
+ queue().rows[1][9]='送信確認待ち';answer.rows[1][2]='送信待ち';
+ c.Classroom.Courses.Announcements.get=()=>{throw Error('offline')};
+ run();
+ assert.equal(answer.rows[1][2],'要確認');
+ assert.equal(c.getFormConsoleData({overview:true}).overview.returned,0);
+ assert.equal(posts.length,1);
+});
+test('状態だけ未に戻しても不明・記録中断の行を再投稿しない',()=>{
+ const {c,posts,queue,list}=uncertain();
+ queue().rows[1][9]='未';c.sendMessagesUnlocked_();
+ assert.equal(posts.length,0);assert.equal(list().items[0].kind,'unknown');
+ const e=setup();e.c.prepareSendData();
+ const registry=e.c.managedSheet_(true);registry.beforeWrite=()=>{throw Error('lost')};
+ e.c.sendMessagesUnlocked_();registry.beforeWrite=null;e.queue().rows[1][9]='未';
+ e.run();assert.equal(e.posts.length,1);
+});
+test('メモだけに同一投稿IDが残った2行は両方停止する',()=>{
+ const {c,queue,list,api}=uncertain();
+ for(const n of [2,3]){
+   const cell=queue().getRange(n,10);
+   cell.setNote(cell.getNote().replace('"postId":""','"postId":"same"'));
+ }
+ let calls=0;api.get=()=>{calls++};
+ c.sendMessagesUnlocked_();
+ assert.equal(calls,0);assert.ok(list().items.every(x=>x.kind==='conflict'));
+});
+test('投稿IDがあってもAPIが利用できない間は、本人が投稿を確認して記録だけ修正できる',()=>{
+ const {run,answer,queue,posts,c}=setup();run();
+ queue().rows[1][9]='送信確認待ち';answer.rows[1][2]='送信待ち';
+ const item=c.getFormConsoleData({overview:true}).recovery.items[0];
+ const choice={row:item.row,revision:item.revision};
+ assert.throws(()=>c.recoverReturn({...choice,action:'resend'}),/変更|更新/);
+ c.recoverReturn({...choice,action:'sent'});
+ assert.equal(posts.length,1);assert.equal(answer.rows[1][2],'済');
 });

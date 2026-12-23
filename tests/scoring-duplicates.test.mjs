@@ -84,99 +84,102 @@ test('grade reuse leaves decisions for manual review when the optional scoring s
  assert.throws(()=>review(e),/採点設定/);
 });
 
-function remind(e){
- const messages=[];e.c.GmailApp={sendEmail:(to,subject,body)=>messages.push({to,subject,body})};
- e.c.remindUngradedAndErrors();return messages;
+function overview(e){
+ return e.c.returnOverview_(e.c.getConfig_(),e.c.getManagedRecords_());
+}
+function pending(e){
+ const s=overview(e);
+ return s.ungraded+s.waiting+s.review;
 }
 
-test('a returned adopted answer and an ungraded excluded answer need no reminder',()=>{
+test('a returned adopted answer and an ungraded excluded answer need no return summary',()=>{
  const e=setup();repeat(e);e.answer.rows[2][3]='';choose(e,[0]);send(e);
- assert.equal(e.posts.length,1);assert.equal(remind(e).length,0);
+ assert.equal(e.posts.length,1);assert.equal(pending(e),0);
 });
 
 test('only adopted ungraded answers are counted after choosing among duplicates',()=>{
  const e=setup();repeat(e);e.answer.rows[1][3]='';e.answer.rows[2][3]='';choose(e,[1]);
- const [message]=remind(e);assert.match(message.body,/未採点　：1件/);
- assert.match(message.body,/重複の確認待ち　：0件/);
+ const summary=overview(e);assert.equal(summary.ungraded,1);
+ assert.equal(summary.duplicates,0);
 });
 
-for(const graded of [false,true])test('unresolved duplicates share one reminder and are counted separately from ungraded answers: graded='+graded,()=>{
+for(const graded of [false,true])test('unresolved duplicates share one return summary and are counted separately from ungraded answers: graded='+graded,()=>{
  const e=setup();repeat(e);if(!graded){e.answer.rows[1][3]='';e.answer.rows[2][3]='';}
- const messages=remind(e);assert.equal(messages.length,1);
- assert.match(messages[0].body,/回答ブック \/ 回答 1：未採点 0件, 送信待ち 0件, 要確認 2件/);
- assert.match(messages[0].body,/重複の確認待ち　：2件/);
- assert.match(messages[0].body,/採点画面/);
+ const s=overview(e);
+ assert.equal(s.tabs.length,1);assert.equal(s.tabs[0].label,'回答ブック / 回答 1');
+ assert.equal(s.ungraded,0);assert.equal(s.waiting,0);assert.equal(s.review,2);
+ assert.equal(s.duplicates,2);assert.match(s.tabs[0].reasons[0].action,/採点画面/);
 });
 
 test('a new response invalidates the adoption decision and returns all three answers to review',()=>{
  const e=setup();repeat(e);choose(e,[0]);repeat(e);e.answer.rows[3][3]='';
- const [message]=remind(e);assert.match(message.body,/未採点　：0件/);
- assert.match(message.body,/重複の確認待ち　：3件/);
+ const summary=overview(e);assert.equal(summary.ungraded,0);
+ assert.equal(summary.duplicates,3);
 });
 
-test('cross-tab duplicates use the shared adoption decision in reminders',()=>{
+test('cross-tab duplicates use the shared adoption decision in return summaries',()=>{
  const e=setup();const other=new AdminSheet('回答 2',e.answer.rows);other.rows[1][3]='';
  e.source.sheets.set(other.name,other);
  e.sheets.get('対応表').rows.push([sourceId,other.name,'授業A','course-a','']);
- const before=remind(e);assert.equal(before.length,1);assert.match(before[0].body,/重複の確認待ち　：2件/);
+ assert.equal(overview(e).duplicates,2);
  const group=review(e).groups[0],accepted=group.responses.find(r=>r.target.sheetId===e.answer.sheetId);
  e.c.scoringChooseResponses({target:e.target,groupId:group.id,fingerprint:group.fingerprint,accepted:[accepted.key]});
- assert.equal(remind(e).length,0);
+ assert.equal(pending(e),0);
 });
 
-test('ordinary ungraded answers and disabled duplicate checks retain their original reminder behavior',()=>{
+test('ordinary ungraded answers and disabled duplicate checks retain their original return summary behavior',()=>{
  const e=setup();e.answer.rows[1][3]='';
- assert.match(remind(e)[0].body,/未採点　：1件/);
+ assert.equal(overview(e).ungraded,1);
  e.c.scoringSetConfig({...e.c.scoringGetConfig(),lessonDateHeader:''});repeat(e);e.answer.rows[2][3]='';
- const [message]=remind(e);assert.match(message.body,/未採点　：2件/);assert.match(message.body,/重複の確認待ち　：0件/);
+ const summary=overview(e);assert.equal(summary.ungraded,2);assert.equal(summary.duplicates,0);
 });
 
 test('accepting both duplicates counts both missing scores but treats zero as graded',()=>{
  const e=setup();repeat(e);e.answer.rows[1][3]='';e.answer.rows[2][3]='';choose(e,[0,1]);
- assert.match(remind(e)[0].body,/未採点　：2件/);
+ assert.equal(overview(e).ungraded,2);
  const scoreCol=e.answer.rows[0].indexOf('点数');
- e.answer.rows[1][scoreCol]=0;assert.match(remind(e)[0].body,/未採点　：1件/);
- e.answer.rows[2][scoreCol]=0;assert.equal(remind(e).length,0);
+ e.answer.rows[1][scoreCol]=0;assert.equal(overview(e).ungraded,1);
+ e.answer.rows[2][scoreCol]=0;assert.equal(pending(e),0);
 });
 
 test('unresolved duplicates count once and an adopted orphan still needs review',()=>{
  const e=setup();repeat(e);e.answer.rows[1][2]='準備〇';e.answer.rows[2][2]='送信エラー';
- const [message]=remind(e);assert.match(message.body,/送信待ち　：0件/);assert.match(message.body,/要確認　：2件/);
- assert.match(message.body,/重複の確認待ち　：2件/);
- choose(e,[0]);const [after]=remind(e);assert.match(after.body,/要確認　：1件/);assert.match(after.body,/重複の確認待ち　：0件/);
+ const summary=overview(e);assert.equal(summary.waiting,0);assert.equal(summary.review,2);
+ assert.equal(summary.duplicates,2);
+ choose(e,[0]);const after=overview(e);assert.equal(after.review,1);assert.equal(after.duplicates,0);
 });
 
-test('reminders use the send record when the response status write failed',()=>{
+test('return summaries use the send record when the response status write failed',()=>{
  const e=setup();
  e.c.prepareSendData();
  const send=e.sheets.get('送信シート'),status=send.rows[0].indexOf('送信状態');
  send.rows[1][status]='済';
  assert.equal(e.answer.rows[1][2],'送信待ち');
- assert.equal(remind(e).length,0);
+ assert.equal(pending(e),0);
  send.rows[1][status]='送信確認待ち';
- const [message]=remind(e);
- assert.match(message.body,/送信待ち　：0件/);
- assert.match(message.body,/要確認　：1件/);
+ const summary=overview(e);
+ assert.equal(summary.waiting,0);
+ assert.equal(summary.review,1);
  assert.equal(e.answer.rows[1][2],'送信待ち');
 });
 
-test('legacy forms without lesson dates keep ordinary ungraded reminders',()=>{
+test('legacy forms without lesson dates keep ordinary ungraded return summaries',()=>{
  const e=setup();e.props.delete('TURRET_SCORING_CONFIG');e.answer.rows[0][5]='自由記述';e.answer.rows[1][3]='';
- const [message]=remind(e);assert.match(message.body,/未採点　：1件/);assert.match(message.body,/重複の確認待ち　：0件/);
+ const summary=overview(e);assert.equal(summary.ungraded,1);assert.equal(summary.duplicates,0);
 });
 
 test('default lesson dates detect review waiting even before scoring settings are saved',()=>{
  const e=setup();e.props.delete('TURRET_SCORING_CONFIG');repeat(e);
- assert.match(remind(e)[0].body,/重複の確認待ち　：2件/);
+ assert.equal(overview(e).duplicates,2);
 });
 
-test('reminders preserve answers and adoption records and stop on unreadable decisions',()=>{
+test('return summaries preserve answers and adoption records and stop on unreadable decisions',()=>{
  const e=setup();repeat(e);choose(e,[0]);
- const before=structuredClone(e.answer.rows);remind(e);assert.deepEqual(e.answer.rows,before);
+ const before=structuredClone(e.answer.rows);overview(e);assert.deepEqual(e.answer.rows,before);
  const column=e.answer.rows[0].indexOf('管理');assert.notEqual(column,-1);
  e.answer.rows[1][column]='broken';const messages=[];
  e.c.GmailApp={sendEmail:(...args)=>messages.push(args)};
- assert.throws(()=>e.c.remindUngradedAndErrors(),/管理列/);
+ assert.throws(()=>overview(e),/管理列/);
  assert.equal(messages.length,0);assert.equal(e.isLocked(),false);
 });
 

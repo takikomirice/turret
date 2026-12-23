@@ -180,13 +180,12 @@ test('partial legacy deletion never activates new managed triggers and reports m
   e.calls.length = 0; e.triggers.filter(t => t !== second).forEach(t => e.fire(t)); assert.deepEqual(e.calls, []);
 });
 
-test('valid reminder gets its own handler; invalid recipients at execution prevent sending', () => {
+test('old reminder settings cannot schedule mail and old triggers do nothing', () => {
   const e = environment(); e.config.reminderTo = ['teacher@example.invalid'];
   assert.equal(e.c.getAutomationSchedule_().reminderEnabled, false);
-  e.start({ ...schedule, reminderEnabled: true }); const reminder = e.triggers.find(t => t.hour === 16);
-  e.calls.length = 0; e.fire(reminder); assert.deepEqual(e.calls, ['validate', 'reminder']);
-  e.calls.length = 0; e.config.reminderTo = []; assert.throws(() => e.fire(reminder), /通知先/);
-  assert.deepEqual(e.calls, ['validate']);
+  assert.throws(()=>e.start({ ...schedule, reminderEnabled: true }),/通知先/);
+  e.calls.length = 0; e.c.managedAutomationReminder_({triggerUid:'legacy'});
+  assert.deepEqual(e.calls, []);
 });
 
 test('missing, mismatched and fabricated trigger UIDs never execute a worker', () => {
@@ -250,6 +249,17 @@ test('unknown commit outcome preserves triggers for readback and still gates exa
   assert.equal(e.state().schedule.importHour, 4);
   e.calls.length = 0; old.forEach(t => e.fire(t)); assert.deepEqual(e.calls, []);
   e.fire(e.triggers.find(t => t.hour === 4)); assert.deepEqual(e.calls, ['validate', 'prepare']);
+});
+
+test('同じ自動処理が連続して失敗した場合だけ本人への障害通知を依頼する',()=>{
+  const e=environment();e.start();
+  const delivery=e.triggers.find(t=>t.hour===8), alerts=[];
+  e.c.alertReturnOwner_=code=>alerts.push(code);
+  e.faults.worker='send';
+  assert.throws(()=>e.fire(delivery),/private student content/);
+  assert.equal(alerts.length,0);
+  assert.throws(()=>e.fire(delivery),/private student content/);
+  assert.deepEqual(alerts,['FAILED_delivery']);
 });
 
 test('run history write failure does not rerun or hide the pipeline outcome', () => {

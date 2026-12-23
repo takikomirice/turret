@@ -826,7 +826,13 @@ function placeTemplateForm_(record) {
   return { editUrl: editUrl };
 }
 
+function getReturnCourseLink(courseId){
+  assertWebOperator_();
+  if(!getSelectedClassRecords_().some(c=>c.courseId===courseId))throw new Error('対象クラスを確認してください。');
+  return Classroom.Courses.get(courseId).alternateLink||'';
+}
 function getFormConsoleData(options) {
+  if(options&&options.overview)assertWebOperator_();
   return withAppLock_(function() {
     const config = getConfig_();
     let classes = [], classWarning = '';
@@ -856,7 +862,7 @@ function getFormConsoleData(options) {
     if (options && options.overview) {
       try {
         validateAppConfig_(config);
-        result.overview=returnOverview_(config,records);
+        Object.assign(result,returnDashboard_(config,records,ss));
       } catch(error) { result.overviewError=String(error.message || error); }
     }
     return result;
@@ -3164,7 +3170,6 @@ function getAdminConsoleDataUnlocked_() {
   });
   const mappingOptional = studentsReady && !mappingNeeded && !mappings.length;
   const sourceReady = config.formSources.length > 0 && config.formSheetNamePrefix.length > 0;
-  const notificationsReady = automationRecipientsValid_(config) || config.reminderOptOutConfirmed === true;
   let configError = '';
   try { validateAppConfig_(config); } catch (error) { configError = String(error.message || error); }
   let fieldsReady = false;
@@ -3195,7 +3200,7 @@ function getAdminConsoleDataUnlocked_() {
     { id: 'prepare', title: 'シートの準備', state: prepared ? 'complete' : 'pending', detail: prepared ? '必要なシートを作成済み' : '最初に管理用シートを準備します' },
     { id: 'classes', title: 'クラスの選択', state: selected.length ? 'complete' : 'pending', detail: selected.length ? selected.length + 'クラスを選択中' : '一覧を取得し、同期対象に1を入力します' },
     { id: 'students', title: '生徒の取得', state: studentsReady ? 'complete' : (students.length ? 'attention' : 'pending'), detail: studentsReady ? students.length + '名の名簿を取得済み' : '対象クラスの生徒一覧を取得・確認してください' },
-    { id: 'sources', title: '回答先と通知先', state: sourceReady && notificationsReady ? 'complete' : 'pending', detail: !sourceReady ? '「フォームを準備」で回答先を自動接続します' : !notificationsReady ? '通知先を登録するか、メール通知を利用しないことを確認して保存してください' : config.reminderOptOutConfirmed ? '回答先を登録済み。メール通知を利用しないことを確認済み' : '回答先と通知先メールを登録済み' },
+    { id: 'sources', title: '回答先', state: sourceReady ? 'complete' : 'pending', detail: sourceReady ? '回答先を登録済みです。' : '「フォームを準備」で回答先を自動接続します' },
     { id: 'mapping', title: 'クラスとの対応', state: !studentsReady ? 'pending' : (mappingOptional || mappingReady ? 'complete' : 'attention'), detail: !studentsReady ? '生徒一覧を取得すると、対応表が必要か確認できます' : (mappingOptional ? '任意。同じ生徒が複数クラスにいなければ省略できます' : (mappingReady ? mappings.length + '件を割り当て済み' : '対応表で各フォームの送信先クラスを選んでください')) },
     { id: 'fields', title: '列と取り込み項目', state: fieldsReady ? 'complete' : 'pending', detail: fieldsReady ? config.fields.length + '項目を登録済み' : 'フォームの列と、その用途を指定します' },
     { id: 'template', title: '返信本文', state: templateReady ? 'complete' : (config.messageTemplate.trim() ? 'attention' : 'pending'), detail: templateReady ? '本文を登録済み。プレビューで内容を確認できます' : (templateWarnings[0] || '送る文面を作成します') },
@@ -3212,12 +3217,12 @@ function getAdminConsoleDataUnlocked_() {
     ['forms','publish'].forEach(function(id) { progress.push({id:id,title:id==='forms'?'フォームを準備':'資料を投稿',state:'attention',detail:'フォームの履歴を確認できません。該当手順で再取得してください。'}); });
   }
   const actionRevisions = {};
-  ['send', 'remind', 'clearEval', 'clearSend', 'clearErrors'].forEach(function(action) { actionRevisions[action] = adminActionRevision_(action, config, snapshots); });
+  ['send', 'clearEval', 'clearSend', 'clearErrors'].forEach(function(action) { actionRevisions[action] = adminActionRevision_(action, config, snapshots); });
   const configParseError = PropertiesService.getScriptProperties().getProperty('APP_CONFIG_PARSE_ERROR') === '1';
   if (configParseError) warnings.push('保存済み設定の読み込みに失敗しました。内部バックアップから表示した設定と設定JSONを確認してから保存してください。');
   return { config: config, revision: getConfigRevision_(config), progress: progress, counts: counts, sheets: sheets,
     health: buildAdminHealth_(values, recoveryRequired || configParseError),
-    ready: !recoveryRequired && !configParseError && prepared && !configError && notificationsReady && studentsReady && (mappingOptional || mappingReady) && templateReady,
+    ready: !recoveryRequired && !configParseError && prepared && !configError && sourceReady && studentsReady && (mappingOptional || mappingReady) && templateReady,
     mappingNeeded: mappingNeeded, configParseError: configParseError, recoveryRequired: recoveryRequired, warnings: warnings,
     initialPanel: PropertiesService.getUserProperties().getProperty('TURRET_ADMIN_PANEL') || 'setup', actionRevisions: actionRevisions };
 }
@@ -3231,7 +3236,7 @@ function buildAdminHealth_(values, recoveryRequired) {
   const send = values.send || [], map = createHeaderMap_(send[0] || []);
   const countStatus = function(status) { return adminNonemptyRows_(send).filter(function(row) { return String(row[map['送信状態']] || '').trim() === status; }).length; };
   add('CONFIG_RECOVERY', '設定の復旧が必要', recoveryRequired ? 1 : 0, '保存または読み取りに問題があります。', '自動実行を停止し、バックアップと設定を照合してください。READMEの設定保存の復旧手順を参照してください。', '');
-  add('SEND_REVIEW', '投稿結果を確認する', countStatus(SEND_REVIEW_STATUS), '自動再送を止めている行です。', 'Classroomの投稿とエラーの投稿IDを照合。投稿済みなら「済」、未投稿と確認できた場合だけ「未」に戻します。不明なまま再送しないでください。', 'send');
+  add('SEND_REVIEW', '投稿結果を確認する', countStatus(SEND_REVIEW_STATUS), '自動再送を止めている行です。', '「管理」の送信記録から投稿を確認します。投稿済みなら記録だけ修正し、未投稿と確認できた場合だけ再送してください。', 'send');
   add('SEND_ERROR', '送信できなかった行', countStatus('エラー'), '宛先や権限などの確認が必要です。', 'エラーシートの原因を解消し、宛先・本文と未投稿を確認してから対象の送信状態を「未」に戻します。', 'send');
   const evaluation = values.evaluation || [], evalMap = createHeaderMap_(evaluation[0] || []);
   add('PREPARE_ERROR', '旧評価データの移行で準備できなかった行', adminNonemptyRows_(evaluation).filter(function(row) { return row[evalMap['処理状態']] === '準備×'; }).length,
@@ -3501,12 +3506,12 @@ function adminSheetUrl_(ss, sheet) {
 }
 
 function runAdminAction(action, confirmed, expectedRevision) {
-  const allowed = ['initialize', 'classes', 'students', 'sortClasses', 'sortStudents', 'mapping', 'import', 'prepare', 'send', 'remind', 'clearEval', 'clearSend', 'clearErrors'];
+  const allowed = ['initialize', 'classes', 'students', 'sortClasses', 'sortStudents', 'mapping', 'import', 'prepare', 'send', 'clearEval', 'clearSend', 'clearErrors'];
   if (allowed.indexOf(action) < 0) throw new Error('未対応の操作です。');
   return withAppLock_(function() {
     const config = getConfig_();
     if (expectedRevision !== getConfigRevision_(config)) throw new Error('画面を開いた後に設定が変更されました。再読込して確認してください。');
-    if (['send', 'remind', 'clearEval', 'clearSend', 'clearErrors'].indexOf(action) >= 0) {
+    if (['send', 'clearEval', 'clearSend', 'clearErrors'].indexOf(action) >= 0) {
       if (!confirmed || confirmed.confirmed !== true) throw new Error('操作内容の確認が必要です。');
       if (confirmed.revision !== adminActionRevision_(action, config)) throw new Error('確認対象のデータが変更されました。再読込して件数と内容を確認してください。');
     }
@@ -3521,7 +3526,6 @@ function runAdminAction(action, confirmed, expectedRevision) {
       case 'import':
       case 'prepare': prepareSendDataUnlocked_(); message = '送信データの準備が終了しました。送信シートとエラーを確認してください。'; break;
       case 'send': message = sendMessagesUnlocked_(); break;
-      case 'remind': remindUngradedAndErrorsUnlocked_(); message = 'リマインダー処理が終了しました。通知対象がある場合のみメールを送信します。'; break;
       default:
         const names = { clearEval: EVAL_SHEET_NAME, clearSend: SEND_SHEET_NAME, clearErrors: ERROR_SHEET_NAME };
         const sheet = getAppSpreadsheet_().getSheetByName(names[action]);
@@ -4069,12 +4073,6 @@ function managedFormResponseReceived_(event) {
   },30000);
 }
 
-function automationRecipientsValid_(config) {
-  return Array.isArray(config.reminderTo) && config.reminderTo.length > 0 && config.reminderTo.every(function(address) {
-    return typeof address === 'string' && /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(address);
-  });
-}
-
 function validateAutomationSchedule_(schedule) {
   if (!schedule || typeof schedule !== 'object' || Array.isArray(schedule)) throw new Error('自動実行の時刻設定が不正です。');
   ['importHour', 'deliveryHour', 'reminderHour'].forEach(function(key) {
@@ -4193,7 +4191,7 @@ function getAutomationStateUnlocked_() {
   }
   let lastRuns = [];
   try { lastRuns = JSON.parse(PropertiesService.getScriptProperties().getProperty(AUTOMATION_RUNS_KEY_) || '[]'); } catch (error) { warnings.push('最近の実行結果を読み取れませんでした。'); }
-  return { schedule: record.schedule, timezone: AUTOMATION_TIMEZONE_, enabled: record.enabled, legacyCount: legacyCount,
+  return { schedule: record.schedule, activeSchedule:record.activeSchedule||null, timezone: AUTOMATION_TIMEZONE_, enabled: record.enabled, legacyCount: legacyCount,
     hasManagedOwner: !!record.owner, managedByCurrentUser: !!owned,
     triggers: triggers, warnings: warnings, revision: record.revision, lastRuns: Array.isArray(lastRuns) ? lastRuns : [] };
 }
@@ -4218,13 +4216,13 @@ function configureAutomation(schedule, expectedRevision, replaceLegacy, expected
     const owner = assertAutomationOwner_(record);
     const config = getConfig_();
     validateAppConfig_(config);
-    if (desired.reminderEnabled && !automationRecipientsValid_(config)) throw new Error('リマインダーの通知先を正しいメールアドレスで設定するか、リマインダーを無効にしてください。');
+    if (desired.reminderEnabled) throw new Error('通知先を指定するリマインダーは廃止しました。画面を更新してください。');
     const existing = listAutomationTriggers_();
     const legacy = existing.filter(function(row) { return row.legacy; });
     if (legacy.length && replaceLegacy !== true) throw new Error('旧トリガーの置換確認が必要です。対象を確認してから切り替えてください。');
     const created = [];
     try {
-      ['import', 'delivery'].concat(desired.reminderEnabled ? ['reminder'] : []).forEach(function(kind) {
+      ['import', 'delivery'].forEach(function(kind) {
         const trigger = ScriptApp.newTrigger(AUTOMATION_HANDLERS_[kind]).timeBased().atHour(desired[kind + 'Hour']).everyDays(1).inTimezone(AUTOMATION_TIMEZONE_).create();
         created.push({ trigger: trigger, id: String(trigger.getUniqueId()), kind: kind });
       });
@@ -4318,15 +4316,15 @@ function runManagedAutomation_(kind, event) {
       const config = getConfig_();
       validateAppConfig_(config);
       if (kind === 'import') prepareSendDataUnlocked_();
-      if (kind === 'delivery') deliveryResult = sendMessagesUnlocked_();
-      if (kind === 'reminder') {
-        if (!automationRecipientsValid_(config)) throw new Error('リマインダーの通知先が不正です。設定を確認してください。');
-        remindUngradedAndErrorsUnlocked_();
-      }
+      if (kind === 'delivery') deliveryResult = sendMessagesUnlocked_(null,true);
       const errorsAfter = automationErrorRowCount_();
       recordAutomationRun_(kind, 'success', startedAt, deliveryResult,
         errorsBefore === null || errorsAfter === null ? null : Math.max(0, errorsAfter - errorsBefore));
     } catch (error) {
+      try {
+        const runs=JSON.parse(PropertiesService.getScriptProperties().getProperty(AUTOMATION_RUNS_KEY_)||'[]');
+        if(runs.find(run=>run.kind===kind)?.status==='error')alertReturnOwner_('FAILED_'+kind,'同じ自動処理が連続して失敗しています。');
+      } catch(historyError) { Logger.log('自動実行の連続失敗を判定できませんでした。'); }
       recordAutomationRun_(kind, 'error', startedAt);
       throw error;
     }
@@ -4335,4 +4333,5 @@ function runManagedAutomation_(kind, event) {
 
 function managedAutomationImport_(event) { return runManagedAutomation_('import', event); }
 function managedAutomationDelivery_(event) { return runManagedAutomation_('delivery', event); }
-function managedAutomationReminder_(event) { return runManagedAutomation_('reminder', event); }
+// 旧トリガーは次の時間帯変更・停止で削除される。それまでは通知しない。
+function managedAutomationReminder_() {}

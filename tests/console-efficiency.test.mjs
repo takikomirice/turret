@@ -94,6 +94,10 @@ for(const failure of ['none','registry','status','flush','lost'])test('投稿前
  assert.equal(e.sheet.rows[1][status],['none','flush'].includes(failure)?'済':'送信確認待ち');
  // 投稿IDだけ記録できた場合、次回は再投稿せずに済へ復旧する。
  const missingId=['registry','lost'].includes(failure);
+ e.c.Classroom.Courses.Announcements.get=(courseId,id)=>{
+  if(missingId)throw Error('照会失敗');
+  return {courseId,id,state:'PUBLISHED',assigneeMode:'INDIVIDUAL_STUDENTS',individualStudentsOptions:{studentIds:['kid']}};
+ };
  e.c.sendMessagesUnlocked_();
  assert.equal(posts,2);
  assert.deepEqual(Array.from(e.c.getManagedRecords_(),r=>r.postId),missingId?['post-2']:['post-1','post-2']);

@@ -75,7 +75,7 @@ test('pointer departure dismisses help and hovering the explanation keeps it rea
 test('routine explanations move to help across setup, automation, and settings',()=>{
   const c=model();
   for(const [expression,explanation] of [
-    ["renderStep('sources')",'未採点・送信待ち・要確認'],
+    ["renderStep('sources')",'自動実行した本人'],
     ['renderFields()','差し込み名は半角英数字'],
     ['renderTemplate()','本文のカーソル位置に挿入'],
     ['renderAutomation()','指定した1時間の間に実行'],
@@ -97,7 +97,7 @@ test('errors, pending drafts, operational counts and destructive warnings stay v
   assert.match(visible(vm.runInContext('renderSettings()',c)),/時間帯の入力は未確定/);
   assert.match(visible(vm.runInContext("renderForms('prepare')",c)),/通信エラー/);
   assert.match(visible(vm.runInContext('renderMaintenance()',c)),/移行前にクリアしないでください/);
-  assert.match(visible(vm.runInContext('renderManual()',c)),/送信待ち|要確認/);
+  assert.match(visible(vm.runInContext('renderBulkReturn()',c)),/送信待ち|要確認/);
   assert.match(html,/id="confirmDialog"/);assert.match(html,/対象と影響を確認しました/);
 });
 

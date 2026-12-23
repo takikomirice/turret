@@ -210,7 +210,7 @@ test('malformed source rows are rejected rather than posted or merged as one ide
 
 for (const entrypoint of ['initializeSheets', 'saveSettingsFromDialog', 'classroomdata',
   'studentdataMulti', 'createMappingSheet', 'importFromFormsToEval', 'evalToSendSheet',
-  'sendMessages', 'remindUngradedAndErrors', 'getSettingsDialogData', 'fetchHeadersFromSources']) {
+  'sendMessages', 'getSettingsDialogData', 'fetchHeadersFromSources']) {
   test(`${entrypoint} cannot enter during another application operation`, () => {
     const e = environment();
     e.c.withAppLock_(() => assert.throws(() => e.c[entrypoint](), /実行中/));
@@ -337,7 +337,7 @@ test('cleared reminder recipients cannot send to the cached recipients', () => {
   e.sheets.set('設定シート', new Sheet('設定シート', [['KEY', 'VALUE', 'NOTE'], ['REMINDER_TO', '', '']]));
   let mails = 0;
   e.c.GmailApp = { sendEmail: () => { mails++; } };
-  assert.throws(() => e.c.remindUngradedAndErrors(), /送信先が設定されていません/);
+  e.c.remindUngradedAndErrors();
   assert.equal(mails, 0);
   assert.equal(e.isLocked(), false);
 });
