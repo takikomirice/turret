@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>成績出力 ｜ 授業日の確認（操作モック）</title>
+<title>成績出力 ｜ 全画面モック</title>
 <style>
 :root{--ink:#18263f;--muted:#5d6b80;--line:#dde3ed;--blue:#364fd2;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px}
 *{box-sizing:border-box}
@@ -25,9 +25,70 @@ header{background:white;border-bottom:1px solid var(--line)}
 .brand b{letter-spacing:.3px}
 .brand span{color:#b0bbcd;margin:0 10px}
 .demo{color:var(--muted);font-size:13px}
-nav{display:flex;align-items:center;gap:var(--space-2);color:var(--muted);margin:var(--space-3) 0;overflow:auto;white-space:nowrap}
-nav b{color:var(--blue)}
-nav span{color:#8c9bb1}
+nav{display:flex;align-items:center;gap:var(--space-1);margin:var(--space-3) 0;white-space:nowrap}
+nav button{font-size:14px;color:var(--muted);background:none;border:0;display:flex;align-items:center;gap:8px;padding:6px 12px}
+nav button b{display:grid;place-items:center;border-radius:50%;font-size:12px;width:22px;height:22px;background:#e4e9f1;color:var(--muted)}
+nav [aria-current]{color:var(--blue);background:#e6ebff}
+nav [aria-current] b{color:white;background:var(--blue)}
+nav span{color:#98a5b8}
+#scope{margin-top:2px}
+#controls>span{color:var(--muted);font-size:13px}
+select{font:inherit;color:inherit;border-radius:8px;border:1px solid #b0bbcd;background:white;padding:8px;min-height:40px}
+input[type=checkbox],input[type=radio]{accent-color:var(--blue);width:16px;height:16px;margin:0;cursor:pointer}
+.field{display:grid;gap:6px;font-weight:600;align-content:start}
+.field> :is(input,select){font-weight:400;min-width:0;width:100%}
+.pick{display:flex;align-items:center;gap:8px;cursor:pointer}
+.column-pair{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+.column-pair>div{padding:16px;min-width:0}
+.column-pair>div+div{border-left:1px solid var(--line)}
+.stack{display:grid;gap:12px}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.subhead{padding:12px 16px;border-bottom:1px solid var(--line)}
+.subhead small{font-weight:400}
+.compact,.order button,.order select{min-height:32px;padding:4px 8px;font-size:13px}
+.order{display:flex;align-items:center;gap:8px}
+.order select{flex:1}
+.order span{min-width:18px;text-align:center;color:var(--muted)}
+.order button{min-width:32px}
+.hint{background:#f6f8fb;border-radius:8px;padding:12px 16px;color:var(--muted);font-size:13px}
+.hint b{color:var(--ink)}
+.good{color:#0b7555;font-weight:600}
+.callout{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#eef2ff;border-radius:8px;color:#2b409e;padding:8px 12px;margin:12px 0}
+.warning{color:#8f4800;background:#fff3db}
+#panel>.actions{min-height:64px}
+#panel>.actions p{font-size:13px}
+#panel .sample td,#panel .sample th{padding-block:8px}
+#panel .sample td:first-child,#panel .sample th:first-child{padding-left:16px}
+#panel .sample .accent{background:#eef2ff;color:#2e46bc}
+#panel .sample td.accent{font-weight:600}
+#panel .sample tr:last-child td{border-bottom:0}
+dialog{color:inherit;border:0;border-radius:16px;box-shadow:0 20px 70px #07163133;padding:0;width:560px;max-height:90vh}
+dialog::backdrop{background:#10203f60}
+dialog .pad{padding:16px 20px}
+dialog h2{font-size:18px}
+dialog h3{font-size:15px;margin:0}
+dialog hr{width:100%;border:none;border-top:1px solid var(--line);margin:4px 0}
+dialog .group select,dialog .group input[type=text]{flex:1}
+dialog .actions{border-radius:0}
+.dialogTabs{border-bottom:1px solid var(--line);padding:0 16px;display:flex;gap:8px}
+.dialogTabs button{background:none;border:none;border-radius:0;color:var(--muted)}
+.dialogTabs button[aria-pressed=true]{box-shadow:inset 0 -3px var(--blue);color:var(--blue)}
+#dialogStatus:empty{display:none}
+#dialogStatus{margin:0 20px 16px}
+.filelist{background:#f6f8fb;border-radius:8px;padding:12px}
+.filelist div{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#controls button{min-height:36px}
+#panel .muted{color:var(--muted);font-size:13px}
+#panel tbody select{min-height:34px;padding:4px 8px}
+#panel .result td,#panel .result th{text-align:center}
+#panel .result :is(td,th):first-child{text-align:left}
+#panel .result .name{text-align:left}
+#panel .split{border-top:1px solid var(--line)}
+#panel .tail{margin-left:auto}
+#panel .empty{padding:28px 16px}
+#panel .empty p{margin-top:6px}
+#panel .wraptext{white-space:normal;min-width:180px}
+#panel .selected{background:#f3f6ff}
 h1,h2,p{margin:0}
 h1{font-size:21px;line-height:1.4}
 h2{font-size:16px}
@@ -53,10 +114,63 @@ th:first-child,td:first-child{padding-left:var(--space-4)}
 tr:hover td{background:#f8faff}
 .actions{border-top:1px solid var(--line);background:#fcfdff;border-radius:0 0 16px 16px}
 a{color:var(--blue);font-weight:600;text-underline-offset:3px}
-.sheet-open{display:inline-flex;gap:6px;align-items:center;padding:var(--space-1) var(--space-2);min-height:32px;border:1px solid #b0bbcd;border-radius:8px;font-size:13px;text-decoration:none;background:white}
-.sheet-open:hover{border-color:var(--blue);background:#eef2ff}
-#checks td:nth-child(6){white-space:normal;min-width:190px}
+.sheet-open{display:inline-flex;gap:4px;align-items:center;min-height:32px;font-size:13px;text-decoration:none}
+.sheet-open:hover{text-decoration:underline}
+
+/* 対象と出力の画面では、一覧の横に期間または出力内容を並べる。 */
+#panel.columns{display:grid;grid-template-columns:minmax(0,1fr) 324px;align-items:start;gap:16px;background:transparent;border:0;box-shadow:none}
+.surface{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 12px #1423490a;min-width:0;overflow:hidden}
+.surface .subhead,.surface .heading{padding:12px 16px;min-height:56px}
+.surface .heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#panel .class-table td{height:64px}
+.class-table .pick{font-weight:600}
+.class-table :is(td,th):nth-child(n+3){text-align:right;padding-right:16px}
+#panel .summary-bar{padding:12px 16px;display:flex;align-items:center;gap:16px;border-top:1px solid var(--line);background:#fafbfe;color:var(--muted)}
+.summary-bar b{color:var(--ink);font-size:18px;margin-right:4px}
+#panel .range{padding:0 16px 16px}
+#panel .range input{font-variant-numeric:tabular-nums}
+#panel .full{grid-column:1/-1;padding:12px 16px}
+#panel .output{padding:16px;gap:16px}
+#panel .output .primary{width:100%}
+#panel .output h2{display:flex;align-items:center;justify-content:space-between}
+.files{display:grid;gap:12px}
+.files>div{display:flex;gap:10px;align-items:center}
+.files .filetype{font-size:11px;font-weight:bold;color:#137254;background:#e2f6eb;padding:6px;border-radius:5px}
+.files small{display:block;font-size:12px}
+.output .rule{border-top:1px solid var(--line);padding-top:12px}
+.output .hint{padding:10px 12px}
+#panel .result th,#panel .result td{padding:9px 12px}
+#panel .result :is(td,th):first-child{padding-left:16px}
+#panel .result tr:hover td{background:#f5f7ff}
+#panel .subtle{color:var(--muted);font-size:13px;font-weight:400}
+#schedule{border:1px solid var(--line);border-radius:12px;background:white;margin-top:12px;overflow:hidden}
+#schedule .subhead{border-bottom:0}
+#schedule table{border-collapse:separate;border-spacing:0}
+#schedule .hint{padding:8px 12px}
+#checks .lesson-option td{padding:0 12px;background:#fbfcff}
+#checks .lesson-option .row{justify-content:flex-end;gap:4px}
+#checks .lesson-option small{font-size:12px}
+#checks .lesson-option button{display:inline-flex;align-items:center;gap:5px}
+#checks .lesson-editor td{padding:12px 16px;background:#f4f7ff}
+#checks .lesson-editor .row{gap:12px}
+#checks .lesson-editor .warning{padding:6px 12px}
+#checks .lesson-editor .warning:empty{display:none}
+#checks .lesson-editor .compact{padding:4px 12px}
+#checks tr.choosing td{background:#f4f7ff}
+#checks td.score{text-align:center;font-weight:600}
+#checks td:nth-child(6){min-width:160px;white-space:normal}
 #checks td button{font-size:13px}
+#checks tr:not(.lesson-editor,.lesson-option) td{height:44px;padding-block:6px}
+#checks td:first-child{white-space:nowrap}
+#panel .review-foot{padding:10px 16px;border-top:1px solid var(--line);display:flex;align-items:center;gap:12px}
+#panel .review-foot .primary{margin-left:auto}
+#panel .review-foot p{font-size:13px}
+.decided{border-top:1px solid var(--line)}
+.decided summary{cursor:pointer;padding:10px 16px;font-weight:600;font-size:13px;color:var(--muted)}
+.decided .row{padding:4px 16px}
+#panel .blank-check{padding:24px 16px;display:flex;gap:12px;align-items:center}
+.blank-check b{background:#dcf6eb;color:#0b7555;padding:4px 10px;border-radius:50%;font-size:18px}
+
 #book{background:white;min-height:100vh;display:flex;flex-direction:column;color:#202124}
 #book header{padding:16px 24px}
 #book h1{font-weight:500;font-size:19px}
@@ -97,17 +211,23 @@ a{color:var(--blue);font-weight:600;text-underline-offset:3px}
 <div id="dashboard">
 <header><div class="wrap">
  <div class="brand"><b>turret</b><span>/</span>成績出力</div>
- <div class="group"><span class="demo">操作モック ・ 架空データ</span><button class="link" onclick="location.reload()">最初に戻す</button></div>
+ <div class="group"><span class="demo">操作モック ・ 架空データ</span><button class="compact" onclick="settings()">プリセット・設定</button><button class="link" onclick="location.reload()">最初に戻す</button></div>
 </div></header>
 <main>
-<nav>対象と期間 <span>›</span> 列の設定 <span>›</span> 授業予定 <span>›</span> <b id="step">出力前チェック</b> <span>›</span> <strong id="last">プレビュー</strong></nav>
+<nav id="steps" aria-label="出力の手順"></nav>
 <div class="row">
- <div><h1 id="title">授業日の確認</h1><p>1年A組・1年B組　生物基礎　｜　2026年9月</p></div>
+ <div><h1 id="title"></h1><p id="scope"></p></div>
  <div class="group" id="controls"></div>
 </div>
-<div id="stats" class="stats"></div>
+<div id="notice"></div>
+<div id="stats" class="stats" hidden></div>
 <section id="panel"></section>
-<div class="note">このモックの変更は画面内だけに反映されます。実際の回答シートの更新や生徒への送信はありません。</div>
+<div class="note">操作モックです。設定や回答の変更はこの画面と連動するサンプル内だけで有効です。実際のシート更新やファイルの入出力は行いません。</div>
+<dialog id="popup" aria-labelledby="dialogTitle">
+ <div class="row pad"><h2 id="dialogTitle"></h2><button class="link" onclick="byId('popup').close()" aria-label="閉じる">✕</button></div>
+ <div id="dialogBody"></div>
+ <p id="dialogStatus" role="status" class="good"></p>
+</dialog>
 </main>
 </div>
 <div id="book" hidden>
@@ -158,50 +278,294 @@ const rows=[
  [202,'09/24 11:35','大野 凛','09/25','光合成の実験で酸素を確認した。',5],
  [202,'09/24 11:39','石井 蓮','09/24','光を弱めると気泡が減った。',3]
 ].map(([gid,time,name,date,text,score],id)=>({id,gid,time,name,date,text,score}));
-const sameDay=r=>rows.filter(x=>x.gid===r.gid&&x.name===r.name&&x.date===r.date);
+
+// 画面間で共有する架空の出力条件
+const courses=Object.keys(sheets).map(Number);
+const fields=['出席番号','氏名','クラス','メールアドレス'];
+const stages=['対象と期間','列と並び順','出力前チェック','出力プレビュー'];
+const initial={classes:[101,202],start:'2026-09-01',end:'2026-09-30',date:'授業日',value:'評価',sort:'出席番号順',lead:['出席番号','氏名'],ics:true,map:{101:'生物基礎 A',202:'生物基礎 B'}};
+const presets=new Map([['生物基礎　月別',structuredClone(initial)],['氏名順・振り返り',{...structuredClone(initial),value:'振り返り',sort:'氏名順',lead:['氏名']} ]]);
+let config=structuredClone(initial),preset='生物基礎　月別',stage=1,draft=structuredClone(initial);
+const panel=byId('panel'),notice=byId('notice'),controls=byId('controls');
+const roster={101:['佐伯 陸','青木 葵'],202:['大野 凛','石井 蓮']};
+const keyOf=r=>r.gid+'-'+dateOf(r);
+const slots=new Set();
+const clone=value=>structuredClone(value);
+const escapeText=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const options=(items,selected)=>items.map(x=>'<option'+(selected===x?' selected':'')+'>'+escapeText(x)+'</option>').join('');
+const hasCalendar=gid=>config.ics&&config.map[gid]!=='使わない';
+const within=date=>!date||((!config.start||date>=config.start.slice(5).replace('-','/'))&&(!config.end||date<=config.end.slice(5).replace('-','/')));
+const dateOf=r=>config.date==='提出日時'?r.time.slice(0,5):r.date;
+const inScope=r=>config.classes.includes(r.gid)&&within(dateOf(r));
+const classRows=gid=>rows.filter(r=>r.gid===gid&&inScope(r));
+const period=()=>!config.start&&!config.end?'全期間':(config.start||'開始指定なし').replaceAll('-','/')+' ～ '+(config.end||'終了指定なし').replaceAll('-','/');
+const person=(name,gid)=>{
+ const index=[...new Set(rows.filter(r=>r.gid===gid).map(r=>r.name))].indexOf(name)+1;
+ return {'出席番号':String(index).padStart(2,'0'),'氏名':name,'クラス':sheets[gid],'メールアドレス':'student'+gid+'-'+index+'@example.invalid'};
+};
+const sameDay=r=>rows.filter(x=>x.gid===r.gid&&x.name===r.name&&dateOf(x)===dateOf(r));
 const tabs=new Map();
 const session=Date.now();
 const currentSheet=Number(new URLSearchParams(location.hash.slice(1)).get('gid'));
 let changed=false,issues=[],selectedId;
 const checkedSheets=new Map();
+
+function stepHeader(n,title){
+ stage=n;
+ panel.className='';
+ byId('steps').innerHTML=stages.map((label,i)=>`<button onclick="go(${i+1})" ${i+1===n?'aria-current="step"':''}><b>${i+1}</b>${label}</button>`).join('<span>›</span>');
+ byId('title').textContent=title;
+ byId('scope').textContent=(config.classes.map(id=>sheets[id]).join('・')||'クラス未選択')+'　生物基礎　｜　'+period();
+ byId('stats').hidden=n!==3;
+ controls.innerHTML='';
+ notice.innerHTML='';
+}
+function go(n){
+ if(n!==1&&(!config.classes.length||(config.start&&config.end&&config.start>config.end))){
+  targets();notice.innerHTML='<div class="callout warning">対象クラスと期間を確認してください。</div>';return;
+ }
+ if(n===1)targets();
+ if(n===2)columns();
+ if(n===3)check();
+ if(n===4){check(false);preview();}
+}
+function footer(back,next,label,hint=''){
+ return `<div class="row pad actions"><div class="group">${back?`<button onclick="go(${back})">戻る</button>`:''}<p>${hint}</p></div><button class="primary" onclick="go(${next})">${label} →</button></div>`;
+}
+function changeSetting(key,value){
+ config[key]=value;
+ draft=clone(config);
+ go(stage);
+}
+
+function targets(){
+ stepHeader(1,'対象クラスと期間');
+ byId('scope').textContent='生物基礎　／　出力するクラスと授業日の範囲を選びます。';
+ controls.innerHTML='<span>下書きは自動保存されます</span>';
+ const all=config.classes.length===courses.length;
+ const count=config.classes.reduce((sum,gid)=>sum+roster[gid].length,0);
+ const valid=config.classes.length&&(!config.start||!config.end||config.start<=config.end);
+ panel.className='columns';
+ panel.innerHTML=`<div class="surface">
+ <div class="heading"><h2>クラス <span class="subtle">　${config.classes.length} / ${courses.length} 選択中</span></h2><button class="link" onclick="changeSetting('classes',${all?'[]':'[...courses]'})">${all?'選択を解除':'すべて選択'}</button></div>
+ <table class="class-table"><thead><tr><th>クラス</th><th>回答シート</th><th>対象生徒</th><th>期間内の回答</th></tr></thead><tbody>
+ ${courses.map(gid=>{
+  const yes=config.classes.includes(gid);
+  return `<tr class="${yes?'selected':''}"><td><label class="pick"><input type="checkbox" ${yes?'checked':''} onchange="changeSetting('classes',this.checked?[...config.classes,${gid}].sort():config.classes.filter(id=>id!==${gid}))">${sheets[gid]}</label></td><td>${sheets[gid]} 回答</td><td>${roster[gid].length}人</td><td>${rows.filter(r=>r.gid===gid&&within(dateOf(r))).length}件</td></tr>`;
+ }).join('')}</tbody></table>
+ <div class="summary-bar"><span><b>${config.classes.length}</b>クラス</span><span><b>${count}</b>人</span><span><b>${rows.filter(inScope).length}</b>件の回答</span></div></div>
+ <div class="surface">
+ <div class="heading"><h2>対象期間</h2><button class="link" onclick="config.start='';changeSetting('end','')">全期間にする</button></div>
+ <div class="stack range">
+ ${['start','end'].map((key,i)=>`<label class="field">${i?'終了日':'開始日'}<input id="${key}" type="date" min="2026-09-01" max="2026-09-30" value="${config[key]}" onchange="changeSetting('${key}',this.value)"></label>`).join('')}
+ <small>日付不明の回答は期間にかかわらず、出力前チェックに残ります。</small></div></div>
+ <div class="surface full row"><p>${valid?`<b>${config.classes.map(id=>sheets[id]).join('・')}</b>　｜　${period()}`:config.classes.length?'終了日を開始日以降にしてください。':'クラスを1つ以上選択してください。'}</p>
+ <button class="primary" onclick="go(2)" ${valid?'':'disabled'}>列と並び順へ →</button></div>`;
+}
+function field(label,key,values){
+ return `<label class="field">${label}<select onchange="changeSetting('${key}',this.value)">${options(values,config[key])}</select></label>`;
+}
+function moveColumn(i,delta){
+ const lead=config.lead.slice();
+ const [moved]=lead.splice(i,1);
+ if(delta)lead.splice(i+delta,0,moved);
+ changeSetting('lead',lead);
+}
+function columns(){
+ stepHeader(2,'列と並び順');
+ const gid=config.classes[0];
+ const unused=fields.filter(f=>!config.lead.includes(f));
+ panel.innerHTML=`<div class="column-pair">
+  <div class="stack"><h2>回答シートから使う列</h2>
+   <div class="dual">${field('授業日の列','date',['授業日','提出日時'])}${field('成績として出す列','value',['評価','振り返り'])}</div>
+   ${field('生徒の並び順','sort',['出席番号順','氏名順','生徒一覧の掲載順'])}
+   <small>回答シートの表示値をそのまま使用します。未回答は空欄、0点は「0」として出力します。</small>
+  </div>
+  <div class="stack"><div class="row"><h2>先頭に置く列</h2><button class="link" ${unused.length?'':'disabled'} onclick="changeSetting('lead',[...config.lead,fields.find(f=>!config.lead.includes(f))])">＋ 列を追加</button></div>
+   ${config.lead.map((column,i)=>`<div class="order"><span>${i+1}</span><select aria-label="先頭列 ${i+1}" onchange="config.lead[${i}]=this.value;changeSetting('lead',config.lead)">${options(fields.filter(f=>f===column||unused.includes(f)),column)}</select>
+   <button aria-label="${column}を上へ" onclick="moveColumn(${i},-1)" ${i?'':'disabled'}>↑</button><button aria-label="${column}を下へ" onclick="moveColumn(${i},1)" ${i===config.lead.length-1?'disabled':''}>↓</button>
+   <button class="link" onclick="moveColumn(${i},0)" ${config.lead.length===1?'disabled':''}>削除</button></div>`).join('')}
+   <small>上から順に、CSVの左端から並びます。</small>
+  </div></div>
+  <div class="row pad split"><h2>出力イメージ</h2><small>${sheets[gid]}　／　${config.value}の例</small></div>
+  ${matrix(gid,true)}
+  ${footer(1,3,'出力前チェックを実行')}`;
+}
+function calendarDialog(){
+ modal('授業予定を読み込む',`<div class="pad stack"><label class="field">ICSファイル<input type="file" accept=".ics" disabled></label><p>このモックでは架空の授業予定を使用します。ファイルの読み込みは行いません。</p>
+ <div class="hint">生物基礎 A　毎週木曜日 14:00<br>生物基礎 B　毎週木曜日 11:00<br>9月10日・17日・24日の個別予定を各3件</div></div>
+ <div class="row actions pad"><button onclick="closeModal()">キャンセル</button><button class="primary" onclick="closeModal();changeSetting('map',clone(initial.map))">サンプル6件を読み込む</button></div>`);
+}
+
+function modal(title,body){
+ byId('dialogTitle').textContent=title;
+ byId('dialogBody').innerHTML=body;
+ byId('dialogStatus').textContent='';
+ if(!byId('popup').open)byId('popup').showModal();
+}
+function closeModal(){byId('popup').close();}
+function settings(json=false){
+ const name=presets.has(preset)?preset:[...presets.keys()][0]||'';
+ const body=json?`<div class="stack pad">
+ <h3>設定の書き出し</h3><div class="group"><select aria-label="設定の種類">${options(['すべて','並び順とクラスの対応','補正ルール'],'すべて')}</select><button onclick="byId('dialogStatus').textContent='書き出しの例　成績出力設定.json'">JSONを書き出す</button></div>
+ <hr><h3>設定の読み込み</h3><p>読み込む設定を確認してから、下書きに適用します。</p>
+ <button onclick="byId('sampleImport').hidden=false">サンプルJSONを読み込む</button>
+ <div class="hint stack" id="sampleImport" hidden><b>並び順とクラスの対応.json</b>先頭列を「氏名」、並び順を「氏名順」に変更します。<button onclick="config.lead=['氏名'];changeSetting('sort','氏名順');closeModal()">確認した設定を適用</button></div>
+ </div>`:`<div class="stack pad">
+ <h3>保存済みの設定</h3><div class="group"><select aria-label="プリセット" id="preset" onchange="byId('presetName').value=this.value">${options([...presets.keys()],name)}</select>
+ <button class="primary" onclick="loadPreset()" ${name?'':'disabled'}>呼び出す</button><button class="link" onclick="deletePreset()" ${name?'':'disabled'}>削除</button></div>
+ <label class="field">プリセット名<input type="text" id="presetName" maxlength="100" value="${escapeText(name)}"></label>
+ <label class="pick"><input type="checkbox" id="remember">対象クラスと期間も含める</label>
+ <div class="group"><button onclick="savePreset(false)" ${name?'':'disabled'}>上書き保存</button><button onclick="savePreset(true)">別名保存</button></div>
+ <hr><div class="row"><h3>作業中の下書き</h3><small>この画面内で自動保存</small></div>
+ <div class="group"><button onclick="draft=clone(config);byId('dialogStatus').textContent='下書きを保存しました。'">下書きを保存</button><button onclick="config=clone(draft);closeModal();go(1)">再読み込み</button></div></div>`;
+ modal('成績出力の設定',`<div class="dialogTabs"><button aria-pressed="${!json}" onclick="settings()">プリセットと下書き</button><button aria-pressed="${json}" onclick="settings(true)">JSON入出力</button></div>`+body);
+}
+function loadPreset(){
+ preset=byId('preset').value;
+ config=clone(presets.get(preset));draft=clone(config);closeModal();go(1);
+}
+function deletePreset(){
+ presets.delete(byId('preset').value);settings();
+ byId('dialogStatus').textContent='モック内のプリセットを削除しました。';
+}
+function savePreset(asNew){
+ const name=byId('presetName').value.trim();
+ const old=byId('preset').value;
+ if(!name||(presets.has(name)&&(asNew||old!==name))){
+  byId('dialogStatus').textContent='未使用のプリセット名を入力してください。';return;
+ }
+ const saved=clone(config);
+ if(!byId('remember').checked)Object.assign(saved,{classes:[...courses],start:'',end:''});
+ if(!asNew&&old!==name)presets.delete(old);
+ presets.set(name,saved);preset=name;settings();
+ byId('dialogStatus').textContent='このモック内に保存しました。';
+}
 function findIssues(answers){
  const result=[];
  for(const r of answers){
+  if(!inScope(r))continue;
+  const date=dateOf(r);
   let kind='';
-  if(!r.date)kind='blank';
-  else if(r.date>r.time.slice(0,5))kind='future';
-  else if(!lessons.includes(r.date)&&!r.extra)kind='off';
+  if(!date)kind='blank';
+  else if(date>r.time.slice(0,5))kind='future';
+  else if(hasCalendar(r.gid)&&!lessons.includes(date)&&!r.extra)kind='off';
   else if(sameDay(r).length>1&&!sameDay(r).some(x=>x.adopted))kind='dup';
-  if(kind)result.push({r,kind,date:r.date||(r.invalid?'不正な日付':'空欄')});
+  if(kind)result.push({r,kind,date:date||(r.invalid?'不正な日付':'空欄')});
  }
  return result;
 }
-function check(){
+function check(render=true){
+ splitDay='';
  issues=findIssues(rows);
  checkedSheets.clear();
  changed=false;
  byId('stats').innerHTML=Object.entries(labels).map(([k,label])=>'<div class="stat '+k+'"><span class="dot"></span>'+label+'<b>'+issues.filter(i=>i.kind===k).length+'</b><small>件</small></div>').join('');
- if(!currentSheet)list();
+ if(render)list();
  for(const gid of tabs.keys())syncSheet(gid);
+}
+
+let showSchedule=false,splitDay='';
+function calendar(){
+ const known=['生物基礎 A','生物基礎 B','使わない'];
+ return `<div id="schedule">
+ <div class="row subhead"><label class="pick"><input type="checkbox" ${config.ics?'checked':''} onchange="changeSetting('ics',this.checked)"><b>ICSの授業予定と照合する</b></label>
+ ${config.ics?'<small>生物基礎_2026年9月.ics　／　6件</small><button class="compact" onclick="calendarDialog()">ICSを読み込む</button>':''}</div>
+ ${config.ics?`<table><thead><tr><th>クラス</th><th>対応する授業名</th><th>期間内の授業日</th></tr></thead><tbody>
+ ${config.classes.map(gid=>`<tr><td>${sheets[gid]}</td><td><select aria-label="${sheets[gid]}の授業名" onchange="config.map[${gid}]=this.value;changeSetting('map',config.map)">${options(known,config.map[gid])}</select></td><td>${hasCalendar(gid)?lessons.filter(within).join('　・　')||'対象期間の予定なし':'回答にある授業日を使用'}</td></tr>`).join('')}</tbody></table>`:
+ '<div class="pad"><p>回答にある日付を使います。授業予定外の判定だけを省略します。</p></div>'}
+ </div>`;
+}
+function sheetLink(r){
+ return `<a class="sheet-open" href="#gid=${r.gid}" target="answers-${session}-${r.gid}" onclick="openSheet(event,${r.gid})" title="${sheets[r.gid]}の回答を別タブで開く">回答シートへ <span aria-hidden="true">↗</span></a>`;
+}
+function issueLine(r,kind,date,action,choosing=false){
+ return `<tr class="${choosing?'choosing':''}"><td>${kind?`<span class="tag ${kind}">${labels[kind]}</span>`:'<small>同日の回答</small>'}</td><td>${sheets[r.gid]}</td><td>${r.name}</td><td>${r.time}</td><td>${date}</td><td>${r.text}</td><td class="score">${r.score}</td><td>${action}</td><td>${sheetLink(r)}</td></tr>`;
+}
+function splitRows(r){
+ const answers=classRows(r.gid).filter(x=>keyOf(x)===keyOf(r));
+ return `<tr class="lesson-editor"><td colspan="9"><div class="row"><b>${sheets[r.gid]}　${dateOf(r)}　授業回の割り当て</b><small>同じ日のほかの生徒の回答も含めて、授業回を指定してください。</small></div></td></tr>`+
+ answers.map(x=>{
+  const duplicate=sameDay(x).length>1;
+  return issueLine(x,duplicate?'dup':'',dateOf(x),`<select data-entry="${x.id}" aria-label="${x.name} ${x.time}の授業回">
+   <option value="">授業回を選択</option><option value="1">1回目</option><option value="2">2回目</option>${duplicate?'<option value="0">除外</option>':''}</select>`,true);
+ }).join('')+
+ `<tr class="lesson-editor"><td colspan="9"><div class="row"><span id="splitError" class="warning" role="alert"></span><div class="group tail"><button class="link" onclick="toggleSplit()">キャンセル</button><button class="primary compact" onclick="applySplit()">割り当てを適用</button></div></div></td></tr>`;
+}
+function toggleSplit(id){
+ splitDay=id===undefined?'':keyOf(rows[id]);
+ list();
+ if(splitDay)panel.querySelector('select[data-entry]')?.focus({preventScroll:true});
+}
+function applySplit(){
+ const entries=[];
+ const used=new Map();
+ for(const select of panel.querySelectorAll('[data-entry]')){
+  const r=rows[select.dataset.entry],slot=select.value;
+  if(!used.has(r.name))used.set(r.name,new Set());
+  if(!slot||(slot!=='0'&&used.get(r.name).has(slot))){
+   byId('splitError').textContent=!slot?'全員の授業回を選んでください。':'同じ生徒の回答は各回に1件だけ割り当てられます。';
+   select.focus();return;
+  }
+  if(slot!=='0')used.get(r.name).add(slot);
+  entries.push({r,slot:Number(slot)});
+ }
+ if([...used.values()].some(s=>!s.size)){byId('splitError').textContent='各生徒の回答を少なくとも1件採用してください。';return;}
+ slots.add(splitDay);
+ entries.forEach(({r,slot})=>{r.slot=slot;r.adopted=slot>0;});
+ check();
+}
+function reviewRows(){
+ const result=[],days=new Set();
+ const active=!changed&&!splitDay;
+ for(const {r,kind,date} of issues){
+  if(kind!=='dup'){
+   const action=kind==='off'?`<button class="link" ${active?'':'disabled'} onclick="resolveIssue(${r.id})">予定外として残す</button>`:'<small>シートで修正</small>';
+   result.push(issueLine(r,kind,date,action));continue;
+  }
+  const key=keyOf(r);
+  if(days.has(key))continue;
+  days.add(key);
+  if(splitDay===key){result.push(splitRows(r));continue;}
+  for(const item of issues.filter(x=>x.kind==='dup'&&keyOf(x.r)===key)){
+   result.push(issueLine(item.r,kind,item.date,`<button class="link" ${active?'':'disabled'} onclick="resolveIssue(${item.r.id})">この回答を採用</button>`));
+  }
+  if(active)result.push(`<tr class="lesson-option"><td colspan="9"><div class="row"><small>${sheets[r.gid]}　${date} に授業が2回あった場合</small><button class="link" onclick="toggleSplit(${r.id})">授業回を分ける <span aria-hidden="true">▾</span></button></div></td></tr>`);
+ }
+ return result.join('');
+}
+function decisions(){
+ const logged=[],seen=new Set();
+ for(const r of rows.filter(inScope)){
+  const key=keyOf(r);
+  if(r.extra)logged.push({r,detail:r.name+'　予定外として残す',extra:true});
+  if(!r.adopted||seen.has(key))continue;
+  if(slots.has(key)){
+   logged.push({r,detail:'2回の授業に分割'});seen.add(key);
+  }else logged.push({r,detail:r.name+'　'+r.time.slice(6)+' の回答を採用'});
+ }
+ return logged.length?`<details class="decided"><summary>対応済みの判断　${logged.length}件</summary>${logged.map(({r,detail,extra})=>
+ `<div class="row"><span>${sheets[r.gid]}　${dateOf(r)}　${detail}</span><button class="link" ${changed||splitDay?'disabled':''} onclick="undoDecision(${r.id},${!!extra})">取り消す</button></div>`).join('')}</details>`:'';
+}
+function undoDecision(id,extra){
+ const r=rows[id];
+ if(extra)r.extra=false;
+ else if(slots.has(keyOf(r)))clearDay(r);
+ else sameDay(r).forEach(x=>x.adopted=false);
+ check();
 }
 function list(){
  const ready=!issues.length&&!changed;
- byId('title').textContent='授業日の確認';
- byId('stats').hidden=false;
- byId('step').style.color='';byId('last').style.color='';
- byId('controls').innerHTML='<button class="primary" onclick="check()">情報更新</button>';
- const message=changed?'回答シートが変更されました。「情報更新」で全クラスを再確認してください。':ready?'全クラスの確認が完了しました。':'各シートで修正と再チェックを済ませたら、ここで「情報更新」を押してください。';
- byId('panel').innerHTML='<div class="row pad"><h2>確認が必要な回答　'+issues.length+'件</h2><small>授業予定　'+lessons.join(' ・ ')+'</small></div>'+
- (issues.length?'<div class="scroll" id="checks"><table><thead><tr><th>確認理由</th><th>クラス</th><th>生徒名</th><th>提出日時</th><th>授業日</th><th>回答の内容</th><th>日付を変えない場合</th><th>対象シート</th></tr></thead><tbody>'+
- issues.map(({r,kind,date})=>{
-  let action='';
-  if(!changed&&(kind==='off'||kind==='dup')){
-   action='<button class="link" onclick="resolveIssue('+r.id+')">'+(kind==='off'?'予定外として残す':'この回答を採用')+'</button>';
-  }
-  const link='<a class="sheet-open" href="#gid='+r.gid+'" target="answers-'+session+'-'+r.gid+'" onclick="openSheet(event,'+r.gid+')" title="'+sheets[r.gid]+'の回答を別タブで開く">回答シートへ <span aria-hidden="true">↗</span></a>';
-  return '<tr><td><span class="tag '+kind+'">'+labels[kind]+'</span></td><td>'+sheets[r.gid]+'</td><td>'+r.name+'</td><td>'+r.time+'</td><td>'+date+'</td><td>'+r.text+'</td><td>'+action+'</td><td>'+link+'</td></tr>';
- }).join('')+'</tbody></table></div>':'<div class="done">'+(ready?'✓　確認が完了しました。成績のプレビューに進めます。':'最新の回答を確認してください。')+'</div>')+
- '<div class="row pad actions"><p role="status">'+message+'</p><button class="primary" onclick="preview()" '+(ready?'':'disabled')+'>出力プレビューへ →</button></div>';
+ stepHeader(3,'出力前チェック');
+ controls.innerHTML=`<button onclick="showSchedule=!showSchedule;list()" aria-expanded="${showSchedule}" ${splitDay?'disabled':''}>授業予定の設定 ${showSchedule?'▴':'▾'}</button>
+ <button class="primary" onclick="check()" ${splitDay?'disabled':''}>情報更新</button>`;
+ if(showSchedule)notice.innerHTML=calendar();
+ const message=changed?'回答シートが変更されました。「情報更新」で全クラスを再確認してください。':ready?'全クラスの確認が完了しました。':'シートで修正したら「情報更新」を押してください。再提出の採否はこの一覧で決められます。';
+ panel.innerHTML=`<div class="row pad"><h2>確認が必要な回答　${issues.length}件</h2><small>${config.classes.some(hasCalendar)?'授業予定　'+(lessons.filter(within).join(' ・ ')||'期間内の予定なし'):'授業予定なし'}</small></div>
+ ${issues.length?`<div class="scroll" id="checks"><table><thead><tr><th>確認理由</th><th>クラス</th><th>生徒名</th><th>提出日時</th><th>授業日</th><th>回答の内容</th><th>評価</th><th>対応</th><th>対象シート</th></tr></thead><tbody>${reviewRows()}</tbody></table></div>`:
+ `<div class="blank-check split"><b>✓</b><h2>${ready?'エラーはありません。出力に進めます。':'最新の回答を確認してください。'}</h2></div>`}
+ ${decisions()}
+ <div class="review-foot"><button onclick="go(2)">戻る</button><p role="status">${message}</p><button class="primary" onclick="go(4)" ${ready?'':'disabled'}>出力プレビューへ →</button></div>`;
 }
 function resolveIssue(id){
  const {r,kind}=issues.find(i=>i.r.id===id);
@@ -210,7 +574,10 @@ function resolveIssue(id){
 }
 function decide(r,kind){
  if(kind==='off')r.extra=true;
- if(kind==='dup')sameDay(r).forEach(x=>x.adopted=x===r);
+ if(kind==='dup'){
+  if(slots.has(keyOf(r)))clearDay(r);
+  sameDay(r).forEach(x=>x.adopted=x===r);
+ }
 }
 function setDate(r,text){
  text=text.trim();
@@ -218,9 +585,9 @@ function setDate(r,text){
  const date=match?'09/'+match[1].padStart(2,'0'):'';
  r.invalid=date?'':text;
  if(date!==r.date){
-  sameDay(r).forEach(x=>x.adopted=false);
+  clearDay(r);
   r.date=date;r.extra=false;
-  sameDay(r).forEach(x=>x.adopted=false);
+  clearDay(r);
  }
 }
 // モックのタブ間で架空の回答を共有する。ファイルを閉じた後には保存しない。
@@ -273,13 +640,13 @@ window.addEventListener('message',event=>{
   if(choice)decide(choice.r,choice.kind);
   checkedSheets.set(data.gid,findIssues(answers));
   syncSheet(data.gid,true);
-  if(choice&&!changed){changed=true;list();}
+  if(choice&&!changed){changed=true;splitDay='';if(stage>=3)list();}
   return;
  }
  const r=rows[data.id];
  if(data.type!=='edit'||r?.gid!==data.gid)return;
  setDate(r,data.text);
- if(!changed){changed=true;list();}
+ if(!changed){changed=true;splitDay='';if(stage>=3)list();}
 });
 function showSheet(report=false){
  const course=sheets[currentSheet];
@@ -328,21 +695,74 @@ function showSheet(report=false){
  });
  for(let i=0;i<5;i++)body.insertRow().innerHTML='<th>'+(body.rows.length+1)+'</th>'+'<td></td>'.repeat(6);
 }
-function preview(){
- byId('stats').hidden=true;
- byId('title').textContent='出力プレビュー';
- byId('step').style.color='inherit';byId('last').style.color='var(--blue)';
- byId('controls').innerHTML='<button onclick="list()">確認に戻る</button>';
- byId('panel').innerHTML=Object.entries(sheets).map(([gid,course])=>{
- const answers=rows.filter(r=>r.gid===Number(gid));
- const dates=lessons.concat([...new Set(answers.filter(r=>r.extra).map(r=>r.date))].sort());
- const names=[...new Set(answers.map(r=>r.name))].sort((a,b)=>a.localeCompare(b,'ja'));
- return '<div class="pad"><h2>'+course+'　評価</h2><p>未回答は空欄です。</p></div><div class="scroll"><table><thead><tr><th>氏名</th>'+dates.map(d=>'<th>'+d+(lessons.includes(d)?'':'（予定外）')+'</th>').join('')+'</tr></thead><tbody>'+
- names.map(name=>'<tr><td>'+name+'</td>'+dates.map(d=>{
-  const matches=answers.filter(r=>r.name===name&&r.date===d);
-  return '<td>'+((matches.find(x=>x.adopted)||matches[0])?.score??'')+'</td>';
- }).join('')+'</tr>').join('')+'</tbody></table></div>';
- }).join('')+'<div class="pad">モックはここまでです。CSVの作成は行いません。</div>';
+
+function clearDay(r){
+ const key=keyOf(r);
+ slots.delete(key);
+ rows.filter(x=>keyOf(x)===key).forEach(x=>{delete x.slot;x.adopted=false;});
+}
+function matrix(gid,sample=false,source=classRows(gid)){
+ const answers=source.filter(r=>r.gid===gid&&dateOf(r));
+ const dates=new Set(hasCalendar(gid)?lessons.filter(within):[]);
+ const extras=new Set();
+ answers.forEach(r=>(r.extra?extras:dates).add(dateOf(r)));
+ const columns=[...[...dates].sort(),...[...extras].sort()].flatMap(day=>{
+  const split=slots.has(gid+'-'+day);
+  return (split?[1,2]:[1]).map(slot=>({day,slot,split,label:day+(split?(slot===1?' ①':' ②'):'')+(extras.has(day)?'（予定外）':'')}));
+ });
+ const names=[...roster[gid]];
+ if(config.sort!=='生徒一覧の掲載順')names.sort((a,b)=>config.sort==='出席番号順'?person(a,gid)['出席番号'].localeCompare(person(b,gid)['出席番号']):a.localeCompare(b,'ja'));
+ return `<div class="scroll"><table class="sample result"><thead><tr>${config.lead.map(h=>`<th class="${h==='氏名'?'name':''}">${h}</th>`).join('')}${columns.map(c=>`<th class="accent">${c.label}</th>`).join('')}</tr></thead>
+ <tbody>${names.map(name=>`<tr>${config.lead.map(h=>`<td class="${h==='氏名'?'name':''}">${person(name,gid)[h]}</td>`).join('')}${columns.map(c=>{
+  const matches=answers.filter(r=>r.name===name&&dateOf(r)===c.day);
+  const r=c.split?matches.find(r=>r.slot===c.slot):matches.length>1?matches.find(r=>r.adopted):matches[0];
+  const value=r?(config.value==='評価'?r.score:r.text):matches.length>1&&!c.split?'要確認':'';
+  return `<td class="${sample?'accent':''} ${config.value==='振り返り'?'wraptext':''}">${value}</td>`;
+ }).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function preview(example=false){
+ stepHeader(4,'出力プレビュー');
+ const multiple=config.classes.length>1,blocked=issues.length>0||changed;
+ const type=multiple?'ZIP':'CSV';
+ const source=clone(rows);
+ if(example){
+  for(const r of source){
+   if(!r.date||r.date>r.time.slice(0,5)||hasCalendar(r.gid)&&!lessons.includes(r.date)&&!r.extra)r.date=r.time.slice(0,5);
+  }
+  source.forEach(r=>{
+   const group=source.filter(x=>x.gid===r.gid&&x.name===r.name&&dateOf(x)===dateOf(r));
+   if(group.length>1&&!group.some(x=>x.adopted))group.at(-1).adopted=true;
+  });
+  notice.innerHTML='<div class="callout">修正後の表示例です。日付は提出日、再提出は最新の回答と仮定しています。入力内容は変わりません。<button class="link" onclick="preview()">現在のデータに戻る</button></div>';
+ }else if(blocked){
+  notice.innerHTML=`<div class="callout warning">${changed?'最新データを確認してください。':'確認が必要な回答が'+issues.length+'件あります。'}解消するまで出力できません。<button class="link" onclick="preview(true)">修正後の例を見る →</button></div>`;
+ }
+
+ controls.innerHTML='<button onclick="go(3)">出力前チェックへ戻る</button>';
+ panel.className='columns';
+ panel.innerHTML=`<div class="stack">${config.classes.map(gid=>`<div class="surface">
+ <div class="heading"><h2>${sheets[gid]}　<span class="subtle">${roster[gid].length}人</span></h2><small>${config.value}　／　${config.sort}</small></div>
+ ${matrix(gid,false,source.filter(inScope))}</div>`).join('')}
+ <small>未回答の欄は空欄です。授業が2回あった日は、①と②に分けて表示します。</small></div>
+ <aside class="surface stack output">
+ <h2>出力ファイル　<span class="subtle">${config.classes.length}クラス・${config.classes.reduce((sum,id)=>sum+roster[id].length,0)}人</span></h2>
+ <div class="files">${config.classes.map(gid=>`<div><span class="filetype">CSV</span><div>生物基礎_${sheets[gid]}.csv<small>${roster[gid].length}人</small></div></div>`).join('')}</div>
+ <div class="rule stack">
+ <p>${multiple?'2つのCSVをZIPにまとめます。':'1クラス分のCSVを出力します。'}<br><small>文字コード　UTF-8（BOM付き）</small></p>
+ <span class="${blocked&&!example?'muted':'good'}">${example?'修正後のサンプル':blocked?'未解決の回答があります':'✓　確認済み・エラー 0件'}</span>
+ <button class="primary" ${blocked&&!example?'disabled':''} onclick="exportDialog(${example})">${type}出力の確認へ →</button>
+ </div></aside>`;
+}
+function exportDialog(example){
+ const type=config.classes.length>1?'ZIP':'CSV';
+ modal('成績の出力を確認',`<div class="stack pad"><p>${period()}　／　${config.value}</p>
+ <div class="filelist stack">${config.classes.map(gid=>`<div><b>生物基礎_${sheets[gid]}.csv</b><small>${roster[gid].length}人</small></div>`).join('')}</div>
+ <small>${example?'修正後の例です。':''}モックではダウンロード完了時の表示だけを確認できます。</small></div>
+ <div class="row pad actions"><button onclick="closeModal()">キャンセル</button><button class="primary" onclick="finishDemo()">${type}をダウンロード（デモ）</button></div>`);
+}
+function finishDemo(){
+ modal('出力完了の例',`<div class="stack pad"><b class="good">✓　${config.classes.length}クラス分の成績を出力しました。</b>
+ <p>モックのため、実際のファイルは作成していません。</p></div><div class="row pad actions"><button class="primary" onclick="closeModal()">プレビューに戻る</button></div>`);
 }
 document.addEventListener('click',event=>{
  if(!event.target.closest('#sheetMenu'))byId('sheetMenu').open=false;
@@ -353,7 +773,10 @@ if(currentSheet){
  issues=findIssues(rows.filter(r=>r.gid===currentSheet));
  showSheet();
  window.opener?.postMessage({type:'ready',gid:currentSheet},'*');
-}else check();
+}else{
+ const requested=Number(new URLSearchParams(location.hash.slice(1)).get('step'));
+ go(Number.isInteger(requested)&&requested>=1&&requested<=4?requested:1);
+}
 </script>
 </body>
 </html>
