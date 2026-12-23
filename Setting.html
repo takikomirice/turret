@@ -240,6 +240,16 @@ h2{font-size:21px}
 .extra-columns{margin:12px 0}.extra-column{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}.extra-column details{margin:0}.extra-column>.actions{margin:22px 0 0;gap:4px}.extra-column button{margin:0;padding:5px 10px}@media(max-width:600px){.extra-column{grid-template-columns:minmax(0,1fr) auto}.extra-column details{grid-column:1}.extra-column>.actions{grid-column:2;grid-row:1}}
 .form-table{width:100%;border-collapse:collapse;font-size:13px}.form-table th,.form-table td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:8px}.form-table .actions{margin:4px 0;gap:5px}.form-table button{padding:4px 8px;font-size:12px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.form-grid .wide{grid-column:1/-1}.form-table a,.form-links a{color:var(--teal);margin-right:10px}.form-labels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.material-settings{min-width:280px;max-width:480px;margin-bottom:12px}.material-settings label{display:block;margin-top:6px}.material-settings textarea{width:100%;min-height:72px}.form-table small{display:block;color:var(--muted)}.form-table td:first-child{min-width:150px}.form-entries{overflow-x:auto}.form-status{font-size:12px;font-weight:600}.operation-welcome{max-width:540px;margin:30px auto}.form-grid textarea{min-height:54px}.web-copy{margin-top:16px}@media(max-width:700px){.form-grid,.form-labels{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}}
 .grade-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.grade-toolbar select,.grade-toolbar input{width:auto;max-width:100%}.grade-steps{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0;color:var(--muted)}.grade-steps [aria-current]{font-weight:700;color:var(--text)}.grade-classes{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0}.grade-classes input{width:auto}.grade-issue{padding:16px;border:1px solid var(--border);border-radius:4px;margin:12px 0}.grade-response{padding:12px;border-bottom:1px solid var(--border)}.grade-preview{overflow:auto;max-height:65vh;margin:16px 0}.grade-preview th{position:sticky;top:0;background:var(--surface)}.grade-toolbar code{overflow-wrap:anywhere;max-width:80%}
+#publicationBoard{display:block;min-width:0}
+.content.publishing{scroll-padding-top:115px}
+@media(max-width:1200px){
+.workspace.publishing{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+.publishing .rail{padding:6px 10px;border-right:0;border-bottom:1px solid var(--line);overflow:hidden}
+.publishing .rail-title,.publishing .rail-note,.publishing .step-copy small{display:none}
+.publishing .steps{display:flex;flex-wrap:wrap;gap:4px}
+.publishing .step{width:auto;gap:5px;padding:5px 7px;font-size:12px;white-space:nowrap}
+.publishing .step-number{width:22px;height:22px}
+}
 </style></head><body>
 <div class="busy-line" id="busyLine" hidden></div>
 <header class="app-header"><div class="head-row"><div class="brand"><div><h1>自動送信の設定と管理</h1></div></div><div class="header-tools"><a id="scoringScreenLink" class="navigation-link" hidden target="_blank" rel="noopener">採点画面</a><a id="operationScreenLink" class="navigation-link" hidden target="_blank" rel="noopener">運用スプレッドシート</a><button type="button" data-panel="settings">設定を保存・出力</button><button type="button" data-command="refresh">状態を更新</button><button type="button" data-command="close">閉じる</button></div></div><nav class="top-nav" aria-label="管理メニュー"><button type="button" data-panel="setup" aria-current="page">設定</button><button type="button" data-panel="maintenance">管理</button><button type="button" data-panel="manual">手動実行</button><button type="button" data-panel="grades">成績出力</button></nav></header>
@@ -292,6 +302,7 @@ function rebaseDrafts(oldRevision,newRevision) { dirtySections().forEach(section
 function status(message,kind) { $('statusRegion').textContent=message||''; $('statusRegion').dataset.kind=kind||''; }
 function setBusy(busy) {
  state.busy=busy; $('busyLine').hidden=!busy; $('workspace').setAttribute('aria-busy',String(busy));
+ const board=$('publicationBoard');if(board)board.inert=!!(busy||state.formsLoading||state.formsStale||state.formsError);
  document.querySelectorAll('button,input,select,textarea').forEach(el=>{if(el.closest('dialog'))return; if(busy){el.dataset.wasDisabled=String(el.disabled);el.disabled=true;}else if('wasDisabled'in el.dataset){el.disabled=el.dataset.wasDisabled==='true';delete el.dataset.wasDisabled;}});
 }
 function rpc(method,...args) { return new Promise((resolve,reject)=>{google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[method](...args);}); }
@@ -408,16 +419,19 @@ function refreshHeadersInBackground(force=false){
  return state.headersLoadingPromise;
 }
 function render() {
- capturePublishDetails();
  if(activeHelp)hideHelp();
  if(!state.data)return;
  document.querySelectorAll('[data-panel]').forEach(b=>{if(b.dataset.panel===state.panel)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
  $('workspace').classList.toggle('setup-layout',state.panel==='setup');
+ state.disposePublication?.();state.disposePublication=null;
+ const publishing=state.panel==='setup'&&state.step==='publish';
+ $('workspace').classList.toggle('publishing',publishing);$('content').classList.toggle('publishing',publishing);
  $('rail').hidden=state.panel!=='setup'; $('content').classList.toggle('full-width',state.panel!=='setup');
  $('stepNav').innerHTML=steps.map((s,i)=>'<button type="button" class="step '+esc(visibleProgress(s.id).state)+'" data-step="'+s.id+'"'+(state.step===s.id?' aria-current="step"':'')+'><span class="step-number">'+(visibleProgress(s.id).state==='complete'?'✓':i+1)+'</span><span class="step-copy">'+s.title+'<small>'+s.subtitle+'</small></span>'+(state.drafts[s.id]?'<span class="draft-dot" aria-label="未保存">●</span>':'')+'</button>').join('');
  if(state.panel==='setup') {
   const step=steps.find(s=>s.id===state.step)||steps[0],p=visibleProgress(step.id);
-  $('content').innerHTML='<div class="progress-info"><span class="tag '+esc(p.state)+'">'+({complete:'設定済み',pending:'未完了',attention:'要確認'}[p.state]||'未確認')+'</span><span class="muted">'+esc(p.detail||'')+'</span></div>'+renderStep(step.id)+(steps.indexOf(step)<steps.length-1?'<div class="actions next-step">'+button('次へ：'+steps[steps.indexOf(step)+1].title,'data-step="'+steps[steps.indexOf(step)+1].id+'"')+'</div>':'');
+  $('content').innerHTML=(publishing?'':'<div class="progress-info"><span class="tag '+esc(p.state)+'">'+({complete:'設定済み',pending:'未完了',attention:'要確認'}[p.state]||'未確認')+'</span><span class="muted">'+esc(p.detail||'')+'</span></div>')+renderStep(step.id)+(steps.indexOf(step)<steps.length-1?'<div class="actions next-step">'+button('次へ：'+steps[steps.indexOf(step)+1].title,'data-step="'+steps[steps.indexOf(step)+1].id+'"')+'</div>':'');
+  if(publishing&&$('publicationBoard'))mountPublicationBoard($('publicationBoard'));
  }else $('content').innerHTML=state.panel==='grades'?renderGrades():state.panel==='maintenance'?renderMaintenance():state.panel==='settings'?renderSettings():renderManual();
  if(state.data.recoveryRequired||state.data.configParseError) $('content').insertAdjacentHTML('afterbegin','<div class="notice" role="alert"><strong>設定の復旧が必要です</strong><p>'+esc((state.data.warnings||[]).join('\n')||'直前の保存を完全に復旧できませんでした。内部設定と設定JSONを確認してください。')+'</p><p>自動実行の停止は「自動実行を設定」から行えます。</p></div>');
  updateDirtyStatus();
@@ -662,7 +676,6 @@ function renderManual(){return '<div class="card"><div class="stats">'+stat('送
 
 
 function readCurrent(){
- capturePublishDetails();
  state.formOperations=state.formOperations||{};
  document.querySelectorAll('[data-form-operation]').forEach(el=>{state.formOperations[el.dataset.formOperation]=el.value;});
   readMaterialSettingsDrafts();
@@ -680,7 +693,7 @@ function readCurrent(){
 function lines(value){return value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);}
 function formatSourceLine(source){if(!source||typeof source!=='object')return String(source||'');return String(source.url||source.id||'')+(source.courseId?' | '+source.courseId:'');}
 function parseSourceLine(line){const match=String(line).trim().match(/^(.+?)\s*\|\s*([A-Za-z0-9_-]+)\s*$/);return match?{url:match[1].trim(),courseId:match[2]}:{url:String(line).trim()};}
-function updateDirtyStatus(){const sections=dirtySections();$('draftStatus').textContent=sections.length?'未保存：'+sections.map(id=>steps.find(s=>s.id===id).title).join('、')+'（画面の切り替え・状態の更新でも入力を保持）':'保存済みの設定を表示しています';}
+function updateDirtyStatus(){const sections=dirtySections().map(id=>steps.find(s=>s.id===id).title);if(publicationDirty())sections.push('資料を投稿');$('draftStatus').textContent=sections.length?'未保存：'+sections.join('、')+'（画面の切り替え・状態の更新でも入力を保持）':'保存済みの設定を表示しています';}
 function requireSaved(except){const pending=dirtySections().filter(s=>s!==except);if(pending.length){status('先に未保存の手順を保存するか「入力を戻す」を選んでください：'+pending.map(id=>steps.find(s=>s.id===id).title).join('、')+'\n入力内容は保持しています。','error');return false;}return true;}
 async function refresh(initial,adminData){
  state.formsStale=true;
@@ -800,7 +813,7 @@ async function command(name,exportKind=state.exportKind){
  if(name==='mapping-sources'){state.panel='setup';state.step='forms';render();return;}
  if(name==='diagnose'){await runDiagnostics();return;}
  if(name==='add-grade'){readCurrent();const c=draftValue('fields');c.gradeScale.push({from:'',to:''});state.commonGradeOpen=true;putDraft('fields',c);render();$('grade-'+(c.gradeScale.length-1)+'-from').focus();return;}
- if(name==='close'){readCurrent();if(dirtySections().length&&!await confirmAction('未保存の入力があります','画面を閉じると、未保存の入力は失われます。\n保存する場合はキャンセルして、各手順の保存ボタンを押してください。','保存せず閉じる'))return;status('このブラウザーのタブを閉じてください。');return;}
+ if(name==='close'){readCurrent();if((publicationDirty()||dirtySections().length)&&!await confirmAction('未保存の入力があります','画面を閉じると、未保存の入力は失われます。\n保存する場合はキャンセルして、各手順の保存ボタンを押してください。','保存せず閉じる'))return;status('このブラウザーのタブを閉じてください。');return;}
  if(name==='refresh'){readCurrent();await task(async()=>{await refresh(false);status(dirtySections().length?'状態を更新しました。未保存の入力は保持しています。外部で設定が変わった場合、保存時に競合をお知らせします。':'最新の状態を読み込みました。','success');});return;}
  if(name==='headers'){readCurrent();if(state.drafts.sources){status('列名候補は保存済みの参照元から取得します。先に「回答先と通知先」を保存してください。','error');return;}await task(async()=>{await refreshHeadersInBackground(true);status(state.headers.length+'件の列名候補を取得しました。'+(state.headersError?'\n'+state.headersError:''),state.headersError?'error':'success');});return;}
  if(name==='resume-common'){
@@ -931,13 +944,6 @@ function materialSettingsChanges(d){
  }
  return changes;
 }
-function materialTopicIntent(d,attributes,id){
- const showNew=d.topicChange===true&&d.newTopic===true;
- return '<label><input type="checkbox" id="'+esc(id)+'-change" '+attributes.replace('topicName','topicChange')+(d.topicChange===true?' checked':'')+'>トピックを変更する（空欄は解除）</label>'+
-  materialTopicSelect(d,attributes+(d.topicChange===true?'':' disabled'),id)+
-  '<div id="'+esc(id)+'-new-field"'+(showNew?'':' hidden')+'><label for="'+esc(id)+'-new">新しいトピック名</label><input type="text" id="'+esc(id)+'-new" '+attributes.replace('topicName','newTopicName')+' value="'+esc(d.newTopicName||'')+'"'+(showNew?'':' disabled')+'></div>'+
-  '<p class="help">チェックしない場合、Classroomで設定済みのトピックをそのまま保持します。</p>';
-}
 function materialTopicSummary(changes,preview){
  if(changes.topicChange!==true)return '変更しない（既存のまま）';
  const detail=(preview.targets||[]).flatMap(p=>(p.changes||[]).filter(text=>text.startsWith('トピック：')).map(text=>(p.label||p.id)+'：'+text));
@@ -981,23 +987,6 @@ function individualMaterialSettings(r){
  const topicName=d.topicChange&&d.newTopic?d.newTopicName:d.topicName;
  return d.materialTitlePattern.trim()!==base.materialTitlePattern.trim()||d.description.trim()!==base.description.trim()||(topicName||'')!==(base.topicName||'');
 }
-function capturePublishDetails(){
- if(typeof document==='undefined')return;
- state.publishDetails=state.publishDetails||{};
- document.querySelectorAll('[data-publish-details]').forEach(el=>{state.publishDetails[el.id]=el.open;});
-}
-function publishDetailsAttributes(id,defaultOpen=false){
- const saved=state.publishDetails||{},open=Object.prototype.hasOwnProperty.call(saved,id)?saved[id]:defaultOpen;
- return ' id="'+esc(id)+'" data-publish-details'+(open?' open':'');
-}
-function materialTopicSelect(d,attributes,id){
- const value=d.topicName||'',newTopic=d.newTopic===true;
- const data=state.materialTopics,topics=data&&data.topics||[],names=Array.from(new Set(topics.map(t=>t.name)));
- if(value&&!names.includes(value))names.unshift(value);
- return '<label for="'+esc(id)+'">トピック</label><select id="'+esc(id)+'" '+attributes+'><option value=""'+(!newTopic&&!value?' selected':'')+'></option>'+
-  names.map(name=>'<option value="'+esc(name)+'"'+(!newTopic&&value===name?' selected':'')+'>'+esc(name)+'</option>').join('')+
-  '<option value="" data-new-material-topic="true"'+(newTopic?' selected':'')+'>＋ 新しいトピックを作成</option></select>';
-}
 async function refreshMaterialTopics(){
  const first=(state.forms&&state.forms.classes||[])[0],courseId=first&&String(first.courseId)||'';
  if(!courseId){state.materialTopics=null;state.materialTopicsError='';return;}
@@ -1020,15 +1009,10 @@ function batchMaterialSaveStatus(){
  const d=batchMaterialSettingsDraft(),targets=batchMaterialSettingsTargets();
  return targets.length&&d.topicChange!==true&&targets.every(r=>r.materialSettingsSaved!==false&&['materialTitlePattern','description'].every(k=>(r.input&&r.input[k]||'')===(d[k]||'')))?'保存済み':'未保存';
 }
-function renderBatchMaterialSettings(){
- const d=batchMaterialSettingsDraft(),disabled=batchMaterialSettingsTargets().length?'':' disabled';
- return '<section>'+helpHeading('クラスルーム投稿の一括登録','原則として、ここで投稿タイトル・投稿文をまとめて登録します。投稿タイトルの {class_label} は任意です。「授業の振り返り」のような共通タイトルも登録できます。{class_label} には「フォームを準備」で指定した各クラスの読み方（「クラスの表記」の入力値）が入ります。例：読み方が「1A」なら「{class_label} 授業の振り返り」は「1A 授業の振り返り」になります。「各クラスに反映」で保存し、投稿済み・予約済みの資料にも反映します。個別の文面も置き換わるため、例外は反映後に個別登録してください。')+'<div class="form-grid"><div><label for="batch-materialTitlePattern">投稿タイトル</label><input id="batch-materialTitlePattern" data-batch-material-field="materialTitlePattern" value="'+esc(d.materialTitlePattern)+'"></div><div><label for="batch-description">投稿文</label><textarea rows="3" id="batch-description" data-batch-material-field="description">'+esc(d.description)+'</textarea></div><div>'+materialTopicIntent(d,'data-batch-material-field="topicName"','batch-topicName')+'</div></div><p class="help">'+(state.materialTopics?'候補：'+esc(state.materialTopics.courseName)+'（最初の選択クラス）':'先頭の選択クラスから候補を取得します。')+' トピックの変更にチェックした場合だけ反映します。チェックして空欄を保存すると登録済みのトピックを解除します。別クラスでは同名のトピックを使います。</p>'+(state.materialTopicsError?'<p class="notice">'+esc(state.materialTopicsError)+' '+button('トピックを再取得','data-form-command="reload-topics"')+'</p>':'')+'<p class="help" data-batch-material-save-status>'+batchMaterialSaveStatus()+'：このボタンは投稿タイトル・投稿文・トピックだけを保存します。</p><div class="actions">'+button('各クラスに反映','data-form-command="apply-batch-material-settings"'+disabled)+'</div></section>';
-}
-function materialPostButton(label,action,r){return button(label,'data-form-command="'+action+'" data-record="'+esc(r.id)+'" data-material-required="'+esc(r.id)+'"'+(!materialSettingsReady(r)?' disabled':''));}
 function requireMaterialSettings(records){
  const pending=records.filter(r=>!materialSettingsReady(r));
  if(!pending.length)return true;
- status('先に一括設定の「各クラスに反映」、または個別登録の投稿タイトル・投稿文を保存してください：'+pending.map(r=>r.label||r.className||r.id).join('、'),'error');return false;
+ status('先に対象のクラスを選択して「設定を保存」を押してください：'+pending.map(r=>r.label||r.className||r.id).join('、'),'error');return false;
 }
 function updateMaterialSettingsControls(){
  if(!state.forms)return;
@@ -1056,12 +1040,6 @@ function updateMaterialSettingsControls(){
  document.querySelectorAll('[data-individual-material]').forEach(el=>{
   const r=state.forms.records.find(r=>r.id===el.dataset.individualMaterial);if(r)el.hidden=!individualMaterialSettings(r);
  });
-}
-function registrationLabel(r){return ['published','scheduled'].includes(r.stage)?'反映':'保存';}
-function renderMaterialSettings(r){
- if(!editableFormSettingsRecord(r))return '';
- const d=materialSettingsDraft(r),field=(key,label,textarea)=>'<div><label for="material-'+esc(r.id)+'-'+key+'">'+label+'</label>'+(textarea?'<textarea rows="3"':'<input')+' id="material-'+esc(r.id)+'-'+key+'" data-material-field="'+key+'" data-record="'+esc(r.id)+'"'+(textarea?'>'+esc(d[key])+'</textarea>':' value="'+esc(d[key])+'">')+'</div>';
- return '<details'+publishDetailsAttributes('materialSettings-'+r.id)+'><summary>投稿タイトル・投稿文 <span class="individual-marker" data-individual-material="'+esc(r.id)+'"'+(!individualMaterialSettings(r)?' hidden':'')+'>個別設定あり</span>'+helpButton('投稿タイトル・投稿文','一括登録と異なる文面を、このクラスだけに設定できます。投稿タイトルの {class_label} は任意です。{class_label} には「フォームを準備」で指定したクラスの読み方が入ります。投稿済み・予約済みの資料にも反映します。投稿ID・公開状態・予約日時は保持します。「個別設定あり」は、一括欄の基準文面と異なる入力を示します。')+'</summary><div class="material-settings">'+field('materialTitlePattern','投稿タイトル')+field('description','投稿文',true)+materialTopicIntent(d,'data-material-field="topicName" data-record="'+esc(r.id)+'"','material-'+r.id+'-topicName')+'<div class="actions">'+formRecordButton(registrationLabel(r),'save-material-settings',r)+'</div><p class="help" data-material-save-status="'+esc(r.id)+'">'+(materialSettingsReady(r)?'保存済み':'未保存：保存してから投稿してください。')+'</p></div></details>';
 }
 function scheduleInputToIso(value){
  if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value||''))throw Error('日本時間の日時を入力してください。');
@@ -1190,19 +1168,7 @@ function acceptScheduleResult(id,action,record){
  delete (state.scheduleDrafts||{})[key];const el=$('schedule-'+key);if(el){el.value=value;el.dataset.scheduleSaved=value;syncDateInput(el);updateScheduleInputPreview(el);}
  delete (state.scheduleDraftRevisions||{})[key];
 }
-function renderScheduleControls(r){
- if(r.kind!=='form'||r.formUpdate||r.settingsUpdate||r.columnSetup||!['registered','published','scheduled','draft','deleted','publish_review','schedule_review'].includes(r.stage))return '';
- let html='';
- const s=publishingSettings(r);
- if(['registered','deleted','draft','scheduled'].includes(r.stage))html+='<details'+publishDetailsAttributes('materialSchedule-'+r.id)+'><summary>資料の公開日時'+helpButton('資料の公開日時','保存は個別設定の登録だけです。未投稿の資料は「資料を投稿」で予約を実行します。予約済み資料の変更は個別操作の「資料の予約日時を反映」で実行します。空欄は即時投稿です。')+'</summary><div class="schedule-row"><div>'+scheduleInput('publish:'+r.id,'資料公開日時',s.scheduledTime)+'</div>'+formRecordButton('保存','save-publish-date',r)+'</div></details>';
- html+='<details'+publishDetailsAttributes('formClose-'+r.id)+'><summary>フォームの受付終了日時'+helpButton('フォームの受付終了日時','保存では終了タイマーを有効にしません。未投稿の資料は投稿時に有効にします。投稿済み・予約済みフォームでは個別操作の「受付終了日時を反映」で実行します。約5分間隔で期限を確認します。')+'</summary><div class="schedule-row"><div>'+scheduleInput('close:'+r.id,'受付終了日時',s.closesAt)+'</div>'+formRecordButton('保存','save-close-date',r)+'</div></details>';
- return html+'<div class="actions">'+formRecordButton('保存済みの日時を読み直す','reload-publishing-dates',r)+'</div>';
-}
 function batchPostTargets(){return state.forms.records.filter(r=>r.kind==='form'&&['registered','draft'].includes(r.stage)&&!r.formUpdate&&!r.settingsUpdate&&!r.columnSetup);}
-function renderBatchSchedules(){
- const timer=state.forms.scheduleTimer,targets=batchPostTargets(),disabled=!targets.length||targets.some(r=>!materialSettingsReady(r)||publishingDatesDirty(r))?' disabled':'';
- return '<details class="card"'+publishDetailsAttributes('batchSchedules',true)+'><summary>一括設定</summary>'+renderBatchMaterialSettings()+'<section>'+helpHeading('公開日時/受付終了日時の一括登録','日時は日本時間です。「保存」は下の各クラスの個別設定へ日時を登録します。投稿・受付開始・終了タイマーの有効化は行いません。稼働中の予約を変更する場合は保存後に個別操作から反映してください。')+'<div class="schedule-row"><div>'+scheduleInput('batch:publish','資料の公開日時')+'</div>'+button('保存','data-form-command="schedule-all"')+'</div><div class="schedule-row"><div>'+scheduleInput('batch:close','フォームの受付終了日時')+'</div>'+button('保存','data-form-command="set-close-all"')+'</div></section><p class="help">各日時の「保存」はその日時だけを登録します。一括登録は文面・トピックと入力済みの2つの日時を各クラスへ反映します。日時の空欄は変更しません。個別欄を空欄にして保存すると日時を解除できます。</p><div class="actions batch-post">'+button('一括登録','data-form-command="register-all"'+(!batchMaterialSettingsTargets().length?' disabled':''))+button('一括投稿（'+targets.length+'クラス）','data-form-command="publish-all" data-material-required="batch"'+disabled,true)+helpButton('一括投稿','各クラスの保存済み設定で投稿します。公開日時があれば予約投稿、空欄なら即時投稿です。受付終了日時も投稿時に有効にします。予約済み・投稿済み・削除済みの資料は対象外です。')+'</div></details>'+(timer?'<p class="'+(timer.registered&&!timer.healthy?'notice':'help')+'">'+esc(timer.message)+(timer.registered&&!timer.healthy?' '+button('タイマーを修復','data-form-command="repair-timer"'):'')+'</p>':'');
-}
 function individualOperations(r){
  const options=[],add=(value,label)=>options.push({value,label});
  if(r.settingsUpdate){add('resume-settings','設定の更新を再開');add('close','回答受付を停止');}
@@ -1222,17 +1188,14 @@ function individualOperations(r){
  if(editableFormSettingsRecord(r))add('reload-material-settings','保存済みの投稿文面を読み込む');
  return options;
 }
-function renderIndividualOperations(r){
- const options=individualOperations(r),saved=(state.formOperations||{})[r.id],value=options.some(o=>o.value===saved)?saved:'';
- return '<div class="operation-row"><select id="form-operation-'+esc(r.id)+'" data-form-operation="'+esc(r.id)+'" aria-label="'+esc(r.label||r.id)+'の個別操作"><option value="">操作を選択</option>'+options.map(o=>'<option value="'+o.value+'"'+(value===o.value?' selected':'')+(o.value==='publish'&&!materialSettingsReady(r)?' disabled':'')+'>'+esc(o.label)+'</option>').join('')+'</select>'+button('実行','id="execute-operation-'+esc(r.id)+'" data-form-command="execute-operation" data-record="'+esc(r.id)+'"'+(!value||value==='publish'&&!materialSettingsReady(r)?' disabled':''))+'</div>';
-}
 function managedActionLabel(action){return {publish:'資料を投稿',schedule:'資料を予約',reschedule:'予約日時を変更','cancel-schedule':'資料の予約を取消','set-close':'受付終了日時を設定','cancel-close':'受付終了予約を取消',open:'回答受付を開始',close:'回答受付を停止',delete:'投稿を削除'}[action];}
 function managedActionSummary(preview,action){
  let summary=(preview.className||preview.courseId)+'\n'+preview.title+'\n'+(preview.description||'')+'\n'+(preview.url||'');
  if(preview.scheduledTime)summary+='\n資料公開：'+scheduleDisplay(preview.scheduledTime);
  if(preview.closesAt)summary+='\n受付終了：'+scheduleDisplay(preview.closesAt);
  if(typeof preview.accepting==='boolean')summary+='\n現在のフォーム：'+(preview.accepting?'受付中':'受付停止');
- if(['schedule','reschedule'].includes(action))summary+='\n資料の公開だけを予約します。新規予約時にフォーム受付を開始するため、公開前でもURLを知る許可済みユーザーは回答できます。';
+ if(preview.opensAt)summary+='\n回答受付開始：'+scheduleDisplay(preview.opensAt);
+ else if(action==='schedule')summary+='\nClassroomでの公開を確認してからフォームの受付を開始します。';
  if(action==='set-close'||['publish','schedule'].includes(action)&&preview.closesAt)summary+='\n約5分間隔で期限を確認し、受付を停止します。実行時刻は遅れる場合があります。';
  if(action==='cancel-schedule')summary+='\n資料を下書きとして保持します。フォーム受付と受付終了予約は変更しません。';
  if(action==='cancel-close')summary+='\n受付終了の予約だけを取り消します。資料の公開予定は変更せず、フォーム受付も自動再開しません。';
@@ -1241,12 +1204,590 @@ function managedActionSummary(preview,action){
  return summary;
 }
 function managedStage(stage){return {pending:'準備待ち',creating:'作成結果の確認待ち',created:'フォーム作成済み',linking:'回答先を設定中',linked:'列を準備中',registered:'配布準備完了',publish_review:'投稿結果の確認待ち',schedule_review:'予約変更結果の確認待ち',scheduled:'予約済み',draft:'資料は下書き',published:'投稿済み',delete_review:'削除結果の確認待ち',deleted:'投稿を削除済み'}[stage]||stage;}
+// 「選択行に適用」は画面内の操作。保存し終えた行と個別に編集した項目は履歴から除外する。
+const publicationLabels={title:'タイトル',body:'投稿文',topic:'トピック',pub:'公開日時',start:'受付開始',end:'受付終了'};
+function publicationValues(record) {
+ const input=record.input||{},active=['scheduled','published'].includes(record.stage);
+ const dates=active?record:publishingSettings(record);
+ return {
+  title:input.materialTitlePattern||record.materialTitle||input.titlePattern||'{class_label} 授業の振り返り',
+  body:input.description||'',topic:input.topicName||'',
+  pub:scheduleIsoToInput(record.stage==='published'?record.publishedAt||record.postedAt:dates.scheduledTime),
+  start:scheduleIsoToInput(dates.opensAt),end:scheduleIsoToInput(dates.closesAt)
+ };
+}
+function publicationModel(records,prior) {
+ const old=new Map((prior?.rows||[]).map(r=>[r.record.id,r]));
+ const history=prior?.history||[],dirty=(r,k)=>r[k]!==r.base[k];
+ const diff=r=>Object.keys(publicationLabels).filter(k=>dirty(r,k));
+ const changed=r=>diff(r).length>0;
+ function forget(r,key){
+  for(let i=history.length-1;i>=0;i--){
+   history[i]=history[i].filter(c=>c.r!==r||key&&c.key!==key);
+   if(!history[i].length)history.splice(i,1);
+  }
+ }
+ const rows=records.filter(r=>r.kind==='form').map((record,id)=>{
+  const previous=old.get(record.id),base=publicationValues(record);
+  const r=previous||{pick:false};
+  if(previous&&previous.record.revision!==record.revision&&changed(r)){
+   // 別の操作で設定が変わった場合は、編集内容を勝手に上書きしない。
+   r.conflict=Object.keys(base).some(k=>dirty(r,k)&&r.base[k]!==base[k]&&r[k]!==base[k]);
+  }
+  if(!previous||!r.conflict){
+   for(const key of Object.keys(base))if(!previous||!dirty(r,key)||r[key]===base[key]){
+    if(previous&&r.base[key]!==base[key])forget(r,key);
+    r[key]=base[key];
+   }
+   r.base=base;
+  }
+  r.id=id;r.record=record;r.name=record.label||record.className||record.id;
+  r.state=record.stage==='published'?'done':record.stage==='scheduled'?'later':'wait';
+  r.locked=!editableFormSettingsRecord(record)||!!r.conflict;
+  if(r.locked)r.pick=false;
+  return r;
+ });
+ for(const r of old.values())if(!rows.includes(r))forget(r);
+ function edit(r,patch){
+  for(const k of Object.keys(patch))if(r[k]!==patch[k]){forget(r,k);r[k]=patch[k];}
+  if(changed(r))r.pick=true;
+ }
+ function apply(selection,patch){
+  const step=[];
+  for(const r of selection)for(const key of Object.keys(patch)){
+   if(r.locked||key==='pub'&&r.state==='done'||r[key]===patch[key])continue;
+   step.push({r,key,previous:r[key]});r[key]=patch[key];
+  }
+  if(step.length)history.push(step);
+  return step.length;
+ }
+ function undo(){
+  const step=history.pop()||[];
+  for(const {r,key,previous} of step)r[key]=previous;
+  return step;
+ }
+ function job(r,post){
+  const rec=r.record,changes={},dates={};
+  if(r.locked)throw Error(r.name+'の状態を確認してください。');
+  if(dirty(r,'title')||rec.materialSettingsSaved===false)changes.materialTitlePattern=r.title;
+  if(dirty(r,'body')||rec.materialSettingsSaved===false)changes.description=r.body;
+  if(dirty(r,'topic')){changes.topicName=r.topic;changes.topicChange=true;}
+  for(const [k,key] of Object.entries({pub:'scheduledTime',start:'opensAt',end:'closesAt'})){
+   if(dirty(r,k))dates[key]=r[k]?scheduleInputToIso(r[k]):'';
+  }
+  return {id:rec.id,revision:rec.revision,dates,post:!!post&&['registered','draft'].includes(rec.stage),
+    changes:Object.keys(changes).length?changes:null};
+ }
+ return {rows,history,dirty,changed,diff,forget,edit,apply,undo,job,batch:prior?.batch||{}};
+}
+function publicationDirty(){
+ const board=state.publication;
+ return !!board&&(Object.keys(board.batch).length>0||board.rows.some(board.changed));
+}
+function publicationPanel(){
+ const forms=state.forms,records=forms.records.filter(r=>r.kind==='form'),timer=forms.scheduleTimer;
+ let html=helpHeading('資料を投稿','Classroomの「授業」に資料を即時投稿、または日時を指定して予約します。タイトルには {class_label} を使えます。受付開始の「公開と同時」は公開確認後に開始します。タイマーは約5分間隔で、実行が遅れることがあります。');
+ if(!records.length)return html+'<p>「フォームを準備」でクラス別のフォームを作成してください。</p>';
+ if(timer?.registered&&!timer.healthy)html+='<p class="notice">'+esc(timer.message)+' '+button('タイマーを修復','data-form-command="repair-timer"')+'</p>';
+ if(state.materialTopicsError)html+='<p class="notice">'+esc(state.materialTopicsError)+'</p>';
+ return html+'<div id="publicationBoard"></div><div class="actions">'+button('トピックを再取得','data-form-command="reload-topics"')+button('すべてのフォームを更新','data-form-command="update-all"')+button('状態を再取得','data-form-command="refresh-list"')+'</div>';
+}
+
+
+// 部品のスタイルと入力イベントを他の手順から隔離する。再描画時も未保存の入力は保持する。
+function mountPublicationBoard(host) {
+ const board=state.publication=publicationModel(state.forms.records,state.publication);
+ const {rows,changed,diff,dirty,forget,history:undoStack}=board;
+ const root=host.attachShadow({mode:'open'}),$=id=>root.getElementById(id);
+ host.inert=!!(state.busy||state.formsLoading||state.formsStale||state.formsError);
+ root.innerHTML=`<style>
+:host{display:block;--ink:#18263f;--muted:#5d6b80;--line:#dde3ed;--blue:#364fd2;--dim:#f5f7fc;--light:#eef2ff;--green:#0b7555;--gold:#955204}
+*{box-sizing:border-box}
+:host{color:var(--ink);background:#f5f7fb;font:14px/1.55 "Segoe UI","Yu Gothic UI",Meiryo,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}h1{font-size:27px;letter-spacing:.02em}h2{font-size:21px}h3{font-size:16px}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select,input[type=checkbox]{cursor:pointer}button{background:#fff;display:inline-flex;justify-content:center;align-items:center;gap:7px;border:1px solid #cdd5e3;padding:9px 15px;font-weight:600;border-radius:8px;white-space:nowrap;line-height:20px}
+button:hover,select:hover{border-color:#889bec;background:#f3f6ff;color:var(--blue)}
+button:disabled{pointer-events:none;opacity:.45}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #abbcfe;outline-offset:2px}
+svg{height:17px;width:17px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:middle}
+nav,.row,.flex,.brand,.pill,.team{display:flex;align-items:center;gap:12px}
+nav,.row{justify-content:space-between}nav{height:62px;color:var(--muted);font-size:13px}
+.plain{color:var(--muted);background:transparent;border-color:transparent;padding:6px 8px}.demo{background:#f1f3f8;padding:3px 10px;border-radius:6px;font-weight:600}
+.card{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 3px 12px #14234905;overflow:hidden}
+.toolbar{padding:16px 21px}.toolbar strong{font-size:16px}.link{font-weight:600;color:var(--blue);background:none;border:none;font-size:13px;padding:6px 8px}
+.edit{color:var(--blue);border-color:#c6cffd;background:#f7f8ff;font-size:13px}
+.pill{display:inline-flex;padding:4px 9px;font-size:12px;font-weight:650;border-radius:8px;gap:5px}
+.pill svg{height:14px;width:14px;stroke-width:2.1}
+.wait{background:#fff0d7;color:var(--gold)}.later{background:#e8efff;color:#2c54b9}.done{background:#dcf6eb;color:var(--green)}
+.primary{color:#fff;background:var(--blue);border-color:var(--blue);box-shadow:0 2px 4px #132c9918}.primary:hover{background:#293db7;border-color:#293db7;color:white}
+.note{display:flex;gap:7px;align-items:center;font-size:13px;color:var(--muted);margin:16px 2px}.note svg{width:15px}
+dialog{padding:0;color:inherit;width:585px;max-height:92vh;border:none;border-radius:16px;box-shadow:0 20px 90px #07163133}
+dialog::backdrop{background:#10203f60}
+.dhead{padding:20px 24px 0}.dbody{padding:12px 24px 22px}.dfoot{padding:16px 24px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end}
+label.field{display:block;font-weight:600;font-size:13px;margin:14px 0 0}
+.field input,.field textarea,.field select{font-weight:400;font-size:14px;width:100%;border:1px solid #cbd4e4;border-radius:7px;padding:9px 10px;background:white;margin-top:5px}
+.field textarea{resize:vertical;display:block}.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.target{background:#eff3ff;color:#304ba9;font-weight:600;padding:10px 12px;border-radius:8px;margin-bottom:10px}
+.help{color:var(--muted);font-size:13px;margin-top:7px}
+.review{border-top:1px solid var(--line);padding:15px 0 0;margin-top:15px}
+.review p,.review summary{margin-top:5px;font-size:13px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}.review summary{cursor:pointer;color:var(--blue)}
+.review b{overflow-wrap:anywhere}.error{color:#ab342b;padding:0 24px 12px}.error:empty,[hidden]{display:none!important}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:12px 20px;border-radius:9px;box-shadow:0 8px 16px #10224316}
+table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:left}
+th,td{border-top:1px solid #e1e6f0;padding:0 8px}th{height:39px;color:#52637d;font-size:12px;background:#f6f8fb}
+td{height:74px}th:first-child,td:first-child{text-align:center;width:5%}th:nth-child(2){width:12%}th:nth-child(4){width:21%}th:nth-child(5){width:23%}th:last-child{width:12%;text-align:center}
+input[type=checkbox]{accent-color:var(--blue);width:17px;height:17px;vertical-align:middle;margin:0}
+tr.picked{background:#f4f7ff}tr.picked td:first-child{box-shadow:inset 3px 0 #617aee}
+tr:hover td{background:#6785ec07}.toolbar{padding:12px 20px}.toolbar b{font-size:14px}.toolbar .flex{gap:7px}
+.className{font-weight:650;font-size:15px;display:inline-flex;align-items:center;gap:5px}
+.cell,.dots{padding:3px 5px;margin-left:-5px;height:27px;gap:6px;font-weight:500;display:flex;background:none;border:1px solid transparent;border-radius:6px;font-size:13px;white-space:nowrap;max-width:100%}
+.dots{margin:0;padding:3px;color:#62728d}.cell svg{width:15px;color:#7284a7}
+.cell:hover,.cell.on,.dots:hover,.dots.on{color:var(--blue);background:white;border-color:#c4cefd}
+.cell span{overflow:hidden;text-overflow:ellipsis}.title{font-weight:650;font-size:15px}.topic,.fixed{color:var(--muted);font-size:13px}
+td .pill{padding:3px 8px;margin-bottom:2px;font-size:12px}
+.pairline{display:flex;align-items:center;gap:16px}.pairline small{color:var(--muted);font-size:12px}.pairline .cell{min-width:152px;justify-content:space-between}
+.fixed{display:flex;gap:6px;align-items:center;height:27px}.fixed svg{width:14px}
+.formcell{display:flex;align-items:center;justify-content:space-between;padding-right:13px}
+.state{display:inline-flex;align-items:center;font-weight:600;font-size:12px;color:#687587;gap:6px;white-space:nowrap}.state:before{content:"";background:currentColor;width:7px;height:7px;border-radius:50%}.live{color:var(--green)}.future{color:#3759c2}
+.changed{color:#9f5503;background:#fff2d8}.dirty{font-size:11px;color:#965308}.danger{color:#ad3939}
+.note{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin:13px 0}
+#pop{position:fixed;z-index:4;width:300px;padding:13px 15px;max-height:calc(100vh - 20px);overflow:auto;border-radius:12px;border:1px solid #d5ddeb;background:white;box-shadow:0 10px 40px #18263f2b,0 2px 8px #18263f0d}
+#pop.menu{width:248px;padding:7px}.menu button{display:flex;justify-content:flex-start;border:0;width:100%;font-weight:500;padding:8px 10px;overflow:hidden;white-space:normal;text-align:left;overflow-wrap:anywhere}
+.menu .sub{font-size:12px;color:var(--muted);padding:5px 10px;border-bottom:1px solid var(--line);margin-bottom:4px}.menu .chosen{color:var(--blue);background:#f0f4ff}.menu .add{margin-top:5px;border-top:1px solid var(--line);color:var(--blue)}
+#pop .row{gap:5px;font-size:13px}#pop .plain{padding:3px}#pop .option{font-size:13px;display:flex;align-items:center;gap:7px;margin:10px 0;padding:7px;background:#f4f6fb;border-radius:6px;cursor:pointer}
+#pop input[type=time]{padding:3px 6px;background:white;border:1px solid #cbd6e4;border-radius:6px;font-size:15px}
+#grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;align-items:center;margin:4px 0 9px;row-gap:1px}
+#grid small{color:var(--muted);padding:4px 0}#grid button{border:0;font-weight:500;font-size:13px;padding:5px 0}
+#grid .today{box-shadow:inset 0 0 0 1px #91a7ec}#grid .sel{color:white;background:var(--blue)}
+#pop .err{font-size:12px;color:#ac3628}#pop .err:not(:empty){margin-top:8px}
+.timebar{padding:10px 0 0;margin-top:9px;border-top:1px solid var(--line)}.timebar button{padding:6px 11px}
+#toast{pointer-events:none;z-index:6}.review p{margin-top:3px}.review{padding:10px 0 0;margin-top:9px}
+@media(max-width:1350px){.wrap{width:97%}.formcell{padding-right:4px}.pairline{gap:10px}.className,.title{font-size:14px}.cell{font-size:13px}td,th{padding:0 5px}.toolbar{padding:10px 15px}.actions{padding:12px 15px}}
+@media(max-height:800px){nav{height:50px}.heading{margin:12px 0}.heading p{margin:0}td{height:65px}th{height:34px}.toolbar{padding:9px 16px}.actions{min-height:66px;padding:10px 17px}.note{margin:8px 0}}
+#toast{bottom:auto;top:12px;font-size:13px}
+.menu .sub{white-space:normal;overflow-wrap:anywhere}
+.dfoot{position:sticky;bottom:0;background:white}
+.card{overflow:visible}
+.toolbar{position:sticky;top:0;z-index:3;background:#fff;border-radius:15px 15px 0 0;box-shadow:0 1px 0 #dde3ed,0 5px 10px #13284b05;min-height:70px}
+#summary{text-align:right;font-size:13px;margin-right:13px;font-weight:600;line-height:1.55}
+#summary small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+#clear,#only{font-size:13px}.commands{gap:10px!important}#clear{font-weight:500}
+#batch td{background:#e9efff;border-top:1px solid #d5ddff;border-bottom:1px solid #c7d2fc;height:78px}
+#batch .cell{color:#4b5f94;font-size:13px;font-weight:500}#batch svg{color:#5169be}#batch .cell:hover{background:#fff}
+#batch .has,#batch input.has{color:#233eab;background:#fff;border-color:#c4cffc}
+#batch td:first-child{width:auto}
+#batch .apply{font-size:13px;border:1px solid #bbcaf9;padding:7px 12px;background:white;color:var(--blue);gap:4px;border-radius:6px}
+#batch .apply:disabled{opacity:1;color:#647597;border-color:#c7d1e4;background:#f3f6fc}
+#batch .reset{font-size:12px;padding:4px 7px;color:#425782;border:none;background:transparent}
+#batch .pub{min-width:152px;justify-content:space-between}#batch .limit{font-size:12px;color:#546892}
+#list tr:last-child td:first-child{border-radius:0 0 0 15px}#list tr:last-child td:last-child{border-radius:0 0 15px 0}
+#toast{top:auto;bottom:14px}
+@media(max-width:1350px){#summary{font-size:12px;margin-right:4px}.toolbar .flex{gap:4px}.commands button{padding:8px 11px}#batch .apply{padding:7px 10px}}
+@media(max-height:800px){#batch td{height:67px}.toolbar{min-height:60px}}
+thead th{position:sticky;top:var(--bar-height,70px);z-index:2;box-shadow:0 1px #dbe2ef}
+
+#batch .topic, #list .topic{font-size:14px;color:var(--ink)}
+#batch .topic{color:#4b5f94}
+#batch .pub,#list .pub{min-width:154px;justify-content:space-between}
+#list .pub,.fixed,.pairline .cell,#batch .pub{font-size:13px}
+#batch .cell,#list .cell{height:28px}
+.cell svg{width:15px;flex-shrink:0}
+.subject{display:flex;align-items:center;width:calc(100% - 12px);max-width:235px;height:28px;position:relative;margin-left:-5px}
+.subject svg{position:absolute;right:6px;width:14px;color:#6c80a4;pointer-events:none}
+.subject input{color:var(--ink);width:100%;height:100%;background:transparent;border:1px solid transparent;border-radius:6px;padding:2px 26px 2px 5px;min-width:0;font-weight:650;font-size:15px;text-overflow:ellipsis}
+.subject input:hover,.subject input:focus{border-color:#bccafa;background:white}
+.subject input:focus{outline:2px solid #d7dfff}
+.subject input.changed{background:#fff2d8;color:#874a05}
+.subject input::placeholder{color:#4b5f94;opacity:1;font-weight:500;font-size:14px}
+#list .body,#batch .body{color:#3951bf;font-weight:550;font-size:13px;gap:5px}
+#list .body svg,#batch .body svg{color:currentColor;width:15px}
+#list .body.changed{color:#874a05}#batch .subject input.has{background:white;border-color:#c4cffc}
+#list .body:hover span,#batch .body:hover span{text-decoration:underline}
+#list .statusCell{text-align:center;background:#f9fafd;box-shadow:inset 1px 0 #e6eaf2}
+#list .picked .statusCell{background:#eef2ff}
+#list .pairline{gap:14px}
+#list td .pill{border-radius:7px;display:flex;width:86px;height:24px;padding:0 9px;margin:3px auto;font-size:12px;align-items:center;justify-content:flex-start;gap:6px;white-space:nowrap}
+.before{background:#e9edf4;color:#53647e}.stopped{background:#e4e7ee;color:#48546b}.active{background:#dcf6eb;color:#0b7555}
+#list .check{border:1px solid #ffb7b1;background:#ffebe9;color:#ad3227}
+#list .check:hover{border-color:#ad3227}
+#batch td:last-child{text-align:center}
+#batch .reset:hover{background:white}
+#tooltip{position:fixed;z-index:5;pointer-events:none;white-space:pre-wrap;overflow-wrap:anywhere;max-height:144px;overflow:hidden;width:320px;padding:10px 14px;font-size:13px;color:white;line-height:1.6;background:#1a2844;border-radius:9px;box-shadow:0 5px 16px #11192e24}
+#msg{min-height:140px;line-height:1.7}
+@media(max-width:1350px){th:nth-child(2){width:11%}th:nth-child(4){width:21%}th:nth-child(5){width:24%}th:last-child{width:12%}.subject input,#batch .topic,#list .topic{font-size:14px}#list .pairline,#batch .pairline{gap:10px}.subject{width:calc(100% - 6px)}}
+#undo{color:#324977;background:transparent;font-size:13px;border-color:transparent;padding:8px 9px}
+#undo:not(:disabled):hover{background:#eef2ff;border-color:#c6d1f9;color:#304bbb}
+#undo:disabled{opacity:.58}
+@media(max-width:1350px){#undo{padding:8px 4px}.commands{gap:6px!important}.toolbar{padding-left:13px;padding-right:13px}}
+@media(max-width:1260px){.toolbar .commands button{padding:8px}.toolbar .commands #undo{padding:7px 3px}#clear,#only{padding:6px 4px}}
+
+:host{min-width:0;display:block;color:var(--ink);font:14px/1.5 "Segoe UI","Yu Gothic UI",Meiryo,sans-serif}
+.plain{background:transparent;border-color:transparent;color:var(--muted);padding:6px}
+.modal-note{margin:0 0 10px;color:var(--muted);font-size:13px}
+.className{max-width:100%}.className span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list tr.locked :is(.cell,.subject){pointer-events:none;opacity:.55}
+#list tr.locked .check{pointer-events:auto}
+tr .link{white-space:normal}
+#pop a{display:block;padding:6px 10px;color:var(--blue)}
+#batch .apply:disabled{opacity:.68}
+@media(max-width:1050px){
+ .toolbar{padding:8px}.toolbar .flex{gap:2px}.toolbar .commands{gap:3px!important}
+ .toolbar button{font-size:12px;padding:6px!important}
+ #summary,.toolbar b,#summary small{font-size:11px}
+ #list .pub,#batch .pub,.pairline .cell{min-width:0;font-size:12px}
+ .pairline,.pairline small,#batch .pairline,#list .pairline{gap:6px;font-size:11px}
+ td,th{padding:0 3px}.className{gap:0;font-size:13px}.fixed{font-size:12px}
+}
+@media(max-width:900px){.commands svg{display:none}.toolbar{flex-wrap:wrap}.pairline .cell svg{display:none}}
+</style>
+<p class="modal-note">日時は日本時間です。複数選択で表の先頭に共通の入力欄が開きます。色付きの編集箇所は未保存です。</p>
+<section class="card">
+<div class="row toolbar"><div class="flex"><b id="num"></b><button class="link" id="only">未投稿だけ選択</button><button class="plain" id="clear">選択解除</button></div><div class="flex commands"><div id="summary" aria-live="polite"></div><button id="undo" disabled><i data-icon="undo"></i>適用を取り消す</button><button id="save"><i data-icon="save"></i>設定を保存</button><button class="primary" id="next"><i data-icon="send"></i>クラスに投稿</button></div></div>
+<table aria-label="クラス別の投稿とフォーム受付">
+<thead><tr><th><input type="checkbox" id="all" aria-label="全クラスを選択"></th><th>クラス</th><th>投稿内容</th><th>Classroom投稿</th><th>フォーム受付</th><th>状態</th></tr></thead>
+<tbody id="batch" hidden></tbody>
+<tbody id="list"></tbody></table></section>
+<div id="tooltip" role="tooltip" hidden></div><div id="pop" hidden role="dialog"></div>
+<dialog id="modal" aria-labelledby="title"><div class="row dhead"><h2 id="title"></h2><button class="plain" id="dismiss" aria-label="閉じる"><i data-icon="x"></i></button></div><div class="dbody" id="body"></div><p class="error" id="err" role="alert"></p><div class="dfoot"><button id="back">キャンセル</button><button id="apply" class="primary"></button></div></dialog>
+<div id="toast" role="status" hidden></div>
+`;
+ const controller=new AbortController(),signal=controller.signal;
+ state.disposePublication=()=>controller.abort();
+ const labels=publicationLabels, picked=()=>rows.filter(r=>r.pick&&!r.locked);
+ const names=a=>a.map(r=>r.name).join('、');
+ const topics=(state.materialTopics?.topics||[]).map(t=>t.name);
+ const eligible=r=>['registered','draft'].includes(r.record.stage);
+ const needsSave=r=>changed(r)||r.record.materialSettingsSaved===false;
+ let batch=board.batch;
+const paths={logo:'M3 4h18M6 9h12M8 9v11m8-11v11M5 20h14',reset:'M3 11a9 9 0 1 1 2 7M3 4v7h7',x:'M6 6l12 12M18 6 6 18',pen:'M15 5l4 4M4 16 17 3a2 2 0 0 1 4 4L8 20l-5 1z',calendar:'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2',done:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6',wait:'M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0',right:'M9 5l7 7-7 7',go:'M4 12h16m-6-6 6 6-6 6',info:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v5m0-9v.1',now:'M13 2 4 14h7l-1 8 10-13h-8z'};
+Object.assign(paths,{undo:'M9 5 3 11l6 6M3 11h12a6 6 0 0 1 6 6v2',doc:'M5 3h10l4 4v14H5zM14 3v6h5M9 13h6m-6 4h4',pause:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M10 9v6m4-6v6',save:'M4 3h13l4 4v14H3V3zM8 3v6h8V3M7 21v-8h10v8',send:'M21 3 3 10l8 3 3 8 7-18zM11 13 21 3',copy:'M9 9h11v12H9zM15 6V3H4v12h2',apply:'M12 3v13m-5-5 5 5 5-5M4 20h16',down:'M6 9l6 6 6-6',left:'M15 5l-7 7 7 7',folder:'M2 6q0-2 2-2h5l2 3h9q2 0 2 2v9q0 2-2 2H4q-2 0-2-2z',dots:'M12 5v.6M12 12v.6M12 19v.6',lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3'});
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path style="stroke-width:'+(k==='dots'?3.7:1.8)+'" d="'+paths[k]+'"/></svg>';
+root.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
+const time=()=>scheduleIsoToInput(new Date().toISOString());
+const fmt=v=>v?Number(v.slice(5,7))+'/'+Number(v.slice(8,10))+'（'+'日月火水木金土'[new Date(v.slice(0,10)).getUTCDay()]+'）'+v.slice(11):'';
+const stamp=(s)=>'<span class="pill '+s+'">'+icon(({wait:'wait',later:'clock',done:'done'})[s])+({wait:'未投稿',later:'予約済み',done:'投稿済み'})[s]+'</span>';
+let t;
+function notify(msg){clearTimeout(t);$('toast').textContent=msg;$('toast').hidden=false;t=setTimeout(()=>$('toast').hidden=true,3300)}
+function dialog(title,body,label,run,back='キャンセル'){
+ $('err').textContent='';$('title').textContent=title;$('body').innerHTML=body;$('apply').textContent=label;$('apply').hidden=!run;
+ $('back').textContent=back;$('dismiss').onclick=$('back').onclick=()=>$('modal').close();
+ $('apply').onclick=()=>{try{if(run()!==false)$('modal').close()}catch(e){$('err').textContent=e.message}};
+ if(!$('modal').open)$('modal').showModal();
+ $('modal').scrollTop=0
+}
+const targets=a=>'<div class="target">対象　'+esc(names(a))+'</div>';
+
+const display=(k,v)=>['pub','start','end'].includes(k)?fmt(v)||({pub:'今すぐ投稿',start:'公開と同時',end:'終了なし'})[k]:v||(k==='topic'?'指定なし':'（空欄）');
+function badges(r){
+ const record=r.record;
+ const error=record.openError||record.closeError;
+ const accepting=record.accepting===true;
+ const stopped=['paused','closed'].includes(record.openState)||record.closeState==='closed'||record.accepting===false&&record.stage==='published'&&!record.openState;
+ const intake=accepting?['active','done','受付中']:stopped?['stopped','pause','受付停止']:['before','clock','受付前'];
+ const check=reason=>'<button class="pill check" data-k="more" title="'+esc(reason)+'">'+icon('info')+'要確認</button>';
+ const post=r.locked?check(r.conflict?'登録内容が変わりました。未保存の変更を確認してください。':managedStage(record.stage)):stamp(r.state);
+ return '<div aria-label="Classroom">'+post+'</div><div aria-label="フォーム">'+(error?check(error):'<span class="pill '+intake[0]+'">'+icon(intake[1])+intake[2]+'</span>')+'</div>';
+}
+function content(r){
+ const bulk=!r,o=r||batch,who=bulk?'選択行':r.name,flag=k=>(bulk?k in batch:dirty(r,k))?(bulk?' has':' changed'):'';
+ const text=bulk?('body'in o?(o.body?'本文を編集済み':'本文を削除'):'本文を編集'):o.body?'本文を編集':'本文を追加';
+ return '<label class="subject">'+
+ '<input class="title'+flag('title')+'" aria-label="'+esc(who)+'のタイトル" placeholder="タイトル" value="'+esc(o.title||'')+'" autocomplete="off">'+icon('pen')+'</label>'+
+ '<button class="cell body'+flag('body')+'" data-k="body" aria-label="'+esc(who)+'の'+text+'">'+icon(o.body||bulk?'doc':'pen')+'<span>'+text+'</span></button>'
+}
+function cell(r,k){
+ const value=esc(display(k,r[k])),name=labels[k];
+ return '<button class="cell '+k+(dirty(r,k)?' changed':'')+'" data-k="'+k+'" aria-label="'+esc(r.name)+' '+name+'を編集" title="'+name+'　'+value+'">'+(k==='topic'?icon('folder'):'')+'<span>'+value+'</span>'+icon(k==='topic'?'down':'calendar')+'</button>'
+}
+function dates(start,end){
+ return '<div class="pairline"><small>開始</small>'+start+'</div><div class="pairline"><small>終了</small>'+end+'</div>'
+}
+function render(){
+ $('tooltip').hidden=true;
+ $('list').innerHTML=rows.map(r=>{
+ const pub=r.state==='done'?'<div class="fixed" title="公開済みのため日時は変更できません">'+fmt(r.pub)+icon('lock')+'</div>':cell(r,'pub');
+ return '<tr data-id="'+r.id+'" class="'+(r.locked?'locked':'')+'"><td><input type="checkbox" '+(r.locked?'disabled':'')+' aria-label="'+esc(r.name)+'を選択" '+(r.pick?'checked':'')+'></td><td><div class="className"><span title="'+esc(r.name)+'">'+esc(r.name)+'</span><button class="dots" aria-label="'+esc(r.name)+'の個別操作" data-k="more">'+icon('dots')+'</button></div></td><td>'+content(r)+'</td><td>'+cell(r,'topic')+pub+'</td><td>'+dates(cell(r,'start'),cell(r,'end'))+'</td><td class="statusCell">'+badges(r)+'</td></tr>'
+ }).join('');
+ $('list').querySelectorAll('tr.locked .cell,tr.locked input').forEach(el=>el.disabled=true);
+ sync()
+}
+const observer=new ResizeObserver(([entry])=>host.style.setProperty('--bar-height',entry.target.offsetHeight+'px'));
+observer.observe(root.querySelector('.toolbar'));
+signal.addEventListener('abort',()=>observer.disconnect());
+function describe(step){
+ const classes=[...new Set(step.map(c=>c.r.name))].join('、');
+ const fields=[...new Set(step.map(c=>labels[c.key]))].join('・');
+ return classes+'の'+fields;
+}
+$('undo').onclick=()=>{
+ const step=board.undo();
+ render();notify(describe(step)+'を適用前に戻しました。')
+};
+function bulkCell(k,disabled=false){
+ const set=k in batch, name=labels[k];
+ const val=disabled?'公開済み':set?display(k,batch[k]):k==='topic'?'トピック':'変更しない';
+ return '<button class="cell '+k+(set?' has':'')+'" data-k="'+k+'" '+(disabled?'disabled':'')+' aria-label="まとめて'+name+'を編集" title="'+name+'　'+esc(val)+'">'+(k==='topic'?icon('folder'):'')+'<span>'+esc(val)+'</span>'+icon(disabled?'lock':k==='topic'?'down':'calendar')+'</button>'
+}
+function sync(typing=false){
+ const previous=undoStack.at(-1);
+ $('undo').disabled=!previous;
+ $('undo').title=previous?describe(previous)+'を適用前に戻します。':'「選択行に適用」で変更した内容を保存前に取り消せます。';
+ const a=picked(),fresh=a.filter(eligible),n=fresh.length,updates=a.filter(needsSave),now=fresh.filter(r=>!r.pub).length,existing=updates.filter(r=>r.state!=='wait').length;
+ for(const tr of $('list').rows)tr.classList.toggle('picked',rows[tr.dataset.id].pick);
+ $('all').checked=a.length>0&&a.length===rows.filter(r=>!r.locked).length;$('all').indeterminate=a.length>0&&!$('all').checked;
+ $('num').textContent=a.length+'クラスを選択中';$('clear').disabled=!a.length;
+ const pub=a.filter(r=>r.state!=='done');
+ $('batch').hidden=a.length<2;
+ if(a.length<2&&Object.keys(batch).length){notify('選択が2クラス未満になったため、まとめて変更する欄をリセットしました。');batch=board.batch={}}
+ if(!pub.length||batch.pub===''&&pub.some(r=>r.state==='later'))delete batch.pub;
+ const pending=Object.keys(batch).length>0;
+ if(document.getElementById?.('draftStatus'))updateDirtyStatus();
+ if(!typing)$('batch').innerHTML=a.length<2?'':'<tr><td colspan="2"><button class="apply" id="useBatch">選択行に適用</button></td><td>'+content()+'</td><td>'+bulkCell('topic')+bulkCell('pub',!pub.length)+'</td><td>'+dates(bulkCell('start'),bulkCell('end'))+'</td><td><button class="reset" id="resetBatch">クリア</button></td></tr>';
+ if(a.length>=2){$('useBatch').disabled=!pending;$('resetBatch').hidden=!pending}
+ $('save').disabled=pending||!updates.length;$('next').disabled=pending||!n;
+ $('save').title='選択したクラスの変更を保存します。新しい投稿は行いません。';
+ $('next').title='選択したクラスの変更を保存し、未投稿のクラスに投稿・予約します。';
+ $('summary').innerHTML=pending?'まとめて変更を編集中<small>選択行に適用してください</small>':n?'今すぐ投稿 '+now+'件　予約 '+(n-now)+'件<small>'+(existing?'既存の投稿・予約も'+existing+'件更新':'投稿時に設定も保存します')+'</small>':a.length?(updates.length?'設定の変更 '+updates.length+'件':'新規投稿なし')+'<small>既存の資料は再投稿しません</small>':'クラスを選択してください';
+}
+function select(test){rows.forEach(r=>r.pick=!r.locked&&test(r));render()}
+$('all').onchange=e=>select(()=>e.target.checked);
+$('clear').onclick=()=>select(()=>false);
+$('only').onclick=()=>select(eligible);
+
+$('list').onchange=e=>{if(e.target.type!=='checkbox')return;rows[e.target.closest('tr').dataset.id].pick=e.target.checked;sync()};
+const table=root.querySelector('table');
+table.addEventListener('input',e=>{
+ const input=e.target;
+ if(!input.matches('.subject input'))return;
+ if(input.closest('#batch')){
+  if(input.value.trim())batch.title=input.value;else delete batch.title;
+  input.classList.toggle('has','title'in batch);sync(true)
+ }else{
+  const tr=input.closest('tr'),r=rows[tr.dataset.id],wasPicked=r.pick;board.edit(r,{title:input.value});
+  input.classList.toggle('changed',dirty(r,'title'));
+  if(!wasPicked&&r.pick){tr.querySelector('input[type=checkbox]').checked=true;notify(r.name+'を選択に追加しました。')}
+  sync()
+ }
+});
+table.addEventListener('keydown',e=>{
+ if(!e.target.matches('.subject input')||e.isComposing)return;
+ if(e.key==='Enter')e.target.blur();
+ if(e.key==='Escape'){
+  const id=e.target.closest('tr').dataset.id;
+  e.target.value=id===undefined?'':rows[id].base.title;
+  e.target.dispatchEvent(new Event('input',{bubbles:true}));e.target.blur()
+ }
+});
+const tip=$('tooltip');
+table.addEventListener('mouseover',e=>{
+ const b=e.target.closest('button.body');if(!b||!$('pop').hidden)return;
+ const item=b.closest('#batch')?batch:rows[b.closest('tr').dataset.id];if(!item.body)return;
+ tip.textContent=item.body;tip.hidden=false;
+ const rect=b.getBoundingClientRect();
+ tip.style.left=rect.left+'px';tip.style.top=(rect.bottom+tip.offsetHeight+12<innerHeight?rect.bottom+5:rect.top-tip.offsetHeight-5)+'px'
+});
+table.addEventListener('mouseout',e=>{if(e.target.closest('button.body'))tip.hidden=true});
+const pop=$('pop');let anchor;
+function hide(){pop.hidden=true;anchor?.classList.remove('on');anchor=null}
+function position(){
+ const rect=anchor.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;
+ let x=rect.left,y=rect.bottom+5;
+ if(x+w>innerWidth-15)x=rect.right-w;
+ if(y+h>innerHeight-10)y=rect.top-h-5;
+ if(y<10){y=rect.top-(h-rect.height)/2;x=rect.left>w+16?rect.left-w-8:rect.right+8}
+ pop.style.left=Math.max(8,Math.min(x,innerWidth-w-15))+'px';pop.style.top=Math.max(8,Math.min(y,innerHeight-h-10))+'px'
+}
+function openPop(b,html,menu=false){
+ hide();anchor=b;b.classList.add('on');pop.className=menu?'menu':'';pop.innerHTML=html;pop.hidden=false;position()
+}
+const dismiss=()=>{tip.hidden=true;hide()};
+document.addEventListener('pointerdown',e=>{
+ tip.hidden=true;
+ const path=e.composedPath();
+ if(anchor&&!path.includes(pop)&&!path.includes(anchor))hide()
+},{signal});
+root.addEventListener('keydown',e=>{if(e.key==='Escape'&&anchor){anchor.focus();hide()}});
+window.addEventListener('resize',hide,{signal});
+host.closest('#content').addEventListener('scroll',dismiss,{signal});
+function menu(b,title,items){
+ openPop(b,'<div class="sub">'+esc(title)+'</div>'+items.map(([text,run,style])=>'<button class="'+(style||'')+'" '+(!run?'disabled':'')+'>'+esc(text)+'</button>').join(''),true);
+ pop.querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{hide();items[i][1]()})
+}
+function stage(a,patch){
+ if(a.bulk){Object.assign(batch,patch);hide();sync();return}
+ a.forEach(r=>board.edit(r,patch));hide();render()
+}
+function calendar(b,a,k){
+ const linked={pub:'今すぐ投稿',start:'公開と同時',end:'終了なし'}[k],special=!(k==='pub'&&a.some(r=>r.state==='later'));
+ const same=(!a.bulk||k in batch)&&a.every(r=>r[k]===a[0][k]),value=same?a[0][k]:'',today=time().slice(0,10);
+ let date=value?value.slice(0,10):today;
+ if(k==='start'&&!value&&a.length===1&&a[0].pub>time())date=a[0].pub.slice(0,10);
+ let hasDay=same;
+ let month=new Date(date.slice(0,7)+'-01T00:00Z');
+ const title=(a.bulk&&k==='pub'&&a.length<picked().length?'公開前の'+a.length+'クラス':a.length===1?a[0].name:a.length+'クラス')+'　'+labels[k];
+ openPop(b,'<div class="row"><b>'+esc(title)+'</b><button class="plain" id="closePop" aria-label="閉じる">'+icon('x')+'</button></div>'+(special?'<label class="option"><input id="link" type="checkbox" '+(same&&!value?'checked':'')+'>'+linked+'</label>':'')+'<div class="row"><button class="plain" id="prev" aria-label="前の月">'+icon('left')+'</button><strong id="month"></strong><button class="plain" id="forward" aria-label="次の月">'+icon('right')+'</button></div><div id="grid"></div><div class="row"><button class="link" id="today">今日</button><label>時刻　<input id="hour" type="time" value="'+(value?value.slice(11):k==='end'?'17:00':k==='start'&&a.length===1&&a[0].pub>time()?a[0].pub.slice(11):'09:00')+'"></label></div><div id="calerr" role="alert" class="err"></div><div class="row timebar"><b id="preview"></b><button id="set" class="primary">決定</button></div>');
+ const auto=()=>$('link')?.checked;
+ const preview=()=>{$('preview').textContent=auto()?linked:!hasDay?'日付を選択':$('hour').value?fmt(date+'T'+$('hour').value):'時刻を入力';$('calerr').textContent='';position()};
+ function choose(d){hasDay=true;date=d;if($('link'))$('link').checked=false;draw()}
+ function draw(){
+ const key=month.toISOString().slice(0,7),y=month.getUTCFullYear(),m=month.getUTCMonth();
+ $('month').textContent=y+'年 '+(m+1)+'月';
+ let grid=Array.from('日月火水木金土',v=>'<small>'+v+'</small>').join('')+'<span></span>'.repeat(month.getUTCDay());
+ for(let i=1;i<=new Date(Date.UTC(y,m+1,0)).getUTCDate();i++){
+ const d=key+'-'+String(i).padStart(2,'0');
+ grid+='<button data-day="'+d+'" class="'+(today===d?'today ':'')+(hasDay&&!auto()&&date===d?'sel':'')+'" '+(d<today?'disabled':'')+'>'+i+'</button>'
+ }
+ $('grid').innerHTML=grid;preview()
+ }
+ $('closePop').onclick=hide;
+ $('grid').onclick=e=>{if(e.target.dataset.day)choose(e.target.dataset.day)};
+ $('today').onclick=()=>{month=new Date(today.slice(0,7)+'-01T00:00Z');choose(today)};
+ $('prev').onclick=()=>{month.setUTCMonth(month.getUTCMonth()-1);draw()};
+ $('forward').onclick=()=>{month.setUTCMonth(month.getUTCMonth()+1);draw()};
+ if($('link'))$('link').onchange=draw;
+ $('hour').oninput=()=>{if($('link'))$('link').checked=false;draw()};
+ $('set').onclick=()=>{
+ const v=auto()?'':date+'T'+$('hour').value;
+ if(v&&!hasDay){$('calerr').textContent='適用する日付を選んでください。';position();return}
+ if(v&&(!$('hour').value||v<=time())){$('calerr').textContent='未来の日時を指定してください。';position();return}
+ if(k==='end'&&v){
+ const invalid=a.find(r=>v<=(r.start||r.pub||time())||v<=(r.pub||time()));
+ if(invalid){$('calerr').textContent=invalid.name+'の公開・受付開始より後を選んでください。';position();return}
+ }
+ stage(a,{[k]:v})
+ };draw()
+}
+function writing(a){
+ const same=a.every(r=>r.body===a[0].body);
+ const value=same?a[0].body:'';
+ const hint=a.bulk?'「選択行に適用」を押すと、選択中のクラスの本文が置き換わります。':'タイトルや公開日時はそのままに、本文だけを変更します。';
+ dialog(!a.bulk&&!value?'本文を追加':'本文を編集',targets(a)+'<label class="field">投稿本文<textarea id="msg" rows="5" placeholder="'+(same?'生徒に伝えたい内容を入力':'各クラスの本文は異なります')+'">'+esc(value)+'</textarea></label><p class="help">'+hint+'</p>',a.bulk?'決定':'一覧に反映',()=>{
+ const next=$('msg').value;
+ if(!same&&!next.trim())throw Error('共通の本文を入力してください。');
+ if(a.bulk||next!==value)stage(a,{body:next})
+ });$('msg').focus()
+}
+function topicMenu(b,a){
+ const choices=[...new Set([...topics,...a.map(r=>r.topic)])].filter(Boolean);
+ menu(b,'トピック　'+(a.length===1?names(a):a.length+'クラス'),[...['',...choices].map(t=>[t||'指定なし',()=>stage(a,{topic:t}),a.every(r=>r.topic===t)?'chosen':'']),['＋ 新しいトピックを作成',()=>{
+ dialog('新しいトピックを作成',targets(a)+'<label class="field">トピック名<input id="newTopic" placeholder="例　遺伝情報の発現"></label><p class="help">設定の保存または投稿の確定時に作成します。同名のトピックがあるクラスでは既存のものを使います。</p>',a.bulk?'決定':'一覧に反映',()=>{
+ const topic=$('newTopic').value.trim();if(!topic||topic.length>100)throw Error('1〜100文字のトピック名を入力してください。');stage(a,{topic})
+ })
+ },'add']])
+}
+function edit(b,a,k){
+ if(k==='body')writing(a);
+ else if(k==='topic')topicMenu(b,a);
+ else calendar(b,a,k)
+}
+function individual(b,r){
+ const rec=r.record,options=[];
+ if(changed(r)||r.conflict)options.push(['未保存の変更を戻す',()=>{
+   forget(r);Object.assign(r,publicationValues(rec));r.base=publicationValues(rec);r.conflict=false;r.locked=!editableFormSettingsRecord(rec);render()
+ }]);
+ for(const op of individualOperations(rec)){
+  if(['reload-material-settings','reschedule','set-close','cancel-close'].includes(op.value))continue;
+  if(op.value==='publish'&&rec.stage!=='deleted')continue;
+  options.push([op.label,async()=>{
+   if(changed(r)&&!['close','reconcile-post'].includes(op.value)){notify('先に設定を保存するか、未保存の変更を戻してください。');return}
+   if(op.value==='prepare-form'){state.step='forms';renderUpdatedForms();return}
+   try{await formCommand(op.value,rec.id)}catch(error){status(error.message||String(error),'error')}
+  }])
+ }
+ menu(b,r.name+'　'+(r.conflict?'保存内容が更新されています':managedStage(rec.stage)),options);
+ for(const [label,url] of [['フォーム',rec.formEditUrl],['回答・採点',rec.responseSheetId!=null?state.forms.spreadsheetUrl+'#gid='+rec.responseSheetId:''],['投稿を開く',rec.postUrl]]){
+  if(!/^https:\/\//.test(url||''))continue;
+  const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;pop.appendChild(a);
+ }
+ const issue=rec.lastError||rec.openError||rec.closeError;
+ if(issue){const p=document.createElement('p');p.textContent=issue;p.className='err';pop.appendChild(p)}
+ position()
+}
+$('list').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;if(anchor===b){hide();return}
+ const r=rows[b.closest('tr').dataset.id],k=b.dataset.k;
+ if(k==='more')individual(b,r);else edit(b,[r],k)
+};
+$('batch').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(anchor===b){hide();return}
+ const a=picked(),k=b.dataset.k;
+ if(b.id==='resetBatch'){batch=board.batch={};sync();return}
+ if(b.id==='useBatch'){
+  const count=board.apply(a,batch);
+  batch=board.batch={};render();notify(count?'一覧に適用しました。保存・投稿はまだ行っていません。':'変更はありません。');return
+ }
+ const group=a.filter(r=>k!=='pub'||r.state!=='done').map(r=>({...r,...batch}));
+ group.bulk=true;
+ edit(b,group,k)
+};
+
+ $('save').onclick=()=>submit(false);
+ $('next').onclick=()=>submit(true);
+ function submit(post){
+  if(!requireSaved()||state.busy||host.inert)return;
+  const selected=picked().filter(r=>needsSave(r)||post&&eligible(r));
+  if(!selected.length)return;
+  return task(async()=>{
+   const jobs=selected.map(r=>board.job(r,post));
+   const byId=new Map(selected.map(r=>[r.record.id,r]));
+   const errors=[],confirmed=[];
+   for(let i=0;i<jobs.length;i+=10){
+    const part=jobs.slice(i,i+10);
+    const {results}=await rpc('previewPublicationEdits',part);
+    for(const [j,plan] of results.entries()){
+     const job=part[j];
+     if(plan.id!==job.id)throw Error('確認対象が一致しません。');
+     if(plan.error)errors.push(byId.get(job.id).name+'：'+plan.error);
+     else confirmed.push({...job,plan});
+    }
+   }
+   if(errors.length||confirmed.length!==jobs.length)throw Error(errors.join('\n')||'対象クラスを確認できませんでした。');
+   const verify=confirmed.some(j=>j.plan.verify);
+   const lines=confirmed.map(job=>{
+    const r=byId.get(job.id),m=job.plan.material;
+    const op=job.post?(r.pub?'予約投稿':'今すぐ投稿'):r.state==='wait'?'設定を保存':r.state==='later'?'予約済みの資料を更新':'公開中の設定を更新';
+    const details=[r.name+'　'+op];
+    if(job.post){
+     details.push(m?.title||r.record.materialTitle||r.title,r.body||'（本文なし）','トピック　'+(r.topic||'指定なし'));
+     if(r.record.formUrl)details.push(r.record.formUrl);
+    }else{
+     details.push(...(m?.changes||[]));
+     if(!m?.changes?.length&&m)details.push(m.title||r.title);
+    }
+    if(m?.createTopic)details.push('このクラスにトピックを新規作成：'+r.topic);
+    for(const key of ['pub','start','end'])if(job.post||dirty(r,key))details.push(labels[key]+'　'+(r[key]?scheduleDisplay(scheduleInputToIso(r[key])):display(key,'')));
+    return details.join('\n');
+   });
+   if(verify)lines.push('対象フォームでメールアドレスの収集が「確認済み」に設定されていることを確認してください。');
+   if(!await confirmAction(post?'保存と投稿の確認':'設定の保存内容を確認',lines.join('\n\n'),post?'保存して投稿・予約':'設定を保存'))return;
+   let done=0;
+   try{
+    for(let i=0;i<confirmed.length;i+=3){
+     status('処理中　'+i+' / '+confirmed.length+' クラス');
+     const part=confirmed.slice(i,i+3);
+     const {results}=await rpc('runPublicationEdits',part,verify);
+     for(const result of results){
+      const r=byId.get(result.id);
+      if(result.error){errors.push(r.name+'：'+result.error);continue}
+      const record=result.record;
+      forget(r);r.base=publicationValues(record);Object.assign(r,r.base);
+      r.pick=false;r.record=record;acceptPublishingRecord(record);done++;
+     }
+    }
+   }finally{await refreshFormsInBackground()}
+   status('完了 '+done+' / '+confirmed.length+' クラス'+(errors.length?'\n'+errors.join('\n'):''),errors.length?'error':'success');
+  })
+ }
+ render();
+}
+
 function renderForms(mode){
  mode=mode||'prepare';
  let notice=state.formsLoading?'<p class="notice" role="status">最新情報を取得中… '+(state.forms?'前回取得した内容を表示しています。':'')+'</p>':state.formsError?'<div class="notice" role="status">最新情報を取得できませんでした。'+esc(state.formsError)+(state.forms?' 前回取得した内容を表示しています。':'')+' '+button('再取得','data-form-command="refresh-list"')+'</div>':'';
  if(!state.forms)return (mode==='prepare'?renderMapping():'')+(notice||'<p role="status">フォーム情報を取得しています…</p>');
  if(mode==='prepare')notice+=renderFormSettingsEditor();
- if(mode==='publish')return notice+helpHeading('資料の投稿と受付','一括設定で文面を登録してください。クラスごとの例外は個別登録、取消・受付の開始や停止・削除は個別操作から実行します。Classroomの「授業」に資料を即時投稿、または日時を指定して予約します。日時の保存では投稿や受付開始を行いません。投稿の実行時にフォーム受付を開始し、保存済みの受付終了日時を有効にします。予約投稿はClassroomでの公開を約5分間隔で確認します。すぐに照合する場合は「投稿状態を確認」を使います。')+renderBatchSchedules()+(state.forms.records.some(r=>r.kind==='form'&&['registered','published','scheduled','draft','deleted'].includes(r.stage)&&!r.formUpdate&&!r.settingsUpdate)?'<div class="actions">'+button('すべてのフォームを更新','data-form-command="update-all"')+'</div>':'')+renderFormRecords('publish');
+ if(mode==='publish')return notice+publicationPanel();
  const d=state.formDraft||defaultFormDraft(),classes=state.forms.classes||[];
   const input=templateFormInput(d)+formInput('folderId','保存先フォルダURL',d,true)+formInput('titlePattern','フォーム名（{class_label} は下の短い表記）',d)+formInput('domains','回答を許可する学校ドメイン（@なし・例：school.example）',d)+formInput('emails','個別に許可するメール（個人テスト用など）',d);
  const columns=formInput('emailHeader','既存のメール列名',d)+formInput('nameHeader','名前を補完する列',d);
@@ -1279,10 +1820,10 @@ function renderFormRecords(mode){
   const links=(r.formEditUrl?'<a target="_blank" rel="noopener" href="'+esc(r.formEditUrl)+'">フォーム</a>':'')+(r.responseSheetId!=null?'<a target="_blank" rel="noopener" href="'+esc(state.forms.spreadsheetUrl+'#gid='+r.responseSheetId)+'">回答・採点</a>':'')+(r.postUrl?'<a target="_blank" rel="noopener" href="'+esc(r.postUrl)+'">投稿</a>':'');
   if(mode==='prepare'&&editableFormSettingsRecord(r))actions=formRecordButton('設定を編集','edit-settings',r)+actions;
   const timing=(r.scheduledTime?'<small>資料公開予定：'+esc(scheduleDisplay(r.scheduledTime))+'</small>':'')+(r.closesAt?'<small>受付終了：'+esc(scheduleDisplay(r.closesAt))+' / '+esc({scheduled:'予約済み',closed:'停止確認済み',error:'停止失敗・再試行待ち'}[r.closeState]||'確認待ち')+'</small>':'')+(r.closeError?'<small class="notice">'+esc(r.closeError)+'</small>':'');
-  return '<tr><td><strong>'+esc(r.kind==='form'?r.label:r.title)+'</strong><small>'+esc(r.kind==='form'?r.materialTitle:'個別返却 '+(r.postedAt?new Date(r.postedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}):''))+'</small>'+links+'</td><td><span class="form-status">'+esc(r.settingsUpdate?'設定の更新途中':r.formUpdate?'更新途中':managedStage(r.stage))+'</span><small>'+esc(r.lastError||'')+'</small>'+timing+(typeof r.accepting==='boolean'?'<small>最終確認時：回答受付'+(r.accepting?'中':'停止')+'</small>':'')+'</td>'+(mode==='publish'?'<td class="individual-registration">'+renderMaterialSettings(r)+renderScheduleControls(r)+'</td><td>'+renderIndividualOperations(r)+'</td>':'<td><div class="actions">'+actions+'</div></td>')+'</tr>';
+  return '<tr><td><strong>'+esc(r.kind==='form'?r.label:r.title)+'</strong><small>'+esc(r.kind==='form'?r.materialTitle:'個別返却 '+(r.postedAt?new Date(r.postedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}):''))+'</small>'+links+'</td><td><span class="form-status">'+esc(r.settingsUpdate?'設定の更新途中':r.formUpdate?'更新途中':managedStage(r.stage))+'</span><small>'+esc(r.lastError||'')+'</small>'+timing+(typeof r.accepting==='boolean'?'<small>最終確認時：回答受付'+(r.accepting?'中':'停止')+'</small>':'')+'</td>'+'<td><div class="actions">'+actions+'</div></td></tr>';
  }).join('');
- const title=mode==='prepare'?'準備したフォーム':mode==='returns'?'個別返却の履歴':'配布するフォーム';
- return '<section class="card"><div class="section-head"><h3>'+title+'</h3><span>'+records.length+'件</span></div><div class="form-entries"><table class="form-table"><thead><tr><th>対象</th><th>状態</th>'+(mode==='publish'?'<th>個別登録</th><th>個別操作</th>':'<th>操作</th>')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'+(mode==='returns'&&total>50?'<div class="actions">'+button('前の50件','data-form-command="previous-page"'+(!state.formPage?' disabled':''))+'<span>返却 '+(state.formPage*50+1)+'〜'+Math.min(total,state.formPage*50+50)+' / '+total+'件</span>'+button('次の50件','data-form-command="next-page"'+((state.formPage+1)*50>=total?' disabled':''))+'</div>':'')+(!rows?'<p class="muted">'+(mode==='publish'?'turretで作成したフォームはありません。既存フォームの資料共有はClassroom側で確認してください。':'まだ作成履歴がありません。')+'</p>':'')+'</section>';
+ const title=mode==='prepare'?'準備したフォーム':'個別返却の履歴';
+ return '<section class="card"><div class="section-head"><h3>'+title+'</h3><span>'+records.length+'件</span></div><div class="form-entries"><table class="form-table"><thead><tr><th>対象</th><th>状態</th><th>操作</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+(mode==='returns'&&total>50?'<div class="actions">'+button('前の50件','data-form-command="previous-page"'+(!state.formPage?' disabled':''))+'<span>返却 '+(state.formPage*50+1)+'〜'+Math.min(total,state.formPage*50+50)+' / '+total+'件</span>'+button('次の50件','data-form-command="next-page"'+((state.formPage+1)*50>=total?' disabled':''))+'</div>':'')+(!rows?'<p class="muted">まだ作成履歴がありません。</p>':'')+'</section>';
 }
 function renderOperationCopy(){return (state.bootstrap&&state.bootstrap.canCopyOperation?'<details id="operationCopyDetails" class="card web-copy"><summary>次の期間用に複製'+helpButton('次の期間用に複製','名簿を複製し、設定JSONを出力します。複製先でJSONを読み込み、Webデプロイと自動実行を設定してください。')+'</summary><label for="copyName">新しい運用名</label><input id="copyName"><label for="copyFolder">保存先フォルダURL</label><input id="copyFolder"><div class="actions">'+button('複製内容を確認','data-form-command="copy-operation"')+'</div></details>':'');}
 function renderReturnHistory(){
@@ -1328,11 +1869,14 @@ function refreshFormsInBackground(){
  return state.formsLoadingPromise;
 }
 function canRefreshMaterialPublications(){
- return state.panel==='setup'&&state.step==='publish'&&state.forms&&!state.formsStale&&!state.formsLoading&&!state.busy&&!state.registrationPending&&!$('confirmDialog')?.open;
+ return state.panel==='setup'&&state.step==='publish'&&state.forms&&!state.formsStale&&!state.formsLoading&&!state.busy&&!state.registrationPending&&!$('publicationBoard')?.shadowRoot?.querySelector('dialog[open],#pop:not([hidden]),input:focus')&&!$('confirmDialog')?.open;
 }
 async function refreshDueMaterialPublications(){
  if(!canRefreshMaterialPublications()||state.publicationCheckPending)return;
- const forms=state.forms,due=forms.records.filter(r=>r.kind==='form'&&r.stage==='scheduled'&&Date.parse(r.scheduledTime)<=Date.now());
+ const forms=state.forms,due=forms.records.filter(r=>r.kind==='form'&&(
+  r.stage==='scheduled'&&Date.parse(r.scheduledTime)<=Date.now()||
+  ['waiting','error'].includes(r.openState)&&(r.opensAt?Date.parse(r.opensAt)<=Date.now():r.stage==='published')||
+  ['scheduled','error'].includes(r.closeState)&&Date.parse(r.closesAt)<=Date.now()));
  if(!due.length)return;
  state.publicationCheckPending=true;
  try{
@@ -1342,7 +1886,7 @@ async function refreshDueMaterialPublications(){
   if(!due.some(r=>updates.has(r.id)&&updates.get(r.id).revision!==r.revision))return;
   readCurrent();
   // 公開状態だけが変わった場合は、編集中の設定を新しい版でも保存できるようにする。
-  const settings=({revision,updatedAt,stage,scheduledTime,postUrl,postedAt,materialCheckedAt,...rest})=>stableJson(rest);
+  const settings=({revision,updatedAt,stage,scheduledTime,postUrl,postedAt,publishedAt,materialCheckedAt,accepting,openState,openError,...rest})=>stableJson(rest);
   for(const r of due){
    const published=updates.get(r.id);
    if(published?.stage!=='published'||settings(r)!==settings(published))continue;
@@ -1704,6 +2248,7 @@ async function formCommand(action,id,registration){
   if(action==='publish'){
    if(saved.scheduledTime){action='schedule';options.scheduledTime=saved.scheduledTime;}
    if(saved.closesAt||r.publishingSettings)options.closesAt=saved.closesAt;
+   options.opensAt=saved.opensAt||'';
   }
   if(['schedule','reschedule'].includes(action))options.scheduledTime=saved.scheduledTime;
   if(action==='set-close')options.closesAt=saved.closesAt;
@@ -2040,7 +2585,7 @@ function boot(){
  document.addEventListener('change',event=>{const target=syncDateInput(event.target,true);gradeChange({target}).catch(error=>status(error.message,'error'));if(target.dataset.profileKind)inspectFile(target.files[0],target.dataset.profileKind);else if(target.id==='configurationExportKind'){state.exportKind=target.value;render();}else if(target.id==='includeTemplateFormUrl')state.includeTemplateFormUrl=target.checked;else if(target.id==='includeReminderTo')state.includeReminderTo=target.checked;else if(state.panel!=='grades'&&target.closest('#content')){readCurrent();updateMaterialSettingsControls();updateScheduleInputPreview(target);fieldChange(target);}});
  document.addEventListener('toggle',event=>{const element=event.target;if(state.panel==='grades'&&element.matches('details[data-grade-response],details[data-grade-individual]'))gradeOpenDetails(element).catch(error=>status(error.message,'error'));},true);
  $('confirmCheck').addEventListener('change',()=>{$('confirmAccept').disabled=!$('confirmCheck').checked;});
- window.addEventListener('beforeunload',event=>{readFormSettingsDraft();readMaterialSettingsDrafts();readScheduleDrafts();if(Object.keys(dateInputDrafts).length||dirtySections().length||gradeUI.dirty||gradeHasCorrections()||Object.keys(formSettingsPatch()).length||(state.forms&&state.forms.records||[]).some(r=>materialSettingsDirty(r)||publishingDatesDirty(r))){event.preventDefault();event.returnValue='';}});
+ window.addEventListener('beforeunload',event=>{readFormSettingsDraft();readMaterialSettingsDrafts();readScheduleDrafts();if(publicationDirty()||Object.keys(dateInputDrafts).length||dirtySections().length||gradeUI.dirty||gradeHasCorrections()||Object.keys(formSettingsPatch()).length||(state.forms&&state.forms.records||[]).some(r=>materialSettingsDirty(r)||publishingDatesDirty(r))){event.preventDefault();event.returnValue='';}});
  task(async()=>{state.bootstrap=await rpc('getWebConsoleBootstrap');[['scoringScreenLink',state.bootstrap.scoringUrl],['operationScreenLink',state.bootstrap.url]].forEach(([id,url])=>{const a=$(id);if(a&&url){a.href=url;a.hidden=false;}});if(state.bootstrap.connected){await refresh(true);}else renderWebWelcome();});
 }
 boot();

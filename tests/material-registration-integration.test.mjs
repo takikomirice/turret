@@ -103,7 +103,7 @@ test('bulk posting uses saved dates rather than unsaved bulk inputs and activate
  vm.runInContext("state.scheduleDrafts={'batch:publish':'2026-10-08T10:00','batch:close':'2026-10-09T10:00'};",e.ui);
  await vm.runInContext("formCommand('publish-all')",e.ui);
  assert.equal(e.posts.size,1);const post=[...e.posts.values()][0];assert.equal(post.state,'DRAFT');assert.equal(post.scheduledTime,'2026-10-05T01:00:00.000Z');
- assert.equal(e.read().closesAt,'2026-10-06T01:00:00.000Z');assert.equal(e.read().closeState,'scheduled');assert.equal(e.triggers.length,1);assert.equal(e.form.accepting,true);
+ assert.equal(e.read().closesAt,'2026-10-06T01:00:00.000Z');assert.equal(e.read().closeState,'scheduled');assert.equal(e.triggers.length,1);assert.equal(e.form.accepting,false);
  e.advance(6*86400000);e.fire();assert.equal(e.form.accepting,false);
 });
 
@@ -153,7 +153,7 @@ test('registration of dates keeps an existing deadline and scheduled Classroom m
  const original=plain([...e.posts.values()][0]);e.ui.savedRecord=plain(e.read());vm.runInContext('state.forms.records=[savedRecord];',e.ui);
  await vm.runInContext("formCommand('set-close-all')",e.ui);await vm.runInContext("formCommand('schedule-all')",e.ui);
  assert.deepEqual(plain([...e.posts.values()][0]),original);assert.equal(e.read().closesAt,'2026-10-04T01:00:00.000Z');assert.equal(e.read().closeState,'scheduled');
- assert.deepEqual(plain(e.read().publishingSettings),{scheduledTime:'2026-10-05T01:00:00.000Z',closesAt:'2026-10-06T01:00:00.000Z'});
+ assert.deepEqual(plain(e.read().publishingSettings),{opensAt:'',scheduledTime:'2026-10-05T01:00:00.000Z',closesAt:'2026-10-06T01:00:00.000Z'});
 });
 
 test('individual date overrides select immediate posting and defer the saved deadline until posting',async()=>{
@@ -243,10 +243,7 @@ for(const [registration,posting,batch] of [['save-material-settings','publish',f
   assert.deepEqual(e.topicCalls,[{name:'新単元 振り返り',courseId:'100',topicId:'topic-one'}]);
   assert.equal(e.read().input.topicName,'新単元 振り返り');assert.equal(e.posts.size,0);
   c.document.querySelectorAll=()=>[];
-  if(batch){
-   const html=vm.runInContext('renderBatchMaterialSettings()',c);
-   assert.match(html,/<option value="新単元 振り返り" selected>/);
-  }
+  assert.equal(vm.runInContext('publicationValues(state.forms.records[0]).topic',c),'新単元 振り返り');
   await vm.runInContext(`formCommand('${posting}','f1')`,c);
   assert.equal([...e.posts.values()][0].topicId,'topic-one');
  });

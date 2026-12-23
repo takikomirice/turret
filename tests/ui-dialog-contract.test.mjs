@@ -1,3 +1,4 @@
+import {mountBoard} from './helpers/publication-host.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,11 +10,11 @@ const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 test('managed forms show intake stop while publication result is unknown',()=>{
  const c=model();
  vm.runInContext("state.forms={classes:[],defaults:{},records:[{id:'r1',kind:'form',stage:'publish_review',label:'<script>bad</script>',materialTitle:'資料'}]};",c);
- const rendered=vm.runInContext("renderForms('publish')",c);
- assert.match(rendered,/<option value="close">/);
- assert.doesNotMatch(rendered,/<option value="open">/);
- assert.match(rendered,/&lt;script&gt;bad&lt;\/script&gt;/);
- assert.match(rendered,/投稿結果を照合/);
+ const html=mountBoard(c).node('list').innerHTML;
+ const options=vm.runInContext('individualOperations(state.forms.records[0])',c);
+ assert.ok(options.some(o=>o.value==='close'));assert.ok(!options.some(o=>o.value==='open'));
+ assert.match(html,/&lt;script&gt;bad&lt;\/script&gt;/);
+ assert.match(html,/要確認/);assert.ok(options.some(o=>o.value==='reconcile-post'));
 });
 test('new console entrypoints retain explicit destructive confirmation',()=>{
  assert.match(html,/previewManagedFormAction/);assert.match(html,/runManagedFormAction/);
@@ -50,11 +51,11 @@ test('列順の変更で変換表と値の扱いが項目から外れない',()=
 test('form update and resume controls distinguish finished forms from interrupted updates',()=>{
  const c=model();
  vm.runInContext("state.forms={classes:[],defaults:{},records:[{id:'r1',kind:'form',stage:'published',label:'テスト',materialId:'m1'}]};",c);
- assert.match(vm.runInContext("renderForms('publish')",c),/<option value="update-form">/);
+ const choices=()=>vm.runInContext("individualOperations(state.forms.records[0]).map(o=>o.value)",c);
+ assert.ok(choices().includes('update-form'));
  vm.runInContext("state.forms.records[0].formUpdate={phase:'columns'}",c);
- const markup=vm.runInContext("renderForms('publish')",c);
- assert.match(markup,/<option value="resume-update">/);
- assert.doesNotMatch(markup,/<option value="(?:update-form|delete|open)">/);
+ assert.ok(choices().includes('resume-update'));
+ assert.ok(!choices().some(op=>['update-form','delete','open'].includes(op)));
 });
 
 test('web setup sheet controls link directly to the exact tab and disable absent tabs',()=>{
@@ -778,8 +779,8 @@ test('form preparation and Classroom publishing render distinct actions and reta
  const forms=vm.runInContext("renderStep('forms')",c),publish=vm.runInContext("renderStep('publish')",c);
  assert.match(forms,/data-form-command="create-template"/);assert.match(forms,/data-form-command="prepare"/);
  assert.doesNotMatch(forms,/data-form-command="publish"/);assert.match(forms,/対応表シートへ/);assert.doesNotMatch(forms,/通知先と対応表へ/);
- assert.match(publish,/<option value="publish">/);assert.doesNotMatch(publish,/id="form-templateId"/);
- assert.match(publish,/<option value="prepare-form">/);
+ assert.match(publish,/id="publicationBoard"/);assert.doesNotMatch(publish,/id="form-templateId"/);
+ assert.ok(vm.runInContext("individualOperations(state.forms.records[1]).some(o=>o.value==='prepare-form')",c));
 });
 
 test('form drafts survive leaving the integrated step and publishing navigation only reads',async()=>{

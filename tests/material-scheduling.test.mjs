@@ -5,10 +5,10 @@ import {schedulingEnvironment} from './helpers/scheduling-environment.mjs';
 
 const scheduled={scheduledTime:'2026-10-01T10:00:00+09:00'};
 
-test('scheduled material is a draft with a UTC deadline, while its form is already accepting',()=>{
+test('scheduled material is a draft with a UTC deadline, and waits for publication to accept responses',()=>{
  const e=schedulingEnvironment(),r=e.run('schedule',scheduled);
  assert.equal(r.stage,'scheduled');assert.equal(r.scheduledTime,'2026-10-01T01:00:00.000Z');
- assert.equal(e.form.accepting,true);assert.equal(e.form.published,true);
+ assert.equal(e.form.accepting,false);assert.equal(e.form.published,false);
  assert.deepEqual(e.calls.find(c=>c[0]==='create')[1],{title:'資料',description:'回答してください',state:'DRAFT',scheduledTime:'2026-10-01T01:00:00.000Z',materials:[{link:{url:e.form.getPublishedUrl()}}]});
  assert.throws(()=>e.run('schedule',scheduled),/投稿|予約|確認/);assert.equal(e.calls.filter(c=>c[0]==='create').length,1);
 });
@@ -31,13 +31,13 @@ test('a changed preview time or time that expired during confirmation cannot pub
  assert.equal(e.form.published,false);
 });
 
-test('schedule changes and cancellation reuse the draft; cancellation leaves responses open',()=>{
+test('schedule changes and cancellation reuse the draft; cancellation does not open intake',()=>{
  const e=schedulingEnvironment(),r=e.run('schedule',scheduled);
  e.run('reschedule',{scheduledTime:'2026-10-01T11:00:00+09:00'});
  assert.equal(e.posts.get(r.materialId).scheduledTime,'2026-10-01T02:00:00.000Z');
  const cancelled=e.run('cancel-schedule');assert.equal(cancelled.stage,'draft');assert.equal(e.posts.get(r.materialId).scheduledTime,undefined);
- assert.equal(e.form.accepting,true);assert.equal(e.calls.filter(c=>c[0]==='remove').length,0);
- const published=e.run('publish');assert.equal(published.materialId,r.materialId);assert.equal(published.stage,'published');
+ assert.equal(e.form.accepting,false);assert.equal(e.calls.filter(c=>c[0]==='remove').length,0);
+ const published=e.run('publish');assert.equal(published.materialId,r.materialId);assert.equal(published.stage,'published');assert.equal(e.form.accepting,true);
  assert.equal(e.calls.filter(c=>c[0]==='create').length,1);
 });
 

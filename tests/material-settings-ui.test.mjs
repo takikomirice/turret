@@ -1,3 +1,4 @@
+import {mountBoard} from './helpers/publication-host.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -21,10 +22,11 @@ test('publishing no longer offers or dispatches name enrichment',async()=>{
 
 test('posting fields live in the publishing step and saving unchanged defaults unlocks the post',async()=>{
  const c=environment();let html=vm.runInContext("renderForms('prepare')",c);assert.doesNotMatch(html,/id="form-materialTitlePattern"|id="form-description"/);
- html=vm.runInContext("renderForms('publish')",c);assert.match(html,/保存済み本文/);assert.match(html,/data-form-command="save-material-settings"/);assert.match(html,/<option value="publish" disabled>/);
+ const {model:b}=mountBoard(c);assert.equal(b.rows[0].body,'保存済み本文');
+ assert.equal(b.job(b.rows[0],true).changes.description,'保存済み本文');
  await vm.runInContext("formCommand('save-material-settings','a')",c);
  assert.equal(vm.runInContext('state.forms.records[0].materialSettingsSaved',c),true);
- html=vm.runInContext("renderForms('publish')",c);assert.match(html,/<option value="publish">/);
+ const next=mountBoard(c).model;assert.equal(next.job(next.rows[0],true).changes,null);
 });
 test('unsaved edits block immediate, scheduled and batch publishing but preserve deadline operations',async()=>{
  const c=environment(true);vm.runInContext("materialSettingsDraft(state.forms.records[0]).description='入力中';state.scheduleDrafts={'batch:publish':'2027-10-02T10:00'};state.forms.records[0].publishingSettings={scheduledTime:'',closesAt:'2027-10-02T03:00:00Z'};",c);
@@ -36,7 +38,7 @@ test('input survives refresh and save failures; stale drafts do not adopt a newe
  const c=environment(true);vm.runInContext("materialSettingsDraft(state.forms.records[0]).description='入力中';acceptFormConsoleData({...state.forms,records:[{...state.forms.records[0],revision:'external'}]});rpc=async()=>{throw Error('競合');};",c);
  assert.equal(vm.runInContext('materialSettingsDraft(state.forms.records[0]).revision',c),'r1');
  await assert.rejects(vm.runInContext("formCommand('save-material-settings','a')",c),/競合/);
- assert.match(vm.runInContext("renderForms('publish')",c),/入力中/);assert.equal(vm.runInContext('materialSettingsReady(state.forms.records[0])',c),false);
+ assert.match(vm.runInContext("materialSettingsDraft(state.forms.records[0]).description",c),/入力中/);assert.equal(vm.runInContext('materialSettingsReady(state.forms.records[0])',c),false);
 });
 
 test('refresh shows external saved changes when the local inputs were not edited',()=>{
@@ -88,16 +90,13 @@ function batchEnvironment(){
 }
 
 test('batch posting fields render above class settings and preserve escaped input across refreshes',()=>{
- const c=batchEnvironment();let html=vm.runInContext("renderForms('publish')",c);
- assert.match(html,/data-batch-material-field="materialTitlePattern"/);
- assert.match(html,/data-batch-material-field="description"/);
- assert.ok(html.indexOf('data-batch-material-field')<html.indexOf('id="material-a-'));
- const inputs=[{dataset:{batchMaterialField:'materialTitlePattern'},value:'{class_label} <資料>'},{dataset:{batchMaterialField:'description'},value:'一括入力\n<&>'}];
- c.document={getElementById:()=>null,querySelectorAll:selector=>selector==='[data-batch-material-field]'?inputs:[]};
- vm.runInContext('readCurrent();acceptFormConsoleData(copy(state.forms));',c);
- html=vm.runInContext("renderForms('publish')",c);
- assert.match(html,/\{class_label\} &lt;資料&gt;/);assert.match(html,/一括入力\n&lt;&amp;&gt;/);
- assert.equal(vm.runInContext('materialSettingsReady(state.forms.records[0])',c),true);
+ const c=batchEnvironment(),b=mountBoard(c).model;
+ b.rows[0].pick=b.rows[1].pick=true;
+ b.batch={title:'{class_label} <資料>',body:'一括入力\n<&>'};
+ const {model:next,node}=mountBoard(c);node('all').checked=true;node('all').onchange({target:node('all')});
+ assert.match(node('batch').innerHTML,/&lt;資料&gt;/);
+ assert.doesNotMatch(node('batch').innerHTML,/<資料>/);
+ assert.equal(next.batch.body,'一括入力\n<&>');assert.equal(next.changed(next.rows[0]),false);
  assert.equal(vm.runInContext('calls.length',c),0);
 });
 
@@ -153,16 +152,10 @@ test('batch replacement rejects a blank title and safely handles no editable for
  assert.match(vm.runInContext('messages.at(-1)',c),/対象/);
 });
 
-test('reading the first class uses current inputs without changing other class drafts or schedule dates',async()=>{
- const c=batchEnvironment();vm.runInContext("renderForms('publish');state.scheduleDrafts={'batch:publish':'2026-10-03T10:00'};",c);
- const html=vm.runInContext("renderForms('publish')",c);
- assert.ok(html.indexOf('id="material-b-')<html.indexOf('id="material-a-'));
- const fields=[{dataset:{record:'b',materialField:'materialTitlePattern'},value:'{class_label} 先頭の資料'},{dataset:{record:'b',materialField:'description'},value:'先頭で入力中'}];
- c.document={getElementById:()=>null,querySelectorAll:selector=>selector==='[data-material-field]'?fields:[]};
- await vm.runInContext("formCommand('load-first-material-settings')",c);
- assert.equal(vm.runInContext('state.batchMaterialDraft.materialTitlePattern',c),'{class_label} 先頭の資料');
- assert.equal(vm.runInContext('state.batchMaterialDraft.description',c),'先頭で入力中');
- assert.equal(vm.runInContext('state.materialDrafts.a.description',c),'保存済み本文');
- assert.equal(vm.runInContext("state.scheduleDrafts['batch:publish']",c),'2026-10-03T10:00');
- assert.equal(vm.runInContext('calls.length',c),0);
+test('a broadcast leaves unselected inputs and pending schedules unchanged',()=>{
+ const c=batchEnvironment(),b=mountBoard(c).model;
+ b.edit(b.rows[0],{body:'個別入力',pub:'2027-01-01T09:00'});
+ b.apply([b.rows[1]],{body:'共通入力'});
+ assert.equal(b.rows[0].body,'個別入力');assert.equal(b.rows[0].pub,'2027-01-01T09:00');
+ assert.equal(b.rows[1].body,'共通入力');assert.equal(vm.runInContext('calls.length',c),0);
 });

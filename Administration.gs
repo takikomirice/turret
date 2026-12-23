@@ -666,7 +666,7 @@ function getFormConsoleData(options) {
     let scheduleTimer=getManagedFormScheduleSummary_();
     if(options&&options.watchPublications===true&&!scheduleTimer.registered){
       const scriptId=ScriptApp.getScriptId();
-      if(records.some(function(r){return isManagedMaterialScheduled_(r)&&r.ownerSpreadsheetId===ss.getId()&&r.ownerScriptId===scriptId;})){
+      if(records.some(function(r){return (isManagedMaterialScheduled_(r)||r.openState==='waiting'||r.openError||r.closeState==='scheduled')&&r.ownerSpreadsheetId===ss.getId()&&r.ownerScriptId===scriptId;})){
         scheduleTimer=ensureManagedPublicationTimer_();
       }
     }
@@ -712,9 +712,9 @@ function getFormSetupProgress_(sourceReady, records) {
   const unfinished = managed.filter(function(r) { return ['registered','published','scheduled','draft','schedule_review','deleted','publish_review','delete_review'].indexOf(r.stage) < 0; }).length;
   const published = managed.filter(function(r) { return r.stage === 'published'; }).length;
   const scheduled = managed.filter(function(r) { return r.stage === 'scheduled'; }).length;
-  const uncertain = managed.some(function(r) { return ['publish_review','schedule_review','delete_review'].indexOf(r.stage) >= 0; });
+  const uncertain = managed.some(function(r) { return r.openError||r.closeError||['publish_review','schedule_review','delete_review'].indexOf(r.stage) >= 0; });
   return result(unfinished?'attention':sourceReady?'complete':'pending',unfinished?unfinished+'件のフォームが準備途中です':sourceReady?'フォームと回答先を準備済み':'回答先の登録を確認してください',
-    uncertain?'attention':published===managed.length?'complete':'pending',published+' / '+managed.length+'件の資料を投稿済み'+(scheduled?'・'+scheduled+'件を予約済み':'')+(uncertain?'・結果の照合が必要です':''));
+    uncertain?'attention':published+scheduled===managed.length?'complete':'pending',published+' / '+managed.length+'件の資料を投稿済み'+(scheduled?'・'+scheduled+'件を予約済み':'')+(uncertain?'・結果の照合が必要です':''));
 }
 
 function managedId_(value) {
@@ -765,6 +765,91 @@ function normalizeManagedChoices_(value) {
   return result;
 }
 
+
+// 一覧で確認した対象だけを処理する。新規投稿と既存資料の更新を混同しない。
+function publicationJob_(job,records) {
+  if(!job.revision)throw new Error('記録の版を確認できません。');
+  const r=loadManagedRecord_(job.id,job.revision,records);
+  assertManagedSettingsEditable_(r);
+  const active=['published','scheduled'].includes(r.stage),post=job.post===true;
+  if(post&&!['registered','draft'].includes(r.stage))throw new Error('新規投稿できません。投稿状態を確認してください。');
+  const dates={};
+  for(const key of Object.keys(job.dates||{})){
+    if(!['scheduledTime','opensAt','closesAt'].includes(key))throw new Error('日時の項目が不正です。');
+    dates[key]=job.dates[key]===''?'':managedFutureTime_(job.dates[key]);
+  }
+  if('scheduledTime'in dates&&active&&(r.stage==='published'||!dates.scheduledTime))throw new Error('公開済みの日時変更はできません。予約取消は個別操作で実行してください。');
+  // 稼働中の予約は旧画面に未反映の希望値があっても実際の日時を優先する。
+  const settings=Object.assign({},active?r:managedPublishingSettings_(r),dates);
+  validateIntakeWindow_(settings);
+  let action='',options=dates;
+  if(post){
+    options={opensAt:settings.opensAt||'',closesAt:settings.closesAt||'',scheduledTime:settings.scheduledTime||''};
+    Object.values(options).filter(Boolean).forEach(managedFutureTime_);
+    action=options.scheduledTime?'schedule':'publish';
+  }else if(active&&Object.keys(dates).length){
+    action=dates.scheduledTime?'reschedule':'window';
+    options=Object.assign({applyWindow:true},dates);
+  }else if(r.stage==='draft'&&('opensAt' in dates||'closesAt' in dates)){
+    // 予約を取り消した下書きでも、独立した受付予約は動いている。
+    action='window';options=Object.assign({},dates);delete options.scheduledTime;
+  }
+  const verify=post||action==='reschedule'||action==='window'&&'opensAt'in dates;
+  if(job.changes)assertManagedMaterialSettingsPatch_(job.changes);
+  return {r:r,action:action,options:options,dates:dates,verify:verify};
+}
+
+function publicationBatch_(jobs,limit,work) {
+  if(!Array.isArray(jobs)||!jobs.length||jobs.length>limit||new Set(jobs.map(j=>j.id)).size!==jobs.length)throw new Error('対象クラスの件数・重複を確認してください。');
+  return {results:jobs.map(function(job){
+    try{return Object.assign({id:job.id},work(job));}
+    catch(error){return {id:job.id,error:String(error.message||error)};}
+  })};
+}
+
+function publicationKey_(job,plan){
+  return adminDigest_(managedCanonicalSnapshot_([job.id,job.revision,job.post===true,job.changes||{},job.dates||{},plan.material||null]));
+}
+
+function previewPublicationEdits(jobs) {
+  return withAppLock_(function(){
+    const records=getManagedRecords_(),context={};
+    return publicationBatch_(jobs,10,function(job){
+      const {r,verify}=publicationJob_(job,records);
+      const result={verify:verify};
+      if(job.changes){
+        const plan=managedSettingsPlan_(r,job.changes),snapshot=managedSettingsSnapshot_(r,plan,context);
+        result.material={fingerprint:managedSettingsFingerprint_(r,job.changes,snapshot,true,false),
+          createTopic:!!(plan.topic&&plan.topic.missing),changes:plan.changes,title:plan.materialTitle};
+      }
+      result.key=publicationKey_(job,result);
+      return result;
+    });
+  });
+}
+
+// 各操作で改めてロックを取り、直前に保存した版だけを引き継ぐ。通信断時には別のクラスの成功を巻き戻さない。
+function runPublicationEdits(jobs,verifiedEmailConfirmed) {
+  return publicationBatch_(jobs,3,function(job){
+    const {r,action,options,dates,verify}=publicationJob_(job);
+    if(!job.plan||job.plan.key!==publicationKey_(job,job.plan))throw new Error('確認内容が変わりました。再確認してください。');
+    if(verify&&verifiedEmailConfirmed!==true)throw new Error('フォームのメール収集が「確認済み」であることを確認してください。');
+    let record=r;
+    if(job.changes){
+      const plan=job.plan.material;
+      record=runManagedFormSettings(r.id,job.changes,plan.fingerprint,true,false,plan.createTopic);
+    }
+    if(!['published','scheduled'].includes(r.stage)&&Object.keys(dates).length){
+      record=saveManagedPublishingSettings([{id:r.id,revision:record.revision}],dates).records[0];
+    }
+    if(action){
+      options.revision=record.revision;
+      const preview=previewManagedFormAction(r.id,action,options);
+      record=runManagedFormAction(r.id,action,preview.fingerprint,verifiedEmailConfirmed,options);
+    }
+    return {record:record};
+  });
+}
 function normalizeManagedColumns_(columns) {
   if (!Array.isArray(columns) || columns.length > 50) throw new Error('追加列は50列以内の配列で指定してください。');
   return columns.map(function(column) {
@@ -2292,6 +2377,45 @@ function managedFutureTime_(value) {
 
 function managedCloseIsDue_(record) { return !!record.closesAt && Date.parse(record.closesAt)<=Date.now(); }
 
+// 受付開始は公開確認に連動するか、独立した日時を持つ。終了期限と手動停止を優先する。
+function validateIntakeWindow_(settings) {
+  if(!settings.closesAt)return;
+  const end=Date.parse(settings.closesAt);
+  if(settings.scheduledTime&&end<=Date.parse(settings.scheduledTime))throw new Error('受付終了日時は資料の公開予定より後にしてください。');
+  if(settings.opensAt&&end<=Date.parse(settings.opensAt))throw new Error('受付終了日時は受付開始より後にしてください。');
+}
+
+function intakeDue_(r) {
+  if(!['waiting','error'].includes(r.openState)||managedCloseIsDue_(r))return false;
+  return r.opensAt?Date.parse(r.opensAt)<=Date.now():r.stage==='published';
+}
+
+function openManagedIntake_(r,form) {
+  if(!form.isPublished())form.setPublished(true);
+  if(!form.isAcceptingResponses())form.setAcceptingResponses(true);
+  r.accepting=form.isAcceptingResponses();
+  if(!r.accepting)throw new Error('フォームの受付を開始できませんでした。');
+  r.openState='open';r.openError='';
+}
+
+function setIntakeWindow_(r,form,plan) {
+  const settings=Object.assign({},managedPublishingSettings_(r));
+  if('closesAt' in plan){
+    settings.closesAt=plan.closesAt;
+    r.closesAt=plan.closesAt;r.closeState=r.closesAt?'scheduled':'cancelled';r.closeError='';delete r.closedAt;
+  }
+  if('opensAt' in plan){
+    settings.opensAt=r.opensAt=plan.opensAt;r.openError='';r.openState='waiting';
+    if(intakeDue_(r))openManagedIntake_(r,form);
+    else{
+      if(form.isAcceptingResponses())form.setAcceptingResponses(false);
+      r.accepting=form.isAcceptingResponses();
+      if(r.accepting)throw new Error('フォームの受付を停止できませんでした。');
+    }
+  }
+  r.publishingSettings=settings;
+}
+
 /** 保存済みの希望日時と、Classroom・終了タイマーで稼働中の日時を分ける。旧記録は従来の日時を引き継ぐ。 */
 function managedPublishingSettings_(record) {
   return record.publishingSettings || {scheduledTime:record.scheduledTime||'',closesAt:record.closesAt||''};
@@ -2301,7 +2425,7 @@ function managedPublishingSettings_(record) {
 function saveManagedPublishingSettings(targets, changes) {
   return withAppLock_(function(){
     if(!Array.isArray(targets)||!targets.length||targets.length>100||new Set(targets.map(function(t){return t&&t.id;})).size!==targets.length)throw new Error('対象を1〜100件指定してください。');
-    if(!changes||typeof changes!=='object'||Array.isArray(changes)||!Object.keys(changes).length||Object.keys(changes).some(function(k){return !['scheduledTime','closesAt'].includes(k);}))throw new Error('登録する日時の形式が不正です。');
+    if(!changes||typeof changes!=='object'||Array.isArray(changes)||!Object.keys(changes).length||Object.keys(changes).some(function(k){return !['scheduledTime','opensAt','closesAt'].includes(k);}))throw new Error('登録する日時の形式が不正です。');
     const normalized={};Object.keys(changes).forEach(function(k){normalized[k]=changes[k]===''?'':managedFutureTime_(changes[k]);});
     const records=getManagedRecords_(),updated=targets.map(function(t){
       if(!t||!t.id||!t.revision)throw new Error('対象の更新情報がありません。状態を更新してください。');
@@ -2310,7 +2434,7 @@ function saveManagedPublishingSettings(targets, changes) {
       if(r.revision!==t.revision)throw new Error('記録が更新されました。状態を更新してください。');
       if(r.kind!=='form'||r.formUpdate||r.settingsUpdate||r.columnSetup||!['registered','published','scheduled','draft','deleted'].includes(r.stage))throw new Error('フォームの準備・更新・投稿結果の確認を完了してください。');
       const settings=Object.assign({},managedPublishingSettings_(r),normalized);
-      if(settings.scheduledTime&&settings.closesAt&&Date.parse(settings.closesAt)<=Date.parse(settings.scheduledTime))throw new Error('受付終了日時は資料の公開予定より後にしてください。');
+      validateIntakeWindow_(settings);
       return Object.assign({},r,{publishingSettings:settings,revision:Utilities.getUuid(),updatedAt:new Date().toISOString()});
     });
     const byId=new Map(updated.map(function(r){return [r.id,r];})),rows=[];
@@ -2326,7 +2450,13 @@ function saveManagedPublishingSettings(targets, changes) {
 function applyManagedMaterialState_(record, post) {
   if(!post||!post.id||!['DRAFT','PUBLISHED','DELETED'].includes(post.state))throw new Error('資料の状態を確認できません。投稿結果を照合してください。');
   if(record.materialId&&String(record.materialId)!==String(post.id))throw new Error('資料IDが一致しません。');
-  record.materialId=String(post.id);record.scheduledTime=post.scheduledTime||'';
+  // 予約資料の creationTime は下書きの作成日時なので、公開日時と区別する。
+  if(post.state==='PUBLISHED'){
+    if(record.stage==='scheduled')record.publishedAt=Date.parse(record.scheduledTime)<=Date.now()?record.scheduledTime:new Date().toISOString();
+    else if(record.stage==='draft'||record.stage==='schedule_review')record.publishedAt=new Date().toISOString();
+    else if(!record.publishedAt)record.publishedAt=post.creationTime||new Date().toISOString();
+  }else delete record.publishedAt;
+  record.materialId=String(post.id);record.scheduledTime=post.state==='DRAFT'?post.scheduledTime||'':'';
   record.stage=post.state==='PUBLISHED'?'published':post.state==='DELETED'?'deleted':post.scheduledTime?'scheduled':'draft';
   record.postUrl=post.alternateLink||'';record.postedAt=post.creationTime||record.postedAt||'';
   record.materialCheckedAt=new Date().toISOString();delete record.materialChange;
@@ -2343,17 +2473,22 @@ function previewManagedFormAction(id, action, options) {
 function previewManagedFormActionUnlocked_(id, action, options, context) {
   if(!context.records)context.records=getManagedRecords_(undefined,context);
   const r=loadManagedRecord_(id,undefined,context.records),desired={};let snapshot,form;options=options||{};
+  if(options.revision&&options.revision!==r.revision)throw new Error('記録が更新されました。最新の状態を確認してください。');
   if(context.batchPosting&&(r.kind!=='form'||!['registered','draft'].includes(r.stage)||r.columnSetup))throw new Error('一括投稿できる状態ではありません。フォームの準備と投稿状態を確認してください。');
   if(r.settingsUpdate&&action!=='close')throw new Error('設定の更新が途中です。「設定の更新を再開」を完了してください。');
   if(r.formUpdate&&action!=='close')throw new Error('フォームの更新が途中です。「更新を再開」を完了してください。');
-  if(['schedule','reschedule'].includes(action)) {
-    desired.scheduledTime=managedFutureTime_(options.scheduledTime);
-    const close=action==='schedule'&&Object.prototype.hasOwnProperty.call(options,'closesAt')?options.closesAt:r.closesAt;
-    if(close&&Date.parse(desired.scheduledTime)>=Date.parse(close))throw new Error('資料の公開予定は受付終了日時より前にしてください。');
+  const posting=action==='publish'||action==='schedule',windowEdit=action==='window';
+  if(windowEdit&&(!r.materialId||!['scheduled','published','draft'].includes(r.stage)))throw new Error('投稿状態を確認してください。');
+  if(action==='schedule'||action==='reschedule')desired.scheduledTime=managedFutureTime_(options.scheduledTime);
+  if(posting||windowEdit||action==='reschedule'&&options.applyWindow===true){
+    for(const key of ['opensAt','closesAt']){
+      if(Object.prototype.hasOwnProperty.call(options,key))desired[key]=options[key]===''?'':managedFutureTime_(options[key]);
+    }
+    if(posting&&!('opensAt' in desired))desired.opensAt='';
   }
-  if(['publish','schedule'].includes(action)&&Object.prototype.hasOwnProperty.call(options,'closesAt')) {
-    desired.closesAt=options.closesAt===''?'':managedFutureTime_(options.closesAt);
-    if(desired.closesAt&&desired.scheduledTime&&Date.parse(desired.closesAt)<=Date.parse(desired.scheduledTime))throw new Error('受付終了日時は資料の公開予定より後にしてください。');
+  if(posting||windowEdit||action==='reschedule'){
+    validateIntakeWindow_(Object.assign({scheduledTime:r.scheduledTime,opensAt:r.opensAt,closesAt:r.closesAt},desired));
+    if('opensAt' in desired&&managedCloseIsDue_(Object.assign({},r,desired)))throw new Error('受付終了日時を過ぎています。終了予約を変更・取消してください。');
   }
   if(['set-close','cancel-close'].includes(action)) {
     if(r.kind!=='form'||!['registered','published','scheduled','draft','deleted','publish_review','schedule_review'].includes(r.stage))throw new Error('フォームの準備を完了してください。');
@@ -2362,13 +2497,13 @@ function previewManagedFormActionUnlocked_(id, action, options, context) {
       let scheduled=r.scheduledTime;
       if(r.materialId){snapshot=managedPostService_(r).get(r.courseId,r.materialId);scheduled=snapshot.state==='DRAFT'?snapshot.scheduledTime:'';}
       else if(r.materialChange&&r.materialChange.scheduledTime)scheduled=r.materialChange.scheduledTime;
-      if(scheduled&&Date.parse(desired.closesAt)<=Date.parse(scheduled))throw new Error('受付終了日時は資料の公開予定より後にしてください。');
+      validateIntakeWindow_({scheduledTime:scheduled,opensAt:r.opensAt,closesAt:desired.closesAt});
     }else if(!r.closesAt)throw new Error('受付終了の予約がありません。');
     snapshot={material:snapshot||null,accepting:FormApp.openById(r.formId).isAcceptingResponses()};
   }else if(action==='delete') {
     if(!managedPostId_(r)||r.stage==='deleted')throw new Error('削除対象の投稿がありません。');
     snapshot=managedPostService_(r).get(r.courseId,managedPostId_(r));
-  }else if(['publish','schedule','reschedule','cancel-schedule','open','close'].includes(action)) {
+  }else if(['publish','schedule','reschedule','cancel-schedule','open','close','window'].includes(action)) {
     if(['publish','schedule','reschedule'].includes(action)&&r.materialSettingsSaved===false)throw new Error('投稿タイトルと投稿文の「設定を保存」を押してから投稿・予約してください。');
     if(r.kind!=='form'||!(['registered','published','scheduled','draft','deleted','publish_review','schedule_review'].includes(r.stage)||(action==='close'&&r.stage==='delete_review')))throw new Error('フォームの準備が完了していません。');
     if(['publish','schedule'].includes(action)&&!['registered','deleted','draft'].includes(r.stage))throw new Error('投稿済み・予約済み、または投稿結果の確認待ちです。投稿結果を照合してください。');
@@ -2381,7 +2516,11 @@ function previewManagedFormActionUnlocked_(id, action, options, context) {
       snapshot.material=managedPostService_(r).get(r.courseId,r.materialId);
       if(snapshot.material.state!=='DRAFT')throw new Error('資料はすでに公開または削除されています。投稿結果を照合してください。');
     }
-    if(!['close','cancel-schedule'].includes(action)) {
+    if(windowEdit&&r.stage==='scheduled'){
+      snapshot.material=managedPostService_(r).get(r.courseId,r.materialId);
+      if(snapshot.material.state!=='DRAFT'||Date.parse(snapshot.material.scheduledTime)!==Date.parse(r.scheduledTime))throw new Error('公開予約が変わりました。投稿状態を確認してください。');
+    }
+    if(!['close','cancel-schedule'].includes(action)&&(!windowEdit||'opensAt' in desired)) {
       const permissions=publishedPermissions_(r.formId), settings={collectsEmail:form.collectsEmail(),quizSettings:{isQuiz:form.isQuiz()}};
       validateResponderAccess_(permissions,r.input.policy,managedRoster_(r.courseId,context).map(function(s){return s.email;}),settings.collectsEmail);
       snapshot.permissions=permissions.map(managedCanonicalSnapshot_).sort(function(a,b){return JSON.stringify(a).localeCompare(JSON.stringify(b));});snapshot.settings=settings;
@@ -2389,10 +2528,10 @@ function previewManagedFormActionUnlocked_(id, action, options, context) {
   }else throw new Error('操作が不正です。');
   const preview={id:id,action:action,title:r.materialTitle||r.title||'',courseId:r.courseId,className:r.className||'',postId:managedPostId_(r)||'',
     description:action==='delete'?(snapshot.text||snapshot.description||''):(r.input&&r.input.description||''),
-    postedAt:snapshot.creationTime||r.postedAt||'',url:r.formUrl||'',scheduledTime:desired.scheduledTime||'',closesAt:Object.prototype.hasOwnProperty.call(desired,'closesAt')?desired.closesAt:r.closesAt||'',accepting:snapshot.accepting,
-    emailNotice:['publish','schedule','reschedule','open'].includes(action)?'各フォームの「設定 → 回答 → メールアドレスを収集する」が「確認済み」になっていることを確認してください。収集方式の自動判定はできません。':'',
+    postedAt:snapshot.creationTime||r.postedAt||'',url:r.formUrl||'',scheduledTime:desired.scheduledTime||'',closesAt:Object.prototype.hasOwnProperty.call(desired,'closesAt')?desired.closesAt:r.closesAt||'',opensAt:desired.opensAt||'',accepting:snapshot.accepting,
+    emailNotice:['publish','schedule','reschedule','open'].includes(action)||windowEdit&&'opensAt' in desired?'各フォームの「設定 → 回答 → メールアドレスを収集する」が「確認済み」になっていることを確認してください。収集方式の自動判定はできません。':'',
     fingerprint:adminDigest_(managedCanonicalSnapshot_([r,action,snapshot,desired]))};
-  return {preview:preview,record:r,form:form};
+  return {preview:preview,record:r,form:form,desired:desired};
 }
 
 function runManagedFormAction(id, action, fingerprint, verifiedEmailConfirmed, options, includeDisplayState) {
@@ -2404,7 +2543,7 @@ function runManagedFormAction_(id, action, fingerprint, verifiedEmailConfirmed, 
     const cache={batchPosting:batchPosting}, checked=previewManagedFormActionUnlocked_(id,action,options,cache);
     const p=checked.preview,r=checked.record,form=checked.form;
     if(p.fingerprint!==fingerprint)throw new Error('確認後に内容が更新されました。再確認してください。');
-    if(['publish','schedule','reschedule','open'].includes(action)&&verifiedEmailConfirmed!==true)throw new Error('フォームのメール収集が「確認済み」であることを確認してから実行してください。');
+    if(p.emailNotice&&verifiedEmailConfirmed!==true)throw new Error('フォームのメール収集が「確認済み」であることを確認してから実行してください。');
     let savedJson=JSON.stringify(r);
     function save(){
       // GASのロック中でも、スプシの直接操作で行が移動することがある。
@@ -2435,28 +2574,30 @@ function runManagedFormAction_(id, action, fingerprint, verifiedEmailConfirmed, 
       managedPostService_(r).remove(r.courseId,managedPostId_(r));
       r.stage='deleted';r.deletedAt=new Date().toISOString();return save();
     }
-    let scheduleTimer;
-    const appliesDeadline=['publish','schedule'].includes(action)&&options&&Object.prototype.hasOwnProperty.call(options,'closesAt');
-    const activateDeadline=appliesDeadline&&!!p.closesAt;
-    if(activateDeadline)ensureManagedFormScheduleTrigger_();
-    else if(action==='schedule'||action==='reschedule')scheduleTimer=ensureManagedPublicationTimer_();
-    if(appliesDeadline) {
-      if(p.closesAt){r.closesAt=p.closesAt;r.closeState='scheduled';r.closeError='';delete r.closedAt;}
-      else if(r.closesAt){assertManagedFormScheduleOwner_();delete r.closesAt;r.closeState='cancelled';r.closeError='';}
+    const plan=checked.desired;
+    const needsTimer=!!(plan.opensAt||plan.closesAt||plan.scheduledTime||('opensAt' in plan&&r.stage==='scheduled'));
+    if(needsTimer)ensureManagedFormScheduleTrigger_();
+    if('closesAt' in plan&&!plan.closesAt&&r.closesAt)assertManagedFormScheduleOwner_();
+    if(action==='close'){
+      form.setAcceptingResponses(false);r.accepting=form.isAcceptingResponses();r.openState='paused';r.openError='';
+      if(r.formUpdate)r.formUpdate.accepting=false;
+      if(r.settingsUpdate)r.settingsUpdate.accepting=false;
+      return save();
     }
-    if(action==='close'){form.setAcceptingResponses(false);r.accepting=form.isAcceptingResponses();if(r.formUpdate)r.formUpdate.accepting=false;if(r.settingsUpdate)r.settingsUpdate.accepting=false;return save();}
-    if(action==='open'){form.setPublished(true);form.setAcceptingResponses(true);r.accepting=form.isAcceptingResponses();return save();}
+    if(action==='open'){openManagedIntake_(r,form);return save();}
+    if('opensAt' in plan||'closesAt' in plan)setIntakeWindow_(r,form,plan);
+    if(action==='window')return save();
     if(r.stage==='deleted'&&r.materialId){r.deletedPosts=(r.deletedPosts||[]).concat([{id:r.materialId,deletedAt:r.deletedAt}]);delete r.materialId;delete r.postUrl;}
     const changing=!!r.materialId;
     r.stage=changing?'schedule_review':'publish_review';r.publishingStartedAt=new Date().toISOString();
     r.materialChange={action:action,scheduledTime:p.scheduledTime};save();
-    if(['publish','schedule'].includes(action)){form.setPublished(true);form.setAcceptingResponses(true);}
+    if(action==='publish'&&!r.opensAt)openManagedIntake_(r,form);
     const service=Classroom.Courses.CourseWorkMaterials;let post;
     if(changing) {
       const body=action==='publish'?{state:'PUBLISHED'}:p.scheduledTime?{scheduledTime:p.scheduledTime}:{};
       post=service.patch(body,r.courseId,r.materialId,{updateMask:action==='publish'?'state,scheduledTime':'scheduledTime'});
     }else {
-      const body={title:r.materialTitle,description:r.input.description,state:action==='schedule'?'DRAFT':'PUBLISHED',materials:[{link:{url:form.getPublishedUrl()}}]};
+      const body={title:r.materialTitle,description:r.input.description,state:action==='schedule'?'DRAFT':'PUBLISHED',materials:[{link:{url:r.formUrl||form.getPublishedUrl()}}]};
       if(r.topicId)body.topicId=r.topicId;
       if(p.scheduledTime)body.scheduledTime=p.scheduledTime;
       post=service.create(body,r.courseId);
@@ -2464,11 +2605,13 @@ function runManagedFormAction_(id, action, fingerprint, verifiedEmailConfirmed, 
     if(!post||!post.id)throw new Error('投稿IDを確認できません。Classroomの投稿結果を照合してください。');
     // 即時作成の従来の応答形式を維持する（ID とリンクだけで十分）。
     if(!changing&&action==='publish'&&!post.state)post.state='PUBLISHED';
-    applyManagedMaterialState_(r,post);if(action==='cancel-schedule'&&r.publishingSettings)r.publishingSettings.scheduledTime='';r.accepting=form.isAcceptingResponses();
+    applyManagedMaterialState_(r,post);
+    if(r.publishingSettings)r.publishingSettings.scheduledTime=r.scheduledTime||'';
+    r.accepting=form.isAcceptingResponses();
     const record=save();
     if(includeDisplayState!==true||!['publish','schedule'].includes(action))return record;
     const result={record:record,publishProgress:getFormSetupProgress_(true,cache.records).publish};
-    if(action==='schedule'||activateDeadline)result.scheduleTimer=scheduleTimer||getManagedFormScheduleSummary_();
+    if(needsTimer)result.scheduleTimer=getManagedFormScheduleSummary_();
     return result;
   });
 }
@@ -3652,7 +3795,7 @@ function getManagedFormScheduleSummary_() {
     const owner=PropertiesService.getUserProperties().getProperty(AUTOMATION_OWNER_KEY_);
     if(record.owner!==owner||record.spreadsheetId!==getAppSpreadsheet_().getId()||record.scriptId!==ScriptApp.getScriptId())return {registered:true,healthy:false,message:'受付終了タイマーを設定した管理者・運用で確認してください。'};
     const healthy=ScriptApp.getProjectTriggers().some(function(t){return String(t.getUniqueId())===record.id&&t.getHandlerFunction()===FORM_SCHEDULE_HANDLER_;});
-    return {registered:true,healthy:healthy,message:healthy?'予約投稿の公開状態と受付終了を約5分間隔で確認します。実行時刻は遅れる場合があります。':'予約確認・受付終了タイマーが見つかりません。「タイマーを修復」を実行してください。'};
+    return {registered:true,healthy:healthy,message:healthy?'予約投稿の公開状態と受付開始・終了を約5分間隔で確認します。実行時刻は遅れる場合があります。':'予約確認・受付終了タイマーが見つかりません。「タイマーを修復」を実行してください。'};
   }catch(error){return {registered:true,healthy:false,message:String(error.message||error)};}
 }
 
@@ -3673,6 +3816,7 @@ function managedFormScheduleTick_(event) {
         r.accepting=form.isAcceptingResponses();
         if(r.accepting)throw new Error('フォームが受付中のままです。');
         r.closeState='closed';r.closedAt=new Date().toISOString();r.closeError='';
+        r.openState='closed';r.openError='';
         if(r.formUpdate)r.formUpdate.accepting=false;
         if(r.settingsUpdate)r.settingsUpdate.accepting=false;
       }catch(error){r.closeState='error';r.closeError=String(error.message||error).slice(0,500);}
@@ -3681,11 +3825,25 @@ function managedFormScheduleTick_(event) {
     });
     for(const r of owned){
       if(Date.now()-started>200000)break;
-      if(!isManagedMaterialScheduled_(r)||Date.parse(r.scheduledTime)>started||r.formUpdate||r.settingsUpdate||r.columnSetup)continue;
-      try{
-        const post=Classroom.Courses.CourseWorkMaterials.get(r.courseId,r.materialId);
-        if(post.state==='PUBLISHED')saveManagedRecord_(applyManagedMaterialState_(r,post),cache);
-      }catch(error){Logger.log('予約投稿の公開状態を確認できませんでした。次回に再確認します。');}
+      if(r.formUpdate||r.settingsUpdate||r.columnSetup)continue;
+      let updated=false;
+      if(isManagedMaterialScheduled_(r)&&Date.parse(r.scheduledTime)<=started){
+        try{
+          const post=Classroom.Courses.CourseWorkMaterials.get(r.courseId,r.materialId);
+          if(post.state==='PUBLISHED'){applyManagedMaterialState_(r,post);updated=true;}
+        }catch(error){Logger.log('予約投稿の公開状態を確認できませんでした。次回に再確認します。');}
+      }
+      if(intakeDue_(r)&&['published','scheduled','draft'].includes(r.stage)){
+        try{
+          // 予約後にメール収集や回答権限が変更されている場合は、自動で受付を開始しない。
+          const form=FormApp.openById(r.formId);
+          validateResponderAccess_(publishedPermissions_(r.formId),r.input.policy,managedRoster_(r.courseId,cache).map(s=>s.email),form.collectsEmail());
+          if(!managedCloseIsDue_(r))openManagedIntake_(r,form);
+        }
+        catch(error){r.openState='error';r.openError=String(error.message||error).slice(0,500);}
+        updated=true;
+      }
+      if(updated)try{saveManagedRecord_(r,cache);}catch(error){Logger.log('資料・受付の状態を次回再確認します。');}
     }
   });
 }

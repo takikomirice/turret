@@ -12,7 +12,7 @@ test('the shared clock checks scheduled materials with no deadline and records p
  post.state='PUBLISHED';post.alternateLink='https://classroom.google.com/material';
  e.c.managedFormScheduleTick_({triggerUid:'foreign'});assert.equal(e.read().stage,'scheduled');
  const get=e.service.get;e.service.get=()=>{throw Error('Classroom unavailable');};
- e.fire();assert.equal(e.read().stage,'scheduled');assert.equal(e.form.accepting,true);
+ e.fire();assert.equal(e.read().stage,'scheduled');assert.equal(e.form.accepting,false);
  e.service.get=get;e.fire();assert.equal(e.read().stage,'published');assert.equal(e.read().postUrl,post.alternateLink);
  const currentCalls=e.calls.length;e.fire();assert.equal(e.calls.length,currentCalls);
  assert.equal(e.c.getManagedPublicationStatus(['f1']).publishProgress.state,'complete');
@@ -28,11 +28,11 @@ test('opening the publication step registers the clock for existing reservations
  e.c.getFormConsoleData({watchPublications:true});assert.equal(e.triggers.length,1);
 });
 
-test('a timer failure leaves a Classroom-only reservation usable and reports the repair action',()=>{
+test('failed clock creation blocks a reservation that would leave the form closed',()=>{
  const e=schedulingEnvironment(),preview=e.preview('schedule',publication);e.c.ScriptApp.newTrigger=()=>{throw Error('quota');};
- const result=e.c.runManagedFormAction('f1','schedule',preview.fingerprint,true,publication,true);
- assert.equal(result.record.stage,'scheduled');assert.equal(e.posts.size,1);
- assert.equal(result.scheduleTimer.healthy,false);assert.match(result.scheduleTimer.message,/タイマーを修復/);
+ assert.throws(()=>e.c.runManagedFormAction('f1','schedule',preview.fingerprint,true,publication,true),/quota/);
+ assert.equal(e.posts.size,0);assert.equal(e.form.accepting,false);
+ assert.equal(e.read().stage,'registered');
 });
 
 test('deadline creates a separate shared clock without enabling daily return',()=>{

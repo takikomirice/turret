@@ -1,3 +1,4 @@
+import {mountBoard} from './helpers/publication-host.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -14,28 +15,24 @@ function environment(saved=false){
  if(method==='saveManagedPublishingSettings')return {records:args[0].map(t=>({...state.forms.records.find(r=>r.id===t.id),publishingSettings:{...publishingSettings(state.forms.records.find(r=>r.id===t.id)),...args[1]},revision:t.id+'dates'}))};return {fingerprint:'fp'};};`,c);return c;
 }
 
-test('topic select has a blank default and uses first-course candidates without inserting HTML',()=>{
- const c=environment();vm.runInContext(`state.materialTopics={courseId:'100',courseName:'1A',topics:[{topicId:'t',name:'<復習>'}]};`,c);
- const html=vm.runInContext('renderBatchMaterialSettings()',c);
- assert.match(html,/<select[^>]+data-batch-material-field="topicName"[^>]*><option value="" selected><\/option>/);
- assert.match(html,/&lt;復習&gt;/);
-});
-test('new topic mode reveals its input and preserves the name across a redraw',()=>{
+test('the topic cell shows an empty choice and escapes user supplied names',()=>{
  const c=environment(true);
- const getHtml=()=>vm.runInContext('renderBatchMaterialSettings()',c);
- assert.match(getHtml(),/<option[^>]*data-new-material-topic[^>]*>＋ 新しいトピックを作成<\/option>/);
- assert.match(getHtml(),/id="batch-topicName-new-field" hidden/);
- const toggle={type:'checkbox',checked:true,dataset:{batchMaterialField:'topicChange'}};
- const select={id:'batch-topicName',value:'',selectedOptions:[{dataset:{newMaterialTopic:'true'}}],dataset:{batchMaterialField:'topicName'}};
- const input={value:'',dataset:{batchMaterialField:'newTopicName'},disabled:true},field={hidden:true};
- c.document={getElementById:id=>id==='batch-topicName-new'?input:id==='batch-topicName-new-field'?field:null,
-  querySelectorAll:selector=>selector==='[data-batch-material-field]'?[toggle,select,input]:selector.includes('[data-batch-material-field="topicName"]')?[select]:[]};
- vm.runInContext('readMaterialSettingsDrafts();updateMaterialSettingsControls()',c);
- assert.equal(field.hidden,false);assert.equal(input.disabled,false);
- input.value='<単元 & 復習>';vm.runInContext('readMaterialSettingsDrafts()',c);
- const html=getHtml();assert.match(html,/data-new-material-topic="true" selected/);assert.match(html,/value="&lt;単元 &amp; 復習&gt;"/);
- select.selectedOptions=[{dataset:{}}];vm.runInContext('readMaterialSettingsDrafts();updateMaterialSettingsControls()',c);
- assert.equal(field.hidden,true);assert.equal(input.disabled,true);
+ vm.runInContext("state.forms.records[0].input.topicName=''",c);
+ const {node,model}=mountBoard(c);
+ assert.match(node('list').innerHTML,/指定なし/);
+ model.edit(model.rows[0],{topic:'<単元 & 復習>'});
+ const view=mountBoard(c);
+ assert.match(view.node('list').innerHTML,/&lt;単元 &amp; 復習&gt;/);
+ assert.equal(view.model.job(model.rows[0],false).changes.topicName,'<単元 & 復習>');
+});
+test('a new topic in the shared row survives redraw without changing saved topics',()=>{
+ const c=environment(true);
+ vm.runInContext("state.forms.records.push({...copy(state.forms.records[0]),id:'b',label:'1B'})",c);
+ const {node,model}=mountBoard(c);node('only').onclick();
+ model.batch.topic='新規トピック';
+ const view=mountBoard(c);
+ assert.match(view.node('batch').innerHTML,/新規トピック/);
+ assert.doesNotMatch(view.node('list').innerHTML,/新規トピック/);
 });
 
 for(const action of ['save-material-settings','apply-batch-material-settings'])test(`${action} refuses empty or oversized new topic names before preview`,async()=>{
@@ -75,7 +72,7 @@ test('each independent save leaves both other settings as drafts and sends only 
 });
 test('bulk registration button precedes bulk posting and saves text, publish date and close date',async()=>{
  const c=environment();vm.runInContext(`state.batchMaterialDraft={materialTitlePattern:'{class_label} 新しい資料',description:'本文',topicName:''};state.scheduleDrafts={'batch:publish':'2027-10-02T10:00','batch:close':'2027-10-03T10:00'};const oldRpc=rpc;rpc=async(method,...args)=>{if(method==='runManagedFormAction'){calls.push([method,...args]);return {...state.forms.records[0],...args[4],stage:args[1]==='schedule'?'scheduled':state.forms.records[0].stage};}return oldRpc(method,...args);};`,c);
- const html=vm.runInContext('renderBatchSchedules()',c);assert.ok(html.includes('一括登録'));assert.ok(html.indexOf('一括登録</button>')<html.indexOf('一括投稿（'));
+ const html=mountBoard(c).root.innerHTML;assert.ok(html.indexOf('設定を保存</button>')<html.indexOf('クラスに投稿</button>'));
  await vm.runInContext("formCommand('register-all')",c);
  assert.equal(vm.runInContext('state.forms.records[0].input.description',c),'本文');
  assert.equal(vm.runInContext('state.forms.records[0].publishingSettings.scheduledTime',c),'2027-10-02T01:00:00.000Z');
@@ -158,11 +155,13 @@ test('unchanged topic is omitted from individual and bulk title-only saves',asyn
   assert.equal(Object.hasOwn(changes,'topicChange'),false);
  }
 });
-test('topic changes require the explicit checkbox and a checked blank means clear',async()=>{
- const c=environment(true);const html=vm.runInContext('renderMaterialSettings(state.forms.records[0])',c);
- assert.match(html,/type="checkbox"[^>]+data-material-field="topicChange"/);
- assert.match(html,/トピックを変更する/);
- vm.runInContext(`materialSettingsDraft(state.forms.records[0]).topicChange=true;`,c);
+test('clearing an existing topic sends an explicit empty name',async()=>{
+ const c=environment(true);
+ vm.runInContext("state.forms.records[0].input.topicName='単元'",c);
+ const {model}=mountBoard(c);model.edit(model.rows[0],{topic:''});
+ assert.equal(model.job(model.rows[0],false).changes.topicName,'');
+ assert.equal(model.job(model.rows[0],false).changes.topicChange,true);
+ vm.runInContext(`Object.assign(materialSettingsDraft(state.forms.records[0]),{topicChange:true,topicName:''});`,c);
  assert.equal(vm.runInContext('materialSettingsReady(state.forms.records[0])',c),false);
  await vm.runInContext("formCommand('save-material-settings','a')",c);
  assert.equal(vm.runInContext('calls.find(c=>c[0]==="runManagedFormSettings")[2].topicChange',c),true);
