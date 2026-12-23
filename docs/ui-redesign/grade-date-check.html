@@ -53,15 +53,22 @@ th:first-child,td:first-child{padding-left:var(--space-4)}
 tr:hover td{background:#f8faff}
 .actions{border-top:1px solid var(--line);background:#fcfdff;border-radius:0 0 16px 16px}
 a{color:var(--blue);font-weight:600;text-underline-offset:3px}
-a.primary{padding:9px 16px;border-radius:8px;text-decoration:none}
+.sheet-open{display:inline-flex;gap:6px;align-items:center;padding:var(--space-1) var(--space-2);min-height:32px;border:1px solid #b0bbcd;border-radius:8px;font-size:13px;text-decoration:none;background:white}
+.sheet-open:hover{border-color:var(--blue);background:#eef2ff}
+#checks td:nth-child(6){white-space:normal;min-width:190px}
+#checks td button{font-size:13px}
 #book{background:white;min-height:100vh;display:flex;flex-direction:column;color:#202124}
 #book header{padding:16px 24px}
 #book h1{font-weight:500;font-size:19px}
 #book .file{display:flex;gap:12px;align-items:center}
+#sheetMenu{position:relative;font-size:14px;margin-top:4px}
+#sheetMenu summary{cursor:pointer;width:fit-content;padding:3px 8px;margin-left:-8px;border-radius:5px;list-style:none}
+#sheetMenu summary:hover,#sheetMenu[open] summary{background:#e9edf4}
+#sheetMenu .choices{position:absolute;background:white;box-shadow:0 3px 16px #172f4933;padding:6px 0;z-index:1;min-width:240px;border-radius:6px}
+#sheetMenu button{display:block;border:none;border-radius:0;font-weight:400;text-align:left;width:100%;padding-inline:18px}
+#message{position:fixed;right:24px;bottom:56px;max-width:400px;padding:14px 18px;border-radius:6px;background:#303134;color:white;box-shadow:0 3px 16px #172f4933}
+#message:empty{display:none}
 #book svg{width:32px;height:40px}
-#book .hint{background:#f0f5f3;border-bottom:1px solid #d6e4dd;padding:10px 24px}
-#book .hint span{display:flex;gap:6px;align-items:center;font-size:13px}
-#book .dot{border-radius:2px;width:16px;height:16px}
 .formula{padding:6px 0;gap:0;border-bottom:1px solid var(--line)}
 .formula b{width:98px;text-align:center;border-right:1px solid var(--line);font-weight:500}
 .formula i{font:italic 17px Georgia;color:#747c87;margin:0 18px}
@@ -95,7 +102,7 @@ a.primary{padding:9px 16px;border-radius:8px;text-decoration:none}
 <main>
 <nav>対象と期間 <span>›</span> 列の設定 <span>›</span> 授業予定 <span>›</span> <b id="step">出力前チェック</b> <span>›</span> <strong id="last">プレビュー</strong></nav>
 <div class="row">
- <div><h1 id="title">授業日の確認</h1><p>1年A組　生物基礎　｜　2026年9月</p></div>
+ <div><h1 id="title">授業日の確認</h1><p>1年A組・1年B組　生物基礎　｜　2026年9月</p></div>
  <div class="group" id="controls"></div>
 </div>
 <div id="stats" class="stats"></div>
@@ -107,17 +114,22 @@ a.primary{padding:9px 16px;border-radius:8px;text-decoration:none}
  <header class="row">
   <div class="file">
    <svg viewBox="0 0 32 40" aria-hidden="true"><path fill="#14865a" d="M0 3Q0 0 3 0H21L32 11V37Q32 40 29 40H3Q0 40 0 37Z"/><path fill="#88d2ab" d="M21 0V11H32Z"/><path stroke="white" stroke-width="2" fill="none" d="M7 16H25V31H7ZM7 23.5H25M16 16V31"/></svg>
-   <div><h1>1年A組　生物基礎（回答）</h1><small>スプレッドシートのモック ・ 架空データ</small></div>
+   <div><h1 id="sheetTitle"></h1>
+    <details id="sheetMenu">
+     <summary>操作画面 ▾</summary>
+     <div class="choices">
+      <button onclick="recheckSheet()">このシートを再チェック</button>
+      <button onclick="recheckSheet('dup')">選択した回答を採用</button>
+      <button onclick="recheckSheet('off')">選択した授業日を予定外として残す</button>
+     </div>
+    </details>
+   </div>
   </div>
-  <div class="group"><a href="#dashboard">成績出力に戻る</a><button onclick="check();location.hash='dashboard'" class="primary">再チェックして戻る</button></div>
  </header>
- <div class="row hint">
-  <div class="group" id="legend"></div>
-  <p id="message" role="status">授業日を直接入力できます。例　9/17</p>
- </div>
+ <p id="message" role="status"></p>
  <div class="group formula"><b id="address">A1</b><i>fx</i><span id="value">提出日時</span></div>
  <div class="scroll" id="grid">
-  <table aria-label="回答 1">
+  <table aria-labelledby="sheetName">
    <colgroup><col style="width:54px"><col style="width:17%"><col style="width:12%"><col style="width:10%"><col style="width:13%"><col><col style="width:8%"></colgroup>
    <thead>
     <tr><th></th><th>A</th><th>B</th><th>C</th><th id="dateColumn">D</th><th>E</th><th>F</th></tr>
@@ -126,94 +138,168 @@ a.primary{padding:9px 16px;border-radius:8px;text-decoration:none}
    <tbody id="answers"></tbody>
   </table>
  </div>
- <footer class="row"><b>回答 1</b><span>授業予定　9/10 ・ 9/17 ・ 9/24</span></footer>
+ <footer class="row"><b id="sheetName"></b><span>操作モック ・ 修正後は「操作画面」→「このシートを再チェック」</span></footer>
 </div>
 <script>
 const byId=id=>document.getElementById(id);
 const labels={blank:'日付不明',off:'授業予定外',future:'提出日より後',dup:'同日重複'};
 const lessons=['09/10','09/17','09/24'];
+const sheets={101:'1年A組',202:'1年B組'};
 const rows=[
- [15,'09/10 14:34','青木 葵','09/10','顕微鏡の使い方を確認した。',3],
- [16,'09/17 14:31','大野 凛','09/17','葉の裏側で気孔を観察できた。',4],
- [17,'09/17 14:33','佐伯 陸','09/17','気孔の数を表と裏で比べた。',4],
- [18,'09/17 14:35','青木 葵','','葉の裏に気孔が多い理由を考えた。',5],
- [19,'09/17 14:37','石井 蓮','09/16','気孔と蒸散の関係が分かった。',4],
- [20,'09/24 14:31','青木 葵','09/24','光の強さで気泡の数が変わった。',4],
- [21,'09/24 14:35','大野 凛','09/25','光合成の実験で酸素を確認した。',5],
- [22,'09/24 14:36','佐伯 陸','09/24','光を当てると気泡が増えた。',3],
- [23,'09/24 14:40','佐伯 陸','09/24','追記。気泡が毎分5個から12個に増えた。',5]
-].map(([id,time,name,date,text,score])=>({id,time,name,date,text,score}));
-const sameDay=r=>rows.filter(x=>x.name===r.name&&x.date===r.date);
-let changed=false,issues=[];
-function check(){
- issues=[];
- for(const r of rows){
+ [101,'09/10 14:34','青木 葵','09/10','顕微鏡の使い方を確認した。',3],
+ [101,'09/17 14:33','佐伯 陸','09/17','気孔の数を表と裏で比べた。',4],
+ [101,'09/17 14:35','青木 葵','','葉の裏に気孔が多い理由を考えた。',5],
+ [101,'09/24 14:31','青木 葵','09/24','光の強さで気泡の数が変わった。',4],
+ [101,'09/24 14:36','佐伯 陸','09/24','光を当てると気泡が増えた。',3],
+ [101,'09/24 14:40','佐伯 陸','09/24','追記。気泡が毎分5個から12個に増えた。',5],
+ [202,'09/10 11:30','石井 蓮','09/10','顕微鏡で細胞の形を観察した。',4],
+ [202,'09/17 11:31','大野 凛','09/17','葉の裏側で気孔を観察できた。',4],
+ [202,'09/17 11:37','石井 蓮','09/16','気孔と蒸散の関係が分かった。',4],
+ [202,'09/24 11:35','大野 凛','09/25','光合成の実験で酸素を確認した。',5],
+ [202,'09/24 11:39','石井 蓮','09/24','光を弱めると気泡が減った。',3]
+].map(([gid,time,name,date,text,score],id)=>({id,gid,time,name,date,text,score}));
+const sameDay=r=>rows.filter(x=>x.gid===r.gid&&x.name===r.name&&x.date===r.date);
+const tabs=new Map();
+const session=Date.now();
+const currentSheet=Number(new URLSearchParams(location.hash.slice(1)).get('gid'));
+let changed=false,issues=[],selectedId;
+const checkedSheets=new Map();
+function findIssues(answers){
+ const result=[];
+ for(const r of answers){
   let kind='';
   if(!r.date)kind='blank';
   else if(r.date>r.time.slice(0,5))kind='future';
   else if(!lessons.includes(r.date)&&!r.extra)kind='off';
   else if(sameDay(r).length>1&&!sameDay(r).some(x=>x.adopted))kind='dup';
-  if(kind)issues.push({r,kind});
+  if(kind)result.push({r,kind,date:r.date||(r.invalid?'不正な日付':'空欄')});
  }
+ return result;
+}
+function check(){
+ issues=findIssues(rows);
+ checkedSheets.clear();
  changed=false;
  byId('stats').innerHTML=Object.entries(labels).map(([k,label])=>'<div class="stat '+k+'"><span class="dot"></span>'+label+'<b>'+issues.filter(i=>i.kind===k).length+'</b><small>件</small></div>').join('');
- list();
+ if(!currentSheet)list();
+ for(const gid of tabs.keys())syncSheet(gid);
 }
 function list(){
  const ready=!issues.length&&!changed;
  byId('title').textContent='授業日の確認';
  byId('stats').hidden=false;
  byId('step').style.color='';byId('last').style.color='';
- byId('controls').innerHTML='<button onclick="check()">再チェック</button><a class="primary" href="#sheet">対象シート　回答 1 ↗</a>';
- const message=changed?'シートが変更されました。再チェックで一覧とセルの色を更新できます。':ready?'授業日の確認が完了しました。':'回答シートの授業日列に色を付けました。日付を修正したら再チェックしてください。';
+ byId('controls').innerHTML='<button class="primary" onclick="check()">情報更新</button>';
+ const message=changed?'回答シートが変更されました。「情報更新」で全クラスを再確認してください。':ready?'全クラスの確認が完了しました。':'各シートで修正と再チェックを済ませたら、ここで「情報更新」を押してください。';
  byId('panel').innerHTML='<div class="row pad"><h2>確認が必要な回答　'+issues.length+'件</h2><small>授業予定　'+lessons.join(' ・ ')+'</small></div>'+
- (issues.length?'<div class="scroll" id="checks"><table><thead><tr><th>確認理由</th><th>生徒名</th><th>提出日時</th><th>授業日</th><th>回答の内容</th><th>日付を変えない場合</th></tr></thead><tbody>'+
- issues.map(({r,kind})=>{
+ (issues.length?'<div class="scroll" id="checks"><table><thead><tr><th>確認理由</th><th>クラス</th><th>生徒名</th><th>提出日時</th><th>授業日</th><th>回答の内容</th><th>日付を変えない場合</th><th>対象シート</th></tr></thead><tbody>'+
+ issues.map(({r,kind,date})=>{
   let action='';
   if(!changed&&(kind==='off'||kind==='dup')){
    action='<button class="link" onclick="resolveIssue('+r.id+')">'+(kind==='off'?'予定外として残す':'この回答を採用')+'</button>';
   }
-  return '<tr><td><span class="tag '+kind+'">'+labels[kind]+'</span></td><td>'+r.name+'</td><td>'+r.time+'</td><td>'+(r.date||(r.invalid?'不正な日付':'空欄'))+'</td><td>'+r.text+'</td><td>'+action+'</td></tr>';
+  const link='<a class="sheet-open" href="#gid='+r.gid+'" target="answers-'+session+'-'+r.gid+'" onclick="openSheet(event,'+r.gid+')" title="'+sheets[r.gid]+'の回答を別タブで開く">回答シートへ <span aria-hidden="true">↗</span></a>';
+  return '<tr><td><span class="tag '+kind+'">'+labels[kind]+'</span></td><td>'+sheets[r.gid]+'</td><td>'+r.name+'</td><td>'+r.time+'</td><td>'+date+'</td><td>'+r.text+'</td><td>'+action+'</td><td>'+link+'</td></tr>';
  }).join('')+'</tbody></table></div>':'<div class="done">'+(ready?'✓　確認が完了しました。成績のプレビューに進めます。':'最新の回答を確認してください。')+'</div>')+
  '<div class="row pad actions"><p role="status">'+message+'</p><button class="primary" onclick="preview()" '+(ready?'':'disabled')+'>出力プレビューへ →</button></div>';
 }
 function resolveIssue(id){
  const {r,kind}=issues.find(i=>i.r.id===id);
- if(kind==='off')r.extra=true;
- if(kind==='dup')sameDay(r).forEach(x=>x.adopted=x===r);
+ decide(r,kind);
  check();
 }
-function editDate(r,input){
- const text=input.value.trim();
+function decide(r,kind){
+ if(kind==='off')r.extra=true;
+ if(kind==='dup')sameDay(r).forEach(x=>x.adopted=x===r);
+}
+function setDate(r,text){
+ text=text.trim();
  const match=text.match(/^(?:2026[/-])?0?9[/-](0?[1-9]|[12]\d|30)$/);
  const date=match?'09/'+match[1].padStart(2,'0'):'';
  r.invalid=date?'':text;
- input.value=r.invalid||date;
- input.setAttribute('aria-invalid',String(!!r.invalid));
- byId('value').textContent=input.value;
  if(date!==r.date){
   sameDay(r).forEach(x=>x.adopted=false);
   r.date=date;r.extra=false;
   sameDay(r).forEach(x=>x.adopted=false);
  }
- changed=true;
- byId('message').textContent=r.invalid?'2026年9月の日付を入力してください。例　9/17':'変更しました。再チェックすると色が更新されます。';
 }
-function showSheet(){
- byId('legend').innerHTML=Object.entries(labels).map(([kind,label])=>'<span class="'+kind+'"><i class="dot"></i>'+label+'</span>').join('');
+// モックのタブ間で架空の回答を共有する。ファイルを閉じた後には保存しない。
+function openSheet(event,gid){
+ event.preventDefault();
+ const tab=tabs.get(gid);
+ if(tab&&!tab.closed){tab.focus();return;}
+ const opened=window.open(event.currentTarget.href,event.currentTarget.target);
+ if(opened)tabs.set(gid,opened);
+ else document.querySelector('.actions p').textContent='別タブを開けませんでした。ポップアップを許可してください。';
+}
+function syncSheet(gid,report=false){
+ const tab=tabs.get(gid);
+ if(!tab||tab.closed)return;
+ const flags=checkedSheets.get(gid)||issues;
+ const values=rows.filter(r=>r.gid===gid).map(r=>({id:r.id,text:r.invalid||r.date,kind:flags.find(i=>i.r===r)?.kind}));
+ tab.postMessage({type:'checked',gid,values,report},'*');
+}
+function recheckSheet(kind){
+ byId('sheetMenu').open=false;
+ if(!window.opener||window.opener.closed){
+  byId('message').textContent='モックのダッシュボードから回答シートを開き直してください。';
+  return;
+ }
+ if(kind&&!issues.some(i=>i.kind===kind&&i.r.id===selectedId)){
+  byId('message').textContent=labels[kind]+'の授業日セルを選択してください。';
+  return;
+ }
+ window.opener.postMessage({type:'recheck',gid:currentSheet,kind,decisionId:kind?selectedId:undefined},'*');
+}
+window.addEventListener('message',event=>{
+ const data=event.data;
+ if(!data||event.origin!==(location.protocol==='file:'?'null':location.origin))return;
+ if(currentSheet){
+  if(event.source!==window.opener||data.gid!==currentSheet||data.type!=='checked')return;
+  issues=[];
+  for(const {id,text,kind} of data.values){
+   const r=rows[id];
+   setDate(r,text);
+   if(kind)issues.push({r,kind});
+  }
+  showSheet(data.report);
+  return;
+ }
+ if(!tabs.has(data.gid)||tabs.get(data.gid)!==event.source)return;
+ if(data.type==='ready'){syncSheet(data.gid);return;}
+ if(data.type==='recheck'){
+  const answers=rows.filter(r=>r.gid===data.gid);
+  const choice=data.kind&&findIssues(answers).find(i=>i.r.id===data.decisionId&&i.kind===data.kind);
+  if(choice)decide(choice.r,choice.kind);
+  checkedSheets.set(data.gid,findIssues(answers));
+  syncSheet(data.gid,true);
+  if(choice&&!changed){changed=true;list();}
+  return;
+ }
+ const r=rows[data.id];
+ if(data.type!=='edit'||r?.gid!==data.gid)return;
+ setDate(r,data.text);
+ if(!changed){changed=true;list();}
+});
+function showSheet(report=false){
+ const course=sheets[currentSheet];
+ document.title=byId('sheetTitle').textContent=course+'　生物基礎（回答）';
+ byId('sheetName').textContent=course+' 回答';
  byId('address').textContent='A1';byId('value').textContent='提出日時';
  byId('dateColumn').classList.remove('selected');
- byId('message').textContent='授業日を直接入力できます。例　9/17';
+ selectedId=undefined;
+ byId('message').textContent=report?(issues.length?course+'　要確認 '+issues.length+'件。色の付いた授業日を確認してください。':course+'　エラー 0件。確認用の色をすべて解除しました。'):'';
  const body=byId('answers');
  body.replaceChildren();
- rows.forEach((r,index)=>{
+ rows.filter(r=>r.gid===currentSheet).forEach((r,index)=>{
   const kind=issues.find(i=>i.r===r)?.kind||'';
   const row=body.insertRow(),number=index+2;
-  row.innerHTML='<th>'+number+'</th><td>2026/'+r.time+'</td><td>'+r.name+'</td><td>1年A組</td><td class="date '+kind+'"><input aria-label="'+r.name+'の授業日 '+number+'行目" autocomplete="off"></td><td>'+r.text+'</td><td>'+r.score+'</td>';
+  row.innerHTML='<th>'+number+'</th><td>2026/'+r.time+'</td><td>'+r.name+'</td><td>'+course+'</td><td class="date '+kind+'"><input aria-label="'+r.name+'の授業日 '+number+'行目" autocomplete="off"></td><td>'+r.text+'</td><td>'+r.score+'</td>';
   const input=row.querySelector('input');
   input.value=r.invalid||r.date;
   input.title=labels[kind]||'授業日';
   input.onfocus=()=>{
+   selectedId=r.id;
    body.querySelector('.selected')?.classList.remove('selected');
    row.cells[0].classList.add('selected');
    byId('dateColumn').classList.add('selected');
@@ -221,8 +307,18 @@ function showSheet(){
    byId('value').textContent=input.value;
    input.select();
   };
-  input.oninput=()=>byId('value').textContent=input.value;
-  input.onchange=()=>editDate(r,input);
+  input.oninput=()=>{
+   byId('message').textContent='';
+   byId('value').textContent=input.value;
+   setDate(r,input.value);
+   window.opener?.postMessage({type:'edit',gid:r.gid,id:r.id,text:input.value},'*');
+  };
+  input.onchange=()=>{
+   input.value=r.invalid||r.date;
+   input.setAttribute('aria-invalid',String(!!r.invalid));
+   byId('value').textContent=input.value;
+   if(r.invalid)byId('message').textContent='2026年9月の日付を入力してください。例　9/17';
+  };
   input.onkeydown=event=>{
    if(event.key==='Enter'&&!event.isComposing){
     const next=row.nextElementSibling?.querySelector('input');
@@ -232,29 +328,32 @@ function showSheet(){
  });
  for(let i=0;i<5;i++)body.insertRow().innerHTML='<th>'+(body.rows.length+1)+'</th>'+'<td></td>'.repeat(6);
 }
-function route(){
- const sheet=location.hash==='#sheet';
- byId('dashboard').hidden=sheet;
- byId('book').hidden=!sheet;
- if(sheet)showSheet();else list();
- window.scrollTo(0,0);
-}
 function preview(){
  byId('stats').hidden=true;
  byId('title').textContent='出力プレビュー';
  byId('step').style.color='inherit';byId('last').style.color='var(--blue)';
  byId('controls').innerHTML='<button onclick="list()">確認に戻る</button>';
- const dates=lessons.concat([...new Set(rows.filter(r=>r.extra).map(r=>r.date))].sort());
- const names=[...new Set(rows.map(r=>r.name))].sort((a,b)=>a.localeCompare(b,'ja'));
- byId('panel').innerHTML='<div class="pad"><h2>1年A組　評価</h2><p>未回答は空欄です。</p></div><div class="scroll"><table><thead><tr><th>氏名</th>'+dates.map(d=>'<th>'+d+(lessons.includes(d)?'':'（予定外）')+'</th>').join('')+'</tr></thead><tbody>'+
+ byId('panel').innerHTML=Object.entries(sheets).map(([gid,course])=>{
+ const answers=rows.filter(r=>r.gid===Number(gid));
+ const dates=lessons.concat([...new Set(answers.filter(r=>r.extra).map(r=>r.date))].sort());
+ const names=[...new Set(answers.map(r=>r.name))].sort((a,b)=>a.localeCompare(b,'ja'));
+ return '<div class="pad"><h2>'+course+'　評価</h2><p>未回答は空欄です。</p></div><div class="scroll"><table><thead><tr><th>氏名</th>'+dates.map(d=>'<th>'+d+(lessons.includes(d)?'':'（予定外）')+'</th>').join('')+'</tr></thead><tbody>'+
  names.map(name=>'<tr><td>'+name+'</td>'+dates.map(d=>{
-  const matches=rows.filter(r=>r.name===name&&r.date===d);
+  const matches=answers.filter(r=>r.name===name&&r.date===d);
   return '<td>'+((matches.find(x=>x.adopted)||matches[0])?.score??'')+'</td>';
- }).join('')+'</tr>').join('')+'</tbody></table></div><div class="pad">モックはここまでです。CSVの作成は行いません。</div>';
+ }).join('')+'</tr>').join('')+'</tbody></table></div>';
+ }).join('')+'<div class="pad">モックはここまでです。CSVの作成は行いません。</div>';
 }
-check();
-window.addEventListener('hashchange',route);
-if(location.hash==='#sheet')route();
+document.addEventListener('click',event=>{
+ if(!event.target.closest('#sheetMenu'))byId('sheetMenu').open=false;
+});
+if(currentSheet){
+ byId('dashboard').hidden=true;
+ byId('book').hidden=false;
+ issues=findIssues(rows.filter(r=>r.gid===currentSheet));
+ showSheet();
+ window.opener?.postMessage({type:'ready',gid:currentSheet},'*');
+}else check();
 </script>
 </body>
 </html>
