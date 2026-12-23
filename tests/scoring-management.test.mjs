@@ -1,3 +1,4 @@
+import {saveLoaded} from './helpers/scoring-environment.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {scoringEnvironment,AdminSheet,sourceId} from './helpers/scoring-environment.mjs';
@@ -9,11 +10,11 @@ function setup(){
 }
 const review=e=>e.c.scoringGetReview({target:e.target});
 const duplicate=e=>e.answer.rows.push(e.answer.rows[0].map(h=>({'メール':'student@example.com','名前':'生徒','点数':4,'授業の日付を入力してください':'2026-09-29','回答':'再提出'}[h]??'')));
-const save=e=>e.c.scoringSaveRows({target:e.target,rows:[{rowNumber:2,scores:[3,'','','',''],comment:'講評'}]});
+const save=e=>saveLoaded(e.c,{target:e.target,rows:[{rowNumber:2,scores:[3,'','','',''],comment:'講評'}]});
 const data=(sheet,row=2)=>JSON.parse(sheet.rows[row-1][sheet.rows[0].indexOf('管理')]);
 test('adding management moves status to the right and preserves positional grading configuration and old drafts',()=>{
  const e=setup(),before=e.c.scoringGetInitData({target:e.target});
- const r=e.c.scoringSaveRows({target:e.target,rows:[{rowNumber:2,scores:[3,'','','',''],comment:'講評',configRevision:before.configRevision}]});
+ const r=saveLoaded(e.c,{target:e.target,rows:[{rowNumber:2,scores:[3,'','','',''],comment:'講評',configRevision:before.configRevision}]});
  assert.equal(r.ok,true);assert.deepEqual(e.answer.rows[0],['メール','名前','点数','講評','授業の日付を入力してください','回答','管理','状態']);
  assert.equal(e.answer.rows[1][2],3);assert.equal(e.answer.rows[1][3],'講評');assert.equal(e.answer.rows[1][7],'');
  const after=e.c.scoringGetInitData({target:e.target});assert.equal(after.config.scoreCols[0],'C');assert.equal(after.config.commentCol,'D');
@@ -25,7 +26,8 @@ test('saving a batch checks an older layout revision once and rejects unrelated 
  e.c.scoringManagementColumn_(e.answer,true);
  const after=e.c.scoringGetInitData({target:e.target});
  assert.notEqual(before.configRevision,after.configRevision);
- for(let i=0;i<25;i++)e.answer.rows.push([...e.answer.rows[1]]);
+ for(let i=0;i<25;i++){const row=[...e.answer.rows[1]];row[0]='other'+i+'@example.org';e.answer.rows.push(row);}
+ const init=e.c.scoringGetInitData({target:e.target});
  const getRange=e.answer.getRange.bind(e.answer);
  let headers=0,notes=0;
  e.answer.getRange=(row,col,height,width)=>{
@@ -38,7 +40,7 @@ test('saving a batch checks an older layout revision once and rejects unrelated 
   rowNumber:i+2,configRevision:i===25?'unrelated':i===24?after.configRevision:before.configRevision,
   scores:[3,'','','',''],comment:'講評'
  }));
- const result=e.c.scoringSaveRows({target:e.target,rows});
+ const result=saveLoaded(e.c,{target:e.target,rows},init);
  assert.equal(result.ok,false);
  assert.ok(result.results.slice(0,25).every(row=>row.ok));
  assert.match(result.results[25].error,/列設定が変更/);
@@ -53,7 +55,7 @@ test('a moved score column rejects a stale revision and a new revision saves aft
  const before=e.c.scoringGetInitData({target:e.target});
  e.answer.moveColumns(e.answer.getRange(1,3,e.answer.getMaxRows(),1),2);
  e.answer.getRange(1,e.answer.getLastColumn()+1,2,1).setValues([['追加の列'],['既存値']]);
- const attempt=configRevision=>e.c.scoringSaveRows({target:e.target,rows:[{
+ const attempt=configRevision=>saveLoaded(e.c,{target:e.target,rows:[{
   rowNumber:2,configRevision,scores:[0,'','','',''],comment:'列移動後'
  }]});
  assert.match(attempt(before.configRevision).results[0].error,/列設定が変更/);
@@ -87,8 +89,8 @@ test('clearing a choice and receiving another answer invalidate the whole choice
  choose(e,[0]);duplicate(e);assert.equal(review(e).rows[2].state,'pending');
 });
 test('malformed management cells cannot be overwritten or returned',()=>{
- const e=setup();e.answer.rows[0].push('管理');e.answer.rows[1].push('{broken');
- assert.equal(save(e).ok,false);assert.equal(e.answer.rows[1][3],'');assert.throws(()=>review(e),/管理/);
+ const e=setup(),init=e.c.scoringGetInitData({target:e.target});e.answer.rows[0].push('管理');e.answer.rows[1].push('{broken');
+ assert.equal(saveLoaded(e.c,{target:e.target,rows:[{rowNumber:2,scores:[3,'','','',''],comment:'講評'}]},init).ok,false);assert.equal(e.answer.rows[1][3],'');assert.throws(()=>review(e),/管理/);
 });
 test('preparing sheets migrates old journals with readback, keeps choices and removes only migrated tabs',()=>{
  const e=setup();duplicate(e);const g=review(e).groups[0];
@@ -120,7 +122,7 @@ test('management layout resumes after a column move fails without misdirecting o
  const e=setup(),before=e.c.scoringGetInitData({target:e.target}),move=e.answer.moveColumns.bind(e.answer);let fail=true;
  e.answer.moveColumns=(...args)=>{if(fail){fail=false;throw Error('move failed');}return move(...args);};
  assert.throws(()=>save(e),/move failed/);
- assert.equal(e.c.scoringSaveRows({target:e.target,rows:[{rowNumber:2,scores:[4,'','','',''],comment:'再保存',configRevision:before.configRevision}]}).ok,true);
+ assert.equal(saveLoaded(e.c,{target:e.target,rows:[{rowNumber:2,scores:[4,'','','',''],comment:'再保存',configRevision:before.configRevision}]}).ok,true);
  assert.equal(e.answer.rows[1][e.answer.rows[0].indexOf('点数')],4);assert.equal(e.answer.rows[1][e.answer.rows[0].indexOf('講評')],'再保存');
 });
 test('choices span separate registered workbooks and grading in one preserves the choice',()=>{

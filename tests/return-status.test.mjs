@@ -1,10 +1,11 @@
+import {saveLoaded} from './helpers/scoring-environment.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {adminEnvironment,validConfig,AdminSheet,sourceId} from './helpers/admin-environment.mjs';
 
 function setup(scenario) {
  const config=validConfig();
- const {c,ss,sheets}=adminEnvironment({config});
+ const {c,ss,sheets,useActualAutomation,triggers,props}=adminEnvironment({config});
  ss.getId=()=>sourceId;
  ss.getName=()=>'運用';
  c.SpreadsheetApp.openById=id=>{if(id!==sourceId)throw Error('外部参照');return ss;};
@@ -22,7 +23,7 @@ function setup(scenario) {
  const diagnose=()=>c.diagnoseSetup(c.getConfigRevision_(c.getConfig_()));
  const queue=()=>sheets.get('送信シート');
  const run=()=>{c.prepareSendData();c.sendMessagesUnlocked_();};
- return {c,diagnose,queue,run,answer,map,roster,posts,mail,email,put,ss};
+ return {c,useActualAutomation,triggers,props,diagnose,queue,run,answer,map,roster,posts,mail,email,put,ss};
 }
 
 test('重複登録は診断・準備・保存済み送信のすべてで止める',()=>{
@@ -77,7 +78,7 @@ test('準備後の重複回答も診断と送信の両方で保留する',()=>{
  assert.equal(result.samples.length,0);
  run();
  assert.equal(posts.length,0);
- assert.equal(c.getFormConsoleData({overview:true}).overview.review,2);
+ assert.equal(c.getFormConsoleData({overview:true}).overview.review,1);
 });
 test('過去のエラー履歴だけでは要確認にしない',()=>{
  const {put,c}=setup();
@@ -200,7 +201,7 @@ test('列追加・移動後も同じ回答に採点し、評価を変換して�
  c.scoringSetConfig({headerRow:1,startRow:2,nameCol:'B',displayCols:['C'],scoreCols:['D','','','',''],commentCol:'E',ruleOutputSlots:[]});
  save([comment,score],[]);
  const target={spreadsheetId:ss.getId(),sheetId:answer.getSheetId()};
- const result=c.scoringSaveRows({target,rows:[{rowNumber:2,scores:[5,'','','',''],comment:'よい'}]});
+ const result=saveLoaded(c,{target,rows:[{rowNumber:2,scores:[5,'','','',''],comment:'よい'}]});
  assert.equal(result.ok,true);
  const value=h=>answer.rows[1][answer.rows[0].indexOf(h)];
  assert.equal(value('点数'),5);assert.equal(value('講評'),'よい');
@@ -332,4 +333,128 @@ test('投稿IDがあってもAPIが利用できない間は、本人が投稿を
  assert.throws(()=>c.recoverReturn({...choice,action:'resend'}),/変更|更新/);
  c.recoverReturn({...choice,action:'sent'});
  assert.equal(posts.length,1);assert.equal(answer.rows[1][2],'済');
+});
+
+const snapshot=({c,ss})=>c.returnSnapshot_(c.getConfig_(),c.getManagedRecords_(),ss);
+test('メールと管理で重複送信行をまとめ、元回答なしはキー別、空キーは行別に数える',()=>{
+ const e=setup(),{c,answer,map}=e;
+ c.prepareSendData();
+ map.rows[1][3]='https://secret.invalid/ 架空生徒';
+ const rows=e.queue().rows;
+ rows[1][9]='送信確認待ち'; answer.rows[1][2]='済';
+ for(const n of [3,3,'','']){const row=rows[1].slice();row[2]=n;rows.push(row);}
+ const s=snapshot(e),msg=c.reminderMessage_(s,[],true);
+ assert.deepEqual([s.overview.ungraded,s.overview.review,s.overview.orphan],[0,1,3]);
+ assert.match(msg.body,/Classroomで確認/);
+ assert.doesNotMatch(msg.subject+msg.body,/example.org|架空生徒|https?:|www\.|<a\b|<button\b|返信サンプル/);
+ assert.doesNotMatch(c.reminderMessage_(s,[],false).body,/→|Classroom/);
+ rows.push(rows[1].slice());
+ assert.equal(snapshot(e).overview.review,1);
+ assert.equal(c.getFormConsoleData({overview:true}).overview.orphan,3);
+});
+test('準備失敗の原因を記録し復旧後は除去、停止中と解消済みは区別する',()=>{
+ const e=setup('rosterFixed'),{c,answer,roster,email}=e;
+ c.prepareSendData();
+ assert.match(c.reminderMessage_(snapshot(e),[],true).body,/名簿/);
+ roster.rows[1][1]=email;c.prepareSendData();
+ assert.equal(answer.getRange(2,3).getNote(),'');
+ assert.doesNotMatch(c.reminderMessage_(snapshot(e),[],true).body,/操作不要/);
+ c.sendMessagesUnlocked_();
+ const s=snapshot(e);
+ assert.equal(c.reminderMessage_(s,[],true),null);
+ const runs=[{kind:'delivery',status:'error',message:'秘密'}];
+ assert.equal(c.reminderMessage_(s,runs,true).subject,'【Turret】運用の確認が必要です');
+ assert.equal(c.reminderMessage_(s,[{kind:'delivery',status:'success'},...runs],true),null);
+ answer.getRange=()=>{throw Error('読取エラー');};assert.throws(()=>snapshot(e),/読取エラー/);
+});
+
+function daily(){
+ const e=setup(),{c,answer,props,triggers}=e;
+ e.useActualAutomation();answer.rows[1][3]='';c.assertAdminReadyForAutomation_=()=>{};
+ let day='2026-12-22';
+ c.Utilities.formatDate=()=>day;
+ const config=c.getConfig_();
+ const recipients=list=>{config.reminderTo=list;props.set('APP_CONFIG',JSON.stringify(config));};
+ recipients([' Teacher@example.invalid ','teacher@example.invalid']);
+ c.ScriptApp.newTrigger=handler=>({
+   timeBased(){return this;},atHour(){return this;},everyDays(){return this;},inTimezone(){return this;},
+   create(){const uid=c.Utilities.getUuid(),t={getUniqueId:()=>uid,getEventType:()=>'CLOCK',getHandlerFunction:()=>handler};triggers.push(t);return t;}
+ });
+ const start=()=>c.configureAutomation({...c.getAutomationSchedule_(),reminderEnabled:true},c.getAutomationState().revision,false,c.getConfigRevision_(c.getConfig_()));
+ const fire=()=>c.managedAutomationReminder_({triggerUid:triggers[2].getUniqueId()});
+ const mail=[]; c.GmailApp.sendEmail=(...args)=>mail.push(args);
+ return {...e,mail,start,fire,recipients,tomorrow:()=>{day='2026-12-23';},health:()=>c.buildAdminHealth_({},false)};
+}
+test('定時メールは当日1回、宛先や運用先の変更と停止で保留',()=>{
+ const {c,start,fire,mail,recipients,tomorrow,props,health,triggers}=daily();
+ start();c.remindUngradedAndErrors();c.managedAutomationReminder_({triggerUid:'old'});assert.equal(mail.length,0);
+ fire();fire();assert.equal(mail.length,1);assert.equal(mail[0].length,3);assert.equal(mail[0][0],'teacher@example.invalid');
+ tomorrow();recipients(['next@example.invalid']);fire();assert.equal(mail.length,1);assert.equal(health().status,'attention');
+ start();assert.equal(health().status,'ok');
+ const record=JSON.parse(props.get('APP_AUTOMATION_STATE'));record.reminderSpreadsheetId='';props.set('APP_AUTOMATION_STATE',JSON.stringify(record));
+ fire();assert.equal(mail.length,1);assert.equal(health().status,'attention');
+ start();const triggerUid=triggers[2].getUniqueId();c.stopAutomation(c.getAutomationState().revision,false);
+ c.managedAutomationReminder_({triggerUid});assert.equal(mail.length,1);
+});
+test('通知の結果不明は同日再送せず、翌日の対象なしで正常に復帰し、欠損は検出',()=>{
+ const {c,start,fire,tomorrow,answer,triggers,health}=daily();let attempts=0;
+ c.GmailApp.sendEmail=()=>{attempts++;throw Error('通信障害');};
+ start();fire();fire();assert.equal(attempts,1);assert.equal(health().status,'attention');
+ assert.equal(health().lastRuns[0].status,'uncertain');
+ tomorrow();answer.rows[1][2]='済';fire();assert.equal(health().status,'ok');
+ assert.equal(health().lastRuns[0].status,'empty');triggers.pop();assert.equal(health().status,'attention');
+});
+test('通知の集計失敗は送信せず、失敗を記録する',()=>{
+ const e=daily();e.start();e.answer.getRange=()=>{throw Error('取得不能');};
+ assert.throws(e.fire,/取得不能/);assert.equal(e.mail.length,0);assert.equal(e.health().status,'attention');
+});
+
+test('旧世代で確認情報がない場合は通知だけ保留し、設定JSONで配信先を切り替えない',()=>{
+ const e=daily(),{c,props,health}=e;
+ const state=e.start(),record=JSON.parse(props.get('APP_AUTOMATION_STATE'));
+ delete record.confirmedReminderTo;props.set('APP_AUTOMATION_STATE',JSON.stringify(record));
+ e.fire();assert.equal(e.mail.length,0);assert.equal(health().status,'attention');
+ assert.equal(c.getAutomationState().triggers.filter(t=>t.kind!=='reminder'&&t.active).length,2);
+ const json=c.nextOperationResult_({}).settingsProfile.json,profile=JSON.parse(json);
+ assert.deepEqual(profile.config.reminderTo,[]);assert.equal(profile.schedule.reminderEnabled,false);
+ assert.throws(()=>c.applySettingsProfile(json,c.getConfigRevision_(c.getConfig_())),/停止/);
+ assert.equal(state.enabled,true);
+});
+
+test('宛先を一度変更したら元に戻しても開始・変更まで未確認、準備と返却は継続',()=>{
+ const {c,start,fire,mail,health,triggers}=daily();start();
+ const save=to=>c.saveSetupSection('sources',{reminderTo:to},c.getConfigRevision_(c.getConfig_()));
+ save(['new@example.invalid']);save(['teacher@example.invalid']);
+ fire();assert.equal(mail.length,0);assert.equal(health().status,'attention');
+ const calls=[];c.prepareSendDataUnlocked_=()=>calls.push('prepare');c.sendMessagesUnlocked_=()=>calls.push('send');
+ c.managedAutomationImport_({triggerUid:triggers[0].getUniqueId()});c.managedAutomationDelivery_({triggerUid:triggers[1].getUniqueId()});
+ assert.deepEqual(calls,['prepare','send']);
+ start();fire();assert.equal(mail.length,1);
+});
+test('通知の未実行と送信試行直後の中断を管理で検出し、次回正常終了で復帰',()=>{
+ const {c,start,fire,props,health,answer,tomorrow}=daily();start();
+ const state=JSON.parse(props.get('APP_AUTOMATION_STATE'));state.reminderStartedAt='2025-01-01T00:00:00Z';props.set('APP_AUTOMATION_STATE',JSON.stringify(state));
+ assert.match(c.getAutomationState().reminderWarning,/未実行/);assert.equal(health().status,'attention');
+ props.set('TURRET_REMINDER_'+sourceId,JSON.stringify({date:'2026-12-22',status:'uncertain',count:1}));
+ assert.match(c.getAutomationState().reminderWarning,/結果不明/);
+ tomorrow();answer.rows[1][2]='済';fire();assert.equal(health().status,'ok');
+});
+test('送信待ちの自動返却が失敗したままなら操作不要と表示しない',()=>{
+ const e=setup();e.c.prepareSendData();
+ const s=snapshot(e);s.deliveryActive=true;
+ assert.match(e.c.reminderMessage_(s,[],true).body,/操作不要/);
+ assert.doesNotMatch(e.c.reminderMessage_(s,[{kind:'delivery',status:'error'}],true).body,/操作不要/);
+});
+
+test('内部設定が破損しバックアップの宛先を読んだ日は自動通知を保留',()=>{
+ const {start,fire,props,mail,health}=daily();start();
+ props.set('APP_CONFIG_STORAGE','properties-v1');
+ props.set('APP_CONFIG_BACKUP',props.get('APP_CONFIG'));props.set('APP_CONFIG','{broken');
+ fire();assert.equal(mail.length,0);assert.equal(health().status,'attention');
+});
+
+test('内部設定の保存失敗からの復旧が未完了なら自動通知を保留',()=>{
+ const {start,fire,props,mail}=daily();start();
+ props.set('APP_CONFIG_SAVE_ERROR','復元失敗');
+ assert.throws(fire,/復旧が未完了/);assert.equal(mail.length,0);
 });

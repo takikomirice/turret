@@ -202,7 +202,7 @@ test('successful loads restore editable scores while respecting locked columns',
 });
 
 test('applying start row preserves the final dirty edit before any reload and retains the draft status',()=>{
- const p=readyPage();p.h.els.scoreInputs[0].disabled=false;p.h.els.scoreInputs[0].value='5';p.h.markDirty();
+ const p=readyPage();p.h.els.startRowInput.value='2';p.h.els.scoreInputs[0].disabled=false;p.h.els.scoreInputs[0].value='5';p.h.markDirty();
  p.elements.get('applyStartBtn').onclick();p.calls.filter(c=>c.method==='scoringGetInitData').at(-1).success(p.response());
  assert.equal(p.h.els.scoreInputs[0].value,'5');assert.ok([...p.storage.values()].some(v=>v.includes('revision-1')));
  assert.match(p.elements.get('statusText').textContent,/未送信|未反映/);
@@ -562,7 +562,7 @@ test('テンプレート再取得時は前の条件を破棄し新しい点数�
  assert.equal(evaluate(2).outputs[0],'');assert.equal(evaluate(3).outputs[0],'new');
 });
 test('pending re-evaluation is saved under the old target before switching sheets',()=>{
- const p=rulesPage();p.h.handleScoresChanged();p.h.els.sheetSelect.value='["other-book",2]';p.h.els.sheetSelect.onchange();
+ const p=rulesPage();p.window.confirm=()=>false;p.h.handleScoresChanged();p.h.els.sheetSelect.value='["other-book",2]';p.h.els.sheetSelect.onchange();
  assert.equal(p.h.loadPendingEditFromLocalStorage('["book",1]',2).comment,'auto A');assert.equal(p.h.loadPendingEditFromLocalStorage('["other-book",2]',2),null);
 });
 test('explicit re-evaluation marks its generated feedback dirty',()=>{const p=rulesPage();p.h.handleScoresChanged();p.h.finishPendingFeedback_();assert.equal(p.h.state.dirty,true);});
@@ -702,4 +702,43 @@ test('finite exponent-form scores round-trip stored decimal values without bypas
  const p=readyPage(),r=compactRule(2,1,'値{枠1}');r._tableConditions=Array.from({length:5},()=>({op:'any'}));r._scorePolicy[0]={mode:'list',values:[1e-7]};
  const evaluate=value=>p.h.evaluateRulesLocallyMulti_([r],[value,'','','',''],[{target:'出力1'}]);
  assert.equal(evaluate('1e-7').error,null);assert.equal(evaluate('1e-7').outputs[0],'値1e-7');assert.match(evaluate('2e-7').error,/設定した点数/);assert.match(evaluate('1e999').error,/数値/);
+});
+
+test('開始行・シート変更の前に元の採点を保存し、失敗・取消では留まる',()=>{
+ for(const change of ['start','switch','cancel']){
+  const p=readyPage(),{state,els}=p.h;els.scoreInputs[0].value='4';p.h.markDirty();const before=p.calls.length;
+  p.window.confirm=()=>change!=='cancel';
+  if(change==='switch'){els.sheetSelect.value='["book",2]';els.sheetSelect.onchange();}
+  else{els.startRowInput.value='4';els.applyStartBtn.onclick();}
+  assert.equal(state.config.startRow,2);assert.equal(state.currentSheet,'["book",1]');
+  if(change==='cancel'){assert.equal(p.calls.length,before);assert.equal(Number(els.startRowInput.value),2);continue;}
+  const save=p.calls.at(-1);assert.equal(save.method,'scoringSaveRows');
+  save.success({results:[{rowNumber:2,ok:change==='start',error:'競合'}]});
+  if(change==='start'){
+   const configure=p.calls.at(-1);assert.equal(configure.method,'scoringSetConfig');assert.equal(configure.payload.startRow,4);
+   configure.success(configure.payload);assert.equal(state.config.startRow,4);assert.equal(p.calls.at(-1).payload.startRow,4);
+  }else{assert.equal(state.currentSheet,'["book",1]');assert.ok(p.h.loadPendingEditFromLocalStorage(state.currentSheet,2));}
+ }
+});
+
+test('得点の複数桁・小数・負数とIMEは通常入力、1桁制限だけ高速入力',()=>{
+ const p=readyPage(),input=p.h.els.scoreInputs[0];p.document.activeElement=input;input.classList.add('score-input');
+ const policy=anyPolicy();p.h.state.currentRulesResult={scorePolicy:policy};
+ const press=(key,isComposing=false)=>{let prevented=false;p.events.keydown({key,isComposing,preventDefault(){prevented=true;}});return prevented;};
+ input.value='1';assert.equal(press('0'),false);assert.equal(input.value,'1');
+ policy[0]={mode:'list',values:[10,-1,0.5]};for(const k of ['0','-','.','5'])assert.equal(press(k),false);
+ policy[0]={mode:'list',values:[1,2,3]};assert.equal(press('2',true),false);assert.equal(press('2'),true);assert.equal(input.value,'2');
+});
+test('貼り付けの違反行は講評を維持して下書きだけに残る',()=>{
+ const p=rulesPage(),{state,els}=p.h;state.currentRules[0]._scorePolicy[0]={mode:'list',values:[1,2,3]};
+ els.ruleOutInputs[0].value='残す';els.scoreInputs[0].value='9';els.scoreInputs[0].oninput();
+ const n=p.calls.length;p.elements.get('btnFlush').onclick();
+ assert.equal(p.calls.length,n);assert.match(p.elements.get('statusText').textContent,/枠1/);
+ assert.equal(p.h.loadPendingEditFromLocalStorage(state.currentSheet,2).comment,'残す');
+});
+
+test('開始行の確定中は追加入力を止め、設定保存失敗なら元の設定で復帰する',()=>{
+ const {h,calls}=readyPage();h.els.startRowInput.value='4';h.els.applyStartBtn.onclick();
+ assert.equal(h.els.scoreInputs[0].disabled,true);calls.at(-1).failure(Error('保存失敗'));
+ assert.equal(h.els.scoreInputs[0].disabled,false);assert.equal(h.state.config.startRow,2);
 });

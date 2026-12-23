@@ -92,7 +92,7 @@ export function adminEnvironment({config = validConfig(), includeAdmin = true, a
   if(includeAdmin && (source || existsSync('Administration.gs'))) {
     vm.runInContext(source ? source['Administration.gs'] : readFileSync('Administration.gs','utf8'),c,{filename:'Administration.gs'});
   }
-  const schedule={importHour:5,deliveryHour:8,reminderHour:16,reminderEnabled:true};
+  const schedule={importHour:5,deliveryHour:8,reminderHour:16,reminderEnabled:true,reminderDetails:true};
   const realAutomation = {};
   if(!actualAutomation) {
   for (const key of ['getAutomationSchedule_', 'getAutomationSummary_', 'getAutomationStateUnlocked_', 'saveAutomationScheduleDraft_']) {

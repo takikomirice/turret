@@ -104,3 +104,33 @@ test('a sheet menu user who did not run the dashboard check cannot change the sa
  assert.throws(()=>c.gradeCheckSheet_(active(),'check'),/情報更新/);
  assert.equal(c.gradeReadStore_().revision,before);
 });
+
+test('採用後の保存途中は旧4点のCSVを止め、日付と別に案内して再保存後に解除',()=>{
+ const {c,answer,profile,saved,active,e}=setup();
+ profile.base.classIds=['a'];answer.rows[1][5]='2026-09-19';answer.rows[1][3]=4;answer.rows[2][5]='2026-09-21';
+ answer.rows[0].push('管理');
+ const store=c.gradeSave({action:'draft',profile,revision:saved.revision});
+ const check=()=>c.gradePreview(profile,true,store.revision);
+ const original=check();assert.equal(original.issues.length,0);
+ answer.rows[1][8]=JSON.stringify({v:1,save:{state:'pending'}});
+ assert.throws(()=>c.gradeDownload(profile,original.revision),/再保存|未解決|変更/);
+ const issue=check().issues[0];assert.equal(issue.type,'savePending');assert.match(issue.message,/回答 1.*2行.*採点画面で再保存/);
+ const sheet=c.gradeCheckSheet_(active(),'check');assert.equal(sheet.count,0);assert.match(sheet.warnings.join(),/再保存/);
+ answer.rows[1][8]='';const key=JSON.stringify([sourceId,answer.sheetId,2]);
+ e.sheets.set('_scoring_saves',new AdminSheet('_scoring_saves',[['key','JSON'],[key,'{"state":"pending"}']]));
+ assert.equal(check().issues[0].type,'savePending');
+ answer.rows[1][8]=JSON.stringify({v:1,save:{state:'complete'}});assert.equal(check().revision,original.revision);
+ answer.rows[1][3]=2;assert.equal(check().classes[0].rows.find(row=>row.includes('生徒'))?.at(-2),'2');
+});
+
+test('重複の採否後は関係する両タブだけ色を消し、先生の書式を保つ',()=>{
+ const {e,c,answer,b,active,run,teacher}=setup();
+ answer.rows[1][5]='2026-09-19';answer.rows[2][5]='2026-09-21';
+ const other=new AdminSheet('回答 3',answer.rows.slice(0,2));e.source.sheets.set(other.name,other);
+ e.sheets.get('対応表').rows.push([sourceId,other.name,'A','a','']);
+ other.formats=[teacher];other.getConditionalFormatRules=()=>other.formats;other.setConditionalFormatRules=rules=>{other.formats=rules;};
+ run();assert.deepEqual([answer.formats.length,other.formats.length],[2,2]);
+ const unrelated=b.formats;b.setConditionalFormatRules=()=>assert.fail('対象外');
+ c.gradeCheckSheet_(active(),'adopt');
+ assert.deepEqual([answer.formats.length,other.formats.length],[1,1]);assert.equal(other.formats[0],teacher);assert.equal(b.formats,unrelated);
+});

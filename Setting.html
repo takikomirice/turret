@@ -405,7 +405,7 @@ const steps = [
  {id:'classes',title:'クラスと生徒',subtitle:'対象の選択・名簿の取得'},
  {id:'forms',title:'フォームを準備',subtitle:'ひな形・クラス別作成'},
  {id:'fields',title:'列の設定',subtitle:'追加・順序・変換'},
- {id:'sources',title:'回答先',subtitle:'接続状況の確認'},
+ {id:'sources',title:'回答先と通知先',subtitle:'接続状況と定期メール'},
  {id:'template',title:'メッセージ',subtitle:'本文と差し込み'},
  {id:'publish',title:'資料を投稿',subtitle:'配布・受付管理'},
  {id:'automation',title:'自動実行',subtitle:'日本時間・開始と停止'}
@@ -431,7 +431,7 @@ function sectionBase(section) {
  if(section==='sources') return {formSources:(c.formSources||[]).map(s=>parseSourceLine(formatSourceLine(s))),formSheetNamePrefix:c.formSheetNamePrefix||[],reminderTo:c.reminderTo||[],reminderOptOutConfirmed:c.reminderOptOutConfirmed===true};
  if(section==='fields') return {emailHeader:c.emailHeader||'',studentNameHeader:c.studentNameHeader||'',formStatusHeader:c.formStatusHeader||'',scoreSourceHeader:c.scoreSourceHeader||'',replyBodyHeader:c.replyBodyHeader||'',fields:c.fields||[],gradeScale:Array.isArray(c.gradeScale)?c.gradeScale:[{from:'5',to:'A'},{from:'4',to:'B+'},{from:'3',to:'B'},{from:'2',to:'B-'},{from:'1',to:'C'}]};
  if(section==='template') return {messageTemplate:c.messageTemplate||''};
- if(section==='automation') return {importHour:5,deliveryHour:8,reminderHour:16,...state.automation?.schedule,reminderEnabled:false};
+ if(section==='automation') return {importHour:5,deliveryHour:8,reminderHour:16,reminderEnabled:false,reminderDetails:true,...state.automation?.schedule};
  return {};
 }
 function draftValue(section) { return copy(state.drafts[section]?state.drafts[section].payload:sectionBase(section)); }
@@ -584,7 +584,7 @@ function renderStep(id) {
  if(id==='classes')return '<div class="card"><div class="stats">'+stat('クラス',count('classes'))+stat('選択中',count('selectedClasses'))+stat('生徒',count('students'))+'</div>'+actionRow('1　クラス一覧を取得','取得時にクラス名の数字順で整列します。','classes','取得・更新')+'<div class="action-row"><div><h3>2　対象クラスを選択</h3><p>シートの「同期対象(1)」に 1 を入力</p></div>'+sheetButton('classes','クラス一覧を開く')+'</div>'+actionRow('3　選んだクラスの生徒を取得',progressFor('students').detail||'','students','生徒を取得・更新')+'<p class="help">生徒はクラス別・出席番号順（空欄は名前順）で整列します。転退学者は生徒一覧の「除外(1)」に 1 を入力してください。再取得後も除外を保持し、送信・名前補完・成績出力の対象から外します。行を削除しただけの場合は、Classroomに登録が残っていると再取得で戻ります。</p><div class="actions">'+sheetButton('students','生徒一覧を確認')+button('選択状態を更新','data-command="refresh"')+'</div><p class="help">並べ替えは各シート上で行ってください。手編集後は「選択状態を更新」で管理画面へ反映します。生徒の再取得時はNoを連番で振り直します。</p></div>';
  if(id==='forms')return renderForms('prepare');
  if(id==='publish')return renderForms('publish');
- if(id==='sources')return '<div class="card">'+helpHeading('回答先の接続','未採点・送信待ち・要確認は管理画面で確認します。返却記録の不整合や連続失敗は自動実行した本人にメールで通知します。')+'<p>'+esc(progressFor('sources').detail)+'</p><div class="actions">'+button('フォームを準備','data-step="forms"')+maintenanceSheetLinks()+'</div></div>';
+ if(id==='sources')return '<div class="card">'+helpHeading('回答先の接続','未採点・送信待ち・要確認は管理画面で確認します。返却記録の不整合や連続失敗は自動実行した本人にメールで通知します。')+'<p>'+esc(progressFor('sources').detail)+'</p><div class="actions">'+button('フォームを準備','data-step="forms"')+maintenanceSheetLinks()+'</div></div>'+renderRecipients();
  if(id==='fields')return renderFields();
  if(id==='template')return renderTemplate();
  return renderAutomation()+renderDiagnostics();
@@ -745,12 +745,23 @@ function renderTemplate(){
  return '<div class="grid two template-grid"><div class="card">'+helpLabel('messageTemplate','生徒に送る本文','候補から {student_name} などを挿入できます。値が空の項目は対応する行が省略されます。')+'<textarea id="messageTemplate" class="template-box" rows="8" placeholder="ここに本文を入力してください">'+esc(draftValue('template').messageTemplate)+'</textarea><div class="actions">'+'<span class="help">入力に合わせて仕上がりを自動更新します。</span>'+button('プレビューを更新','data-command="preview"')+'</div></div><div class="card">'+helpHeading('差し込み候補','候補を押すと、本文のカーソル位置に挿入します。')+'<div class="token-list">'+tokenItems().map(t=> '<div class="token-row"><button type="button" class="token" data-token="'+esc(t.key)+'"><strong>{'+esc(t.key)+'}</strong><span>'+esc(t.label)+'</span></button>'+helpButton(t.label,'差し込み名：{'+t.key+'}\n取得元：'+t.source+'\n例：'+t.example)+'</div>').join('')+'</div></div></div><div class="card"><h3>仕上がりの確認 <span class="tag">架空のデータ・送信しません</span></h3><pre class="preview'+(state.preview?'':' preview-empty')+'" id="previewText">'+esc(state.preview?state.preview.text:'仕上がりを更新しています…')+'</pre><p class="help" id="previewStatus" role="status" aria-live="polite">入力に合わせて自動更新します。</p><p class="help" id="previewWarnings" hidden></p>'+saveFooter('template')+'</div>';
 }
 function hourSelect(id,label,value){return '<div><label for="'+id+'">'+label+'</label><select id="'+id+'">'+Array.from({length:24},(_,i)=>'<option value="'+i+'"'+(Number(value)===i?' selected':'')+'>'+String(i).padStart(2,'0')+':00–'+String(i).padStart(2,'0')+':59</option>').join('')+'</select></div>';}
+function renderRecipients(){
+ const list=draftValue('sources').reminderTo;
+ return '<section class="card"><h3>定期メールの通知先（任意）</h3><p>ご自身のメールアドレスを登録し、自動実行で通知を開始・変更してください。</p>'+
+   '<div id="recipients">'+(list.length?list:['']).map((value,i)=>'<div class="entry-row"><input type="email" aria-label="通知先 '+(i+1)+'" data-recipient value="'+esc(value)+'">'+button('削除','data-recipient-change="'+i+'"')+'</div>').join('')+'</div>'+
+   button('宛先を追加','data-recipient-change="add"')+saveFooter('sources')+'</section>';
+}
 function renderAutomation(){
  const a=state.automation||{},s=draftValue('automation');
- return '<div class="card"><div class="schedule-line">'+helpHeading('毎日の時間帯','日本時間。指定した1時間の間に実行（分単位の定刻指定ではありません）')+'<span class="tag '+(a.enabled?'complete':'')+'">'+(a.enabled?'自動実行中':'停止中')+'</span></div><div class="hour-grid">'+hourSelect('importHour','① 送信データを準備',s.importHour)+hourSelect('deliveryHour','② 生徒に送信',s.deliveryHour)+'</div>'+(!automationReady()?'<p class="notice">開始するには、手順1〜5を完了してください。各手順の状態を確認できます。</p>':'')+'<div class="actions">'+button(a.enabled?'時間帯を変更して更新':'自動実行を開始','data-command="automation-start"'+(!automationReady()?' disabled':''),true)+button('自動実行を停止','data-command="automation-stop"'+(!a.enabled&&!a.legacyCount&&!(a.triggers||[]).length?' disabled':''))+button('時間帯の入力を戻す','data-discard="automation"')+'</div>'+(a.legacyCount?'<p class="help">以前の処理のトリガーが '+Number(a.legacyCount)+' 件あります。開始・停止時に対象を確認します。</p>':'')+helpButton('トリガーの管理','このアカウントの管理対象トリガーだけを操作します。別の管理者のトリガーは表示できません。管理者を1人に決めて運用してください。')+'</div>'+((a.warnings||[]).length?'<details class="card"><summary>自動実行の補足（'+a.warnings.length+'件）</summary><p class="help">'+a.warnings.map(esc).join('<br>')+'</p></details>':'')+'<details class="card"><summary>直近の実行</summary>'+renderLastRuns(a.lastRuns||[])+'</details>';
+ return '<div class="card"><div class="schedule-line">'+helpHeading('毎日の時間帯','日本時間。指定した1時間の間に実行（分単位の定刻指定ではありません）')+'<span class="tag '+(a.enabled?'complete':'')+'">'+(a.enabled?'自動実行中':'停止中')+'</span></div><div class="hour-grid">'+hourSelect('importHour','① 送信データを準備',s.importHour)+hourSelect('deliveryHour','② 生徒に送信',s.deliveryHour)+hourSelect('reminderHour','③ 定期メール',s.reminderHour)+'</div>'+
+   '<label class="check-line"><input type="checkbox" id="reminderEnabled"'+(s.reminderEnabled?' checked':'')+'>定期メールを送る</label>'+
+   '<label class="check-line"><input type="checkbox" id="reminderDetails"'+(s.reminderDetails!==false?' checked':'')+'>エラーの種類と対処を載せる</label>'+
+   '<p>通知先　'+esc((state.data.config.reminderTo||[]).join('、')||'未登録')+'</p>'+
+   '<p>稼働中の通知　'+(a.enabled&&a.activeSchedule?.reminderEnabled?Number(a.activeSchedule.reminderHour)+'時台':'停止中')+'</p>'+
+   (a.reminderWarning?'<p class="notice">'+esc(a.reminderWarning)+'</p>':'')+(!automationReady()?'<p class="notice">開始するには、手順1〜5を完了してください。各手順の状態を確認できます。</p>':'')+'<div class="actions">'+button(a.enabled?'時間帯を変更して更新':'自動実行を開始','data-command="automation-start"'+(!automationReady()?' disabled':''),true)+button('自動実行を停止','data-command="automation-stop"'+(!a.enabled&&!a.legacyCount&&!(a.triggers||[]).length?' disabled':''))+button('時間帯の入力を戻す','data-discard="automation"')+'</div>'+(a.legacyCount?'<p class="help">以前の処理のトリガーが '+Number(a.legacyCount)+' 件あります。開始・停止時に対象を確認します。</p>':'')+helpButton('トリガーの管理','このアカウントの管理対象トリガーだけを操作します。別の管理者のトリガーは表示できません。管理者を1人に決めて運用してください。')+'</div>'+((a.warnings||[]).length?'<details class="card"><summary>自動実行の補足（'+a.warnings.length+'件）</summary><p class="help">'+a.warnings.map(esc).join('<br>')+'</p></details>':'')+'<details class="card"><summary>直近の実行</summary>'+renderLastRuns(a.lastRuns||[])+'</details>';
 }
 function renderLastRuns(runs){
- return runs.length?runs.map(r=>'<div class="last-run">'+esc(({import:'送信データ準備',delivery:'送信',reminder:'通知'}[r.kind]||r.kind))+' · '+esc(({success:'完了',attention:'要確認',error:'失敗'}[r.status]||'未確認'))+' · '+esc(r.finishedAt||r.startedAt||'')+(typeof r.elapsedMs==='number'&&Number.isFinite(r.elapsedMs)&&r.elapsedMs>=0?' · 所要時間 '+(r.elapsedMs/1000).toFixed(1)+'秒':'')+'<br>'+esc(r.message||'')+'</div>').join(''):'<p class="help">まだ実行記録はありません。</p>';
+ return runs.length?runs.map(r=>'<div class="last-run">'+esc(({import:'送信データ準備',delivery:'送信',reminder:'通知'}[r.kind]||r.kind))+' · '+esc(({success:'完了',attention:'要確認',error:'失敗',sent:'送信済み',empty:'対象なし',uncertain:'送信結果不明',blocked:'再確認待ち',missed:'未実行'}[r.status]||'未確認'))+' · '+esc(r.finishedAt||r.startedAt||'')+(typeof r.elapsedMs==='number'&&Number.isFinite(r.elapsedMs)&&r.elapsedMs>=0?' · 所要時間 '+(r.elapsedMs/1000).toFixed(1)+'秒':'')+'<br>'+esc(r.message||'')+'</div>').join(''):'<p class="help">まだ実行記録はありません。</p>';
 }
 function renderDiagnostics(){
  const d=state.diagnostic,c=d&&d.counts||{};
@@ -806,9 +817,10 @@ function renderReturnOverview(){
  const alert=health.items?.some(h=>h.code==='AUTOMATION_RESULT'
    ? health.lastRuns?.some(r=>r.kind!=='reminder'&&r.status==='error')
    : !['SEND_ERROR','SEND_REVIEW'].includes(h.code));
- const warning=issues.length||summary.review||alert||state.data.recoveryRequired||!running;
+ const reminderWarning=a.reminderWarning||health.items?.find(h=>h.code==='REMINDER')?.detail;
+ const warning=reminderWarning||summary.orphan||issues.length||summary.review||alert||state.data.recoveryRequired||!running;
  const message=issues.some(x=>x.kind==='unknown')?'投稿結果を確認してください':warning?'確認が必要です':'正常に稼働しています';
- const hint=issues.length?'対象の送信行は自動で再送しません。':summary.review?'クラスの内訳から原因を確認してください。':
+ const hint=reminderWarning?esc(reminderWarning):issues.length?'対象の送信行は自動で再送しません。':summary.review?'クラスの内訳から原因を確認してください。':
    !running?'自動実行の設定を確認してください。':warning?'メンテナンスで実行結果を確認してください。':'手動で対応する問題はありません。';
  const hour=k=>running?`毎日　${Number(schedule[k+'Hour'])}時台`:'—';
  const banner=`<div class="card return-status">
@@ -823,7 +835,8 @@ function renderReturnOverview(){
  const keys=['ungraded','waiting','returned','review'];
  const cells=t=>keys.map(k=>`<td><span class="${!t[k]?'muted':k==='review'?'tag attention':''}">${Number(t[k]||0)}</span></td>`).join('');
  const rows=summary.tabs.map((t,i)=>`<tr><th title="${esc(t.label)}">${esc(t.className)}${(t.reasons||[]).filter(r=>!r.action.startsWith('送信シートと')).map(r=>`<br><small>${esc(r.action)} ${Number(r.count)}件</small>`).join('')}</th>${cells(t)}<td>${recoveryButton('内訳を見る','class',i)}</td></tr>`).join('');
- return top+banner+(list?`<section class="card return-cases"><h3>確認が必要な送信記録　${issues.length}件</h3>${list}</section>`:'')+
+ const orphans=summary.orphan?'<p class="notice">元回答のない問題　'+Number(summary.orphan)+'件。送信記録を確認してください。</p>':'';
+ return top+banner+orphans+(list?`<section class="card return-cases"><h3>確認が必要な送信記録　${issues.length}件</h3>${list}</section>`:'')+
  `<section class="card return-table"><h3>クラス別の返却状況</h3>
  <table><thead><tr><th>クラス・回答タブ</th><th>未採点</th><th>送信待ち</th><th>返却済み</th><th>要確認</th><th></th></tr></thead>
  <tbody>${rows}</tbody><tfoot><tr><th>合計</th>${cells(summary)}<td></td></tr></tfoot></table></section>
@@ -904,7 +917,7 @@ function renderSettings(){
  ];
  const selected=choices.find(choice=>choice.kind===state.exportKind)||choices[0];
  const detected=state.profile&&choices.find(choice=>choice.kind===state.profile.kind);
- return '<div class="compact-heading"><h2>設定を保存・出力</h2>'+button('前の画面に戻る','data-command="settings-back"')+'</div><div class="card"><div class="compact-heading"><div>'+helpHeading('編集中の設定','フォーム・項目・本文をまとめて保存')+'</div>'+button('変更を保存','data-command="save-all"',true)+'</div>'+(state.drafts.automation?'<p class="notice">時間帯の入力は未確定です。ここで保存しても自動実行は変わりません。</p><div class="actions">'+button('自動実行で時間帯を確定','data-step="automation"')+'</div>':'')+'<p class="help">書き出しは保存済みの内容が対象です。管理・採点・テンプレ編集の各画面で変更を保存してください。時間帯は自動実行画面で確定します。</p></div><div class="card">'+helpHeading('JSONの入出力','名簿・送信履歴・自動実行の有効状態に加え、回答・採点結果・フォーム受付終了予約も含みません。')+'<p class="help">名簿・回答・採点結果・送信履歴の移行はスプレッドシート側で行ってください。</p><div class="grid two configuration-io"><section><h3>出力</h3><label for="configurationExportKind">出力する種類</label><select id="configurationExportKind">'+choices.map(choice=>'<option value="'+choice.kind+'"'+(selected.kind===choice.kind?' selected':'')+'>'+choice.title+'</option>').join('')+'</select><p class="help">'+esc(selected.description)+'</p><label class="check-line"'+(!['settings','bundle'].includes(selected.kind)?' hidden':'')+'><input type="checkbox" id="includeTemplateFormUrl"'+(state.includeTemplateFormUrl?' checked':'')+'>ひな形フォームのURLを含める</label><div class="actions">'+button('JSONを書き出す','data-command="export"',true)+'</div></section><section><h3>入力</h3><label for="profileFile">読み込むJSONファイル</label><input id="profileFile" class="profile-file" data-profile-kind="auto" type="file" accept=".json,application/json"><p class="help">種類はファイルの内容から自動判定します。内容を確認してから適用してください。</p>'+(detected?'<div class="notice"><strong>判定結果：'+esc(detected.title)+'</strong><p class="profile-summary">'+esc(profileSummary(state.profile.inspection))+'</p>'+renderGradeConflicts()+'</div><div class="actions">'+button('確認した設定を適用','data-command="apply-profile"',true)+button('読み込みを取り消す','data-command="cancel-profile"')+'</div>':'')+'</section></div></div>';
+ return '<div class="compact-heading"><h2>設定を保存・出力</h2>'+button('前の画面に戻る','data-command="settings-back"')+'</div><div class="card"><div class="compact-heading"><div>'+helpHeading('編集中の設定','フォーム・項目・本文をまとめて保存')+'</div>'+button('変更を保存','data-command="save-all"',true)+'</div>'+(state.drafts.automation?'<p class="notice">時間帯の入力は未確定です。ここで保存しても自動実行は変わりません。</p><div class="actions">'+button('自動実行で時間帯を確定','data-step="automation"')+'</div>':'')+'<p class="help">書き出しは保存済みの内容が対象です。管理・採点・テンプレ編集の各画面で変更を保存してください。時間帯は自動実行画面で確定します。</p></div><div class="card">'+helpHeading('JSONの入出力','名簿・送信履歴・自動実行の有効状態に加え、回答・採点結果・フォーム受付終了予約も含みません。')+'<p class="help">名簿・回答・採点結果・送信履歴の移行はスプレッドシート側で行ってください。</p><div class="grid two configuration-io"><section><h3>出力</h3><label for="configurationExportKind">出力する種類</label><select id="configurationExportKind">'+choices.map(choice=>'<option value="'+choice.kind+'"'+(selected.kind===choice.kind?' selected':'')+'>'+choice.title+'</option>').join('')+'</select><p class="help">'+esc(selected.description)+'</p><label class="check-line"'+(!['settings','bundle'].includes(selected.kind)?' hidden':'')+'><input type="checkbox" id="includeTemplateFormUrl"'+(state.includeTemplateFormUrl?' checked':'')+'>ひな形フォームのURLを含める</label><label class="check-line"'+(!['settings','bundle'].includes(selected.kind)?' hidden':'')+'><input type="checkbox" id="includeReminderTo"'+(state.includeReminderTo?' checked':'')+'>通知先メールを含める</label><div class="actions">'+button('JSONを書き出す','data-command="export"',true)+'</div></section><section><h3>入力</h3><label for="profileFile">読み込むJSONファイル</label><input id="profileFile" class="profile-file" data-profile-kind="auto" type="file" accept=".json,application/json"><p class="help">種類はファイルの内容から自動判定します。内容を確認してから適用してください。</p>'+(detected?'<div class="notice"><strong>判定結果：'+esc(detected.title)+'</strong><p class="profile-summary">'+esc(profileSummary(state.profile.inspection))+'</p>'+renderGradeConflicts()+'</div><div class="actions">'+button('確認した設定を適用','data-command="apply-profile"',true)+button('読み込みを取り消す','data-command="cancel-profile"')+'</div>':'')+'</section></div></div>';
 }
 function renderLegacyMigration(){return count('legacyPending')?'<div class="card">'+helpHeading('旧評価データの移行','「送信データを準備」で、旧取り込み値を優先して引き継ぎます。旧シートは確認用に残ります。')+'<p>未移行 '+count('legacyPending')+' 件</p>'+sheetButton('evaluation','旧評価データを確認')+'</div>':'';}
 function renderBulkReturn(){return '<div class="card"><div class="stats">'+stat('送信データ',count('sendRows'))+stat('送信待ち',count('pendingSend'))+stat('要確認',count('reviewSend'))+'</div>'+actionRow('1　送信データを準備','採点済みの回答 → 返信本文と宛先を送信シートに保存','prepare','準備する')+actionRow('2　生徒に送信','保存済みの未送信本文 → Classroom','send','送信内容を確認')+'<p class="help">準備後の採点・テンプレート変更で、保存済みの本文は自動更新されません。</p></div>'+renderLegacyMigration();}
@@ -922,7 +935,14 @@ function readCurrent(){
 
   if(id==='fields'&&!state.columns?.pending){const base=sectionBase('fields'),p={formStatusHeader:base.formStatusHeader,replyBodyHeader:base.replyBodyHeader||'返信本文'};['emailHeader','studentNameHeader','scoreSourceHeader'].forEach(key=>p[key]=val(key).trim());p.fields=Array.from(document.querySelectorAll('[data-field-index]')).map(row=>{const old=draftValue('fields').fields[Number(row.dataset.fieldIndex)]||{},f={evalHeader:old.evalHeader||''};if(old.creating)f.creating=true;if(Array.isArray(old.gradeScale))f.gradeScale=copy(old.gradeScale);row.querySelectorAll('[data-field-prop]').forEach(el=>f[el.dataset.fieldProp]=el.value.trim());if(f.type==='score_grade'&&row.dataset.customGradeRendered==='true'&&Array.isArray(f.gradeScale))f.gradeScale=Array.from(row.querySelectorAll('[data-field-grade]')).map(r=>({from:r.querySelector('[data-grade-prop="from"]').value.trim(),to:r.querySelector('[data-grade-prop="to"]').value.trim()}));return f;});p.gradeScale=Array.from(document.querySelectorAll('[data-grade-index]')).map(row=>({from:row.querySelector('[data-grade-prop="from"]').value.trim(),to:row.querySelector('[data-grade-prop="to"]').value.trim()}));putDraft(id,p);}
  if(id==='template')putDraft(id,{messageTemplate:val('messageTemplate')});
- if(id==='automation')putDraft(id,{...sectionBase('automation'),importHour:Number(val('importHour')),deliveryHour:Number(val('deliveryHour'))});
+ if(id==='sources'&&$('recipients')){
+   const data=sectionBase(id);
+   data.reminderTo=Array.from(document.querySelectorAll('[data-recipient]'),input=>input.value.trim()).filter(Boolean);
+   if(data.reminderTo.length)data.reminderOptOutConfirmed=false;
+   putDraft(id,data);
+ }
+ if(id==='automation')putDraft(id,{...sectionBase('automation'),importHour:Number(val('importHour')),deliveryHour:Number(val('deliveryHour')),
+   reminderEnabled:$('reminderEnabled').checked,reminderHour:Number(val('reminderHour')),reminderDetails:$('reminderDetails').checked});
  updateDirtyStatus();
 }
 function formatSourceLine(source){if(!source||typeof source!=='object')return String(source||'');return String(source.url||source.id||'')+(source.courseId?' | '+source.courseId:'');}
@@ -1023,7 +1043,10 @@ async function configureSchedule(stop){
  readCurrent();if(!stop&&!requireSaved('automation'))return;
  if(!stop&&!automationReady()){status('自動実行の開始には手順1〜5の完了が必要です。','error');return;}
  const a=state.automation||{},schedule=draftValue('automation'),revision=stop?(a.revision||state.data.revision):draftRevision('automation'),configRevision=state.data.revision;
- const summary=stop?'このアカウントが作成した管理対象の自動実行を停止します。\n'+(a.legacyCount?'以前の処理のトリガー '+a.legacyCount+' 件も削除します。\n':'')+'他の用途や別アカウントのトリガーは対象外です。': '毎日・日本時間\n送信データの準備：'+schedule.importHour+'時台\n生徒への送信：'+schedule.deliveryHour+'時台\n'+(a.legacyCount?'以前の処理のトリガー '+a.legacyCount+' 件を削除して切り替えます。\n':'')+'開始後は生徒へ自動的に送信されます。';
+ const recipients=state.data.config.reminderTo||[];
+ if(!stop&&schedule.reminderEnabled&&!recipients.length){status('回答先と通知先で通知先を登録してください。','error');return;}
+ if(!stop&&(schedule.importHour>=schedule.deliveryHour||schedule.reminderEnabled&&schedule.deliveryHour>=schedule.reminderHour)){status('準備、送信、通知の順に時間帯を設定してください。','error');return;}
+ const summary=stop?'このアカウントが作成した管理対象の自動実行を停止します。\n'+(a.legacyCount?'以前の処理のトリガー '+a.legacyCount+' 件も削除します。\n':'')+'他の用途や別アカウントのトリガーは対象外です。': '毎日・日本時間\n送信データの準備：'+schedule.importHour+'時台\n生徒への送信：'+schedule.deliveryHour+'時台\n'+(schedule.reminderEnabled?'定期メール：'+schedule.reminderHour+'時台　'+recipients.join('、')+'\n':'定期メール：オフ\n')+(a.legacyCount?'以前の処理のトリガー '+a.legacyCount+' 件を削除して切り替えます。\n':'')+'開始後は生徒へ自動的に送信されます。';
  if(!await confirmAction(stop?'自動実行を停止する':a.enabled?'自動実行の時間帯を変更する':'自動実行を開始する',summary,stop?'停止する':'開始・更新する'))return;
  await task(async()=>{
   const result=stop?await rpc('stopAutomation',revision,!!a.legacyCount):await rpc('configureAutomation',schedule,revision,!!a.legacyCount,configRevision);
@@ -1066,7 +1089,7 @@ async function command(name,exportKind=state.exportKind){
  }
  if(name==='preview'){readCurrent();await scheduleTemplatePreview(true);return;}
  if(name==='automation-start'||name==='automation-stop'){await configureSchedule(name==='automation-stop');return;}
- if(name==='export'){readCurrent();if(!requireSaved())return;const include={templateFormUrl:$('includeTemplateFormUrl')?.checked===true};await task(async()=>{const result=await rpc('exportConfigurationFile',exportKind,include);status('設定ファイルを書き出しました。自動で保存されない場合はリンクから保存してください。','success');offerSettingsDownload(result,$('statusRegion'));});return;}
+ if(name==='export'){readCurrent();if(!requireSaved())return;const include={templateFormUrl:$('includeTemplateFormUrl')?.checked===true};if(['settings','bundle'].includes(exportKind)&&$('includeReminderTo')?.checked)include.reminderTo=true;await task(async()=>{const result=await rpc('exportConfigurationFile',exportKind,include);status('設定ファイルを書き出しました。自動で保存されない場合はリンクから保存してください。','success');offerSettingsDownload(result,$('statusRegion'));});return;}
  if(name==='apply-profile'){await applyProfile();return;}
  if(name==='cancel-profile'){state.profile=null;render();}
 }
@@ -1083,6 +1106,13 @@ async function handleClick(event){
  else if(b.dataset.discard){const section=b.dataset.discard;if(state.drafts[section]&&await confirmAction('この手順の入力を戻す','未保存の「'+steps.find(s=>s.id===section).title+'」の入力を破棄し、最後に読み込んだ設定に戻します。','入力を戻す')){delete state.drafts[section];render();status('この手順の入力を戻しました。');}}
  else if(b.dataset.action)await runAction(b.dataset.action);
  else if(b.dataset.sheet){const key=b.dataset.sheet;await task(async()=>{const result=await rpc('openAdminSheet',key);if(result.url){$('statusRegion').innerHTML='<a class="sheet-open" target="_blank" rel="noopener" href="'+esc(result.url)+'">スプレッドシートを開く</a>';return;}status((result.message||'シートを開きました。')+'\nシートを編集したら「状態を更新」を押してください。入力中の内容は保持しています。');});}
+ else if(b.dataset.recipientChange!==undefined){
+   const data=draftValue('sources'),index=b.dataset.recipientChange;
+   data.reminderTo=Array.from(document.querySelectorAll('[data-recipient]'),input=>input.value.trim());
+   if(index==='add')data.reminderTo.push('');else data.reminderTo.splice(Number(index),1);
+   putDraft('sources',data);render();
+   if(index==='add')Array.from(document.querySelectorAll('[data-recipient]')).pop()?.focus();
+ }
  else if(b.dataset.removeField!==undefined){readCurrent();const c=draftValue('fields');c.fields.splice(Number(b.dataset.removeField),1);putDraft('fields',c);render();}
  else if(b.dataset.scaleMode!==undefined){readCurrent();const c=draftValue('fields'),i=Number(b.dataset.scaleMode);if(Array.isArray(c.fields[i].gradeScale))delete c.fields[i].gradeScale;else c.fields[i].gradeScale=copy(c.gradeScale);state.openGrades=[i];putDraft('fields',c);render();}
  else if(b.dataset.addFieldGrade!==undefined){readCurrent();const c=draftValue('fields'),i=Number(b.dataset.addFieldGrade);c.fields[i].gradeScale.push({from:'',to:''});state.openGrades=[i];putDraft('fields',c);render();$('field-grade-'+i+'-'+(c.fields[i].gradeScale.length-1)+'-from').focus();}
@@ -2693,7 +2723,7 @@ function renderGradeReview(){
  issues.forEach((x,i)=>{
    const course=courses.get(x.courseId)||'';
    if(!gradeIsAssignment(x)&&x.type!=='date'){
-     const field=x.type==='field'?gradeSelect('gradeField'+i,[{value:'',label:'値を選択'}].concat(x.values.map(v=>({value:v,label:v}))),'')+gradeButton('この値を使う','field-rule','data-index="'+i+'"'):'';
+     const field=x.type==='savePending'?gradeButton('情報更新','analyze'):x.type==='field'?gradeSelect('gradeField'+i,[{value:'',label:'値を選択'}].concat(x.values.map(v=>({value:v,label:v}))),'')+gradeButton('この値を使う','field-rule','data-index="'+i+'"'):'';
      alerts+=`<div class="notice">${esc([course,x.email,x.message].filter(Boolean).join('　'))}${field}${x.response?gradeSheetLink(x.response.id):''}</div>`;
      return;
    }
@@ -3042,7 +3072,7 @@ function boot(){
  document.addEventListener('focusout',event=>{if(event.target.dataset?.dateInput)syncDateInput(event.target,true);});
  document.addEventListener('compositionstart',event=>{if(event.target.id==='messageTemplate'){cancelTemplatePreview();templatePreview.composing=true;updateTemplatePreview();}});
  document.addEventListener('compositionend',event=>{if(event.target.id==='messageTemplate'){templatePreview.composing=false;readCurrent();scheduleTemplatePreview();}});
- document.addEventListener('change',event=>{const target=syncDateInput(event.target,true);gradeChange({target}).catch(error=>status(error.message,'error'));if(target.dataset.profileKind)inspectFile(target.files[0],target.dataset.profileKind);else if(target.id==='configurationExportKind'){state.exportKind=target.value;render();}else if(target.id==='includeTemplateFormUrl')state.includeTemplateFormUrl=target.checked;else if(state.panel!=='grades'&&target.closest('#content')){readCurrent();updateMaterialSettingsControls();updateScheduleInputPreview(target);fieldChange(target);}});
+ document.addEventListener('change',event=>{const target=syncDateInput(event.target,true);gradeChange({target}).catch(error=>status(error.message,'error'));if(target.dataset.profileKind)inspectFile(target.files[0],target.dataset.profileKind);else if(target.id==='configurationExportKind'){state.exportKind=target.value;render();}else if(target.id==='includeReminderTo')state.includeReminderTo=target.checked;else if(target.id==='includeTemplateFormUrl')state.includeTemplateFormUrl=target.checked;else if(state.panel!=='grades'&&target.closest('#content')){readCurrent();updateMaterialSettingsControls();updateScheduleInputPreview(target);fieldChange(target);}});
  document.addEventListener('toggle',event=>{const element=event.target;if(state.panel==='grades'&&element.matches('details[data-grade-response],details[data-grade-individual]'))gradeOpenDetails(element).catch(error=>status(error.message,'error'));},true);
  $('confirmCheck').addEventListener('change',()=>{$('confirmAccept').disabled=!$('confirmCheck').checked;});
  window.addEventListener('beforeunload',event=>{readFormSettingsDraft();readMaterialSettingsDrafts();readScheduleDrafts();if(publicationDirty()||Object.keys(dateInputDrafts).length||dirtySections().length||gradeUI.dirty||gradeHasCorrections()||Object.keys(formSettingsPatch()).length||(state.forms&&state.forms.records||[]).some(r=>materialSettingsDirty(r)||publishingDatesDirty(r))){event.preventDefault();event.returnValue='';}});

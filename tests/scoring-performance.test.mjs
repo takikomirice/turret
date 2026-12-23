@@ -1,12 +1,13 @@
+import {saveLoaded} from './helpers/scoring-environment.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {scoringWorkload} from './helpers/scoring-workload.mjs';
 import {AdminSheet} from './helpers/scoring-environment.mjs';
 
-test('summary loading reads each answer grid once and does not hash every unique response',()=>{
+test('summary loading reads each answer grid once and computes only the two required revisions per unique response',()=>{
  const e=scoringWorkload(5000),result=e.c.scoringGetInitData({target:e.target,reviewMode:'summary'});
  assert.equal(result.rows.length,1000);assert.equal(result.review.detailsDeferred,true);
- assert.equal(e.metrics.opens,1);assert.equal(e.metrics.valueReads,1);assert.equal(e.metrics.timezones,1);assert.ok(e.metrics.cells<11000);assert.ok(e.metrics.digests<10);
+ assert.equal(e.metrics.opens,1);assert.equal(e.metrics.valueReads,1);assert.equal(e.metrics.timezones,1);assert.ok(e.metrics.cells<11000);assert.ok(e.metrics.digests<2*result.rows.length+10);
  assert.ok(Buffer.byteLength(JSON.stringify(result))<2000000);
  assert.equal(result.review.rows[2].state,'single');assert.equal(result.review.rows[2].answers,undefined);
 });
@@ -92,7 +93,7 @@ test('saving 1, 25 or 100 rows reads and verifies only the affected management r
    const column=e.answer.rows[0].indexOf('管理')+1,getRange=e.answer.getRange.bind(e.answer),reads=[];
    e.answer.getRange=(...args)=>{const range=getRange(...args),getValues=range.getValues;range.getValues=()=>{if(args[0]>1&&args[1]===column&&args[3]===1)reads.push(args.slice(0,3));return getValues();};return range;};
    const rows=Array.from({length:size},(_,i)=>({rowNumber:502+i,scores:[4,'','','',''],comment:'変更'}));
-   const result=e.c.scoringSaveRows({target:e.target,rows});
+   const result=saveLoaded(e.c,{target:e.target,rows});
    assert.equal(result.ok,true);assert.deepEqual(reads,Array(3).fill([502,column,size]));
  }
 });

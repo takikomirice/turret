@@ -7,7 +7,7 @@ const administration = readFileSync('Administration.gs', 'utf8');
 const automationStart = administration.indexOf('const AUTOMATION_STATE_KEY_');
 assert.notEqual(automationStart, -1, 'automation implementation must be present');
 const code = administration.slice(automationStart);
-const schedule = { importHour: 5, deliveryHour: 8, reminderHour: 16, reminderEnabled: false };
+const schedule = { reminderDetails:true, importHour: 5, deliveryHour: 8, reminderHour: 16, reminderEnabled: false };
 const plain = value => JSON.parse(JSON.stringify(value));
 
 function environment() {
@@ -28,7 +28,7 @@ function environment() {
   const worker = kind => () => { assert.equal(locked, true); calls.push(kind); if (faults.logOnWorker === kind) faults.errorRows++; if (faults.worker === kind) throw Error('private student content'); return faults.result?.[kind]; };
   const c = vm.createContext({
     console, Logger: { log() {} }, Utilities: { getUuid: () => 'uuid-' + (++serial) },
-    SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: () => ({ getLastRow: () => { if (faults.errorInventory) throw Error('read error'); return faults.errorRows + 1; } }) }) },
+    SpreadsheetApp: { getActiveSpreadsheet: () => ({ getId:()=> 'book', getSheetByName: () => ({ getLastRow: () => { if (faults.errorInventory) throw Error('read error'); return faults.errorRows + 1; } }) }) },
     PropertiesService: { getScriptProperties: () => store(props), getUserProperties: () => {
       if (!users.has(user)) users.set(user, new Map()); return store(users.get(user));
     } },
@@ -180,12 +180,15 @@ test('partial legacy deletion never activates new managed triggers and reports m
   e.calls.length = 0; e.triggers.filter(t => t !== second).forEach(t => e.fire(t)); assert.deepEqual(e.calls, []);
 });
 
-test('old reminder settings cannot schedule mail and old triggers do nothing', () => {
+test('明示的な有効化後だけ通知し、旧トリガーは停止', () => {
   const e = environment(); e.config.reminderTo = ['teacher@example.invalid'];
   assert.equal(e.c.getAutomationSchedule_().reminderEnabled, false);
-  assert.throws(()=>e.start({ ...schedule, reminderEnabled: true }),/通知先/);
+  e.start();assert.equal(e.triggers.length,2);
+  e.start({ ...schedule, reminderEnabled: true });assert.equal(e.triggers.length,3);
   e.calls.length = 0; e.c.managedAutomationReminder_({triggerUid:'legacy'});
   assert.deepEqual(e.calls, []);
+  e.fire(e.triggers[2]);assert.deepEqual(e.calls,['validate','reminder']);
+  e.start();assert.equal(e.triggers.length,2);
 });
 
 test('missing, mismatched and fabricated trigger UIDs never execute a worker', () => {

@@ -261,7 +261,7 @@ test('configuration files use one export selector and one automatic import arran
  assert.match(markup,/data-profile-kind="auto"/);assert.match(markup,/判定結果：全部まとめて/);
  assert.equal((markup.match(/data-command="apply-profile"/g)||[]).length,1);
  assert.match(markup,/id="includeTemplateFormUrl"/);assert.match(markup,/ひな形フォームのURLを含める/);
- assert.doesNotMatch(markup,/id="includeReminderTo"/);
+ assert.match(markup,/id="includeReminderTo"/);assert.doesNotMatch(markup,/id="includeReminderTo" checked/);
  assert.match(markup,/&lt;運用&gt;/);assert.match(markup,/全部まとめて/);assert.match(markup,/名簿・回答・採点結果・送信履歴/);
 });
 
@@ -820,12 +820,12 @@ test('management keeps return history and period copying outside form preparatio
  assert.doesNotMatch(forms,/次の期間用に複製|個別返却の履歴|data-form-command="delete"/);
 });
 
-test('sources show the connection without recipient or prefix editors',()=>{
+test('sources allow recipient editing and protect prefix settings',()=>{
  const c=interactiveModel();
  vm.runInContext("state.data.config.formSources=[{url:'first'},{url:'second'}];state.data.config.reminderTo=['one@example.test','two@example.test'];",c);
  const markup=vm.runInContext("renderStep('sources')",c);
  assert.doesNotMatch(markup,/data-source-entry="formSources"|data-add-entry="formSources"|formSheetNamePrefix|フォーム回答スプレッドシートのURL|対象シート名の先頭文字/);
- assert.doesNotMatch(markup,/reminderTo|reminderOptOutConfirmed/);
+ assert.match(markup,/one@example.test/);assert.match(markup,/two@example.test/);
  const form=vm.runInContext("state.forms={classes:[],defaults:{},records:[]};renderForms('prepare')",c);
  assert.doesNotMatch(form,/id="form-prefix"|回答タブの先頭文字/);
 });
@@ -847,7 +847,7 @@ test('管理で通常の集計と投稿確認を分離し、ID照合待ちには
  assert.match(vm.runInContext('actions',c),/data-recover="sent"/);
  assert.match(markup,/照合待ち/);
  assert.doesNotMatch(markup,/data-action="remind"|data-command="diagnose"/);
- assert.doesNotMatch(vm.runInContext("renderStep('automation')",c),/担当者に通知|id="reminderEnabled"/);
+ assert.doesNotMatch(vm.runInContext("renderStep('automation')",c),/担当者に通知|data-action="remind"/);
 });
 
 test('top settings panel owns export and import; management keeps only operational controls',()=>{
@@ -970,11 +970,11 @@ test('visible individual grade rules are collected without leaking into the shar
 });
 
 
-test('回答先は接続状況と運用本人への障害通知を表示し、担当者の入力欄は置かない',()=>{
+test('回答先は接続状況と任意の定期メール宛先を表示する',()=>{
  const c=interactiveModel();
  const markup=vm.runInContext("renderStep('sources')",c);
  assert.match(markup,/回答先の接続/);
- assert.doesNotMatch(markup,/type="email"|data-add-entry|reminderTo/);
+ assert.match(markup,/type="email"/);assert.match(markup,/宛先を追加/);
  assert.equal(vm.runInContext("formatSourceLine('legacy-source')",c),'legacy-source');
  assert.equal(vm.runInContext("formatSourceLine({id:'123',courseId:'456'})",c),'123 | 456');
 });

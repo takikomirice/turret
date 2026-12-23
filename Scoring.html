@@ -120,7 +120,7 @@
               <p><code>←/→</code>：スコア枠移動（右端→講評）</p>
               <p><code>Shift+←/→</code>：採点対象シート移動</p>
               <p><code>Enter</code>：次のスコア（右端→講評）</p>
-              <p><code>0-9</code>：スコア入力（1桁）</p>
+              <p><code>0-9</code>：1桁専用の枠は押した数字に置換。ほかの枠は通常入力。得点の空欄は既存値を保持</p>
               <p><code>F2</code>：ラベル編集 ⇄ スコアへ戻る</p>
               <p><code>Ctrl+Enter</code>：スコア枠/講評欄をすべて再評価</p>
               <p><code>F8</code>：採点スプシへ</p>
@@ -164,23 +164,23 @@
             <!-- 5枠：採点入力列 -->
             <div class="score-cell">
               <input class="score-label-input" type="text" placeholder="枠1" aria-label="枠1の項目名" />
-              <input class="score-input" inputmode="numeric" pattern="[0-9]*" placeholder="-" />
+              <input class="score-input" inputmode="decimal" title="空欄はシートの既存値を保持します" placeholder="-" />
             </div>
             <div class="score-cell">
               <input class="score-label-input" type="text" placeholder="枠2" aria-label="枠2の項目名" />
-              <input class="score-input" inputmode="numeric" pattern="[0-9]*" placeholder="-" />
+              <input class="score-input" inputmode="decimal" title="空欄はシートの既存値を保持します" placeholder="-" />
             </div>
             <div class="score-cell">
               <input class="score-label-input" type="text" placeholder="枠3" aria-label="枠3の項目名" />
-              <input class="score-input" inputmode="numeric" pattern="[0-9]*" placeholder="-" />
+              <input class="score-input" inputmode="decimal" title="空欄はシートの既存値を保持します" placeholder="-" />
             </div>
             <div class="score-cell">
               <input class="score-label-input" type="text" placeholder="枠4" aria-label="枠4の項目名" />
-              <input class="score-input" inputmode="numeric" pattern="[0-9]*" placeholder="-" />
+              <input class="score-input" inputmode="decimal" title="空欄はシートの既存値を保持します" placeholder="-" />
             </div>
             <div class="score-cell">
               <input class="score-label-input" type="text" placeholder="枠5" aria-label="枠5の項目名" />
-              <input class="score-input" inputmode="numeric" pattern="[0-9]*" placeholder="-" />
+              <input class="score-input" inputmode="decimal" title="空欄はシートの既存値を保持します" placeholder="-" />
             </div>
           </div>
 
@@ -218,6 +218,8 @@
           </div>
         </div>
         <div class="save-status">
+          <div id="otherDrafts" role="status"></div>
+          <div id="draftConflict" hidden><p id="draftComparison"></p><button type="button" id="discardConflict">この行の下書きを破棄して読み直す</button></div>
           <div id="statusText" class="status-inline" aria-live="polite">状態: 初期化中...</div>
           <button type="button" class="context-help" aria-label="採点入力の保存の説明" data-help-title="採点入力の保存" data-help-body="入力はブラウザーの下書きにも保持され、約60秒ごとにシートへ自動保存します。画面下の保存状態を確認してください。列チェックは点数の編集をロックします。">?</button>
         </div>
@@ -534,6 +536,14 @@
         els.startFromLastRowCheckbox = $('startFromLastRowCheckbox');
         els.openSettingsBtn = $('openSettingsBtn');
         els.statusText = $('statusText');
+        $('discardConflict').onclick=function(){
+          var row=state.rows[state.currentIndex],key=state.currentSheet;
+          if(!row||state.saving||state.loading)return;
+          var draft=loadPendingEditFromLocalStorage(key,row.rowNumber);
+          if(!draft||!window.confirm(row.rowNumber+'行の下書きを破棄します。必要な入力を控え、シートの回答と採点を確認しましたか？'))return;
+          removePendingEditFromLocalStorage(key,row.rowNumber,draft.revision);
+          state.dirty=false;cancelPendingFeedback_();loadInitData(row.rowNumber);
+        };
 
         els.studentName = $('studentName');
         els.rowIndex = $('rowIndex');
@@ -827,9 +837,7 @@
           }
         });
         els.sheetSelect.addEventListener('change', function () {
-          if(!preserveCurrentEdit_()){els.sheetSelect.value=state.currentSheet;return;}
-          state.currentSheet = els.sheetSelect.value;
-          loadInitData();
+          switchScoringSheet_(els.sheetSelect.value);
         });
         // ルール出力枠（編集有効化）の変更は即座に採点画面へ反映
         (els.ruleOutEnableInputs || []).forEach(function (cb, idx) {
@@ -852,7 +860,10 @@
           flushPendingEdits();
         });
         els.scoreInputs.forEach(function (input, idx) {
-          input.addEventListener('input', function () {
+          input.addEventListener('compositionstart',function(){state.composingScore=true;clearAutoFlushTimer();cancelPendingFeedback_();});
+          input.addEventListener('compositionend',function(){state.composingScore=false;handleScoresChanged();});
+          input.addEventListener('input', function (event) {
+            if(state.composingScore||event?.isComposing)return;
             clearTimeout(state.applyRulesDebounceTimer);state.pendingRuleCalculation=null;
             markDirty();
             // スコア変更時にルール評価を実行（ローカル評価、通信なし）
@@ -1058,25 +1069,71 @@ function initHelpPopovers_() {
         input.disabled = checked || state.loading || !state.currentSheet;
       }
 
+      function otherDrafts_(){
+        var found=[];
+        try{
+          new Set([...(state.sheetNames||[]),...state.draftTargets]).forEach(function(key){
+            if(!key||key===state.currentSheet)return;
+            var count=Object.keys(readDrafts_(key)).length;
+            if(count)found.push((state.targets?.[key]?.label||key)+' '+count+'件');
+          });
+        }catch(error){found.push('下書きを読み取れません');}
+        var notice=$('otherDrafts');
+        if(notice)notice.textContent=found.length?'未反映の下書きがあります。シートを選び直してください。'+found.join('、'):'';
+        return found.length;
+      }
+      function afterDraftSave_(proceed){
+        if(state.saving||state.loading){setStatus('処理中です。完了後にもう一度操作してください。','local');return;}
+        if(!preserveCurrentEdit_())return;
+        var count;
+        try{count=Object.keys(readDrafts_(state.currentSheet)).length;}
+        catch(error){setStatus('下書きを読み取れません。変更を保留しました。','error');return;}
+        if(!count){proceed();return;}
+        if(!window.confirm('未反映の下書きが'+count+'件あります。現在の設定で保存してから変更しますか？ キャンセルすると今の画面に留まります。'))return;
+        flushPendingEdits(false,proceed);
+      }
+      function switchScoringSheet_(key,row){
+        els.sheetSelect.value=state.currentSheet;
+        afterDraftSave_(function(){
+          state.currentSheet=key;els.sheetSelect.value=key;loadInitData(row);
+        });
+      }
       function persistStartRow_() {
         if (!state.config) return;
         var next = normalizeStartRow_(els.startRowInput ? els.startRowInput.value : state.config.startRow);
         var prev = normalizeStartRow_(state.config.startRow);
         if (next === prev) { loadInitData(); return; }
+        els.startRowInput.value=prev;
+        if(otherDrafts_()){setStatus('ほかのシートの下書きを保存してから開始行を変更してください。','error');return;}
+        afterDraftSave_(function(){changeStartRow_(next);});
+      }
+      function changeStartRow_(next){
         var cfg = {};
         for (var k in state.config) {
           if (state.config.hasOwnProperty(k)) cfg[k] = state.config[k];
         }
         cfg.startRow = next;
         var requestId = state.setupRequestId;
+        var controls=els.scoreInputs.concat(els.ruleOutInputs||[],[els.applyStartBtn,els.sheetSelect,els.startRowInput]).filter(Boolean);
+        var disabled=controls.map(el=>el.disabled);
+        state.loading=true;
+        controls.forEach(el=>el.disabled=true);
+        function restore(){
+          state.loading=false;
+          controls.forEach((el,i)=>el.disabled=disabled[i]);
+        }
         google.script.run
           .withSuccessHandler(function (saved) {
             if (requestId !== state.setupRequestId) return;
+            restore();
             if (saved) state.config.startRow = saved.startRow;
+            els.startRowInput.value=state.config.startRow;
             loadInitData();
           })
           .withFailureHandler(function (err) {
-            console.warn('startRow 保存エラー:', err);
+            if(requestId!==state.setupRequestId)return;
+            restore();
+            setStatus('開始行を保存できません。'+(err.message||err),'error');
           })
           .scoringSetConfig(cfg);
       }
@@ -1297,7 +1354,21 @@ function initHelpPopovers_() {
         return -1;
       }
 
+      function currentScorePolicy_(){
+        return state.currentRules?.[0]?._scorePolicy||state.currentRulesResult?.scorePolicy;
+      }
+      function scoreInputError_(scores){
+        var policy=currentScorePolicy_();
+        for(var i=0;i<scores.length;i++){
+          if(!state.config?.scoreCols?.[i]||scores[i]==null||String(scores[i]).trim()==='')continue;
+          var n=toNumberIfNumeric_(scores[i]);
+          if(!Number.isFinite(n)||/\.$/.test(String(scores[i]).trim()))return '枠'+(i+1)+'には数値を入力してください。';
+          if(policy?.[i]?.mode==='list'&&!policy[i].values.includes(n))return '枠'+(i+1)+'は設定した点数から選んでください。';
+        }
+        return '';
+      }
       function handleKeydown(e) {
+        if(e.isComposing||state.composingScore||e.keyCode===229)return;
         var key = e.key;
         var active = document.activeElement;
         if (active === $('screenTitleInput')) return;
@@ -1439,7 +1510,9 @@ function initHelpPopovers_() {
         }
 
         // 数字：即入力（1桁運用、入力時にルール評価を実行）
-        if (key >= '0' && key <= '9') {
+        var restriction=currentScorePolicy_()?.[els.scoreInputs.indexOf(active)];
+        if (/^[0-9]$/.test(key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&restriction?.mode==='list'&&
+            restriction.values.every(n=>Number.isInteger(n)&&n>=0&&n<=9)) {
           e.preventDefault();
           active.value = key;
           markDirty();
@@ -1448,7 +1521,7 @@ function initHelpPopovers_() {
         }
 
         // それ以外の1文字入力（c等）はスコア枠では禁止（誤爆防止）
-        if (key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        if (key.length === 1 && !/[0-9.eE+-]/.test(key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
           e.preventDefault();
           return;
         }
@@ -1458,6 +1531,7 @@ function initHelpPopovers_() {
       // 入力があったら自動フラッシュタイマーをリセット（1分カウントを再開）
       function markDirty() {
         if(state.loading)return;
+        state.inputGeneration=(state.inputGeneration||0)+1;
         if (!state.dirty) {
           state.dirty = true;
           setStatus('未保存', 'local');
@@ -1570,12 +1644,7 @@ function initHelpPopovers_() {
         var next = idx + delta;
         if (next < 0 || next >= state.sheetNames.length) return;
 
-        // dirtyならlocalStorageに退避（通信なし）
-        if (!preserveCurrentEdit_()) return;
-
-        state.currentSheet = state.sheetNames[next];
-        els.sheetSelect.value = state.currentSheet;
-        loadInitData();
+        switchScoringSheet_(state.sheetNames[next]);
       }
 
 
@@ -2160,6 +2229,13 @@ function initHelpPopovers_() {
         // 移動した瞬間に「入力した値が消えない」ように、常に最新の状態を表示
         var sheetName = state.currentSheet || state.config.sheetName;
         var pendingEdit = loadPendingEditFromLocalStorage(sheetName, row.rowNumber);
+        row.draftRevision=pendingEdit?.revision;
+        var conflict=pendingEdit&&(!pendingEdit.answerRevision||pendingEdit.answerRevision!==row.answerRevision||pendingEdit.gradeRevision!==row.gradeRevision);
+        if($('draftConflict')){
+          $('draftConflict').hidden=!conflict;
+          if(conflict)$('draftComparison').textContent='下書きと回答を確認してください。読込時の採点　'+(row.scores||[]).join(' / ')+'　'+(row.ruleOutputs||[row.comment]).join(' / ')+
+            '　下書き　'+(pendingEdit.scores||[]).join(' / ')+'　'+(pendingEdit.ruleOutputs||[pendingEdit.comment]).join(' / ');
+        }
 
         // サーバ値（row）をベースに、ローカル差分（pendingEdit）があれば上書き
         var displayScores = (row.scores || []).slice(); // サーバ値のコピー
@@ -2224,7 +2300,9 @@ function initHelpPopovers_() {
         // localStorageに差分があれば「ローカル保存済み（未送信）」、なければ「保存済み」
         if (pendingEdit) {
           state.dirty = true;
-          setStatus('ローカル保存済み（未送信）', 'local');
+          if(conflict)
+            setStatus('未反映の下書きです。元回答と現在の入力を確認してください。','error');
+          else setStatus('ローカル保存済み（未送信）', 'local');
         } else {
           state.dirty = false;
           setStatus('保存済み', 'ok');
@@ -2254,9 +2332,16 @@ function initHelpPopovers_() {
       function savePendingEditToLocalStorage(sheetName,rowNumber,scores,comment,ruleOutputs) {
         try {
           var data=readDrafts_(sheetName),previous=data[String(rowNumber)];
-          data[String(rowNumber)]={scores:scores.slice(),comment:comment,ruleOutputs:(ruleOutputs || []).slice(),
+          var loaded=state.rows.find(function(row){return row.rowNumber===rowNumber;});
+          if(loaded&&previous?.answerRevision&&loaded.draftRevision!==previous.revision){
+            setStatus('別の画面で下書きが変更されました。入力を控えてから読み直してください。','error');
+            return false;
+          }
+          var source=previous||loaded||{};
+          data[String(rowNumber)]={templateId:state.config.ruleTemplateId||'',answerRevision:source.answerRevision,gradeRevision:source.gradeRevision,scores:scores.slice(),comment:comment,ruleOutputs:(ruleOutputs || []).slice(),
             configRevision:previous && previous.configRevision || state.configRevision,updatedAt:Date.now(),revision:String(Date.now())+':'+Math.random()};
           localStorage.setItem(getDraftKey('',sheetName),JSON.stringify(data));
+          if(loaded)loaded.draftRevision=data[String(rowNumber)].revision;
           state.draftTargets.add(sheetName);
           return true;
         } catch(error) { setStatus('ブラウザへの保存に失敗しました。画面を閉じずに再試行してください。','error');return false; }
@@ -2272,6 +2357,18 @@ function initHelpPopovers_() {
         if (Object.keys(data).length) localStorage.setItem(getDraftKey('',sheetName),JSON.stringify(data));
         else localStorage.removeItem(getDraftKey('',sheetName));
       }
+      function acceptSavedRevision_(target,n,sent,result){
+        if(result.gradeRevision&&result.answerRevision){
+          var drafts=readDrafts_(target),later=drafts[n];
+          if(later&&later.revision!==sent.revision&&later.answerRevision===sent.answerRevision&&later.gradeRevision===sent.gradeRevision){
+            later.gradeRevision=result.gradeRevision;
+            localStorage.setItem(getDraftKey('',target),JSON.stringify(drafts));
+          }
+          var row=state.currentSheet===target&&state.rows.find(function(item){return item.rowNumber===n;});
+          if(row&&row.answerRevision===sent.answerRevision&&row.gradeRevision===sent.gradeRevision)row.gradeRevision=result.gradeRevision;
+        }
+        removePendingEditFromLocalStorage(target,n,sent.revision);
+      }
       function readRuleOutputsFromUI_() {
         return [0,1,2].map(function(i){return els.ruleOutInputs && els.ruleOutInputs[i] ? String(els.ruleOutInputs[i].value || '') : '';});
       }
@@ -2283,14 +2380,18 @@ function initHelpPopovers_() {
         }
       }
       function saveCurrentRow(callback) {
-        if (!state.rows.length || state.loading) { if(callback)callback(false);return false; }
+        if (!state.rows.length || state.loading || state.composingScore) { if(callback)callback(false);return false; }
         finishPendingFeedback_();
         if(state.feedbackAwaitingRules){setStatus('ルールを取得してから保存します。再評価で再試行するか、講評を手入力してください。','error');if(callback)callback(false);return false;}
         var row=state.rows[state.currentIndex],scores=buildScoresForCalc_(),outputs=readRuleOutputsFromUI_();
         var saved=savePendingEditToLocalStorage(state.currentSheet,row.rowNumber,scores,outputs[0],outputs);
         if (saved) {
           row.scores=scores.slice();row.ruleOutputs=outputs.slice();row.comment=outputs[0];
-          state.dirty=false;setStatus('ブラウザに保存済み・シート未反映','local');resetAutoFlushTimer();
+          var issue=scoreInputError_(scores);
+          state.dirty=false;
+          if(issue)setStatus(row.rowNumber+'行 '+issue+' 下書きを保持しています。','error');
+          else setStatus('ブラウザに保存済み・シート未反映','local');
+          resetAutoFlushTimer();
         }
         if(callback)callback(saved);return saved;
       }
@@ -2303,8 +2404,8 @@ function initHelpPopovers_() {
         state.autoFlushTimer=setTimeout(function(){state.autoFlushTimer=null;flushPendingEdits(true);},60000);
       }
       function clearAutoFlushTimer() { if(state.autoFlushTimer)clearTimeout(state.autoFlushTimer);state.autoFlushTimer=null; }
-      function flushPendingEdits(isAuto) {
-        if (state.saving || state.loading || !state.currentSheet) return;
+      function flushPendingEdits(isAuto,afterSave,retry=0) {
+        if (state.composingScore||state.saving || state.loading || !state.currentSheet) return;
         if (state.rows.length && (state.dirty || state.pendingRuleCalculation) && !saveCurrentRow()) return;
         var targetKey=state.currentSheet,loadRequestId=state.loadRequestId,setupRequestId=state.setupRequestId,data;
         try {data=readDrafts_(targetKey);}catch(error){setStatus('下書きの読み込みに失敗しました','error');return;}
@@ -2312,7 +2413,16 @@ function initHelpPopovers_() {
         if (!rows.length) {setStatus('保存済み','ok');return;}
         state.saving=true;updateNameRefreshButton_();clearAutoFlushTimer();setStatus('シートへ保存中…','sending');
         if(els.navFlush)els.navFlush.disabled=true;
-        var offset=0,successes=0,failures=0,displayRefreshFailed=false;
+        var offset=0,successes=0,failures=0,displayRefreshFailed=false,reasons=[],generation=state.inputGeneration;
+        rows=rows.filter(function(n){
+          var problem=scoreInputError_(data[n].scores||[]);
+          if(problem){failures++;reasons.push(n+'行 '+problem);}
+          return !problem;
+        });
+        function current(){
+          return state.currentSheet===targetKey&&state.loadRequestId===loadRequestId&&state.setupRequestId===setupRequestId&&
+            generation===state.inputGeneration&&!state.loading&&!state.dirty;
+        }
         function next() {
           if(offset>=rows.length || setupRequestId!==state.setupRequestId) {
             state.saving=false;
@@ -2320,28 +2430,48 @@ function initHelpPopovers_() {
             if(els.navFlush)els.navFlush.disabled=state.loading || !state.currentSheet;
             if(state.currentSheet===targetKey && loadRequestId===state.loadRequestId && !state.loading) {
               var message=failures ? '保存失敗 '+failures+'件（成功 '+successes+'件）。下書きを保持しています。' : 'シートへ保存しました（'+successes+'件）';
+              if(reasons.length)message+=' '+reasons.join('、');
               if(displayRefreshFailed)message+=' 表示データを更新できませんでした。「適用」で読み直してください。';
               setStatus(message, failures || displayRefreshFailed?'error':'ok');
               // このリクエストの処理中に行われた編集も残す。
-              if(!failures)resetAutoFlushTimer();
+              if(!failures){
+                resetAutoFlushTimer();
+                if(afterSave&&current()&&!Object.keys(readDrafts_(targetKey)).length)afterSave();
+              }
             } else if (!state.loading && state.currentSheet) resetAutoFlushTimer();
             return;
           }
           var chunk=rows.slice(offset,offset+100);offset+=chunk.length;
           var payload={target:JSON.parse(targetKey).reduce(function(t,v,i){t[i===0?'spreadsheetId':'sheetId']=v;return t;},{}),
-            refreshDisplays:true,rows:chunk.map(function(n){return Object.assign({rowNumber:n},data[String(n)]);})};
+            templateId:state.config.ruleTemplateId||'',refreshDisplays:true,rows:chunk.map(function(n){return Object.assign({rowNumber:n},data[String(n)]);})};
           google.script.run.withSuccessHandler(function(result){
+            if(result?.errorCode==='BUSY'){
+              if(isAuto&&retry<2&&!failures&&current()){
+                state.saving=false;updateNameRefreshButton_();
+                if(els.navFlush)els.navFlush.disabled=false;
+                var delay=[1000,3000][retry];
+                setStatus('別の処理中です。'+delay/1000+'秒後に再試行します。','local');
+                state.autoFlushTimer=setTimeout(function(){
+                  if(!current()||state.saving)return;
+                  var latest=readDrafts_(targetKey);
+                  if(rows.slice(offset-chunk.length).every(n=>latest[n]?.revision===data[n].revision))flushPendingEdits(true,null,retry+1);
+                },delay);
+                return;
+              }
+              reasons.push('別の処理中です。まとめて保存を再試行してください。');
+              failures+=rows.length-offset+chunk.length;offset=rows.length;next();return;
+            }
             chunk.forEach(function(n){
               var found=result && Array.isArray(result.results) && result.results.find(function(r){return r.rowNumber===n;});
               if(found && found.ok){
-                try{removePendingEditFromLocalStorage(targetKey,n,data[String(n)].revision);successes++;}catch(error){failures++;}
-              }else failures++;
+                try{acceptSavedRevision_(targetKey,n,data[String(n)],found);successes++;}catch(error){failures++;}
+              }else {failures++;reasons.push(n+'行 '+(found?.error||'保存結果を確認できません'));}
             });
             if(state.currentSheet===targetKey && state.loadRequestId===loadRequestId && !state.loading && result && result.displayRefresh) {
               if(!applySavedDisplays_(result.displayRefresh))displayRefreshFailed=true;
             }
             next();
-          }).withFailureHandler(function(){failures+=chunk.length;next();}).scoringSaveRows(payload);
+          }).withFailureHandler(function(error){failures+=chunk.length;reasons.push(chunk.join('、')+'行 '+(error?.message||'通信失敗'));next();}).scoringSaveRows(payload);
         }
         next();
       }
@@ -2418,7 +2548,7 @@ function initHelpPopovers_() {
           if (isFinite(n) && n > 0) keepRowNumber = n;
         }
         var startFromLast = !!(els.startFromLastRowCheckbox ? els.startFromLastRowCheckbox.checked : (state.config && state.config.startFromLastRow));
-        state.startRow = normalizeStartRow_(els.startRowInput.value || state.config.startRow || 2);
+        state.startRow = normalizeStartRow_(state.config.startRow || 2);
         var params = {
           sheetName: state.currentSheet || state.config.sheetName,
           startRow: state.startRow,
@@ -2487,7 +2617,7 @@ function initHelpPopovers_() {
               els.sheetSelect.value = state.currentSheet;
             }
 
-            renderCurrentRow();
+            renderCurrentRow();otherDrafts_();
             if(!state.rows.length)setStatus('データなし', 'ok');
             resetAutoFlushTimer();
           })
@@ -2773,7 +2903,7 @@ function initHelpPopovers_() {
         var headerRowChanged = (cfg.headerRow || 1) !== headerRow;
         // ヘッダ行を変更するときは、変更前の行の選択肢で列設定を書き換えない。
         if (!headerRowChanged && headerSettingsAvailable_() && !applyColumnSettings_(cfg)) return;
-        cfg.startRow = normalizeStartRow_(els.startRowInput ? els.startRowInput.value : cfg.startRow);
+        cfg.startRow = state.config.startRow;
         var row = state.rows[state.currentIndex];
         var requestId = state.setupRequestId;
         els.settingsStatus.textContent = '保存中...';
@@ -3157,7 +3287,7 @@ function initHelpPopovers_() {
         if(!preserveCurrentEdit_())return;
         var response=comparison.group.responses.find(function(r){return r.key===comparison.other;});if(!response)return;
         $('comparisonDialog').close();
-        state.currentSheet=response.target.key;els.sheetSelect.value=state.currentSheet;loadInitData(response.rowNumber);
+        switchScoringSheet_(response.target.key,response.rowNumber);
       }
       function fillLessonDateSetting_(config) {
         var select=$('lessonDateHeader');if(!select)return;

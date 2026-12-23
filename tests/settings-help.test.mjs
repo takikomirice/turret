@@ -109,3 +109,30 @@ test('管理画面はクラス別の対応と件数を安全に表示し、移�
  assert.match(html,/&lt;A&gt;.*重複回答の選択.*4件/);
  assert.equal(vm.runInContext('renderLegacyMigration()',c),'');
 });
+
+test('通知の時刻・詳細の保存と再表示、管理トップで再確認から復旧',()=>{
+ const c=model(),fields={importHour:{value:5},deliveryHour:{value:8},reminderHour:{value:17},reminderDetails:{checked:false},reminderEnabled:{checked:true},draftStatus:{}};
+ c.document={querySelectorAll:()=>[],getElementById:id=>fields[id]||null};
+ vm.runInContext("state.step='automation';readCurrent();state.automation.schedule=draftValue('automation');state.drafts={}",c);
+ assert.deepEqual(JSON.parse(vm.runInContext("JSON.stringify(sectionBase('automation'))",c)),{importHour:5,deliveryHour:8,reminderHour:17,reminderEnabled:true,reminderDetails:false});
+ assert.match(c.renderAutomation(),/id="reminderEnabled" checked/);
+ vm.runInContext("state.forms.overview={tabs:[]};Object.assign(state.automation,{enabled:true,activeSchedule:state.automation.schedule,reminderWarning:'再確認'})",c);
+ assert.match(c.renderReturnOverview(),/再確認/);
+ vm.runInContext("state.automation.reminderWarning=''",c);assert.match(c.renderReturnOverview(),/正常に稼働/);
+});
+
+test('通知先を追加・入力・削除しても回答先と旧設定は維持する',async()=>{
+ const c=model(),rows=[{value:'first@example.invalid',focus(){}}];
+ c.document={getElementById:id=>['draftStatus','recipients'].includes(id)?{}:null,querySelectorAll:key=>key==='[data-recipient]'?rows:[]};
+ vm.runInContext("state.step='sources';render=()=>{};state.data.config.reminderTo=['first@example.invalid'];",c);
+ const change=recipientChange=>c.handleClick({target:{closest:()=>({dataset:{recipientChange}})}});
+ await change('add');rows.push({value:'second@example.invalid'});c.readCurrent();
+ assert.match(c.renderStep('sources'),/second@example.invalid/);
+ await change('0');assert.doesNotMatch(c.renderStep('sources'),/first@example.invalid/);
+ vm.runInContext('delete state.drafts.sources',c);assert.match(c.renderStep('sources'),/first@example.invalid/);
+});
+
+test('管理に元回答のない問題の集計と停止中の照合手順を表示',()=>{
+ const c=model();vm.runInContext("state.forms.overview={orphan:2,tabs:[]}",c);
+ assert.match(c.renderReturnOverview(),/元回答のない問題.*2件/);
+});

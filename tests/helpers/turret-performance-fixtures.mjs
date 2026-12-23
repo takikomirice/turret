@@ -40,7 +40,8 @@ export function createPerformanceFixture(scenario = 'normal', {source} = {}) {
     initial: {classes: [], issues: []}, corrected: {classes: [], issues: []},
     corrections: [], responses: [], delivery: {recipients: []}
   };
-  let duplicateReview = 0, ungraded = 0;
+  const duplicateGroups=new Set();
+  let ungraded = 0;
 
   for (let classNumber = 1; classNumber <= classCount; classNumber++) {
     const courseId = `course-${classNumber}`, className = `クラス${pad(classNumber)}`;
@@ -73,7 +74,7 @@ export function createPerformanceFixture(scenario = 'normal', {source} = {}) {
       expected.responses.push(response);
       student.answers.push({...response, initialSlot: needsChoice ? 0 : 1});
       // 成績出力の補正は返却判断を変えない。採点側の重複は元の日付で確認待ちになる。
-      if (needsChoice) duplicateReview++;
+      if (needsChoice) duplicateGroups.add(JSON.stringify([courseId,student.email,date]));
       else if (score === '') ungraded++;
       else expected.delivery.recipients.push({id, sourceSheet: sheet.name, sourceRow, email: student.email,
         courseId, studentId: student.studentId, name: student.name, body: `評価：${score}`});
@@ -132,7 +133,7 @@ export function createPerformanceFixture(scenario = 'normal', {source} = {}) {
   expected.counts.dates = new Set(expected.responses.map(response => response.rawDate)).size;
   const {delivery} = expected;
   delivery.posts = delivery.recipients.length;
-  delivery.initialReminder = {to: reminderTo, messages: 1, ungraded, pending: 0, errors: 0, duplicateReview};
+  delivery.initialReminder = {to: reminderTo, messages: 1, ungraded, pending: 0, errors: 0, duplicateReview:duplicateGroups.size};
   delivery.afterPrepareReminder = {...delivery.initialReminder, pending: delivery.posts};
   delivery.afterSendReminder = {...delivery.initialReminder};
   return {env, profile, expected};

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {scoringEnvironment,AdminSheet} from './helpers/scoring-environment.mjs';
+import {scoringEnvironment,AdminSheet,gradedPayload} from './helpers/scoring-environment.mjs';
 const plain=value=>JSON.parse(JSON.stringify(value));
 const any=()=>Array.from({length:5},()=>({mode:'any'}));
 const rule=(condition='',outputs=['講評','',''],outputVisible=[true,true,true])=>({conditions:[condition,'','','',''],outputs,outputVisible,enabled:true});
@@ -204,4 +204,21 @@ test('every public template read holds the write lock across both sheet and poli
   const result=endpoint==='table'?e.c.scoringGetTemplateTable():endpoint==='rules'?e.c.scoringGetRules({templateId:t.name}):endpoint==='list'?e.c.scoringGetRuleTemplates():endpoint==='direct-pack'?e.c.scoringExportTemplatePack():e.c.exportConfigurationFile(endpoint==='bundle'?'bundle':'templates',false);
   assert.equal(attempted,true);assert.ok(result);assert.equal(e.c.scoringGetTemplateTable().revision,before.revision);assert.equal(e.isLocked(),false);
  }
+});
+
+test('直接保存で設定済みテンプレートを再確認し、違反行は講評・管理列も書かない',()=>{
+ const e=scoringEnvironment(),t=template();t.scorePolicy[0].values=[1,2,3];save(e,[t]);
+ e.c.scoringSetConfig({nameCol:'B',scoreCols:['D','','','',''],commentCol:'E',ruleTemplateId:t.name});
+ const payload=gradedPayload(e.c,{target:e.target,rows:[{rowNumber:2,scores:[9,'','','',''],comment:'禁止',scorePolicy:any()}]});
+ let writes=0;e.answer.beforeWrite=()=>writes++;
+ const saveRow=()=>e.c.scoringSaveRows(payload);
+ assert.equal(saveRow().ok,false);assert.equal(writes,0);
+ t.scorePolicy[0].values=[10,0,-1,0.5];save(e,[t]);
+ for(const n of [10,0,-1,0.5,4]){
+  if(n===4){t.scorePolicy[0].values.push(4);save(e,[t]);}
+  const current=gradedPayload(e.c,{target:e.target,rows:[{rowNumber:2,scores:[n,'','','',''],comment:'講評'}]});
+  assert.equal(e.c.scoringSaveRows(current).ok,true);assert.equal(e.answer.rows[1][e.answer.rows[0].indexOf('点数')],n);
+ }
+ const blank=gradedPayload(e.c,{target:e.target,rows:[{rowNumber:2,scores:['','','','',''],comment:''}]});
+ assert.equal(e.c.scoringSaveRows(blank).ok,true);assert.deepEqual(e.answer.rows[1].slice(2,4),[4,'']);
 });

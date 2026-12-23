@@ -207,9 +207,67 @@ function scoringGetInitData(params) {
   data.sheetName=context.target.key;
   data.targetLabel=context.target.label;
   data.configRevision=scoringWriteRevision_(data.config);
+  const versions=scoringRevisionReader_(context.target,config,read.app,headerValues);
+  const identities=new Map();
+  for(const row of data.rows){
+    const current=versions(snapshot.values[row.rowNumber-1]);
+    row.answerRevision=current.answerRevision;
+    row.gradeRevision=current.gradeRevision;
+    // 同一人物・同時刻・同内容の提出は、行番号だけで区別しない。
+    if(identities.has(row.answerRevision)){
+      identities.get(row.answerRevision).answerRevision='';
+      row.answerRevision='';
+    }else identities.set(row.answerRevision,row);
+  }
   const summary=!!(params && params.reviewMode==='summary');
   data.review=scoringReviewForTarget_(scoringBuildReviewIndex_(null,{read:read,summary:summary,focusTarget:context.target}),context.target,summary);
   return data;
+}
+
+// 管理列の初回移動や返却状態の変化は、回答・採点いずれの変更にも含めない。
+function scoringRevisionReader_(target,config,app,headers){
+  const plan=scoringColumnPlan_(config);
+  const output=Array.from(new Set([...plan.scores,plan.comment,...plan.outputs].filter(Boolean)));
+  const source=headers.map((name,i)=>({name,i})).filter(({name,i})=>
+    name!==SCORING_MANAGEMENT_HEADER&&name!==app.formStatusHeader&&!output.includes(i+1));
+  const email=headers.indexOf(app.emailHeader),management=headers.indexOf(SCORING_MANAGEMENT_HEADER);
+  const identity=values=>source.map(({name,i})=>[name,values[i]]);
+  function versions(values){
+    const answer=identity(values);
+    const known=email>=0&&String(values[email]||'').trim()&&source.some(({name,i})=>
+      i!==email&&name!==app.studentNameHeader&&String(values[i]??'').trim());
+    const answerRevision=known?scoringDigest_([target.key,answer]):'';
+    const grades=output.map(col=>String(values[col-1]??''));
+    const save=scoringReadGradeManagement_(values[management])?.save;
+    const gradeRevision=scoringDigest_([grades,save?.state==='pending'?save.request||'pending':'']);
+    return {answerRevision,gradeRevision,save,grades,output,plan};
+  }
+  versions.identity=identity;
+  return versions;
+}
+
+function scoringCheckEdit_(entry,current){
+  const {row,result,normalized}=entry;
+  const reject=(code,error)=>Object.assign(result,{errorCode:code,error});
+  if(!row.configRevision||!row.answerRevision||!row.gradeRevision)
+    return reject('UNVERIFIED','元回答を特定できません。下書きと回答を確認してください。');
+  if(row.answerRevision!==current.answerRevision)
+    return reject('ANSWER_CHANGED','回答が変更されました。元回答と下書きを確認してください。');
+  const next=current.grades.slice();
+  const cells=scoringRowCells_(current.plan,normalized);
+  for(const cell of cells)next[current.output.indexOf(cell.col)]=String(cell.value);
+  const request=scoringDigest_([row.answerRevision,row.gradeRevision,normalized]);
+  const saved=current.save;
+  const gradeRevision=scoringDigest_([next,'']);
+  if(saved?.state==='complete'&&saved.request===request&&current.gradeRevision===saved.gradeRevision&&gradeRevision===current.gradeRevision){
+    Object.assign(result,{ok:true,answerRevision:row.answerRevision,gradeRevision});
+    return;
+  }
+  const retry=saved?.state==='pending'&&saved.request===request&&saved.gradeRevision===gradeRevision&&
+    current.grades.every((value,i)=>value===next[i]||scoringDigest_(value)===saved.before?.[i]);
+  if(row.gradeRevision!==current.gradeRevision&&!retry)
+    return reject('GRADE_CHANGED','採点が変更されました。最新の点数・講評と下書きを確認してください。');
+  entry.save={request,gradeRevision,before:current.grades.map(value=>scoringDigest_(value))};
 }
 
 function scoringSaveRows(payload) {
@@ -217,9 +275,15 @@ function scoringSaveRows(payload) {
   if (!payload || !Array.isArray(payload.rows) || payload.rows.length > 100) throw new Error('保存する行は100件以内で指定してください。');
   return withAppLock_(function() {
     const records=typeof assertNoManagedFormUpdate_ === 'function' ? assertNoManagedFormUpdate_() : undefined;
-    const context=resolveScoringTarget_(payload.target || payload.sheetName,scoringReadContext_(null,records)), sheet=context.sheet;
+    const read=scoringReadContext_(null,records);
+    const context=resolveScoringTarget_(payload.target || payload.sheetName,read), sheet=context.sheet;
     const config=scoringLegacyApiGetConfig_();
-    const layout=scoringValidateResolvedConfig_(config,sheet,true);
+    const templateId=String(config.ruleTemplateId||payload.templateId||'').trim();
+    const template=templateId&&scoringReadTemplateTable_().templates.find(t=>t.name===templateId);
+    if(templateId&&!template)throw new Error('採点テンプレが変更されました。選択し直して設定を保存してください。');
+    const policy=scoringNormalizeScorePolicy_(template?template.scorePolicy:undefined,templateId);
+    const headers=sheet.getRange(config.headerRow||1,1,1,sheet.getLastColumn()).getDisplayValues()[0];
+    const layout=scoringValidateResolvedConfig_(config,sheet,true,headers);
     // 管理ヘッダは常に1行目にある。採点見出しが1行目なら検証済みのメモを使う。
     let previousRevision=(config.headerRow || 1)===1?layout && layout.writeRevision:undefined;
     const displayColumnsBeforeSave=config.displayCols.filter(function(col){return col && col.trim();});
@@ -233,10 +297,37 @@ function scoringSaveRows(payload) {
         }
         if (!row || !Number.isInteger(row.rowNumber) || row.rowNumber <= config.headerRow || row.rowNumber < config.startRow || row.rowNumber > lastRow) throw new Error('保存する回答行が不正です。');
         const normalized=scoringLegacyNormalizeRowPayload_(row,config);
-        return {key:scoringResponseKey_(context.target,row.rowNumber),normalized:normalized,result:result};
-      } catch(error) { result.error=String(error.message || error);return {result:result}; }
+        if(row.templateId!==undefined&&row.templateId!==templateId)throw new Error('採点テンプレが変更されました。選択と設定を確認してください。');
+        scoringValidateScores_(normalized.scores,policy,config.scoreCols);
+        return {row,key:scoringResponseKey_(context.target,row.rowNumber),normalized:normalized,result:result};
+      } catch(error) { result.errorCode="INVALID";result.error=String(error.message || error);return {result:result}; }
     });
-    const validEntries=entries.filter(function(entry){return !entry.result.error;});
+    const candidates=entries.filter(entry=>!entry.result.error);
+    if(candidates.length){
+      // 読込後に同じ提出が別の行に挿入された場合も、行番号だけで選ばない。
+      const first=(config.headerRow||1)+1;
+      const values=sheet.getRange(first,1,lastRow-first+1,headers.length).getValues();
+      const versions=scoringRevisionReader_(context.target,config,read.app,headers);
+      const counts=new Map(),wanted=new Set();
+      for(const entry of candidates){
+        const row=values[entry.row.rowNumber-first];
+        entry.identity=JSON.stringify(versions.identity(row));
+        wanted.add(entry.identity);
+      }
+      const email=headers.indexOf(read.app.emailHeader);
+      const addresses=new Set(candidates.map(entry=>values[entry.row.rowNumber-first][email]));
+      for(const row of values){
+        if(!addresses.has(row[email]))continue;
+        const identity=JSON.stringify(versions.identity(row));
+        if(wanted.has(identity))counts.set(identity,(counts.get(identity)||0)+1);
+      }
+      for(const entry of candidates){
+        const current=versions(values[entry.row.rowNumber-first]);
+        if(counts.get(entry.identity)!==1)current.answerRevision='';
+        scoringCheckEdit_(entry,current);
+      }
+    }
+    const validEntries=candidates.filter(entry=>entry.save);
     let journal;
     if(validEntries.length) {
       journal=scoringManagementColumn_(sheet,true,undefined,validEntries.map(function(entry){return entry.result.rowNumber;}));
@@ -247,7 +338,7 @@ function scoringSaveRows(payload) {
     // 同じ行を繰り返し編集しても、空欄の得点を含めて入力順を保つ。
     let batch=[],seen=new Set();
     entries.forEach(function(entry){
-      if(entry.result.error)return;
+      if(!entry.save)return;
       if(seen.has(entry.key)){scoringSaveBatch_(sheet,batch,journal);batch=[];seen.clear();}
       batch.push(entry);seen.add(entry.key);
     });
@@ -264,7 +355,7 @@ function scoringSaveRows(payload) {
       catch(error) {response.displayRefresh={error:String(error.message || error)};}
     }
     return response;
-  });
+  },0,()=>({ok:false,errorCode:'BUSY',results:[]}));
 }
 
 /** 保存成功行の表示列を読み直す。隣接行はまとめ、空欄の得点や数式もシートの値を使う。 */
@@ -303,7 +394,9 @@ function scoringSaveBatch_(sheet,entries,journal) {
     SpreadsheetApp.flush();
     const completed=entries.filter(function(entry){return !entry.result.error;});
     scoringWriteSaveRecords_(journal,completed,'complete');
-    completed.forEach(function(entry){entry.result.ok=true;});
+    completed.forEach(function(entry){
+      Object.assign(entry.result,{ok:true,answerRevision:entry.row.answerRevision,gradeRevision:entry.save.gradeRevision});
+    });
   } catch(error) {
     entries.forEach(function(entry){if(!entry.result.error)entry.result.error=String(error.message || error);});
   }
@@ -330,7 +423,10 @@ function scoringWriteBlocks_(sheet,blocks,onError) {
 
 function scoringWriteSaveRecords_(journal,entries,state) {
   if(!entries.length)return;
-  scoringPatchManagement_(journal,entries.map(function(entry){return {row:entry.result.rowNumber,patch:{save:{state:state}}};}));
+  scoringPatchManagement_(journal,entries.map(function(entry){
+    const {request,gradeRevision,before}=entry.save;
+    return {row:entry.result.rowNumber,patch:{save:{state,request,gradeRevision,before:state==='pending'?before:undefined}}};
+  }));
 }
 
 function scoringGetTargetSpreadsheetEditUrl(params) { assertWebOperator_(); return resolveScoringTarget_(params && (params.target || params.sheetName)).target.url; }
@@ -685,15 +781,18 @@ function scoringValidateTemplateTable_(payload) {
   });
   return {ok:!issues.some(function(i){return i.severity==='error';}),complete:complete,issues:issues};
 }
+function scoringValidateScores_(scores,policy,columns){
+  scores.forEach(function(v,i){
+    if((columns&&!columns[i])||v==null||typeof v==='string'&&v.trim()==='')return;
+    if(!['number','string'].includes(typeof v)||!/^-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(String(v).trim())||!Number.isFinite(Number(v)))throw new Error('枠'+(i+1)+'には有限の数値を入力してください。');
+    if(policy[i].mode==='list'&&!policy[i].values.includes(Number(v)))throw new Error('枠'+(i+1)+'は設定した点数から選んでください。');
+  });
+}
 function scoringPreviewTemplate(payload) {
   assertWebOperator_();const t=scoringNormalizeTemplates_([payload.template])[0],scores=payload.scores===undefined?[]:payload.scores,outputs=['','',''],matched=[false,false,false];
   if(!Array.isArray(scores) || scores.length>5)throw new Error('枠1〜5の点数は5要素以内の配列で指定してください。');
   const validation=scoringValidateTemplateTable_({templates:[t]});if(!validation.ok)throw new Error(validation.issues.filter(function(i){return i.severity==='error';})[0].message);
-  scores.forEach(function(v,i){
-    if(v==null || typeof v==='string' && v.trim()==='')return;
-    if(!['number','string'].includes(typeof v) || !/^-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(String(v).trim()) || !Number.isFinite(Number(v)))throw new Error('枠'+(i+1)+'には有限の数値を入力してください。');
-    if(t.scorePolicy[i].mode==='list' && !t.scorePolicy[i].values.includes(Number(v)))throw new Error('枠'+(i+1)+'は設定した点数から選んでください。');
-  });
+  scoringValidateScores_(scores,t.scorePolicy);
   const numericScores=scores.map(function(v){return v==null || typeof v==='string' && v.trim()===''?null:Number(v);});
   t.rules.forEach(function(r){if(!r.enabled || !r.conditions.every(function(c,i){return scoringConditionMatches_(scoringParseCondition_(c),numericScores[i]);}))return;
     r.outputs.forEach(function(v,i){if(!matched[i] && v!==''){outputs[i]=scoringTemplateText_(v,numericScores);matched[i]=true;}});
@@ -1222,9 +1321,10 @@ function getAppSpreadsheet_() {
 }
 
 /** 更新入口で共通ロックを使用する。対話ダイアログは呼び出し元で解放後に表示する。 */
-function withAppLock_(operation, waitMilliseconds) {
+function withAppLock_(operation, waitMilliseconds, onBusy) {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(waitMilliseconds || 0)) {
+    if(onBusy)return onBusy();
     throw new Error('別の処理を実行中です。終了してからもう一度実行してください。');
   }
   try {
@@ -1364,6 +1464,7 @@ function applyConfigDraft_(rawConfig, expectedRevision) {
   validateConfigDraft_(rawConfig);
   const config = normalizeAppConfig_(rawConfig);
   validateConfigSheetLayouts_(config);
+  if(typeof invalidateReminderRecipients_==='function')invalidateReminderRecipients_(existing,config);
   saveConfig_(config);
   return { ok: true, message: '設定を保存しました。既存データは保持しています。', config: config, revision: getConfigRevision_(config) };
 }
@@ -1944,7 +2045,7 @@ function normalizeAppConfig_(rawConfig) {
 
 function validateAppConfig_(config) {
   validateConfigDraft_(config);
-  // reminderTo は旧設定の読み込み用。通常メールの送信には使用しない。
+  // 通知先が未登録でも準備と返却は行える。
   if (config.formSources.length === 0) {
     throw new Error('回答先が未設定です。管理画面の「フォームを準備」で回答先を接続してください。');
   }
@@ -2656,9 +2757,9 @@ function updateFormStatus_(config, ssId, sheetName, rowIndex, status, invocation
     }
     if (retry && cell.getNote) {
       const marker=preparationMarker_(makeResponseKey_(ssId,sheetName,rowIndex),expectedEmail);
-      const note=cell.getNote();
-      if (!status) cell.setNote(note.split('\n').filter(function(line){return line!==marker;}).join('\n'));
-      else if (!note.split('\n').includes(marker)) cell.setNote(note ? note+'\n'+marker : marker);
+      const lines=cell.getNote().split('\n').filter(line=>line&&line!==marker&&!line.startsWith(marker+' '));
+      if(status)lines.push(marker+(typeof retry==='string'?' '+retry:''));
+      cell.setNote(lines.join('\n'));
     }
     cell.setValue(status);
     return true;
@@ -3078,7 +3179,7 @@ function canPrepareResponse_(status,sheet,row,column,key,email) {
   if (!status || status==='準備×') return true;
   if (status!=='要確認') return false;
   const cell=sheet.getRange(row,column);
-  return !!cell.getNote && cell.getNote().split('\n').includes(preparationMarker_(key,email));
+  return !!cell.getNote && cell.getNote().split('\n').some(line=>line===preparationMarker_(key,email)||line.startsWith(preparationMarker_(key,email)+' '));
 }
 
 /** 旧取り込み値を優先し、新しい回答は変換結果をメモリ上だけに保持する。 */
@@ -3252,10 +3353,10 @@ function prepareSendDataUnlocked_() {
       continue;
     }
 
-    const fail = function(type,reason) {
+    const fail = function(type,reason,cause='roster') {
       if (!item.retryCell || item.retryCell.getValue()!=='要確認')
         errorSheet.appendRow([new Date(),item.legacyRow ? EVAL_SHEET_NAME : srcSheetName,item.legacyRow || srcRow,email,'',type,reason]);
-      stateUpdates.push({legacyRow:item.legacyRow,state:'準備×',srcState:'要確認',srcSsId:srcSsId,srcSheetName:srcSheetName,srcRow:srcRow,expectedEmail:email,retry:!item.legacyRow});
+      stateUpdates.push({legacyRow:item.legacyRow,state:'準備×',srcState:'要確認',srcSsId:srcSsId,srcSheetName:srcSheetName,srcRow:srcRow,expectedEmail:email,retry:!item.legacyRow&&cause});
     };
     if (!email) { fail('CONFIG','メールアドレスが空のため本文を準備できません。元回答または旧評価データを確認してください。');continue; }
     const mapping = mappingEntries.get(makeMappingLookupKey_(srcSsId,srcSheetName));
@@ -3263,7 +3364,7 @@ function prepareSendDataUnlocked_() {
     const courseId = mapping && mapping.courseId || review && review.target.courseId;
     const candidates = studentsByEmail.get(email.toLowerCase()) || [];
     const student = courseId ? studentMap.get(makeStudentLookupKey_(courseId,email)) : candidates[0];
-    if (!courseId && candidates.length>1) { fail('CONFIG','同じメールアドレスが複数クラスに存在するため送信先クラスを特定できません。対応表シートで元シート名にクラスを割り当ててください');continue; }
+    if (!courseId && candidates.length>1) { fail('CONFIG','同じメールアドレスが複数クラスに存在するため送信先クラスを特定できません。対応表シートで元シート名にクラスを割り当ててください','mapping');continue; }
     if (!student) {
       if (courseId) fail('CONFIG','対応表の courseId と生徒一覧が一致しません: '+srcSheetName+' / '+courseId);
       else fail('FATAL','生徒一覧にメールアドレスが存在しません');
@@ -3285,12 +3386,12 @@ function prepareSendDataUnlocked_() {
     });
 
     const replyBody = renderTemplateWithSections_(config.messageTemplate, context, config);
-    if (!replyBody) { fail('CONFIG','返信テンプレートの結果が空になりました');continue; }
+    if (!replyBody) { fail('CONFIG','返信テンプレートの結果が空になりました','body');continue; }
     if (item.retryCell) {
       // 送信行を確定する前に再試行の印を外す。送信行消失を準備失敗と誤認しない。
       if (item.retryCell.getNote) {
         const note=item.retryCell.getNote();
-        item.retryCell.setNote(note.split('\n').filter(function(line){return line!==preparationMarker_(responseKey,email);}).join('\n'));
+        item.retryCell.setNote(note.split('\n').filter(function(line){return line!==preparationMarker_(responseKey,email)&&!line.startsWith(preparationMarker_(responseKey,email)+' ');}).join('\n'));
       }
       item.retryCell.setValue('要確認');
     }
@@ -3478,13 +3579,19 @@ function returnIssues_(sheet,values,managed,config,records){
   for(const item of issues.values())if(conflicts.has(item.key))item.kind='conflict';
   return issues;
 }
-function returnDashboard_(config,managed,ss){
+function returnSnapshot_(config,managed,ss){
   const sheet=ss.getSheetByName(SEND_SHEET_NAME);
   const values=sheet&&sheet.getLastRow()>1?sheet.getDataRange().getDisplayValues():[];
   const records=values.length?indexSendRowsByResponse_(values,createHeaderMap_(values[0])):new Map();
   const issues=returnIssues_(sheet,values,managed,config,records);
+  const countsByCause=new Map();
+  const overview=returnOverview_(config,managed,records,issues,countsByCause);
+  return {overview,issues,countsByCause};
+}
+function returnDashboard_(config,managed,ss){
+  const {overview,issues}=returnSnapshot_(config,managed,ss);
   const items=Array.from(issues.values(),({key,studentId,...item})=>item);
-  return {overview:returnOverview_(config,managed,records),recovery:{items,history:returnHistory_()}};
+  return {overview,recovery:{items,history:returnHistory_()}};
 }
 // キュー全体を送る経路とは分離し、現在の行が画面を開いた時と一致したときだけ処理する。
 function recoverReturn(request){
@@ -3771,8 +3878,74 @@ function remindUngradedAndErrors() {
   return '未採点・送信待ち・要確認は「管理」で確認してください。';
 }
 
-// 管理画面を開いたときだけ集計し、復旧対象と同じ送信記録を使う。
-function returnOverview_(config,managed,sendRecords) {
+function remindUngradedAndErrorsUnlocked_(config,record,rows){
+  const ss=getAppSpreadsheet_(),props=PropertiesService.getScriptProperties();
+  const key='TURRET_REMINDER_'+ss.getId(),date=Utilities.formatDate(new Date(),'Asia/Tokyo','yyyy-MM-dd');
+  const previous=JSON.parse(props.getProperty(key)||'null');
+  if(previous?.date===date)return {status:previous.status,count:previous.count};
+  const snapshot=returnSnapshot_(config,getManagedRecords_(),ss);
+  snapshot.deliveryActive=record.active.some(t=>t.kind==='delivery'&&rows.some(row=>row.id===t.id&&row.kind===t.kind));
+  const runs=JSON.parse(props.getProperty(AUTOMATION_RUNS_KEY_)||'[]');
+  const message=reminderMessage_(snapshot,runs,record.activeSchedule.reminderDetails!==false);
+  if(!message)return {status:'empty',count:0};
+  // Gmailの応答を失った場合もその日の試行を繰り返さない。
+  const attempt={date,status:'uncertain',count:1};
+  props.setProperty(key,JSON.stringify(attempt));
+  try{
+    GmailApp.sendEmail(record.confirmedReminderTo,message.subject,message.body);
+    props.setProperty(key,JSON.stringify({...attempt,status:'sent'}));
+    return {status:'sent',count:1};
+  }catch(error){return {status:'uncertain',count:1};}
+}
+
+// メールには固定文と件数だけを使う。送信行や記録の自由記述は流用しない。
+const REMINDER_CAUSES_={
+  conflict:['返却記録の矛盾','再送せず管理で記録を確認'],
+  verify:['投稿IDの照合待ち','管理で投稿IDを再照合'],
+  unknown:['投稿結果不明','Classroomで確認し、管理で記録だけ直すか再送を選択。判断できなければ保留'],
+  error:['投稿エラー','Classroomの権限と宛先を確認'],
+  save:['保存途中','採点画面で該当行を再保存'],
+  duplicate:['重複','採点画面で採用する回答を選択'],
+  date:['授業日不明','回答シートで日付を確認'],
+  mapping:['対応先不明','回答先とクラスの割り当てを確認'],
+  roster:['宛先不備','名簿とクラスを確認'],
+  body:['返信本文なし','本文設定を確認'],
+  header:['必要列不足','回答タブの見出しを確認'],
+  other:['要確認','原因を特定できません。管理で確認']
+};
+
+function reminderMessage_(snapshot,runs,details=true) {
+  const {overview,countsByCause}=snapshot;
+  const deliveryActive=snapshot.deliveryActive&&!['error','missed','blocked'].includes(runs.find(r=>r.kind==='delivery')?.status);
+  const totals=o=>[['未採点',o.ungraded],['送信待ち',o.waiting],['要確認',o.review]]
+    .filter(([,count])=>count).map(([label,count])=>label+count+'件').join('・');
+  const lines=[],title=totals(overview);
+  const action=(label,count,what)=>'・'+label+count+'件'+(details?' → '+what:'');
+  for(const tab of overview.tabs){
+    if(!totals(tab))continue;
+    const label=String(tab.className||'').trim();
+    // URL、メール、改行などを含む名称は欄ごと伏せる。
+    lines.push(/^[\p{L}\p{N} 　ー・（）()_-]{1,60}$/u.test(label)&&!/www/i.test(label)?label:'回答クラス');
+    if(!details)lines.push(totals(tab));
+    else {
+      if(tab.ungraded)lines.push(action('未採点',tab.ungraded,'採点する'));
+      if(tab.waiting)lines.push(action('送信待ち',tab.waiting,deliveryActive?'次回の自動返却を待つ（操作不要）':'自動実行の設定を確認'));
+      for(const [code,count] of countsByCause.get(tab)){
+        const [name,what]=REMINDER_CAUSES_[code];
+        lines.push(action(name,count,code==='verify'?(deliveryActive?'次回の自動照合を待つ（操作不要）':'自動実行の設定を確認'):what));
+      }
+    }
+    lines.push('');
+  }
+  if(overview.orphan)lines.push(action('元回答のない問題',overview.orphan,'管理で送信記録を確認'));
+  const failures=['import','delivery'].filter(kind=>
+    ['error','uncertain','missed','blocked'].includes(runs.find(r=>r.kind===kind)?.status));
+  if(failures.length)lines.push(action('自動実行の問題',failures.length,'管理で直近の実行結果と停止理由を確認'));
+  if(!lines.length)return null;
+  return {subject:'【Turret】'+(title||'運用の確認が必要です'),body:lines.join('\n').trim()};
+}
+
+function returnOverview_(config,managed,sendRecords,issues=new Map(),countsByCause=new Map()) {
   const cache=createFormStatusCache_();
   cache.read=scoringReadContext_(cache.spreadsheets,managed);
   cache.read.sendRecords=sendRecords;
@@ -3780,7 +3953,16 @@ function returnOverview_(config,managed,sendRecords) {
   const records=guard ? guard.records : sendRecords || readSendRecords_(read.operation);
   const posted=guard ? guard.posted : postedResponses_(read.managed);
   const mappings=guard ? guard.mappings : readMappingEntries_(true,read.operation);
-  const result={ungraded:0,waiting:0,returned:0,review:0,duplicates:0,tabs:[]};
+  const result={ungraded:0,waiting:0,returned:0,review:0,duplicates:0,orphan:0,tabs:[]};
+  const pendingGroups=new Set(),seen=new Set(),byKey=new Map();
+  for(const issue of issues.values()){
+    if(!issue.key){result.orphan++;continue;}
+    byKey.set(issue.key,issue);
+  }
+  for(const [key,record] of records){
+    if(!record)byKey.set(key,{kind:'conflict'});
+    else if(record.formStatus==='要確認'&&!byKey.has(key))byKey.set(key,{kind:'blocked'});
+  }
   const score=resolveScoreField_(config);
   if (!score) throw new Error('採点済み判定列を確認してください。');
   config.formSources.forEach(function(source) {
@@ -3794,30 +3976,49 @@ function returnOverview_(config,managed,sendRecords) {
       if (values.length<=1) return;
       const h=createHeaderMap_(values[0]),reasons=new Map();
       const tab={label:book.getName()+' / '+name,className:mapping && mapping.className || name,ungraded:0,waiting:0,returned:0,review:0};
-      if ([score.sourceHeader,config.emailHeader,config.formStatusHeader].some(function(col){return h[col]==null;})) throw new Error(name+' のメール・採点・状態列を確認してください。');
-      values.slice(1).forEach(function(row,i) {
+      countsByCause.set(tab,reasons);
+      function count(code){
+        tab.review++;
+        reasons.set(code,(reasons.get(code)||0)+1);
+      }
+      if ([score.sourceHeader,config.emailHeader,config.formStatusHeader,config.studentNameHeader,...config.fields.map(f=>f.sourceHeader)]
+        .some(col=>h[col]==null)) count('header');
+      else values.slice(1).forEach(function(row,i) {
         const email=String(row[h[config.emailHeader]] || '').trim();
         if (!email) return;
         const key=makeResponseKey_(source.id,name,i+2),review=guard && guard.bySource.get(key);
+        if(seen.has(key))return;
+        seen.add(key);
         const sourceStatus=String(row[h[config.formStatusHeader]] || '').trim();
-        const status=review ? review.returnState : returnStatus_(records.get(key),email,sourceStatus,posted.has(key),mapping && mapping.courseId);
-        if (status==='済') tab.returned++;
-        else if (review && review.state==='excluded') return;
-        else if (status==='要確認') {
-          tab.review++;
-          if (review && review.state==='pending') result.duplicates++;
-          const action=reviewReason_(review) || (records.has(key) ? '送信シートとClassroomの投稿を照合してください' :
-            canPrepareResponse_(sourceStatus,sheet,i+2,h[config.formStatusHeader]+1,key,email) ?
-              '名簿・クラス・本文を修正すると次回の準備で再試行します' : '送信行がありません。Classroomの投稿を確認してください');
-          reasons.set(action,(reasons.get(action) || 0)+1);
-        } else if (status==='送信待ち') tab.waiting++;
-        else if (String(row[h[score.sourceHeader]] == null ? '' : row[h[score.sourceHeader]]).trim()==='') tab.ungraded++;
+        const record=records.get(key),issue=byKey.get(key);
+        const status=review ? review.returnState : returnStatus_(record,email,sourceStatus,posted.has(key),mapping && mapping.courseId);
+        if(issue?.kind==='conflict'||record&&(record.email!==email.toLowerCase()||mapping?.courseId&&mapping.courseId!==record.courseId))return count('conflict');
+        if(issue?.kind==='verify')return count('verify');
+        if(issue&&['unknown','record'].includes(issue.kind))return count('unknown');
+        if(review?.state==='excluded'&&!posted.has(key)&&(!issue||issue.kind==='error'||['SOURCE_CHANGED','ROSTER_RECIPIENT_CHANGED'].includes(issue.reason)))return;
+        if(issue?.kind==='error')return count('error');
+        if(issue&&sourceStatus==='済'||sourceStatus==='済'&&record?.formStatus==='送信待ち')return count('conflict');
+        if(status==='済')tab.returned++;
+        else if(review?.saveFailed)count('save');
+        else if(review?.state==='pending'){
+          if(pendingGroups.has(review.groupId))return;
+          pendingGroups.add(review.groupId);result.duplicates++;count('duplicate');
+        }else if(review?.state==='invalid-date')count('date');
+        else if(review?.state==='invalid-class')count('mapping');
+        else if(status==='要確認'||issue){
+          const marker=preparationMarker_(key,email)+' ';
+          const note=sheet.getRange(i+2,h[config.formStatusHeader]+1).getNote?.()||'';
+          const cause=note.split('\n').find(line=>line.startsWith(marker))?.slice(marker.length);
+          count(['body','roster','mapping'].includes(cause)?cause:'other');
+        }else if(status==='送信待ち')tab.waiting++;
+        else if(String(row[h[score.sourceHeader]]??'').trim()==='')tab.ungraded++;
       });
-      tab.reasons=Array.from(reasons,function(pair){return {action:pair[0],count:pair[1]};});
+      tab.reasons=Array.from(reasons,([code,count])=>({action:REMINDER_CAUSES_[code][1],count}));
       result.tabs.push(tab);
       ['ungraded','waiting','returned','review'].forEach(function(field){result[field]+=tab[field];});
     });
   });
+  for(const key of byKey.keys())if(!seen.has(key))result.orphan++;
   return result;
 }
 

@@ -130,7 +130,7 @@ test('daily preparation and reminder preserve recipients, zero scores and pendin
     const {env, profile, expected} = createPerformanceFixture(scenario);
     const duplicates = scenario === 'resubmission' || scenario === 'same-day';
     assert.equal(expected.delivery.posts, postCount);
-    assert.equal(expected.delivery.initialReminder.duplicateReview, duplicates ? 50 : 0);
+    assert.equal(expected.delivery.initialReminder.duplicateReview, duplicates ? 25 : 0);
     if (expected.corrections.length) {
       applyCorrections(env, profile, env.c.gradePreview(profile, true), expected.corrections);
     }

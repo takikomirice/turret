@@ -25,7 +25,9 @@ function aaVerifyManagementColumns() {
   const index=function(){return scoringBuildReviewIndex_(null,{summary:true});};
   const group=function(){return Array.from(index().groups.values())[0];};
   const choose=function(sheet,row){const g=group();return scoringChooseResponses({target:target(answer),groupId:g.id,fingerprint:g.fingerprint,accepted:sheet?[scoringResponseKey_(target(sheet),row)]:null});};
-  const save=function(sheet,row,score,comment,revision){return scoringSaveRows({target:target(sheet),rows:[{rowNumber:row,scores:[score,'','','',''],comment:comment,configRevision:revision}]});};
+  const save=function(sheet,row,score,comment,revision){
+    const init=scoringGetInitData({target:target(sheet),reviewMode:'summary'}),original=init.rows.find(r=>r.rowNumber===row);
+    return scoringSaveRows({target:target(sheet),rows:[{answerRevision:original.answerRevision,gradeRevision:original.gradeRevision,rowNumber:row,scores:[score,'','','',''],comment:comment,configRevision:revision||init.configRevision}]});};
   const prepare=function(){return withAppLock_(initializeSheetsUnlocked_);};
   getAppSpreadsheet_=function(){return book;};getConfig_=function(){return cfg;};
   scoringLegacyApiGetConfig_=function(){return JSON.parse(JSON.stringify(scoring));};migrateConfigStorageUnlocked_=function(){};

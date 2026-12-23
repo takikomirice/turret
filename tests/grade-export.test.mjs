@@ -270,3 +270,28 @@ test('applying a class correction reports new conflicts and reads only that clas
  assert.ok(full.issues.some(issue=>issue.type==='roster' && issue.courseId==='course-b'));
  assert.throws(()=>c.gradeDownload(profile,preview.revision),/プレビュー後/);
 });
+
+test('保存途中の判定は対象期間・名簿と採用確定後の出力セルだけに適用',()=>{
+ const {c,base,rules}=setup(),data=dataset(),profile={base,rules,calendar:[]},row=data.responses[0];
+ const issues=()=>c.gradeBuild_(data,profile).issues;
+ const pending=()=>issues().filter(i=>i.type==='savePending').length;
+ row.savePending=true;assert.equal(pending(),1);
+ row.savePending=false;row.fields.評価='';assert.equal(pending(),0);
+ row.fields.評価='4';row.savePending=true;
+ data.responses.push({...row,id:'r3',fingerprint:'f3',savePending:false});
+ assert.equal(pending(),0);const dup=issues()[0];rules.duplicates=[{key:dup.key,fingerprint:dup.fingerprint,assignments:{r1:0,r3:1}}];assert.equal(pending(),0);
+ data.responses.pop();rules.duplicates=[];base.start='2026-09-25';assert.equal(pending(),0);
+ base.start='';base.classIds=['b'];assert.equal(pending(),0);
+ base.classIds=[];data.excludedStudents=[{email:row.email,courseId:row.courseId}];assert.equal(pending(),0);
+});
+
+test('先頭列に期間外と不採用の班番号が混ざらず、別の採用値なら選択する',()=>{
+ const {c,base,rules}=setup(),data=dataset();base.classIds=['a'];base.start='2026-09-24';base.leading=['field:班'];
+ const row=data.responses[0];row.fields.班='2';
+ const add=(id,date,班)=>data.responses.push({...row,id,date,fingerprint:id,fields:{評価:'4',班}});
+ add('old','2026-09-20','1');add('new',row.date,'3');
+ const build=()=>c.gradeBuild_(data,{base,rules,calendar:[]}),issue=build().issues.find(i=>i.type==='duplicate');
+ rules.duplicates=[{key:issue.key,fingerprint:issue.fingerprint,assignments:{r1:0,new:1}}];
+ assert.equal(build().classes[0].rows[2][0],'3');
+ add('later','2026-09-25','4');assert.deepEqual(plain(build().issues.find(i=>i.type==='field').values),['3','4']);
+});

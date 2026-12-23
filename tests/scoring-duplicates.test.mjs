@@ -1,3 +1,4 @@
+import {saveLoaded} from './helpers/scoring-environment.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {scoringEnvironment,AdminSheet,sourceId} from './helpers/scoring-environment.mjs';
@@ -107,21 +108,21 @@ for(const graded of [false,true])test('unresolved duplicates share one return su
  const e=setup();repeat(e);if(!graded){e.answer.rows[1][3]='';e.answer.rows[2][3]='';}
  const s=overview(e);
  assert.equal(s.tabs.length,1);assert.equal(s.tabs[0].label,'回答ブック / 回答 1');
- assert.equal(s.ungraded,0);assert.equal(s.waiting,0);assert.equal(s.review,2);
- assert.equal(s.duplicates,2);assert.match(s.tabs[0].reasons[0].action,/採点画面/);
+ assert.equal(s.ungraded,0);assert.equal(s.waiting,0);assert.equal(s.review,1);
+ assert.equal(s.duplicates,1);assert.match(s.tabs[0].reasons[0].action,/採点画面/);
 });
 
 test('a new response invalidates the adoption decision and returns all three answers to review',()=>{
  const e=setup();repeat(e);choose(e,[0]);repeat(e);e.answer.rows[3][3]='';
  const summary=overview(e);assert.equal(summary.ungraded,0);
- assert.equal(summary.duplicates,3);
+ assert.equal(summary.duplicates,1);
 });
 
 test('cross-tab duplicates use the shared adoption decision in return summaries',()=>{
  const e=setup();const other=new AdminSheet('回答 2',e.answer.rows);other.rows[1][3]='';
  e.source.sheets.set(other.name,other);
  e.sheets.get('対応表').rows.push([sourceId,other.name,'授業A','course-a','']);
- assert.equal(overview(e).duplicates,2);
+ assert.equal(overview(e).duplicates,1);
  const group=review(e).groups[0],accepted=group.responses.find(r=>r.target.sheetId===e.answer.sheetId);
  e.c.scoringChooseResponses({target:e.target,groupId:group.id,fingerprint:group.fingerprint,accepted:[accepted.key]});
  assert.equal(pending(e),0);
@@ -144,8 +145,8 @@ test('accepting both duplicates counts both missing scores but treats zero as gr
 
 test('unresolved duplicates count once and an adopted orphan still needs review',()=>{
  const e=setup();repeat(e);e.answer.rows[1][2]='準備〇';e.answer.rows[2][2]='送信エラー';
- const summary=overview(e);assert.equal(summary.waiting,0);assert.equal(summary.review,2);
- assert.equal(summary.duplicates,2);
+ const summary=overview(e);assert.equal(summary.waiting,0);assert.equal(summary.review,1);
+ assert.equal(summary.duplicates,1);
  choose(e,[0]);const after=overview(e);assert.equal(after.review,1);assert.equal(after.duplicates,0);
 });
 
@@ -170,7 +171,7 @@ test('legacy forms without lesson dates keep ordinary ungraded return summaries'
 
 test('default lesson dates detect review waiting even before scoring settings are saved',()=>{
  const e=setup();e.props.delete('TURRET_SCORING_CONFIG');repeat(e);
- assert.equal(overview(e).duplicates,2);
+ assert.equal(overview(e).duplicates,1);
 });
 
 test('return summaries preserve answers and adoption records and stop on unreadable decisions',()=>{
@@ -227,8 +228,8 @@ test('without a date mapping duplication checking is explicitly disabled',()=>{
 
 test('a partially failed grading write cannot be returned until a successful retry',()=>{
  const e=setup();e.answer.beforeWrite=values=>{if(values.some(row=>row.includes('失敗')))throw Error('write failed');};
- const p={target:e.target,rows:[{rowNumber:2,scores:[5,'','','',''],comment:'失敗'}]};assert.equal(e.c.scoringSaveRows(p).ok,false);
- send(e);assert.equal(e.posts.length,0);e.answer.beforeWrite=null;p.rows[0].comment='成功';assert.equal(e.c.scoringSaveRows(p).ok,true);
+ const p={target:e.target,rows:[{rowNumber:2,scores:[5,'','','',''],comment:'失敗'}]};assert.equal(saveLoaded(e.c,p).ok,false);
+ send(e);assert.equal(e.posts.length,0);e.answer.beforeWrite=null;p.rows[0].comment='成功';assert.equal(saveLoaded(e.c,p).ok,true);
  send(e);assert.equal(e.posts.length,1);
 });
 
@@ -250,4 +251,19 @@ test('the second identically named lesson-date column is resolved and protected 
  assert.equal(review(e).rows[2].state,'single');
  e.c.scoringSetConfig({...e.c.scoringGetConfig(),scoreCols:['I','','','','']});
  assert.throws(()=>e.c.scoringSaveRows({target:e.target,rows:[{rowNumber:2,scores:[1]}]}),/識別|保存/);
+});
+
+test('タブをまたぐ採否待ちも管理とメールで1件、不採用の投稿結果不明だけは残す',()=>{
+ const e=setup(),{c}=e;
+ c.prepareSendData();
+ const other=new AdminSheet('回答 2',e.answer.rows);other.rows[1][2]='';other.rows[1][3]='';
+ e.source.sheets.set(other.name,other);e.sheets.get('対応表').rows.push([sourceId,other.name,'授業A','course-a','']);
+ const snapshot=()=>c.returnSnapshot_(c.getConfig_(),c.getManagedRecords_(),e.ss);
+ const s=snapshot();assert.deepEqual(Array.from(s.overview.tabs,t=>t.review),[1,0]);
+ assert.match(c.reminderMessage_(s,[],true).body,/重複1件/);
+ const group=review(e).groups[0];
+ c.scoringChooseResponses({target:e.target,groupId:group.id,fingerprint:group.fingerprint,accepted:[group.responses.find(r=>r.target.sheetName===other.name).key]});
+ assert.equal(snapshot().overview.review,0);
+ e.sheets.get('送信シート').rows[1][9]='送信確認待ち';
+ assert.equal(snapshot().overview.review,1);
 });

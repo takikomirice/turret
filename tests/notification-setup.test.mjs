@@ -63,3 +63,16 @@ test('自動実行の準備完了に通常メールの設定は不要',()=>{
  c.saveSetupSection('sources',{reminderTo:[],reminderOptOutConfirmed:true},c.getConfigRevision_(c.getConfig_()));
  assert.equal(c.getAdminConsoleData().ready,true);
 });
+
+test('詳細の旧設定はオン、変更した時間とオフはJSONから復元、無効な型と逆順は拒否',()=>{
+ const {c}=adminEnvironment({actualAutomation:true});
+ const profile=JSON.parse(c.exportSettingsProfile({}).json);
+ assert.equal(Object.hasOwn(profile.config,'reminderTo'),false);
+ delete profile.schedule.reminderDetails;
+ const parse=()=>c.parseSettingsProfile_(JSON.stringify(profile)).schedule;
+ assert.equal(parse().reminderDetails,true);
+ Object.assign(profile.schedule,{reminderHour:17,reminderEnabled:true,reminderDetails:false});
+ assert.equal(parse().reminderDetails,false);
+ profile.schedule.reminderDetails='false';assert.throws(parse);
+ profile.schedule.reminderDetails=true;profile.schedule.reminderHour=7;assert.throws(parse);
+});

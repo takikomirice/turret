@@ -1,3 +1,4 @@
+import {saveLoaded} from './helpers/scoring-environment.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {adminEnvironment, AdminSheet} from './helpers/admin-environment.mjs';
@@ -36,7 +37,7 @@ test('100 contiguous grading rows use bounded writes and checkpoints while prese
   e.c.SpreadsheetApp.flush=()=>{flushes++;};
   const getRange=e.answer.getRange.bind(e.answer);
   e.answer.getRange=(...args)=>{const range=getRange(...args),write=range.setValues;range.setValues=values=>{writes++;return write(values);};return range;};
-  const result=e.c.scoringSaveRows({target:e.target,rows:Array.from({length:100},(_,i)=>({rowNumber:i+2,scores:[i,'','','',''],comment:'講評 '+i}))});
+  const result=saveLoaded(e.c,{target:e.target,rows:Array.from({length:100},(_,i)=>({rowNumber:i+2,scores:[i,'','','',''],comment:'講評 '+i}))});
   assert.equal(result.ok,true);assert.equal(result.results.length,100);
   for(let i=0;i<100;i++){assert.equal(e.answer.rows[i+1][e.answer.rows[0].indexOf('点数')],i);assert.equal(e.answer.rows[i+1][e.answer.rows[0].indexOf('講評')],'講評 '+i);}
   assert.ok(flushes<=4,`flushes: ${flushes}`);assert.ok(writes<=4,`answer writes: ${writes}`);
