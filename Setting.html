@@ -107,7 +107,7 @@
    window.turretDisplay={model,paint,text,get language(){return prefs?.language;}};
    each('.header-tools [data-panel="settings"]',el=>{el.dataset.copy='setting.profile';});
    each('[data-display-controls]',host=>{
-     host.innerHTML='<select data-display="language" data-copy-aria="common.language"><option value="ja" lang="ja" data-copy="common.japanese"></option><option value="en" lang="en" data-copy="common.english"></option></select>'+
+     host.innerHTML='<select data-display="language" data-copy-title="common.menuLanguage" data-copy-aria="common.language"><option value="ja" lang="ja" data-copy="common.japanese"></option><option value="en" lang="en" data-copy="common.english"></option></select>'+
        '<select data-display="theme" data-copy-aria="common.theme"><option value="system" data-copy="common.system"></option><option value="light" data-copy="common.light"></option><option value="dark" data-copy="common.dark"></option></select>'+
        '<span data-display-status role="status"></span><button type="button" data-display-retry data-copy="common.retry" hidden></button>';
      host.addEventListener('keydown',event=>event.stopPropagation());
@@ -560,6 +560,7 @@ function ui(key,ja,args={}){
 function weekdays(){return ui("setting.weekdays","日 月 火 水 木 金 土").split(' ');}
 function classCount(count){return ui("setting.classCount","{count}クラス",{count});}
 function rowCount(count){return ui("setting.rowCount","{count} 行",{count});}
+function gap(){return english()?' ':'　';}
 function unitCount(){return english()?'':'件';}
 function automationRequirements(){
  const extra={students:ui("setting.getStudents","クラスと生徒（生徒を取得・更新）"),mapping:ui("setting.linkClasses","フォームを準備（クラスの割り当て）")};
@@ -642,7 +643,7 @@ function failureText(error){return error?.safe?error.message:adminFailure(error)
 function returnSource(x){return english()&&x.sourceSheet?x.sourceSheet+" / "+x.sourceRow:x.source;}
 function historyLabel(x){
  // 旧履歴は原文を残す。新しい履歴は操作コードを使う。
- return ({repair:ui("setting.repair","自動修復"),sent:ui("setting.record","記録修正"),resend:ui("setting.resent","再送完了")})[x.code]||x.action;
+ return ({response:ui("setting.responseRepair","回答表示を修復"),repair:ui("setting.repair","自動修復"),sent:ui("setting.record","記録修正"),resend:ui("setting.resent","再送完了")})[x.code]||x.action;
 }
 function reasonText(r){
  const reasons={
@@ -973,9 +974,9 @@ function columnMessages(){
  const info=state.columns;
  if(!info)return '';
  let html=info.pending?("<p class=\"notice\">"+ui("setting.columnMessages.someClassesStillNeedColumn","全クラスへの反映が途中です。"))+button(ui("setting.columnMessages.resumeColumnSetup","列の設定を再開"),'data-command="resume-common"')+'</p>':'';
- for(const r of info.legacy)html+='<p class="notice">'+esc(r.label)+'：'+button(ui("setting.columnMessages.resumeColumnSetup","列の設定を再開"),'data-form-command="resume-columns" data-record="'+esc(r.id)+'"')+'</p>';
+ for(const r of info.legacy)html+='<p class="notice">'+esc(r.label)+(english()?': ':'：')+button(ui("setting.columnMessages.resumeColumnSetup","列の設定を再開"),'data-form-command="resume-columns" data-record="'+esc(r.id)+'"')+'</p>';
  const planned=Object.entries(info.missing).filter(([h])=>info.known.includes(h)||info.outputs.includes(h));
- if(planned.length)html+=("<p class=\"notice\">"+ui("setting.columnMessages.toCreateOnSaveMissing","作成予定（保存時に不足分のみ追加）")+"　")+planned.map(([h,n])=>esc(h)+'（'+classCount(n)+'）').join('、')+'</p>';
+ if(planned.length)html+=("<p class=\"notice\">"+ui("setting.columnMessages.toCreateOnSaveMissing","作成予定（保存時に不足分のみ追加）")+gap())+planned.map(([h,n])=>esc(h)+(english()?' (':'（')+classCount(n)+(english()?')':'）')).join(english()?', ':'、')+'</p>';
  return html;
 }
 
@@ -991,7 +992,7 @@ function renderFields(){
  return columnMessages()+'<section class="card"><div class="compact-heading">'+helpHeading(ui("setting.fields.columnRoles","列の役割"),ui("setting.fields.allClassesUseTheSame","全クラスで共通の列を使います。保存済みの列名も候補に残します。"))+
   button(ui("setting.fields.getColumnNamesFromResponses","回答シートから列名候補を取得"),'data-command="headers"')+'</div>'+
   (state.headersError?'<p class="notice">'+esc(state.headersError)+'</p>':'')+
-  '<div class="grid field-grid">'+roles+'</div><p class="help">'+(state.headersLoading?(ui("setting.fields.loadingColumnNames","列名候補を取得しています…")+"　"):'')+
+  '<div class="grid field-grid">'+roles+'</div><p class="help">'+(state.headersLoading?(ui("setting.fields.loadingColumnNames","列名候補を取得しています…")+gap()):'')+
   (fixed?esc(fixed)+'</p></section>':(management?esc(management)+' / ':'')+esc(status)+ui("setting.fields.createdAutomaticallyFixedNamesMessage","（自動作成・列名変更不可）　本文の保存列：")+esc(body)+(ui("setting.fields.fixed","（固定）")+"</p></section>"))+
   '<section class="card">'+helpHeading(ui("setting.fields.fieldsToIncludeInFeedback","各列のメッセージへの取り込みルール"),ui("setting.fields.inTheBottomRowChoose","最下行で既存の列を選ぶか「新規作成」で列名を入力します。差し込み名は半角英数字とアンダースコアで指定します。同名の既存列と回答・採点値・入力規則は保持します。× は取り込みの解除だけで、作成済みの列と回答は残ります。"))+
   ("<p class=\"help\">"+ui("setting.fields.addAFieldInThe","最下行で項目を追加できます。左端をドラッグして並べ替えると、保存時に全クラスの追加列がこの順に並びます。フォームの質問順は変わりません。")+"</p>")+
@@ -1132,8 +1133,8 @@ function renderAutomation(){
  return '<div class="card"><div class="schedule-line">'+helpHeading(ui("setting.automation.dailySchedule","毎日の時間帯"),ui("setting.automation.japanStandardTimeJSTEach","日本時間。指定した1時間の間に実行（分単位の定刻指定ではありません）"))+'<span class="tag '+(a.enabled&&!a.reminderWarning?'complete':'')+'">'+(a.enabled?a.reminderWarning?ui("setting.automation.checkAutomation","稼働状況を確認"):ui("setting.automation.automationOn","自動実行中"):ui("setting.automation.off","停止中"))+'</span></div><div class="hour-grid">'+hourSelect('importHour',ui("setting.automation.prepareFeedback","① 送信データを準備"),s.importHour)+hourSelect('deliveryHour',ui("setting.automation.postToStudents","② 生徒に送信"),s.deliveryHour)+hourSelect('reminderHour',ui("setting.automation.emailReminders","③ 定期メール"),s.reminderHour)+'</div>'+
    '<label class="check-line"><input type="checkbox" id="reminderEnabled"'+(s.reminderEnabled?' checked':'')+(">"+ui("setting.automation.sendEmailReminders","定期メールを送る")+"</label>")+
    '<label class="check-line"><input type="checkbox" id="reminderDetails"'+(s.reminderDetails!==false?' checked':'')+(">"+ui("setting.automation.includeErrorTypesAndSolutions","エラーの種類と対処を載せる")+"</label>")+
-   ("<p>"+ui("setting.recipients.recipients","通知先")+"　")+esc((state.data.config.reminderTo||[]).join('、')||ui("setting.automation.none","未登録"))+'</p>'+
-   ("<p>"+ui("setting.automation.currentReminders","稼働中の通知")+"　")+(a.enabled&&a.activeSchedule?.reminderEnabled?Number(a.activeSchedule.reminderHour)+ui("setting.automation.jstWithinTheHour","時台"):ui("setting.automation.off","停止中"))+'</p>'+
+   ("<p>"+ui("setting.recipients.recipients","通知先")+gap())+esc((state.data.config.reminderTo||[]).join(english()?', ':'、')||ui("setting.automation.none","未登録"))+'</p>'+
+   ("<p>"+ui("setting.automation.currentReminders","稼働中の通知")+gap())+(a.enabled&&a.activeSchedule?.reminderEnabled?Number(a.activeSchedule.reminderHour)+ui("setting.automation.jstWithinTheHour","時台"):ui("setting.automation.off","停止中"))+'</p>'+
    (a.reminderWarning?'<p class="notice">'+esc(english()?reminderNotice():a.reminderWarning)+'</p>':'')+(!automationReady()?("<p class=\"notice\">"+automationRequirements()+"</p>"):'')+'<div class="actions">'+button(a.enabled?ui("setting.automation.updateAutomation","自動実行を更新"):ui("setting.automation.startAutomation","自動実行を開始"),'data-command="automation-start"'+(!automationReady()?' disabled':''),true)+button(ui("setting.automation.stopAutomation","自動実行を停止"),'data-command="automation-stop"'+(!a.enabled&&!a.legacyCount&&!(a.triggers||[]).length?' disabled':''))+button(ui("setting.automation.resetScheduleInputs","時間帯の入力を戻す"),'data-discard="automation"')+'</div>'+(a.legacyCount?("<p class=\"help\">"+ui("setting.automation.legacyTriggers","以前の処理のトリガーが")+" ")+Number(a.legacyCount)+(" "+ui("setting.automation.reviewThemWhenStartingOr","件あります。開始・停止時に対象を確認します。")+"</p>"):'')+helpButton(ui("setting.automation.triggerManagement","トリガーの管理"),ui("setting.automation.youCanManageOnlyThis","このアカウントの管理対象トリガーだけを操作します。別の管理者のトリガーは表示できません。管理者を1人に決めて運用してください。"))+'</div>'+((a.warnings||[]).length?("<details class=\"card\"><summary>"+ui("setting.automation.automationNotes","自動実行の補足（"))+a.warnings.length+(ui("setting.automation.suffix","件）")+"</summary><p class=\"help\">")+a.warnings.map((message,i)=>esc(a.warningKeys?.[i]?ui(a.warningKeys[i],message,{count:a.legacyCount}):message)).join('<br>')+'</p></details>':'')+("<details class=\"card\"><summary>"+ui("setting.automation.recentActivity","直近の実行")+"</summary>")+renderLastRuns(a.lastRuns||[])+'</details>';
 }
 function renderLastRuns(runs){
@@ -1143,12 +1144,12 @@ function renderDiagnostics(){
  const d=state.diagnostic,c=d&&d.counts||{};
  let result='';
  if(d){
-  result='<div class="progress-info"><span class="tag '+(d.status==='ok'?'complete':'attention')+'">'+esc(({ok:ui("setting.diagnostics.noIssuesFoundInThe","今回の確認範囲では問題なし"),attention:ui("setting.diagnostics.reviewNeeded","確認が必要"),error:ui("setting.diagnostics.issuesFound","問題があります")}[d.status]||ui("setting.diagnostics.results","確認結果")))+'</span><span class="muted">'+esc(d.checkedAt||'')+'</span></div>';
+  result='<div class="progress-info"><span class="tag '+(d.status==='ok'?'complete':'attention')+'">'+esc(({ok:ui("setting.diagnostics.noIssuesFoundInThe","今回の確認範囲では問題なし"),attention:ui("setting.diagnostics.reviewNeeded","確認が必要"),error:ui("setting.diagnostics.issuesFound","問題があります")}[d.status]||ui("setting.diagnostics.results","確認結果")))+'</span><span class="muted">'+esc(returnTime(d.checkedAt))+'</span></div>';
   result+='<div class="stats">'+[[ui("setting.diagnostics.sources","参照元"),'sources'],[ui("setting.diagnostics.sheets","対象シート"),'sheets'],[ui("setting.diagnostics.candidates","処理候補"),'eligible'],[ui("setting.diagnostics.messagesChecked","本文確認"),'previewed'],[ui("setting.pageStatus.needsReview","要確認"),'blocked'],[ui("setting.diagnostics.excluded","対象外"),'skipped']].map(pair=>stat(pair[0],c[pair[1]]||0)).join('')+'</div>';
   result+=(d.checks||[]).map(check=>'<div class="diagnostic-check"><span class="tag '+(check.severity==='ok'?'complete':'attention')+'">'+esc(({ok:ui("setting.diagnostics.checked","確認済み"),warning:ui("setting.pageStatus.needsReview","要確認"),error:ui("setting.diagnostics.issues","問題あり")}[check.severity]||ui("setting.diagnostics.review","確認")))+'</span><div><h3>'+esc(check.title)+'</h3><p class="help">'+esc(check.detail||'')+'</p>'+(check.action?("<p class=\"help\"><strong>"+ui("setting.diagnostics.next","次にすること：")+"</strong>")+esc(check.action)+'</p>':'')+'</div></div>').join('');
   if(d.truncated)result+=("<p class=\"notice\">"+ui("setting.diagnostics.theCheckReachedItsLimit","確認件数が上限に達しました。結果は一部のデータに限られます。未確認のデータが残っています。")+"</p>");
   const samples=(d.samples||[]).slice(0,10);
-  result+=("<h3 style=\"margin-top:20px\">"+ui("setting.diagnostics.sampleRecipientsAndMessages","宛先と本文の確認例")+" <span class=\"tag\">"+ui("setting.diagnostics.actualDataUpToExamples","実データ・最大10件")+"</span></h3>")+(samples.length?samples.map((sample,i)=>'<details class="sample"><summary>'+esc((i+1)+'. '+(sample.name||ui("setting.diagnostics.nameMissing","名前未設定"))+' ／ '+(sample.className||ui("setting.diagnostics.classMissing","クラス未設定")))+' <span class="tag">'+esc(sample.saved==null?sample.stage:sample.saved?ui("setting.diagnostics.readyToPost","送信待ち"):(ui("setting.diagnostics.messagesChecked","本文確認")))+("</span></summary><dl class=\"sample-meta\"><dt>"+ui("setting.diagnostics.recipient","宛先")+"</dt><dd>")+esc(sample.email||ui("setting.diagnostics.notSet","未設定"))+("</dd><dt>"+ui("setting.diagnostics.courseID","コースID")+"</dt><dd>")+esc(sample.courseId||ui("setting.diagnostics.notSet","未設定"))+("</dd><dt>"+ui("setting.diagnostics.sources","参照元")+"</dt><dd>")+esc(sample.sourceSheet||'')+' · '+esc(sample.sourceRow||'')+(ui("setting.diagnostics.row","行目")+"</dd></dl><p class=\"help\">")+(sample.saved?ui("setting.diagnostics.savedMessageFromTheFeedback","送信シートに保存されている本文です。"):ui("setting.diagnostics.previewGeneratedFromYourCurrent","現在の設定で確認用に生成した本文です。"))+'</p><pre class="preview">'+esc(sample.body||ui("setting.diagnostics.emptyMessage","（本文なし）"))+'</pre></details>').join(''):("<p class=\"help\">"+ui("setting.diagnostics.noMessagesToShowCheck","表示できる本文はありません。上の確認結果をご覧ください。")+"</p>"));
+  result+=("<h3 style=\"margin-top:20px\">"+ui("setting.diagnostics.sampleRecipientsAndMessages","宛先と本文の確認例")+" <span class=\"tag\">"+ui("setting.diagnostics.actualDataUpToExamples","実データ・最大10件")+"</span></h3>")+(samples.length?samples.map((sample,i)=>'<details class="sample"><summary>'+esc((i+1)+'. '+(sample.name||ui("setting.diagnostics.nameMissing","名前未設定"))+(english()?' / ':' ／ ')+(sample.className||ui("setting.diagnostics.classMissing","クラス未設定")))+' <span class="tag">'+esc(sample.saved==null?sample.stage:sample.saved?ui("setting.diagnostics.readyToPost","送信待ち"):(ui("setting.diagnostics.messagesChecked","本文確認")))+("</span></summary><dl class=\"sample-meta\"><dt>"+ui("setting.diagnostics.recipient","宛先")+"</dt><dd>")+esc(sample.email||ui("setting.diagnostics.notSet","未設定"))+("</dd><dt>"+ui("setting.diagnostics.courseID","コースID")+"</dt><dd>")+esc(sample.courseId||ui("setting.diagnostics.notSet","未設定"))+("</dd><dt>"+ui("setting.diagnostics.sources","参照元")+"</dt><dd>")+esc(sample.sourceSheet||'')+' · '+esc(sample.sourceRow||'')+(ui("setting.diagnostics.row","行目")+"</dd></dl><p class=\"help\">")+(sample.saved?ui("setting.diagnostics.savedMessageFromTheFeedback","送信シートに保存されている本文です。"):ui("setting.diagnostics.previewGeneratedFromYourCurrent","現在の設定で確認用に生成した本文です。"))+'</p><pre class="preview">'+esc(sample.body||ui("setting.diagnostics.emptyMessage","（本文なし）"))+'</pre></details>').join(''):("<p class=\"help\">"+ui("setting.diagnostics.noMessagesToShowCheck","表示できる本文はありません。上の確認結果をご覧ください。")+"</p>"));
  }
  return ("<section class=\"card\" aria-labelledby=\"diagnosticTitle\"><div class=\"compact-heading\"><div class=\"help-heading\"><h3 id=\"diagnosticTitle\">"+ui("setting.diagnostics.preflightCheck","送信前の診断")+"</h3>")+helpButton(ui("setting.diagnostics.preflightCheck","送信前の診断"),(ui("setting.diagnostics.readsActualDataWithoutChanging","実データを読み取り専用で確認します。")+"\n"+ui("setting.diagnostics.thisChecksCurrentDataOnly","診断時点のデータを確認する機能です。Google Classroomへの投稿権限や、今後の送信成功を保証するものではありません。設定やデータを変更したら、再度診断してください。")))+'</div><div class="actions">'+button(ui("setting.diagnostics.checkSavedSettings","保存済み設定で診断する"),'data-command="diagnose"')+'</div></div>'+(result?("<details class=\"diagnostic-results\"><summary>"+ui("setting.diagnostics.showResults","診断結果を表示")+"</summary>")+result+'</details>':'')+'</section>';
 }
@@ -1174,7 +1175,7 @@ function maintenanceSheetLinks(){
 }
 function returnTime(value){
  if(!value||!Number.isFinite(Date.parse(value)))return '';
- return new Date(value).toLocaleString(english()?'en-US':'ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+ return new Date(value).toLocaleString(english()?'en-US':'ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' JST';
 }
 function recoveryButton(label,action,index='',primary=false){
  return button(label,`data-recover="${action}" data-index="${index}"`,primary);
@@ -1199,7 +1200,7 @@ function renderReturnOverview(){
  const message=issues.some(x=>x.kind==='unknown')?ui("setting.returnOverview.checkWhetherFeedbackWasPosted","投稿結果を確認してください"):warning?ui("setting.returnOverview.reviewNeeded","確認が必要です"):ui("setting.returnOverview.runningNormally","正常に稼働しています");
  const hint=reminderWarning?esc(english()?reminderNotice():reminderWarning):publication?esc(english()?ui("setting.publicationWarning","投稿の状態を確認してください。"):publication):issues.length?ui("setting.returnOverview.thesePostsWonTBe","対象の送信行は自動で再送しません。"):summary.review?ui("setting.returnOverview.checkTheClassBreakdownFor","クラスの内訳から原因を確認してください。"):
    !running?ui("setting.returnOverview.checkAutomationSettings","自動実行の設定を確認してください。"):warning?ui("setting.returnOverview.checkRunResultsInMaintenance","メンテナンスで実行結果を確認してください。"):ui("setting.returnOverview.noActionNeeded","手動で対応する問題はありません。");
- const hour=k=>running?`${ui("setting.returnOverview.daily","毎日")}　${Number(schedule[k+'Hour'])}${ui("setting.automation.jstWithinTheHour","時台")}`:'—';
+ const hour=k=>running?`${ui("setting.returnOverview.daily","毎日")}${gap()}${Number(schedule[k+'Hour'])}${ui("setting.automation.jstWithinTheHour","時台")}`:'—';
  const banner=`<div class="card return-status">
    <div class="return-row"><b class="return-symbol ${warning?'warn':''}">${warning?'!':'✓'}</b><div><h3>${message}</h3><span class="muted">${hint}</span></div></div>
    <div><small>${ui("setting.returnOverview.preparation","送信準備")}</small><b>${hour('import')}</b></div><div><small>${ui("setting.returnOverview.individualFeedback","個別返却")}</small><b>${hour('delivery')}</b></div>${recoveryButton(ui("setting.returnOverview.runHistory","実行履歴"),'runs')}</div>`;
@@ -1208,18 +1209,18 @@ function renderReturnOverview(){
    const hint=x.kind==="error"?failureInstructions():["blocked","conflict"].includes(x.kind)?ui("setting.blocked","再送や状態の変更はせず、元回答、名簿、送信先、Classroom の投稿と送信記録を照合してください。") : "";
    const action=['unknown','record','verify'].includes(x.kind)?recoveryButton(ui("setting.returnOverview.checkPost","投稿を確認 →"),'open',i,true):sheetButton('send',ui("setting.returnOverview.openFeedbackSheet","送信シートへ"));
    return `<div class="return-case"><span>${labels[x.kind]}</span><b>${esc(x.className)}</b><b>${esc(x.name)}</b>
-    <span>${esc(returnSource(x))}　${esc(returnTime(x.at))}</span>${action}${hint?'<small class="case-hint">'+esc(hint)+'</small>':''}</div>`;
+    <span>${esc(returnSource(x))}${gap()}${esc(returnTime(x.at))}</span>${action}${hint?'<small class="case-hint">'+esc(hint)+'</small>':''}</div>`;
  }).join('');
  const keys=['ungraded','waiting','returned','review'];
  const cells=t=>keys.map(k=>`<td><span class="${!t[k]?'muted':k==='review'?'tag attention':''}">${Number(t[k]||0)}</span></td>`).join('');
  const rows=summary.tabs.map((t,i)=>`<tr><th title="${esc(t.label)}">${esc(t.className)}${(t.reasons||[]).filter(r=>!r.detailsOnly).map(r=>`<br><small>${esc(reasonText(r))} ${Number(r.count)}${unitCount()}</small>`).join('')}</th>${cells(t)}<td>${recoveryButton(ui("setting.returnOverview.viewBreakdown","内訳を見る"),'class',i)}</td></tr>`).join('');
- const orphans=summary.orphan?("<p class=\"notice\">"+ui("setting.returnOverview.issuesWithoutASourceResponse","元回答のない問題")+"　")+Number(summary.orphan)+(ui("setting.returnOverview.checkThePostingRecords","件。送信記録を確認してください。")+"</p>"):'';
- return top+banner+orphans+(list?`<section class="card return-cases"><h3>${ui("setting.returnOverview.postingRecordsToReview","確認が必要な送信記録")}　${issues.length}${unitCount()}</h3>${list}</section>`:'')+
+ const orphans=summary.orphan?("<p class=\"notice\">"+ui("setting.returnOverview.issuesWithoutASourceResponse","元回答のない問題")+gap())+Number(summary.orphan)+(ui("setting.returnOverview.checkThePostingRecords","件。送信記録を確認してください。")+"</p>"):'';
+ return top+banner+orphans+(list?`<section class="card return-cases"><h3>${ui("setting.returnOverview.postingRecordsToReview","確認が必要な送信記録")}${gap()}${issues.length}${unitCount()}</h3>${list}</section>`:'')+
  `<section class="card return-table"><h3>${ui("setting.returnOverview.feedbackByClass","クラス別の返却状況")}</h3>
  <table><thead><tr><th>${ui("setting.returnOverview.classAndResponseTab","クラス・回答タブ")}</th><th>${ui("setting.returnOverview.ungraded","未採点")}</th><th>${ui("setting.diagnostics.readyToPost","送信待ち")}</th><th>${ui("setting.returnOverview.returned","返却済み")}</th><th>${ui("setting.pageStatus.needsReview","要確認")}</th><th></th></tr></thead>
  <tbody>${rows}</tbody><tfoot><tr><th>${ui("setting.returnOverview.total","合計")}</th>${cells(summary)}<td></td></tr></tfoot></table></section>
  <details class="card" id="returnLog"><summary>${ui("setting.returnOverview.manualAndAutomaticRepairs","対応・自動修復の履歴")}</summary>${(data.recovery?.history||[]).map(x=>
- `<p class="return-log">${esc(returnTime(x.at))}　${esc(historyLabel(x))}　${ui("setting.returnOverview.feedbackPosts","送信シート")} ${Number(x.row)}${ui("setting.returnOverview.rows","行")}</p>`).join('')||("<p>"+ui("setting.returnOverview.noRecoveryHistoryYet","まだ復旧履歴はありません。")+"</p>")}</details>`;
+ `<p class="return-log">${esc(returnTime(x.at))}${gap()}${esc(historyLabel(x))}${gap()}${ui("setting.returnOverview.feedbackPosts","送信シート")} ${Number(x.row)}${ui("setting.returnOverview.rows","行")}</p>`).join('')||("<p>"+ui("setting.returnOverview.noRecoveryHistoryYet","まだ復旧履歴はありません。")+"</p>")}</details>`;
 }
 function renderMaintenance(){
  return '<section class="return-dash">'+renderReturnOverview()+
@@ -1246,15 +1247,15 @@ async function recoveryAction(action,index){
  if(action==='class'){
    const tab=data.overview.tabs[index];
    showReturnDialog(tab.className,`<p class="help">${esc(tab.label)}</p><div class="stats">${stat(ui("setting.returnOverview.ungraded","未採点"),tab.ungraded)+stat(ui("setting.diagnostics.readyToPost","送信待ち"),tab.waiting)+stat(ui("setting.returnOverview.returned","返却済み"),tab.returned)+stat(ui("setting.pageStatus.needsReview","要確認"),tab.review)}</div>`+
-     (tab.reasons.map(r=>`<p class="return-log">${esc(reasonText(r))}　${Number(r.count)}${unitCount()}</p>`).join('')||("<p>"+ui("setting.recoveryAction.noResponsesNeedReview","確認が必要な回答はありません。")+"</p>")),
+     (tab.reasons.map(r=>`<p class="return-log">${esc(reasonText(r))}${gap()}${Number(r.count)}${unitCount()}</p>`).join('')||("<p>"+ui("setting.recoveryAction.noResponsesNeedReview","確認が必要な回答はありません。")+"</p>")),
      sheetButton('send',ui("setting.returnOverview.feedbackPosts","送信シート"))+sheetButton('errors',ui("setting.maintenance.errorHistory","エラー履歴")));
    return;
  }
  if(action==='open'){
    if(!item||!['unknown','record','verify'].includes(item.kind))return;
-   const title=item.className+'　'+item.name,link='https://classroom.google.com/';
-   showReturnDialog(ui("setting.recoveryAction.checkPost","投稿結果の確認"),`<h3>${esc(title)}</h3><p>${esc(item.email)}　${esc(returnSource(item))}　${esc(returnTime(item.at))}</p>
-     <div class="return-body"><b>${ui("setting.recoveryAction.plannedMessage","送信予定だった内容")}</b><p>${esc(item.name)}さんへ(個別メッセージ)\n\n${esc(item.body)}</p></div>
+   const title=item.className+gap()+item.name,link='https://classroom.google.com/';
+   showReturnDialog(ui("setting.recoveryAction.checkPost","投稿結果の確認"),`<h3>${esc(title)}</h3><p>${esc(item.email)}${gap()}${esc(returnSource(item))}${gap()}${esc(returnTime(item.at))}</p>
+     <div class="return-body"><b>${ui("setting.recoveryAction.plannedMessage","送信予定だった内容")}</b><p>${esc(item.postText??item.body)}</p></div>
      <p>${item.kind==="unknown"?ui("setting.checkPost","Classroom に投稿されたか確認してください。自動では再送しません。今は確認できない場合は「保留にする」を選び、後で「管理 → 投稿を確認」から再開します。"):(item.kind==="verify"?ui("setting.recoveryAction.aPostIDExistsIf","投稿IDがあります。保留にすると次回の定時送信で再照合します。")+" ":"")+ui("setting.reviewRecord","Classroom で宛先と本文を確認します。投稿がある場合だけ記録を修正します。今は「保留にする」で閉じ、後で「管理 → 投稿を確認」から再開できます。")}</p>
      <a id="returnClassroom" href="${link}" target="_blank" rel="noopener">${ui("setting.recoveryAction.checkClassroom","Classroomで確認 ↗")}</a>`,
      recoveryButton(ui("setting.recoveryAction.decideLater","保留にする"),'close')+(item.kind==='verify'?recoveryButton(ui("setting.recoveryAction.recheckAllPostIDs","全件の投稿IDを再照合"),'check'):'')+recoveryButton(ui("setting.markPosted","投稿済みとして記録する"),'sent',index)+
@@ -1272,7 +1273,7 @@ async function recoveryAction(action,index){
  if(action!=='check'){
    const send=action==='resend';
    $('returnDialog').close();
-   const prompt=[item.className+'　'+item.name+'　'+item.email,returnSource(item),item.body,
+   const prompt=[item.className+gap()+item.name+gap()+item.email,returnSource(item),item.postText??item.body,
      send?ui("setting.resendHint","Classroom に投稿がないと確認した場合のみ実行してください。"):ui("setting.markPostedHint","Classroom に投稿がある場合だけ選んでください。生徒には再送しません。")].join('\n\n');
    if(!await confirmAction(send?ui("setting.recoveryAction.resendThisPostOnly","この1件を再送しますか？"):ui("setting.recoveryAction.markAsPosted","投稿済みとして記録しますか？"),prompt,send?ui("setting.resend","この1件だけ再送"):ui("setting.markPosted","投稿済みとして記録する")))return;
    request.row=item.row;request.revision=item.revision;
@@ -1285,7 +1286,7 @@ async function recoveryAction(action,index){
      status(ui("setting.recoveryAction.couldnTConfirmTheRecovery","復旧結果を確認できませんでした。情報更新してから状態を確認してください。")+error.message,'error');return;
    }
    try{await refresh(false);status(result.message,result.status==='success'?'success':result.status==='error'?'error':'warning');}
-   catch(error){status(result.message+("　"+ui("setting.recoveryAction.couldnTReloadSelectRefresh","画面の更新に失敗しました。情報更新してください。")),'error');}
+   catch(error){status(result.message+(gap()+ui("setting.recoveryAction.couldnTReloadSelectRefresh","画面の更新に失敗しました。情報更新してください。")),'error');}
  });
 }
 function renderSettings(){
@@ -1325,8 +1326,8 @@ function readCurrent(){
 }
 function formatSourceLine(source){if(!source||typeof source!=='object')return String(source||'');return String(source.url||source.id||'')+(source.courseId?' | '+source.courseId:'');}
 function parseSourceLine(line){const match=String(line).trim().match(/^(.+?)\s*\|\s*([A-Za-z0-9_-]+)\s*$/);return match?{url:match[1].trim(),courseId:match[2]}:{url:String(line).trim()};}
-function updateDirtyStatus(){const sections=dirtySections().map(id=>steps.find(s=>s.id===id).title);if(publicationDirty())sections.push(ui("setting.postMaterials","資料を投稿"));$('draftStatus').removeAttribute?.('data-copy');$('draftStatus').textContent=sections.length?ui("setting.updateDirtyStatus.unsaved","未保存：")+sections.join('、')+ui("setting.updateDirtyStatus.inputIsKeptWhenSwitching","（画面の切り替え・状態の更新でも入力を保持）"):ui("setting.updateDirtyStatus.showingSavedSettings","保存済みの設定を表示しています");}
-function requireSaved(except){const pending=dirtySections().filter(s=>s!==except);if(pending.length){status(ui("setting.requireSaved.saveTheseStepsFirstOr","先に未保存の手順を保存するか「入力を戻す」を選んでください：")+pending.map(id=>steps.find(s=>s.id===id).title).join('、')+("\n"+ui("setting.requireSaved.yourInputIsStillHere","入力内容は保持しています。")),'error');return false;}return true;}
+function updateDirtyStatus(){const sections=dirtySections().map(id=>steps.find(s=>s.id===id).title);if(publicationDirty())sections.push(ui("setting.postMaterials","資料を投稿"));$('draftStatus').removeAttribute?.('data-copy');$('draftStatus').textContent=sections.length?ui("setting.updateDirtyStatus.unsaved","未保存：")+sections.join(english()?', ':'、')+ui("setting.updateDirtyStatus.inputIsKeptWhenSwitching","（画面の切り替え・状態の更新でも入力を保持）"):ui("setting.updateDirtyStatus.showingSavedSettings","保存済みの設定を表示しています");}
+function requireSaved(except){const pending=dirtySections().filter(s=>s!==except);if(pending.length){status(ui("setting.requireSaved.saveTheseStepsFirstOr","先に未保存の手順を保存するか「入力を戻す」を選んでください：")+pending.map(id=>steps.find(s=>s.id===id).title).join(english()?', ':'、')+("\n"+ui("setting.requireSaved.yourInputIsStillHere","入力内容は保持しています。")),'error');return false;}return true;}
 async function refresh(initial,adminData){
  state.formsStale=true;
  state.headersRevision=null;
@@ -1367,7 +1368,7 @@ async function saveWithColumns(sections,revision,single){
   });
   const planned=Array.from(new Set([...create,...info.outputs,...info.known.filter(h=>info.missing[h])]));
   const extra=info.outputs.filter(h=>!create.includes(h)&&!info.known.includes(h));
-  if(planned.length&&!await confirmAction(ui("setting.saveWithColumns.reviewColumnsToAdd","追加する列を確認"),planned.join('、')+'\n'+(info.count?ui("setting.saveWithColumns.across","全")+classCount(info.count)+ui("setting.addMissing","の不足分を追加します。"):ui("setting.saveWithColumns.theseColumnsWillBeAdded","今後作成するフォームの回答タブに追加します。"))+ui("setting.saveWithColumns.existingResponsesAndGradesAre","既存の回答と採点値は保持します。"),ui("setting.saveWithColumns.save","保存する")))return;
+  if(planned.length&&!await confirmAction(ui("setting.saveWithColumns.reviewColumnsToAdd","追加する列を確認"),planned.join(english()?', ':'、')+'\n'+(info.count?ui("setting.saveWithColumns.across","全")+classCount(info.count)+ui("setting.addMissing","の不足分を追加します。"):ui("setting.saveWithColumns.theseColumnsWillBeAdded","今後作成するフォームの回答タブに追加します。"))+ui("setting.saveWithColumns.existingResponsesAndGradesAre","既存の回答と採点値は保持します。"),ui("setting.saveWithColumns.save","保存する")))return;
   args.push({revision:info.revision,create:create.concat(extra)});
  }
  try{
@@ -1428,7 +1429,7 @@ async function configureSchedule(stop){
  const recipients=state.data.config.reminderTo||[];
  if(!stop&&schedule.reminderEnabled&&!recipients.length){status(ui("setting.configureSchedule.saveRecipientsInResponsesAnd","回答先と通知先で通知先を登録してください。"),'error');return;}
  if(!stop&&(schedule.importHour>=schedule.deliveryHour||schedule.reminderEnabled&&schedule.deliveryHour>=schedule.reminderHour)){status(ui("setting.configureSchedule.schedulePreparationFirstThenPosting","準備、送信、通知の順に時間帯を設定してください。"),'error');return;}
- const summary=stop?(ui("setting.configureSchedule.thisStopsManagedAutomationCreated","このアカウントが作成した管理対象の自動実行を停止します。")+"\n")+(a.legacyCount?(ui("setting.configureSchedule.legacyTriggers","以前の処理のトリガー")+" ")+a.legacyCount+(" "+ui("setting.configureSchedule.willAlsoBeRemoved","件も削除します。")+"\n"):'')+ui("setting.configureSchedule.otherTriggersAndAccountsAre","他の用途や別アカウントのトリガーは対象外です。"): (ui("setting.configureSchedule.dailyJST","毎日・日本時間")+"\n"+ui("setting.configureSchedule.prepareFeedback","送信データの準備："))+schedule.importHour+(ui("setting.automation.jstWithinTheHour","時台")+"\n"+ui("setting.configureSchedule.postToStudents","生徒への送信："))+schedule.deliveryHour+(ui("setting.automation.jstWithinTheHour","時台")+"\n")+(schedule.reminderEnabled?ui("setting.configureSchedule.emailReminders","定期メール：")+schedule.reminderHour+(ui("setting.automation.jstWithinTheHour","時台")+"　")+recipients.join('、')+'\n':(ui("setting.configureSchedule.emailRemindersOff","定期メール：オフ")+"\n"))+(a.legacyCount?(ui("setting.configureSchedule.legacyTriggers","以前の処理のトリガー")+" ")+a.legacyCount+(" "+ui("setting.configureSchedule.willBeRemovedWhenSwitching","件を削除して切り替えます。")+"\n"):'')+ui("setting.configureSchedule.onceStartedFeedbackIsPosted","開始後は生徒へ自動的に送信されます。");
+ const summary=stop?(ui("setting.configureSchedule.thisStopsManagedAutomationCreated","このアカウントが作成した管理対象の自動実行を停止します。")+"\n")+(a.legacyCount?(ui("setting.configureSchedule.legacyTriggers","以前の処理のトリガー")+" ")+a.legacyCount+(" "+ui("setting.configureSchedule.willAlsoBeRemoved","件も削除します。")+"\n"):'')+ui("setting.configureSchedule.otherTriggersAndAccountsAre","他の用途や別アカウントのトリガーは対象外です。"): (ui("setting.configureSchedule.dailyJST","毎日・日本時間")+"\n"+ui("setting.configureSchedule.prepareFeedback","送信データの準備："))+schedule.importHour+(ui("setting.automation.jstWithinTheHour","時台")+"\n"+ui("setting.configureSchedule.postToStudents","生徒への送信："))+schedule.deliveryHour+(ui("setting.automation.jstWithinTheHour","時台")+"\n")+(schedule.reminderEnabled?ui("setting.configureSchedule.emailReminders","定期メール：")+schedule.reminderHour+(ui("setting.automation.jstWithinTheHour","時台")+gap())+recipients.join(english()?', ':'、')+'\n':(ui("setting.configureSchedule.emailRemindersOff","定期メール：オフ")+"\n"))+(a.legacyCount?(ui("setting.configureSchedule.legacyTriggers","以前の処理のトリガー")+" ")+a.legacyCount+(" "+ui("setting.configureSchedule.willBeRemovedWhenSwitching","件を削除して切り替えます。")+"\n"):'')+ui("setting.configureSchedule.onceStartedFeedbackIsPosted","開始後は生徒へ自動的に送信されます。");
  const impact=stop?"":"\n"+ui("setting.automationImpact","定期メールだけの利用はできません。毎日、生徒への返却準備と送信も行います。");
  if(!await confirmAction(stop?ui("setting.configureSchedule.stopAutomation","自動実行を停止する"):a.enabled?ui("setting.configureSchedule.updateAutomation","自動実行の時間帯を変更する"):ui("setting.configureSchedule.startAutomation","自動実行を開始する"),summary+impact,stop?ui("setting.configureSchedule.stop","停止する"):a.enabled?ui("setting.automation.updateAutomation","自動実行を更新"):ui("setting.automation.startAutomation","自動実行を開始")))return;
  await task(async()=>{
@@ -1518,7 +1519,7 @@ function defaultFormDraft(){
  const d=state.forms&&state.forms.defaults||{};
  const records=(state.forms&&state.forms.records||[]).filter(r=>r.kind==='form'&&r.input&&!r.settingsUpdate),latest=records.slice().sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')))[0],saved=latest&&latest.input||{};
  const labels=copy(saved.labels||{});records.filter(r=>latest&&r.jobId===latest.jobId).forEach(r=>{if(r.courseId&&r.label)labels[r.courseId]=r.label;});
- return {templateId:d.templateUrl||saved.templateId||'',folderId:saved.folderId||'',titlePattern:saved.titlePattern||d.titlePattern||'{class_label} 授業の振り返り',materialTitlePattern:saved.materialTitlePattern||d.titlePattern||'{class_label} 授業の振り返り',description:saved.description||'',prefix:saved.prefix||'フォーム回答',emailHeader:saved.emailHeader||d.emailHeader||'メールアドレス',nameHeader:saved.nameHeader||d.nameHeader||'名前',statusHeader:d.statusHeader||'送信状態',domains:(saved.policy&&saved.policy.domains||[]).join(', '),emails:(saved.policy&&saved.policy.emails||[]).join(', '),additionalColumns:[],labels:labels,verifiedEmailConfirmed:false};
+ return {templateId:d.templateUrl||saved.templateId||'',folderId:saved.folderId||'',titlePattern:saved.titlePattern||d.titlePattern||ui("setting.newReflection","{class_label} 授業の振り返り"),materialTitlePattern:saved.materialTitlePattern||d.titlePattern||ui("setting.newReflection","{class_label} 授業の振り返り"),description:saved.description||'',prefix:saved.prefix||d.prefix||ui("setting.newResponses","フォーム回答"),emailHeader:saved.emailHeader||d.emailHeader||ui("setting.newEmail","メールアドレス"),nameHeader:saved.nameHeader||d.nameHeader||ui("setting.newName","名前"),statusHeader:d.statusHeader||ui("setting.newStatus","送信状態"),domains:(saved.policy&&saved.policy.domains||[]).join(', '),emails:(saved.policy&&saved.policy.emails||[]).join(', '),additionalColumns:[],labels:labels,verifiedEmailConfirmed:false};
 }
 function editableFormSettingsRecord(r){return r.kind==='form'&&r.input&&r.input.policy&&['registered','published','scheduled','draft','deleted'].includes(r.stage)&&!r.formUpdate&&!r.columnSetup&&!r.settingsUpdate;}
 function startFormSettingsEdit(r){
@@ -1572,7 +1573,7 @@ function formRecordButton(label,action,r){return button(label,'data-form-command
 function materialSettingsDraft(r){
  state.materialDrafts=state.materialDrafts||{};
  if(!state.materialDrafts[r.id]){
-  const base={materialTitlePattern:r.input&&r.input.materialTitlePattern||r.input&&r.input.titlePattern||'{class_label} 授業の振り返り',description:r.input&&r.input.description||'',topicName:r.input&&r.input.topicName||''};
+  const base={materialTitlePattern:r.input&&r.input.materialTitlePattern||r.input&&r.input.titlePattern||ui("setting.newReflection","{class_label} 授業の振り返り"),description:r.input&&r.input.description||'',topicName:r.input&&r.input.topicName||''};
   state.materialDrafts[r.id]={...base,topicChange:false,base:copy(base),revision:r.revision};
  }
  return state.materialDrafts[r.id];
@@ -1603,7 +1604,7 @@ function settingChanges(p){
 }
 function materialTopicSummary(changes,preview){
  if(changes.topicChange!==true)return ui("setting.materialTopicSummary.keepExistingTopic","変更しない（既存のまま）");
- const detail=(preview.targets||[]).flatMap(p=>settingChanges(p).filter((_,i)=>p.changeFields?.[i]==='topicName').map(text=>(p.label||p.id)+'：'+text));
+ const detail=(preview.targets||[]).flatMap(p=>settingChanges(p).filter((_,i)=>p.changeFields?.[i]==='topicName').map(text=>(p.label||p.id)+(english()?': ':'：')+text));
  return (changes.topicName||ui("setting.materialTopicSummary.noneRemoveAssignedTopic","（なし・登録済みのトピックを解除）"))+(detail.length?'\n'+detail.join('\n'):'');
 }
 function materialSettingsReady(r){return r.materialSettingsSaved!==false&&!materialSettingsDirty(r);}
@@ -1632,7 +1633,7 @@ function readMaterialSettingsDrafts(){
 function batchMaterialSettingsTargets(){return (state.forms&&state.forms.records||[]).filter(editableFormSettingsRecord).reverse();}
 function batchMaterialSettingsDraft(){
  if(!state.batchMaterialDraft){
-  const targets=batchMaterialSettingsTargets(),first=targets[0],common=targets.find(r=>r.materialSettingsBaseline),d=common?common.materialSettingsBaseline:first?materialSettingsDraft(first):{materialTitlePattern:'{class_label} 授業の振り返り',description:''};
+  const targets=batchMaterialSettingsTargets(),first=targets[0],common=targets.find(r=>r.materialSettingsBaseline),d=common?common.materialSettingsBaseline:first?materialSettingsDraft(first):{materialTitlePattern:ui("setting.newReflection","{class_label} 授業の振り返り"),description:''};
   state.batchMaterialDraft={materialTitlePattern:d.materialTitlePattern,description:d.description,topicName:d.topicName||'',topicChange:false};
  }
  if(!state.batchMaterialBaseline)state.batchMaterialBaseline=copy(state.batchMaterialDraft);
@@ -1656,10 +1657,10 @@ async function refreshMaterialTopics(){
 }
 function missingMaterialTopicsSummary(preview){
  const missing=Array.from(new Map((preview.targets||[]).filter(p=>p.missingTopic).map(p=>[p.missingTopic.courseId,p.missingTopic])).values());
- return missing.length?("\n\n"+ui("setting.missingMaterialTopicsSummary.classesMissingThisTopic","同名トピックがないクラス：")+"\n")+missing.map(t=>(t.className||t.courseId)+'：'+t.name).join('\n')+("\n"+ui("setting.missingMaterialTopicsSummary.turretWillCreateTheSame","上記のクラスに同名トピックを作成して反映します。")):'';
+ return missing.length?("\n\n"+ui("setting.missingMaterialTopicsSummary.classesMissingThisTopic","同名トピックがないクラス：")+"\n")+missing.map(t=>(t.className||t.courseId)+(english()?': ':'：')+t.name).join('\n')+("\n"+ui("setting.missingMaterialTopicsSummary.turretWillCreateTheSame","上記のクラスに同名トピックを作成して反映します。")):'';
 }
 function remoteMaterialDifferencesSummary(preview){
- const differences=(preview.targets||[]).flatMap(p=>settingChanges(p).filter((_,i)=>['remoteTitle','remoteBody'].includes(p.changeFields?.[i])).map(text=>(p.label||p.id)+'：'+text));
+ const differences=(preview.targets||[]).flatMap(p=>settingChanges(p).filter((_,i)=>['remoteTitle','remoteBody'].includes(p.changeFields?.[i])).map(text=>(p.label||p.id)+(english()?': ':'：')+text));
  return differences.length?("\n\n"+ui("setting.remoteMaterialDifferencesSummary.textDifferencesInClassroom","Classroom側の文面の差分：")+"\n")+differences.join('\n'):'';
 }
 function batchMaterialSaveStatus(){
@@ -1669,7 +1670,7 @@ function batchMaterialSaveStatus(){
 function requireMaterialSettings(records){
  const pending=records.filter(r=>!materialSettingsReady(r));
  if(!pending.length)return true;
- status(ui("setting.requireMaterialSettings.selectTheseClassesAndChoose","先に対象のクラスを選択して「設定を保存」を押してください：")+pending.map(r=>r.label||r.className||r.id).join('、'),'error');return false;
+ status(ui("setting.requireMaterialSettings.selectTheseClassesAndChoose","先に対象のクラスを選択して「設定を保存」を押してください：")+pending.map(r=>r.label||r.className||r.id).join(english()?', ':'、'),'error');return false;
 }
 function updateMaterialSettingsControls(){
  if(!state.forms)return;
@@ -1709,7 +1710,7 @@ function scheduleDisplay(value){
  if(!value)return ui("setting.diagnostics.notSet","未設定");
  const local=scheduleIsoToInput(value);if(!local)return ui("setting.scheduleInputToIso.invalidDateOrTime","日時が不正です。");
  const weekday=weekdays()[new Date(Date.parse(value)+9*3600000).getUTCDay()];
- return local.slice(0,10)+'（'+weekday+'） '+local.slice(11)+ui("setting.scheduleDisplay.jst","（日本時間）");
+ return local.slice(0,10)+(english()?' (':'（')+weekday+(english()?') ':'） ')+local.slice(11)+ui("setting.scheduleDisplay.jst","（日本時間）");
 }
 function scheduleInputPreview(value){
  if(!value)return ui("setting.diagnostics.notSet","未設定");
@@ -1862,7 +1863,7 @@ function publicationValues(record) {
  const input=record.input||{},active=['scheduled','published'].includes(record.stage);
  const dates=active?record:publishingSettings(record);
  return {
-  title:input.materialTitlePattern||record.materialTitle||input.titlePattern||'{class_label} 授業の振り返り',
+  title:input.materialTitlePattern||record.materialTitle||input.titlePattern||ui("setting.newReflection","{class_label} 授業の振り返り"),
   body:input.description||'',topic:input.topicName||'',
   pub:scheduleIsoToInput(record.stage==='published'?record.publishedAt||record.postedAt:dates.scheduledTime),
   start:scheduleIsoToInput(dates.opensAt),end:scheduleIsoToInput(dates.closesAt)
@@ -2080,7 +2081,7 @@ dialog{width:min(585px,calc(100vw - var(--space-4) * 2));padding:0}
  const controller=new AbortController(),signal=controller.signal;
  state.disposePublication=()=>controller.abort();
  const labels=publicationLabels, picked=()=>rows.filter(r=>r.pick&&!r.locked);
- const names=a=>a.map(r=>r.name).join('、');
+ const names=a=>a.map(r=>r.name).join(english()?', ':'、');
  const topics=(state.materialTopics?.topics||[]).map(t=>t.name);
  const eligible=r=>['registered','draft'].includes(r.record.stage);
  const needsSave=r=>changed(r)||r.record.materialSettingsSaved===false;
@@ -2090,7 +2091,7 @@ Object.assign(paths,{undo:'M9 5 3 11l6 6M3 11h12a6 6 0 0 1 6 6v2',doc:'M5 3h10l4
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path style="stroke-width:'+(k==='dots'?3.7:1.8)+'" d="'+paths[k]+'"/></svg>';
 root.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
 const time=()=>scheduleIsoToInput(new Date().toISOString());
-const fmt=v=>v?Number(v.slice(5,7))+'/'+Number(v.slice(8,10))+'（'+weekdays()[new Date(v.slice(0,10)).getUTCDay()]+'）'+v.slice(11):'';
+const fmt=v=>v?Number(v.slice(5,7))+'/'+Number(v.slice(8,10))+(english()?' (':'（')+weekdays()[new Date(v.slice(0,10)).getUTCDay()]+(english()?')':'）')+v.slice(11):'';
 const stamp=(s,stage)=>'<span class="pill '+s+'">'+icon(({wait:'wait',later:'clock',done:'done'})[s])+({wait:stage==='deleted'?ui("setting.mountPublicationBoard.deleted","削除済み"):stage==='draft'?ui("setting.mountPublicationBoard.scheduleCanceled","予約解除"):ui("setting.mountPublicationBoard.notPosted","未投稿"),later:ui("setting.managedStage.scheduled","予約済み"),done:ui("setting.managedStage.posted","投稿済み")})[s]+'</span>';
 let t;
 function notify(msg){clearTimeout(t);$('toast').textContent=msg;$('toast').hidden=false;t=setTimeout(()=>$('toast').hidden=true,3300)}
@@ -2101,7 +2102,7 @@ function dialog(title,body,label,run,back=ui("setting.mountPublicationBoard.canc
  if(!$('modal').open)$('modal').showModal();
  $('modal').scrollTop=0
 }
-const targets=a=>("<div class=\"target\">"+ui("setting.mountPublicationBoard.target","対象")+"　")+esc(names(a))+'</div>';
+const targets=a=>("<div class=\"target\">"+ui("setting.mountPublicationBoard.target","対象")+gap())+esc(names(a))+'</div>';
 
 const display=(k,v)=>['pub','start','end'].includes(k)?fmt(v)||({pub:ui("setting.mountPublicationBoard.postNow","今すぐ投稿"),start:ui("setting.mountPublicationBoard.atPublication","公開と同時"),end:ui("setting.mountPublicationBoard.noClosingTime","終了なし")})[k]:v||(k==='topic'?ui("setting.mountPublicationBoard.notSpecified","指定なし"):ui("setting.mountPublicationBoard.blank","（空欄）"));
 function badges(r){
@@ -2123,7 +2124,7 @@ function content(r){
 }
 function cell(r,k){
  const value=esc(display(k,r[k])),name=labels[k];
- return '<button class="cell '+k+(dirty(r,k)?' changed':'')+'" data-k="'+k+'" aria-label="'+esc(r.name)+' '+name+(ui("setting.cell.edit","を編集")+"\" title=\"")+name+'　'+value+'">'+(k==='topic'?icon('folder'):'')+'<span>'+value+'</span>'+icon(k==='topic'?'down':'calendar')+'</button>'
+ return '<button class="cell '+k+(dirty(r,k)?' changed':'')+'" data-k="'+k+'" aria-label="'+esc(r.name)+' '+name+(ui("setting.cell.edit","を編集")+"\" title=\"")+name+gap()+value+'">'+(k==='topic'?icon('folder'):'')+'<span>'+value+'</span>'+icon(k==='topic'?'down':'calendar')+'</button>'
 }
 function dates(start,end){
  return ("<div class=\"pairline\"><small>"+ui("setting.dates.open","開始")+"</small>")+start+("</div><div class=\"pairline\"><small>"+ui("setting.dates.close","終了")+"</small>")+end+'</div>'
@@ -2141,8 +2142,8 @@ const observer=new ResizeObserver(([entry])=>host.style.setProperty('--bar-heigh
 observer.observe(root.querySelector('.toolbar'));
 signal.addEventListener('abort',()=>observer.disconnect());
 function describe(step){
- const classes=[...new Set(step.map(c=>c.r.name))].join('、');
- const fields=[...new Set(step.map(c=>labels[c.key]))].join('・');
+ const classes=[...new Set(step.map(c=>c.r.name))].join(english()?', ':'、');
+ const fields=[...new Set(step.map(c=>labels[c.key]))].join(english()?' / ':'・');
  return classes+ui("setting.content.suffix","の")+fields;
 }
 $('undo').onclick=()=>{
@@ -2152,7 +2153,7 @@ $('undo').onclick=()=>{
 function bulkCell(k,disabled=false){
  const set=k in batch, name=labels[k];
  const val=disabled?ui("setting.bulkCell.published","公開済み"):set?display(k,batch[k]):k==='topic'?ui("setting.page.topic","トピック"):ui("setting.bulkCell.noChange","変更しない");
- return '<button class="cell '+k+(set?' has':'')+'" data-k="'+k+'" '+(disabled?'disabled':'')+(" aria-label=\""+ui("setting.bulkCell.bulkEdit","まとめて"))+name+(ui("setting.cell.edit","を編集")+"\" title=\"")+name+'　'+esc(val)+'">'+(k==='topic'?icon('folder'):'')+'<span>'+esc(val)+'</span>'+icon(disabled?'lock':k==='topic'?'down':'calendar')+'</button>'
+ return '<button class="cell '+k+(set?' has':'')+'" data-k="'+k+'" '+(disabled?'disabled':'')+(" aria-label=\""+ui("setting.bulkCell.bulkEdit","まとめて"))+name+(ui("setting.cell.edit","を編集")+"\" title=\"")+name+gap()+esc(val)+'">'+(k==='topic'?icon('folder'):'')+'<span>'+esc(val)+'</span>'+icon(disabled?'lock':k==='topic'?'down':'calendar')+'</button>'
 }
 function sync(typing=false){
  const previous=undoStack.at(-1);
@@ -2252,8 +2253,8 @@ function calendar(b,a,k){
  if(k==='start'&&!value&&a.length===1&&a[0].pub>time())date=a[0].pub.slice(0,10);
  let hasDay=same;
  let month=new Date(date.slice(0,7)+'-01T00:00Z');
- const title=(a.bulk&&k==='pub'&&a.length<picked().length?ui("setting.calendar.unpublished","公開前の")+classCount(a.length):a.length===1?a[0].name:classCount(a.length))+'　'+labels[k];
- openPop(b,'<div class="row"><b>'+esc(title)+("</b><button class=\"plain\" id=\"closePop\" aria-label=\""+ui("common.close","閉じる")+"\">")+icon('x')+'</button></div>'+(special?'<label class="option"><input id="link" type="checkbox" '+(same&&!value?'checked':'')+'>'+linked+'</label>':'')+("<div class=\"row\"><button class=\"plain\" id=\"prev\" aria-label=\""+ui("setting.calendar.previousMonth","前の月")+"\">")+icon('left')+("</button><strong id=\"month\"></strong><button class=\"plain\" id=\"forward\" aria-label=\""+ui("setting.calendar.nextMonth","次の月")+"\">")+icon('right')+("</button></div><div id=\"grid\"></div><div class=\"row\"><button class=\"link\" id=\"today\">"+ui("setting.calendar.today","今日")+"</button><label>"+ui("setting.calendar.time","時刻")+"　<input id=\"hour\" type=\"time\" value=\"")+(value?value.slice(11):k==='end'?'17:00':k==='start'&&a.length===1&&a[0].pub>time()?a[0].pub.slice(11):'09:00')+("\"></label></div><div id=\"calerr\" role=\"alert\" class=\"err\"></div><div class=\"row timebar\"><b id=\"preview\"></b><button id=\"set\" class=\"primary\">"+ui("setting.calendar.done","決定")+"</button></div>"));
+ const title=(a.bulk&&k==='pub'&&a.length<picked().length?ui("setting.calendar.unpublished","公開前の")+classCount(a.length):a.length===1?a[0].name:classCount(a.length))+gap()+labels[k];
+ openPop(b,'<div class="row"><b>'+esc(title)+("</b><button class=\"plain\" id=\"closePop\" aria-label=\""+ui("common.close","閉じる")+"\">")+icon('x')+'</button></div>'+(special?'<label class="option"><input id="link" type="checkbox" '+(same&&!value?'checked':'')+'>'+linked+'</label>':'')+("<div class=\"row\"><button class=\"plain\" id=\"prev\" aria-label=\""+ui("setting.calendar.previousMonth","前の月")+"\">")+icon('left')+("</button><strong id=\"month\"></strong><button class=\"plain\" id=\"forward\" aria-label=\""+ui("setting.calendar.nextMonth","次の月")+"\">")+icon('right')+("</button></div><div id=\"grid\"></div><div class=\"row\"><button class=\"link\" id=\"today\">"+ui("setting.calendar.today","今日")+"</button><label>"+ui("setting.calendar.time","時刻")+gap()+"<input id=\"hour\" type=\"time\" value=\"")+(value?value.slice(11):k==='end'?'17:00':k==='start'&&a.length===1&&a[0].pub>time()?a[0].pub.slice(11):'09:00')+("\"></label></div><div id=\"calerr\" role=\"alert\" class=\"err\"></div><div class=\"row timebar\"><b id=\"preview\"></b><button id=\"set\" class=\"primary\">"+ui("setting.calendar.done","決定")+"</button></div>"));
  const auto=()=>$('link')?.checked;
  const preview=()=>{$('preview').textContent=auto()?linked:!hasDay?ui("setting.calendar.chooseDate","日付を選択"):$('hour').value?fmt(date+'T'+$('hour').value):ui("setting.calendar.enterTime","時刻を入力");$('calerr').textContent='';position()};
  function choose(d){hasDay=true;date=d;if($('link'))$('link').checked=false;draw()}
@@ -2297,7 +2298,7 @@ function writing(a){
 }
 function topicMenu(b,a){
  const choices=[...new Set([...topics,...a.map(r=>r.topic)])].filter(Boolean);
- menu(b,(ui("setting.page.topic","トピック")+"　")+(a.length===1?names(a):classCount(a.length)),[...['',...choices].map(t=>[t||ui("setting.mountPublicationBoard.notSpecified","指定なし"),()=>stage(a,{topic:t}),a.every(r=>r.topic===t)?'chosen':'']),[ui("setting.topicMenu.createTopic","＋ 新しいトピックを作成"),()=>{
+ menu(b,(ui("setting.page.topic","トピック")+gap())+(a.length===1?names(a):classCount(a.length)),[...['',...choices].map(t=>[t||ui("setting.mountPublicationBoard.notSpecified","指定なし"),()=>stage(a,{topic:t}),a.every(r=>r.topic===t)?'chosen':'']),[ui("setting.topicMenu.createTopic","＋ 新しいトピックを作成"),()=>{
  dialog(ui("setting.topicMenu.createTopic2","新しいトピックを作成"),targets(a)+("<label class=\"field\">"+ui("setting.topicMenu.topicName","トピック名")+"<input id=\"newTopic\" placeholder=\""+ui("setting.topicMenu.eGGeneExpression","例　遺伝情報の発現")+"\"></label><p class=\"help\">"+ui("setting.topicMenu.createdOnSaveOrPost","設定の保存または投稿の確定時に作成します。同名のトピックがあるクラスでは既存のものを使います。")+"</p>"),a.bulk?ui("setting.calendar.done","決定"):ui("setting.writing.applyToList","一覧に反映"),()=>{
  const topic=$('newTopic').value.trim();if(!topic||topic.length>100)throw inputError(ui("setting.topicMenu.enterToCharacters","1〜100文字のトピック名を入力してください。"));stage(a,{topic})
  })
@@ -2322,7 +2323,7 @@ function individual(b,r){
    try{await formCommand(op.value,rec.id)}catch(error){status(error.message||String(error),'error')}
   }])
  }
- menu(b,r.name+'　'+(r.conflict?ui("setting.individual.savedDataChanged","保存内容が更新されています"):managedStage(rec.stage)),options);
+ menu(b,r.name+gap()+(r.conflict?ui("setting.individual.savedDataChanged","保存内容が更新されています"):managedStage(rec.stage)),options);
  for(const [label,url] of [[ui("setting.badges.form","フォーム"),rec.formEditUrl],[ui("setting.individual.responsesAndGrades","回答・採点"),rec.responseSheetId!=null?state.forms.spreadsheetUrl+'#gid='+rec.responseSheetId:''],[ui("setting.individual.openPost","投稿を開く"),rec.postUrl]]){
   if(!/^https:\/\//.test(url||''))continue;
   const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;pop.appendChild(a);
@@ -2366,7 +2367,7 @@ $('batch').onclick=e=>{
     for(const [j,plan] of results.entries()){
      const job=part[j];
      if(plan.id!==job.id)throw inputError(ui("setting.submit.theSelectionNoLongerMatches","確認対象が一致しません。"));
-     if(plan.error)errors.push(byId.get(job.id).name+'：'+plan.error);
+     if(plan.error)errors.push(byId.get(job.id).name+(english()?': ':'：')+plan.error);
      else confirmed.push({...job,plan});
     }
    }
@@ -2375,16 +2376,16 @@ $('batch').onclick=e=>{
    const lines=confirmed.map(job=>{
     const r=byId.get(job.id),m=job.plan.material;
     const op=job.post?(r.pub?ui("setting.submit.schedulePost","予約投稿"):ui("setting.mountPublicationBoard.postNow","今すぐ投稿")):r.state==='wait'?ui("setting.mountPublicationBoard.saveSettings","設定を保存"):r.state==='later'?ui("setting.submit.updateScheduledMaterial","予約済みの資料を更新"):ui("setting.submit.updatePublishedSettings","公開中の設定を更新");
-    const details=[r.name+'　'+op];
+    const details=[r.name+gap()+op];
     if(job.post){
-     details.push(m?.title||r.record.materialTitle||r.title,r.body||ui("setting.diagnostics.emptyMessage","（本文なし）"),(ui("setting.page.topic","トピック")+"　")+(r.topic||ui("setting.mountPublicationBoard.notSpecified","指定なし")));
+     details.push(m?.title||r.record.materialTitle||r.title,r.body||ui("setting.diagnostics.emptyMessage","（本文なし）"),(ui("setting.page.topic","トピック")+gap())+(r.topic||ui("setting.mountPublicationBoard.notSpecified","指定なし")));
      if(r.record.formUrl)details.push(r.record.formUrl);
     }else{
      details.push(...settingChanges({...job.plan,changes:m?.changes}));
      if(!m?.changes?.length&&m)details.push(m.title||r.title);
     }
     if(m?.createTopic)details.push(ui("setting.submit.newTopicForThisClass","このクラスにトピックを新規作成：")+r.topic);
-    for(const key of ['pub','start','end'])if(job.post||dirty(r,key))details.push(labels[key]+'　'+(r[key]?scheduleDisplay(scheduleInputToIso(r[key])):display(key,'')));
+    for(const key of ['pub','start','end'])if(job.post||dirty(r,key))details.push(labels[key]+gap()+(r[key]?scheduleDisplay(scheduleInputToIso(r[key])):display(key,'')));
     return details.join('\n');
    });
    if(verify)lines.push(ui("setting.submit.checkThatTheSelectedForms","対象フォームでメールアドレスの収集が「確認済み」に設定されていることを確認してください。"));
@@ -2392,12 +2393,12 @@ $('batch').onclick=e=>{
    let done=0;
    try{
     for(let i=0;i<confirmed.length;i+=3){
-     status((ui("setting.submit.working","処理中")+"　")+i+' / '+classCount(confirmed.length));
+     status((ui("setting.submit.working","処理中")+gap())+i+' / '+classCount(confirmed.length));
      const part=confirmed.slice(i,i+3);
      const {results}=await rpc('runPublicationEdits',part,verify);
      for(const result of results){
       const r=byId.get(result.id);
-      if(result.error){errors.push(r.name+'：'+result.error);continue}
+      if(result.error){errors.push(r.name+(english()?': ':'：')+result.error);continue}
       const record=result.record;
       forget(r);r.base=publicationValues(record);Object.assign(r,r.base);
       r.pick=false;r.record=record;acceptPublishingRecord(record);done++;
@@ -2451,7 +2452,7 @@ function renderFormRecords(mode){
   return '<tr><td><strong>'+esc(r.kind==='form'?r.label:r.title)+'</strong><small>'+esc(r.kind==='form'?r.materialTitle:(ui("setting.returnOverview.individualFeedback","個別返却")+" ")+(r.postedAt?new Date(r.postedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}):''))+'</small>'+links+'</td><td><span class="form-status">'+esc(r.settingsUpdate?ui("setting.formRecords.settingsUpdateIncomplete","設定の更新途中"):r.formUpdate?ui("setting.formRecords.updateIncomplete","更新途中"):managedStage(r.stage))+'</span><small>'+esc(r.lastError?formProblem(r):'')+'</small>'+timing+(typeof r.accepting==='boolean'?("<small>"+ui("setting.formRecords.atLastCheck","最終確認時：回答受付"))+(r.accepting?ui("setting.formRecords.open","中"):ui("setting.formRecords.closed2","停止"))+'</small>':'')+'</td>'+'<td><div class="actions">'+actions+'</div></td></tr>';
  }).join('');
  const title=mode==='prepare'?ui("setting.formRecords.preparedForms","準備したフォーム"):ui("setting.formRecords.individualFeedbackHistory","個別返却の履歴");
- return '<section class="card"><div class="section-head"><h3>'+title+'</h3><span>'+records.length+(unitCount()+"</span></div><div class=\"form-entries\"><table class=\"form-table\"><thead><tr><th>"+ui("setting.mountPublicationBoard.target","対象")+"</th><th>"+ui("setting.mountPublicationBoard.status","状態")+"</th><th>"+ui("setting.formRecords.actions","操作")+"</th></tr></thead><tbody>")+rows+'</tbody></table></div>'+(mode==='returns'&&total>50?'<div class="actions">'+button(ui("setting.formRecords.previous","前の50件"),'data-form-command="previous-page"'+(!state.formPage?' disabled':''))+("<span>"+ui("setting.formRecords.feedback","返却")+" ")+(state.formPage*50+1)+'〜'+Math.min(total,state.formPage*50+50)+' / '+total+(unitCount()+"</span>")+button(ui("setting.formRecords.next","次の50件"),'data-form-command="next-page"'+((state.formPage+1)*50>=total?' disabled':''))+'</div>':'')+(!rows?("<p class=\"muted\">"+ui("setting.formRecords.noFormsCreatedYet","まだ作成履歴がありません。")+"</p>"):'')+'</section>';
+ return '<section class="card"><div class="section-head"><h3>'+title+'</h3><span>'+records.length+(unitCount()+"</span></div><div class=\"form-entries\"><table class=\"form-table\"><thead><tr><th>"+ui("setting.mountPublicationBoard.target","対象")+"</th><th>"+ui("setting.mountPublicationBoard.status","状態")+"</th><th>"+ui("setting.formRecords.actions","操作")+"</th></tr></thead><tbody>")+rows+'</tbody></table></div>'+(mode==='returns'&&total>50?'<div class="actions">'+button(ui("setting.formRecords.previous","前の50件"),'data-form-command="previous-page"'+(!state.formPage?' disabled':''))+("<span>"+ui("setting.formRecords.feedback","返却")+" ")+(state.formPage*50+1)+(english()?'–':'〜')+Math.min(total,state.formPage*50+50)+' / '+total+(unitCount()+"</span>")+button(ui("setting.formRecords.next","次の50件"),'data-form-command="next-page"'+((state.formPage+1)*50>=total?' disabled':''))+'</div>':'')+(!rows?("<p class=\"muted\">"+ui("setting.formRecords.noFormsCreatedYet","まだ作成履歴がありません。")+"</p>"):'')+'</section>';
 }
 function renderOperationCopy(){return (state.bootstrap&&state.bootstrap.canCopyOperation?("<details id=\"operationCopyDetails\" class=\"card web-copy\"><summary>"+ui("setting.operationCopy.copyForNextTerm","次の期間用に複製"))+helpButton(ui("setting.operationCopy.copyForNextTerm","次の期間用に複製"),ui("setting.operationCopy.copiesRostersAndExportsSettings","名簿を複製し、設定JSONを出力します。複製先でJSONを読み込み、Webデプロイと自動実行を設定してください。"))+("</summary><label for=\"copyName\">"+ui("setting.operationCopy.newSpreadsheetName","新しい運用名")+"</label><input id=\"copyName\"><label for=\"copyFolder\">"+ui("setting.forms.destinationFolderURL","保存先フォルダURL")+"</label><input id=\"copyFolder\"><div class=\"actions\">")+button(ui("setting.operationCopy.reviewCopy","複製内容を確認"),'data-form-command="copy-operation"')+'</div></details>':'');}
 function renderReturnHistory(){
@@ -2550,7 +2551,7 @@ async function registerAllPublishingSettings(){
   if(scheduledTime&&closesAt&&Date.parse(closesAt)<=Date.parse(scheduledTime))throw inputError(ui("setting.registerAllPublishingSettings.closeResponsesAfterScheduledPublication","受付終了日時は資料の公開予定より後にしてください。"));
   if([scheduledTime,closesAt].some(value=>value&&Date.parse(value)<=Date.now()))throw inputError(ui("setting.validatePublishingDates.enterAFutureDateAnd","未来の日時を入力してください。"));
  }catch(error){status(error.message,'error');return;}
- const targetIds=batchMaterialSettingsTargets().map(r=>r.id),labels=batchMaterialSettingsTargets().map(r=>r.label||r.className||r.id).join('、');
+ const targetIds=batchMaterialSettingsTargets().map(r=>r.id),labels=batchMaterialSettingsTargets().map(r=>r.label||r.className||r.id).join(english()?', ':'、');
  if(!targetIds.length){status(ui("setting.registerAllPublishingSettings.noEligibleForms","登録できる対象がありません。"),'error');return;}
  const changes={...(scheduledTime?{scheduledTime}:{}),...(closesAt?{closesAt}:{})};
  try{validatePublishingDates(batchMaterialSettingsTargets(),changes);}catch(error){status(error.message,'error');return;}
@@ -2583,7 +2584,7 @@ async function formCommand(action,id,registration){
    if(batch&&!raw){status(ui("setting.formCommand.enterTimesToApplyBlank","一括登録する日時を入力してください。空欄は変更しません。"),'error');return;}
    const changes={[field]:raw?scheduleInputToIso(raw):''};validatePublishingDates(targets,changes);
    const versions=JSON.stringify(targets.map(r=>[r.id,r.revision]));
-   if(!await confirmAction(ui("setting.formCommand.saveTimes","日時を保存"),targets.map(r=>r.label||r.id).join('、')+'\n'+(publish?ui("setting.registerAllPublishingSettings.materialPublication","資料の公開日時："):ui("setting.formCommand.closeResponses","受付終了日時："))+scheduleDisplay(changes[field])+("\n"+ui("setting.formCommand.savesTimesPerClassWithout","各クラスの個別設定へ保存します。投稿・受付開始・終了タイマーの有効化は行いません。")),ui("setting.formCommand.save","保存")))return;
+   if(!await confirmAction(ui("setting.formCommand.saveTimes","日時を保存"),targets.map(r=>r.label||r.id).join(english()?', ':'、')+'\n'+(publish?ui("setting.registerAllPublishingSettings.materialPublication","資料の公開日時："):ui("setting.formCommand.closeResponses","受付終了日時："))+scheduleDisplay(changes[field])+("\n"+ui("setting.formCommand.savesTimesPerClassWithout","各クラスの個別設定へ保存します。投稿・受付開始・終了タイマーの有効化は行いません。")),ui("setting.formCommand.save","保存")))return;
    const current=batch?batchMaterialSettingsTargets():state.forms.records.filter(r=>r.id===id&&editableFormSettingsRecord(r));
    if(JSON.stringify(current.map(r=>[r.id,r.revision]))!==versions){status(ui("setting.formCommand.statusChangedCheckAgain","対象の状態が更新されました。再確認してください。"),'error');return;}
    return await savePublishingDates(targets,changes,!batch);
@@ -2603,7 +2604,7 @@ async function formCommand(action,id,registration){
   const topicKey=JSON.stringify(changes),topicProgress=state.batchMaterialTopicProgress;
   const targets=allTargets.filter(r=>!materialSettingsReady(r)||(r.materialId&&r.stage!=='deleted'||changes.topicChange===true)&&!(topicProgress&&topicProgress.key===topicKey&&topicProgress.completed[r.id]===r.revision)||r.input.materialTitlePattern!==changes.materialTitlePattern||(r.input.description||'')!==changes.description||r.materialSettingsBaseline?.materialTitlePattern!==changes.materialTitlePattern||r.materialSettingsBaseline?.description!==changes.description);
   const pending=topicProgress&&topicProgress.key===topicKey&&(state.forms.records||[]).filter(r=>topicProgress.targets.includes(r.id)&&r.settingsUpdate);
-  if(pending&&pending.length){status(ui("setting.formCommand.chooseResumeSettingsUpdateFor","更新が途中のクラスで「設定の更新を再開」を完了してください：")+pending.map(r=>r.label||r.className||r.id).join('、'),'error');return false;}
+  if(pending&&pending.length){status(ui("setting.formCommand.chooseResumeSettingsUpdateFor","更新が途中のクラスで「設定の更新を再開」を完了してください：")+pending.map(r=>r.label||r.className||r.id).join(english()?', ':'、'),'error');return false;}
   if(!targets.length){
    if(registration&&!await confirmAction(ui("setting.formCommand.bulkSave","一括登録"),registration.summary,ui("setting.formCommand.bulkSave","一括登録")))return false;state.batchMaterialBaseline=copy(changes);render();status(ui("setting.formCommand.alreadySavedForAllClasses","すべてのクラスに登録済みです。"),'success');return true;}
   const targetVersions=JSON.stringify(allTargets.map(r=>[r.id,r.revision]));let preview;
@@ -2612,7 +2613,7 @@ async function formCommand(action,id,registration){
    for(let start=0;start<targets.length;start+=100){const part=await rpc('previewManagedFormSettings',{targets:targets.slice(start,start+100).map(r=>({id:r.id,revision:materialSettingsDraft(r).revision})),changes,saveMaterialSettings:true,registerCommonMaterial:true});plans.push(...part.targets);}
    preview={targets:plans};
   });if(!preview)return;
-  const summary=targets.map(r=>r.label||r.className||r.id).join('、')+'\n'+changes.materialTitlePattern+'\n'+(changes.description||ui("setting.formCommand.noPostText","（投稿文なし）"))+("\n"+ui("setting.materialTopicSummary.topic","トピック："))+materialTopicSummary(changes,preview)+missingMaterialTopicsSummary(preview)+remoteMaterialDifferencesSummary(preview)+(registration?'\n\n'+registration.summary:'')+("\n\n"+ui("setting.formCommand.savesTitlesTextAndTopics","各クラスの投稿タイトル・投稿文・トピックを保存します。個別の文面も置き換わり、投稿済み・予約済みの資料にも反映します。"));
+  const summary=targets.map(r=>r.label||r.className||r.id).join(english()?', ':'、')+'\n'+changes.materialTitlePattern+'\n'+(changes.description||ui("setting.formCommand.noPostText","（投稿文なし）"))+("\n"+ui("setting.materialTopicSummary.topic","トピック："))+materialTopicSummary(changes,preview)+missingMaterialTopicsSummary(preview)+remoteMaterialDifferencesSummary(preview)+(registration?'\n\n'+registration.summary:'')+("\n\n"+ui("setting.formCommand.savesTitlesTextAndTopics","各クラスの投稿タイトル・投稿文・トピックを保存します。個別の文面も置き換わり、投稿済み・予約済みの資料にも反映します。"));
   if(!await confirmAction(registration?ui("setting.formCommand.bulkSave","一括登録"):ui("setting.formCommand.bulkClassroomSettings","クラスルーム投稿の一括登録"),summary,registration?ui("setting.formCommand.bulkSave","一括登録"):ui("setting.formCommand.applyToClasses","各クラスに反映")))return;
   if(JSON.stringify(batchMaterialSettingsTargets().map(r=>[r.id,r.revision]))!==targetVersions){status(ui("setting.formCommand.statusChangedCheckAgainBefore","対象の状態が更新されました。内容を再確認して、もう一度反映してください。"),'error');return;}
   let completed=false;
@@ -2632,7 +2633,7 @@ async function formCommand(action,id,registration){
      const {results}=await rpc('runManagedMaterialSettingsBatch',group.map(p=>({id:p.id,fingerprint:p.fingerprint,createMissingTopic:!!p.missingTopic})),changes);
      for(const result of results){
       const id=result.id;
-      if(result.error){errors.push((targets.find(r=>r.id===id)?.label||id)+'：'+result.error);continue;}
+      if(result.error){errors.push((targets.find(r=>r.id===id)?.label||id)+(english()?': ':'：')+result.error);continue;}
       acceptPublishingRecord(result.record);delete state.materialDrafts[id];
       if(changes.topicChange===true)state.batchMaterialTopicProgress.completed[id]=result.record.revision;
       if(group.find(p=>p.id===id)?.missingTopic?.courseId===String(state.forms.classes?.[0]?.courseId))refreshTopics=true;
@@ -2717,7 +2718,7 @@ async function formCommand(action,id,registration){
   if(!await confirmAction(ui("setting.formCommand.saveFormSettings","フォーム設定の変更を保存"),summary,ui("setting.saveWithColumns.save","保存する")))return;
   await task(async()=>{
    let done=0;const errors=[];
-   for(const t of preview.targets){try{if(t.changed)await rpc('runManagedFormSettings',t.id,changes,t.fingerprint);done++;edit.recordIds=edit.recordIds.filter(id=>id!==t.id);}catch(error){errors.push(t.label+'：'+(error.message||error));}}
+   for(const t of preview.targets){try{if(t.changed)await rpc('runManagedFormSettings',t.id,changes,t.fingerprint);done++;edit.recordIds=edit.recordIds.filter(id=>id!==t.id);}catch(error){errors.push(t.label+(english()?': ':'：')+(error.message||error));}}
    if(!errors.length)state.formSettingsEdit=null;
    await reloadForms();render();status((ui("setting.formCommand.settingsUpdated","設定変更完了")+" ")+done+unitCount()+(errors.length?'\n'+errors.join('\n')+("\n"+ui("setting.formCommand.chooseResumeSettingsUpdateFor2","途中の設定は一覧の「設定の更新を再開」で続けられます。確認後の競合は編集を開き直してください。")):''),errors.length?'error':'success');
   });return;
@@ -2748,7 +2749,7 @@ async function formCommand(action,id,registration){
     const options={...(s.scheduledTime?{scheduledTime:s.scheduledTime}:{}),...(s.closesAt||r.publishingSettings?{closesAt:s.closesAt}:{})};
     return {id:r.id,action,options};
    });
-   const classError=(id,error)=>(byId.get(id)?.label||id)+'：'+error;
+   const classError=(id,error)=>(byId.get(id)?.label||id)+(english()?': ':'：')+error;
    const previews=[],errors=[];
    await task(async()=>{
     for(let start=0;start<requests.length;start+=10){
@@ -2792,9 +2793,9 @@ async function formCommand(action,id,registration){
   const previews=[];let ready=false;
   await task(async()=>{for(const r of targets)previews.push(await rpc('previewManagedFormUpdate',r.id));ready=true;});
   if(!ready||!previews.length)return;
-  const summary=previews.map(p=>p.label+' / '+p.title+'\n'+(p.changes.join('\n')||ui("setting.formCommand.noQuestionsAddedRemovedOr","質問の追加・削除・内容変更なし"))+("\n"+ui("setting.formCommand.updatedColumns","更新後の列："))+p.order.join(' → ')+("\n"+ui("setting.formCommand.keptAtTheRight","右端に保存："))+(p.retained.join('、')||ui("setting.formCommand.none","なし"))+("\n"+ui("setting.formCommand.removedBecauseEmpty","空のため削除："))+(p.removed.join('、')||ui("setting.formCommand.none","なし"))+(p.preservedNames.length?("\n"+ui("setting.formCommand.originalColumnNamesKeptFor","質問文変更後も既存の回答列名を維持："))+p.preservedNames.map(r=>r.to).join('、'):'')+'\n'+(p.warnings||[]).join('\n')).join('\n\n')+("\n\n"+ui("setting.formCommand.responsesPauseDuringUpdatesAnd","回答受付を一時停止して更新し、完了後に元の受付状態へ戻します。ただし、受付終了日時を過ぎたフォームは停止したままにします。質問の削除はフォーム内の回答にも影響します。回答シートの既存データは保持します。テーマ・公開範囲・クラス別タイトルは変更しません。"));
+  const summary=previews.map(p=>p.label+' / '+p.title+'\n'+(p.changes.join('\n')||ui("setting.formCommand.noQuestionsAddedRemovedOr","質問の追加・削除・内容変更なし"))+("\n"+ui("setting.formCommand.updatedColumns","更新後の列："))+p.order.join(' → ')+("\n"+ui("setting.formCommand.keptAtTheRight","右端に保存："))+(p.retained.join(english()?', ':'、')||ui("setting.formCommand.none","なし"))+("\n"+ui("setting.formCommand.removedBecauseEmpty","空のため削除："))+(p.removed.join(english()?', ':'、')||ui("setting.formCommand.none","なし"))+(p.preservedNames.length?("\n"+ui("setting.formCommand.originalColumnNamesKeptFor","質問文変更後も既存の回答列名を維持："))+p.preservedNames.map(r=>r.to).join(english()?', ':'、'):'')+'\n'+(p.warnings||[]).join('\n')).join('\n\n')+("\n\n"+ui("setting.formCommand.responsesPauseDuringUpdatesAnd","回答受付を一時停止して更新し、完了後に元の受付状態へ戻します。ただし、受付終了日時を過ぎたフォームは停止したままにします。質問の削除はフォーム内の回答にも影響します。回答シートの既存データは保持します。テーマ・公開範囲・クラス別タイトルは変更しません。"));
   if(!await confirmAction(ui("setting.formCommand.applyTemplateChanges","ひな形の変更を反映"),summary,ui("setting.formCommand.update","更新する")))return;
-  await task(async()=>{let done=0;const errors=[];for(const p of previews){status(p.label+(" "+ui("setting.formCommand.updatingFormAndResponseColumns","のフォームと回答列を更新しています…")));try{await rpc('runManagedFormUpdate',p.id,p.fingerprint);done++;}catch(e){errors.push(p.label+'：'+(e.message||e));}}await reloadForms();status((ui("setting.formCommand.updated","更新完了")+" ")+done+unitCount()+(errors.length?'\n'+errors.join('\n'):''),errors.length?'error':'success');});return;
+  await task(async()=>{let done=0;const errors=[];for(const p of previews){status(p.label+(" "+ui("setting.formCommand.updatingFormAndResponseColumns","のフォームと回答列を更新しています…")));try{await rpc('runManagedFormUpdate',p.id,p.fingerprint);done++;}catch(e){errors.push(p.label+(english()?': ':'：')+(e.message||e));}}await reloadForms();status((ui("setting.formCommand.updated","更新完了")+" ")+done+unitCount()+(errors.length?'\n'+errors.join('\n'):''),errors.length?'error':'success');});return;
  }
  if(action==='resume-update'){
   const r=state.forms.records.find(r=>r.id===id);if(!r)return;
@@ -2850,7 +2851,7 @@ async function formCommand(action,id,registration){
   if(!remaining.length){status(ui("setting.formCommand.allSelectedClassesAreReady","選択したクラスはすべて準備済みです。作成済みのフォームをスキップしました。"),'success');return;}
   const actionLabels={create:ui("setting.formCommand.createNew","新規作成"),resume:ui("setting.formCommand.resumeSetup","準備を再開"),reconcile:ui("setting.formCommand.checkAndResume","照合して再開"),recreate:ui("setting.formCommand.recreate","再作成"),skip:ui("setting.formCommand.skipReady","スキップ（準備済み）")};
   const recreate=remaining.filter(t=>t.action==='recreate');
-  const summary=plan.targets.map(t=>(actionLabels[t.action]||ui("setting.formCommand.createNew","新規作成"))+'：'+t.className+' → '+t.title+' / '+t.sheetName).join('\n')+("\n\n"+ui("setting.formCommand.readyFormsStayUnchangedIncomplete","準備済みのフォームは変更しません。途中のフォームは保存済みの設定で再開します。")+"\n"+ui("setting.formCommand.nameTrackingAnd","名前・管理・"))+raw.statusHeader+(ui("setting.formCommand.columnsAreCreatedAutomatically","は自動作成します。")+"\n"+ui("setting.formCommand.checkGradeAndCommentColumns","評価・コメント列は「列の設定」で確認できます。")+"\n\n"+ui("setting.formCommand.preparesUnpublishedFormsAndResponse","非公開のフォームと回答タブを準備します。資料投稿は別操作です。"))+(recreate.length?("\n\n"+ui("setting.formCommand.recreate2","再作成の対象："))+recreate.map(t=>t.className).join('、')+("\n"+ui("setting.formCommand.checkThatThePreviousCreation","前回の作成処理が終了し、Driveの保存先フォルダにも対象のフォームがないことを確認してください。実行直前にも照合し、見つかったフォームは再作成せず利用します。")):'');
+  const summary=plan.targets.map(t=>(actionLabels[t.action]||ui("setting.formCommand.createNew","新規作成"))+(english()?': ':'：')+t.className+' → '+t.title+' / '+t.sheetName).join('\n')+("\n\n"+ui("setting.formCommand.readyFormsStayUnchangedIncomplete","準備済みのフォームは変更しません。途中のフォームは保存済みの設定で再開します。")+"\n"+ui("setting.formCommand.nameTrackingAnd","名前・管理・"))+raw.statusHeader+(ui("setting.formCommand.columnsAreCreatedAutomatically","は自動作成します。")+"\n"+ui("setting.formCommand.checkGradeAndCommentColumns","評価・コメント列は「列の設定」で確認できます。")+"\n\n"+ui("setting.formCommand.preparesUnpublishedFormsAndResponse","非公開のフォームと回答タブを準備します。資料投稿は別操作です。"))+(recreate.length?("\n\n"+ui("setting.formCommand.recreate2","再作成の対象："))+recreate.map(t=>t.className).join(english()?', ':'、')+("\n"+ui("setting.formCommand.checkThatThePreviousCreation","前回の作成処理が終了し、Driveの保存先フォルダにも対象のフォームがないことを確認してください。実行直前にも照合し、見つかったフォームは再作成せず利用します。")):'');
   if(!await confirmAction(ui("setting.formCommand.prepareForms","フォームを準備する"),summary,ui("setting.bulkReturn.prepare","準備する")))return;
   await task(async()=>{
    const records=await rpc('beginFormSetup',raw,plan.configRevision,plan.fingerprint);let failures=[];

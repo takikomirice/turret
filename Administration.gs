@@ -458,7 +458,7 @@ function gradePreparePreview_(profile,compact,courseId,sheets,language) {
   const splitGroups=[],result=gradeBuild_(data,scoped,splitGroups);
   result.language=data.language||'ja';
   result.splitGroups=splitGroups;
-  if(!courseId)result.filenames=result.classes.map(gradeCsvName_);
+  if(!courseId)result.filenames=result.classes.map((c,i)=>gradeCsvName_(c,i,result.language));
   if(courseId){
     result.partialCourseId=courseId;
     result.issues=result.issues.filter(function(issue){return issue.courseId===courseId;});
@@ -471,7 +471,7 @@ function gradePreparePreview_(profile,compact,courseId,sheets,language) {
     summary.value=gradeText_(fields[profile.base.valueHeader]);
     if(detailIds.has(response.id)){
       const keys=Object.keys(fields).filter(k=>k!==profile.base.valueHeader&&k!==profile.base.dateHeader&&/振り返|回答|感想|考察|記述|学ん|わかった|分かった|理由|気づ|内容|質問/.test(k));
-      summary.excerpt=keys.map(k=>fields[k]).filter(Boolean).join(' ／ ').slice(0,140);
+      summary.excerpt=keys.map(k=>fields[k]).filter(Boolean).join(result.language==='en'?' / ':' ／ ').slice(0,140);
     }
     return summary;
   }
@@ -544,41 +544,46 @@ function gradeMarkSheets_(entries,result,revision){
 }
 
 // メニュー実行時に選択中の回答タブを検証し、同じクラスの最新回答から再判定する。
-function gradeCheckSheet_(active,action){
+function gradeMenuError_(language,key){
+  const message=text_(language,key);
+  return Object.assign(new Error(message),{menuMessage:message});
+}
+
+function gradeCheckSheet_(active,action,language=sheetMenuLanguage_()){
   assertWebOperator_();
   return withAppLock_(function(){
     const operation=getAppSpreadsheet_(),records=getManagedRecords_(operation),store=gradeReadStore_(records,operation.getId());
-    if(!store.revision||PropertiesService.getUserProperties().getProperty('TURRET_GRADE_CHECK')!==store.revision)throw new Error('成績出力の「出力前チェック」で情報更新してから再実行してください。');
+    if(!store.revision||PropertiesService.getUserProperties().getProperty('TURRET_GRADE_CHECK')!==store.revision)throw gradeMenuError_(language,'sheet.menu.refresh');
     const profile=store.value.draft,read=scoringReadContext_(null,records);
     read.mappings=readMappingEntries_(true,operation);
     let revision=store.revision;
-    if(!profile.base.valueHeader)throw new Error('先に成績出力の対象と列を設定してください。');
+    if(!profile.base.valueHeader)throw gradeMenuError_(language,'sheet.menu.selectColumns');
     const target=getScoringTargets_(null,read).find(t=>t.spreadsheetId===active.spreadsheetId&&t.sheetId===active.sheetId);
-    if(!target)throw new Error('成績出力の回答シートを開いてください。');
+    if(!target)throw gradeMenuError_(language,'sheet.menu.responses');
     const mapping=read.mappings.get(makeMappingLookupKey_(active.spreadsheetId,target.sheetName));
     const courseId=gradeText_(mapping&&mapping.courseId||target.courseId);
-    if(!courseId||(profile.base.classIds.length&&!profile.base.classIds.includes(courseId)))throw new Error('この回答シートは成績出力の対象外です。');
+    if(!courseId||(profile.base.classIds.length&&!profile.base.classIds.includes(courseId)))throw gradeMenuError_(language,'sheet.menu.excluded');
     const base={...profile.base,classIds:[courseId]},entries=[];
-    const data=gradeReadData_(base,true,courseId,entries,read);
+    const data=gradeReadData_(base,true,courseId,entries,read,language);
     const entry=entries.find(e=>e.target.key===target.key);
-    if(!entry||!entry.column)throw new Error('回答シートの列とクラスの対応を確認してください。');
-    const build=()=>gradeBuild_(data,{...profile,base});
+    if(!entry||!entry.column)throw gradeMenuError_(language,'sheet.menu.mappings');
+    const build=()=>({...gradeBuild_(data,{...profile,base}),language});
     let result=build(),affected=[entry];
     if(action!=='check'){
       const id=scoringResponseKey_(target,active.row);
       const issue=result.issues.find(i=>i.responses&&i.responses.some(r=>r.id===id));
       let kind,rule;
       if(action==='adopt'){
-        if(!issue||!['duplicate','adoption'].includes(issue.type)||issue.slots>1)throw new Error('同日重複の回答行を選択してください。複数回の授業は出力前チェックで割り当ててください。');
+        if(!issue||!['duplicate','adoption'].includes(issue.type)||issue.slots>1)throw gradeMenuError_(language,'sheet.menu.repeat');
         const related=new Set(issue.responses.map(r=>gradeKey_(JSON.parse(r.id).slice(0,2))));
         affected=entries.filter(e=>related.has(e.target.key));
         kind='duplicates';
         rule={key:issue.key,fingerprint:issue.fingerprint,assignments:Object.fromEntries(issue.responses.map(r=>[r.id,r.id===id?1:0]))};
       }else if(action==='extra'){
-        if(issue?.reason!=='off')throw new Error('授業予定外の回答行を選択してください。');
+        if(issue?.reason!=='off')throw gradeMenuError_(language,'sheet.menu.extraRow');
         const r=issue.responses.find(x=>x.id===id);
         kind='answers';rule={id,fingerprint:r.fingerprint,to:r.date,mode:'extra'};
-      }else throw new Error('操作を確認してください。');
+      }else throw gradeMenuError_(language,'sheet.menu.action');
       const key=kind==='answers'?'id':'key';
       profile.rules[kind]=profile.rules[kind].filter(x=>x[key]!==rule[key]).concat(rule);
       gradeValidate_(profile);
@@ -597,13 +602,14 @@ function gradeCheckSheet_(active,action){
   });
 }
 function gradeSheetMenu_(action){
-  const book=SpreadsheetApp.getActiveSpreadsheet(),sheet=book.getActiveSheet(),range=sheet.getActiveRange();
+  const language=sheetMenuLanguage_(),book=SpreadsheetApp.getActiveSpreadsheet();
   try{
-    if(action!=='check'&&(!range||range.getRow()<2||range.getNumRows()!==1))throw new Error('回答を1行選択してください。');
-    const result=gradeCheckSheet_({spreadsheetId:book.getId(),sheetId:sheet.getSheetId(),row:range?.getRow()},action);
-    const message=result.count?'要確認 '+result.count+'件。色の付いた授業日を確認してください。':'授業日の要確認 0件。';
-    book.toast([message,...result.warnings].join('\n'),sheet.getName()+' ｜ 成績出力',10);
-  }catch(error){book.toast(error.message,'成績出力の確認ができませんでした',12);}
+    const sheet=book.getActiveSheet(),range=sheet.getActiveRange();
+    if(action!=='check'&&(!range||range.getRow()<2||range.getNumRows()!==1))throw gradeMenuError_(language,'sheet.menu.selectRow');
+    const result=gradeCheckSheet_({spreadsheetId:book.getId(),sheetId:sheet.getSheetId(),row:range?.getRow()},action,language);
+    const message=text_(language,result.count?'sheet.menu.count':'sheet.menu.none',{count:result.count});
+    book.toast([message,...result.warnings].join('\n'),sheet.getName()+' | '+text_(language,'common.gradeExport'),10);
+  }catch(error){book.toast(error.menuMessage||text_(language,'sheet.menu.gradeUnknown'),text_(language,'sheet.menu.gradeFailed'),12);}
 }
 function gradeRecheckSheet(){gradeSheetMenu_('check');}
 function gradeAdoptRow(){gradeSheetMenu_('adopt');}
@@ -619,8 +625,8 @@ function gradeResponseDetails(id,fingerprint) {
   if(gradeResponseFingerprint_(id,range.getValues()[0],names,read.app.formStatusHeader)!==fingerprint)throw new Error('回答が変更されました。最新データで再確認してください。');
   return gradeResponseFields_(names,range.getDisplayValues()[0]);
 }
-function gradeCsvName_(c,i){
-  const name=String(c.name).replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_').slice(0,80)||'クラス';
+function gradeCsvName_(c,i,language='ja'){
+  const name=String(c.name).replace(/[<>:"/\\|?*\u0000-\u001f]/g,'_').slice(0,80)||text_(language,'sheet.classFallback');
   return (i+1)+'-'+name+'.csv';
 }
 function gradeDownload(profile, expected, storeRevision, language) {
@@ -632,7 +638,7 @@ function gradeDownload(profile, expected, storeRevision, language) {
   const pending=result.issues.find(issue=>issue.type==='savePending');
   if(pending)throw new Error(pending.message);
   if(result.issues.length)throw new Error('未解決の確認事項があります。先に確認してください。');
-  const files=result.classes.map((c,i)=>Utilities.newBlob(gradeCsv_(c.rows),'text/csv',gradeCsvName_(c,i)));
+  const files=result.classes.map((c,i)=>Utilities.newBlob(gradeCsv_(c.rows),'text/csv',gradeCsvName_(c,i,snapshot.data.language)));
   const file=files.length===1?files[0]:Utilities.zip(files,snapshot.data.language==='en'?'grades.zip':'成績出力.zip');
   return {filename:file.getName(),mime:files.length===1?'text/csv':'application/zip',base64:Utilities.base64Encode(file.getBytes())};
 }
@@ -932,7 +938,7 @@ function formConsoleDataUnlocked_(options,shared={}) {
         scheduleTimer=ensureManagedPublicationTimer_();
       }
     }
-    const schema=operationSchema_(ss),defaultColumns=schema.language==='en'?{emailHeader:'Email Address',nameHeader:schema.headers.students[3],statusHeader:schema.headers.send[9],titlePattern:'{class_label} Lesson reflection'}:{};
+    const schema=operationSchema_(ss),defaultColumns=schema.language==='en'?{emailHeader:'Email Address',nameHeader:schema.headers.students[3],statusHeader:schema.headers.send[9],titlePattern:text_('en','setting.newReflection',{class_label:'{class_label}'})}:{};
     const result = { records: visibleRecords, scheduleTimer: scheduleTimer, setupProgress: getFormSetupProgress_(config.formSources.length > 0 && config.formSheetNamePrefix.length > 0, records), classes: classes, classWarning: classWarning, configRevision: getConfigRevision_(config),
       spreadsheetId: ss.getId(), spreadsheetUrl: 'https://docs.google.com/spreadsheets/d/' + ss.getId() + '/edit',
       defaults: { titlePattern:defaultColumns.titlePattern||null, emailHeader: config.emailHeader||defaultColumns.emailHeader, nameHeader: config.studentNameHeader||defaultColumns.nameHeader, gradeHeader: config.scoreSourceHeader, scoreSourceHeader: config.scoreSourceHeader, statusHeader: config.formStatusHeader||defaultColumns.statusHeader, templateUrl: currentTemplateFormUrl_(records) } };
@@ -1490,7 +1496,7 @@ function registerManagedSource_(r) {
   if (!config.formSources.some(function(s){return s.id===ss.getId();})) config.formSources.push({id:ss.getId(),url:'https://docs.google.com/spreadsheets/d/'+ss.getId()+'/edit',courseId:''});
   if (!config.formSheetNamePrefix.includes(r.input.prefix)) config.formSheetNamePrefix.push(r.input.prefix);
   applyConfigDraft_(config,getConfigRevision_(getConfig_()));
-  updateMappingSheet_([[ss.getId(),ss.getName(),r.sheetName,r.className,r.courseId,'turret作成']]);
+  updateMappingSheet_([[ss.getId(),ss.getName(),r.sheetName,r.className,r.courseId,text_(operationSchema_(ss).language,'sheet.mappingCreated')]]);
 }
 
 function managedLiteral_(value) { return /^[=+\-@]/.test(String(value)) ? "'"+value : value; }
@@ -2978,14 +2984,14 @@ function reconcileManagedPost(id, expectedRevision) {
 function recordManagedAnnouncement_(announcement, info, cache) {
   if (!announcement || !announcement.id) throw new Error('投稿IDを取得できませんでした。');
   return saveManagedRecord_({id:'announcement:'+info.courseId+':'+announcement.id,kind:'announcement',postId:String(announcement.id),courseId:info.courseId,
-    title:info.name+'さんへの返却',sourceKey:info.sourceKey,identity:info.identity,attempt:info.attempt,stage:'published',postedAt:announcement.creationTime||new Date().toISOString(),postUrl:announcement.alternateLink||''},cache);
+    title:text_(info.language||'ja','sheet.feedbackTitle',{name:info.name}),sourceKey:info.sourceKey,identity:info.identity,attempt:info.attempt,stage:'published',postedAt:announcement.creationTime||new Date().toISOString(),postUrl:announcement.alternateLink||''},cache);
 }
 
 function assertWebOperator_() {
   const active = Session.getActiveUser().getEmail();
   const effective = Session.getEffectiveUser().getEmail();
   if (!active || !effective || active.toLowerCase() !== effective.toLowerCase()) {
-    throw new Error('この管理画面はデプロイした管理者本人として開いてください。');
+    throw new Error(text_(sheetMenuLanguage_(),'sheet.menu.owner'));
   }
 }
 
@@ -3072,30 +3078,30 @@ function openScoringRuleEditor() {
 }
 
 function connectWebScreen_(page) {
-  const label = page === 'scoring' ? '採点画面' : page === 'templates' ? '採点テンプレ作成画面' : '管理画面';
+  const language=sheetMenuLanguage_(),prefix='sheet.menu.',t=(key,args)=>text_(language,prefix+key,args);
+  const label=t(page==='scoring'?'grading':page==='templates'?'templatesLink':'admin');
+  const screen={screen:label};
   const result = withAppLock_(function() {
     const active = SpreadsheetApp.getActiveSpreadsheet();
-    if (!active) throw new Error('接続するスプシのメニューから実行してください。');
+    if (!active) throw new Error(t('active'));
     PropertiesService.getScriptProperties().setProperty('TURRET_WEB_TARGET', active.getId());
     PropertiesService.getScriptProperties().setProperty('TURRET_BOUND_TEMPLATE', active.getId());
     const url = getVerifiedWebConsoleUrl_();
     return url && (page === 'scoring' || page === 'templates') ? url + '?page=' + page : url;
   });
   const body = result ?
-    '<p id="openStatus" role="status">' + label + 'を別のタブで開いています。開かない場合は下のリンクを押してください。</p>' +
-    '<p><a href="' + escapeWebLink_(result) + '" target="_blank" rel="noopener">' + label + 'を開く</a></p>' +
-    '<label for="webUrl">WebアプリのURL</label><input id="webUrl" readonly value="' + escapeWebLink_(result) + '" onclick="this.select()">' +
-    '<button onclick="copyUrl()">URLをコピー</button><span id="copyStatus" role="status"></span>' +
+    '<p id="openStatus" role="status">' + t('opening',screen) + '</p>' +
+    '<p><a href="' + escapeWebLink_(result) + '" target="_blank" rel="noopener">' + t('open',screen) + '</a></p>' +
+    '<label for="webUrl">' + t('url') + '</label><input id="webUrl" readonly value="' + escapeWebLink_(result) + '" onclick="this.select()">' +
+    '<button onclick="copyUrl()">' + t('copy') + '</button><span id="copyStatus" role="status"></span>' +
     '<script>async function copyUrl(){const input=document.getElementById("webUrl");input.focus();input.select();let copied=false;' +
     'try{await navigator.clipboard.writeText(input.value);copied=true;}catch(e){try{copied=document.execCommand("copy");}catch(ignored){}}' +
-    'document.getElementById("copyStatus").textContent=copied?"コピーしました":"選択したURLを Ctrl+C / ⌘C でコピーしてください";}' +
+    'document.getElementById("copyStatus").textContent=copied?'+JSON.stringify(t('copied'))+':'+JSON.stringify(t('manual'))+';}' +
     'try{const tab=window.open("about:blank","_blank");if(tab){tab.opener=null;tab.location.href=document.getElementById("webUrl").value;google.script.host.close();}' +
-    'else{document.getElementById("openStatus").textContent="自動で開けませんでした。下のリンクから'+label+'を開いてください。";}}' +
-    'catch(e){document.getElementById("openStatus").textContent="下のリンクから'+label+'を開いてください。";}</script>' :
-    '<p>このスプシを接続しました。公開したWeb管理画面を一度開くと、ここに正しいURLが登録されます。</p>' +
-    '<p>Apps Scriptの「デプロイ → デプロイを管理」でWebアプリのURLを開いてください。未公開なら「新しいデプロイ → ウェブアプリ」で作成します。</p>' +
-    '<p>実行ユーザー：自分 ／ アクセスできるユーザー：自分のみ</p>';
-  const html = HtmlService.createHtmlOutput('<!doctype html><html lang="ja"><head><meta charset="utf-8"><style>' +
+    'else{document.getElementById("openStatus").textContent='+JSON.stringify(t('blocked',screen))+';}}' +
+    'catch(e){document.getElementById("openStatus").textContent='+JSON.stringify(t('blocked',screen))+';}</script>' :
+    ['connected','deploy','access'].map(key=>'<p>'+t(key)+'</p>').join('');
+  const html = HtmlService.createHtmlOutput('<!doctype html><html lang="' + language + '"><head><meta charset="utf-8"><style>' +
     'body{font:14px sans-serif;padding:12px;color:#183536}input{display:block;box-sizing:border-box;width:100%;padding:10px;margin:8px 0 12px}' +
     'a{color:#126d63}button{padding:8px 14px;cursor:pointer}#copyStatus{display:block;margin-top:10px}</style></head><body>' + body + '</body></html>').setWidth(620).setHeight(280);
   SpreadsheetApp.getUi().showModelessDialog(html, label);
@@ -3479,9 +3485,9 @@ function diagnoseSetup(expectedRevision, displayLanguage) {
     };
     const requireHeaders = function(values, required, name, ordered) {
       const headers = new Set(values[0] || []), missing = required.filter(function(h) { return !headers.has(h); });
-      if (missing.length) { check('error', name + text_(language,'setting.diagnose.columns'), text_(language,'setting.diagnose.missingColumns') + missing.join('、'), text_(language,'setting.diagnose.checkYourColumnSettingsOr')); return false; }
+      if (missing.length) { check('error', name + text_(language,'setting.diagnose.columns'), text_(language,'setting.diagnose.missingColumns') + missing.join(language==='en'?', ':'、'), text_(language,'setting.diagnose.checkYourColumnSettingsOr')); return false; }
       const duplicates = (values[0] || []).filter(function(h, i, all) { return h && all.indexOf(h) !== i; });
-      if (duplicates.length) { check('error', name + text_(language,'setting.diagnose.columns'), text_(language,'setting.diagnose.duplicateColumns') + duplicates.join('、'), text_(language,'setting.diagnose.resolveDuplicateColumnNames')); return false; }
+      if (duplicates.length) { check('error', name + text_(language,'setting.diagnose.columns'), text_(language,'setting.diagnose.duplicateColumns') + duplicates.join(language==='en'?', ':'、'), text_(language,'setting.diagnose.resolveDuplicateColumnNames')); return false; }
       if (ordered && ((values[0] || []).length !== required.length || required.some(function(h, i) { return values[0][i] !== h; }))) {
         check('error', name + text_(language,'setting.diagnose.columnOrder'), text_(language,'setting.diagnose.theColumnOrderOrCount'), text_(language,'setting.diagnose.backUpDataFirstThen')); return false;
       }
@@ -3593,7 +3599,7 @@ function diagnoseSetup(expectedRevision, displayLanguage) {
       result.counts.previewed++;
       if (result.samples.length < 10) result.samples.push({ saved: !!item.saved, stage: item.stage, sourceSheet: item.sourceSheet, sourceRow: item.sourceRow,
         email: item.email, name: name, className: item.saved ? item.className : student.className, courseId: student.courseId,
-        body: name + 'さんへ(個別メッセージ)\n\n' + String(body).slice(0, 8000) + (String(body).length > 8000 ? '\n'+text_(language,'setting.truncated') : '') });
+        body: individualPostText_(schema.language,name,String(body).slice(0, 8000)) + (String(body).length > 8000 ? '\n'+text_(language,'setting.truncated') : '') });
       return true;
     };
     const rowItem = function(row, headers, stage) {
@@ -3772,7 +3778,7 @@ function previewReplyTemplate(payload,displayLanguage) {
   const context = {};
   tokens.forEach(function(token) { context[token.key] = token.example; });
   const body = renderTemplateWithSections_(config.messageTemplate, context, config);
-  return { text: body ? context.student_name + 'さんへ(個別メッセージ)\n\n' + body : '', tokens: tokens, warnings: adminUnknownTokens_(config,language) };
+  return { text: body ? individualPostText_(operationSchema_().language,context.student_name,body) : '', tokens: tokens, warnings: adminUnknownTokens_(config,language) };
 }
 
 function exportSettingsProfile(includeConnections) {
@@ -3868,17 +3874,28 @@ function parseConfigurationScoring_(payload) {
   return scoringParseImportedConfig_(copy);
 }
 
-function parseConfigurationTemplates_(payload) {
+function configurationTemplateIssue_(issue,language){
+  if(language==='ja')return issue.message;
+  const labels={syntax:'syntax',impossible:'impossible','no-output':'noOutput',overlap:'overlap',
+    unreachable:'unreachable','issue-limit':'limit','non-exhaustive':'unrestricted','analysis-limit':'large',gap:'gap'};
+  const key=labels[issue.code];
+  return [issue.template,issue.otherRule&&text_(language,'templates.copy.rule')+issue.otherRule,
+    issue.rule&&text_(language,'templates.copy.rule')+issue.rule,
+    issue.output&&text_(language,'templates.copy.output')+issue.output,
+    text_(language,key?'templates.'+key:'common.error')].filter(Boolean).join(' • ');
+}
+
+function parseConfigurationTemplates_(payload,language) {
   requireProfileObject_(payload, '採点テンプレパック');
   profileKeys_(payload, ['meta', 'templates'], '採点テンプレパック');
   scoringAssertTemplatePackV2_(payload);
   const templates = scoringNormalizeTemplates_(payload.templates);
   const validation = scoringValidateTemplateTable_({ templates: templates });
-  if (!validation.ok) throw new Error(validation.issues.filter(function(i) { return i.severity === 'error'; }).map(function(i) { return i.message; }).slice(0, 5).join('\n'));
-  return { templates: templates, warnings: validation.issues.filter(function(i) { return i.severity === 'warning'; }).slice(0, 10).map(function(i) { return i.message; }) };
+  if (!validation.ok) throw new Error(validation.issues.filter(function(i) { return i.severity === 'error'; }).map(function(i) { return configurationTemplateIssue_(i,language); }).slice(0, 5).join('\n'));
+  return { templates: templates, warnings: validation.issues.filter(function(i) { return i.severity === 'warning'; }).slice(0, 10).map(function(i) { return configurationTemplateIssue_(i,language); }) };
 }
 
-function parseConfigurationFile_(kind, json) {
+function parseConfigurationFile_(kind, json,language='ja') {
   requireConfigurationKind_(kind);
   if (typeof json !== 'string' || utf8ByteLength_(json) > configurationFileLimit_(kind)) throw new Error(kind === 'settings' ? '管理設定JSONは128KiB以内にしてください。' : '設定JSONは1MiB以内にしてください。');
   let payload;
@@ -3890,12 +3907,12 @@ function parseConfigurationFile_(kind, json) {
     if (payload.application !== 'turret' || payload.type !== 'configuration-bundle' || payload.schemaVersion !== 1) throw new Error('未対応の一括設定JSONの形式またはバージョンです。');
     parsed.management = parseSettingsProfile_(JSON.stringify(payload.management));
     parsed.scoring = parseConfigurationScoring_(payload.scoring);
-    const pack = parseConfigurationTemplates_(payload.templates);
+    const pack = parseConfigurationTemplates_(payload.templates,language);
     parsed.templates = pack.templates; parsed.warnings = pack.warnings;
     if (parsed.scoring.ruleTemplateId && !parsed.templates.some(function(t) { return t.name === parsed.scoring.ruleTemplateId; })) throw new Error('採点設定で選択したテンプレートがパッケージにありません: ' + parsed.scoring.ruleTemplateId);
   } else if (kind === 'settings') parsed.management = parseSettingsProfile_(json);
   else if (kind === 'scoring') parsed.scoring = parseConfigurationScoring_(payload);
-  else { const pack = parseConfigurationTemplates_(payload); parsed.templates = pack.templates; parsed.warnings = pack.warnings; }
+  else { const pack = parseConfigurationTemplates_(payload,language); parsed.templates = pack.templates; parsed.warnings = pack.warnings; }
   return parsed;
 }
 
@@ -3924,7 +3941,7 @@ function inspectConfigurationFile(kind, json, displayLanguage) {
   assertWebOperator_();
   if (kind === 'auto') kind = detectConfigurationKind_(json);
   if(gradeConfigurationKind_(kind))return withAppLock_(function(){return gradeInspectConfiguration_(kind,json,adminLanguage_(displayLanguage));});
-  const parsed = parseConfigurationFile_(kind, json);
+  const parsed = parseConfigurationFile_(kind, json,adminLanguage_(displayLanguage));
   return withAppLock_(function() {
     const language=adminLanguage_(displayLanguage);
     const lines = [], warnings = parsed.warnings.slice();
@@ -3936,7 +3953,7 @@ function inspectConfigurationFile(kind, json, displayLanguage) {
       if (p.includesConnections) changed.push(text_(language,'setting.import.responseSpreadsheetURL'));
       if (p.templateFormUrl) changed.push(text_(language,'setting.import.formTemplateURL'));
       if (p.includesConnections || Object.prototype.hasOwnProperty.call(p.config, 'reminderTo')) changed.push(text_(language,'setting.import.reminderRecipients'));
-      lines.push(text_(language,'setting.import.replaceManagementSettingsFields') + p.config.fields.length + text_(language,'setting.import.messageLength') + p.config.messageTemplate.length + text_(language,'setting.import.characters') + (changed.length ? changed.join('・') + text_(language,'setting.import.willAlsoBeReplaced') : text_(language,'setting.import.formURLsAndReminderRecipients')));
+      lines.push(text_(language,'setting.import.replaceManagementSettingsFields') + p.config.fields.length + text_(language,'setting.import.messageLength') + p.config.messageTemplate.length + text_(language,'setting.import.characters') + (changed.length ? changed.join(language==='en'?', ':'・') + text_(language,'setting.import.willAlsoBeReplaced') : text_(language,'setting.import.formURLsAndReminderRecipients')));
       warnings.push(text_(language,'setting.import.stopAutomationBeforeApplyingImporting'));
     }
     if (parsed.scoring) {
@@ -3961,7 +3978,7 @@ function restoreConfigurationTemplates_(ss, snapshot, revision) {
 function applyConfigurationFile(kind, json, expectedRevision, choices, displayLanguage) {
   assertWebOperator_();
   if(gradeConfigurationKind_(kind))return gradeApplyConfiguration_(kind,json,expectedRevision,choices,adminLanguage_(displayLanguage));
-  const parsed = parseConfigurationFile_(kind, json);
+  const parsed = parseConfigurationFile_(kind, json,adminLanguage_(displayLanguage));
   return withAppLock_(function() {
     if (typeof expectedRevision !== 'string' || expectedRevision !== configurationFileRevision_(kind, json)) throw new Error('確認後にファイルまたは設定が変更されました。再読み込みしてから適用してください。');
     assertNoPendingColumns_();
@@ -4019,7 +4036,7 @@ function applyConfigurationFile(kind, json, expectedRevision, choices, displayLa
       }
       throw error;
     }
-    return { message: '設定JSONを適用しました。' + (management ? '自動実行は開始していません。' : '') + '各画面で設定を再読み込みしてください。' };
+    return { message: text_(adminLanguage_(displayLanguage),management?'setting.configApplied':'setting.templateApplied') };
   });
 }
 
@@ -4745,7 +4762,7 @@ function runManagedAutomation_(kind, event, resume=false) {
         errorsBefore===null||errorsAfter===null?null:Math.max(0,errorsAfter-errorsBefore),budget);
     } catch (error) {
       try {
-        if(automationRuns_().find(run=>run.kind===kind)?.status==='error')alertReturnOwner_('FAILED_'+kind,'同じ自動処理が連続して失敗しています。');
+        if(automationRuns_().find(run=>run.kind===kind)?.status==='error')alertReturnOwner_('FAILED_'+kind);
       } catch(historyError) { Logger.log('自動実行の連続失敗を判定できませんでした。'); }
       recordAutomationRun_(kind,'error',startedAt);
       throw error;

@@ -1571,7 +1571,7 @@ function scoringPasteToRuleCell(text) {
     if(['whenexpr','when','expr','condition','if','message','text','output','result','comment'].indexOf(header)<0)throw new Error('条件式または本文の列を選択してください。');
     const value=String(text || '');cell.setValue(value.charAt(0)==='=' ? "'"+value : value);
     sheet.setActiveRange(sheet.getRange(cell.getRow()+1,cell.getColumn()));
-    return {ok:true,message:'貼り付けました（1行下へ移動）。'};
+    return {ok:true,message:text_(savedDisplayLanguage_()||operationSchema_(ss).language,'sheet.pasted')};
   });
 }
 
@@ -1617,16 +1617,19 @@ function savedDisplayLanguage_(){
   }catch(error){return null;}
 }
 
+function sheetMenuLanguage_(){
+  const saved=savedDisplayLanguage_();
+  if(saved)return saved;
+  try{
+    const ss=SpreadsheetApp.getActiveSpreadsheet();
+    if(ss&&sheetLanguage_(ss)==='ja')return 'ja';
+  }catch(error){/* 初回の簡易トリガーでシートが読めない場合はロケールで決める。 */}
+  try{return /^ja(?:[-_]|$)/i.test(Session.getActiveUserLocale?.()||'')?'ja':'en';}
+  catch(error){return 'en';}
+}
+
 function onOpen() {
-  const ui = SpreadsheetApp.getUi();
-  let language=savedDisplayLanguage_();
-  if(!language){
-    try{
-      const ss=SpreadsheetApp.getActiveSpreadsheet();
-      const existing=ss&&sheetLanguage_(ss);
-      language=existing==='ja'||/^ja/i.test(Session.getActiveUserLocale?.()||'ja')?'ja':'en';
-    }catch(error){language='ja';}
-  }
+  const ui = SpreadsheetApp.getUi(),language=sheetMenuLanguage_();
   ui.createMenu(text_(language,'sheet.menu.title'))
     .addItem(text_(language,'sheet.menu.settings'), 'connectWebConsole')
     .addItem(text_(language,'sheet.menu.scoring'), 'connectScoringConsole')
@@ -1638,8 +1641,8 @@ function onOpen() {
 }
 
 function initializeSheets() {
-  withAppLock_(initializeSheetsUnlocked_);
-  safeAlert_('シートを作成しました（クラス一覧・生徒一覧・採点テンプレ・対応表・送信シート・エラー・システム管理）');
+  const schema=withAppLock_(initializeSheetsUnlocked_);
+  safeAlert_(text_(savedDisplayLanguage_()||schema.language,'sheet.ready'));
 }
 
 function initializeSheetsUnlocked_(requested,expectedId) {
@@ -1759,7 +1762,7 @@ function applyConfigDraft_(rawConfig, expectedRevision) {
   // 保存に失敗して旧設定へ戻った場合、宛先の確認記録も元のままにする。
   saveConfig_(config);
   if(typeof invalidateReminderRecipients_==='function')invalidateReminderRecipients_(existing,config);
-  return { ok: true, message: '設定を保存しました。既存データは保持しています。', config: config, revision: getConfigRevision_(config) };
+  return { ok: true, message: text_(adminLanguage_(),'setting.savedData'), config: config, revision: getConfigRevision_(config) };
 }
 
 /** 設定保存と管理フォーム準備で共用する、読み取り専用の事前確認。 */
@@ -3080,8 +3083,8 @@ function updateFormStatus_(config, ssId, sheetName, rowIndex, status, invocation
       if (readStatus_(schema,cell.getValue(),'response')==='posted') return true;
     }
     if (retry && cell.getNote) {
-      const marker=preparationMarker_(makeResponseKey_(ssId,sheetName,rowIndex),expectedEmail);
-      const lines=cell.getNote().split('\n').filter(line=>line&&line!==marker&&!line.startsWith(marker+' '));
+      const responseKey=makeResponseKey_(ssId,sheetName,rowIndex),marker=preparationMarker_(responseKey,expectedEmail,schema.language);
+      const lines=cell.getNote().split('\n').filter(line=>line&&preparationCause_(line,responseKey,expectedEmail)===null);
       if(status!=='empty')lines.push(marker+(typeof retry==='string'?' '+retry:''));
       cell.setNote(lines.join('\n'));
     }
@@ -3090,12 +3093,12 @@ function updateFormStatus_(config, ssId, sheetName, rowIndex, status, invocation
   } catch (e) {
     ensureErrorSheet_().appendRow([
       new Date(),
-      sheetName || 'Form更新',
+      sheetName || text_(schema.language,'sheet.failure.response'),
       rowIndex,
       '',
       stored,
       'FORM_UPDATE_ERROR',
-      String(e)
+      schema.language==='ja'?String(e):text_(schema.language,'sheet.failure.update')
     ]);
   }
 }
@@ -3219,7 +3222,7 @@ function readMappingEntries_(strict, operation, snapshot, schema) {
 }
 
 function createMappingSheet() {
-  const message = withAppLock_(createMappingSheetUnlocked_);
+  const message = withAppLock_(()=>createMappingSheetUnlocked_(savedDisplayLanguage_()||operationSchema_().language));
   safeAlert_(message);
 }
 
@@ -3377,7 +3380,7 @@ function replaceRosterRows_(name, headers, rows) {
 }
 
 function studentdataMulti() {
-  const message = withAppLock_(studentdataMultiUnlocked_);
+  const message = withAppLock_(()=>studentdataMultiUnlocked_(savedDisplayLanguage_()||operationSchema_().language));
   safeAlert_(message);
 }
 
@@ -3495,8 +3498,18 @@ function readLegacyEvaluation_(config) {
   return { sheet: sheet, values: pending ? values : [], headerMap: headerMap, keys: collectResponseKeys_(values, headerMap) };
 }
 
-function preparationMarker_(key,email) {
+function preparationMarker_(key,email,language='ja') {
+  if(language==='en')return 'turret:unprepared ' + JSON.stringify([key,email.toLowerCase()]);
   return 'turret:準備未完了 ' + JSON.stringify([key,email.toLowerCase()]);
+}
+// 旧版で保存した試行も回答キーと宛先の両方が一致する場合だけ読む。
+function preparationCause_(line,key,email) {
+  for(const language of ['ja','en']){
+    const marker=preparationMarker_(key,email,language);
+    if(line===marker)return '';
+    if(line.startsWith(marker+' '))return line.slice(marker.length+1);
+  }
+  return null;
 }
 
 // 「要確認」のうち、送信行を作る前に止まった回答だけ再試行する。利用者のメモは残す。
@@ -3504,7 +3517,7 @@ function canPrepareResponse_(status,sheet,row,column,key,email,note) {
   if (status==='empty'||status==='failed') return true;
   if (status!=='review') return false;
   if(note===undefined)note=sheet.getRange(row,column).getNote?.()||'';
-  return note.split('\n').some(line=>line===preparationMarker_(key,email)||line.startsWith(preparationMarker_(key,email)+' '));
+  return note.split('\n').some(line=>preparationCause_(line,key,email)!==null);
 }
 
 /** 旧取り込み値を優先し、新しい回答は変換結果をメモリ上だけに保持する。 */
@@ -3539,10 +3552,10 @@ function collectSendPreparationCandidates_(config, cache, guard, sendRecords) {
         .filter(function(header){return !(header in h);});
       const duplicate=headers.filter((v,i)=>v&&headers.indexOf(v)!==i&&[config.emailHeader,config.studentNameHeader,config.formStatusHeader,...config.fields.map(f=>f.sourceHeader)].includes(v));
       if(duplicate.length){
-        ensureErrorSheet_().appendRow([new Date(),name,'-','','','CONFIG','重複ヘッダ: '+duplicate.join(', ')]);
+        ensureErrorSheet_().appendRow([new Date(),name,'-','','','CONFIG',text_(read.schema.language,'sheet.failure.duplicateHeader')+duplicate.join(', ')]);
         return;
       }
-      if (missing.length) ensureErrorSheet_().appendRow([new Date(),name,'-','','','CONFIG','不足ヘッダ: '+missing.join(', ')]);
+      if (missing.length) ensureErrorSheet_().appendRow([new Date(),name,'-','','','CONFIG',text_(read.schema.language,'sheet.failure.missingHeader')+missing.join(', ')]);
       const mapping=read.mappings && read.mappings.get(makeMappingLookupKey_(source.id,name));
       const canRestore = statusColumn >= 0 && statusColumn === headers.lastIndexOf(config.formStatusHeader)
         && emailColumn >= 0 && emailColumn === headers.lastIndexOf(config.emailHeader);
@@ -3616,7 +3629,7 @@ function writePreparationStatuses_(config,cache,updates) {
     scoringWriteBlocks_(target.sheet,blocks,function(block){single(block.update);});
   });
   const repaired=updates.filter(u=>u.repairRow).map(u=>u.repairRow);
-  if(repaired.length)logReturnFix_(repaired,'回答表示を修復');
+  if(repaired.length)logReturnFix_(repaired,'回答表示を修復','response');
 }
 
 function prepareSendDataUnlocked_() {
@@ -3692,20 +3705,20 @@ function prepareSendDataUnlocked_() {
         errorSheet.appendRow([new Date(),item.legacyRow ? schema.names.evaluation : srcSheetName,item.legacyRow || srcRow,email,'',type,reason]);
       stateUpdates.push({legacyRow:item.legacyRow,state:'failed',srcState:'review',srcSsId:srcSsId,srcSheetName:srcSheetName,srcRow:srcRow,expectedEmail:email,retry:!item.legacyRow&&cause});
     };
-    if (!email) { fail('CONFIG','メールアドレスが空のため本文を準備できません。元回答または旧評価データを確認してください。');continue; }
+    if (!email) { fail('CONFIG',text_(schema.language,'sheet.failure.empty'));continue; }
     const mapping = mappingEntries.get(makeMappingLookupKey_(srcSsId,srcSheetName));
     const review=scoringGuard && scoringGuard.bySource.get(responseKey);
     const courseId = mapping && mapping.courseId || review && review.target.courseId;
     const candidates = studentsByEmail.get(email.toLowerCase()) || [];
     const student = courseId ? studentMap.get(makeStudentLookupKey_(courseId,email)) : candidates[0];
-    if (!courseId && candidates.length>1) { fail('CONFIG','同じメールアドレスが複数クラスに存在するため送信先クラスを特定できません。対応表シートで元シート名にクラスを割り当ててください','mapping');continue; }
+    if (!courseId && candidates.length>1) { fail('CONFIG',text_(schema.language,'sheet.failure.mapping'),'mapping');continue; }
     if (!student) {
-      if (courseId) fail('CONFIG','対応表の courseId と生徒一覧が一致しません: '+srcSheetName+' / '+courseId);
-      else fail('FATAL','生徒一覧にメールアドレスが存在しません');
+      if (courseId) fail('CONFIG',text_(schema.language,'sheet.failure.mismatch')+srcSheetName+' / '+courseId);
+      else fail('FATAL',text_(schema.language,'sheet.failure.missing'));
       continue;
     }
-    if (student.excluded) { fail('ROSTER_EXCLUDED','このクラスの生徒は名簿で除外されています。別クラスへの振り替えは行いません。');continue; }
-    if (!student.studentId) { fail('FATAL','生徒一覧に studentId がありません。生徒一覧取得をやり直してください');continue; }
+    if (student.excluded) { fail('ROSTER_EXCLUDED',text_(schema.language,'sheet.failure.excluded'));continue; }
+    if (!student.studentId) { fail('FATAL',text_(schema.language,'sheet.failure.id'));continue; }
 
     const rowNo = nextNo++;
     const context = {
@@ -3720,12 +3733,12 @@ function prepareSendDataUnlocked_() {
     });
 
     const replyBody = renderTemplateWithSections_(config.messageTemplate, context, config);
-    if (!replyBody) { fail('CONFIG','返信テンプレートの結果が空になりました','body');continue; }
+    if (!replyBody) { fail('CONFIG',text_(schema.language,'sheet.failure.blank'),'body');continue; }
     if (item.retryCell) {
       // 送信行を確定する前に再試行の印を外す。送信行消失を準備失敗と誤認しない。
       if (item.retryCell.getNote) {
         const note=item.retryCell.getNote();
-        item.retryCell.setNote(note.split('\n').filter(function(line){return line!==preparationMarker_(responseKey,email)&&!line.startsWith(preparationMarker_(responseKey,email)+' ');}).join('\n'));
+        item.retryCell.setNote(note.split('\n').filter(function(line){return preparationCause_(line,responseKey,email)===null;}).join('\n'));
       }
       item.retryCell.setValue(schema.status.review);
     }
@@ -3764,10 +3777,15 @@ function prepareSendDataUnlocked_() {
   writePreparationStatuses_(config,formStatusCache,stateUpdates);
 }
 
-function postAnnouncementIndividual_(courseId, studentId, name, text, budget, canRetry) {
+// 投稿の固定部分は運用ブックに従い、先生の本文や差し込み済みの氏名を再解釈しない。
+function individualPostText_(language,name,body){
+  return text_(language,'sheet.greeting',{name})+'\n\n'+body;
+}
+
+function postAnnouncementIndividual_(courseId, studentId, name, text, budget, canRetry, language='ja') {
   const data = {
     courseId: String(courseId),
-    text: name + 'さんへ(個別メッセージ)\n\n' + text,
+    text: individualPostText_(language,name,text),
     assigneeMode: 'INDIVIDUAL_STUDENTS',
     individualStudentsOptions: { studentIds: [String(studentId)] },
     state: 'PUBLISHED'
@@ -3808,7 +3826,12 @@ function isClassroomRateLimitError_(error) {return classroomRejection_(error)===
 function isClassroomRejectedError_(error) {return classroomRejection_(error)==='rejected';}
 
 function sendMessages() {
-  const message = withAppLock_(sendMessagesUnlocked_);
+  const message=withAppLock_(()=>{
+    const budget={deadline:Date.now()+270000},summary=sendMessagesUnlocked_(null,false,budget);
+    const language=savedDisplayLanguage_()||operationSchema_().language;
+    if(budget.rateLimited&&budget.remaining>0)return text_(language,'setting.rateLimit',{remaining:budget.remaining,limited:1,pending:budget.remaining-1});
+    return language==='en'?deliverySummary_(budget):summary;
+  });
   safeAlert_(message);
 }
 
@@ -3870,16 +3893,17 @@ function readCurrentReturn_(expected,phase){
 }
 
 // 投稿結果が確定しない行だけに照合情報を残す。本文や生徒向けの投稿には識別子を付けない。
-const RETURN_NOTE_PREFIX_='Turret返却確認 ';
-function returnNote_(cell,data,existing=cell.getNote()){
-  const lines=existing?existing.split('\n').filter(s=>!s.startsWith(RETURN_NOTE_PREFIX_)):[];
-  if(data)lines.push(RETURN_NOTE_PREFIX_+JSON.stringify(data));
+const RETURN_NOTE_PREFIX_={ja:'Turret返却確認 ',en:'Turret:feedback '};
+function returnNotePrefix_(line){return Object.values(RETURN_NOTE_PREFIX_).find(prefix=>line.startsWith(prefix));}
+function returnNote_(cell,data,existing=cell.getNote(),language='ja'){
+  const lines=existing?existing.split('\n').filter(s=>!returnNotePrefix_(s)):[];
+  if(data)lines.push(RETURN_NOTE_PREFIX_[language]+JSON.stringify(data));
   cell.setNote(lines.join('\n'));
 }
 function returnEvidence_(text){
-  const line=text.split('\n').find(s=>s.startsWith(RETURN_NOTE_PREFIX_));
+  const line=text.split('\n').find(returnNotePrefix_);
   if(!line)return null;
-  try{return JSON.parse(line.slice(RETURN_NOTE_PREFIX_.length));}catch(error){return {invalid:true};}
+  try{return JSON.parse(line.slice(returnNotePrefix_(line).length));}catch(error){return {invalid:true};}
 }
 function returnContent_(row,h,config){
   return scoringDigest_(['元SS_ID','元シート名','元行番号','メールアドレス','名前','コースID','studentId'].map(k=>row[h[k]]).concat(row[(h.fields||h)[config.replyBodyHeader]]));
@@ -3980,11 +4004,11 @@ function returnSnapshot_(config,managed,ss,grids){
   const issues=returnIssues_(sheet,values,managed,config,records,schema);
   const countsByCause=new Map();
   const overview=returnOverview_(config,managed,records,issues,countsByCause,grids);
-  return {overview,issues,countsByCause};
+  return {overview,issues,countsByCause,language:schema.language};
 }
 function returnDashboard_(config,managed,ss,grids){
-  const {overview,issues}=returnSnapshot_(config,managed,ss,grids);
-  const items=Array.from(issues.values(),({key,studentId,identity,trial,...item})=>item);
+  const {overview,issues,language}=returnSnapshot_(config,managed,ss,grids);
+  const items=Array.from(issues.values(),({key,studentId,identity,trial,...item})=>({...item,postText:individualPostText_(language,item.name,item.body)}));
   return {overview,recovery:{items,history:returnHistory_()}};
 }
 // キュー全体を送る経路とは分離し、現在の行が画面を開いた時と一致したときだけ処理する。
@@ -4005,14 +4029,30 @@ function recoverReturn(request,displayLanguage){
     return result;
   });
 }
-function alertReturnOwner_(code,detail){
+function notificationLanguage_(bookLanguage){
+  const saved=savedDisplayLanguage_();
+  if(saved)return saved;
+  if(bookLanguage==='ja'||bookLanguage==='en')return bookLanguage;
+  try{return operationSchema_().language;}catch(error){return 'ja';}
+}
+
+function notificationTime_(language){
+  // メールの基準時刻は実行環境のタイムゾーンに依存させない。
+  const time=new Date(Date.now()+9*3600000).toISOString().slice(0,16).replace('T',' ');
+  return text_(language,'notification.asOf',{time});
+}
+
+function alertReturnOwner_(code,bookLanguage){
   try{
     const properties=PropertiesService.getUserProperties(),key='TURRET_RETURN_ALERT_'+code;
     const now=Date.now();
     if(now-Number(properties.getProperty(key)||0)<86400000)return;
     const to=Session.getEffectiveUser().getEmail();
     if(!to)return;
-    GmailApp.sendEmail(to,'【Turret】個別返却の確認が必要です',detail+'\n管理画面の「管理」で実行履歴と送信記録を確認してください。');
+    const language=notificationLanguage_(bookLanguage);
+    const messageKey=code==='CONFLICT'?'notification.CONFLICT':code==='MISMATCH'?'notification.MISMATCH':'notification.failed';
+    const body=[text_(language,messageKey),text_(language,'notification.ownerNext'),notificationTime_(language)];
+    GmailApp.sendEmail(to,text_(language,'notification.alertSubject'),body.join('\n'));
     properties.setProperty(key,String(now));
   }catch(error){Logger.log('運用者への障害通知に失敗しました。');}
 }
@@ -4074,7 +4114,7 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
     throw new Error('確認対象が変更されました。情報を更新してください。');
   }
   if(scheduled&&Array.from(issues.values()).some(x=>x.kind==='conflict')){
-    alertReturnOwner_('CONFLICT','投稿IDや送信記録に不整合があります。該当行の送信を停止しました。');
+    alertReturnOwner_('CONFLICT',schema.language);
   }
   let repaired=0;
   const mappings = readMappingEntries_(true);
@@ -4152,8 +4192,8 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
       if(match==='mismatch'){
         const current=readCurrentReturn_(expected,'send');
         if(current.ok)returnNote_(statusCell,{...expected.trial,postId:issue.postId,
-          reason:'MISMATCH',fingerprint:returnContent_(row,headerMap,config)},current.note);
-        if(scheduled)alertReturnOwner_('MISMATCH','投稿IDと公開状態・宛先の照合に失敗しました。');
+          reason:'MISMATCH',fingerprint:returnContent_(row,headerMap,config)},current.note,schema.language);
+        if(scheduled)alertReturnOwner_('MISMATCH',schema.language);
         if(single)throw new Error('投稿先との矛盾があるため、記録を変更できません。');
         reviewCount++;continue;
       }
@@ -4161,7 +4201,7 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
       if(!single&&match==='pending'){reviewCount++;continue;}
       if(!single){
       if(postRegistry&&!postRegistry.records.some(p=>p.kind==='announcement'&&p.sourceKey===responseKey)){
-        recordManagedAnnouncement_(post,{courseId,name,sourceKey:responseKey},postRegistry);
+        recordManagedAnnouncement_(post,{courseId,name,language:schema.language,sourceKey:responseKey},postRegistry);
       }
       if(!finishSource('repair')){
         reviewCount++;continue;
@@ -4174,10 +4214,10 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
     }
     if(!single&&status==='unconfirmed'){reviewCount++;continue;}
     const missingFields = [];
-    if (!responseKey) missingFields.push('有効な元SS_ID・元シート名・元行番号（2以上の整数）');
-    if (!email) missingFields.push('メールアドレス');
-    if (!name) missingFields.push('名前');
-    if (!courseId) missingFields.push('コースID');
+    if (!responseKey) missingFields.push(text_(schema.language,'sheet.failure.origin'));
+    if (!email) missingFields.push(headers[headerMap['メールアドレス']]);
+    if (!name) missingFields.push(headers[headerMap['名前']]);
+    if (!courseId) missingFields.push(headers[headerMap['コースID']]);
     if (!studentId) missingFields.push('studentId');
     if (!body) missingFields.push(config.replyBodyHeader);
     if (missingFields.length > 0) {
@@ -4190,7 +4230,7 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
         email,
         schema.status.error,
         'CONFIG',
-        '送信に必要な値が不足しています: ' + missingFields.join(', ')
+        text_(schema.language,'sheet.failure.required') + missingFields.join(', ')
       ]);
       if (responseKey) {
         updateFormStatus_(config, srcSsId, srcSheetName, srcRow, 'review', formStatusCache, email);
@@ -4205,7 +4245,7 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
       updateFormStatus_(config,srcSsId,srcSheetName,srcRow,'review',formStatusCache,email);
       errorSheet.appendRow([new Date(), schema.names.send, r + 1, email,
         schema.status.unconfirmed, 'DUPLICATE_SOURCE',
-        '同じ元回答の送信行が複数あります。Classroomの投稿と各行を確認してください。']);
+        text_(schema.language,'sheet.failure.duplicate')]);
       reviewCount++;
       continue;
     }
@@ -4234,7 +4274,7 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
         (mapping && mapping.courseId && mapping.courseId!==courseId) ||
         (review && (review.returned || review.email!==email.toLowerCase() || (review.courseId && review.courseId!==courseId)))) {
       statusCell.setValue(schema.status.unconfirmed);
-      errorSheet.appendRow([new Date(),schema.names.send,r+1,email,schema.status.unconfirmed,'SOURCE_CHANGED','回答の返却状況と送信先クラスを照合してください。']);
+      errorSheet.appendRow([new Date(),schema.names.send,r+1,email,schema.status.unconfirmed,'SOURCE_CHANGED',text_(schema.language,'sheet.failure.source')]);
       reviewCount++;continue;
     }
     if (!scoringMayReturn_(scoringGuard,responseKey)) {
@@ -4259,7 +4299,7 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
     }
     if(!initial||initial.excluded||initial.studentId!==studentId||initial.name&&initial.name!==name) {
       statusCell.setValue(schema.status.unconfirmed);
-      errorSheet.appendRow([new Date(),schema.names.send,r+1,email,schema.status.unconfirmed,'ROSTER_RECIPIENT_CHANGED','生徒が名簿から削除・除外されたか、studentIdが変更されています。宛先を確認してください。']);
+      errorSheet.appendRow([new Date(),schema.names.send,r+1,email,schema.status.unconfirmed,'ROSTER_RECIPIENT_CHANGED',text_(schema.language,'sheet.failure.roster')]);
       updateFormStatus_(config, srcSsId, srcSheetName, srcRow, 'review', formStatusCache, email);
       reviewCount++;
       continue;
@@ -4270,7 +4310,7 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
     const previousTrial=expected.trial;
     const mark=(reason,postId='',existing)=>{
       expected.trial={reason,postId,at:started,attempt,identity:expected.identity,fingerprint:returnContent_(row,headerMap,config)};
-      returnNote_(statusCell,expected.trial,existing);
+      returnNote_(statusCell,expected.trial,existing,schema.language);
     };
     if(postRegistry)mark('SEND_RESULT_UNKNOWN','',before.note);
     // 外部 API を呼ぶ前に処理位置を保存する。ここで停止した場合や結果が不明な場合、
@@ -4282,13 +4322,13 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
     if(!matches('attempt')){reviewCount++;continue;}
     if(!allowed){
       if(postRegistry)mark('ROSTER_RECIPIENT_CHANGED');
-      errorSheet.appendRow([new Date(),schema.names.send,r+1,email,schema.status.unconfirmed,'ROSTER_RECIPIENT_CHANGED','名簿の重複・変更を確認してください。']);
+      errorSheet.appendRow([new Date(),schema.names.send,r+1,email,schema.status.unconfirmed,'ROSTER_RECIPIENT_CHANGED',text_(schema.language,'sheet.failure.changed')]);
       updateFormStatus_(config,srcSsId,srcSheetName,srcRow,'review',formStatusCache,email);
       reviewCount++;continue;
     }
     if(Date.now()>=budget.deadline){
       // 照合済みの試行だけを取り消す。単独再送なら元の結果不明を引き続き保護する。
-      if(postRegistry)returnNote_(statusCell,previousTrial);
+      if(postRegistry)returnNote_(statusCell,previousTrial,undefined,schema.language);
       statusCell.setValue(row[expected.column]);
       SpreadsheetApp.flush();
       todo.add(r);
@@ -4296,10 +4336,9 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
     }
     let announcement;
     try {
-      announcement = postAnnouncementIndividual_(courseId, studentId, name, body,budget,()=>matches('attempt')&&recipientMatches());
+      announcement = postAnnouncementIndividual_(courseId, studentId, name, body,budget,()=>matches('attempt')&&recipientMatches(),schema.language);
       if(!announcement?.id)throw new Error('投稿IDが返されず、結果を確認できません。');
     } catch (e) {
-      const msg = String(e);
       let errType = 'SEND_RESULT_UNKNOWN';
       let newStatus = schema.status.unconfirmed;
       if (isClassroomRateLimitError_(e)) {
@@ -4321,7 +4360,7 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
         email,
         newStatus,
         errType,
-        msg
+        schema.language==='ja'?String(e):text_(schema.language,errType==='RETRYABLE'?'sheet.failure.retry':errType==='FATAL'?'sheet.failure.denied':'sheet.failure.unknown')
       ]);
       updateFormStatus_(config, srcSsId, srcSheetName, srcRow, formStatusForSendStatus_(schema,newStatus), formStatusCache, email);
       if(errType==='RETRYABLE'){
@@ -4340,7 +4379,7 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
     try {
       // 元回答に対応するIDを先に保持する。行移動があっても別の送信行を確定しない。
       if(postRegistry){
-        recordManagedAnnouncement_(announcement,{courseId,name,sourceKey:responseKey,identity:expected.identity,attempt},postRegistry);
+        recordManagedAnnouncement_(announcement,{courseId,name,language:schema.language,sourceKey:responseKey,identity:expected.identity,attempt},postRegistry);
         SpreadsheetApp.flush();
       }
       if(!matches('attempt')){reviewCount++;continue;}
@@ -4352,8 +4391,7 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
       try{if(postRegistry&&matches('attempt'))mark('SEND_RECORD_ERROR',String(announcement?.id||''));}catch(noteError){Logger.log('送信記録の補足を保存できませんでした。');}
       errorSheet.appendRow([new Date(), schema.names.send, r + 1, email,
         schema.status.unconfirmed, 'SEND_RECORD_ERROR',
-        'Classroom投稿は成功。投稿ID: ' + String(announcement && announcement.id || '不明') +
-        '。送信状態の保存を確認してください。' + String(e)]);
+        text_(schema.language,'sheet.failure.record',{id:announcement?.id||'-'})+(schema.language==='ja'?String(e):'')]);
       if(matches('attempt'))updateFormStatus_(config, srcSsId, srcSheetName, srcRow, 'review', formStatusCache, email);
       reviewCount++;
       continue;
@@ -4381,7 +4419,7 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
 
 // 旧トリガーが残っていても、過去の通知先には配信しない。
 function remindUngradedAndErrors() {
-  return '未採点・送信待ち・要確認は「管理」で確認してください。';
+  return text_(notificationLanguage_(),'notification.legacy');
 }
 
 function remindUngradedAndErrorsUnlocked_(config,record,rows){
@@ -4393,7 +4431,7 @@ function remindUngradedAndErrorsUnlocked_(config,record,rows){
   const snapshot=returnSnapshot_(config,getManagedRecords_(),ss);
   snapshot.deliveryActive=record.active.some(t=>t.kind==='delivery'&&rows.some(row=>row.id===t.id&&row.kind===t.kind));
   const runs=automationRuns_();
-  const message=reminderMessage_(snapshot,runs,record.activeSchedule.reminderDetails!==false);
+  const message=reminderMessage_(snapshot,runs,record.activeSchedule.reminderDetails!==false,notificationLanguage_(snapshot.language));
   if(!message)return {status:'empty',count:0};
   // Gmailの応答を失った場合もその日の試行を繰り返さない。
   const attempt={date,status:'uncertain',count:1};
@@ -4406,54 +4444,49 @@ function remindUngradedAndErrorsUnlocked_(config,record,rows){
 }
 
 // メールには固定文と件数だけを使う。送信行や記録の自由記述は流用しない。
-const REMINDER_CAUSES_={
-  conflict:['返却記録の矛盾','再送せず管理で記録を確認'],
-  verify:['投稿IDの照合待ち','管理で投稿IDを再照合'],
-  unknown:['投稿結果不明','Classroomで確認し、管理で記録だけ直すか再送を選択。判断できなければ保留'],
-  error:['投稿エラー','Classroomの権限と宛先を確認'],
-  save:['保存途中','採点画面で該当行を再保存'],
-  duplicate:['重複','採点画面で採用する回答を選択'],
-  date:['授業日不明','回答シートで日付を確認'],
-  mapping:['対応先不明','回答先とクラスの割り当てを確認'],
-  roster:['宛先不備','名簿とクラスを確認'],
-  body:['返信本文なし','本文設定を確認'],
-  header:['必要列不足','回答タブの見出しを確認'],
-  other:['要確認','原因を特定できません。管理で確認']
-};
-
-function reminderMessage_(snapshot,runs,details=true) {
+function reminderMessage_(snapshot,runs,details=true,language=snapshot.language||'ja') {
   const {overview,countsByCause}=snapshot;
+  const prefix='notification.',t=(key,args)=>text_(language,prefix+key,args);
   const delivery=runs.find(r=>r.kind==='delivery');
   const limited=delivery?.status==='stopped'&&delivery.rateLimited===true&&Number.isSafeInteger(delivery.remaining)&&delivery.remaining>0;
   const deliveryActive=snapshot.deliveryActive&&!['error','missed','blocked','stopped'].includes(delivery?.status);
-  const totals=o=>[['未採点',o.ungraded],['送信待ち',o.waiting],['要確認',o.review]]
-    .filter(([,count])=>count).map(([label,count])=>label+count+'件').join('・');
+  const totals=o=>['ungraded','waiting','review'].filter(key=>o[key]).map(key=>t(key,{count:o[key]})).join(t('separator'));
   const lines=[],title=totals(overview);
-  const action=(label,count,what)=>'・'+label+count+'件'+(details?' → '+what:'');
+  function action(code,count,next='action.'+code){
+    const label=code==='duplicate'?t('sets',{count}):code==='waiting'||code==='ungraded'?t(code,{count}):t('count',{label:t(code),count});
+    lines.push(label+(details?' → '+t(next):''));
+  }
   for(const tab of overview.tabs){
     if(!totals(tab))continue;
     const label=String(tab.className||'').trim();
     // URL、メール、改行などを含む名称は欄ごと伏せる。
-    lines.push(/^[\p{L}\p{N} 　ー・（）()_-]{1,60}$/u.test(label)&&!/www/i.test(label)?label:'回答クラス');
+    const className=/^[\p{L}\p{N} 　ー・（）()_-]{1,60}$/u.test(label)&&!/www/i.test(label)?label:t('fallbackClass');
+    const causes=countsByCause.get(tab),sets=causes.get('duplicate');
+    const combined=details&&tab.ungraded&&sets;
+    lines.push(combined?t('repeats',{className,ungraded:tab.ungraded,sets}):className);
     if(!details)lines.push(totals(tab));
     else {
-      if(tab.ungraded)lines.push(action('未採点',tab.ungraded,'採点する'));
-      if(tab.waiting)lines.push(action('送信待ち',tab.waiting,deliveryActive?'次回の自動返却を待つ（操作不要）':limited?'利用制限の解除後に再実行':'自動実行の設定を確認'));
-      for(const [code,count] of countsByCause.get(tab)){
-        const [name,what]=REMINDER_CAUSES_[code];
-        lines.push(action(name,count,code==='verify'?(deliveryActive?'次回の自動照合を待つ（操作不要）':'自動実行の設定を確認'):what));
+      if(tab.ungraded&&!combined)action('ungraded',tab.ungraded,'grade');
+      if(tab.waiting)action('waiting',tab.waiting,deliveryActive?'waitingAuto':limited?'limited':'automation');
+      for(const [code,count] of causes){
+        if(combined&&code==='duplicate')lines.push(t('action.duplicate'));
+        else action(code,count,code==='verify'&&deliveryActive?'verifyAuto':'action.'+code);
       }
     }
     lines.push('');
   }
-  if(limited&&overview.waiting)lines.push('前回の自動返却停止時　'+remainingDeliveryText_(delivery));
-  if(overview.publicationProblems)lines.push(action('資料の予約確認',overview.publicationProblems,'管理で再確認の予定と通信状況を確認'));
-  if(overview.orphan)lines.push(action('元回答のない問題',overview.orphan,'管理で送信記録を確認'));
+  if(limited&&overview.waiting){
+    lines.push(t('previous',{count:delivery.remaining,untouched:delivery.remaining-1}));
+    if(details)lines.push(text_(language,'setting.rateLimit',{remaining:delivery.remaining,limited:1,pending:delivery.remaining-1}));
+  }
+  if(overview.publicationProblems)action('publication',overview.publicationProblems);
+  if(overview.orphan)action('orphan',overview.orphan);
   const failures=['import','delivery'].filter(kind=>
     ['error','uncertain','missed','blocked','stopped'].includes(runs.find(r=>r.kind===kind)?.status));
-  if(failures.length)lines.push(action('自動実行の問題',failures.length,'管理で直近の実行結果と停止理由を確認'));
+  if(failures.length)action('failures',failures.length);
   if(!lines.length)return null;
-  return {subject:'【Turret】'+(title||'運用の確認が必要です'),body:lines.join('\n').trim()};
+  lines.push(notificationTime_(language));
+  return {subject:t('totals',{title:title||t('attention')}),body:lines.join('\n').trim()};
 }
 
 function returnOverview_(config,managed,sendRecords,issues=new Map(),countsByCause=new Map(),grids) {
@@ -4523,15 +4556,15 @@ function returnOverview_(config,managed,sendRecords,issues=new Map(),countsByCau
         }else if(review?.state==='invalid-date')count('date');
         else if(review?.state==='invalid-class')count('mapping');
         else if(status==='review'||issue){
-          const marker=preparationMarker_(key,email)+' ';
           if(!notes)notes=sheet.getRange(2,h[config.formStatusHeader]+1,values.length-1,1).getNotes();
           const note=notes[i][0];
-          const cause=note.split('\n').find(line=>line.startsWith(marker))?.slice(marker.length);
+          const cause=note.split('\n').map(line=>preparationCause_(line,key,email)).find(value=>value!==null);
           count(['body','roster','mapping'].includes(cause)?cause:'other');
         }else if(status==='waiting')tab.waiting++;
         else if(!unavailable(score.sourceHeader)&&String(row[h[score.sourceHeader]]??'').trim()==='')tab.ungraded++;
       });
-      tab.reasons=Array.from(reasons,([code,count])=>({code,action:REMINDER_CAUSES_[code][1],count}));
+      const actionPrefix='notification.action.';
+      tab.reasons=Array.from(reasons,([code,count])=>({code,action:text_(read.schema.language,actionPrefix+code),count}));
       result.tabs.push(tab);
       ['ungraded','waiting','returned','review'].forEach(function(field){result[field]+=tab[field];});
     });
@@ -4542,23 +4575,24 @@ function returnOverview_(config,managed,sendRecords,issues=new Map(),countsByCau
 
 function clearEvaluationData() {
   const ss = getAppSpreadsheet_();
-  const sheet = ss.getSheetByName(operationSchema_(ss).names.evaluation);
+  const schema=operationSchema_(ss),language=savedDisplayLanguage_()||schema.language;
+  const sheet = ss.getSheetByName(schema.names.evaluation);
   if (!sheet) {
-    safeAlert_('「評価データ」シートが存在しません。');
+    safeAlert_(text_(language,'sheet.evaluationMissing'));
     return;
   }
 
   const lastRow = sheet.getLastRow();
   const lastCol = sheet.getLastColumn();
   if (lastRow <= 1) {
-    safeAlert_('「評価データ」にはクリアする行がありません。');
+    safeAlert_(text_(language,'sheet.evaluationEmpty'));
     return;
   }
 
   const ui = SpreadsheetApp.getUi();
   const result = ui.alert(
-    '確認',
-    '「評価データ」シートの 2 行目以降をすべて削除します。\nこの操作は取り消しできません。\n実行しますか？',
+    text_(language,'sheet.clearConfirm'),
+    text_(language,'sheet.evaluationConfirm'),
     ui.ButtonSet.OK_CANCEL
   );
   if (result !== ui.Button.OK) return;
@@ -4570,7 +4604,7 @@ function clearEvaluationData() {
       current.getRange(2, 1, current.getLastRow() - 1, current.getLastColumn()).clearContent();
     }
   });
-  safeAlert_('「評価データ」シートをクリアしました。');
+  safeAlert_(text_(language,'sheet.evaluationCleared'));
 }
 
 function clearResolvedSendRows_(sheet,config,managed) {
@@ -4578,7 +4612,10 @@ function clearResolvedSendRows_(sheet,config,managed) {
   if (!sheet || sheet.getLastRow()<2) return;
   const values=sheet.getDataRange().getDisplayValues();
   const issues=returnIssues_(sheet,values,managed,config);
-  if(issues.size)throw new Error('送信シートの'+[...issues.keys()].slice(0,5).join('、')+'行目などに未解決の返却があります。管理画面で投稿と記録を確認し、解消してからクリアしてください。');
+  if(issues.size){
+    const language=savedDisplayLanguage_()||operationSchema_().language;
+    throw Object.assign(new Error(text_(language,'sheet.clearBlocked',{rows:[...issues.keys()].slice(0,5).join(language==='ja'?'、':', ')})),{code:'UNRESOLVED'});
+  }
   const column=deliveryHeaderMap_('send',values[0],operationSchema_())['送信状態']+1;
   const notes=sheet.getRange(2,column,values.length-1,1).getNotes();
   notes.forEach(([note],i)=>{
@@ -4595,23 +4632,24 @@ function clearResolvedSendRows_(sheet,config,managed) {
 
 function clearSendSheet() {
   const ss = getAppSpreadsheet_();
-  const sheet = ss.getSheetByName(operationSchema_(ss).names.send);
+  const schema=operationSchema_(ss),language=savedDisplayLanguage_()||schema.language;
+  const sheet = ss.getSheetByName(schema.names.send);
   if (!sheet) {
-    safeAlert_('「送信シート」が存在しません。');
+    safeAlert_(text_(language,'sheet.sendMissing'));
     return;
   }
 
   const lastRow = sheet.getLastRow();
   const lastCol = sheet.getLastColumn();
   if (lastRow <= 1) {
-    safeAlert_('「送信シート」にはクリアする行がありません。');
+    safeAlert_(text_(language,'sheet.sendEmpty'));
     return;
   }
 
   const ui = SpreadsheetApp.getUi();
   const result = ui.alert(
-    '確認',
-    '「送信シート」の 2 行目以降をすべて削除します。\nこの操作は取り消せません。\nよろしいですか？',
+    text_(language,'sheet.clearConfirm'),
+    text_(language,'sheet.sendConfirm'),
     ui.ButtonSet.OK_CANCEL
   );
   if (result !== ui.Button.OK) return;
@@ -4620,7 +4658,7 @@ function clearSendSheet() {
     const current = ss.getSheetByName(operationSchema_(ss).names.send);
     clearResolvedSendRows_(current,getConfig_(),getManagedRecords_());
   });
-  safeAlert_('「送信シート」をクリアしました。');
+  safeAlert_(text_(language,'sheet.sendCleared'));
 }
 
 // 旧版ではエラー行だけが結果不明の根拠になる場合がある。先に送信記録の解決を求める。
@@ -4637,16 +4675,17 @@ function assertErrorLogClearable_(ss,config){
 
 function clearErrorLog() {
   const ss = getAppSpreadsheet_();
-  const sheet = ss.getSheetByName(operationSchema_(ss).names.errors);
+  const schema=operationSchema_(ss),language=savedDisplayLanguage_()||schema.language;
+  const sheet = ss.getSheetByName(schema.names.errors);
   if (!sheet) {
-    safeAlert_('「エラー」シートは存在しません。');
+    safeAlert_(text_(language,'sheet.errorsMissing'));
     return;
   }
 
   const ui = SpreadsheetApp.getUi();
   const result = ui.alert(
-    '確認',
-    '「エラー」シートを削除します。\nこの操作は取り消せません。\n実行しますか？',
+    text_(language,'sheet.clearConfirm'),
+    text_(language,'sheet.errorsConfirm'),
     ui.ButtonSet.OK_CANCEL
   );
   if (result !== ui.Button.OK) return;
@@ -4657,7 +4696,7 @@ function clearErrorLog() {
     assertErrorLogClearable_(ss,getConfig_());
     if (current) ss.deleteSheet(current);
   });
-  safeAlert_('「エラー」シートを削除しました。');
+  safeAlert_(text_(language,'sheet.errorsCleared'));
 }
 
 // === 採点処理。scoring_tool の main 94ef234 (MIT) を元に調整 ===
@@ -5740,6 +5779,134 @@ function scoringLegacyApiRestoreLatestConfigBackup_() {
 // 検査時に重複を検出できるよう、キー・日本語・英語の順で1項目ずつ登録する。
 // 英語の単複は by の順に判定する。判定や保存には訳文を使わない。
 const MESSAGE_ROWS_ = [
+  ["sheet.mappingCreated","turret作成","Created by Turret"],
+  ["sheet.classFallback","クラス","Class"],
+  ["sheet.pasted","貼り付けました（1行下へ移動）。","Pasted. Moved down one row."],
+  ["setting.configApplied","設定JSONを適用しました。自動実行は開始していません。各画面で設定を再読み込みしてください。","Settings applied. Reload your settings on each page. Automation was not started."],
+  ["setting.templateApplied","設定JSONを適用しました。各画面で設定を再読み込みしてください。","Settings applied. Reload your settings on each page."],
+  ["setting.responseRepair","回答表示を修復","Response status restored"],
+  ["sheet.clearConfirm","確認","Confirm"],
+  ["sheet.clearBlocked","送信シートの{rows}行目などに未解決の返却があります。管理画面で投稿と記録を確認し、解消してからクリアしてください。","Feedback is unresolved in rows {rows}. In Manage, check the posts and records before clearing."],
+  ["sheet.evaluationMissing","「評価データ」シートが存在しません。","Legacy grades sheet not found."],
+  ["sheet.evaluationEmpty","「評価データ」にはクリアする行がありません。","Legacy grades has no data rows to clear."],
+  ["sheet.evaluationCleared","「評価データ」シートをクリアしました。","Legacy grades cleared."],
+  ["sheet.evaluationConfirm","「評価データ」シートの 2 行目以降をすべて削除します。\nこの操作は取り消しできません。\n実行しますか？","Delete all data rows from Legacy grades? Original responses and feedback posts are kept. This cannot be undone."],
+  ["sheet.sendMissing","「送信シート」が存在しません。","Feedback posts sheet not found."],
+  ["sheet.sendEmpty","「送信シート」にはクリアする行がありません。","Feedback posts has no data rows to clear."],
+  ["sheet.sendCleared","「送信シート」をクリアしました。","Feedback posts cleared."],
+  ["sheet.sendConfirm","送信シートの未送信分を含む全データ行を削除します。未送信分は自動で再作成されません。先に送信を済ませてください。履歴は残ります。未解決の返却がある場合は停止します。元に戻せません。","Delete all feedback rows, including unposted feedback? Unposted rows are not recreated automatically. Finish posting first. History is kept. Unresolved posts prevent clearing. This cannot be undone."],
+  ["sheet.errorsMissing","「エラー」シートは存在しません。","Error log sheet not found."],
+  ["sheet.errorsCleared","「エラー」シートを削除しました。","Error log deleted."],
+  ["sheet.errorsConfirm","「エラー」シートを削除します。\nこの操作は取り消せません。\n実行しますか？","Delete the Error log sheet? This does not resolve the underlying issues. This cannot be undone."],
+  ["notification.legacy","未採点・送信待ち・要確認は「管理」で確認してください。","In Manage, review ungraded responses, waiting posts and items that need attention."],
+  ["sheet.failure.empty","メールアドレスが空のため本文を準備できません。元回答または旧評価データを確認してください。","No email address. Check the original response or legacy grade."],
+  ["sheet.failure.mapping","同じメールアドレスが複数クラスに存在するため送信先クラスを特定できません。対応表シートで元シート名にクラスを割り当ててください","This email address is in multiple classes. Assign the source sheet to a class in Class mappings."],
+  ["sheet.failure.mismatch","対応表の courseId と生徒一覧が一致しません: ","Check the class ID in Class mappings against Students: "],
+  ["sheet.failure.missing","生徒一覧にメールアドレスが存在しません","Email address not found in Students."],
+  ["sheet.failure.excluded","このクラスの生徒は名簿で除外されています。別クラスへの振り替えは行いません。","The student is excluded from this class. No other class was used."],
+  ["sheet.failure.id","生徒一覧に studentId がありません。生徒一覧取得をやり直してください","No student ID. Refresh Students."],
+  ["sheet.failure.blank","返信テンプレートの結果が空になりました","The feedback template produced an empty message."],
+  ["sheet.failure.required","送信に必要な値が不足しています: ","Missing values required for posting: "],
+  ["sheet.failure.origin","有効な元SS_ID・元シート名・元行番号（2以上の整数）","valid source spreadsheet ID, sheet name and row number (2 or higher)"],
+  ["sheet.failure.duplicate","同じ元回答の送信行が複数あります。Classroomの投稿と各行を確認してください。","Multiple rows refer to the same response. Check the Classroom post and each row."],
+  ["sheet.failure.source","回答の返却状況と送信先クラスを照合してください。","Check the posting status of the response and the destination class."],
+  ["sheet.failure.roster","生徒が名簿から削除・除外されたか、studentIdが変更されています。宛先を確認してください。","The student was removed or excluded, or the student ID changed. Check the recipient."],
+  ["sheet.failure.changed","名簿の重複・変更を確認してください。","Check for duplicate or changed roster entries."],
+  ["sheet.failure.duplicateHeader","重複ヘッダ: ","Duplicate headers: "],
+  ["sheet.failure.missingHeader","不足ヘッダ: ","Missing headers: "],
+  ["sheet.failure.record","Classroom投稿は成功。投稿ID: {id}。送信状態の保存を確認してください。","Classroom post created. Post ID: {id}. Check whether the posting status was saved."],
+  ["sheet.failure.retry","Classroomの利用制限です。時間をおいて未送信分を確認してください。","Classroom rate limit reached. Wait before reviewing unposted feedback."],
+  ["sheet.failure.denied","Classroomに投稿できません。権限と宛先を確認してください。","Classroom rejected the post. Check permissions and the recipient."],
+  ["sheet.failure.unknown","投稿結果は不明です。Classroomで確認し、管理で投稿を確認してください。","Posting unconfirmed. Check Classroom, then open Manage → Check post."],
+  ["sheet.failure.update","回答の送信状態を書き込めません。元回答と送信先を確認してください。","Could not update the response status. Check the original response and recipient."],
+  ["sheet.failure.response","Form更新","Update response"],
+  ["setting.newReflection","{class_label} 授業の振り返り","{class_label} Lesson reflection"],
+  ["setting.newResponses","フォーム回答","Form responses"],
+  ["setting.newEmail","メールアドレス","Email Address"],
+  ["setting.newName","名前","Name"],
+  ["setting.newStatus","送信状態","Posting status"],
+  ["notification.alertSubject","【Turret】個別返却の確認が必要です","[Turret] Check student feedback"],
+  ["notification.CONFLICT","投稿IDや送信記録に不整合があります。該当行の送信を停止しました。再送しないでください。","Post IDs or records conflict. Turret stopped posting the affected rows. Do not resend."],
+  ["notification.MISMATCH","投稿IDと公開状態・宛先を照合できませんでした。再送せず、Classroomで投稿先を確認してください。","The post ID, publication state or recipient could not be verified. Check the recipient in Classroom. Do not resend."],
+  ["notification.failed","同じ自動処理が連続して失敗しています。","The same automated task failed repeatedly."],
+  ["notification.ownerNext","管理画面の「管理」で実行履歴と送信記録を確認してください。","In Manage, review the automation history and feedback records."],
+  ["notification.asOf","確認時刻 {time}（日本時間）","Checked at {time} JST"],
+  ["notification.totals","【Turret】{title}","[Turret] {title}"],
+  ["notification.attention","運用の確認が必要です","Check Turret"],
+  ["notification.fallbackClass","回答クラス","Class"],
+  ["notification.separator","・",", "],
+  ["notification.grade","採点画面で未採点の回答を採点してください。","Grade these responses in Grading."],
+  ["notification.waitingAuto","次回の自動返却を待つ（操作不要）","Wait for the next scheduled run. No action is needed."],
+  ["notification.verifyAuto","次回の自動照合を待つ（操作不要）","Wait for the next automatic check. No action is needed."],
+  ["notification.automation","設定 → 自動実行で稼働状況を確認してください。","Check Settings → Automation."],
+  ["notification.limited","利用制限が解除されるまで待ってください。","Wait until the rate limit clears."],
+  ["notification.previous","前回の自動返却停止時　再処理対象 {count}件（利用制限で未投稿 1件、未着手 {untouched}件）。","Last stopped run. Remaining: {count}. Rate limited: 1. Not attempted: {untouched}."],
+  ["notification.conflict","返却記録の矛盾","Conflicting feedback records"],
+  ["notification.action.conflict","再送せず、管理で送信記録を確認してください。","Do not resend. Review feedback records in Manage."],
+  ["notification.verify","投稿IDの照合待ち","Post IDs awaiting verification"],
+  ["notification.action.verify","管理で「投稿IDを再照合」を選んでください。再送はしません。","In Manage, select Recheck post IDs. This does not resend feedback."],
+  ["notification.unknown","投稿結果不明","Posting unconfirmed"],
+  ["notification.action.unknown","Classroomで確認し、管理 → 投稿を確認を開きます。投稿があれば「投稿済みとして記録する」で記録だけを直します。投稿がないと確認した場合のみ「この1件だけ再送」を選びます。判断できなければ「保留にする」を選び、後で同じ場所から再開してください。自動では再送しません。","Check Classroom, then open Manage → Check post. If the post exists, choose Mark as posted to update the record without sending. Choose Resend this post only if you confirmed there is no post. If unsure, choose Decide later and return to Manage → Check post. Turret won’t resend automatically."],
+  ["notification.error","投稿エラー","Posting errors"],
+  ["notification.action.error","権限と宛先を確認し、原因を解消してください。未投稿と確認するまでは再送しないでください。","Check permissions and recipients. Fix the cause and confirm the post is absent before retrying."],
+  ["notification.save","保存途中","Partially saved grades"],
+  ["notification.action.save","採点画面で点数と講評を確認し、下書きがなければ再入力して「まとめて保存」を押してください。","In Grading, check scores and comments. Re-enter missing changes if there’s no draft, then select Save all."],
+  ["notification.duplicate","重複","Repeat submissions"],
+  ["notification.action.duplicate","採点画面で授業回ごとに採用する回答を選んでください。決めるまで返却は保留です。","In Grading, choose one response per class session. Feedback stays on hold until you decide."],
+  ["notification.date","授業日不明","Missing class dates"],
+  ["notification.action.date","回答シートで授業日を確認し、誤記だけを直してください。","Check class dates in the response sheet. Correct only typos."],
+  ["notification.mapping","対応先不明","Missing class mappings"],
+  ["notification.action.mapping","回答先とクラスの割り当てを確認してください。","Check the class assigned to each response sheet."],
+  ["notification.roster","宛先不備","Recipient issues"],
+  ["notification.action.roster","名簿とクラスを確認してください。","Check the roster and class."],
+  ["notification.body","返信本文なし","Missing feedback"],
+  ["notification.action.body","メッセージ設定を確認してください。","Check the message in Settings."],
+  ["notification.header","必要列不足","Missing columns"],
+  ["notification.action.header","回答タブの見出しを確認してください。","Check the column headers on the response tab."],
+  ["notification.other","要確認","Needs review"],
+  ["notification.action.other","原因を特定できません。管理で確認してください。","The cause is unclear. Open Manage to investigate."],
+  ["notification.publication","資料の予約確認","Scheduled materials to check"],
+  ["notification.action.publication","管理で再確認の予定と通信状況を確認してください。","Check the connection and next check time in Manage."],
+  ["notification.orphan","元回答のない問題","Missing original responses"],
+  ["notification.action.orphan","管理で送信記録を確認してください。","Check feedback records in Manage."],
+  ["notification.failures","自動実行の問題","Automation issues"],
+  ["notification.action.failures","管理で直近の実行結果と停止理由を確認してください。","In Manage, check the latest runs and why they stopped."],
+  ["notification.ungraded","未採点{count}件",{"by":["count"],"forms":{"one":"{count} ungraded response","other":"{count} ungraded responses"}}],
+  ["notification.waiting","送信待ち{count}件",{"by":["count"],"forms":{"one":"{count} post waiting","other":"{count} posts waiting"}}],
+  ["notification.review","要確認{count}件",{"by":["count"],"forms":{"one":"{count} item to check","other":"{count} items to check"}}],
+  ["notification.sets","重複{count}件（同じ生徒・授業日の回答を1組として集計）",{"by":["count"],"forms":{"one":"{count} set of repeat submissions","other":"{count} sets of repeat submissions"}}],
+  ["notification.count","{label}{count}件","{label}: {count}"],
+  ["sheet.menu.admin","管理画面","Settings"],
+  ["sheet.menu.grading","採点画面","Grading"],
+  ["sheet.menu.templatesLink","採点テンプレ作成画面","Grading templates"],
+  ["sheet.menu.active","接続するスプシのメニューから実行してください。","Open the Turret menu in the spreadsheet you want to connect."],
+  ["sheet.menu.opening","{screen}を別のタブで開いています。開かない場合は下のリンクを押してください。","Opening {screen} in a new tab. If it doesn’t open, use the link below."],
+  ["sheet.menu.open","{screen}を開く","Open {screen}"],
+  ["sheet.menu.url","WebアプリのURL","Web app URL"],
+  ["sheet.menu.copy","URLをコピー","Copy URL"],
+  ["sheet.menu.copied","コピーしました","Copied"],
+  ["sheet.menu.manual","選択したURLを Ctrl+C / ⌘C でコピーしてください","Press Ctrl+C or ⌘C to copy the selected URL."],
+  ["sheet.menu.blocked","自動で開けませんでした。下のリンクから{screen}を開いてください。","Use the link below to open {screen}."],
+  ["sheet.menu.connected","このスプシを接続しました。公開したWeb管理画面を一度開くと、ここに正しいURLが登録されます。","This spreadsheet is connected. Open the deployed web app once to register its URL here."],
+  ["sheet.menu.deploy","Apps Scriptの「デプロイ → デプロイを管理」でWebアプリのURLを開いてください。未公開なら「新しいデプロイ → ウェブアプリ」で作成します。","In Apps Script, choose Deploy → Manage deployments and open the web app URL. To deploy for the first time, choose New deployment → Web app."],
+  ["sheet.menu.access","実行ユーザー：自分 ／ アクセスできるユーザー：自分のみ","Execute as Me. Set Who has access to Only myself."],
+  ["sheet.menu.owner","この管理画面はデプロイした管理者本人として開いてください。","Open this page with the account that deployed Turret."],
+  ["sheet.menu.gradeFailed","成績出力の確認ができませんでした","Couldn’t check grades"],
+  ["sheet.menu.gradeUnknown","成績出力で設定と権限を確認し、情報更新してください。","Check your settings and permissions in Grade export, then select Refresh."],
+  ["sheet.menu.count","要確認 {count}件。色の付いた授業日を確認してください。","Class dates to check: {count}. Review highlighted dates."],
+  ["sheet.menu.none","授業日の要確認 0件。","No class dates need review."],
+  ["common.menuLanguage","シートのメニュー言語はスプレッドシートを開き直すと変わります。","Reopen the spreadsheet to update the menu language."],
+  ["sheet.menu.refresh","成績出力の「出力前チェック」で情報更新してから再実行してください。","In Grade export → Check grades, select Refresh before trying again."],
+  ["sheet.menu.selectColumns","先に成績出力の対象と列を設定してください。","Set the classes and columns in Grade export first."],
+  ["sheet.menu.responses","成績出力の回答シートを開いてください。","Open a response sheet included in Grade export."],
+  ["sheet.menu.excluded","この回答シートは成績出力の対象外です。","This sheet isn’t included in Grade export."],
+  ["sheet.menu.mappings","回答シートの列とクラスの対応を確認してください。","Check the response columns and class mappings."],
+  ["sheet.menu.repeat","同日重複の回答行を選択してください。複数回の授業は出力前チェックで割り当ててください。","Select a repeat submission. For multiple sessions, assign responses in Check grades."],
+  ["sheet.menu.extraRow","授業予定外の回答行を選択してください。","Select a response outside the schedule."],
+  ["sheet.menu.action","操作を確認してください。","Check the selected action."],
+  ["sheet.menu.selectRow","回答を1行選択してください。","Select one response row."],
+  ["sheet.greeting","{name}さんへ(個別メッセージ)","To {name} (private message)"],
+  ["sheet.feedbackTitle","{name}さんへの返却","Feedback for {name}"],
   ["scoring.copy.daysLate","{count}日遅れ",{"by":["count"],"forms":{"one":"{count} day late","other":"{count} days late"}}],
   ["scoring.copy.daysEarly","{count}日前の提出",{"by":["count"],"forms":{"one":"{count} day early","other":"{count} days early"}}],
   ["scoring.copy.seconds","{count}秒後に再試行します。",{"by":["count"],"forms":{"one":"{count} second.","other":"{count} seconds."}}],

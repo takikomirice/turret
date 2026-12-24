@@ -84,7 +84,7 @@ export function adminEnvironment({config = validConfig(), includeAdmin = true, a
   const c=vm.createContext({console,Logger:{log(){}},Date,PropertiesService:{getScriptProperties:()=>propertyApi(props),getUserProperties:()=>propertyApi(userProps)},
     SpreadsheetApp:{getActiveSpreadsheet:()=>ss,flush(){},getUi:()=>({alert(){throw Error('unexpected native alert');}}),newDataValidation:()=>{let values,allowInvalid=true;return {requireValueInList(v){values=[...v];return this;},setAllowInvalid(v){allowInvalid=v;return this;},build(){return {values,allowInvalid};}};}},
     LockService:{getUserLock:()=>({tryLock:()=>true,releaseLock(){}}),getScriptLock:()=>({tryLock:()=>{if(locked)return false;locked=true;return true;},releaseLock:()=>{locked=false;}})},
-    Session:{getScriptTimeZone:()=> 'Asia/Tokyo'},
+    Session:{getScriptTimeZone:()=> 'Asia/Tokyo',getActiveUserLocale:()=> 'ja-JP'},
     Utilities:{DigestAlgorithm:{SHA_256:'sha256'},Charset:{UTF_8:'utf8'},computeDigest:(algorithm,value)=>Array.from(createHash('sha256').update(value).digest()),getUuid:()=> 'test-uuid-'+(++uuid),sleep(){} },
     ScriptApp:{AuthMode:{FULL:'FULL'},requireScopes(){},EventType:{CLOCK:'CLOCK'},getProjectTriggers:()=>triggers,deleteTrigger:trigger=>{const index=triggers.indexOf(trigger);if(index>=0)triggers.splice(index,1);},newTrigger(){throw Error('unexpected real trigger creation boundary');}}
   });
