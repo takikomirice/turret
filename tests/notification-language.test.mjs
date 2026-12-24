@@ -164,7 +164,7 @@ test('英語ブックで名簿の不一致と既存の再試行メモを保護�
  const {c,tab,answer,email,posts}=setup('en');
  const roster=tab('students'),cell=answer.getRange(2,3);cell.setNote('Teacher note');
  roster.rows[1][1]='missing@example.invalid';c.prepareSendData();
- assert.equal(tab('errors').rows[1][6],'Check the class ID in Response mapping against Students: '+answer.name+' / course-a');
+ assert.equal(tab('errors').rows[1][6],'Check the course ID in Response mapping against Students: '+answer.name+' / course-a');
  assert.match(cell.getNote(),/Teacher note/);
  assert.doesNotMatch(cell.getNote(),/準備未完了/);
  const key=c.makeResponseKey_(c.getAppSpreadsheet_().getId(),answer.name,2);

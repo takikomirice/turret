@@ -19,8 +19,8 @@ test('採点保存・名簿・回答先・復旧の案内は実際の操作先�
  assert.match(t('scoring.saveHint'),/drafts.*(does not|nothing is|won’t).*post.*Classroom/i);
  assert.match(t('scoring.roster'),/Settings → Classes and students.*Get or refresh students/);
  assert.match(t('scoring.targetWarning'),/Settings → Prepare forms/);
- assert.match(t('notification.action.unknown'),/no post.*“Resend this post only”.*Decide later.*won’t resend automatically/);
- assert.match(t('setting.formMissing'),/no form.*“Recreate this form only”/);
+ assert.match(t('notification.action.unknown'),/no post.*“Resend this post only\.”.*Decide later.*won’t resend automatically/);
+ assert.match(t('setting.formMissing'),/couldn’t find the form.*previous run has ended.*no form.*“Recreate this form only\.”/);
  assert.match(t('setting.settings.includesDisplayedColumnsScoresComments'),/actual scores/);
  assert.match(t('setting.settings.includesConditionsCommentsOutputVisibility'),/nothing is imported/);
  for(const stage of ['creating','publish_review','schedule_review','delete_review'])assert.match(run.managedStage(stage),/unconfirmed/);

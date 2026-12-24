@@ -253,14 +253,15 @@ function gradeReadStore_(records=getManagedRecords_(),operationId) {
   records.forEach(function(r){if(String(r.id).startsWith('grade:'))gradeRecords.set(r.id,r);});
   const head=gradeRecords.get('grade:head');
   if(!head)return {revision:'',value:{draft:gradeDefault_(operationSchema_().language),presets:[]}};
-  if(head.kind!=='grade-head')throw recoveryError_('GRADE_RESTORE', '成績出力の管理行が不正です。');
+  if(head.kind!=='grade-head')throw recoveryError_('GRADE_RESTORE');
   assertManagedOwner_(head,operationId);
   let text='';for(let i=0;i<head.count;i++){
     const part=gradeRecords.get('grade:part:'+head.bank+':'+i);
-    if(!part || part.kind!=='grade-part' || part.generation!==head.generation)throw recoveryError_('GRADE_RESTORE', '成績出力の保存内容が不完全です。JSONから復元してください。');text+=part.text;
+    if(!part || part.kind!=='grade-part' || part.generation!==head.generation)throw recoveryError_('GRADE_RESTORE');text+=part.text;
   }
-  if(gradeDigest_(text)!==head.digest)throw recoveryError_('GRADE_RESTORE', '成績出力の保存内容が一致しません。');
-  return {revision:head.generation,bank:head.bank,value:JSON.parse(text)};
+  if(gradeDigest_(text)!==head.digest)throw recoveryError_('GRADE_RESTORE');
+  try { return {revision:head.generation,bank:head.bank,value:JSON.parse(text)}; }
+  catch (error) { throw recoveryError_('GRADE_RESTORE'); }
 }
 function gradeWriteStore_(value, expected, operation=getAppSpreadsheet_(), records=getManagedRecords_(operation)) {
   // 同じロック内で読み取った管理記録を保存に使い、書き込み後はシートから照合する。
@@ -870,7 +871,7 @@ function initializeTemplateForm_(record, form) {
       item = items[0];
     }
     if (!item || String(item.getType()) !== 'DATE' || (item.getTitle() && item.getTitle() !== title)) {
-      throw recoveryError_('TEMPLATE_DATE', 'ひな形の設問が変更されています。編集画面で授業日の項目を確認してください。');
+      throw recoveryError_('TEMPLATE_DATE');
     }
     record.lessonDateItemId = item.getId();
     saveManagedRecord_(record);
@@ -1873,7 +1874,7 @@ function saveCommonColumns_(raw,expected,request) {
     throw recoveryError_('COLUMN_NAME', '新しい列名が不正です。');
   const names=config.fields.map(f=>f.sourceHeader);
   if(new Set(names).size!==names.length || new Set(request.create).size!==request.create.length)throw recoveryError_('COLUMN_NAME', '回答シートの列名が重複しています。');
-  if(config.scoreSourceHeader && !names.includes(config.scoreSourceHeader))throw recoveryError_('FIELD_SCORE', '採点済み判定に使う列を取り込み項目にも登録してください。');
+  if(config.scoreSourceHeader && !names.includes(config.scoreSourceHeader))throw recoveryError_('FIELD_SCORE');
   if(config.fields.some(f=>f.type==='score_grade'&&!getFieldGradeScale_(f,config).length))throw recoveryError_('SCALE', '評価変換表を設定してください。');
   request.create.forEach(h=>{
     if(!names.includes(h)&&!state.outputs.includes(h))throw recoveryError_('COLUMN_REQUIRED', "作成候補の列を登録してください。");
@@ -2471,7 +2472,7 @@ function previewManagedFormUpdateUnlocked_(id,language='ja') {
   if (r.columnSetup) throw recoveryError_('COLUMN_RESUME', '回答列の設定を再開し、完了してからフォームを更新してください。');
   if (r.formUpdate) throw recoveryError_('FORM_RESUME', 'フォームの更新が途中です。「更新を再開」を実行してください。');
   const context = managedUpdateContext_(r), target = managedUpdateMetadata_(r.formId), template = managedUpdateMetadata_(r.input.templateId);
-  if (!target.revisionId || !template.revisionId) throw recoveryError_('FORM_PLAN', 'フォームの更新版を確認できません。');
+  if (!target.revisionId || !template.revisionId) throw recoveryError_('FORM_PLAN');
   if (!target.settings || !target.settings.collectsEmail) throw recoveryError_('EMAIL_COLLECTION', '配付済みフォームのメール収集を有効にしてください。');
   if (!!(target.settings.quizSettings || {}).isQuiz !== !!((template.settings || {}).quizSettings || {}).isQuiz) throw recoveryError_('QUIZ_MODE', 'ひな形と配付先のテスト設定が異なります。採点履歴を保護するため更新を停止しました。');
   if ((target.settings.quizSettings || {}).isQuiz) throw recoveryError_('QUIZ_MODE', 'テスト形式のフォームは正解・採点設定を完全に取得できないため、自動更新の対象外です。複製・配付は利用できます。');
@@ -2562,7 +2563,7 @@ function nativeAssignCreatedId_(plan, temporaryId, actualId) {
 /** FormApp の更新操作は記録を残して1件ずつ行い、応答を失った場合は再試行前に結果を照合する。 */
 function applyNativeFormUpdate_(record, form) {
   const update = record.formUpdate, plan = update.plan, started = Date.now();
-  if (!update.checkpoint) throw recoveryError_('FORM_PLAN', '旧方式の更新が途中です。保存済みの更新計画を確認してください。');
+  if (!update.checkpoint) throw recoveryError_('FORM_PLAN');
   for (let count=0;count<150;count++) {
     if (Date.now() - started > 200000) break;
     let current = formMetadata_(record.formId), operation = update.pending;
@@ -2712,7 +2713,7 @@ function managedPublishingSettings_(record) {
 
 /** 日時の登録では、投稿・フォーム受付・終了タイマーを操作しない。共通ロック中に一括保存する。 */
 function saveManagedPublishingSettings(targets, changes) {
-  return withAppLock_(function(){
+  return manualOperation_('SETTINGS_CHECK',function(){
     if(!Array.isArray(targets)||!targets.length||targets.length>100||new Set(targets.map(function(t){return t&&t.id;})).size!==targets.length)throw recoveryError_('FORM_BATCH', '対象を1〜100件指定してください。');
     if(!changes||typeof changes!=='object'||Array.isArray(changes)||!Object.keys(changes).length||Object.keys(changes).some(function(k){return !['scheduledTime','opensAt','closesAt'].includes(k);}))throw recoveryError_('TIME_FORMAT', '登録する日時の形式が不正です。');
     const normalized={};Object.keys(changes).forEach(function(k){normalized[k]=changes[k]===''?'':managedFutureTime_(changes[k]);});
@@ -2729,9 +2730,11 @@ function saveManagedPublishingSettings(targets, changes) {
     const byId=new Map(updated.map(function(r){return [r.id,r];})),rows=[];
     records.forEach(function(r,i){const next=byId.get(r.id);if(!next)return;const json=JSON.stringify(next);if(json.length>40000)throw recoveryError_('RECORD_SIZE', '管理情報が大きすぎます。');rows.push({index:i,values:[next.kind,next.id,json]});});
     const blocks=managedRowBlocks_(rows);
-    const sheet=managedSheet_(true);blocks.forEach(function(block){sheet.getRange(block.index+2,1,block.values.length,3).setValues(block.values);});SpreadsheetApp.flush();
+    const sheet=managedSheet_(true);
+    blocks.forEach(function(block){sheet.getRange(block.index+2,1,block.values.length,3).setValues(block.values);});
+    SpreadsheetApp.flush();
     const saved=sheet.getRange(2,1,records.length,3).getDisplayValues();
-    if(rows.some(function(row){return row.values.some(function(value,j){return value!==saved[row.index][j];});}))throw recoveryError_('AUTOMATION_SAVE', '日時の保存結果を確認できません。状態を更新してください。');
+    if(rows.some(function(row){return row.values.some(function(value,j){return value!==saved[row.index][j];});}))throw recoveryError_('SETTINGS_CHECK');
     return {records:updated};
   });
 }
@@ -2893,7 +2896,7 @@ function runManagedFormAction_(id, action, fingerprint, verifiedEmailConfirmed, 
       if(p.scheduledTime)body.scheduledTime=p.scheduledTime;
       post=service.create(body,r.courseId);
     }
-    if(!post||!post.id)throw recoveryError_('POST_CHECK', '投稿IDを確認できません。Classroomの投稿結果を照合してください。');
+    if(!post||!post.id)throw recoveryError_('POST_CHECK');
     // 即時作成の従来の応答形式を維持する（ID とリンクだけで十分）。
     if(!changing&&action==='publish'&&!post.state)post.state='PUBLISHED';
     applyManagedMaterialState_(r,post);
@@ -2985,7 +2988,7 @@ function reconcileManagedPost(id, expectedRevision) {
 
 
 function recordManagedAnnouncement_(announcement, info, cache) {
-  if (!announcement || !announcement.id) throw recoveryError_('POST_CHECK', '投稿IDを取得できませんでした。');
+  if (!announcement || !announcement.id) throw recoveryError_('POST_CHECK');
   return saveManagedRecord_({id:'announcement:'+info.courseId+':'+announcement.id,kind:'announcement',postId:String(announcement.id),courseId:info.courseId,
     title:text_(info.language||'ja','sheet.feedbackTitle',{name:info.name}),sourceKey:info.sourceKey,identity:info.identity,attempt:info.attempt,stage:'published',postedAt:announcement.creationTime||new Date().toISOString(),postUrl:announcement.alternateLink||''},cache);
 }
@@ -3162,7 +3165,7 @@ function scoringGetBootstrap() {
   try {
     return {bootstrap: bootstrap, config: scoringLegacyApiGetConfig_()};
   } catch (error) {
-    return {bootstrap: bootstrap, config: null, configError: String(error && error.message || error)};
+    return {bootstrap: bootstrap, config: null, configError: recoveryMessage_(error,'SCORE_RESTORE')};
   }
 }
 
@@ -4364,9 +4367,9 @@ function readAutomationRecord_() {
     schedule: { reminderDetails:true, importHour: 5, deliveryHour: 8, reminderHour: 16, reminderEnabled: false }
   };
   let record;
-  try { record = JSON.parse(raw); } catch (error) { throw recoveryError_('AUTOMATION_READ', '自動実行の保存情報を読めません。管理者に確認してください。'); }
+  try { record = JSON.parse(raw); } catch (error) { throw recoveryError_('AUTOMATION_READ'); }
   if (!record || typeof record.revision !== 'string' || typeof record.owner !== 'string' || typeof record.enabled !== 'boolean' || !Array.isArray(record.active)) {
-    throw recoveryError_('AUTOMATION_READ', '自動実行の保存情報が不正です。管理者に確認してください。');
+    throw recoveryError_('AUTOMATION_READ');
   }
   record.schedule = validateAutomationSchedule_(record.schedule);
   return record;
@@ -4405,7 +4408,7 @@ function writeAutomationRecord_(record) {
       uncertain.commitUncertain = true;
       throw uncertain;
     }
-    if (current !== serialized) throw recoveryError_('AUTOMATION_SAVE', '自動実行の設定を保存できませんでした。画面を再読込して再実行してください。');
+    if (current !== serialized) throw recoveryError_('AUTOMATION_SAVE', '自動実行の設定を保存できませんでした。「状態を更新」で設定内容と稼働状況を確認してください。');
   }
 }
 
@@ -4574,7 +4577,7 @@ function configureAutomation(schedule, expectedRevision, replaceLegacy, expected
     try { writeAutomationRecord_(record); }
     catch (error) {
       if (!error.commitUncertain) cleanupAutomationTriggers_(created);
-      if (legacy.length) throw recoveryError_('TRIGGER_PARTIAL', "旧トリガーは削除済みで時間帯を復元できません。状態を確認してください。");
+      if (legacy.length) throw recoveryError_('TRIGGER_REMOVED');
       throw error;
     }
     cancelDailyTickets_();

@@ -1165,7 +1165,7 @@ function initHelpPopovers_() {
           .withFailureHandler(function (err) {
             if(requestId!==state.setupRequestId)return;
             restore();
-            setStatus(ui("scoring.copy.couldntSaveTheStartRow","開始行を保存できません。")+scoringError_(err),'error');
+            setStatus(ui("scoring.copy.couldntSaveTheStartRow","開始行を保存できません。")+(window.turretDisplay?.language==="en"?" ":"")+scoringError_(err),'error');
           })
           .scoringSetConfig(cfg);
       }
@@ -1190,7 +1190,7 @@ function initHelpPopovers_() {
             if (requestId === state.setupRequestId && saved) state.config.colChecks = saved.colChecks;
           })
           .withFailureHandler(function (err) {
-            console.warn(ui("scoring.copy.couldntSaveLocks","入力ロックの設定保存エラー:"), err);
+            if (requestId === state.setupRequestId) setStatus(ui("scoring.copy.couldntSaveLocks","入力ロックの設定保存エラー:") + ' ' + scoringError_(err), 'error');
           })
           .scoringSetConfig(cfg);
       }
@@ -1211,7 +1211,7 @@ function initHelpPopovers_() {
             if (requestId === state.setupRequestId && saved) state.config.startFromLastRow = saved.startFromLastRow;
           })
           .withFailureHandler(function (err) {
-            console.warn(ui("scoring.copy.couldntSaveTheStartOption","末行から開始の設定保存エラー:"), err);
+            if (requestId === state.setupRequestId) setStatus(ui("scoring.copy.couldntSaveTheStartOption","末行から開始の設定保存エラー:") + ' ' + scoringError_(err), 'error');
           })
           .scoringSetConfig(cfg);
       }
@@ -2437,15 +2437,15 @@ function initHelpPopovers_() {
       // 旧版の例外は既知の分類だけを認識し、氏名やアドレスを含み得る本文は表示しない。
       function scoringError_(error,saving=false){
         const legacy=String(error?.message||error||'').replace(/^(Error|Exception): /,'');
-        const code=error?.code||error?.errorCode||legacy.match(/^\[TURRET:([A-Z_]+)\]/)?.[1];
+        const received=error?.code||error?.errorCode||legacy.match(/^\[TURRET:([A-Z_]+)\]/)?.[1];
+        // 配信辞書を使えない旧画面だけ、従来の日本語の復旧先に寄せる。
+        const code=window.turretDisplay?received:received==='SCORE_RESTORE'?'CONFIG':received==='SCORE_HEADER'?'COLUMNS':received;
         if(code==='DUPLICATE_TEMPLATE'){
           const index=legacy.match(/^\[TURRET:DUPLICATE_TEMPLATE\] ([1-9]\d{0,5})\b/)?.[1];
-          if(index)return ui("common.duplicateTemplate","ファイル内の{index}番目のテンプレートと同名のものがあります。何も読み込まれていません。名前を変更してから、もう一度読み込んでください。",{index});
+          if(index)return ui("common.duplicateTemplate","ファイル内の{index}番目のテンプレートが、登録済みのテンプレートまたはファイル内の別のテンプレートと同名です。何も読み込まれていません。名前を変更してから、もう一度読み込んでください。",{index});
         }
         const recovery=code&&window.turretDisplay?.text('common.recovery.'+code);
         if(recovery&&recovery!==window.turretDisplay.text('common.error'))return recovery;
-        if(code==='SCORE_RESTORE')return ui("scoring.config","保存済みの採点設定を読み取れません。設定JSONを確認・復元してください。");
-        if(code==='SCORE_HEADER')return ui("scoring.missingHeader","設定したヘッダがありません。列設定を確認してください。");
         if(code==='WRITE_FAILED'||!code&&/^書き込みに失敗/.test(legacy))return ui("scoring.write","書き込みに失敗");
         if(code==='PERMISSION_DENIED'||!code&&/^permission denied$/i.test(legacy))return ui("scoring.permission","スプレッドシートへのアクセス権を確認してください。");
         if(code==='COLUMNS'||!code&&/^(設定したヘッダがありません|列設定)/.test(legacy))return ui("scoring.missingHeader","設定したヘッダがありません。列設定を確認してください。");

@@ -537,7 +537,7 @@ function scoringSaveRows(payload) {
     const config=scoringLegacyApiGetConfig_();
     const templateId=String(config.ruleTemplateId||payload.templateId||'').trim();
     const template=templateId&&scoringReadTemplateTable_().templates.find(t=>t.name===templateId);
-    if(templateId&&!template)throw recoveryError_('SCORE_TEMPLATE', '採点テンプレが変更されました。選択し直して設定を保存してください。');
+    if(templateId&&!template)throw recoveryError_('SCORE_TEMPLATE');
     const policy=scoringNormalizeScorePolicy_(template?template.scorePolicy:undefined,templateId);
     const headers=sheet.getRange(config.headerRow||1,1,1,sheet.getLastColumn()).getValues()[0];
     const record=context.target.spreadsheetId===read.operation.getId()&&managedResponseTabs_(read).get(String(sheet.getSheetId()));
@@ -556,7 +556,7 @@ function scoringSaveRows(payload) {
         }
         if (!row || !Number.isInteger(row.rowNumber) || row.rowNumber <= config.headerRow || row.rowNumber < config.startRow || row.rowNumber > lastRow) throw recoveryError_('SCORE_ROW', '保存する回答行が不正です。');
         const normalized=scoringLegacyNormalizeRowPayload_(row,config);
-        if(row.templateId!==undefined&&row.templateId!==templateId)throw recoveryError_('SCORE_TEMPLATE','採点テンプレが変更されました。選択と設定を確認してください。');
+        if(row.templateId!==undefined&&row.templateId!==templateId)throw recoveryError_('SCORE_TEMPLATE');
         scoringValidateScores_(normalized.scores,policy,config.scoreCols);
         return {row,key:scoringResponseKey_(context.target,row.rowNumber),normalized:normalized,result:result};
       } catch(error) { result.errorCode="INVALID";result.recoveryCode=recoveryCode_(error);result.error=String(error.message || error);return {result:result}; }
@@ -1092,7 +1092,7 @@ function scoringTableTemplateList_() {
 }
 function scoringTableRules_(params) {
   const name=String(params && params.templateId || ''),t=scoringReadTemplateTable_().templates.find(function(t){return t.name===name;});
-  if(!t)throw recoveryError_('SCORE_TEMPLATE', '採点テンプレが見つかりません。');
+  if(!t)throw recoveryError_('SCORE_TEMPLATE');
   const check=scoringValidateTemplateTable_({templates:[t]});if(!check.ok)throw new Error(check.issues.filter(function(i){return i.severity==='error';})[0].message);
   const rules=[];
   t.rules.forEach(function(r,index){if(!r.enabled)return;const conditions=r.conditions.map(scoringParseCondition_);
@@ -1103,8 +1103,8 @@ function scoringTableRules_(params) {
 }
 
 function scoringValidateConfigInput_(cfg) {
-  if(!cfg || typeof cfg!=='object' || Array.isArray(cfg))throw recoveryError_('SCORE_RESTORE', '採点設定が不正です。');
-  ['headerRow','startRow'].forEach(function(key){if(cfg[key]!=null && (!Number.isInteger(cfg[key]) || cfg[key]<1))throw recoveryError_('SCORE_ROW', key+' は1以上の整数で指定してください。');});
+  if(!cfg || typeof cfg!=='object' || Array.isArray(cfg))throw recoveryError_('CONFIG_INPUT');
+  ['headerRow','startRow'].forEach(function(key){if(cfg[key]!=null && (!Number.isInteger(cfg[key]) || cfg[key]<1))throw recoveryError_('SCORE_START');});
   if(cfg.lessonDateHeader!=null && typeof cfg.lessonDateHeader!=='string')throw recoveryError_('SCORE_HEADER', '授業日の列はヘッダ名で指定してください。');
   const cols=[cfg.nameCol,cfg.commentCol].concat(Array.isArray(cfg.scoreCols)?cfg.scoreCols:[],Array.isArray(cfg.displayCols)?cfg.displayCols:[],(Array.isArray(cfg.ruleOutputSlots)?cfg.ruleOutputSlots:[]).map(function(s){return s.col;}));
   cols.forEach(function(col){if(col!=null && !scoringLegacyIsValidColA1OrEmpty_(col))throw recoveryError_('SCORE_LETTER', '列は A、AA のような列記号で指定してください。');});
@@ -1242,7 +1242,7 @@ function scoringArrangeManagement_(sheet,column,statusHeader,headers) {
   if(statusColumn!==width)sheet.moveColumns(sheet.getRange(1,statusColumn+1,sheet.getMaxRows(),width-statusColumn),statusColumn);
   SpreadsheetApp.flush();
   headers=sheet.getRange(1,1,1,width).getDisplayValues()[0];
-  if(!isManagementHeader_(headers[width-2]) || headers[width-1]!==status)throw recoveryError_('META_COLUMNS', '管理列と送信状態の配置を確認できません。再実行してください。');
+  if(!isManagementHeader_(headers[width-2]) || headers[width-1]!==status)throw recoveryError_('META_COLUMNS');
   return width-1;
 }
 function scoringFingerprintValues_(row,headers,ignored,layout) {
@@ -1627,7 +1627,7 @@ function getAppSpreadsheet_() {
   const active = SpreadsheetApp.getActiveSpreadsheet();
   if (active) return active;
   const id = PropertiesService.getScriptProperties().getProperty('TURRET_WEB_TARGET');
-  if (!id) throw recoveryError_('CONNECT', '運用スプレッドシートが未接続です。Web画面で新規作成するか、スプシのメニューから接続してください。');
+  if (!id) throw recoveryError_('CONNECT');
   if(!operationBook_)return SpreadsheetApp.openById(id);
   if(operationBook_.id!==id)operationBook_={id,book:SpreadsheetApp.openById(id)};
   return operationBook_.book;
@@ -1671,6 +1671,15 @@ function failureLocale_(){
 // Web以外の実行では例外がそのまま表示・通知される。未知の原因や外部サービスの原文は公開しない。
 function operationFailure_(error, fallback) {
   return recoveryCode_(error)?error:recoveryError_(fallback);
+}
+
+// 確認ダイアログの前にロックしない。停止理由は保持し、サービス例外の原文は返さない。
+function manualClear_(work) {
+  try { return work(); }
+  catch (error) {
+    if (error?.turretClearBlocked) throw error;
+    throw operationFailure_(error,'CLEAR_CHECK');
+  }
 }
 
 function manualOperation_(fallback, work) {
@@ -1870,7 +1879,7 @@ function validateConfigSheetLayouts_(config, skipSend) {
       validateLegacyEvaluationFields_(config,schema);
     }
     if (sheet && sheet.getLastRow() > 1 && (sheet.getLastColumn() !== entry[1].length || !hasMatchingHeaders_(sheet, entry[1]))) {
-      throw recoveryError_('RETURN_HEADER', "既存データと列構成が一致しません。管理画面で必要なデータを退避・クリアしてから保存してください。");
+      throw recoveryError_('RETURN_HEADER');
     }
   });
 }
@@ -2096,10 +2105,15 @@ function readStudentRosterRecords_(sheet, values) {
 
 function rosterCompareText_(a,b) {return String(a||'').localeCompare(String(b||''),'ja',{numeric:true});}
 /** 整列が途中終了した場合も、専用の末尾列だけを除去して次の実行へ収束させる。 */
+function removeRosterSortColumn_(sheet,column) {
+  try { sheet.deleteColumns(column,1); }
+  catch (error) { throw recoveryError_('SORT_CLEAN'); }
+}
+
 function recoverRosterSortColumn_(sheet) {
   if(!sheet || typeof sheet.getMaxColumns!=='function')return;
   const last=sheet.getLastColumn();
-  if(last===sheet.getMaxColumns() && sheet.getRange(1,last).getValue()===ROSTER_SORT_HEADER)sheet.deleteColumns(last,1);
+  if(last===sheet.getMaxColumns() && sheet.getRange(1,last).getValue()===ROSTER_SORT_HEADER)removeRosterSortColumn_(sheet,last);
 }
 function rosterCompareRows_(name,headers,a,b,h) {
   const key=SHEET_DEFINITIONS_.get(name)?.key;
@@ -2117,7 +2131,7 @@ function sortRosterSheet_(name) {
   if(name!=='クラス一覧' && name!==STUDENT_SHEET_NAME)throw new Error('整列対象が不正です。');
   const ss=getAppSpreadsheet_(),schema=operationSchema_(ss),key=SHEET_DEFINITIONS_.get(name).key;
   const sheet=ss.getSheetByName(schema.names[key]);
-  if(!sheet)throw recoveryError_('CLASS_FETCH', '一覧を取得してから整列してください。');
+  if(!sheet)throw name===STUDENT_SHEET_NAME?recoveryError_('ROSTER_FETCH'):recoveryError_('CLASS_FETCH');
   recoverRosterSortColumn_(sheet);
   if(name===STUDENT_SHEET_NAME){studentRosterLayout_(sheet);readStudentRosterRecords_(sheet);ensureStudentSheetForSync_();}
   else if(!hasMatchingHeaders_(sheet,schema.headers.classes))throw recoveryError_('CLASS_HEADERS', 'クラス一覧の構成が一致しません。');
@@ -2129,16 +2143,13 @@ function sortRosterSheet_(name) {
   const ranks=Array(count);order.forEach(function(item,index){ranks[item.index]=[index+1];});
   const column=sheet.getMaxColumns()+1;
   sheet.insertColumnsAfter(column-1,1);
-  let failure=null;
   try {
     sheet.getRange(1,column).setValue(ROSTER_SORT_HEADER);
     sheet.getRange(2,column,count,1).setValues(ranks);
     sheet.getRange(2,1,count,column).sort({column:column,ascending:true});
     SpreadsheetApp.flush();
-  } catch(error){failure=error;throw error;}
-  finally {
-    try {sheet.deleteColumns(column,1);}
-    catch(error){throw recoveryError_('SORT_CLEAN', "整列の一時列を削除できませんでした。管理画面で一覧の整列を再実行してください。");}
+  } finally {
+    removeRosterSortColumn_(sheet,column);
   }
 }
 
@@ -2467,7 +2478,7 @@ function validateAppConfig_(config,schema=operationSchema_()) {
     throw recoveryError_('FIELD_REQUIRED', '取り込み項目を1件以上設定してください。');
   }
   if (!config.messageTemplate.trim()) {
-    throw recoveryError_('REPLY_BODY', '返信テンプレートを入力してください。');
+    throw recoveryError_('REPLY_BODY');
   }
   config.fields.forEach(function(field) {
     if (field.type === 'score_grade' && !getFieldGradeScale_(field, config).length) {
@@ -2510,20 +2521,20 @@ function validateAppConfig_(config,schema=operationSchema_()) {
 
   hasScoreField = !!getFieldBySourceHeader_(config, config.scoreSourceHeader);
   if (!hasScoreField) {
-    throw recoveryError_('FIELD_SCORE', "採点済み判定に使うフォーム側ヘッダが fields に存在しません。");
+    throw recoveryError_('FIELD_SCORE');
   }
 }
 
 /** 正規化前に入力を厳密に確認する。未完成の下書き項目は許容する。 */
 function validateConfigDraft_(config,schema=operationSchema_()) {
-  if (!config || typeof config !== 'object' || Array.isArray(config)) throw recoveryError_('IMPORT_FILE', '設定の形式が不正です。');
+  if (!config || typeof config !== 'object' || Array.isArray(config)) throw recoveryError_('CONFIG_INPUT', '設定の形式が不正です。');
   if (config.reminderOptOutConfirmed !== undefined && typeof config.reminderOptOutConfirmed !== 'boolean') throw recoveryError_('NOTIFY_OPT', 'メール通知を利用しない確認は真偽値で指定してください。');
   ['emailHeader', 'studentNameHeader', 'formStatusHeader', 'scoreSourceHeader', 'scoreFieldKey', 'replyBodyHeader', 'messageTemplate'].forEach(function(key) {
-    if (config[key] !== undefined && typeof config[key] !== 'string') throw recoveryError_('IMPORT_FILE', "文字列で入力してください。");
+    if (config[key] !== undefined && typeof config[key] !== 'string') throw recoveryError_('CONFIG_INPUT', "文字列で入力してください。");
   });
   ['emailHeader','studentNameHeader','formStatusHeader','scoreSourceHeader'].forEach(function(key){if(isManagementHeader_(String(config[key] || '').trim()))throw recoveryError_('COLUMN_RESERVED', '「管理」はシステム専用列です。列の用途には指定できません。');});
   ['reminderTo', 'formSheetNamePrefix', 'formSources', 'fields', 'gradeScale'].forEach(function(key) {
-    if (config[key] !== undefined && !Array.isArray(config[key])) throw recoveryError_('IMPORT_FILE', "配列で入力してください。");
+    if (config[key] !== undefined && !Array.isArray(config[key])) throw recoveryError_('CONFIG_INPUT', "配列で入力してください。");
   });
   if (config.gradeScale !== undefined) validateGradeScaleDraft_(config.gradeScale);
   (config.reminderTo || []).forEach(function(value) {
@@ -2710,9 +2721,13 @@ function loadConfig_(operation) {
 
 function parseStoredConfig_(json) {
   const value = JSON.parse(json);
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw recoveryError_('IMPORT_FILE', '設定の形式が不正です。');
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw recoveryError_('CONFIG_READ', '設定の形式が不正です。旧設定を残してバックアップと照合してください。');
   // 旧JSONを読む時点ではブック言語が未確定。固定列との重複は対象ブックの初期化・保存・実行前に検証する。
-  validateConfigDraft_(value,null);
+  try { validateConfigDraft_(value,null); }
+  catch (error) {
+    if (recoveryCode_(error)==='CONFIG_INPUT') throw recoveryError_('CONFIG_READ');
+    throw error;
+  }
   return value;
 }
 
@@ -2923,7 +2938,7 @@ function migrateStudentAttendanceColumn_(sheet) {
     SpreadsheetApp.flush();
   } catch (error) {
     try { sheet.deleteColumn(3); SpreadsheetApp.flush(); }
-    catch (rollbackError) { throw recoveryError_('ROSTER_RESTORE', "出席番号列の移行と復旧に失敗しました。生徒一覧を確認してください。"); }
+    catch (rollbackError) { throw recoveryError_('ROSTER_RESTORE'); }
     throw error;
   }
   return true;
@@ -3210,7 +3225,7 @@ function getSelectedClassRecords_(snapshot) {
   const classSheet = !snapshot&&getAppSpreadsheet_().getSheetByName(schema.names.classes);
   const lastRow = snapshot?snapshot.length:classSheet?.getLastRow()||0;
   if (lastRow < 2) {
-    throw recoveryError_('CLASS_FETCH', 'クラス一覧が空です。設定の「クラスと生徒」で一覧を取得してください。');
+    throw recoveryError_('CLASS_FETCH');
   }
 
   const values = snapshot?snapshot.slice(1):classSheet.getRange(2, 1, lastRow - 1, 3).getDisplayValues();
@@ -3283,7 +3298,7 @@ function readMappingEntries_(strict, operation, snapshot, schema) {
   ['元SS_ID', '元シート名', 'クラス名', 'courseId', 'メモ'].forEach(function(header) {
     if (!(header in headerMap)) {
       if (!strict) return;
-      throw recoveryError_('MAP_HEADERS', '対応表シートのヘッダが不正です。設定の「フォームを準備」で対応表を確認してください。');
+      throw recoveryError_('MAP_HEADERS');
     }
   });
   if (!('元SS_ID' in headerMap) || !('元シート名' in headerMap) || !('クラス名' in headerMap) || !('courseId' in headerMap) || !('メモ' in headerMap)) {
@@ -3325,7 +3340,7 @@ function createMappingSheetUnlocked_(language='ja') {
 function updateMappingSheet_(additions) {
   const ss = getAppSpreadsheet_(), schema=operationSchema_(ss),existing = ss.getSheetByName(schema.names.mapping);
   if (existing && existing.getLastRow() && !hasMatchingHeaders_(existing, schema.headers.mapping)) {
-    throw recoveryError_('MAP_HEADERS', '対応表の見出しを確認してください。設定の「フォームを準備」から対応表シートを開けます。');
+    throw recoveryError_('MAP_HEADERS');
   }
   const oldCount = existing ? Math.max(0, existing.getLastRow() - 1) : 0;
   const rows = oldCount ? existing.getRange(2, 1, oldCount, 6).getDisplayValues() : [];
@@ -3398,7 +3413,7 @@ function updateMappingSheet_(additions) {
         if (oldRange) { oldRange.setDataValidations(oldRules); oldRange.setValues(restoreValues); }
         SpreadsheetApp.flush();
       }
-    } catch (rollbackError) { throw recoveryError_('MAP_RESTORE', "対応表の更新と復旧に失敗しました。対応表を確認してください。"); }
+    } catch (rollbackError) { throw recoveryError_('MAP_RESTORE'); }
     throw error;
   }
   return rows.length;
@@ -3461,7 +3476,7 @@ function replaceRosterRows_(name, headers, rows) {
     ensureRosterFilter_(sheet,headers.length);
   } catch (error) {
     try { restoreSheetContents_(ss, snapshot); if(expandedSheet)expandedSheet.deleteColumns(oldMax+1,headers.length-oldMax); SpreadsheetApp.flush(); }
-    catch (rollbackError) { throw recoveryError_('ROSTER_RESTORE', "名簿更新と復旧に失敗しました。シートを確認してください。"); }
+    catch (rollbackError) { throw recoveryError_('ROSTER_RESTORE'); }
     throw error;
   }
 }
@@ -3509,7 +3524,7 @@ function studentdataMultiUnlocked_(language='ja') {
   catch (error) {
     if (migrated) {
       try { studentSheet.deleteColumn(3); SpreadsheetApp.flush(); }
-      catch (rollbackError) { throw recoveryError_('ROSTER_RESTORE', "名簿更新後の列構成を復旧できませんでした。生徒一覧を確認してください。"); }
+      catch (rollbackError) { throw recoveryError_('ROSTER_RESTORE'); }
     }
     throw error;
   }
@@ -4346,9 +4361,9 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
       }
       if(request.action==='sent'){
         if(!finishSource('repair')){
-          throw recoveryError_('RETURN_REPAIR', '元回答を更新できませんでした。回答シートを確認してください。');
+          throw recoveryError_('RETURN_REPAIR');
         }
-        if(!matches('send'))throw recoveryError_('RETURN_REPAIR', '送信行が変更されました。');
+        if(!matches('send'))throw recoveryError_('RETURN_REPAIR');
         statusCell.setValue(schema.status.posted);
         SpreadsheetApp.flush();
         logReturnFix_(r+1,'記録修正','sent');
@@ -4494,7 +4509,7 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
   if(todo.size&&scheduled&&!budget.reason)budget.next=fingerprint();
   const remaining=todo.size?' '+remainingDeliveryText_(budget)+(budget.reason||''):'';
   if(request&&remaining)return {status:'pending',message:budget.reason?remaining:'時間の上限に達しました。'+remaining+'情報更新して続きを確認してください。'};
-  if(request?.action==='check')return {status:reviewCount?'pending':'success',message:'照合結果　修復 '+repaired+' 件、保留 '+reviewCount+' 件。'};
+  if(request?.action==='check')return {status:reviewCount?'pending':'success',message:text_('ja','setting.repairSummary',{fixed:repaired,review:reviewCount})};
   if(single)return sentCount?{status:'success',message:'対象の1件を再送しました。'}:
     errorCount?{status:'error',message:'再送に失敗しました。権限・宛先とエラーを確認してください。'}:
       {status:'pending',message:'再送を保留しました。投稿と送信記録を確認してください。'};
@@ -4660,7 +4675,9 @@ function returnOverview_(config,managed,sendRecords,issues=new Map(),countsByCau
   return result;
 }
 
-function clearEvaluationData() {
+function clearEvaluationData() { return manualClear_(clearEvaluationData_); }
+
+function clearEvaluationData_() {
   const ss = getAppSpreadsheet_();
   const schema=operationSchema_(ss),language=savedDisplayLanguage_()||schema.language;
   const sheet = ss.getSheetByName(schema.names.evaluation);
@@ -4701,7 +4718,7 @@ function clearResolvedSendRows_(sheet,config,managed) {
   const issues=returnIssues_(sheet,values,managed,config);
   if(issues.size){
     const language=savedDisplayLanguage_()||operationSchema_().language;
-    throw Object.assign(new Error(text_(language,'sheet.clearBlocked',{rows:[...issues.keys()].slice(0,5).join(language==='ja'?'、':', ')})),{code:'UNRESOLVED'});
+    throw Object.assign(new Error(text_(language,'sheet.clearBlocked',{rows:[...issues.keys()].slice(0,5).join(language==='ja'?'、':', ')})),{code:'UNRESOLVED',turretClearBlocked:true});
   }
   const column=deliveryHeaderMap_('send',values[0],operationSchema_())['送信状態']+1;
   const notes=sheet.getRange(2,column,values.length-1,1).getNotes();
@@ -4717,7 +4734,9 @@ function clearResolvedSendRows_(sheet,config,managed) {
   }
 }
 
-function clearSendSheet() {
+function clearSendSheet() { return manualClear_(clearSendSheet_); }
+
+function clearSendSheet_() {
   const ss = getAppSpreadsheet_();
   const schema=operationSchema_(ss),language=savedDisplayLanguage_()||schema.language;
   const sheet = ss.getSheetByName(schema.names.send);
@@ -4757,10 +4776,12 @@ function assertErrorLogClearable_(ss,config){
   if(!queue||queue.getLastRow()<2)return;
   const issues=returnIssues_(queue,queue.getDataRange().getDisplayValues(),getManagedRecords_(ss),config,null,schema);
   if([...issues.values()].some(issue=>!issue.trial&&['SEND_RECORD_ERROR','SEND_RESULT_UNKNOWN'].includes(issue.reason)))
-    throw new Error(text_(schema.language,'sheet.logNeeded'));
+    throw Object.assign(new Error(text_(schema.language,'sheet.logNeeded')),{turretClearBlocked:true});
 }
 
-function clearErrorLog() {
+function clearErrorLog() { return manualClear_(clearErrorLog_); }
+
+function clearErrorLog_() {
   const ss = getAppSpreadsheet_();
   const schema=operationSchema_(ss),language=savedDisplayLanguage_()||schema.language;
   const sheet = ss.getSheetByName(schema.names.errors);
@@ -5095,8 +5116,13 @@ function scoringLegacyAssertNoDeprecatedKeys_(obj) {
     }
   }
   if (foundDeprecated.length > 0) {
-    throw recoveryError_('SCORE_RESTORE', "旧設定キーが検出されました。再設定が必要です。");
+    throw recoveryError_('SCORE_FILE', '旧設定キーが検出されました。現在の採点設定JSONと項目を照合してください。');
   }
+}
+
+function scoringWriteConfig_(props, config) {
+  try { props.setProperty('TURRET_SCORING_CONFIG', JSON.stringify(config)); }
+  catch (error) { throw recoveryError_('SCORE_SAVE'); }
 }
 
 /** 設定取得（デフォルトとマージ） */
@@ -5133,7 +5159,7 @@ function scoringLegacyApiGetConfig_() {
 
     return base;
   } catch (e) {
-    throw recoveryError_('SCORE_RESTORE', '保存済みの採点設定を読み取れません。設定JSONを確認・復元してください。');
+    throw recoveryError_('SCORE_RESTORE');
   }
 }
 
@@ -5308,7 +5334,7 @@ function scoringLegacyApiSetConfig_(config) {
 
   // 未選択も空文字で保持し、エクスポート・バックアップの形式を揃える。
 
-  props.setProperty('TURRET_SCORING_CONFIG', JSON.stringify(out));
+  scoringWriteConfig_(props, out);
   return out;
 }
 
@@ -5343,7 +5369,7 @@ function scoringLegacyApiSetSlotLabels_(slotLabels) {
   if (existing.slotLabels.length > 5) existing.slotLabels = existing.slotLabels.slice(0, 5);
   while (existing.slotLabels.length < 5) existing.slotLabels.push('');
 
-  props.setProperty('TURRET_SCORING_CONFIG', JSON.stringify(existing));
+  scoringWriteConfig_(props, existing);
   return scoringLegacyApiGetConfig_();
 }
 
@@ -5643,13 +5669,13 @@ function scoringLegacyEnsureString_(v, key) {
 
 function scoringLegacyEnsureBool_(v, key) {
   if (typeof v !== 'boolean') {
-    throw recoveryError_('SCORE_FILE', "インポートデータが不正です:  は true/false で指定してください");
+    throw recoveryError_('SCORE_FILE');
   }
 }
 
 function scoringLegacyEnsureNumberMin_(v, key, minValue) {
   if (typeof v !== 'number' || !isFinite(v) || v < minValue) {
-    throw recoveryError_('SCORE_FILE', "インポートデータが不正です:  は  以上の数値で指定してください");
+    throw recoveryError_('SCORE_FILE');
   }
 }
 
@@ -5808,7 +5834,7 @@ function scoringLegacyApiImportConfig_(payload) {
   var imported = scoringParseImportedConfig_(payload);
   scoringLegacyBackupCurrentConfig_();
   var props = scoringLegacyGetScriptProps_();
-  props.setProperty('TURRET_SCORING_CONFIG', JSON.stringify(imported));
+  scoringWriteConfig_(props, imported);
   return scoringLegacyApiGetConfig_();
 }
 
@@ -5850,17 +5876,14 @@ function scoringParseImportedConfig_(payload) {
 function scoringLegacyApiRestoreLatestConfigBackup_() {
   var props = scoringLegacyGetScriptProps_();
   var backup = props.getProperty(SCORING_CONFIG_BACKUP_KEY);
-  if (!backup || !String(backup).trim()) {
-    throw recoveryError_('SCORE_BACKUP', '復元可能なバックアップがありません');
-  }
-  var parsed = null;
+  var parsed;
   try {
     parsed = JSON.parse(backup);
-  } catch (e) {
-    throw recoveryError_('SCORE_BACKUP', 'バックアップが破損しています');
+    scoringLegacyValidateImportedConfigStrict_(parsed);
+  } catch (error) {
+    throw recoveryError_('SCORE_BACKUP');
   }
-  scoringLegacyValidateImportedConfigStrict_(parsed);
-  props.setProperty('TURRET_SCORING_CONFIG', JSON.stringify(parsed));
+  scoringWriteConfig_(props, parsed);
   return scoringLegacyApiGetConfig_();
 }
 
@@ -5889,7 +5912,7 @@ const MESSAGE_ROWS_ = [
   ["notification.legacy","未採点・送信待ち・要確認は「管理」で確認してください。","In Manage, review ungraded responses, waiting posts and items that need attention."],
   ["sheet.failure.empty","メールアドレスが空のため本文を準備できません。元回答または旧評価データを確認してください。","No email address. Check the original response or legacy grade."],
   ["sheet.failure.mapping","同じメールアドレスが複数クラスに存在するため送信先クラスを特定できません。対応表シートで元シート名にクラスを割り当ててください","This email address is in multiple classes. Assign the source sheet to a class in the Response mapping sheet."],
-  ["sheet.failure.mismatch","対応表の courseId と生徒一覧が一致しません: ","Check the class ID in Response mapping against Students: "],
+  ["sheet.failure.mismatch","対応表のコースIDと生徒一覧が一致しません: ","Check the course ID in Response mapping against Students: "],
   ["sheet.failure.missing","生徒一覧にメールアドレスが存在しません","Email address not found in Students."],
   ["sheet.failure.excluded","このクラスの生徒は名簿で除外されています。別クラスへの振り替えは行いません。","The student is excluded from this class. No other class was used."],
   ["sheet.failure.id","生徒一覧に studentId がありません。生徒一覧取得をやり直してください","No student ID. Refresh Students."],
@@ -5934,7 +5957,7 @@ const MESSAGE_ROWS_ = [
   ["notification.verify","投稿IDの照合待ち","Post IDs awaiting verification"],
   ["notification.action.verify","管理で「投稿IDを再照合」を選んでください。再送はしません。","In Manage, select Recheck post IDs. This does not resend feedback."],
   ["notification.unknown","投稿結果不明","Posting unconfirmed"],
-  ["notification.action.unknown","Classroomで確認し、管理 → 投稿を確認を開きます。投稿があれば「投稿済みとして記録する」で記録だけを直します。投稿がないと確認した場合のみ「この1件だけ再送」を選びます。判断できなければ「保留にする」を選び、後で同じ場所から再開してください。自動では再送しません。","Check Classroom, then open Manage → Check post. If the post exists, choose “Mark as posted” to update the record without sending. If you’ve confirmed there is no post, choose “Resend this post only”. If unsure, choose “Decide later” and return to Manage → Check post. Turret won’t resend automatically."],
+  ["notification.action.unknown","Classroomで確認し、管理 → 投稿を確認を開きます。投稿があれば「投稿済みとして記録する」で記録だけを直します。投稿がないと確認した場合のみ「この1件だけ再送」を選びます。判断できなければ「保留にする」を選び、後で同じ場所から再開してください。自動では再送しません。","Check Classroom, then open Manage → Check post. If the post exists, choose “Mark as posted” to update the record without sending. If you’ve confirmed there is no post, choose “Resend this post only.” If unsure, choose “Decide later” and return to Manage → Check post. Turret won’t resend automatically."],
   ["notification.error","投稿エラー","Posting errors"],
   ["notification.action.error","権限と宛先を確認し、原因を解消してください。未投稿と確認するまでは再送しないでください。","Check permissions and recipients. Fix the cause and confirm the post is absent before retrying."],
   ["notification.save","保存途中","Partially saved grades"],
@@ -6565,7 +6588,7 @@ const MESSAGE_ROWS_ = [
   ["setting.export.applyChangesForThisClass","このクラスの入力をまとめて適用","Apply changes for this class"],
   ["setting.export.individualAndBulkChanges","個別補正・一括操作","Individual and bulk changes"],
   ["setting.export.classToReview","確認するクラス","Class to review"],
-  ["setting.export.total","件"," total"],
+  ["setting.export.total","{count}件","{count}"],
   ["setting.export.savedDecisions","対応済みの判断","Saved decisions"],
   ["setting.export.markedAsScheduled","予定内に設定","Marked as scheduled"],
   ["setting.export.markedAsExtra","予定外に設定","Marked as unscheduled"],
@@ -6789,7 +6812,7 @@ const MESSAGE_ROWS_ = [
   ["common.retry", "再試行", "Try again"],
   ["common.close", "閉じる", "Close"],
   ["common.navigation", "画面の移動", "Navigation"],
-  ["common.adminLink", "管理画面", "Manage"],
+  ["common.adminLink","管理画面","Turret settings"],
   ["common.gradingLink", "採点画面", "Grading"],
   ["common.workbook", "運用スプレッドシート", "Turret spreadsheet"],
   ["setting.title", "自動送信の設定と管理", "Turret – Settings and management"],
@@ -6806,7 +6829,7 @@ const MESSAGE_ROWS_ = [
   ["setting.grade3", "出力前チェック", "Check grades"],
   ["setting.grade4", "出力プレビュー", "Preview export"],
   ["setting.presets", "プリセット・設定", "Presets and settings"],
-  ["scoring.title", "turret 採点", "Turret Grading"],
+  ["scoring.title","Turret 採点","Turret Grading"],
   ["scoring.names", "名前の自動表示", "Show names automatically"],
   ["scoring.keys", "キー操作", "Keyboard shortcuts"],
   ["scoring.templates", "採点テンプレ", "Grading templates"],
@@ -7269,7 +7292,7 @@ const MESSAGE_ROWS_ = [
   ["setting.applyProfile.applyImportedSettings","読み込んだ設定を適用する","Apply imported settings"],
   ["setting.applyProfile.apply","適用する","Apply"],
   ["setting.applyProfile.settingsApplied","設定を適用しました。","Settings applied."],
-  ["setting.applyProfile.settingsAppliedSelectRefreshTo","設定は適用しましたが、画面の更新に失敗しました。「状態を更新」で再取得してください。","Settings applied. Select Refresh status to reload the screen."],
+  ["setting.applyProfile.settingsAppliedSelectRefreshTo","設定は適用しましたが、画面の更新に失敗しました。「状態を更新」で再取得してください。","Settings applied, but the screen couldn’t be refreshed. Select Refresh status to reload."],
   ["setting.command.youHaveUnsavedChanges","未保存の入力があります","You have unsaved changes"],
   ["setting.command.closingThisWindowWillDiscard","画面を閉じると、未保存の入力は失われます。","Closing this window will discard unsaved input."],
   ["setting.command.toSaveYourChangesCancel","保存する場合はキャンセルして、各手順の保存ボタンを押してください。","To save your changes, cancel and save each step."],
@@ -7870,20 +7893,20 @@ const MESSAGE_ROWS_ = [
   ["setting.classesUpdated","クラス一覧を更新しました。シートで同期対象に1を入力してください。","Classes updated. Enter 1 in the sync column for each class to include."],
   ["setting.classesSorted","クラス一覧を整列しました。","Classes sorted."],
   ["setting.studentsSorted","生徒一覧を整列しました。転退学者は除外(1)に1を入力すると再取得後も除外します。","Students sorted. Enter 1 in the exclusion column to keep students excluded after refresh."],
-  ["setting.prepared","送信データの準備が終了しました。送信シートとエラーを確認してください。","Preparation complete. Check the Feedback posts sheet and errors. No feedback was posted."],
+  ["setting.prepared","送信データの準備が終了しました。まだ投稿していません。送信シートとエラーを確認してください。","Preparation complete. Check the Feedback posts sheet and errors. No feedback was posted."],
   ["setting.dataCleared","「{name}」のデータ行をクリアしました。","Cleared the data rows in “{name}”."],
   ["setting.mappingUpdated","対応表を更新しました（{count}件）。既存の割り当てとメモは保持しています。","Mappings updated: {count}. Existing assignments and notes are kept."],
   ["setting.emptyClasses","クラス一覧が空です。既存の生徒一覧は保持しています。","No classes. Existing students are kept."],
   ["setting.noSync","同期対象クラスがありません。クラス一覧の同期対象に1を入力してください。既存の生徒一覧は保持しています。","No classes selected. Enter 1 in the sync column. Existing students are kept."],
   ["setting.rosterUpdated","生徒一覧を更新しました（対象{included}名、除外{excluded}名）。","Roster updated. Included: {included}. Excluded: {excluded}."],
   ["setting.deliverySummary","投稿済み {posted}、エラー {errors}、要確認 {review}、残り {remaining}。管理で記録を確認してください。","Posted: {posted}. Errors: {errors}. Review: {review}. Remaining: {remaining}. Check the records in Manage."],
-  ["setting.repairSummary","照合結果　修復 {fixed} 件、保留 {review} 件。","Records repaired: {fixed}. On hold: {review}. Nothing posted."],
+  ["setting.repairSummary","照合結果　修復 {fixed} 件、保留 {review} 件。投稿はしていません。","Records repaired: {fixed}. On hold: {review}. Nothing posted."],
   ["setting.marked","送信済みに修正しました。再送はしていません。","Marked as posted. Nothing was resent."],
   ["setting.postedOne","対象の1件を再送しました。","Resent this post only."],
   ["setting.checkAgain","再送結果を確認してください。","Check Classroom and the posting record before continuing."],
   ["setting.timerFailed","タイマーの状態を確認できません。","Couldn’t check timer status."],
   ["setting.intakeFailed","受付の状態を確認できません。フォームの受付とタイマーを確認してください。","Check form availability and timer status."],
-  ["setting.formMissing","作成済みフォームが見つかりません。少し待って再度照合してください。前回の実行が終了し、保存先にもない場合だけ「このフォームだけ再作成」を選んでください。","Wait and check again. Only after confirming that the previous run has ended and there is no form in the destination folder, choose “Recreate this form only”."],
+  ["setting.formMissing","作成済みフォームが見つかりません。少し待って再度照合してください。前回の実行が終了し、保存先にもない場合だけ「このフォームだけ再作成」を選んでください。","Turret couldn’t find the form it created. Wait a moment and check again. If the previous run has ended and there is no form in the destination folder, choose “Recreate this form only.”"],
   ["setting.formStopped","フォームの処理が途中です。状態を再取得し、対象のフォームと回答タブを確認してください。","Form setup incomplete. Refresh status and check the form and response tab."],
   ["setting.checkHeaders","列名を取得できない回答先があります。接続、対象タブ、権限を確認してください。","Some column names could not be loaded. Check response connections, tab names and permissions."],
   ["setting.verifyCopy","複製先を確認してください。新しい回答、名簿、残ったタブを確認するまで再実行しないでください。","Check the copy. Review new responses, rosters and remaining tabs before retrying."],
@@ -7959,32 +7982,33 @@ const MESSAGE_ROWS_ = [
   ["setting.export.classesHeading","クラス","Classes"],
   ["setting.sync.postCounts","今すぐ投稿 {now}件　予約 {scheduled}件","Post now: {now} · Schedule: {scheduled}"],
   ["setting.sync.updateCount","既存の投稿・予約も{count}件更新",{"by":["count"],"forms":{"one":"Also updating {count} existing post or schedule","other":"Also updating {count} existing posts or schedules"}}],
-  ["common.duplicateTemplate","ファイル内の{index}番目のテンプレートと同名のものがあります。何も読み込まれていません。名前を変更してから、もう一度読み込んでください。","Template {index} in the file has a name that already exists. Nothing was imported. Rename it, then import the file again."],
+  ["common.duplicateTemplate","ファイル内の{index}番目のテンプレートが、登録済みのテンプレートまたはファイル内の別のテンプレートと同名です。何も読み込まれていません。名前を変更してから、もう一度読み込んでください。","Template {index} has a name that already exists in Turret or elsewhere in the file. Nothing was imported. Rename it, then import the file again."],
   ["setting.mountPublicationBoard.undoLastEdit","適用を取り消す","Undo last bulk edit"],
-  ["common.recovery.ACCESS_PUBLISH","公開方式が合いません。フォームで新しい公開方式を確認してください。","Publishing mode incompatible. Check the new publishing controls in Forms."],
-  ["common.recovery.ACCESS_REVIEW","回答権限を確認できません。フォームで許可範囲と指定外の権限を照合してください。","Responder access unverified. Check the form for unexpected permissions and verify the intended audience."],
+  ["common.recovery.ACCESS_PUBLISH","フォームの公開方式が対応していません。Google フォームでひな形とクラス用フォームの公開設定を確認してください。","This form’s publishing mode isn’t supported. Check its publishing settings in Google Forms."],
+  ["common.recovery.ACCESS_REVIEW","回答者の権限を確認できません。フォームの回答を許可する範囲と実際の共有先を照合してください。","Turret couldn’t verify who can respond. Compare the intended audience with the response permissions in Google Forms."],
   ["common.recovery.ACCESS_ROSTER","生徒全員の権限を確認できません。名簿と回答許可の範囲を照合してください。","Some students may lack access. Compare the roster with the allowed audience."],
   ["common.recovery.ACTION_CONFIRM","操作が未確認です。対象と内容を確認して承認してください。","Confirmation pending. Check the target and confirm the action."],
   ["common.recovery.ACTION_SELECT","操作が無効です。状態を更新し、利用できる操作を選んでください。","Action unavailable. Refresh and select an available action."],
   ["common.recovery.APP_BUSY","別の処理が実行中です。終了を待ち、最新状態を確認してください。","Another operation is running. Wait, then check the latest status."],
-  ["common.recovery.APP_FILES","画面構成が不足しています。管理者がScoring.htmlとSetting.htmlを同じ版に更新してください。","Page components missing. Ask the administrator to update Scoring.html and Setting.html to the same release."],
-  ["common.recovery.AUTOMATION_READ","自動実行の保存情報が読めません。管理者と既存のトリガーを確認してください。","Turret couldn’t read the automation settings. Ask the administrator to check existing triggers."],
+  ["common.recovery.APP_FILES","画面の一部が見つかりません。Apps Script で Scoring.html と Setting.html を同じ版に更新してください。","Some parts of the page are missing. In Apps Script, update Scoring.html and Setting.html to the same release."],
+  ["common.recovery.AUTOMATION_READ","自動実行の保存情報が読めません。自動実行の担当アカウントと既存のトリガーを確認してください。","Turret couldn’t read the automation settings. Check the account that manages automation and its existing triggers."],
   ["common.recovery.AUTOMATION_READY","開始条件が未完了です。設定の進捗と送信前の診断を確認してください。","Automation is not ready. Check setup progress and preflight results."],
-  ["common.recovery.AUTOMATION_SAVE","自動実行の保存を確認できません。再読込し、登録内容と有効状態を確認してください。","Automation save unverified. Reload and check saved settings and activation."],
-  ["common.recovery.COPY_SAVE","複製先の初期化後、完了記録の保存を確認できません。再複製せず、複製先と記録を確認してください。","The copy was initialized, but the completion record is unconfirmed. Check the copy and its record before copying again."],
+  ["common.recovery.AUTOMATION_SAVE","自動実行の保存結果を確認できません。「状態を更新」で設定内容と稼働状況を確認してください。","Turret couldn’t confirm that automation settings were saved. Select Refresh status to check the settings and whether automation is running."],
+  ["common.recovery.COPY_SAVE","複製先の初期化後、完了記録の保存を確認できません。再複製せず、複製先と記録を確認してください。","The copy was initialized, but its completion record is unconfirmed. Do not copy again. Check the copy and its record."],
   ["common.recovery.BOOK_COPY","複製先を確認できません。元のブックを変更せず、再実行する前にDriveで複製先のID、名簿、新回答と残ったタブを確認してください。","Before copying again, check the copy in Drive. Verify its ID, roster, new responses and remaining tabs. Leave the original unchanged."],
   ["common.recovery.BOOK_CREATE","作成結果が不明です。重複作成せずDriveで運用ブックを探してください。","Creation unverified. Check Drive for the spreadsheet before creating another."],
-  ["common.recovery.BOOK_NAME","運用名が不正です。1〜100文字で入力してください。","Invalid workspace name. Use 1–100 characters."],
+  ["common.recovery.BOOK_NAME","運用名が不正です。1〜100文字で入力してください。","Invalid spreadsheet name. Use 1–100 characters."],
   ["common.recovery.BOOK_SEPARATE","現在の運用とは分けてください。別のApps Scriptに5ファイルを配置し、設定JSONを再利用してください。","A separate deployment is needed. Put the five files in another Apps Script project and reuse the settings JSON."],
-  ["common.recovery.CLASS_FETCH","一覧が未取得です。クラスと生徒で一覧を取得してください。","List not loaded. Fetch it under Classes and students."],
+  ["common.recovery.CLEAR_CHECK","クリアの結果を確認できません。もう一度クリアする前に、対象のシートを確認してください。","Turret couldn’t confirm what was cleared. Check the sheet before trying to clear it again."],
+  ["common.recovery.CLASS_FETCH","クラス一覧がありません。「設定 → クラスと生徒」で「取得・更新」を押してください。","The list hasn’t been loaded. Select Get or refresh under Settings → Classes and students."],
   ["common.recovery.CLASS_HEADERS","クラス一覧の構成が違います。元の見出しを確認してください。","Class list structure changed. Check the original headers."],
-  ["common.recovery.CLASS_KEYS","クラスを特定できません。空欄・重複と同名クラスのコースIDを確認してください。","Class ambiguous. Check blanks, duplicates and course IDs for classes with the same name."],
+  ["common.recovery.CLASS_KEYS","クラスを特定できません。空欄・重複と同名クラスのコースIDを確認してください。","Turret can’t identify the class. Check for blanks and duplicates, and use course IDs for classes with the same name."],
   ["common.recovery.CLASS_RESPONSE","クラス取得結果が不正です。既存一覧を残し、Classroomのクラス名とIDを確認してください。","Invalid class list. Keep existing records and check class names and IDs in Classroom."],
-  ["common.recovery.CLASS_SELECT","対象クラスが未選択です。一覧の同期対象に1を入れ、対象を選択してください。","No class selected. Mark classes for sync with 1 and select the target."],
+  ["common.recovery.CLASS_SELECT","対象クラスが未選択です。クラス一覧の「同期対象(1)」に 1 を入力し、対象クラスを選んでください。","No class selected. In the Classes sheet, enter 1 in the Sync (1) column for each class to use."],
   ["common.recovery.CLOSE_VERIFY","受付停止に失敗しました。フォームで受付中か確認し、必要なら手動で停止してください。","Closing failed. Check the form and stop accepting responses manually if needed."],
   ["common.recovery.COLUMN_CHOICES","選択肢が不正です。文字列で30個以内、各150文字以内にしてください。","Invalid choices. Use up to 30 text options of 150 characters each."],
   ["common.recovery.COLUMN_EXTRA","追加列が不正です。50列以内、列名は1〜150文字にしてください。","Invalid extra columns. Use up to 50 columns with names of 1–150 characters."],
-  ["common.recovery.COLUMN_MANUAL","管理対象の回答タブがありません。手動接続先にはシートで列を追加してください。","No managed tab. Add columns directly to manually linked sheets."],
+  ["common.recovery.COLUMN_MANUAL","Turretで作成した回答タブがありません。手動で接続した場合は、回答シートに列を追加してください。","No response tabs created by Turret were found. For sheets you linked manually, add columns in the spreadsheet."],
   ["common.recovery.COLUMN_NAME","見出しが無効か重複しています。質問名と既存列の空欄・重複を確認してください。","Invalid or duplicate header. Check question names and existing headers for gaps or conflicts."],
   ["common.recovery.COLUMN_REFRESH","回答列が変わりました。列名候補を再取得してください。","Response columns changed. Reload available headers."],
   ["common.recovery.COLUMN_REQUIRED","質問列、メール、名前、送信状態などの必須列を現在の設定と照合してください。","Check the question, email, name and status columns against the current settings."],
@@ -7994,35 +8018,35 @@ const MESSAGE_ROWS_ = [
   ["common.recovery.CONFIG_MIGRATION","設定移行を確認できません。旧シートを残し、新旧の保存内容を照合してください。","Migration is unverified. Keep the old sheet and compare both versions."],
   ["common.recovery.CONFIG_READ","保存設定を読めません。旧設定を残し、設定JSONか内部バックアップから復旧してください。","Saved settings are unreadable. Keep the old settings and restore from a settings file or internal backup."],
   ["common.recovery.CONFIG_RESTORE","設定の復旧が未完了です。自動実行を停止し、バックアップと内部設定を照合してください。","Recovery is incomplete. Stop automation and compare stored settings with the backup."],
-  ["common.recovery.CONFIG_SIZE","管理設定が大きすぎます。回答先・取込項目を整理し、UTF-8で8,000バイト以内にしてください。","Settings too large. Reduce sources or import fields to fit 8,000 UTF-8 bytes."],
+  ["common.recovery.CONFIG_SIZE","設定が大きすぎます。回答先と「列の設定」の取り込み項目を減らし、UTF-8で8,000バイト以内にしてください。","Settings too large. Reduce response sources or feedback fields to fit within 8,000 UTF-8 bytes."],
   ["common.recovery.CONFIG_STEP","手順と保存項目が合いません。対象の手順を開き直し、該当項目だけを保存してください。","Fields do not match this step. Reopen the correct step and save only its fields."],
-  ["common.recovery.CONNECT","運用ブックが未接続です。既存のブックから接続し、まだない場合だけ新規作成してください。","Connect your existing workbook from its Turret menu. Create a workbook only if you don’t already have one."],
+  ["common.recovery.CONNECT","運用スプレッドシートが未接続です。既存のスプレッドシートで「操作画面 → 管理画面を開く」を選んでください。まだない場合だけ新規作成してください。","No Turret spreadsheet is connected. In the existing spreadsheet, choose Turret → Open settings. Create a new spreadsheet only if you don’t have one."],
   ["common.recovery.EMAIL_COLLECTION","メール収集が無効です。該当フォームで「確認済み」を手動で選び、設定を確認してください。","Email collection is off. Manually select Verified in the relevant form and check the setting."],
   ["common.recovery.EXPORT_SIZE","一括出力には大きすぎます。個別に出力するか設定を整理してください。","Export too large. Export sections separately or reduce the content."],
-  ["common.recovery.FIELD_FIXED","固定列名が変更されています。送信状態・返信本文の元の列名を使ってください。","Fixed headers changed. Use the original status and reply body headers."],
+  ["common.recovery.FIELD_FIXED","固定列名が変更されています。送信状態と返信本文の列には元の見出しを使ってください。","Fixed column names have changed. Keep the original headers for Posting status and Feedback message."],
   ["common.recovery.FIELD_KEY","項目キーが無効です。英字か下線で始まる一意の英数字・下線にし、予約語を避けてください。","Invalid field key. Use a unique, nonreserved key starting with a letter or underscore, followed by letters, digits or underscores."],
   ["common.recovery.FIELD_REQUIRED","必要な列名、取り込み項目の型とフォーム側ヘッダを確認してください。","Check the required column names, field types and response headers."],
-  ["common.recovery.FIELD_SCORE","採点済み判定列が未登録です。取り込み項目に追加してください。","Scoring status field missing. Add its column to the import fields."],
+  ["common.recovery.FIELD_SCORE","採点済みを判定する列が未登録です。「列の設定」の「各列のメッセージへの取り込みルール」に追加してください。","The column that marks work as graded is missing. In Set up columns, add it under Fields to include in feedback."],
   ["common.recovery.FOLDER_ACCESS","保存先が見つかりません。Driveの配置とフォルダ権限を確認してください。","Folder unavailable. Check its location and access in Drive."],
   ["common.recovery.FORM_BATCH","対象件数が範囲外です。1〜100件を選択してください。","Invalid selection size. Select 1–100 items."],
   ["common.recovery.FORM_CHUNK","更新は途中です。更新を再開し、完了後に回答受付の状態を確認してください。","The update is incomplete. Resume it, then check that the form accepts responses as intended."],
   ["common.recovery.FORM_DEST","作成先の指定が不正です。フォームとフォルダのURLかIDを確認してください。","Invalid destination. Check the form and folder URLs or IDs."],
-  ["common.recovery.FORM_EXTERNAL","更新計画に合いません。外部変更と質問・列を照合し、受付状態を確認してください。","Update plan mismatch. Check external edits, questions, columns and response collection."],
+  ["common.recovery.FORM_EXTERNAL","フォームが、確認した更新内容と違う状態です。Turret以外で編集していないか、質問と回答列、受付状態を確認してください。","The form doesn’t match the update you reviewed. Check for edits made outside Turret, then check the questions, response columns and whether the form accepts responses."],
   ["common.recovery.FORM_FIELDS","作成・編集の入力が不正です。必須欄と文字数を確認してください。","Invalid form details. Check required fields and length limits."],
-  ["common.recovery.FORM_FIND","作成結果を確認できません。再作成せずDriveのフォームIDを作成記録と照合してください。","Creation unverified. Match the form ID in Drive to its record before considering recreation."],
+  ["common.recovery.FORM_FIND","作成結果を確認できません。再作成せず、Driveでフォームを探し、作成結果を照合してください。","Turret couldn’t confirm that the form was created. Do not recreate it. Check the form ID in Drive against its creation record."],
   ["common.recovery.FORM_GATE","フォームの準備・更新を完了し、投稿結果を確認してから続けてください。","Finish form setup and any pending updates, then check the post before continuing."],
   ["common.recovery.FORM_PATTERN","フォーム名にクラスの差し込みを入れてください。","Include the class label placeholder in the form name."],
-  ["common.recovery.FORM_PLAN","更新版を特定できません。保存済みの更新計画と配付先を確認してください。","Update version uncertain. Check the saved plan against the distributed form."],
+  ["common.recovery.FORM_PLAN","フォームの更新状況を確認できません。ひな形とこのクラスのフォームの質問を見比べ、回答受付の状態も確認してください。","Turret can’t verify the update. Compare the questions in the template and the class form. Check whether the form is accepting responses."],
   ["common.recovery.FORM_RECORD","フォームの作成記録を特定できません。最新の作成履歴から対象を選び直してください。","Creation record not found. Refresh creation history and reselect the form."],
   ["common.recovery.FORM_RESUME","フォーム更新が途中です。「更新を再開」で完了してから次に進んでください。","Form update pending. Resume and complete it before proceeding."],
-  ["common.recovery.GRADE_ADJUST","補正元の回答、クラス、日付と授業回の割り当てを確認してください。","Check the original response, class, date and assigned session."],
-  ["common.recovery.GRADE_CLASS","対象クラス、並び順と先頭列の設定を確認してください。","Check the selected classes, class order and leading columns."],
+  ["common.recovery.GRADE_ADJUST","補正の指定が正しくありません。元の回答、クラス、日付と授業回の割り当てを確認してください。","Invalid adjustment. Check the original response, class, date and assigned session."],
+  ["common.recovery.GRADE_CLASS","クラスか列の指定が正しくありません。対象クラス、生徒の並び順と先頭に置く列を確認してください。","Invalid class or column selection. Check the selected classes, student order and leading columns."],
   ["common.recovery.GRADE_CONFLICT","補正ルールが競合しています。採用するルールを選択してください。","Adjustment rules conflict. Choose which rules to keep."],
-  ["common.recovery.GRADE_DATES","授業日の指定が不正です。日付列・期間・授業回数と各日付を照合してください。","Invalid lesson dates. Check the date column, period, lesson count and dates."],
+  ["common.recovery.GRADE_DATES","授業日の指定が不正です。日付列・期間・授業回数と各日付を照合してください。","Invalid class dates. Check the date column, date range, number of sessions and each class date."],
   ["common.recovery.GRADE_DUP","重複回答の判断が不正です。採用する回答を選び直してください。","Invalid duplicate decision. Reselect the response to use."],
   ["common.recovery.GRADE_PRESET","プリセット名が不正です。1〜100文字で入力してください。","Invalid preset name. Use 1–100 characters."],
-  ["common.recovery.GRADE_RESTORE","成績設定の記録が不完全です。出力を止め、正常なJSONから復元してください。","Grade settings are incomplete. Pause exports and restore a valid backup."],
-  ["common.recovery.GRADE_ROSTER","補正対象が名簿にありません。対象クラスの名簿を取得してください。","Class missing from roster. Fetch its students before adjusting grades."],
+  ["common.recovery.GRADE_RESTORE","成績出力の設定が不完全です。出力を止め、システム管理シートをバックアップと照合してください。復旧後、必要に応じて成績出力設定のJSONを読み込んでください。","Grade export settings are incomplete. Stop exporting and compare the System records sheet with your backup. Once the records are readable, import your grade export settings JSON if needed."],
+  ["common.recovery.GRADE_ROSTER","補正するクラスが生徒一覧にありません。対象クラスを確認し、「生徒を取得・更新」を押してください。","This class isn’t in the roster. Select Get or refresh students before adjusting its grades."],
   ["common.recovery.GRADE_SPACE","保存容量不足です。不要なプリセットをJSONに退避してから削除してください。","Storage full. Export unused presets to JSON before deleting them."],
   ["common.recovery.GRADE_SPLIT","成績設定が大きすぎます。期間別にプリセットを分けてください。","Grade settings too large. Split presets by period."],
   ["common.recovery.GRADE_STALE","成績設定が変わりました。入力を控え、最新の記録を再読込して照合してください。","Grade settings changed. Copy your edits and compare them with reloaded records."],
@@ -8030,69 +8054,69 @@ const MESSAGE_ROWS_ = [
   ["common.recovery.ICS_EVENT","予定情報が不正です。授業名と開始日時を確認し、ICSを書き出し直してください。","Invalid event. Check the class title and start time, then export the ICS again."],
   ["common.recovery.ICS_ID","異なる予定が同一IDです。予定IDを一意にして再出力してください。","Different events share an ID. Give each a unique ID and export again."],
   ["common.recovery.ICS_ZONE","未対応の時間帯です。日本時間かUTCで書き出してください。","Unsupported time zone. Export in JST or UTC."],
-  ["common.recovery.IMPORT_FILE","ファイルを読めません。書き出したJSONを選び、種類と内容を確認してください。","Cannot read the file. Select an exported JSON file and check its type and contents."],
-  ["common.recovery.IMPORT_SIZE","管理設定ファイルが不正です。128 KiB以内のJSONを選んでください。","Invalid management file. Choose JSON up to 128 KiB."],
+  ["common.recovery.IMPORT_FILE","ファイルの形式が正しくありません。書き出したJSONを選び、種類と内容を確認してください。","Turret couldn’t read the file. Select an exported JSON file and check its type and contents."],
+  ["common.recovery.IMPORT_SIZE","管理設定は128 KiB以内のJSONファイルを選んでください。","Choose a settings JSON file no larger than 128 KiB."],
   ["common.recovery.IMPORT_STALE","確認後にファイルか設定が変わりました。再読込し、再確認してから適用してください。","File or settings changed. Reload and review again before applying."],
   ["common.recovery.IMPORT_STOP","自動実行中です。停止を確認してから設定を適用してください。","Automation active. Confirm it has stopped before applying settings."],
   ["common.recovery.IMPORT_TEMPLATE","選択中のテンプレートが含まれていません。対応するテンプレートを含む一括設定を用意してください。","Selected template missing. Use a bundle containing that template."],
   ["common.recovery.IMPORT_VERSION","一括設定の版が合いません。対応するバージョン1の一括ファイルを選んでください。","Incompatible bundle. Select a version 1 configuration bundle."],
-  ["common.recovery.LEGACY_EVAL","旧評価表の列を移行できません。元表を退避し、必須列・空欄・重複を確認してください。","Legacy evaluation columns cannot migrate. Back up the table and check missing or duplicate headers."],
-  ["common.recovery.LEGACY_SOURCE","旧評価行の元回答が不明です。返却前に行と回答元を照合してください。","A legacy row has an invalid source. Match it to the original response before returning work."],
+  ["common.recovery.LEGACY_EVAL","旧評価データの列を移行できません。元の表を控え、必須列の不足、空欄、重複を確認してください。","Columns in the old Grade data sheet can’t be migrated. Back up the sheet and check for missing, blank or duplicate headers."],
+  ["common.recovery.LEGACY_SOURCE","旧評価行の元回答が不明です。送信前に行と回答元を照合してください。","A legacy row has an invalid source. Match it to the original response before posting feedback."],
   ["common.recovery.MAP_CLASS","対応表と登録フォームのクラスが違います。取込前に両者を照合してください。","Mapped and registered classes differ. Verify both before importing."],
   ["common.recovery.MAP_DUP","同じ回答タブへの割当が重複しています。1タブ1行に整理してください。","A response tab is mapped twice. Keep one row per tab."],
-  ["common.recovery.MAP_HEADERS","対応表の見出しが違います。フォーム準備から対応表を開いて確認してください。","Mapping headers changed. Open the mapping sheet from form setup and check them."],
-  ["common.recovery.MAP_RESTORE","対応表の復旧が未完了です。取込・返却を止め、回答タブとクラスの対応を照合してください。","Mapping recovery is incomplete. Pause imports and returns. Verify each response tab against its class."],
-  ["common.recovery.META_COLUMNS","管理列と送信状態を特定できません。重複を除き、別々の列にしてください。","Management and status columns are ambiguous. Check duplicates and keep them separate."],
-  ["common.recovery.META_SAVE","管理列の保存結果が不明です。下書きを残し、点数・講評と管理記録を照合してください。","The tracking column may not have been saved. Keep your drafts and check scores, feedback and tracking records."],
+  ["common.recovery.MAP_HEADERS","対応表の見出しが違います。「設定 → フォームを準備」の「対応表シートへ」で確認してください。","The headers in Response mapping have changed. Go to Settings → Prepare forms and select Open Response mapping to check them."],
+  ["common.recovery.MAP_RESTORE","対応表の復旧が未完了です。取り込みと送信を止め、回答タブとクラスの対応を照合してください。","Response mapping was not fully restored. Stop preparing and posting feedback until you verify the class for each response tab."],
+  ["common.recovery.META_COLUMNS","管理列と送信状態列を特定できません。元のデータを退避し、見出しの重複を確認してください。それぞれ別の列が必要です。","Turret can’t identify the Turret records and Posting status columns. Back up your data and check for duplicate headers. Each needs its own column."],
+  ["common.recovery.META_SAVE","管理列の保存結果が不明です。下書きを残し、点数・講評と管理列を照合してください。","Turret couldn’t confirm that the tracking column (Turret records) was saved. Keep your drafts and check scores, comments and that column."],
   ["common.recovery.VERIFY_EMAIL","該当フォームのメールアドレス収集で「確認済み」を手動で選び、確認後にチェックを入れてください。","Manually select Verified for email collection in the form, then check the confirmation box."],
   ["common.recovery.OWNER","自動実行の所有者と同じアカウントで操作してください。","Use the account that manages automation."],
-  ["common.recovery.SETTINGS_CHECK","設定の保存結果が不明です。状態を更新し、保存内容と回答受付を確認してください。","Refresh status to verify the saved settings and check whether the form accepts responses."],
-  ["common.recovery.META_DATA","管理記録を読めません。採点・返却を止め、既存データを退避して記録を照合してください。","Management data unreadable. Pause scoring and returns. Back up and verify the records."],
-  ["common.recovery.META_NOTE","移行情報を確認できません。管理列見出しのメモと移行前の情報を照合してください。","Migration details unverified. Compare the management header note with the original records."],
+  ["common.recovery.SETTINGS_CHECK","設定の保存結果を確認できません。「状態を更新」で保存した日時や設定内容と回答受付の状態を確認してください。","Turret couldn’t confirm that the settings were saved. Select Refresh status and check the saved times, other settings and whether the form accepts responses."],
+  ["common.recovery.META_DATA","管理列の記録を読めません。採点と送信を止め、既存データを退避して管理列の内容を照合してください。","Turret can’t read the Turret records column. Stop grading and posting feedback. Back up the existing data and check the records."],
+  ["common.recovery.META_NOTE","移行情報を確認できません。管理列の見出しセルにあるメモと移行前の情報を照合してください。","Migration details couldn’t be confirmed. Compare the note on the Turret records header with the original records."],
   ["common.recovery.NAME_COLUMNS","名前表示の列が不正です。メールと名前に別々の一意な列を指定してください。","Name lookup columns invalid. Assign separate, unique email and name columns."],
   ["common.recovery.NAME_CONTENT","既存の名前・数式があります。必要な名前は名簿へ反映し、数式を退避してください。","Existing names or formulas found. Update the roster and back up custom formulas first."],
   ["common.recovery.NAME_FORMULA","名前の表示を設定できません。名前列の数式とテーブル設定を確認してください。","Name lookup failed. Check formulas and table settings in the name column."],
-  ["common.recovery.NAME_MANAGED","名前補完の対象外です。Turret管理フォームの回答タブを選んでください。","Name completion unavailable. Select a response tab from a Turret-managed form."],
+  ["common.recovery.NAME_MANAGED","名前の自動表示の対象外です。Turretで作成したフォームの回答タブを選んでください。","Show names automatically is unavailable for this tab. Select a response tab for a form created by Turret."],
   ["common.recovery.NAME_RESTORE","名前列の復旧を確認できません。再実行前に元の名前・数式と比較してください。","Name recovery unverified. Compare names and formulas with the originals before retrying."],
   ["common.recovery.NOTIFY_ADDRESS","通知先が不正です。宛先メールを確認してください。","Invalid notification recipient. Check the email address."],
   ["common.recovery.NOTIFY_OPT","通知の選択が不正です。メール通知を使うか選び直してください。","Invalid notification choice. Reselect whether to use email."],
-  ["common.recovery.OLD_CHOICES","旧採用記録を移せません。旧シートを残し、採否の形式と移行先を確認してください。","Selections cannot migrate. Keep the old sheet and verify decision format and destination."],
-  ["common.recovery.OLD_SCORES","旧採点記録を移せません。旧シートを残し、元回答と移行先を照合してください。","Scores cannot migrate. Keep the old sheet and match original responses to destinations."],
+  ["common.recovery.OLD_CHOICES","どの回答を採用したかの旧記録を移せません。旧シートを残し、記録の形式と対応する回答を確認してください。","Your earlier choices of which responses to use can’t be migrated. Keep the old sheet and check the records and matching responses."],
+  ["common.recovery.OLD_SCORES","以前の採点記録を移せません。旧シートを残し、各記録を元の回答と照合してください。","Earlier grading records can’t be migrated. Keep the old sheet and check each record against its original response."],
   ["common.recovery.OPEN_VERIFY","受付開始に失敗しました。フォームの受付状態と開始条件を確認してください。","Opening failed. Check whether the form accepts responses and review its opening conditions."],
-  ["common.recovery.OWNER_SCOPE","別運用の記録です。複製元を操作せず、対象の運用先に戻ってください。","This record belongs to another workspace. Leave the source untouched and open the correct spreadsheet."],
+  ["common.recovery.OWNER_SCOPE","別の運用スプレッドシートの記録です。複製元を変更せず、対象のスプレッドシートに戻ってください。","This record belongs to a different spreadsheet. Leave the original untouched and open the correct spreadsheet."],
   ["common.recovery.PAST_CLOSE","終了期限を過ぎています。受付開始前に終了予約を変更または取消してください。","Closing time passed. Change or cancel it before opening."],
   ["common.recovery.POST_CANCEL","公開後は日時を変えられません。予約の取消は個別操作で行ってください。","Published dates cannot change. Cancel pending schedules individually."],
-  ["common.recovery.POST_CHECK","投稿結果が未確認です。再投稿せず、状態を更新し、Classroomの投稿・予約とIDを照合してください。","Check the post or schedule and its ID in Classroom before posting again. Refresh status to verify the result."],
+  ["common.recovery.POST_CHECK","投稿結果が未確認です。再投稿せず、「状態を更新」でClassroomの投稿・予約と投稿IDを照合してください。自動では再投稿しません。","Posting is unconfirmed. Do not post again. Select Refresh status, then check the post or schedule and its ID in Classroom. Turret won’t repost automatically."],
   ["common.recovery.POST_DELETE","投稿が残っています。対象を照合し、削除する場合だけ再実行してください。","Post still present. Verify the target before retrying deletion."],
   ["common.recovery.POST_EDIT","変更項目が無効です。投稿設定ではタイトル・本文・トピックから変更項目を選んでください。","Invalid changes. For post settings, edit the title, body or topic."],
   ["common.recovery.POST_GONE","対象の投稿または予約がありません。状態を更新し、対象を選び直してください。","Post or schedule missing. Refresh status and select the target again."],
   ["common.recovery.POST_SAVE","タイトルと本文が未保存です。投稿・予約前に設定を保存してください。","Title and body unsaved. Save settings before posting or scheduling."],
   ["common.recovery.POST_TARGETS","対象クラスの件数か重複が不正です。重複を除き、確認は10件、実行は3件以内にしてください。","Invalid targets. Remove duplicates. Preview up to 10 classes or apply up to 3 at a time."],
-  ["common.recovery.POST_TITLE","展開後の表記が不正です。クラス表示と投稿タイトルをプレビューで確認してください。","Invalid expanded title. Preview the class label and post title."],
-  ["common.recovery.PREP_WAIT","回答列の反映待ちです。少し待って「準備を続ける」で確認してください。","Response columns pending. Wait, then continue setup to check again."],
+  ["common.recovery.POST_TITLE","クラス名を入れた後のタイトルが正しくありません。クラス表示と投稿タイトルをプレビューで確認してください。","The title is invalid after the class label is added. Preview the class label and post title."],
+  ["common.recovery.PREP_WAIT","回答列の反映待ちです。少し待って「準備を続ける」で確認してください。","The response columns aren’t ready yet. Wait a moment, then select Continue setup."],
   ["common.recovery.PREVIEW_STALE","確認後に内容が変わりました。最新状態を取得して変更内容を再確認してください。","Details changed. Refresh and review changes again."],
   ["common.recovery.QUESTION_BRANCH","分岐先がありません。フォームで対象セクションを確認してください。","Branch destination missing. Check the target section in Forms."],
   ["common.recovery.QUESTION_IMAGE","元画像が変わりました。ひな形の画像を元に戻してから再開してください。","Image changed. Restore the original template image before resuming."],
-  ["common.recovery.QUESTION_LINK","設問を一意に対応付けられません。ひな形と配付先の質問ID・重複を照合してください。","Question mapping ambiguous. Check IDs and duplicates in the template and distributed form."],
+  ["common.recovery.QUESTION_LINK","質問を一意に対応付けられません。ひな形とクラス用フォームの質問IDと重複を確認してください。","Questions can’t be matched. Check question IDs and duplicates in the template and class form."],
   ["common.recovery.QUESTION_MANUAL","自動更新の対象外です。対象項目や画像を各フォームで編集してください。","Automatic update unsupported. Edit the affected item or image in each form."],
   ["common.recovery.QUESTION_TYPE","質問の種類が変わりました。ひな形で別の質問として追加してください。","Question type changed. Add it as a new question in the template."],
-  ["common.recovery.QUIZ_MODE","テスト設定を自動更新できません。採点履歴を保護し、各フォームで設定を確認してください。","Quiz settings cannot sync safely. Preserve grades and check each form directly."],
-  ["common.recovery.RECORD_READ","管理タブの見出し・記録を確認できません。既存タブを残し、重複やIDを照合してください。","Keep the existing management tabs. Compare headers and record IDs and check for duplicates."],
-  ["common.recovery.RECORD_SIZE","管理記録が大きすぎます。説明文や対象を減らしてください。","Management record too large. Shorten descriptions or reduce targets."],
-  ["common.recovery.REPLY_BODY","返信テンプレートがありません。本文を入力してください。","Reply template missing. Enter the message body."],
+  ["common.recovery.QUIZ_MODE","テスト設定を自動更新できません。採点履歴を保護し、各フォームで設定を確認してください。","Quiz settings can’t be updated automatically. Keep the grading history and check the settings in each form."],
+  ["common.recovery.RECORD_READ","システム管理の記録を確認できません。既存タブは削除せず、見出し・ID・重複を照合してください。","Turret couldn’t verify the System records sheet. Keep the existing tabs and check the headers, record IDs and any duplicates."],
+  ["common.recovery.RECORD_SIZE","記録が大きすぎます。説明文を短くするか、対象を減らしてください。","The Turret record is too large. Shorten the descriptions or select fewer items."],
+  ["common.recovery.REPLY_BODY","メッセージの本文がありません。「設定 → メッセージ」で本文を入力してください。","No message template. Enter the message text under Settings → Message."],
   ["common.recovery.RESPONDERS","回答者の指定が不正です。学校ドメインか個別メールを指定してください。","Invalid audience. Enter a school domain or individual emails."],
-  ["common.recovery.RETURN_HEADER","既存の列構成と一致しません。元のデータを退避し、送信状態と必須列の見出しを照合するまで返却しないでください。","Back up existing data. Pause feedback posts until you verify the status and required column headers."],
-  ["common.recovery.RETURN_HISTORY","送信履歴がある列です。削除や改名をやめ、既存の列名を維持してください。","This column has return history. Keep its original name and data."],
+  ["common.recovery.RETURN_HEADER","既存の列構成と一致しません。既存データを退避し、送信状態と必須列の見出しを照合するまで返却しないでください。","The existing columns don’t match the settings. Back up the data and check the Posting status column and all required headers before posting feedback."],
+  ["common.recovery.RETURN_HISTORY","送信履歴がある列です。削除や改名をやめ、既存の列名を維持してください。","This column has posting history. Keep its original name and data. Don’t delete it."],
   ["common.recovery.RETURN_MATCH","元回答との対応が不明です。再送せずクラス・宛先・元回答を照合してください。","Source mismatch. Do not resend. Verify the class, recipient and original response."],
-  ["common.recovery.RETURN_REPAIR","投稿済み記録の修正を確認できません。再送せず投稿・回答・送信行を照合し、記録だけ直してください。","Record repair unverified. Do not resend. Check the post, response and return row, then repair only the record."],
-  ["common.recovery.RETURN_RESELECT","対象が不明か変更されました。管理で最新の送信記録と投稿を確認し、選び直してください。","Return target missing or changed. Refresh records in Manage and check the post before reselecting."],
-  ["common.recovery.ROSTER_DUP","同一生徒・クラスが重複しています。出席番号が同じでも1行に整理してください。","Duplicate student in a class. Keep one row even if attendance numbers match."],
+  ["common.recovery.RETURN_REPAIR","投稿済みの記録を修正できたか確認できません。再送せず、投稿・元の回答・送信シートの行を照合し、記録だけを直してください。","Turret couldn’t confirm the correction. Do not resend. Check the post, original response and corresponding row in Feedback posts. Correct only the record."],
+  ["common.recovery.RETURN_RESELECT","確認対象が見つからないか変更されました。「管理」で「状態を更新」を押し、最新の送信記録と投稿を確認して選び直してください。","The selected feedback is missing or has changed. In Manage, select Refresh status. Check the record and the post before selecting again."],
+  ["common.recovery.ROSTER_DUP","同一生徒・クラスが重複しています。出席番号が同じでも1行に整理してください。","A student is listed more than once in the same class. Keep one row, even if the student numbers match."],
   ["common.recovery.ROSTER_EXCLUDE","名簿の除外指定が不正です。空欄か1にしてください。","Invalid roster exclusion. Leave it blank or enter 1."],
-  ["common.recovery.ROSTER_FETCH","名簿がありません。対象クラスを確認し、生徒一覧を取得してください。","Roster missing. Check selected classes and fetch students."],
+  ["common.recovery.ROSTER_FETCH","生徒一覧がありません。対象クラスを確認し、「クラスと生徒」で「生徒を取得・更新」を押してください。","No roster found. Check the selected classes, then select Get or refresh students."],
   ["common.recovery.ROSTER_HEADERS","名簿の列が不足または不一致です。既存データを退避し、列名と重複を確認してください。","Roster columns do not match. Back up the data and check for missing or duplicate headers."],
   ["common.recovery.ROSTER_KEY","宛先を特定できません。生徒一覧でメールとコースIDの空欄を補ってください。","Recipient unknown. Fill in missing emails and course IDs in the roster."],
-  ["common.recovery.ROSTER_RESPONSE","生徒取得結果が不正です。現名簿を残し、Classroomの空欄・重複を確認して再取得してください。","Invalid student list. Keep the current roster, check Classroom for gaps or duplicates and fetch again."],
-  ["common.recovery.ROSTER_RESTORE","名簿の復旧が未完了です。返却を止め、元の名簿と出席番号・除外列を照合してください。","Roster recovery is incomplete. Pause returns and compare attendance numbers and exclusions with the original."],
+  ["common.recovery.ROSTER_RESPONSE","取得した生徒一覧に問題があります。現名簿を残し、Classroomの空欄・重複を確認して「生徒を取得・更新」を押してください。","The student list is invalid. Keep the current roster. Check Classroom for blanks and duplicates, then select Get or refresh students."],
+  ["common.recovery.ROSTER_RESTORE","名簿の復旧が未完了です。送信を止め、元の名簿と出席番号・除外列を照合してください。","The roster was not fully restored. Do not post feedback. Compare student numbers and exclusions with the original roster."],
   ["common.recovery.RULE_CONFLICT","表が変更されました。入力制限を含め編集内容を控えて再読込してください。","Table changed. Copy edits including input limits before reloading."],
   ["common.recovery.RULE_COUNT","テンプレートは100件、ルールは各500行、合計2,000行までです。","Use up to 100 templates, 500 rules per template and 2,000 rules in total."],
   ["common.recovery.RULE_FLAG","表示と使用の指定は1、0、空欄のどれかにしてください。","For visibility and enabled flags, enter 1 or 0, or leave the cell blank."],
@@ -8107,40 +8131,46 @@ const MESSAGE_ROWS_ = [
   ["common.recovery.RULE_SYNTAX","条件が不正です。数値か比較式（例 >=2）を確認してください。","Invalid condition. Use a number or a comparison such as >=2."],
   ["common.recovery.RULE_TABLE","表と設定JSONを退避し、旧表を別名で残して13列の表を作り直してください。旧パックはバージョン2の形式にしてください。","Back up the template sheet and settings JSON. Rename the old sheet and create a new 13-column table. Use version 2 for template packs."],
   ["common.recovery.SCALE","評価変換表が未設定か不正です。変換前後を埋め、変換元を一意にしてください。","Conversion table missing or invalid. Fill in both sides and keep source values unique."],
-  ["common.recovery.SCORE_BACKUP","内部バックアップがないか破損しています。正常な採点設定JSONを用意してください。","Internal backup missing or damaged. Use a known good scoring file."],
+  ["common.recovery.SCORE_BACKUP","内部バックアップがないか破損しています。正常な採点設定のJSONを用意してください。","The internal backup is missing or damaged. Use a valid grading settings JSON file."],
   ["common.recovery.SCORE_COMPARE","比較対象が更新されました。回答を再読込し、採用する回答を確認してください。","Responses changed. Reload the comparison and review which responses to use."],
   ["common.recovery.SCORE_DRAFT","列設定が変わりました。下書きを残し、保存先の列と元の設定を照合してください。","Column settings changed. Keep your drafts and compare the target columns with your original settings."],
-  ["common.recovery.SCORE_FILE","採点ファイルの構成が違います。現行の書き出し例と項目・型・必須キーを照合してください。","Scoring file structure invalid. Compare fields, types and required keys with a current export."],
+  ["common.recovery.SCORE_FILE","採点設定ファイルの構成が違います。現在の書き出し例と項目・型・必須キーを照合してください。","Invalid grading settings file. Compare its fields, types and required keys with a current export."],
   ["common.recovery.SCORE_HEADER","設定したヘッダがありません。回答タブの見出しと範囲を確認してください。","Column not found. Check response headers and column range."],
   ["common.recovery.SCORE_LETTER","列記号が不正です。A、AAなどの列記号を指定してください。","Invalid column letter. Use A or AA, for example."],
   ["common.recovery.SCORE_OVERLAP","採点・講評の列が重複しています。出力と入力を別の列にしてください。","Score or feedback columns overlap. Assign distinct columns."],
   ["common.recovery.SCORE_POINTS","点数が不正です。対象の枠に有効な数値を入れ、選択式なら候補から選んでください。","Invalid score. Enter a valid number or choose an allowed score for this slot."],
-  ["common.recovery.SCORE_PROTECTED","識別・送信列には保存できません。別の採点列を選んでください。","Identity and status columns are protected. Choose another scoring column."],
-  ["common.recovery.SCORE_RESTORE","保存済みの採点設定を読み取れません。下書きを控え、現在の設定画面で保存内容と採点設定JSONを確認してください。","Keep your drafts. Compare saved scoring settings with the scoring JSON in the current editor."],
-  ["common.recovery.SCORE_ROW","保存行が不正です。下書きを保ち、元回答と対象行を照合してください。","Invalid save row. Keep the draft and match the row to its response."],
-  ["common.recovery.SCORE_SIZE","採点設定が大きすぎます。UTF-8で8,000バイト以内にしてください。","Scoring settings too large. Reduce to 8,000 UTF-8 bytes."],
-  ["common.recovery.SCORE_TARGET","採点対象が未選択か変わりました。下書きを保ち、対象一覧を更新して選び直してください。","Scoring target missing or changed. Keep drafts and refresh the list before reselecting."],
-  ["common.recovery.SCORE_TEMPLATE","テンプレートが変更または削除されました。選び直して採点設定を保存してください。","Template changed or missing. Reselect it and save scoring settings."],
+  ["common.recovery.SCORE_PROTECTED","回答者の識別や送信状態に使う列には採点値を保存できません。別の採点列を選んでください。","Identity and posting status columns are protected. Choose a different grading column."],
+  ["common.recovery.SCORE_RESTORE","保存済みの採点設定を読み取れません。下書きを控え、「採点設定のエクスポート/インポート」で「インポート前に復元」を使うか、正常な採点設定のJSONを読み込んでください。","Turret couldn’t read the saved grading settings. Keep a copy of your drafts. Under Export or import grading settings, choose Restore pre-import settings or import a valid grading settings JSON file."],
+  ["setting.fields.prepareFirst","先に「シートを準備」でシートの言語を選び、「必要なシートを準備」を押してください。","Go to Prepare sheets first. Choose the sheet language and select Set up sheets."],
+  ["setting.postMaterial","資料を投稿","Post material"],
+  ["common.recovery.SCORE_SAVE","採点設定の保存結果を確認できません。下書きを控え、再度保存する前に画面を開き直して設定を確認してください。","Turret couldn’t confirm that your grading settings were saved. Keep a copy of your drafts. Reopen the page and check the settings before saving again."],
+  ["common.recovery.SCORE_START","ヘッダ行と開始行には、1以上の整数を入力してください。","Enter a whole number of 1 or more for the header row and start row."],
+  ["common.recovery.CONFIG_INPUT","設定項目の形式が不正です。入力内容を確認し、ファイルを使う場合は書き出したJSONと照合してください。","The settings are in the wrong format. Check your entries. If you’re importing a file, compare it with an exported JSON file."],
+  ["common.recovery.TRIGGER_REMOVED","旧トリガーは削除済みで、以前の時間帯を復元できません。「状態を更新」で新しい自動実行の設定と稼働状況を確認してください。","The old triggers were removed. Their schedules can’t be restored. Select Refresh status to check the new settings and whether automation is running."],
+  ["common.recovery.SCORE_ROW","採点を保存する行が不正です。下書きを残し、元の回答と対象行を照合してください。","The selected row can’t be graded. Keep your draft and check the row against the original response."],
+  ["common.recovery.SCORE_SIZE","採点設定が大きすぎます。UTF-8で8,000バイト以内にしてください。","Grading settings are too large. Reduce them to 8,000 UTF-8 bytes or less."],
+  ["common.recovery.SCORE_TARGET","採点対象が未選択か変更されました。下書きを残し、対象一覧を更新して選び直してください。","The response sheet is not selected or has changed. Keep your drafts, refresh the list and select it again."],
+  ["common.recovery.SCORE_TEMPLATE","テンプレートが変更または削除されました。選び直して「設定を保存」を押してください。","The template has changed or was deleted. Select a template again and choose Save settings."],
   ["common.recovery.SETTINGS_EXTERNAL","更新中に外部変更がありました。以前の値か確認済みの値に戻して再開してください。","External edit detected. Restore the original or confirmed value before resuming."],
-  ["common.recovery.SETTINGS_RESUME","設定更新が途中です。「設定の更新を再開」で完了してください。","Settings update pending. Resume the settings update."],
+  ["common.recovery.SETTINGS_RESUME","設定更新が途中です。「設定の更新を再開」で完了してください。","The settings update is incomplete. Select Resume settings update to finish it."],
   ["common.recovery.SHEET_MISSING","対象シートがありません。設定の該当手順でシートを作成してください。","Sheet not found. Complete the corresponding step in Settings first."],
-  ["common.recovery.SORT_CLEAN","一時列が残りました。管理で一覧の整列を再実行してください。","A temporary column remains. Run list sorting again in Manage."],
+  ["common.recovery.SORT_CLEAN","整列用の一時列が残りました。「設定 → クラスと生徒」で該当する一覧の取得を再実行し、シートの末尾を確認してください。","A temporary sorting column remains. In Settings → Classes and students, select Get or refresh for classes or Get or refresh students for the roster. Check the last column."],
   ["common.recovery.SOURCE_CONNECT","回答先のURLまたはIDを確認し、回答スプレッドシートを接続してください。","Check the response spreadsheet URL or ID and connect the correct spreadsheet."],
   ["common.recovery.SOURCE_PREFIX","対象タブを特定できません。接続先とタブ名の接頭辞を確認してください。","No matching tab. Check the spreadsheet and tab name prefix."],
   ["common.recovery.SUBMIT_CREATE","回答トリガーの作成が未確認です。Apps Scriptで未登録の残存分だけを確認・削除して再試行してください。","Response trigger unverified. Identify and remove only leftover unregistered triggers in Apps Script before retrying."],
-  ["common.recovery.SUBMIT_SCOPE","別運用の回答トリガーです。運用先を確認し、対象外の登録を変更しないでください。","Response trigger belongs elsewhere. Verify the destination and leave unrelated triggers unchanged."],
+  ["common.recovery.SUBMIT_SCOPE","別運用の回答トリガーです。運用先を確認し、対象外の登録を変更しないでください。","This response trigger belongs to another Turret spreadsheet. Open the correct spreadsheet and leave the trigger unchanged."],
   ["common.recovery.TAB_ID","回答先が見つからないか登録と異なります。フォームの回答先ブックとタブIDを照合してください。","Response destination missing or changed. Verify the linked spreadsheet and tab ID."],
   ["common.recovery.TAB_NAME","回答タブ名や登録が重複・不一致です。タブ名と作成記録を一対一で照合してください。","Tab names or records conflict. Match each response tab to one creation record."],
-  ["common.recovery.TEMPLATE_DATE","ひな形の設問が変わりました。フォーム編集画面で授業日の設問を確認してください。","Template changed. Check the lesson date question in Forms."],
-  ["common.recovery.TEMPLATE_FIND","作成結果が不明です。マイドライブでひな形を探し、あれば編集URLを入力してください。","Creation unverified. Look in My Drive and enter the existing template’s edit URL."],
+  ["common.recovery.TEMPLATE_DATE","ひな形の設問が変更されました。Google フォームで「授業の日付を入力してください」の設問を確認してください。","The template questions changed. In Google Forms, check the “Enter the class date” question."],
+  ["common.recovery.TEMPLATE_FIND","ひな形の作成結果が不明です。作り直す前にマイドライブでひな形を探し、あれば編集URLを入力してください。","Creation unconfirmed. Look for the template in My Drive before creating another. If it’s there, enter its edit URL."],
   ["common.recovery.TEMPLATE_INIT","ひな形は作成済みです。同じ画面で初期設定を再試行してください。","Template created. Retry setup from this screen."],
   ["common.recovery.TEMPLATE_LINK","ひな形は作成済みです。履歴に残らなかったため編集URLを入力してください。","Template created but not recorded. Enter its edit URL."],
   ["common.recovery.TEMPLATE_MOVE","ひな形の配置が未確認です。フォルダ権限を確認し、同じ画面で再試行してください。","Template location unverified. Check folder access and retry from this screen."],
   ["common.recovery.TEMPLATE_SESSION","ひな形の作成情報が無効です。画面を開き直し、履歴を確認してください。","Template session invalid. Reopen the screen and check creation history."],
-  ["common.recovery.TEMPLATE_URL","ひな形の編集URLが未登録か不正です。フォーム準備で編集用URLを指定してください。","Template link missing or invalid. Enter its edit URL in form setup."],
+  ["common.recovery.TEMPLATE_URL","ひな形フォームの編集URLが未登録か不正です。「設定 → フォームを準備」で編集用URLを指定してください。","The template link is missing or invalid. Enter its edit URL under Settings → Prepare forms."],
   ["common.recovery.TIMER_CREATE","タイマーの作成が未確認です。修復前にApps Scriptで未登録のトリガーを確認してください。","Timer creation unverified. Check for unregistered triggers in Apps Script before repair."],
   ["common.recovery.TIMER_RECORD","受付タイマーの記録を読めません。フォームの受付と登録トリガーを確認してください。","Timer record unreadable. Check form availability and installed triggers."],
-  ["common.recovery.TIMER_SCOPE","別運用の受付タイマーです。対象ブックとスクリプトを照合してください。","Timer belongs elsewhere. Verify the spreadsheet and script."],
+  ["common.recovery.TIMER_SCOPE","別運用の受付タイマーです。対象ブックとスクリプトを照合してください。","This timer belongs to another Turret spreadsheet. Check the spreadsheet and script."],
   ["common.recovery.TIME_FORMAT","日時の形式が不正です。タイムゾーンを含めて指定してください。","Invalid date or time. Include a time zone."],
   ["common.recovery.TIME_FUTURE","過去の日時です。未来の日時を指定してください。","Time has passed. Choose a future date and time."],
   ["common.recovery.TIME_HOURS","自動実行の時刻は0〜23の整数で指定してください。","Use whole hours from 0 through 23 for automation."],
@@ -8148,10 +8178,10 @@ const MESSAGE_ROWS_ = [
   ["common.recovery.TIME_OVERLAP","準備、送信、通知の順に別々の時間帯を選んでください。","Choose separate hours for preparation, posting and reminders, in that order."],
   ["common.recovery.TOPIC_CONFIRM","トピックの作成が未承認です。不足分を確認して作成を承認してください。","Topic creation pending. Review missing topics and confirm creation."],
   ["common.recovery.TOPIC_DUP","トピックが重複しています。Classroomで名前とIDを一意にしてください。","Duplicate topics. Check names and IDs in Classroom and resolve duplicates."],
-  ["common.recovery.TOPIC_FIND","トピックの作成結果が不明です。Classroomで同名を確認し、再作成せず設定更新を再開してください。","Topic creation unverified. Check Classroom for a match and resume settings without creating another."],
+  ["common.recovery.TOPIC_FIND","トピックの作成結果が不明です。再作成せず、Classroomで同名のトピックを確認して「設定の更新を再開」を選んでください。","Topic creation is unconfirmed. Do not create it again. Check Classroom for the topic, then select Resume settings update."],
   ["common.recovery.TOPIC_NAME","トピック一覧を更新し、対象を選び直してください。新しい名前は100文字以内です。","Reload topics and check your selection. Use up to 100 characters for a new name."],
   ["common.recovery.TRIGGER_CONSENT","旧トリガーの置換が未確認です。対象を確認し、切替を承認してください。","Replacement not confirmed. Review the old triggers and confirm the switch."],
-  ["common.recovery.TRIGGER_PARTIAL","旧登録の削除が途中で、新規も無効です。削除済み枠は戻りません。残存分を確認して切り替えてください。","Some old triggers were removed and new ones are inactive. Removed slots cannot be restored. Check remaining triggers before switching."],
+  ["common.recovery.TRIGGER_PARTIAL","以前のトリガーをすべて停止できず、新しい自動実行は開始していません。削除済みの時間帯は元に戻りません。残ったトリガーを確認してから切り替えてください。","Some old triggers could not be removed. The new automation hasn’t started. Deleted schedules can’t be restored. Check the remaining triggers before switching."],
   ["common.recovery.TRIGGER_START","新しい自動実行は無効です。状態を更新し、残存トリガーを確認してください。","New automation is inactive. Refresh and check remaining triggers."],
   ["common.recovery.UPDATE_GATE","更新が途中です。対象のフォーム・列・設定の更新を再開し完了してください。","Pending update. Resume and finish the affected form, columns or settings."],
   ["setting.warning.legacyStop","旧トリガーを一部停止できませんでした。旧処理が動く可能性があります。残った旧トリガーを停止してください。","Some legacy triggers may still run. Check Apps Script and stop the remaining legacy triggers."],
@@ -8161,14 +8191,14 @@ const MESSAGE_ROWS_ = [
   ["setting.runNoProgress","進捗がないため停止しました。","Posting stopped because no progress was made."],
   ["setting.runLimit","同日の再開上限です。","The daily limit for resuming posts was reached."],
   ["setting.runTicket","再開予約に失敗しました。","Turret couldn’t schedule the next attempt."],
-  ["setting.runChanged","未着手の回答・試行または送信内容が変更されました。","A pending response, attempt or post changed. Check the remaining posts."],
-  ["setting.savedReload","自動実行を設定しました。画面を更新できません。「状態を更新」で稼働状況を確認してください。","Automation settings saved. Select Refresh status to check whether automation is running."],
-  ["common.recovery.INIT_CHECK","初期化を確認できません。既存タブを残し、見出し・設定・ブックの言語を照合してください。","Setup is unconfirmed. Keep the existing tabs and check their headers, saved settings and workbook language."],
+  ["setting.runChanged","未送信の回答・送信状態または本文が変わったため停止しました。残りの送信行を確認してください。","Posting stopped because a pending response, posting status or message changed. Check the remaining rows in Feedback posts."],
+  ["setting.savedReload","自動実行を設定しました。画面を更新できません。「状態を更新」で稼働状況を確認してください。","Automation settings saved, but the screen couldn’t be refreshed. Select Refresh status to check whether automation is running."],
+  ["common.recovery.INIT_CHECK","初期化の結果を確認できません。既存タブを残し、見出し・設定・シートの言語を照合してください。","Setup is unconfirmed. Keep the existing tabs and check their headers, saved settings and spreadsheet language."],
   ["common.recovery.PREPARE_CHECK","準備の結果を確認できません。送信前に元の回答と送信シートを照合してください。","Preparation is unconfirmed. Compare the original responses with Feedback posts before posting."],
   ["common.recovery.RETURN_CHECK","送信の結果を確認できません。再送せず、Classroomの投稿・宛先・送信記録を照合してください。","Posting is unconfirmed. Do not resend. Check Classroom posts, recipients and posting records."],
   ["common.recovery.ROSTER_CHECK","名簿の更新結果を確認できません。送信前に対象クラスと名簿を照合してください。","Roster update unconfirmed. Check the selected classes and roster before posting."],
-  ["common.recovery.MAP_CHECK","対応表の更新結果を確認できません。送信前に回答タブとクラスを照合してください。","Check the response mappings and verify each tab against its class before posting."],
-  ["common.recovery.DAILY_CHECK","自動実行の結果を確認できません。再実行せず、処理履歴・投稿・送信先を照合してください。","Automation results are unconfirmed. Check run history, posts and recipients before running again."]
+  ["common.recovery.MAP_CHECK","対応表の更新結果を確認できません。送信前に各回答タブとクラスの対応を照合してください。","Response mapping update is unconfirmed. Check the class for each response tab before posting."],
+  ["common.recovery.DAILY_CHECK","自動実行の結果を確認できません。再実行せず、処理履歴・投稿・送信先を照合してください。","Turret couldn’t confirm the automation results. Do not run it again. Check the run history, posts and recipients."]
 ];
 const MESSAGE_INDEX_ = new Map(MESSAGE_ROWS_.map(row => [row[0], row]));
 const SHEET_SCHEMAS_ = Object.freeze({ja:buildSheetSchema_('ja'),en:buildSheetSchema_('en')});
