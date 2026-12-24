@@ -1,0 +1,106 @@
+# Set up Turret
+
+[README](../../README.md) / [Japanese](../setup.md) / [Updates](#update-turret) / [Recovery](#recover-settings)
+
+One teacher manages Turret on a computer. Use one spreadsheet per Apps Script project and the same account for setup and automation.
+
+## Install the five files
+
+1. Create a blank Google spreadsheet. Open **Extensions → Apps Script**. Copy the contents of these five files into the editor and save them. Name the HTML files `Setting` and `Scoring`. In Project Settings, turn on the option to show the manifest file.
+
+   [Code.gs](../../Code.gs) / [Administration.gs](../../Administration.gs) / [Setting.html](../../Setting.html) / [Scoring.html](../../Scoring.html) / [appsscript.json](../../appsscript.json)
+
+2. Reopen the spreadsheet and choose **Turret → Open settings** to connect it. Review the Google permission request. Once you see the connection message, continue even if the web app hasn’t opened yet.
+3. In Apps Script, choose **Deploy → New deployment** and select **Web app**. When you deploy the web app, set “Execute as” to “Me” and “Who has access” to “Only myself.”
+4. Open the deployment URL ending in `/exec` once. After that, you can use the spreadsheet menu. Give students only the link to fill out their form.
+
+The manifest sets up the advanced Classroom v1 and Drive v3 services. You don’t need a new Cloud project or the Google Forms API. If Forms needs authorization, run `authorizeFormIntegration` in the editor and review the permissions. If your school blocks authorization, check with your administrator.
+
+### If you see Settings → Prepare sheets before connecting
+
+- **Already using Turret?** Open your existing spreadsheet and choose **Turret → Open settings** first. Keep using that spreadsheet.
+- **Starting from a standalone Apps Script project?** Skip step 2 above. In the web app, enter a **Spreadsheet name** and choose a **Sheet language**. Select **Create spreadsheet**. Check the name and language, select **I checked the targets and what will change**, then **Create**. Turret sets up the tabs in the new spreadsheet.
+- **Reusing settings in a new standalone project?** Enter the name and choose the language, then select **Reuse settings (JSON)**. Confirm creation of the new spreadsheet first. Choose your file on the [import screen](#transfer-settings-using-json) that opens next. If creation is uncertain, look for the spreadsheet in Drive before trying again.
+
+## Choose your language and appearance
+
+- On your first visit, Turret uses English unless your browser prefers Japanese. Use the globe at the right end of the management tabs to switch languages. Reopen the spreadsheet to update its menu.
+- The next button cycles through **Use system setting** (monitor), **Light** (sun), and **Dark** (moon). The information icon shows your version and the full MIT license.
+- In **Grading**, open the gear icon and choose the language and appearance under **Display settings** at the top. Changes take effect immediately. The template editor inherits both settings whether you open it separately or within Grading.
+- **Sheet language** defaults to the display language. Choose a language for your new sheets. You can’t change it after the sheets are created. You can change the display language at any time without renaming sheets or column headers. Choose **English** to use the tab names and headers in this guide.
+- In existing spreadsheets, tabs, headers, and status values keep their original language. Turret also leaves class names, questions, responses, comments, and feedback messages unchanged. If Turret can’t identify the sheet language, check the suggested tabs and headers. Keep the original responses in place and avoid creating duplicate tabs in another language.
+
+## Work through Settings
+
+Work through **Settings** from the top. In confirmation dialogs, check the affected classes and changes, then select **I checked the targets and what will change** to enable the final button. Start automation only if you want daily posting.
+
+| Step | What to do |
+| --- | --- |
+| Prepare sheets | In a connected blank spreadsheet, choose a language and select **Set up sheets**. Turret keeps existing rows. |
+| Classes and students | Select **Get or refresh**, then **Open classes**. Enter `1` in **Sync (1)** for each class you want to use. Return to Turret and select **Get or refresh students**. |
+| Prepare forms | [Make copies of a template](forms.md#create-class-forms) or [check an existing connection](forms.md#use-an-existing-form). |
+| Set up columns | Save the email, name, and grading status columns, the fields for feedback, and any grade conversions. |
+| Responses and reminders | Check where responses go. Save your own email address if you want reminders. |
+| Message | Preview and save the [feedback message](returns.md#set-up-your-feedback-message). Automation requires this step too. |
+| Post materials | [Check classes and times, then post or schedule](forms.md#post-materials-in-classroom). |
+| Automation | [Check the saved settings](returns.md#check-before-posting). Start automation only if you want to post feedback daily. |
+
+## Manage rosters and class assignments
+
+- To upgrade an older roster, set up the sheets again or refresh the roster. To sort, use the header filters in **Classes** or **Students**. Turret keeps class selections by course ID.
+- When you add a class, refresh **Classes**, enter `1` for the new class, and refresh the students. Turret numbers rows in **Students** automatically. It matches course IDs and email addresses to keep student numbers and exclusions.
+- If a student leaves, enter `1` under **Exclude (1)**. This turns off automatic name lookup and feedback for that student and excludes even their past responses from exports. Clear the cell to include them again. If you only delete the row, a student still enrolled in Classroom will reappear on the next refresh.
+- In **Prepare forms**, expand **Check or change classes** if needed. Select **Open Response mapping** to see the **Response mapping** sheet. Choose a class for each source spreadsheet and response tab. Turret fills in `courseId`. Check the course ID when classes have the same name, and verify the class when a student belongs to more than one. Avoid renaming response tabs or sorting or deleting their rows.
+
+## Set up email reminders
+
+**Automation also prepares and posts student feedback daily. Reminders can’t run on their own.**
+
+1. Enter your address in **Settings → Responses and reminders** and select **Save this step**. Use **Add recipient** for additional addresses. Saving an email address alone won’t start reminders.
+2. In **Settings → Automation**, select **Send email reminders**. Check the address and schedule. All times use Japan Standard Time (JST). By default, the one-hour windows start at 5 a.m. for preparation, 8 a.m. for posting, and 4 p.m. for reminders. Reminders are off by default.
+3. Choose **Start automation** if it’s off or **Update automation** if it’s on. Review the details and confirm. Repeat this after changing the address or resuming after an upgrade. To stop just the reminders, clear the checkbox and update automation.
+
+On days with work to do, you’ll get one email with counts by class and suggested actions, without links. If nothing needs your attention, there’s no reminder. For counts only, clear **Include error types and solutions**. Turret skips unconfirmed addresses. If it can’t confirm that an email went through, it won’t resend that email the same day.
+
+> 10A has 7 ungraded responses and 1 additional set of repeat submissions to review. In Grading, choose which responses to use, then grade the ungraded responses.
+
+Reminders and alerts use the saved display language, or the spreadsheet language if you haven’t saved a preference. The account running automation can also receive separate alerts about conflicting posting records or repeated failures. These alerts omit student names and feedback messages. Turret sends at most one alert per cause every 24 hours.
+
+## Transfer settings using JSON
+
+Save changes on each screen, then open **Save and export settings** and select **Export JSON**. For management settings and full bundles, you can include the template URL and reminder addresses.
+
+After connecting, **Prepare sheets → Reuse settings (JSON)** opens the same screen. Stop automation before applying management settings or a full bundle. Choose the JSON file and review the detected file type and what will change. Select **Apply reviewed settings**, check the summary, and select **Apply**.
+
+| File | Effect of importing |
+| --- | --- |
+| Everything (for migration) | Replaces management settings, grading settings, and grading templates. |
+| Management settings | Replaces columns, conversions, messages, preferred times, and related settings. You can include the template URL and reminder addresses when exporting. |
+| Grading settings | Replaces display and input columns and template choices. Choose the response tab in the destination. |
+| Grading template pack | Adds templates. Import stops if a name already exists. |
+
+Rosters, responses, grades, posting history, triggers, scheduled form closures, and display preferences stay separate. [Grade export uses its own JSON files](grade-export.md#reuse-export-settings). Match columns to the actual headers in the destination language and reopen Grading. Importing settings doesn’t start automation.
+
+### Start a new term
+
+If you installed Turret from a spreadsheet, choose **Manage → Maintenance → Copy for next term**. Enter the name and destination folder, then select **Review copy**. Check the details and select **Copy**. Turret leaves the original intact. In the copy, it keeps the sheet language and deletes all tabs except **Classes** and **Students**. The new copy has no connection to the old forms, no reminder addresses, and reminders turned off. Connect the copy, deploy its web app, and set up the sheets. Import the settings JSON created with the copy. Check the roster and forms before starting automation if needed. Use a separate project for a standalone installation.
+
+If setup stops partway through, select **Review copy** and verify that its file ID differs from the original. Check the tab where setup stopped and look for old data. Repeating the same request during setup won’t make another copy or repeat the deletion. Back up any new responses and keep automation off until you’ve checked the copy.
+
+## Update Turret
+
+1. Save grading drafts to the sheet. If automation is running, go to **Settings → Automation**, select **Stop automation**, review the changes, and select **Stop**. Check for pending follow-up runs or old triggers. Check scheduled materials and form availability separately.
+2. Back up the code, settings, spreadsheet, and posting records. Update the five files. Daily and scheduled tasks are in `Administration.gs`. Leave out the old `Automation.gs` and `SettingsDialog`.
+3. In Apps Script, choose **Deploy → Manage deployments**. Edit the existing web app deployment, select a new version, verify that only you have access, and deploy. Reopen the spreadsheet. In **Settings → Automation**, select **Check saved settings**. Verify recipients, times, and posting status before restarting automation.
+
+Optional background on past versions is available in the [release notes (Japanese)](../releases/).
+
+## Recover settings
+
+Stop automation. When you open the management screen, Turret migrates old settings tabs to internal storage and removes the tabs after verifying the saved copy. If migration fails, keep the old settings sheet, resolve the reported problem, and reopen Turret. If Turret opens using its internal backup, review and save those settings.
+
+If both copies are damaged, back up the script properties in Apps Script. Restore a verified copy of your settings to both `APP_CONFIG` and `APP_CONFIG_BACKUP`. For a management settings JSON file, use the contents of `config` only. After verifying the restored values, remove `APP_CONFIG_SAVE_ERROR` and `APP_CONFIG_PARSE_ERROR`. Reopen Turret and run the checks.
+
+If the page fails to refresh after you save or apply settings, use **Refresh status** to check what was saved before trying again. If recovery fails too, keep automation off and compare the saved settings with your backup.
+
+If you roll back, choose a version you’ve tested with your sheet language. Never connect an English spreadsheet to a Japanese-only version. Keep the records for [unconfirmed posts](returns.md#check-an-unconfirmed-post) and compare them with Classroom.

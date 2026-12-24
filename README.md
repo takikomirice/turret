@@ -1,33 +1,66 @@
-# Google Classroom 評価自動送信 GAS（turret）
+# Turret
 
-Google フォームの回答を採点し、評価や講評を Google Classroom で生徒ごとに返却する Google Apps Script です。クラス別フォームの作成・投稿予約から成績CSV出力まで、Web画面で操作できます。
+English / [Japanese](README.ja.md)
 
-最新版は **v7.1.0** です。更新するファイルとWebデプロイの手順は [リリースノート](docs/releases/v7.1.0.md) を参照してください。
+Grade Google Forms responses, send individual grades and feedback in Google Classroom, and export class grades as CSV files.
 
-## はじめる
+![Grading view with a student’s response above the score and comment fields](docs/images/en/grading.png)
 
-1. 運用スプレッドシートの「拡張機能 → Apps Script」に配置用の5ファイルを入れ、Webアプリを**実行ユーザーは自分、アクセスできるユーザーは自分のみ**でデプロイします。
-2. シートを開き直して「操作画面 → 管理画面を開く」で接続し、デプロイ先のURLを一度開きます。管理画面の「シートを準備」「クラスと生徒」で対象クラスと名簿を登録します。
-3. ひな形フォームのメール収集を手動で**「確認済み」**にし、管理画面でクラス別のフォームを準備し、「列の設定」で全クラスの評価・コメント列をまとめて設定します。
-4. 列の用途・返却本文を設定して保存します。「資料を投稿」でクラスを選び、「クラスに投稿」で設定を保存して投稿・予約します。自動実行の時間帯を設定して開始します。
+Read a response, enter up to five scores, and edit the comments your grading template suggests.
 
-「管理」でクラス別の返却状況を確認できます。投稿IDがある記録のずれは定時処理で照合し、結果不明の行はClassroomを確認してから[記録だけ修正するか、対象の1件だけ再送](docs/returns.md#送信確認待ちを復旧する)します。
+## What you need
 
-**定期メールを使う方へ**　「回答先と通知先」で自分のアドレスを保存し、「自動実行」で「定期メールを送る」を選んで開始または更新します。旧版からの再開時も宛先と時間帯を確認して更新してください。未採点や返却の要確認事項が残っている日に、クラス別の件数とPCでの対処が届きます。[定期メールの設定](docs/setup.md#定期メールを設定する)
+- One teacher manages Turret on a computer. Keep the spreadsheet and web app private. Give students the link to fill out their form.
+- Turret uses the advanced Classroom and Drive services and the built-in Google Forms service in Apps Script. You’ll need to authorize the script the first time you use it. You don’t need a new Google Cloud project or the Google Forms API.
+- Class dates, scheduled posts, form availability, and daily tasks use Japan Standard Time (JST).
 
-Classroom・Driveの高度なサービスとGAS標準のFormAppを使います。新しいCloudプロジェクトやGoogle Forms APIは不要です。ファイルの配置、既存フォームの利用、設定JSONの引き継ぎは [導入・初期設定](docs/setup.md) を参照してください。
+## Get started
 
-## 日常の操作
+1. Follow the [setup guide](docs/en/setup.md) to add five files and connect your spreadsheet. When you deploy the web app, set “Execute as” to “Me” and “Who has access” to “Only myself.”
+2. Choose the sheet language before creating your first sheets. This choice is permanent. Existing spreadsheets keep their tab names and column headers. Use the globe at the right end of the tabs in the management screen to switch between English and Japanese.
+3. In **Settings**, get your classes and rosters. Set the template to collect **Verified** email addresses in Google Forms before creating class forms. Save the columns and message you’ll use for feedback, then check the recipients and messages.
 
-| やりたいこと | 操作・詳しい手順 |
+**Before you turn on email reminders**
+
+Saving an address alone won’t start reminders. [Starting or updating automation](docs/en/setup.md#set-up-email-reminders) also schedules daily preparation and posting of student feedback. Reminders can’t run on their own.
+
+## Everyday tasks
+
+| Task | What to do |
 | --- | --- |
-| フォームを配布する | 「フォームを準備」でクラス別に複製し、「資料を投稿」で即時投稿・公開予約・受付終了を設定します。[フォーム配布と投稿予約](docs/forms.md) |
-| 回答を採点する | 「採点画面」で点数・講評を保存し、同じ授業日の再提出は比較して採用する回答を決めます。[採点・テンプレート](docs/scoring.md) |
-| 評価を返却する | 採点済み回答を「送信シート」に準備し、保存した本文をClassroomへ個別投稿します。「管理 → 返却状況」で要確認の理由を確認できます。[返却・自動実行・エラー復旧](docs/returns.md) |
-| 成績を集計する | 「成績出力」で出力前チェックを実行し、クラス別CSVを取得します。採用した回答が「保存途中」と表示されたら、採点画面で該当行を再保存し、成績出力で情報を更新してください。[成績CSV出力](docs/grade-export.md) |
+| [Share a form](docs/en/forms.md) | In **Post materials**, check the classes, then post now or schedule a post. |
+| [Grade responses](docs/en/scoring.md) | Compare repeat submissions for the same class date and choose which to use. Select **Save all** to update the sheet. |
+| [Send feedback](docs/en/returns.md) | Check each class under **Manage → Feedback status**. If [posting is unconfirmed](docs/en/returns.md#check-an-unconfirmed-post), check Classroom before resending anything. |
+| [Export grades](docs/en/grade-export.md) | Review dates and repeat submissions. Preview the grades, then download a CSV or ZIP file. |
 
-## 開発・テスト
+![Post materials view with posting times and form availability for 10A and 10B](docs/images/en/forms.png)
 
-Node.js 22以降で `pnpm test`（または `node --test`）を実行できます。確認用GASへの同期や実機確認は [開発・画面確認手順](docs/development.md) と [テスト手順](docs/testing.md) を参照してください。
+In **Settings → Post materials**, select 10A and 10B. Compare when each class will see the material and when students can submit responses.
+
+![Feedback status by class with counts of posts that need review](docs/images/en/management.png)
+
+Select **Manage → Check post** and compare the record with Classroom. If the post is there, correct the record. If you’re unsure, choose **Decide later**.
+
+![Automation settings for preparing feedback, posting it, and sending email reminders](docs/images/en/automation.png)
+
+In **Settings → Automation**, set separate times for preparing and posting feedback. To get reminders, select **Send email reminders** and start or update automation.
+
+![Grade export preview with a class table and the files to download](docs/images/en/grades.png)
+
+In **Grade export → Preview export**, check grades by class date and review file names. If a grade was only partially saved, save it again in Grading and select **Refresh** in Grade export.
+
+![The same response and score fields in the dark Grading view](docs/images/en/grading-dark.png)
+
+In **Grading**, select the gear icon and choose **Dark** under **Display settings**. On the management screen, use the monitor, sun, or moon button at the right end of the tabs. Grading templates use the same language and appearance.
+
+## Updates and recovery
+
+Select the information icon at the right end of the management tabs to check the installed version and read the MIT license.
+
+[Update Turret](docs/en/setup.md#update-turret) / [Recover settings](docs/en/setup.md#recover-settings) / [Resolve posting problems](docs/en/returns.md#resolve-posting-problems)
+
+Turret uses tab names and row numbers to match responses with past posts. Avoid renaming response tabs or sorting or deleting their rows. Clearing the **Feedback posts** sheet also removes unsent messages.
+
+Developers can run `pnpm test` or `node --test` with Node.js 22 or later. Optional reading includes the [development guide (Japanese)](docs/development.md) and [testing guide (Japanese)](docs/testing.md).
 
 [MIT License](LICENSE)

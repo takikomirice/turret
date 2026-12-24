@@ -1,0 +1,60 @@
+{
+  "meta": {
+    "type": "turret-grading-template-pack",
+    "version": 2
+  },
+  "templates": [
+    {
+      "name": "Biology short answer",
+      "rules": [
+        {
+          "conditions": [">=2", ">=2", ">=2", "", ""],
+          "outputs": [
+            "You used the key terms correctly and supported your explanation with evidence. You earned {sum} points.",
+            "",
+            ""
+          ],
+          "enabled": true,
+          "outputVisible": [true, true, true]
+        },
+        {
+          "conditions": ["1", ">=1", ">=1", "", ""],
+          "outputs": [
+            "Check your explanation against the process we studied. Which step would you revise, and why?",
+            "",
+            ""
+          ],
+          "enabled": true,
+          "outputVisible": [true, true, true]
+        },
+        {
+          "conditions": [">=2", "1", ">=1", "", ""],
+          "outputs": [
+            "Choose the scientific term that best describes the process. Explain what it means in your own words.",
+            "",
+            ""
+          ],
+          "enabled": true,
+          "outputVisible": [true, true, true]
+        },
+        {
+          "conditions": [">=2", ">=2", "1", "", ""],
+          "outputs": [
+            "You earned {slot3} point for evidence. Cite a specific observation and explain how it supports your claim.",
+            "",
+            ""
+          ],
+          "enabled": true,
+          "outputVisible": [true, true, true]
+        }
+      ],
+      "scorePolicy": [
+        { "mode": "list", "values": [1, 2, 3] },
+        { "mode": "list", "values": [1, 2, 3] },
+        { "mode": "list", "values": [1, 2, 3] },
+        { "mode": "list", "values": [0] },
+        { "mode": "list", "values": [0] }
+      ]
+    }
+  ]
+}
