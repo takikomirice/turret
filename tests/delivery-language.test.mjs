@@ -5,6 +5,20 @@ import {adminEnvironment,sourceId,validConfig} from './helpers/admin-environment
 import {setup} from './helpers/delivery-environment.mjs';
 
 for(const lang of ['ja','en']){
+ test(lang+' 未解決の返却によるクリア拒否は例外本文だけで管理画面に伝わる',()=>{
+  const {c,queue,tab,email}=setup(lang);
+  c.prepareSendData();
+  tab('errors').appendRow(['old','送信シート',2,email,'送信確認待ち','SEND_RECORD_ERROR','投稿ID: old']);
+  for(const action of ['clearSend','clearErrors']){
+   const config=c.getConfig_(),revision=c.adminActionRevision_(action,config);
+   assert.throws(()=>c.runAdminAction(action,{confirmed:true,revision},c.getConfigRevision_(config),lang),
+    error=>/^\[TURRET:UNRESOLVED\]/.test(error.message));
+   assert.equal(queue.rows.length,2);
+   assert.equal(tab('errors').rows.length,2);
+  }
+  assert.throws(()=>c.assertErrorLogClearable_(c.getAppSpreadsheet_(),c.getConfig_()),
+   error=>error.turretClearBlocked&&!error.message.includes('[TURRET:'));
+ });
  test(lang+' 固定列の状態を識別し、未定義と別種の値は保留する',()=>{
   const {c,schema,status}=setup(lang);
   for(const [key,label] of Object.entries(status)){

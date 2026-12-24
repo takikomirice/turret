@@ -3759,12 +3759,18 @@ function runAdminAction(action, confirmed, expectedRevision, displayLanguage) {
         const names={clearEval:evaluation,clearSend:send,clearErrors:errors};
         const ss=getAppSpreadsheet_(),sheet=ss.getSheetByName(names[action]);
         assertDeliverySheet_(sheet);
-        if(action==='clearErrors'){
-          assertErrorLogClearable_(ss,config);
-          PropertiesService.getScriptProperties().deleteProperty(sendBoundaryKey_(ss));
+        try {
+          if(action==='clearErrors'){
+            assertErrorLogClearable_(ss,config);
+            PropertiesService.getScriptProperties().deleteProperty(sendBoundaryKey_(ss));
+          }
+          if(action==='clearSend') clearResolvedSendRows_(sheet,config,getManagedRecords_());
+          else if (sheet && sheet.getLastRow() > 1) sheet.getRange(2, 1, sheet.getLastRow() - 1, sheet.getLastColumn()).clearContent();
+        } catch (error) {
+          // 管理画面へ渡すときだけ、例外の追加プロパティが消えても判別できる形にする。
+          if (error?.turretClearBlocked) throw new Error('[TURRET:UNRESOLVED] '+error.message);
+          throw error;
         }
-        if(action==='clearSend') clearResolvedSendRows_(sheet,config,getManagedRecords_());
-        else if (sheet && sheet.getLastRow() > 1) sheet.getRange(2, 1, sheet.getLastRow() - 1, sheet.getLastColumn()).clearContent();
         message=text_(language,'setting.dataCleared',{name:names[action]});
     }
     SpreadsheetApp.flush();
