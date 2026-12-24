@@ -2950,6 +2950,29 @@ function assertWebOperator_() {
   }
 }
 
+// 表示設定はブック、業務設定の版、引き継ぎ用JSONから独立させる。
+const DISPLAY_PROPERTY_ = 'TURRET_DISPLAY_V1';
+
+function displayPreferences_(value) {
+  if (!value || !['ja','en'].includes(value.language) || !['system','light','dark'].includes(value.theme)) return null;
+  return {language:value.language, theme:value.theme};
+}
+
+function getDisplayPreferences() {
+  assertWebOperator_();
+  const raw = PropertiesService.getUserProperties().getProperty(DISPLAY_PROPERTY_);
+  try { return displayPreferences_(JSON.parse(raw)); }
+  catch (error) { return null; }
+}
+
+function saveDisplayPreferences(value) {
+  assertWebOperator_();
+  const prefs = displayPreferences_(value);
+  if (!prefs) throw new Error('INVALID_DISPLAY_PREFERENCES');
+  PropertiesService.getUserProperties().setProperty(DISPLAY_PROPERTY_, JSON.stringify(prefs));
+  return prefs;
+}
+
 /** スクリプトの終了タグやHTMLとして解釈される文字をJSONのまま退避する。 */
 function appMessagesJson_(section) {
   const json = JSON.stringify({ja:messages_('ja',section), en:messages_('en',section)});
@@ -2960,26 +2983,27 @@ function appMessagesJson_(section) {
 /** 管理・採点・採点テンプレで同じ部品スタイルを配信する。 */
 function createAppHtmlOutput_(name) {
   const html = HtmlService.createHtmlOutputFromFile(name === 'Templates' ? 'Scoring' : name);
+  let displayScript = '';
   if (name === 'Templates') {
     const editor=html.getContent().match(/<template id="ruleBuilderTemplate">([\s\S]*?)<\/template>/);
     if(!editor)throw new Error('採点テンプレ作成画面が見つかりません。Scoring.html を更新してください。');
     const url=getVerifiedWebConsoleUrl_();
-    const navigation='<nav class="toolbar" aria-label="画面の移動"><h1>採点テンプレ作成</h1>'+
-      (url?' <a class="navigation-link" href="'+escapeWebLink_(url)+'" target="_blank" rel="noopener">管理画面</a> <a class="navigation-link" href="'+escapeWebLink_(url+'?page=scoring')+'" target="_blank" rel="noopener">採点画面</a>':'')+'</nav>';
-    html.setContent(editor[1].replace('<body>','<body>'+navigation));
+    const navigation=url?' <a class="navigation-link" data-copy="common.adminLink" href="'+escapeWebLink_(url)+'" target="_blank" rel="noopener">管理画面</a> <a class="navigation-link" data-copy="common.gradingLink" href="'+escapeWebLink_(url+'?page=scoring')+'" target="_blank" rel="noopener">採点画面</a>':'';
+    html.setContent(editor[1].replace('<!-- template-links -->',()=>navigation));
   }
   if (name === 'Scoring' || name === 'Templates') {
     const setting = HtmlService.createHtmlOutputFromFile('Setting').getContent();
     const theme = setting.match(/<style id="app-theme">[\s\S]*?<\/style>/);
     if (!theme) throw new Error('共通スタイルが見つかりません。Setting.html を更新してください。');
-    html.setContent(html.getContent().replace(/<head>/g, '<head>\n' + theme[0]));
+    displayScript = setting.match(/<script id="turret-display">[\s\S]*?<\/script>/)?.[0] || '';
+    html.setContent(html.getContent().replace(/<head>/g, () => '<head>\n' + theme[0]));
   }
   // 採点画面の2番目の文書は、別のウィンドウとして開く埋め込みテンプレート。
   let section = name.toLowerCase();
   html.setContent(html.getContent().replace(/<\/head>/g, () => {
     const messages = appMessagesJson_(section);
     section = 'templates';
-    return messages + '</head>';
+    return messages + displayScript + '</head>';
   }));
   return html;
 }
@@ -2990,7 +3014,10 @@ function doGet(e) {
   const page=e && e.parameter && e.parameter.page;
   const name=page==='scoring'?'Scoring':page==='templates'?'Templates':'Setting';
   const html=createAppHtmlOutput_(name);
-  return html.setTitle(name==='Scoring'?'turret 採点画面':name==='Templates'?'turret 採点テンプレ作成':'turret 管理画面').addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  // プロパティの一時障害時も画面を開き、読込失敗と再試行は画面側で扱う。
+  let language='en';
+  try { language=getDisplayPreferences()?.language || 'en'; } catch (error) {}
+  return html.setTitle(text_(language,name.toLowerCase()+'.title')).addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
 function connectWebConsole() {

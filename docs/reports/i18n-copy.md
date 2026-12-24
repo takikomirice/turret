@@ -1,6 +1,6 @@
 # Turret 日英の文言台帳
 
-原稿一致 18/18場面・用語 22/22、辞書 47キー・53対訳、未翻訳候補 2924件、辞書の未監査 8件
+原稿一致 18/18場面・用語 22/22、辞書 110キー・116対訳、未翻訳候補 2919件、辞書の未監査 71件
 
 ## 読み方
 
@@ -22,6 +22,69 @@
 
 |ID|出典|利用場面|原文|変数|日本語修正|英語案|監査版|Neon|Opus|採否|
 |---|---|---|---|---|---|---|---|---|---|---|
+|setting.next|Code.gs bb18caeaf590c433|setting.next|次へ：{step}|step|次へ：{step}|Next: {step}|—|未|未|未監査|
+|setting.back|Code.gs 558f8f00d0c24924|setting.back|戻る|—|戻る|Back|—|未|未|未監査|
+|setting.backToPrevious|Code.gs 9bca6c7116fb5c2d|setting.backToPrevious|前の画面に戻る|—|前の画面に戻る|Back to previous screen|—|未|未|未監査|
+|setting.backToCheck|Code.gs e118ffa9f030138a|setting.backToCheck|出力前チェックへ戻る|—|出力前チェックへ戻る|Back to checks|—|未|未|未監査|
+|setting.gradeNext1|Code.gs e58ebbb452775ecd|setting.gradeNext1|列と並び順へ →|—|列と並び順へ →|Columns and order →|—|未|未|未監査|
+|setting.gradeNext2|Code.gs c8119e1d9e378999|setting.gradeNext2|出力前チェックを実行 →|—|出力前チェックを実行 →|Check grades →|—|未|未|未監査|
+|setting.gradeNext3|Code.gs b199b15f9c667861|setting.gradeNext3|出力プレビューへ →|—|出力プレビューへ →|Preview export →|—|未|未|未監査|
+|setting.maintenance|Code.gs 079cf25f145fd588|setting.maintenance|メンテナンス|—|メンテナンス|Maintenance|—|未|未|未監査|
+|setting.automationSettings|Code.gs 4dd8016381d021a2|setting.automationSettings|自動実行の設定|—|自動実行の設定|Automation settings|—|未|未|未監査|
+|scoring.saveHint|Code.gs c543cad883ab93cf|scoring.saveHint|未送信の差分をまとめてGASへ保存|—|未送信の差分をまとめてGASへ保存|Save all pending grading changes to the sheet|—|未|未|未監査|
+|scoring.namesHint|Code.gs df9d4a87f67e34a2|scoring.namesHint|名前の自動表示を設定・修復（初回・異常時のみ）|—|名前の自動表示を設定・修復（初回・異常時のみ）|Set up or repair automatic names at first use or if names are missing|—|未|未|未監査|
+|common.language|Code.gs 799d627a27cf9439|common.language|言語|—|言語|Language|—|未|未|未監査|
+|common.japanese|Code.gs 1229f8f6c132b13c|common.japanese|日本語|—|日本語|日本語|—|未|未|未監査|
+|common.english|Code.gs 0f0dbcc702ec062e|common.english|English|—|English|English|—|未|未|未監査|
+|common.theme|Code.gs bd5ba110bf2ce3c5|common.theme|外観|—|外観|Appearance|—|未|未|未監査|
+|common.unsaved|Code.gs 8686c5f0e7b78897|common.unsaved|表示設定は未保存です。|—|表示設定は未保存です。|Display settings haven’t been saved.|—|未|未|未監査|
+|common.loadFailed|Code.gs f38d98e2155dcff2|common.loadFailed|表示設定を読み込めません。|—|表示設定を読み込めません。|Couldn’t load display settings.|—|未|未|未監査|
+|common.retry|Code.gs d0dc0233296183c9|common.retry|再試行|—|再試行|Try again|—|未|未|未監査|
+|common.close|Code.gs d4ad70fccc0ae075|common.close|閉じる|—|閉じる|Close|—|未|未|未監査|
+|common.navigation|Code.gs 4ca902919ca2cd21|common.navigation|画面の移動|—|画面の移動|Navigation|—|未|未|未監査|
+|common.adminLink|Code.gs 240ab7a61eb75fdf|common.adminLink|管理画面|—|管理画面|Manage|—|未|未|未監査|
+|common.gradingLink|Code.gs 16e29f929d9a3eb4|common.gradingLink|採点画面|—|採点画面|Grading|—|未|未|未監査|
+|common.workbook|Code.gs dd17d6119b44c81b|common.workbook|運用スプレッドシート|—|運用スプレッドシート|Turret spreadsheet|—|未|未|未監査|
+|setting.title|Code.gs 7533a4698d8bea95|setting.title|自動送信の設定と管理|—|自動送信の設定と管理|Turret – Settings and management|—|未|未|未監査|
+|setting.nav|Code.gs 35c1ef652c15ae95|setting.nav|管理メニュー|—|管理メニュー|Main menu|—|未|未|未監査|
+|setting.profile|Code.gs 35de62498ddb1103|setting.profile|設定を保存・出力|—|設定を保存・出力|Save and export settings|—|未|未|未監査|
+|setting.refresh|Code.gs 9ebf5e4af493e82f|setting.refresh|状態を更新|—|状態を更新|Refresh status|—|未|未|未監査|
+|setting.guide|Code.gs 42b1328ee33ff950|setting.guide|セットアップガイド|—|セットアップガイド|Setup guide|—|未|未|未監査|
+|setting.steps|Code.gs 6aff49ed0147778c|setting.steps|設定の手順|—|設定の手順|Setup steps|—|未|未|未監査|
+|setting.note|Code.gs 818454bf023509e0|setting.note|途中まででも保存できます。毎日の操作は必要ありません。|—|途中まででも保存できます。毎日の操作は必要ありません。|You can save your progress. Daily action isn’t required.|—|未|未|未監査|
+|setting.welcome|Code.gs 999df81d01b1074d|setting.welcome|運用をはじめる|—|運用をはじめる|Get started|—|未|未|未監査|
+|setting.exportSteps|Code.gs b64a0cc14caaa5ad|setting.exportSteps|出力の手順|—|出力の手順|Grade export steps|—|未|未|未監査|
+|setting.grade1|Code.gs dfe74ef6d0163c8e|setting.grade1|対象と期間|—|対象と期間|Classes and dates|—|未|未|未監査|
+|setting.grade2|Code.gs 8220347f4f30cb08|setting.grade2|列と並び順|—|列と並び順|Columns and order|—|未|未|未監査|
+|setting.grade3|Code.gs a11443534f4f51b3|setting.grade3|出力前チェック|—|出力前チェック|Check grades|—|未|未|未監査|
+|setting.grade4|Code.gs 9db635a97eb75954|setting.grade4|出力プレビュー|—|出力プレビュー|Preview export|—|未|未|未監査|
+|setting.presets|Code.gs 92a811c11f9869f3|setting.presets|プリセット・設定|—|プリセット・設定|Presets and settings|—|未|未|未監査|
+|scoring.title|Code.gs 7293fea1b2cbe50a|scoring.title|turret 採点|—|turret 採点|Turret Grading|—|未|未|未監査|
+|scoring.names|Code.gs c38e83ce63df9fa3|scoring.names|名前の自動表示|—|名前の自動表示|Show names automatically|—|未|未|未監査|
+|scoring.keys|Code.gs 72853d5ac4e6af23|scoring.keys|キー操作|—|キー操作|Keyboard shortcuts|—|未|未|未監査|
+|scoring.templates|Code.gs 552b5e81028cb9e9|scoring.templates|採点テンプレ|—|採点テンプレ|Grading templates|—|未|未|未監査|
+|scoring.editTemplates|Code.gs 43ed052a32795211|scoring.editTemplates|採点テンプレの編集|—|採点テンプレの編集|Edit grading templates|—|未|未|未監査|
+|templates.new|Code.gs 0c07973e2e225365|templates.new|新規|—|新規|New|—|未|未|未監査|
+|templates.duplicate|Code.gs 21be728eb256f2c0|templates.duplicate|複製|—|複製|Duplicate|—|未|未|未監査|
+|templates.help|Code.gs 5da6b9a27867973d|templates.help|書き方・AIへの依頼文|—|書き方・AIへの依頼文|Instructions and AI prompt|—|未|未|未監査|
+|templates.save|Code.gs 408fa0c2f3779b22|templates.save|シートに保存|—|シートに保存|Save to sheet|—|未|未|未監査|
+|templates.reload|Code.gs 3fa5133a3e9aef14|templates.reload|シートから再読込|—|シートから再読込|Reload from sheet|—|未|未|未監査|
+|templates.sheet|Code.gs 6d37d5d6ca304915|templates.sheet|スプシを開く|—|スプシを開く|Open spreadsheet|—|未|未|未監査|
+|templates.select|Code.gs 03ee4f4d7defe77a|templates.select|編集するテンプレート|—|編集するテンプレート|Template to edit|—|未|未|未監査|
+|setting.step.prepare|Code.gs 8e43397605e281e8|setting.step.prepare|シートを準備|—|シートを準備|Prepare sheets|—|未|未|未監査|
+|setting.hint.prepare|Code.gs 17aea5423d17474d|setting.hint.prepare|新規作成・JSONの再利用|—|新規作成・JSONの再利用|Create sheets or reuse JSON|—|未|未|未監査|
+|setting.step.classes|Code.gs 6f9f158d20323bf2|setting.step.classes|クラスと生徒|—|クラスと生徒|Classes and students|—|未|未|未監査|
+|setting.hint.classes|Code.gs a3734c78942f4d71|setting.hint.classes|対象の選択・名簿の取得|—|対象の選択・名簿の取得|Choose classes and get rosters|—|未|未|未監査|
+|setting.step.forms|Code.gs f5397bc3bb813161|setting.step.forms|フォームを準備|—|フォームを準備|Prepare forms|—|未|未|未監査|
+|setting.hint.forms|Code.gs a66bbe87293f35aa|setting.hint.forms|ひな形・クラス別作成|—|ひな形・クラス別作成|Template and class forms|—|未|未|未監査|
+|setting.step.fields|Code.gs 44f5befee01fa241|setting.step.fields|列の設定|—|列の設定|Set up columns|—|未|未|未監査|
+|setting.hint.fields|Code.gs bdd913ff70b20cc0|setting.hint.fields|追加・順序・変換|—|追加・順序・変換|Add, order and convert|—|未|未|未監査|
+|setting.step.sources|Code.gs edfe950dc58ede18|setting.step.sources|回答先と通知先|—|回答先と通知先|Responses and reminders|—|未|未|未監査|
+|setting.hint.sources|Code.gs e0a2e0e9185a2ba0|setting.hint.sources|接続状況と定期メール|—|接続状況と定期メール|Connections and email|—|未|未|未監査|
+|setting.step.template|Code.gs fb3fcda124adfaec|setting.step.template|メッセージ|—|メッセージ|Message|—|未|未|未監査|
+|setting.hint.template|Code.gs 00c7c8d38e3cb7f0|setting.hint.template|本文と差し込み|—|本文と差し込み|Text and placeholders|—|未|未|未監査|
+|setting.hint.publish|Code.gs cd056ba87c55587f|setting.hint.publish|配布・受付管理|—|配布・受付管理|Posting and form access|—|未|未|未監査|
+|setting.hint.automation|Code.gs fdd8f586997c8e36|setting.hint.automation|日本時間・開始と停止|—|日本時間・開始と停止|Start and stop times in JST|—|未|未|未監査|
 |common.error|Code.gs ff7d8233a9a7987c|common.error|メッセージを表示できません。|—|メッセージを表示できません。|Unable to display this message.|—|未|未|未監査|
 |templates.title|Code.gs 083d5996580c3277|templates.title|採点テンプレ作成|—|採点テンプレ作成|Create grading templates|—|未|未|未監査|
 |guide.intro|Code.gs a23acb0aa3fc2e4c|01 README 冒頭|Google フォームの回答を採点し、評価や講評を生徒ごとに Google Classroom で返却できます。クラス別の成績は CSV で出力できます。|—|Google フォームの回答を採点し、評価や講評を生徒ごとに Google Classroom で返却できます。クラス別の成績は CSV で出力できます。|Grade Google Forms responses, send individual grades and feedback in Google Classroom, and export class grades as CSV files.|第2稿|承認|承認|採用|
@@ -593,7 +656,7 @@
 |b778daf0fc67b21e|Code.gs:5390|エラー scoringLegacyApiRestoreLatestConfigBackup_|復元可能なバックアップがありません|—|—|—|—|未|未|未翻訳|
 |bc5029e206af005b|Code.gs:5396|エラー scoringLegacyApiRestoreLatestConfigBackup_|バックアップが破損しています|—|—|—|—|未|未|未翻訳|
 
-## Administration.gs の移行候補（787件）
+## Administration.gs の移行候補（782件）
 
 |ID|出典|利用場面|原文|変数|日本語修正|英語案|監査版|Neon|Opus|採否|
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -602,7 +665,7 @@
 |eecc5ff2ea9085e7|Administration.gs:4|画面|対応表|—|—|—|—|未|未|未翻訳|
 |9754e2099ae2c37e|Administration.gs:5|画面|評価データ|—|—|—|—|未|未|未翻訳|
 |1ae5cb6f0263bf47|Administration.gs:5|画面|送信シート|—|—|—|—|未|未|未翻訳|
-|edcd626fc8202b88|Administration.gs:5,3339|画面|エラー|—|—|—|—|未|未|未翻訳|
+|edcd626fc8202b88|Administration.gs:5,3366|画面|エラー|—|—|—|—|未|未|未翻訳|
 |d1fade7f40f90353|Administration.gs:10|文字列|システム管理|—|—|—|—|未|未|未翻訳|
 |ae769bd287306959|Administration.gs:11|文字列|種別|—|—|—|—|未|未|未翻訳|
 |f5919af3f5de229e|Administration.gs:11|文字列|内容(JSON)|—|—|—|—|未|未|未翻訳|
@@ -631,9 +694,9 @@
 |f9e7fd241e6fa880|Administration.gs:164|文字列 gradeBuild_|は保存途中です。採点画面で再保存し、情報更新してください。|source|—|—|—|未|未|未翻訳|
 |5f19c5fab8782d88|Administration.gs:178|文字列 gradeBuild_|回目）|—|—|—|—|未|未|未翻訳|
 |cd08f3ad13b48139|Administration.gs:178|文字列 gradeBuild_|（予定外）|—|—|—|—|未|未|未翻訳|
-|80c8b22c25d9d227|Administration.gs:182,335,1220,1223,2067,2100,3253,3416,3422,3517|文字列 gradeBuild_|名前|—|—|—|—|未|未|未翻訳|
+|80c8b22c25d9d227|Administration.gs:182,335,1220,1223,2067,2100,3280,3443,3449,3544|文字列 gradeBuild_|名前|—|—|—|—|未|未|未翻訳|
 |3c29bec2acbb18b5|Administration.gs:182|文字列 gradeBuild_|出席番号|—|—|—|—|未|未|未翻訳|
-|dcf61ad60c92a65f|Administration.gs:182,335,1220,1223,2063,2100,3253,3258,3416,3419,3517|文字列 gradeBuild_|メールアドレス|—|—|—|—|未|未|未翻訳|
+|dcf61ad60c92a65f|Administration.gs:182,335,1220,1223,2063,2100,3280,3285,3443,3446,3544|文字列 gradeBuild_|メールアドレス|—|—|—|—|未|未|未翻訳|
 |31f562d26c548af8|Administration.gs:190|画面 gradeBuild_|先頭列「|header|—|—|—|未|未|未翻訳|
 |7c000bca39cdc2d6|Administration.gs:190|文字列 gradeBuild_|」の値が回答ごとに異なります。出力値を選んでください。|header|—|—|—|未|未|未翻訳|
 |45beb5463e6821c8|Administration.gs:196|画面 gradeBuild_|生徒一覧に対象クラスがありません。生徒一覧を取得してください。|—|—|—|—|未|未|未翻訳|
@@ -675,7 +738,7 @@
 |ed7118a8de0957e9|Administration.gs:282|エラー gradeWriteStore_|管理記録が移動または変更されました。再読み込みしてください。|—|—|—|—|未|未|未翻訳|
 |b8e88172458b7c4e|Administration.gs:286|エラー gradeWriteStore_|管理記録の行数が変更されました。再読み込みしてください。|—|—|—|—|未|未|未翻訳|
 |e29075fbdc915488|Administration.gs:293|エラー gradeWriteStore_|成績出力設定の保存を確認できません。再読み込みしてください。|—|—|—|—|未|未|未翻訳|
-|5494b232434c90d4|Administration.gs:335,1220,1222,2067,2100,3143,3249,3253,3259,3416,3423,3527|文字列 gradeReadData_|コースID|—|—|—|—|未|未|未翻訳|
+|5494b232434c90d4|Administration.gs:335,1220,1222,2067,2100,3170,3276,3280,3286,3443,3450,3554|文字列 gradeReadData_|コースID|—|—|—|—|未|未|未翻訳|
 |f31ca211bc2ba394|Administration.gs:335|エラー gradeReadData_|生徒一覧に必要な列がありません:|k|—|—|—|未|未|未翻訳|
 |b8c75e77d72993ad|Administration.gs:363|文字列 gradeReadData_|のクラス対応を設定の「対応表」で指定してください。|label|—|—|—|未|未|未翻訳|
 |6c2da6ec49e25234|Administration.gs:364|文字列 gradeReadData_|のクラスが生徒一覧にありません。|label|—|—|—|未|未|未翻訳|
@@ -793,7 +856,7 @@
 |1a78cd7e3912d989|Administration.gs:1209|エラー validateResponderAccess_|指定外または確認できない回答者権限があります。回答範囲を確認してください。|—|—|—|—|未|未|未翻訳|
 |713f59fe2e2703fa|Administration.gs:1212|エラー validateResponderAccess_|対象クラスの生徒全員に回答権限がありません。生徒一覧と回答範囲を確認してください。|—|—|—|—|未|未|未翻訳|
 |f817e6c67d6d7b12|Administration.gs:1220|エラー managedRoster_|生徒一覧を取得してください。|—|—|—|—|未|未|未翻訳|
-|e98637a88050d211|Administration.gs:1222,2065,2065,2100,2100,3248,3423|文字列 managedRoster_|除外(1)|—|—|—|—|未|未|未翻訳|
+|e98637a88050d211|Administration.gs:1222,2065,2065,2100,2100,3275,3450|文字列 managedRoster_|除外(1)|—|—|—|—|未|未|未翻訳|
 |3c8e16a7607f1734|Administration.gs:1233,1972|エラー previewFormSetupUnlocked_|設定が更新されました。状態を更新してください。|—|—|—|—|未|未|未翻訳|
 |d58279e89a72fb73|Administration.gs:1238|エラー previewFormSetupUnlocked_|列の設定が途中です。列の設定を再開してください。|—|—|—|—|未|未|未翻訳|
 |54373fc3bec92ec0|Administration.gs:1246|エラー previewFormSetupUnlocked_|ひな形を新しい公開方式のフォームへ更新してください。|—|—|—|—|未|未|未翻訳|
@@ -831,7 +894,7 @@
 |7c69594b17a5f5e0|Administration.gs:1494|エラー managedMaterialTopics_|トピック一覧の形式を確認できません。|—|—|—|—|未|未|未翻訳|
 |a42604dbcff6b478|Administration.gs:1496|エラー managedMaterialTopics_|トピック名またはIDが重複しています。Classroomで一意にしてから再確認してください。|—|—|—|—|未|未|未翻訳|
 |d574067d60ee2e2d|Administration.gs:1500|エラー managedMaterialTopics_|トピック一覧の続きが不正です。再読み込みしてください。|—|—|—|—|未|未|未翻訳|
-|fe751d6801e58767|Administration.gs:1509,3116,3140,3142,3142,3627|文字列 getManagedMaterialTopics|クラス一覧|—|—|—|—|未|未|未翻訳|
+|fe751d6801e58767|Administration.gs:1509,3143,3167,3169,3169,3654|文字列 getManagedMaterialTopics|クラス一覧|—|—|—|—|未|未|未翻訳|
 |0344e25ef10cc635|Administration.gs:1510,1513|エラー getManagedMaterialTopics|先に対象クラスを選択してください。|—|—|—|—|未|未|未翻訳|
 |b752147bb8a5cb95|Administration.gs:1537|エラー resolveManagedSettingsTopic_|トピックが更新されています。Classroomのトピックを確認してください。|—|—|—|—|未|未|未翻訳|
 |54d5f9618908455f|Administration.gs:1542|エラー resolveManagedSettingsTopic_|選択したトピックが見つかりません。Classroomのトピックを確認してください。|—|—|—|—|未|未|未翻訳|
@@ -1014,1503 +1077,1498 @@
 |4e55ca24f05861c2|Administration.gs:2940|エラー recordManagedAnnouncement_|投稿IDを取得できませんでした。|—|—|—|—|未|未|未翻訳|
 |b7c6ab32bd713fa3|Administration.gs:2942|文字列 recordManagedAnnouncement_|さんへの返却|name|—|—|—|未|未|未翻訳|
 |bb00d85e11bc1ff8|Administration.gs:2949|エラー assertWebOperator_|この管理画面はデプロイした管理者本人として開いてください。|—|—|—|—|未|未|未翻訳|
-|bf92c790bdbcd734|Administration.gs:2965|エラー createAppHtmlOutput_|採点テンプレ作成画面が見つかりません。Scoring.html を更新してください。|—|—|—|—|未|未|未翻訳|
-|d1ea28b14dcab9ac|Administration.gs:2967|aria-label createAppHtmlOutput_|画面の移動|—|—|—|—|未|未|未翻訳|
-|e019f0d037fd3732|Administration.gs:2967|動的HTML createAppHtmlOutput_|採点テンプレ作成|—|—|—|—|未|未|未翻訳|
-|322880a57d2e6e09|Administration.gs:2968|動的HTML createAppHtmlOutput_|管理画面|escapeWebLink_|—|—|—|未|未|未翻訳|
-|6a32d63cf4292a42|Administration.gs:2968|動的HTML createAppHtmlOutput_|採点画面|—|—|—|—|未|未|未翻訳|
-|40b22a42dfc68c62|Administration.gs:2974|エラー createAppHtmlOutput_|共通スタイルが見つかりません。Setting.html を更新してください。|—|—|—|—|未|未|未翻訳|
-|16caeba2f43789d2|Administration.gs:2993|文字列 doGet|turret 採点画面|—|—|—|—|未|未|未翻訳|
-|18b06bc3dfce51f4|Administration.gs:2993|文字列 doGet|turret 採点テンプレ作成|—|—|—|—|未|未|未翻訳|
-|9a03d90f489dba12|Administration.gs:2993|文字列 doGet|turret 管理画面|—|—|—|—|未|未|未翻訳|
-|41f779df425cdb39|Administration.gs:3009|文字列 connectWebScreen_|採点画面|—|—|—|—|未|未|未翻訳|
-|3d673981cf6e5470|Administration.gs:3009|文字列 connectWebScreen_|採点テンプレ作成画面|—|—|—|—|未|未|未翻訳|
-|5b5077a4ff7873d7|Administration.gs:3009|文字列 connectWebScreen_|管理画面|—|—|—|—|未|未|未翻訳|
-|b07e31172bb9d515|Administration.gs:3012|エラー connectWebScreen_|接続するスプシのメニューから実行してください。|—|—|—|—|未|未|未翻訳|
-|85a81aeb990fbd4c|Administration.gs:3019|動的HTML connectWebScreen_|を別のタブで開いています。開かない場合は下のリンクを押してください。|label|—|—|—|未|未|未翻訳|
-|0748f4d1b67f2647|Administration.gs:3020|動的HTML connectWebScreen_|を開く|label|—|—|—|未|未|未翻訳|
-|4ee4072ef627752c|Administration.gs:3021|動的HTML connectWebScreen_|WebアプリのURL|escapeWebLink_|—|—|—|未|未|未翻訳|
-|5e6a69177ebd6af5|Administration.gs:3022|動的HTML connectWebScreen_|URLをコピー|—|—|—|—|未|未|未翻訳|
-|f1e81ccd4f76545f|Administration.gs:3025|動的HTML connectWebScreen_|コピーしました|—|—|—|—|未|未|未翻訳|
-|f63429de5da112cf|Administration.gs:3025|動的HTML connectWebScreen_|選択したURLを Ctrl+C / ⌘C でコピーしてください|—|—|—|—|未|未|未翻訳|
-|6b09726991f1bd25|Administration.gs:3027|動的HTML connectWebScreen_|自動で開けませんでした。下のリンクから|label|—|—|—|未|未|未翻訳|
-|0eac72eb961f130b|Administration.gs:3027,3028|動的HTML connectWebScreen_|を開いてください。|label|—|—|—|未|未|未翻訳|
-|540221545345517a|Administration.gs:3028|動的HTML connectWebScreen_|下のリンクから|label|—|—|—|未|未|未翻訳|
-|a67f0b70e59f7a96|Administration.gs:3029|動的HTML connectWebScreen_|このスプシを接続しました。公開したWeb管理画面を一度開くと、ここに正しいURLが登録されます。|—|—|—|—|未|未|未翻訳|
-|ad27b184812cdf30|Administration.gs:3030|動的HTML connectWebScreen_|Apps Scriptの「デプロイ → デプロイを管理」でWebアプリのURLを開いてください。未公開なら「新しいデプロイ → ウェブアプリ」で作成します。|—|—|—|—|未|未|未翻訳|
-|b3feab5b2b64af80|Administration.gs:3031|動的HTML connectWebScreen_|実行ユーザー：自分 ／ アクセスできるユーザー：自分のみ|—|—|—|—|未|未|未翻訳|
-|306196c4e920784d|Administration.gs:3091|エラー createWebOperation|既存の運用に接続済みです。別の運用は別のGASプロジェクトで作成してください。|—|—|—|—|未|未|未翻訳|
-|6759685da9e6215a|Administration.gs:3095|エラー createWebOperation|運用名を1〜100文字で入力してください。|—|—|—|—|未|未|未翻訳|
-|62cda4dfe9fb0ae3|Administration.gs:3097|エラー createWebOperation|前回の作成結果を確認してください。Driveに作成されたスプシを確認し、重複作成を避けてください。|—|—|—|—|未|未|未翻訳|
-|aa336ebf5ac11fe9|Administration.gs:3112|エラー previewNextOperationUnlocked_|この運用は独立GASから作成されています。次期間用には別GASへ5ファイルを配置し、設定JSONを再利用してください。|—|—|—|—|未|未|未翻訳|
-|518ae040c4f85a2c|Administration.gs:3113|エラー previewNextOperationUnlocked_|新しい運用名を1〜100文字で入力してください。|—|—|—|—|未|未|未翻訳|
-|a821ab2b743c20b0|Administration.gs:3121|エラー createNextOperation|確認後に設定が更新されました。|—|—|—|—|未|未|未翻訳|
-|525845952d3e950b|Administration.gs:3124|エラー createNextOperation|複製先の初期化結果を確認してください。新しい回答を消さないよう、初期化を自動で繰り返しません。複製先: https://docs.google.com/spreadsheets/d/|copyId|—|—|—|未|未|未翻訳|
-|5f50b5aacb9ec518|Administration.gs:3125|エラー createNextOperation|複製結果をDriveで確認してください。自動では再複製しません。|—|—|—|—|未|未|未翻訳|
-|d747f2d590c01746|Administration.gs:3129|エラー createNextOperation|複製したスプシIDを確認できません。Driveで作成結果を確認してください。|—|—|—|—|未|未|未翻訳|
-|e2f63fd5b8520238|Administration.gs:3132|エラー createNextOperation|複製元は変更できません。複製先IDを確認してください。|—|—|—|—|未|未|未翻訳|
-|b43cb9df2732cc08|Administration.gs:3134|エラー createNextOperation|複製先のIDが一致しません。Driveで確認してください。|—|—|—|—|未|未|未翻訳|
-|cf1e95fd3be0d5d7|Administration.gs:3136|文字列 createNextOperation|名簿の確認|—|—|—|—|未|未|未翻訳|
-|389968f6d012bdec|Administration.gs:3143,3416,3422,3429,3528|文字列 createNextOperation|クラス名|—|—|—|—|未|未|未翻訳|
-|ff2b220279f1ab56|Administration.gs:3143|文字列 createNextOperation|同期対象(1)|—|—|—|—|未|未|未翻訳|
-|27dcbf7a32262a9b|Administration.gs:3148|文字列 createNextOperation|タブ「|name|—|—|—|未|未|未翻訳|
-|1a0bf5eb518d7a80|Administration.gs:3148|文字列 createNextOperation|」の削除|name|—|—|—|未|未|未翻訳|
-|7271ccb5d39484a4|Administration.gs:3150|エラー createNextOperation|複製先の対象タブが変更されました。|—|—|—|—|未|未|未翻訳|
-|0148c0beddf8b72d|Administration.gs:3153|文字列 createNextOperation|削除結果の確認|—|—|—|—|未|未|未翻訳|
-|b4d1f60a7c6b23e5|Administration.gs:3155|文字列 createNextOperation|完了記録の保存|—|—|—|—|未|未|未翻訳|
-|b895839ac5e7f650|Administration.gs:3160|エラー createNextOperation|次期コピーの初期化を停止しました。|stage|—|—|—|未|未|未翻訳|
-|eb82f89d00642145|Administration.gs:3160|文字列 createNextOperation|で失敗しました。複製先の名簿・残ったタブ・新回答を確認してください。|stage, url|—|—|—|未|未|未翻訳|
-|bdae1650e45e3f5a|Administration.gs:3227|文字列 getAdminConsoleDataUnlocked_|設定の復旧が必要です。自動実行を停止し、内部設定と設定JSONを確認してください。|String|—|—|—|未|未|未翻訳|
-|ad42a63341ace44b|Administration.gs:3231|文字列 getAdminConsoleDataUnlocked_|現在の設定を表示できないため、入力欄は空です。空欄を保存済み設定とみなさないでください。|—|—|—|—|未|未|未翻訳|
-|045f7110dbd7f1cb|Administration.gs:3276|文字列 getAdminConsoleDataUnlocked_|確認用|—|—|—|—|未|未|未翻訳|
-|2b122699b383f61c|Administration.gs:3286|文字列 getAdminConsoleDataUnlocked_|自動実行の情報を読み取れません。Apps Scriptのトリガー画面で状態を確認してください。|—|—|—|—|未|未|未翻訳|
-|ad32924540fa0ee5|Administration.gs:3293,3341,3536|文字列 getAdminConsoleDataUnlocked_|処理状態|—|—|—|—|未|未|未翻訳|
-|2155aa64e5888e90|Administration.gs:3293|文字列 getAdminConsoleDataUnlocked_|準備〇|—|—|—|—|未|未|未翻訳|
-|e738fa74977bf137|Administration.gs:3294,3523|文字列 getAdminConsoleDataUnlocked_|未|—|—|—|—|未|未|未翻訳|
-|c8a238dd5403ff1e|Administration.gs:3294,3295,3336,3521|文字列 getAdminConsoleDataUnlocked_|送信状態|—|—|—|—|未|未|未翻訳|
-|4ee12536b04ab6ce|Administration.gs:3299|画面 getAdminConsoleDataUnlocked_|シートの準備|—|—|—|—|未|未|未翻訳|
-|7e0d8a8963eeaf49|Administration.gs:3299|文字列 getAdminConsoleDataUnlocked_|必要なシートを作成済み|—|—|—|—|未|未|未翻訳|
-|b08b4f21053dbba5|Administration.gs:3299|文字列 getAdminConsoleDataUnlocked_|最初に管理用シートを準備します|—|—|—|—|未|未|未翻訳|
-|b8c8173a0ba3c4a6|Administration.gs:3300|画面 getAdminConsoleDataUnlocked_|クラスの選択|—|—|—|—|未|未|未翻訳|
-|6a43c38612c0366f|Administration.gs:3300|文字列 getAdminConsoleDataUnlocked_|クラスを選択中|length|—|—|—|未|未|未翻訳|
-|e8bae553aca41cbc|Administration.gs:3300|文字列 getAdminConsoleDataUnlocked_|一覧を取得し、同期対象に1を入力します|—|—|—|—|未|未|未翻訳|
-|c0181288eaa79801|Administration.gs:3301|画面 getAdminConsoleDataUnlocked_|生徒の取得|—|—|—|—|未|未|未翻訳|
-|aa2b6354c5107d98|Administration.gs:3301|文字列 getAdminConsoleDataUnlocked_|名の名簿を取得済み|length|—|—|—|未|未|未翻訳|
-|f2ac23f8ddfb61d4|Administration.gs:3301|文字列 getAdminConsoleDataUnlocked_|対象クラスの生徒一覧を取得・確認してください|—|—|—|—|未|未|未翻訳|
-|fac56ce4d598cdd3|Administration.gs:3302|画面 getAdminConsoleDataUnlocked_|回答先|—|—|—|—|未|未|未翻訳|
-|0b6aed2beeeb2690|Administration.gs:3302|文字列 getAdminConsoleDataUnlocked_|回答先を登録済みです。|—|—|—|—|未|未|未翻訳|
-|dbe409764a54dcb9|Administration.gs:3302|文字列 getAdminConsoleDataUnlocked_|「フォームを準備」で回答先を自動接続します|—|—|—|—|未|未|未翻訳|
-|57f8b1220a713bf9|Administration.gs:3303|画面 getAdminConsoleDataUnlocked_|クラスとの対応|—|—|—|—|未|未|未翻訳|
-|8f5d72017ef792f7|Administration.gs:3303|文字列 getAdminConsoleDataUnlocked_|生徒一覧を取得すると、対応表が必要か確認できます|—|—|—|—|未|未|未翻訳|
-|2e55b31425d6db12|Administration.gs:3303|文字列 getAdminConsoleDataUnlocked_|任意。同じ生徒が複数クラスにいなければ省略できます|—|—|—|—|未|未|未翻訳|
-|28203fddd083dc4c|Administration.gs:3303|文字列 getAdminConsoleDataUnlocked_|件を割り当て済み|length|—|—|—|未|未|未翻訳|
-|23419af4c2277718|Administration.gs:3303|文字列 getAdminConsoleDataUnlocked_|対応表で各フォームの送信先クラスを選んでください|—|—|—|—|未|未|未翻訳|
-|b56cb4626d7d5a90|Administration.gs:3304|画面 getAdminConsoleDataUnlocked_|列と取り込み項目|—|—|—|—|未|未|未翻訳|
-|0919f7ed6cfa8307|Administration.gs:3304|文字列 getAdminConsoleDataUnlocked_|項目を登録済み|length|—|—|—|未|未|未翻訳|
-|1d2b7869e6dff6e8|Administration.gs:3304|文字列 getAdminConsoleDataUnlocked_|フォームの列と、その用途を指定します|—|—|—|—|未|未|未翻訳|
-|26c6a42a2b6fbac2|Administration.gs:3305|画面 getAdminConsoleDataUnlocked_|返信本文|—|—|—|—|未|未|未翻訳|
-|2630ed31c521819c|Administration.gs:3305|文字列 getAdminConsoleDataUnlocked_|本文を登録済み。プレビューで内容を確認できます|—|—|—|—|未|未|未翻訳|
-|6970fa0034e15db0|Administration.gs:3305|文字列 getAdminConsoleDataUnlocked_|送る文面を作成します|—|—|—|—|未|未|未翻訳|
-|c2f1808f3973b657|Administration.gs:3306|画面 getAdminConsoleDataUnlocked_|自動実行|—|—|—|—|未|未|未翻訳|
-|6dbc11eca1e38f87|Administration.gs:3306|文字列 getAdminConsoleDataUnlocked_|管理トリガーを設定済み。自動実行画面で稼働状態を確認してください|—|—|—|—|未|未|未翻訳|
-|5390c2ba3780a693|Administration.gs:3306|文字列 getAdminConsoleDataUnlocked_|希望の時間帯を選び、確認して開始します|—|—|—|—|未|未|未翻訳|
-|0f6e8d7c66c3b4b3|Administration.gs:3311|文字列 getAdminConsoleDataUnlocked_|列の設定が途中です。列の設定を再開してください。|—|—|—|—|未|未|未翻訳|
-|949db127a43a3eab|Administration.gs:3316|文字列 getAdminConsoleDataUnlocked_|フォームを準備|—|—|—|—|未|未|未翻訳|
-|2de1bcd2d8b7616b|Administration.gs:3316|文字列 getAdminConsoleDataUnlocked_|資料を投稿|—|—|—|—|未|未|未翻訳|
-|b6ded5666ffe3130|Administration.gs:3316|文字列 getAdminConsoleDataUnlocked_|フォームの履歴を確認できません。該当手順で再取得してください。|—|—|—|—|未|未|未翻訳|
-|0a1fca098e2b247b|Administration.gs:3321|文字列 getAdminConsoleDataUnlocked_|保存済み設定の読み込みに失敗しました。内部バックアップから表示した設定と設定JSONを確認してから保存してください。|—|—|—|—|未|未|未翻訳|
-|a0e38a1de51431f9|Administration.gs:3337|文字列 buildAdminHealth_|設定の復旧が必要|—|—|—|—|未|未|未翻訳|
-|e45b272571b0a0b5|Administration.gs:3337|文字列 buildAdminHealth_|保存または読み取りに問題があります。|—|—|—|—|未|未|未翻訳|
-|29fffa265eea7198|Administration.gs:3337|文字列 buildAdminHealth_|自動実行を停止し、バックアップと設定を照合してください。READMEの設定保存の復旧手順を参照してください。|—|—|—|—|未|未|未翻訳|
-|9bb42a9ab3ab38be|Administration.gs:3338|文字列 buildAdminHealth_|投稿結果を確認する|—|—|—|—|未|未|未翻訳|
-|4a4ab7653ddb41d5|Administration.gs:3338|文字列 buildAdminHealth_|自動再送を止めている行です。|—|—|—|—|未|未|未翻訳|
-|de38a425c5e730f5|Administration.gs:3338|文字列 buildAdminHealth_|「管理」の送信記録から投稿を確認します。投稿済みなら記録だけ修正し、未投稿と確認できた場合だけ再送してください。|—|—|—|—|未|未|未翻訳|
-|4468db6a2567c678|Administration.gs:3339|文字列 buildAdminHealth_|送信できなかった行|—|—|—|—|未|未|未翻訳|
-|b11372b00b5b4bdb|Administration.gs:3339|文字列 buildAdminHealth_|宛先や権限などの確認が必要です。|—|—|—|—|未|未|未翻訳|
-|36980f1fa009d43b|Administration.gs:3339|文字列 buildAdminHealth_|エラーシートの原因を解消し、宛先・本文と未投稿を確認してから対象の送信状態を「未」に戻します。|—|—|—|—|未|未|未翻訳|
-|39246d968c2569de|Administration.gs:3341|文字列 buildAdminHealth_|旧評価データの移行で準備できなかった行|—|—|—|—|未|未|未翻訳|
-|2fa3cb44231ef996|Administration.gs:3341|文字列 buildAdminHealth_|準備×|—|—|—|—|未|未|未翻訳|
-|61a8e8d9e16ab171|Administration.gs:3342|文字列 buildAdminHealth_|生徒・対応表・本文を確認してください。|—|—|—|—|未|未|未翻訳|
-|316215acce62654a|Administration.gs:3342|文字列 buildAdminHealth_|設定診断で原因を確認し、修正後に対象の評価データの処理状態を空欄にして本文を再生成します。既存の送信行がある場合は先に照合してください。|—|—|—|—|未|未|未翻訳|
-|ee671edcdf2a8aa6|Administration.gs:3345|文字列 buildAdminHealth_|元フォームへの書き戻しの記録|—|—|—|—|未|未|未翻訳|
-|f295891f808df539|Administration.gs:3346|文字列 buildAdminHealth_|過去の失敗ログです。すでに復旧済みの場合も残ります。|—|—|—|—|未|未|未翻訳|
-|fc4d3d41d741db8d|Administration.gs:3346|文字列 buildAdminHealth_|元フォームのシート名・状態列・アクセス権を確認し、「送信データを準備」を実行すると、照合できた送信行の状態を回答タブに反映します。|—|—|—|—|未|未|未翻訳|
-|b154820153b50895|Administration.gs:3347|文字列 buildAdminHealth_|エラー履歴|—|—|—|—|未|未|未翻訳|
-|4a2c0e574d3ac04f|Administration.gs:3347|文字列 buildAdminHealth_|過去のログ件数です。現在の未解決件数とは異なります。|—|—|—|—|未|未|未翻訳|
-|629de0cd7cc43e0d|Administration.gs:3347|文字列 buildAdminHealth_|日時と対象行を照合してください。ログのクリアだけでは原因や送信状態は修復されません。|—|—|—|—|未|未|未翻訳|
-|dd976d430f238ee3|Administration.gs:3352|エラー buildAdminHealth_|履歴の形式|—|—|—|—|未|未|未翻訳|
-|45f02c7a754e0e09|Administration.gs:3361|文字列 buildAdminHealth_|定期メールは要確認|—|—|—|—|未|未|未翻訳|
-|8b0a823052831330|Administration.gs:3361|文字列 buildAdminHealth_|自動実行で宛先・時間帯と直近の結果を確認してください。|—|—|—|—|未|未|未翻訳|
-|4fe2338f29e9f7c9|Administration.gs:3363|文字列 buildAdminHealth_|直近の自動実行を確認|—|—|—|—|未|未|未翻訳|
-|14398ccf7ea736ea|Administration.gs:3364|文字列 buildAdminHealth_|処理ごとの直近の実行に失敗・要確認の記録があります。|—|—|—|—|未|未|未翻訳|
-|a506c883beaee62a|Administration.gs:3364|文字列 buildAdminHealth_|自動実行画面の実行結果とApps Scriptの実行履歴を確認し、対象行とエラーを照合してください。|—|—|—|—|未|未|未翻訳|
-|6687bbd0288c71a3|Administration.gs:3366|文字列 buildAdminHealth_|実行履歴を読み取れません|—|—|—|—|未|未|未翻訳|
-|8676061bee69c3ba|Administration.gs:3366|文字列 buildAdminHealth_|履歴の保存内容を確認できません。|—|—|—|—|未|未|未翻訳|
-|1817a61c533e940f|Administration.gs:3366|文字列 buildAdminHealth_|Apps Scriptの実行履歴から直近の処理結果を確認してください。|—|—|—|—|未|未|未翻訳|
-|c06fae919f9ecac2|Administration.gs:3375|エラー diagnoseSetup|設定が変更されました。再読込してから診断してください。|—|—|—|—|未|未|未翻訳|
-|7bbfa50c03577d09|Administration.gs:3398,3400|文字列 diagnoseSetup|の列|name|—|—|—|未|未|未翻訳|
-|3ba7c544eeec7a1e|Administration.gs:3398|文字列 diagnoseSetup|不足している列:|join|—|—|—|未|未|未翻訳|
-|0cb2a35e05744858|Administration.gs:3398|文字列 diagnoseSetup|列の設定、またはシートの見出しを確認してください。|—|—|—|—|未|未|未翻訳|
-|375243ffadd87b8b|Administration.gs:3400|文字列 diagnoseSetup|重複した列名:|join|—|—|—|未|未|未翻訳|
-|48fae7e4d5a06e07|Administration.gs:3400|文字列 diagnoseSetup|同じ名前の列を整理してください。|—|—|—|—|未|未|未翻訳|
-|1cc8063e050f2482|Administration.gs:3402|文字列 diagnoseSetup|の列順|name|—|—|—|未|未|未翻訳|
-|40427f60a5b817ba|Administration.gs:3402|文字列 diagnoseSetup|保存された設定と列の順序・数が一致しません。|—|—|—|—|未|未|未翻訳|
-|5edaa62381d6a8b0|Administration.gs:3402|文字列 diagnoseSetup|データを退避し、設定とシートの見出しを照合してください。|—|—|—|—|未|未|未翻訳|
-|10511873c68bacfc|Administration.gs:3407|文字列 diagnoseSetup|保存済み設定の読み取り|—|—|—|—|未|未|未翻訳|
-|d88bd48e9b6f19d9|Administration.gs:3407|文字列 diagnoseSetup|設定の読み取りに失敗した記録があります。|—|—|—|—|未|未|未翻訳|
-|c8ad781398e82c3c|Administration.gs:3407|文字列 diagnoseSetup|設定とバックアップを確認してから設定を保存してください。|—|—|—|—|未|未|未翻訳|
-|fb3f16d9a9391b07|Administration.gs:3410|文字列 diagnoseSetup|設定の入力|—|—|—|—|未|未|未翻訳|
-|a3268361944a4cc4|Administration.gs:3410|文字列 diagnoseSetup|設定の各手順を保存してください。|—|—|—|—|未|未|未翻訳|
-|01318c18edd77d18|Administration.gs:3413|文字列 diagnoseSetup|本文の差し込み|—|—|—|—|未|未|未翻訳|
-|5155412a32672cd4|Administration.gs:3413|文字列 diagnoseSetup|本文の候補から差し込み名を選び直してください。|—|—|—|—|未|未|未翻訳|
-|f62ac543d373b14c|Administration.gs:3416,3426|文字列 diagnoseSetup|生徒一覧|—|—|—|—|未|未|未翻訳|
-|710500a566fac569|Administration.gs:3426|文字列 diagnoseSetup|照合できる生徒がいません。|—|—|—|—|未|未|未翻訳|
-|71d55d4fe1130379|Administration.gs:3426|文字列 diagnoseSetup|クラスを選択して生徒一覧を取得してください。|—|—|—|—|未|未|未翻訳|
-|b81b6de7b2757c1e|Administration.gs:3429,3433,3516,3522|文字列 diagnoseSetup|元SS_ID|—|—|—|—|未|未|未翻訳|
-|df8a14b766013b9d|Administration.gs:3429,3433,3516,3522|文字列 diagnoseSetup|元シート名|—|—|—|—|未|未|未翻訳|
-|8fdfaea636b65138|Administration.gs:3429|文字列 diagnoseSetup|メモ|—|—|—|—|未|未|未翻訳|
-|3a2193913538ce54|Administration.gs:3429,3434|文字列 diagnoseSetup|対応表|—|—|—|—|未|未|未翻訳|
-|51b3f5cbf978d6ef|Administration.gs:3434|文字列 diagnoseSetup|同じ元シートの割り当てが重複しています。|—|—|—|—|未|未|未翻訳|
-|74acb10b481535b6|Administration.gs:3434|文字列 diagnoseSetup|対応表を1シートにつき1行に整理してください。|—|—|—|—|未|未|未翻訳|
-|7416173bd54f8a76|Administration.gs:3443|文字列 diagnoseSetup|旧評価データ|—|—|—|—|未|未|未翻訳|
-|66198f22fee3700b|Administration.gs:3447|文字列 diagnoseSetup|旧評価データの項目列|—|—|—|—|未|未|未翻訳|
-|5170a4bd6f87c25d|Administration.gs:3447|文字列 diagnoseSetup|旧項目の列対応を確認し、移行を完了してから項目を変更してください。|—|—|—|—|未|未|未翻訳|
-|0ac2fc15782572ee|Administration.gs:3453,3523,3526,3529|文字列 diagnoseSetup|送信シート|—|—|—|—|未|未|未翻訳|
-|8e49d095c3416619|Administration.gs:3455|文字列 diagnoseSetup|送信シートの列|—|—|—|—|未|未|未翻訳|
-|b7a6f192b21b8773|Administration.gs:3455|文字列 diagnoseSetup|データ行はありません。送信データを準備すると、現在の設定に合わせて見出しを更新します。|—|—|—|—|未|未|未翻訳|
-|63c627f869f7752d|Administration.gs:3469|文字列 diagnoseSetup|フォームの接続・返却条件|—|—|—|—|未|未|未翻訳|
-|930d1f2fb9a64b13|Administration.gs:3469|文字列 diagnoseSetup|回答タブ・管理列・対応表とアクセス権を確認してください。|—|—|—|—|未|未|未翻訳|
-|5e810b9270fda181|Administration.gs:3480|文字列 diagnoseSetup|行|sourceRow|—|—|—|未|未|未翻訳|
-|9c6fe50da97d7644|Administration.gs:3480|文字列 diagnoseSetup|生徒一覧・対応表と対象行を確認してください。|—|—|—|—|未|未|未翻訳|
-|8db73a2d60577414|Administration.gs:3483|文字列 diagnoseSetup|元回答の情報が不正です。|—|—|—|—|未|未|未翻訳|
-|aa9509c9f7b3f1fe|Administration.gs:3487|文字列 diagnoseSetup|元回答を確認できません。|—|—|—|—|未|未|未翻訳|
-|aacac0e4754c8b7a|Administration.gs:3487|文字列 diagnoseSetup|採点画面で回答と保存状態を確認してください。|—|—|—|—|未|未|未翻訳|
-|5d70b9fa97850220|Administration.gs:3493|文字列 diagnoseSetup|返却済み、または保存済みの宛先と元回答が一致しません。|—|—|—|—|未|未|未翻訳|
-|2c6dabcc2911c5d6|Administration.gs:3493|文字列 diagnoseSetup|送信シートと投稿を照合してください。|—|—|—|—|未|未|未翻訳|
-|762940e749a82d03|Administration.gs:3497|文字列 diagnoseSetup|送信先の生徒・クラスを一意に特定できません。|—|—|—|—|未|未|未翻訳|
-|2b9f6205320806b1|Administration.gs:3497|文字列 diagnoseSetup|生徒一覧と宛先が一致しません。|—|—|—|—|未|未|未翻訳|
-|0e6037c58394bd76|Administration.gs:3499|文字列 diagnoseSetup|このクラスの生徒は名簿で除外されています。|—|—|—|—|未|未|未翻訳|
-|a029dbb2518e38c3|Administration.gs:3500|文字列 diagnoseSetup|studentIdまたはコースIDを確認してください。|—|—|—|—|未|未|未翻訳|
-|5bc3b71470373be5|Administration.gs:3508|文字列 diagnoseSetup|名前または生成される本文が空です。|—|—|—|—|未|未|未翻訳|
-|61ff53532eef24a1|Administration.gs:3508|文字列 diagnoseSetup|本文・差し込み項目と生徒名を確認してください。|—|—|—|—|未|未|未翻訳|
-|175cd728d56acfbc|Administration.gs:3512|文字列 diagnoseSetup|さんへ(個別メッセージ)\n\n|name, String|—|—|—|未|未|未翻訳|
-|3553577eae9b8804|Administration.gs:3512|文字列 diagnoseSetup|\n（表示を省略）|—|—|—|—|未|未|未翻訳|
-|d64a28c155659649|Administration.gs:3516,3522|文字列 diagnoseSetup|元行番号|—|—|—|—|未|未|未翻訳|
-|2c5632f24f4d666b|Administration.gs:3522,3563|文字列 diagnoseSetup|済|—|—|—|—|未|未|未翻訳|
-|d435d7a941d39572|Administration.gs:3523|文字列 diagnoseSetup|投稿結果の確認が必要です。|—|—|—|—|未|未|未翻訳|
-|f190e89d132e0ea9|Administration.gs:3523|文字列 diagnoseSetup|Classroomの投稿と送信先を照合してください。|—|—|—|—|未|未|未翻訳|
-|d812f14b0fb0eeb3|Administration.gs:3524|文字列 diagnoseSetup|送信待ち|—|—|—|—|未|未|未翻訳|
-|fe7e3297a9f6e287|Administration.gs:3526|文字列 diagnoseSetup|同じ元回答の送信行が重複しています。|—|—|—|—|未|未|未翻訳|
-|b05a89038d177826|Administration.gs:3526|文字列 diagnoseSetup|投稿の有無を確認し、重複行を整理してください。|—|—|—|—|未|未|未翻訳|
-|fb39dda72c869c4d|Administration.gs:3529|文字列 diagnoseSetup|保存済みの宛先が不完全です。|—|—|—|—|未|未|未翻訳|
-|320fb25e83c19d63|Administration.gs:3529|文字列 diagnoseSetup|送信シートのコースIDとstudentIdを確認してください。|—|—|—|—|未|未|未翻訳|
-|319367a9358d0411|Administration.gs:3534|文字列 diagnoseSetup|旧評価データの移行待ち|—|—|—|—|未|未|未翻訳|
-|824beb2f56c9712e|Administration.gs:3550|文字列 diagnoseSetup|フォームの対象シート|—|—|—|—|未|未|未翻訳|
-|fb481dcb35cfcdaf|Administration.gs:3550|文字列 diagnoseSetup|設定した先頭文字に一致するシートがありません。|—|—|—|—|未|未|未翻訳|
-|ff6d4c10d2a370de|Administration.gs:3550|文字列 diagnoseSetup|対象シート名の先頭文字を確認してください。|—|—|—|—|未|未|未翻訳|
-|fb85811d5115ccf1|Administration.gs:3558|文字列 diagnoseSetup|の接続と列|—|—|—|—|未|未|未翻訳|
-|697f51a195f37274|Administration.gs:3558|文字列 diagnoseSetup|参照でき、必要な列が揃っています。|—|—|—|—|未|未|未翻訳|
-|df2dac3283670ecb|Administration.gs:3566|文字列 diagnoseSetup|行|rowNo|—|—|—|未|未|未翻訳|
-|346c4545c15f2999|Administration.gs:3566|文字列 diagnoseSetup|送信行を確認できません。|—|—|—|—|未|未|未翻訳|
-|4fe705993c8450c7|Administration.gs:3566|文字列 diagnoseSetup|Classroomの投稿履歴と照合してください。|—|—|—|—|未|未|未翻訳|
-|6d061726aa49599d|Administration.gs:3570|文字列 diagnoseSetup|送信データ準備待ち|—|—|—|—|未|未|未翻訳|
-|95db5454741dc178|Administration.gs:3579|文字列 diagnoseSetup|フォームの接続・読み取り|—|—|—|—|未|未|未翻訳|
-|a0bc6a7886a12a75|Administration.gs:3579|文字列 diagnoseSetup|参照元URL・アクセス権・列の設定を確認してください。|—|—|—|—|未|未|未翻訳|
-|f5672dd24fefd914|Administration.gs:3581|文字列 diagnoseSetup|評価変換 /|header|—|—|—|未|未|未翻訳|
-|763c5055af06b018|Administration.gs:3581|文字列 diagnoseSetup|件は変換表にないため、そのまま本文に使います。|count|—|—|—|未|未|未翻訳|
-|e82772e7710bf596|Administration.gs:3581|文字列 diagnoseSetup|元の値を使うか、評価変換表に追加するか確認してください。|—|—|—|—|未|未|未翻訳|
-|1155fa84b53e8e2f|Administration.gs:3582|文字列 diagnoseSetup|診断範囲の上限|—|—|—|—|未|未|未翻訳|
-|916a088852dd3214|Administration.gs:3582|文字列 diagnoseSetup|対象候補500件・読取データ行5000行までを確認しました。未確認の行があります。|—|—|—|—|未|未|未翻訳|
-|cf6a910345c290ed|Administration.gs:3582|文字列 diagnoseSetup|対象や過去データを整理し、分けて確認してください。|—|—|—|—|未|未|未翻訳|
-|02bef0271b55a135|Administration.gs:3583|文字列 diagnoseSetup|今回の処理対象|—|—|—|—|未|未|未翻訳|
-|e75626a3e4db1bc2|Administration.gs:3583|文字列 diagnoseSetup|確認できる未処理の採点済み回答・送信待ち行がありません。|—|—|—|—|未|未|未翻訳|
-|6bea5020c0b33aad|Administration.gs:3583|文字列 diagnoseSetup|回答・採点済み判定列・処理状態を確認してください。|—|—|—|—|未|未|未翻訳|
-|7f7773f1b01aa78f|Administration.gs:3593|エラー assertAdminReadyForAutomation_|自動実行を開始する準備ができていません。|—|—|—|—|未|未|未翻訳|
-|d2c7437cf9eff745|Administration.gs:3594|文字列 assertAdminReadyForAutomation_|設定の復旧と確認が必要です。|—|—|—|—|未|未|未翻訳|
-|a2f343c679c5dbea|Administration.gs:3594|文字列 assertAdminReadyForAutomation_|を確認してください。|—|—|—|—|未|未|未翻訳|
-|3fab6fa8ef0f751e|Administration.gs:3600|エラー openAdminSheet|対象のシート操作が不正です。|—|—|—|—|未|未|未翻訳|
-|6b8785c0d7e4d824|Administration.gs:3602|文字列 openAdminSheet|」がありません。先に該当手順で作成してください。|label|—|—|—|未|未|未翻訳|
-|2f388779186ecfdd|Administration.gs:3605|文字列 openAdminSheet|」を開きました。シートを編集後、管理画面で再読込してください。|label|—|—|—|未|未|未翻訳|
-|31e36a2b1619062b|Administration.gs:3614|エラー runAdminAction|未対応の操作です。|—|—|—|—|未|未|未翻訳|
-|b7a84a7726a732f8|Administration.gs:3617|エラー runAdminAction|画面を開いた後に設定が変更されました。再読込して確認してください。|—|—|—|—|未|未|未翻訳|
-|ac62a7b56258574d|Administration.gs:3619|エラー runAdminAction|操作内容の確認が必要です。|—|—|—|—|未|未|未翻訳|
-|5e703c8abbb505f2|Administration.gs:3620|エラー runAdminAction|確認対象のデータが変更されました。再読込して件数と内容を確認してください。|—|—|—|—|未|未|未翻訳|
-|3eee321e8753ef6e|Administration.gs:3624|文字列 runAdminAction|必要なシートを準備しました（クラス一覧・生徒一覧・採点テンプレ・対応表・送信シート・エラー・システム管理）。|—|—|—|—|未|未|未翻訳|
-|2c29dcdcc2f5aeeb|Administration.gs:3625|文字列 runAdminAction|クラス一覧を更新しました。シートで同期対象に1を入力してください。|—|—|—|—|未|未|未翻訳|
-|39848a29e86508f2|Administration.gs:3627|文字列 runAdminAction|クラス一覧を整列しました。|—|—|—|—|未|未|未翻訳|
-|e117d10494f7f529|Administration.gs:3628|文字列 runAdminAction|生徒一覧を整列しました。転退学者は除外(1)に1を入力すると再取得後も除外します。|—|—|—|—|未|未|未翻訳|
-|b9e138c21b9520c5|Administration.gs:3631|文字列 runAdminAction|送信データの準備が終了しました。送信シートとエラーを確認してください。|—|—|—|—|未|未|未翻訳|
-|13613737ab4b3cb0|Administration.gs:3639|文字列 runAdminAction|」のデータ行をクリアしました。|—|—|—|—|未|未|未翻訳|
-|b422dfd877233695|Administration.gs:3653|文字列 adminUnknownTokens_|差し込み「|key|—|—|—|未|未|未翻訳|
-|12b11aefaf2ed767|Administration.gs:3653|文字列 adminUnknownTokens_|」に対応する項目がありません。|key|—|—|—|未|未|未翻訳|
-|7d78bae91d743a79|Administration.gs:3660|画面 previewReplyTemplate|生徒の名前|—|—|—|—|未|未|未翻訳|
-|be0b292b9b6d5d41|Administration.gs:3660|文字列 previewReplyTemplate|生徒一覧の名前|—|—|—|—|未|未|未翻訳|
-|c04fcd160c68d36c|Administration.gs:3660|文字列 previewReplyTemplate|山田 太郎（例）|—|—|—|—|未|未|未翻訳|
-|bed0e629e81ba4fb|Administration.gs:3661|画面 previewReplyTemplate|クラス名|—|—|—|—|未|未|未翻訳|
-|e711b5f5f97fd04d|Administration.gs:3661|文字列 previewReplyTemplate|送信先のクラス|—|—|—|—|未|未|未翻訳|
-|dd7290dc1988cb76|Administration.gs:3661|文字列 previewReplyTemplate|サンプル授業|—|—|—|—|未|未|未翻訳|
-|124bc41d5c2362fa|Administration.gs:3662|画面 previewReplyTemplate|ClassroomのコースID|—|—|—|—|未|未|未翻訳|
-|89af4ef9513cca75|Administration.gs:3662|文字列 previewReplyTemplate|クラス一覧のコースID|—|—|—|—|未|未|未翻訳|
-|5b07e5433fe49031|Administration.gs:3663|画面 previewReplyTemplate|送信データの番号|—|—|—|—|未|未|未翻訳|
-|794a05d5d59dd43f|Administration.gs:3663|文字列 previewReplyTemplate|送信シートのNo|—|—|—|—|未|未|未翻訳|
-|d7e53e7e85888cfb|Administration.gs:3668|文字列 previewReplyTemplate|フォームの「|sourceHeader|—|—|—|未|未|未翻訳|
-|1cf37031075cb19d|Administration.gs:3668|文字列 previewReplyTemplate|」列|sourceHeader|—|—|—|未|未|未翻訳|
-|929d7c729a9101e6|Administration.gs:3669|文字列 previewReplyTemplate|（変換先未設定）|—|—|—|—|未|未|未翻訳|
-|005673a5de3d52b4|Administration.gs:3669|文字列 previewReplyTemplate|」の回答例|sourceHeader|—|—|—|未|未|未翻訳|
-|a103ecd44770edf8|Administration.gs:3674|文字列 previewReplyTemplate|さんへ(個別メッセージ)\n\n|student_name, body|—|—|—|未|未|未翻訳|
-|797e182b6abaa2d3|Administration.gs:3691|エラー buildSettingsProfile_|保存済みのひな形フォームURLがありません。「フォームを準備」でひな形からフォームを作成してください。|—|—|—|—|未|未|未翻訳|
-|ffb6b670572da857|Administration.gs:3700,3701,3701|文字列 configurationFilename_|運用|—|—|—|—|未|未|未翻訳|
-|b34555898f1e818b|Administration.gs:3708|エラー requireConfigurationKind_|設定ファイルの種類を選んでください。|—|—|—|—|未|未|未翻訳|
-|3da42e222d6bc697|Administration.gs:3713|エラー detectConfigurationKind_|設定JSONは1MiB以内にしてください。|—|—|—|—|未|未|未翻訳|
-|6f62fe1f0cee3c7d|Administration.gs:3715,3784|エラー detectConfigurationKind_|JSONを読み取れません。書き出したファイルを選んでください。|—|—|—|—|未|未|未翻訳|
-|af554169f6ed5cd3|Administration.gs:3716,3785,3936,3937|文字列 detectConfigurationKind_|設定JSON|—|—|—|—|未|未|未翻訳|
-|f8193279768d23dc|Administration.gs:3717|文字列 detectConfigurationKind_|設定JSONの種類を判定できません。turretから書き出したファイルを選んでください。|—|—|—|—|未|未|未翻訳|
-|5e23d971e2e39b26|Administration.gs:3752|エラー exportConfigurationFile|設定ファイルが大きすぎます。個別の出力、または内容の整理を行ってください。|—|—|—|—|未|未|未翻訳|
-|23a570ad812bd750|Administration.gs:3760,3763|文字列 parseConfigurationScoring_|採点設定|—|—|—|—|未|未|未翻訳|
-|ae8ed274ca2abc31|Administration.gs:3771,3772|文字列 parseConfigurationTemplates_|採点テンプレパック|—|—|—|—|未|未|未翻訳|
-|40d570aa16ab41ee|Administration.gs:3782|文字列 parseConfigurationFile_|管理設定JSONは128KiB以内にしてください。|—|—|—|—|未|未|未翻訳|
-|5db021c584f71b82|Administration.gs:3782|文字列 parseConfigurationFile_|設定JSONは1MiB以内にしてください。|—|—|—|—|未|未|未翻訳|
-|9dfc81290a352972|Administration.gs:3788|文字列 parseConfigurationFile_|一括設定JSON|—|—|—|—|未|未|未翻訳|
-|cae80611fe1dad10|Administration.gs:3789|エラー parseConfigurationFile_|未対応の一括設定JSONの形式またはバージョンです。|—|—|—|—|未|未|未翻訳|
-|bf21d858acc57497|Administration.gs:3794|エラー parseConfigurationFile_|採点設定で選択したテンプレートがパッケージにありません:|ruleTemplateId|—|—|—|未|未|未翻訳|
-|038c373f3d2b3b18|Administration.gs:3817|エラー configurationIncomingTemplates_|同名のテンプレートがあります:|name|—|—|—|未|未|未翻訳|
-|b170924697dad73d|Administration.gs:3832,3973|文字列 inspectConfigurationFile|フォーム回答スプレッドシートのURL|—|—|—|—|未|未|未翻訳|
-|7b8840a2a57105cd|Administration.gs:3833,3974|文字列 inspectConfigurationFile|ひな形フォームのURL|—|—|—|—|未|未|未翻訳|
-|d203795bd138adb5|Administration.gs:3834,3975|文字列 inspectConfigurationFile|通知先メール|—|—|—|—|未|未|未翻訳|
-|578d660295c99c7f|Administration.gs:3835|文字列 inspectConfigurationFile|管理設定を置き換えます。取り込み項目|length|—|—|—|未|未|未翻訳|
-|0385e0a155d0602b|Administration.gs:3835,3976|文字列 inspectConfigurationFile|件／本文|length, length|—|—|—|未|未|未翻訳|
-|be18541364516312|Administration.gs:3835,3976|文字列 inspectConfigurationFile|文字／|length|—|—|—|未|未|未翻訳|
-|e82d52981d2792ff|Administration.gs:3835|文字列 inspectConfigurationFile|も置き換えます。|—|—|—|—|未|未|未翻訳|
-|40db2a10fd456f75|Administration.gs:3835|文字列 inspectConfigurationFile|フォームのURL・通知先メールは保持します。|—|—|—|—|未|未|未翻訳|
-|a22f63f324a2b911|Administration.gs:3836|文字列 inspectConfigurationFile|自動実行を停止してから適用してください。適用しても自動実行は開始しません。|—|—|—|—|未|未|未翻訳|
-|1d1409878747ed29|Administration.gs:3839|文字列 inspectConfigurationFile|採点設定を置き換えます。テンプレート：|—|—|—|—|未|未|未翻訳|
-|37398acc45e88805|Administration.gs:3839|文字列 inspectConfigurationFile|未選択|—|—|—|—|未|未|未翻訳|
-|b2b055a100f321ff|Administration.gs:3840|文字列 inspectConfigurationFile|採点画面の未保存の設定を先に保存してください。適用後は採点画面を開き直し、列設定を確認してください。|—|—|—|—|未|未|未翻訳|
-|642f180a9b9b65a0|Administration.gs:3841|文字列 inspectConfigurationFile|選択したテンプレートは読み込み先にありません。テンプレパックも読み込んでください。|—|—|—|—|未|未|未翻訳|
-|c89a03adb811f00d|Administration.gs:3845|文字列 inspectConfigurationFile|採点テンプレート|length|—|—|—|未|未|未翻訳|
-|4110191cbfa99ddb|Administration.gs:3845|文字列 inspectConfigurationFile|件を|length|—|—|—|未|未|未翻訳|
-|4285118d9b125c0a|Administration.gs:3845|文字列 inspectConfigurationFile|適用し、既存のテンプレートをすべて置き換えます。|—|—|—|—|未|未|未翻訳|
-|e0164e31440c3c10|Administration.gs:3845|文字列 inspectConfigurationFile|追加します。同名のテンプレートは追加できません。|—|—|—|—|未|未|未翻訳|
-|0a47b014fab94c16|Administration.gs:3846|文字列 inspectConfigurationFile|テンプレ編集画面の未保存の内容を先に保存してください。適用後はシートから再読込してください。|—|—|—|—|未|未|未翻訳|
-|e8cb23c8f6ec4f37|Administration.gs:3862|エラー applyConfigurationFile|確認後にファイルまたは設定が変更されました。再読み込みしてから適用してください。|—|—|—|—|未|未|未翻訳|
-|d027c796ef5dbe53|Administration.gs:3868,3989|エラー applyConfigurationFile|別の管理者が自動実行を管理しています。同じ管理者アカウントで設定を適用してください。|—|—|—|—|未|未|未翻訳|
-|5528bcf6635815e5|Administration.gs:3869,3991|エラー applyConfigurationFile|設定JSONを適用する前に、自動実行を停止してください。|—|—|—|—|未|未|未翻訳|
-|9b56a9fe20820033|Administration.gs:3872|エラー applyConfigurationFile|管理設定はUTF-8で8,000バイト以内にしてください。|—|—|—|—|未|未|未翻訳|
-|cb885c83ad3f9d7d|Administration.gs:3878|エラー applyConfigurationFile|採点テンプレートに不正な条件があります。|—|—|—|—|未|未|未翻訳|
-|3501f60351e4f1ac|Administration.gs:3895,4004|エラー applyConfigurationFile|ひな形フォームURLの保存を確認できません。|—|—|—|—|未|未|未翻訳|
-|7756281f0acdecba|Administration.gs:3901|エラー applyConfigurationFile|採点設定の保存を確認できません。|—|—|—|—|未|未|未翻訳|
-|73509132ac62e55c|Administration.gs:3909|エラー applyConfigurationFile|復元値が一致しません|—|—|—|—|未|未|未翻訳|
-|d7767259025c413c|Administration.gs:3914|エラー applyConfigurationFile|設定JSONの適用に失敗し、復旧も完了していません。自動実行を停止し、設定JSONと内部設定を確認してください。|error|—|—|—|未|未|未翻訳|
-|88d939790ed70903|Administration.gs:3918|画面 applyConfigurationFile|設定JSONを適用しました。|—|—|—|—|未|未|未翻訳|
-|3c0e421bfdc52d08|Administration.gs:3918|文字列 applyConfigurationFile|自動実行は開始していません。|—|—|—|—|未|未|未翻訳|
-|90981a31a67cf32f|Administration.gs:3918|文字列 applyConfigurationFile|各画面で設定を再読み込みしてください。|—|—|—|—|未|未|未翻訳|
-|b813d4a7bcbb60ed|Administration.gs:3923|文字列 requireProfileObject_|はオブジェクトで指定してください。|label|—|—|—|未|未|未翻訳|
-|1e1f333fb771d4c2|Administration.gs:3928|文字列 profileKeys_|に未対応の項目があります:|label, key|—|—|—|未|未|未翻訳|
-|34848f939b974f62|Administration.gs:3933|エラー parseSettingsProfile_|設定JSONは128KB以内のテキストで指定してください。|—|—|—|—|未|未|未翻訳|
-|0d3a30de682a6e6d|Administration.gs:3935|エラー parseSettingsProfile_|JSONを読み取れません。設定書き出しで作成したファイルを選んでください。|—|—|—|—|未|未|未翻訳|
-|fbc9544c72475ae4|Administration.gs:3938|エラー parseSettingsProfile_|未対応の設定ファイル、またはバージョンです。|—|—|—|—|未|未|未翻訳|
-|246c206e26524fd0|Administration.gs:3939|エラー parseSettingsProfile_|接続先を含む設定か指定されていません。|—|—|—|—|未|未|未翻訳|
-|55abd7f015caf2b2|Administration.gs:3940|エラー parseSettingsProfile_|新しい設定JSONでは接続先を個別に選んでください。|—|—|—|—|未|未|未翻訳|
-|1a12b72db0eb4cd1|Administration.gs:3942,3946|文字列 parseSettingsProfile_|設定|—|—|—|—|未|未|未翻訳|
-|a50fffaa978d5fa7|Administration.gs:3948|エラー parseSettingsProfile_|設定の項目がありません:|key|—|—|—|未|未|未翻訳|
-|7235c8b3d30a8abf|Administration.gs:3950|エラー parseSettingsProfile_|取り込み項目fieldsは配列で指定してください。|—|—|—|—|未|未|未翻訳|
-|e7d68a3a247aa61e|Administration.gs:3952,3953|文字列 parseSettingsProfile_|取り込み項目|—|—|—|—|未|未|未翻訳|
-|548ecc95d648d7cd|Administration.gs:3956|エラー parseSettingsProfile_|フォームURLと通知先は配列で指定してください。|—|—|—|—|未|未|未翻訳|
-|344d1de0649944b9|Administration.gs:3959|エラー parseSettingsProfile_|通知先メールは配列で指定してください。|—|—|—|—|未|未|未翻訳|
-|8b07a5f536d65076|Administration.gs:3961,3962|文字列 parseSettingsProfile_|自動実行時間|—|—|—|—|未|未|未翻訳|
-|2fec3e3babe04d37|Administration.gs:3976|文字列 inspectSettingsProfile|取り込み項目|length|—|—|—|未|未|未翻訳|
-|5be164edd1178728|Administration.gs:3977|文字列 inspectSettingsProfile|も置き換えます|—|—|—|—|未|未|未翻訳|
-|74a71d17ed3fd30e|Administration.gs:3977|文字列 inspectSettingsProfile|フォームのURL・通知先メールは保持します|—|—|—|—|未|未|未翻訳|
-|478150f2e060ff34|Administration.gs:3979|文字列 inspectSettingsProfile|適用しても自動実行は開始しません。実行中の自動処理がある場合は、先に停止してください。|—|—|—|—|未|未|未翻訳|
-|08e5a7e7147e6fc2|Administration.gs:3986|エラー applySettingsProfile|設定が変更されました。再読込してから適用してください。|—|—|—|—|未|未|未翻訳|
-|5ba62b78509d0c8c|Administration.gs:4010|文字列 applySettingsProfile|。ひな形フォームURLの復元にも失敗しました。設定を確認してください。|—|—|—|—|未|未|未翻訳|
-|f746739850f3b599|Administration.gs:4013|文字列 applySettingsProfile|。希望時刻の復元にも失敗しました。再読込して自動実行設定を確認してください。|—|—|—|—|未|未|未翻訳|
-|4a2a60337790ea19|Administration.gs:4017|画面 applySettingsProfile|設定JSONを適用しました。自動実行は開始していません。各手順の設定を確認してください。|—|—|—|—|未|未|未翻訳|
-|cbdebd84de490a29|Administration.gs:4041|エラー readManagedFormSchedule_|受付終了タイマーの登録情報を読めません。|—|—|—|—|未|未|未翻訳|
-|dbe7dfcdd5c24357|Administration.gs:4042|エラー readManagedFormSchedule_|受付終了タイマーの登録情報が不正です。|—|—|—|—|未|未|未翻訳|
-|4cbdc328ecccdeba|Administration.gs:4048|エラー assertManagedFormScheduleOwner_|別の運用の受付終了タイマーです。|—|—|—|—|未|未|未翻訳|
-|8f6f606295cca51b|Administration.gs:4057|エラー ensureManagedFormScheduleTrigger_|受付終了タイマーの作成結果が未確認です。Apps Scriptの未登録トリガーを確認してから修復してください。|—|—|—|—|未|未|未翻訳|
-|78b4b3ee11056417|Administration.gs:4063|エラー ensureManagedFormScheduleTrigger_|受付終了タイマーの保存結果が未確認です。状態を更新してください。|—|—|—|—|未|未|未翻訳|
-|c76a07ebf61704bf|Administration.gs:4073|画面 ensureManagedPublicationTimer_|予約投稿の確認タイマーを起動できません。「タイマーを修復」を実行してください。|—|—|—|—|未|未|未翻訳|
-|0308db858776157b|Administration.gs:4079|画面 getManagedFormScheduleSummary_|予約投稿または受付終了の実行時に専用タイマーを登録します。|—|—|—|—|未|未|未翻訳|
-|cc4550122800dcf9|Administration.gs:4081|画面 getManagedFormScheduleSummary_|受付終了タイマーを設定した管理者・運用で確認してください。|—|—|—|—|未|未|未翻訳|
-|ea8577cbb99f9a52|Administration.gs:4083|文字列 getManagedFormScheduleSummary_|予約投稿の公開状態と受付開始・終了を約5分間隔で確認します。実行時刻は遅れる場合があります。|—|—|—|—|未|未|未翻訳|
-|ddb2a6bb44d379fd|Administration.gs:4083|文字列 getManagedFormScheduleSummary_|予約確認・受付終了タイマーが見つかりません。「タイマーを修復」を実行してください。|—|—|—|—|未|未|未翻訳|
-|4fcb296d751b775c|Administration.gs:4102|エラー managedFormScheduleTick_|フォームが受付中のままです。|—|—|—|—|未|未|未翻訳|
-|1de2214b758b47a3|Administration.gs:4123|文字列 managedFormScheduleTick_|資料の予約状態を確認できません。|minutes|—|—|—|未|未|未翻訳|
-|a08672bdc8b336b5|Administration.gs:4123|文字列 managedFormScheduleTick_|分後に再確認します。|minutes|—|—|—|未|未|未翻訳|
-|005a50667afbf401|Administration.gs:4147|エラー ensureManagedResponseTrigger_|別の運用の回答トリガーが登録されています。|—|—|—|—|未|未|未翻訳|
-|9a9cf76e5f418c6d|Administration.gs:4150|エラー ensureManagedResponseTrigger_|回答トリガーの作成結果を確認してください。Apps Scriptで残った未登録トリガーを確認・削除してから再実行してください。|—|—|—|—|未|未|未翻訳|
-|f7a8952ec6bc9906|Administration.gs:4185|エラー validateAutomationSchedule_|自動実行の時刻設定が不正です。|—|—|—|—|未|未|未翻訳|
-|867f4d6cc58b20db|Administration.gs:4188|エラー validateAutomationSchedule_|時刻は0〜23の整数で入力してください。|—|—|—|—|未|未|未翻訳|
-|bf5ea115cf5952e7|Administration.gs:4191|エラー validateAutomationSchedule_|リマインダーの有効・無効を選択してください。|—|—|—|—|未|未|未翻訳|
-|139e8cd6b7e66485|Administration.gs:4193|エラー validateAutomationSchedule_|時間帯は送信データ準備、送信、リマインダーの順に重ならないよう設定してください。|—|—|—|—|未|未|未翻訳|
-|1a76efc316eb1cce|Administration.gs:4195|エラー validateAutomationSchedule_|通知詳細の設定が不正です。|—|—|—|—|未|未|未翻訳|
-|ce6209e390cf877a|Administration.gs:4207|エラー readAutomationRecord_|自動実行の保存情報を読めません。管理者に確認してください。|—|—|—|—|未|未|未翻訳|
-|78f99b783e879809|Administration.gs:4209|エラー readAutomationRecord_|自動実行の保存情報が不正です。管理者に確認してください。|—|—|—|—|未|未|未翻訳|
-|de98bceab960cf6a|Administration.gs:4244|エラー writeAutomationRecord_|自動実行の保存結果を確認できません。画面を再読込して状態を確認してください。|—|—|—|—|未|未|未翻訳|
-|92714ea707624a79|Administration.gs:4248|エラー writeAutomationRecord_|自動実行の設定を保存できませんでした。画面を再読込して再実行してください。|—|—|—|—|未|未|未翻訳|
-|48935e6b42fce3e0|Administration.gs:4253|エラー assertAutomationRevision_|自動実行の設定が別の操作で変更されました。画面を再読込してください。|—|—|—|—|未|未|未翻訳|
-|cb7a5687d47e9b33|Administration.gs:4258|エラー assertAutomationOwner_|別の管理者が自動実行を管理しています。同じ管理者アカウントで操作してください。|—|—|—|—|未|未|未翻訳|
-|b2d1bd77e3c00023|Administration.gs:4282|エラー reminderRecipients_|通知先メールアドレスを確認してください。|—|—|—|—|未|未|未翻訳|
-|094b6b9abca5a07c|Administration.gs:4314|通知 reminderWarning_|通知先の再確認が必要です。「開始・変更」で反映してください。|—|—|—|—|未|未|未翻訳|
-|80977dd594b065c1|Administration.gs:4316|通知 reminderWarning_|通知トリガーが見つかりません。「開始・変更」で作り直してください。|—|—|—|—|未|未|未翻訳|
-|ee094c9b3f0c75da|Administration.gs:4319|通知 reminderWarning_|通知の送信記録を確認できないため、再送を停止しています。実行履歴と送信済みメールを確認してください。|—|—|—|—|未|未|未翻訳|
-|c3c0b5ce21931fe7|Administration.gs:4321,4322|通知 reminderWarning_|通知の送信結果不明です。同日中の再送を止めています。|—|—|—|—|未|未|未翻訳|
-|06ff94b8582f4bca|Administration.gs:4322|通知 reminderWarning_|通知の実行に失敗しました。|—|—|—|—|未|未|未翻訳|
-|ab36928f790e3e19|Administration.gs:4327|通知 reminderWarning_|直近の通知が未実行です。|—|—|—|—|未|未|未翻訳|
-|c216075a27019079|Administration.gs:4337|文字列 getAutomationStateUnlocked_|実行時刻はAsia/Tokyoの指定した時台です。分単位の定刻は保証されません。|—|—|—|—|未|未|未翻訳|
-|21295c51960537da|Administration.gs:4338|文字列 getAutomationStateUnlocked_|他のアカウントが作成したトリガーは確認できません。管理者を一人に決め、他のアカウントの旧トリガーは各作成者が停止してください。|—|—|—|—|未|未|未翻訳|
-|81dd8f0b32f0ac33|Administration.gs:4340|文字列 getAutomationStateUnlocked_|別の管理者の自動実行設定です。開始・変更・停止はその管理者アカウントで行ってください。|—|—|—|—|未|未|未翻訳|
-|70e64f4942cebfdd|Administration.gs:4342|文字列 getAutomationStateUnlocked_|保存した時間帯と稼働中の時間帯が異なります。「開始・変更」で反映してください。|—|—|—|—|未|未|未翻訳|
-|8c0e7da4ecd2aeac|Administration.gs:4348|文字列 getAutomationStateUnlocked_|旧処理のトリガーが|legacyCount|—|—|—|未|未|未翻訳|
-|d68d8e3ea0f9e035|Administration.gs:4348|文字列 getAutomationStateUnlocked_|件あります。切り替える場合は旧トリガーの置換を確認してください。|legacyCount|—|—|—|未|未|未翻訳|
-|cc9b26ab983e55a0|Administration.gs:4349|文字列 getAutomationStateUnlocked_|無効な管理用トリガーが残っています。実行は抑止されています。開始・変更または停止で削除を再試行できます。|—|—|—|—|未|未|未翻訳|
-|47bc4b798034f298|Administration.gs:4351|文字列 getAutomationStateUnlocked_|稼働予定のトリガーが見つかりません。「開始・変更」で作り直してください。|—|—|—|—|未|未|未翻訳|
-|2c2ccd855a08108b|Administration.gs:4354|文字列 getAutomationStateUnlocked_|最近の実行結果を読み取れませんでした。|—|—|—|—|未|未|未翻訳|
-|b7fc780743474352|Administration.gs:4376|エラー configureAutomation|画面を開いた後に送信設定が変更されました。再読込して内容を確認してください。|—|—|—|—|未|未|未翻訳|
-|4c2737f7b2bb28fe|Administration.gs:4385|エラー configureAutomation|通知の運用先を確認してください。|—|—|—|—|未|未|未翻訳|
-|30534be6aad2229e|Administration.gs:4388|エラー configureAutomation|旧トリガーの置換確認が必要です。対象を確認してから切り替えてください。|—|—|—|—|未|未|未翻訳|
-|0bf5d0d3d94be9f4|Administration.gs:4397|エラー configureAutomation|自動実行トリガーの作成に失敗しました。新しいトリガーは有効化していません。画面を再読込してください。|—|—|—|—|未|未|未翻訳|
-|9724e7713e831c8c|Administration.gs:4402|エラー configureAutomation|旧トリガーを一部削除できませんでした。新しい自動実行は有効化していません。削除済みの旧時間帯は復元できないため、残った旧トリガーを確認して切り替えを再実行してください。|—|—|—|—|未|未|未翻訳|
-|4446ff3a1f4ae5d8|Administration.gs:4413|文字列 configureAutomation|旧トリガーは削除済みで時間帯を復元できません。状態を確認して開始を再実行してください。|message|—|—|—|未|未|未翻訳|
-|6c1d79820d7fb68f|Administration.gs:4439|文字列 stopAutomation|旧トリガーを一部停止できませんでした。旧処理が動く可能性があります。残った旧トリガーを停止してください。|—|—|—|—|未|未|未翻訳|
-|e68139244af39d30|Administration.gs:4446|文字列 automationErrorRowCount_|エラー|—|—|—|—|未|未|未翻訳|
-|de36f97f39cdc0f2|Administration.gs:4457|文字列 recordAutomationRun_|処理が完了しました。処理対象の状態とエラーシートも確認してください。|—|—|—|—|未|未|未翻訳|
-|706bdc283f589702|Administration.gs:4457|文字列 recordAutomationRun_|処理に失敗しました。Apps Scriptの実行履歴とエラーシートを確認してください。|—|—|—|—|未|未|未翻訳|
-|3afc91603f964f1c|Administration.gs:4464|文字列 recordAutomationRun_|送信成功：|sent|—|—|—|未|未|未翻訳|
-|e282d2ca65929154|Administration.gs:4464|文字列 recordAutomationRun_|件、エラー：|errors|—|—|—|未|未|未翻訳|
-|f185d2427b14ca32|Administration.gs:4464|文字列 recordAutomationRun_|件、要確認：|reviews|—|—|—|未|未|未翻訳|
-|3d61117166f263c4|Administration.gs:4464|文字列 recordAutomationRun_|件。送信シートとエラーシートで確認してください。|—|—|—|—|未|未|未翻訳|
-|0ecb4a52135ff56e|Administration.gs:4469|文字列 recordAutomationRun_|定期メールを送信しました。|—|—|—|—|未|未|未翻訳|
-|a3dd893d36d97e45|Administration.gs:4469|文字列 recordAutomationRun_|通知対象なし（0件）。|—|—|—|—|未|未|未翻訳|
-|bf1675306a78a1e9|Administration.gs:4469|文字列 recordAutomationRun_|送信結果不明のため同日中の再送を止めています。|—|—|—|—|未|未|未翻訳|
-|a9a5fb92c4ac9322|Administration.gs:4469|文字列 recordAutomationRun_|通知先の再確認が必要です。自動実行で開始・変更を行ってください。|—|—|—|—|未|未|未翻訳|
-|d52ea9b751d2a041|Administration.gs:4472|文字列 recordAutomationRun_|ロック競合のため未実行です。|—|—|—|—|未|未|未翻訳|
-|6c63c13f1d6d2fca|Administration.gs:4474|文字列 recordAutomationRun_|完了|completed|—|—|—|未|未|未翻訳|
-|a7d7baba28feb181|Administration.gs:4474|文字列 recordAutomationRun_|件、保留|completed, pending|—|—|—|未|未|未翻訳|
-|409c7d456bb86ddb|Administration.gs:4474|文字列 recordAutomationRun_|件、|pending, remainingDeliveryText_|—|—|—|未|未|未翻訳|
-|16b6009d04ef2ffa|Administration.gs:4475|文字列 recordAutomationRun_|当日の準備が未実行です。|—|—|—|—|未|未|未翻訳|
-|1fe4f9fb9fe139cd|Administration.gs:4480|文字列 recordAutomationRun_|エラー記録を確認できませんでした。保守画面で状態を確認してください。|—|—|—|—|未|未|未翻訳|
-|8cc1b99b0fbd7b4b|Administration.gs:4480|文字列 recordAutomationRun_|新しいエラー記録が|errorDelta|—|—|—|未|未|未翻訳|
-|e46cb14cdf6b6c5e|Administration.gs:4480|文字列 recordAutomationRun_|件あります。保守画面で確認してください。|errorDelta|—|—|—|未|未|未翻訳|
-|785946a7432d945a|Administration.gs:4506|文字列 automationRuns_|日付が変わったため当日の再開を停止しました。未着手|—|—|—|—|未|未|未翻訳|
-|d50fbc7823a123de|Administration.gs:4506|文字列 automationRuns_|件。|—|—|—|—|未|未|未翻訳|
-|09154ce479dae542|Administration.gs:4521|エラー scheduleDailyTicket_|日付変更|—|—|—|—|未|未|未翻訳|
-|1f99c33186f0fa44|Administration.gs:4529|文字列 scheduleDailyTicket_|再試行の予約に失敗しました。|—|—|—|—|未|未|未翻訳|
-|52c0f2437f652aca|Administration.gs:4568|画面 runManagedAutomation_|ロック競合のため未実行です。|—|—|—|—|未|未|未翻訳|
-|e47d5b48038cc3cd|Administration.gs:4574|文字列 runManagedAutomation_|再試行の上限です。|—|—|—|—|未|未|未翻訳|
-|371f514eefd5ff61|Administration.gs:4615|文字列 runManagedAutomation_|進捗がないため停止しました。|—|—|—|—|未|未|未翻訳|
-|62040684f0cc1ead|Administration.gs:4616|文字列 runManagedAutomation_|同日の再開上限です。|—|—|—|—|未|未|未翻訳|
-|0fa42fc5ff013255|Administration.gs:4618|文字列 runManagedAutomation_|再開予約に失敗しました。|—|—|—|—|未|未|未翻訳|
-|ac925ce590755261|Administration.gs:4628|文字列 runManagedAutomation_|同じ自動処理が連続して失敗しています。|—|—|—|—|未|未|未翻訳|
+|bf92c790bdbcd734|Administration.gs:2989|エラー createAppHtmlOutput_|採点テンプレ作成画面が見つかりません。Scoring.html を更新してください。|—|—|—|—|未|未|未翻訳|
+|322880a57d2e6e09|Administration.gs:2991|動的HTML createAppHtmlOutput_|管理画面|escapeWebLink_|—|—|—|未|未|未翻訳|
+|6a32d63cf4292a42|Administration.gs:2991|動的HTML createAppHtmlOutput_|採点画面|—|—|—|—|未|未|未翻訳|
+|40b22a42dfc68c62|Administration.gs:2997|エラー createAppHtmlOutput_|共通スタイルが見つかりません。Setting.html を更新してください。|—|—|—|—|未|未|未翻訳|
+|41f779df425cdb39|Administration.gs:3036|文字列 connectWebScreen_|採点画面|—|—|—|—|未|未|未翻訳|
+|3d673981cf6e5470|Administration.gs:3036|文字列 connectWebScreen_|採点テンプレ作成画面|—|—|—|—|未|未|未翻訳|
+|5b5077a4ff7873d7|Administration.gs:3036|文字列 connectWebScreen_|管理画面|—|—|—|—|未|未|未翻訳|
+|b07e31172bb9d515|Administration.gs:3039|エラー connectWebScreen_|接続するスプシのメニューから実行してください。|—|—|—|—|未|未|未翻訳|
+|85a81aeb990fbd4c|Administration.gs:3046|動的HTML connectWebScreen_|を別のタブで開いています。開かない場合は下のリンクを押してください。|label|—|—|—|未|未|未翻訳|
+|0748f4d1b67f2647|Administration.gs:3047|動的HTML connectWebScreen_|を開く|label|—|—|—|未|未|未翻訳|
+|4ee4072ef627752c|Administration.gs:3048|動的HTML connectWebScreen_|WebアプリのURL|escapeWebLink_|—|—|—|未|未|未翻訳|
+|5e6a69177ebd6af5|Administration.gs:3049|動的HTML connectWebScreen_|URLをコピー|—|—|—|—|未|未|未翻訳|
+|f1e81ccd4f76545f|Administration.gs:3052|動的HTML connectWebScreen_|コピーしました|—|—|—|—|未|未|未翻訳|
+|f63429de5da112cf|Administration.gs:3052|動的HTML connectWebScreen_|選択したURLを Ctrl+C / ⌘C でコピーしてください|—|—|—|—|未|未|未翻訳|
+|6b09726991f1bd25|Administration.gs:3054|動的HTML connectWebScreen_|自動で開けませんでした。下のリンクから|label|—|—|—|未|未|未翻訳|
+|0eac72eb961f130b|Administration.gs:3054,3055|動的HTML connectWebScreen_|を開いてください。|label|—|—|—|未|未|未翻訳|
+|540221545345517a|Administration.gs:3055|動的HTML connectWebScreen_|下のリンクから|label|—|—|—|未|未|未翻訳|
+|a67f0b70e59f7a96|Administration.gs:3056|動的HTML connectWebScreen_|このスプシを接続しました。公開したWeb管理画面を一度開くと、ここに正しいURLが登録されます。|—|—|—|—|未|未|未翻訳|
+|ad27b184812cdf30|Administration.gs:3057|動的HTML connectWebScreen_|Apps Scriptの「デプロイ → デプロイを管理」でWebアプリのURLを開いてください。未公開なら「新しいデプロイ → ウェブアプリ」で作成します。|—|—|—|—|未|未|未翻訳|
+|b3feab5b2b64af80|Administration.gs:3058|動的HTML connectWebScreen_|実行ユーザー：自分 ／ アクセスできるユーザー：自分のみ|—|—|—|—|未|未|未翻訳|
+|306196c4e920784d|Administration.gs:3118|エラー createWebOperation|既存の運用に接続済みです。別の運用は別のGASプロジェクトで作成してください。|—|—|—|—|未|未|未翻訳|
+|6759685da9e6215a|Administration.gs:3122|エラー createWebOperation|運用名を1〜100文字で入力してください。|—|—|—|—|未|未|未翻訳|
+|62cda4dfe9fb0ae3|Administration.gs:3124|エラー createWebOperation|前回の作成結果を確認してください。Driveに作成されたスプシを確認し、重複作成を避けてください。|—|—|—|—|未|未|未翻訳|
+|aa336ebf5ac11fe9|Administration.gs:3139|エラー previewNextOperationUnlocked_|この運用は独立GASから作成されています。次期間用には別GASへ5ファイルを配置し、設定JSONを再利用してください。|—|—|—|—|未|未|未翻訳|
+|518ae040c4f85a2c|Administration.gs:3140|エラー previewNextOperationUnlocked_|新しい運用名を1〜100文字で入力してください。|—|—|—|—|未|未|未翻訳|
+|a821ab2b743c20b0|Administration.gs:3148|エラー createNextOperation|確認後に設定が更新されました。|—|—|—|—|未|未|未翻訳|
+|525845952d3e950b|Administration.gs:3151|エラー createNextOperation|複製先の初期化結果を確認してください。新しい回答を消さないよう、初期化を自動で繰り返しません。複製先: https://docs.google.com/spreadsheets/d/|copyId|—|—|—|未|未|未翻訳|
+|5f50b5aacb9ec518|Administration.gs:3152|エラー createNextOperation|複製結果をDriveで確認してください。自動では再複製しません。|—|—|—|—|未|未|未翻訳|
+|d747f2d590c01746|Administration.gs:3156|エラー createNextOperation|複製したスプシIDを確認できません。Driveで作成結果を確認してください。|—|—|—|—|未|未|未翻訳|
+|e2f63fd5b8520238|Administration.gs:3159|エラー createNextOperation|複製元は変更できません。複製先IDを確認してください。|—|—|—|—|未|未|未翻訳|
+|b43cb9df2732cc08|Administration.gs:3161|エラー createNextOperation|複製先のIDが一致しません。Driveで確認してください。|—|—|—|—|未|未|未翻訳|
+|cf1e95fd3be0d5d7|Administration.gs:3163|文字列 createNextOperation|名簿の確認|—|—|—|—|未|未|未翻訳|
+|389968f6d012bdec|Administration.gs:3170,3443,3449,3456,3555|文字列 createNextOperation|クラス名|—|—|—|—|未|未|未翻訳|
+|ff2b220279f1ab56|Administration.gs:3170|文字列 createNextOperation|同期対象(1)|—|—|—|—|未|未|未翻訳|
+|27dcbf7a32262a9b|Administration.gs:3175|文字列 createNextOperation|タブ「|name|—|—|—|未|未|未翻訳|
+|1a0bf5eb518d7a80|Administration.gs:3175|文字列 createNextOperation|」の削除|name|—|—|—|未|未|未翻訳|
+|7271ccb5d39484a4|Administration.gs:3177|エラー createNextOperation|複製先の対象タブが変更されました。|—|—|—|—|未|未|未翻訳|
+|0148c0beddf8b72d|Administration.gs:3180|文字列 createNextOperation|削除結果の確認|—|—|—|—|未|未|未翻訳|
+|b4d1f60a7c6b23e5|Administration.gs:3182|文字列 createNextOperation|完了記録の保存|—|—|—|—|未|未|未翻訳|
+|b895839ac5e7f650|Administration.gs:3187|エラー createNextOperation|次期コピーの初期化を停止しました。|stage|—|—|—|未|未|未翻訳|
+|eb82f89d00642145|Administration.gs:3187|文字列 createNextOperation|で失敗しました。複製先の名簿・残ったタブ・新回答を確認してください。|stage, url|—|—|—|未|未|未翻訳|
+|bdae1650e45e3f5a|Administration.gs:3254|文字列 getAdminConsoleDataUnlocked_|設定の復旧が必要です。自動実行を停止し、内部設定と設定JSONを確認してください。|String|—|—|—|未|未|未翻訳|
+|ad42a63341ace44b|Administration.gs:3258|文字列 getAdminConsoleDataUnlocked_|現在の設定を表示できないため、入力欄は空です。空欄を保存済み設定とみなさないでください。|—|—|—|—|未|未|未翻訳|
+|045f7110dbd7f1cb|Administration.gs:3303|文字列 getAdminConsoleDataUnlocked_|確認用|—|—|—|—|未|未|未翻訳|
+|2b122699b383f61c|Administration.gs:3313|文字列 getAdminConsoleDataUnlocked_|自動実行の情報を読み取れません。Apps Scriptのトリガー画面で状態を確認してください。|—|—|—|—|未|未|未翻訳|
+|ad32924540fa0ee5|Administration.gs:3320,3368,3563|文字列 getAdminConsoleDataUnlocked_|処理状態|—|—|—|—|未|未|未翻訳|
+|2155aa64e5888e90|Administration.gs:3320|文字列 getAdminConsoleDataUnlocked_|準備〇|—|—|—|—|未|未|未翻訳|
+|e738fa74977bf137|Administration.gs:3321,3550|文字列 getAdminConsoleDataUnlocked_|未|—|—|—|—|未|未|未翻訳|
+|c8a238dd5403ff1e|Administration.gs:3321,3322,3363,3548|文字列 getAdminConsoleDataUnlocked_|送信状態|—|—|—|—|未|未|未翻訳|
+|4ee12536b04ab6ce|Administration.gs:3326|画面 getAdminConsoleDataUnlocked_|シートの準備|—|—|—|—|未|未|未翻訳|
+|7e0d8a8963eeaf49|Administration.gs:3326|文字列 getAdminConsoleDataUnlocked_|必要なシートを作成済み|—|—|—|—|未|未|未翻訳|
+|b08b4f21053dbba5|Administration.gs:3326|文字列 getAdminConsoleDataUnlocked_|最初に管理用シートを準備します|—|—|—|—|未|未|未翻訳|
+|b8c8173a0ba3c4a6|Administration.gs:3327|画面 getAdminConsoleDataUnlocked_|クラスの選択|—|—|—|—|未|未|未翻訳|
+|6a43c38612c0366f|Administration.gs:3327|文字列 getAdminConsoleDataUnlocked_|クラスを選択中|length|—|—|—|未|未|未翻訳|
+|e8bae553aca41cbc|Administration.gs:3327|文字列 getAdminConsoleDataUnlocked_|一覧を取得し、同期対象に1を入力します|—|—|—|—|未|未|未翻訳|
+|c0181288eaa79801|Administration.gs:3328|画面 getAdminConsoleDataUnlocked_|生徒の取得|—|—|—|—|未|未|未翻訳|
+|aa2b6354c5107d98|Administration.gs:3328|文字列 getAdminConsoleDataUnlocked_|名の名簿を取得済み|length|—|—|—|未|未|未翻訳|
+|f2ac23f8ddfb61d4|Administration.gs:3328|文字列 getAdminConsoleDataUnlocked_|対象クラスの生徒一覧を取得・確認してください|—|—|—|—|未|未|未翻訳|
+|fac56ce4d598cdd3|Administration.gs:3329|画面 getAdminConsoleDataUnlocked_|回答先|—|—|—|—|未|未|未翻訳|
+|0b6aed2beeeb2690|Administration.gs:3329|文字列 getAdminConsoleDataUnlocked_|回答先を登録済みです。|—|—|—|—|未|未|未翻訳|
+|dbe409764a54dcb9|Administration.gs:3329|文字列 getAdminConsoleDataUnlocked_|「フォームを準備」で回答先を自動接続します|—|—|—|—|未|未|未翻訳|
+|57f8b1220a713bf9|Administration.gs:3330|画面 getAdminConsoleDataUnlocked_|クラスとの対応|—|—|—|—|未|未|未翻訳|
+|8f5d72017ef792f7|Administration.gs:3330|文字列 getAdminConsoleDataUnlocked_|生徒一覧を取得すると、対応表が必要か確認できます|—|—|—|—|未|未|未翻訳|
+|2e55b31425d6db12|Administration.gs:3330|文字列 getAdminConsoleDataUnlocked_|任意。同じ生徒が複数クラスにいなければ省略できます|—|—|—|—|未|未|未翻訳|
+|28203fddd083dc4c|Administration.gs:3330|文字列 getAdminConsoleDataUnlocked_|件を割り当て済み|length|—|—|—|未|未|未翻訳|
+|23419af4c2277718|Administration.gs:3330|文字列 getAdminConsoleDataUnlocked_|対応表で各フォームの送信先クラスを選んでください|—|—|—|—|未|未|未翻訳|
+|b56cb4626d7d5a90|Administration.gs:3331|画面 getAdminConsoleDataUnlocked_|列と取り込み項目|—|—|—|—|未|未|未翻訳|
+|0919f7ed6cfa8307|Administration.gs:3331|文字列 getAdminConsoleDataUnlocked_|項目を登録済み|length|—|—|—|未|未|未翻訳|
+|1d2b7869e6dff6e8|Administration.gs:3331|文字列 getAdminConsoleDataUnlocked_|フォームの列と、その用途を指定します|—|—|—|—|未|未|未翻訳|
+|26c6a42a2b6fbac2|Administration.gs:3332|画面 getAdminConsoleDataUnlocked_|返信本文|—|—|—|—|未|未|未翻訳|
+|2630ed31c521819c|Administration.gs:3332|文字列 getAdminConsoleDataUnlocked_|本文を登録済み。プレビューで内容を確認できます|—|—|—|—|未|未|未翻訳|
+|6970fa0034e15db0|Administration.gs:3332|文字列 getAdminConsoleDataUnlocked_|送る文面を作成します|—|—|—|—|未|未|未翻訳|
+|c2f1808f3973b657|Administration.gs:3333|画面 getAdminConsoleDataUnlocked_|自動実行|—|—|—|—|未|未|未翻訳|
+|6dbc11eca1e38f87|Administration.gs:3333|文字列 getAdminConsoleDataUnlocked_|管理トリガーを設定済み。自動実行画面で稼働状態を確認してください|—|—|—|—|未|未|未翻訳|
+|5390c2ba3780a693|Administration.gs:3333|文字列 getAdminConsoleDataUnlocked_|希望の時間帯を選び、確認して開始します|—|—|—|—|未|未|未翻訳|
+|0f6e8d7c66c3b4b3|Administration.gs:3338|文字列 getAdminConsoleDataUnlocked_|列の設定が途中です。列の設定を再開してください。|—|—|—|—|未|未|未翻訳|
+|949db127a43a3eab|Administration.gs:3343|文字列 getAdminConsoleDataUnlocked_|フォームを準備|—|—|—|—|未|未|未翻訳|
+|2de1bcd2d8b7616b|Administration.gs:3343|文字列 getAdminConsoleDataUnlocked_|資料を投稿|—|—|—|—|未|未|未翻訳|
+|b6ded5666ffe3130|Administration.gs:3343|文字列 getAdminConsoleDataUnlocked_|フォームの履歴を確認できません。該当手順で再取得してください。|—|—|—|—|未|未|未翻訳|
+|0a1fca098e2b247b|Administration.gs:3348|文字列 getAdminConsoleDataUnlocked_|保存済み設定の読み込みに失敗しました。内部バックアップから表示した設定と設定JSONを確認してから保存してください。|—|—|—|—|未|未|未翻訳|
+|a0e38a1de51431f9|Administration.gs:3364|文字列 buildAdminHealth_|設定の復旧が必要|—|—|—|—|未|未|未翻訳|
+|e45b272571b0a0b5|Administration.gs:3364|文字列 buildAdminHealth_|保存または読み取りに問題があります。|—|—|—|—|未|未|未翻訳|
+|29fffa265eea7198|Administration.gs:3364|文字列 buildAdminHealth_|自動実行を停止し、バックアップと設定を照合してください。READMEの設定保存の復旧手順を参照してください。|—|—|—|—|未|未|未翻訳|
+|9bb42a9ab3ab38be|Administration.gs:3365|文字列 buildAdminHealth_|投稿結果を確認する|—|—|—|—|未|未|未翻訳|
+|4a4ab7653ddb41d5|Administration.gs:3365|文字列 buildAdminHealth_|自動再送を止めている行です。|—|—|—|—|未|未|未翻訳|
+|de38a425c5e730f5|Administration.gs:3365|文字列 buildAdminHealth_|「管理」の送信記録から投稿を確認します。投稿済みなら記録だけ修正し、未投稿と確認できた場合だけ再送してください。|—|—|—|—|未|未|未翻訳|
+|4468db6a2567c678|Administration.gs:3366|文字列 buildAdminHealth_|送信できなかった行|—|—|—|—|未|未|未翻訳|
+|b11372b00b5b4bdb|Administration.gs:3366|文字列 buildAdminHealth_|宛先や権限などの確認が必要です。|—|—|—|—|未|未|未翻訳|
+|36980f1fa009d43b|Administration.gs:3366|文字列 buildAdminHealth_|エラーシートの原因を解消し、宛先・本文と未投稿を確認してから対象の送信状態を「未」に戻します。|—|—|—|—|未|未|未翻訳|
+|39246d968c2569de|Administration.gs:3368|文字列 buildAdminHealth_|旧評価データの移行で準備できなかった行|—|—|—|—|未|未|未翻訳|
+|2fa3cb44231ef996|Administration.gs:3368|文字列 buildAdminHealth_|準備×|—|—|—|—|未|未|未翻訳|
+|61a8e8d9e16ab171|Administration.gs:3369|文字列 buildAdminHealth_|生徒・対応表・本文を確認してください。|—|—|—|—|未|未|未翻訳|
+|316215acce62654a|Administration.gs:3369|文字列 buildAdminHealth_|設定診断で原因を確認し、修正後に対象の評価データの処理状態を空欄にして本文を再生成します。既存の送信行がある場合は先に照合してください。|—|—|—|—|未|未|未翻訳|
+|ee671edcdf2a8aa6|Administration.gs:3372|文字列 buildAdminHealth_|元フォームへの書き戻しの記録|—|—|—|—|未|未|未翻訳|
+|f295891f808df539|Administration.gs:3373|文字列 buildAdminHealth_|過去の失敗ログです。すでに復旧済みの場合も残ります。|—|—|—|—|未|未|未翻訳|
+|fc4d3d41d741db8d|Administration.gs:3373|文字列 buildAdminHealth_|元フォームのシート名・状態列・アクセス権を確認し、「送信データを準備」を実行すると、照合できた送信行の状態を回答タブに反映します。|—|—|—|—|未|未|未翻訳|
+|b154820153b50895|Administration.gs:3374|文字列 buildAdminHealth_|エラー履歴|—|—|—|—|未|未|未翻訳|
+|4a2c0e574d3ac04f|Administration.gs:3374|文字列 buildAdminHealth_|過去のログ件数です。現在の未解決件数とは異なります。|—|—|—|—|未|未|未翻訳|
+|629de0cd7cc43e0d|Administration.gs:3374|文字列 buildAdminHealth_|日時と対象行を照合してください。ログのクリアだけでは原因や送信状態は修復されません。|—|—|—|—|未|未|未翻訳|
+|dd976d430f238ee3|Administration.gs:3379|エラー buildAdminHealth_|履歴の形式|—|—|—|—|未|未|未翻訳|
+|45f02c7a754e0e09|Administration.gs:3388|文字列 buildAdminHealth_|定期メールは要確認|—|—|—|—|未|未|未翻訳|
+|8b0a823052831330|Administration.gs:3388|文字列 buildAdminHealth_|自動実行で宛先・時間帯と直近の結果を確認してください。|—|—|—|—|未|未|未翻訳|
+|4fe2338f29e9f7c9|Administration.gs:3390|文字列 buildAdminHealth_|直近の自動実行を確認|—|—|—|—|未|未|未翻訳|
+|14398ccf7ea736ea|Administration.gs:3391|文字列 buildAdminHealth_|処理ごとの直近の実行に失敗・要確認の記録があります。|—|—|—|—|未|未|未翻訳|
+|a506c883beaee62a|Administration.gs:3391|文字列 buildAdminHealth_|自動実行画面の実行結果とApps Scriptの実行履歴を確認し、対象行とエラーを照合してください。|—|—|—|—|未|未|未翻訳|
+|6687bbd0288c71a3|Administration.gs:3393|文字列 buildAdminHealth_|実行履歴を読み取れません|—|—|—|—|未|未|未翻訳|
+|8676061bee69c3ba|Administration.gs:3393|文字列 buildAdminHealth_|履歴の保存内容を確認できません。|—|—|—|—|未|未|未翻訳|
+|1817a61c533e940f|Administration.gs:3393|文字列 buildAdminHealth_|Apps Scriptの実行履歴から直近の処理結果を確認してください。|—|—|—|—|未|未|未翻訳|
+|c06fae919f9ecac2|Administration.gs:3402|エラー diagnoseSetup|設定が変更されました。再読込してから診断してください。|—|—|—|—|未|未|未翻訳|
+|7bbfa50c03577d09|Administration.gs:3425,3427|文字列 diagnoseSetup|の列|name|—|—|—|未|未|未翻訳|
+|3ba7c544eeec7a1e|Administration.gs:3425|文字列 diagnoseSetup|不足している列:|join|—|—|—|未|未|未翻訳|
+|0cb2a35e05744858|Administration.gs:3425|文字列 diagnoseSetup|列の設定、またはシートの見出しを確認してください。|—|—|—|—|未|未|未翻訳|
+|375243ffadd87b8b|Administration.gs:3427|文字列 diagnoseSetup|重複した列名:|join|—|—|—|未|未|未翻訳|
+|48fae7e4d5a06e07|Administration.gs:3427|文字列 diagnoseSetup|同じ名前の列を整理してください。|—|—|—|—|未|未|未翻訳|
+|1cc8063e050f2482|Administration.gs:3429|文字列 diagnoseSetup|の列順|name|—|—|—|未|未|未翻訳|
+|40427f60a5b817ba|Administration.gs:3429|文字列 diagnoseSetup|保存された設定と列の順序・数が一致しません。|—|—|—|—|未|未|未翻訳|
+|5edaa62381d6a8b0|Administration.gs:3429|文字列 diagnoseSetup|データを退避し、設定とシートの見出しを照合してください。|—|—|—|—|未|未|未翻訳|
+|10511873c68bacfc|Administration.gs:3434|文字列 diagnoseSetup|保存済み設定の読み取り|—|—|—|—|未|未|未翻訳|
+|d88bd48e9b6f19d9|Administration.gs:3434|文字列 diagnoseSetup|設定の読み取りに失敗した記録があります。|—|—|—|—|未|未|未翻訳|
+|c8ad781398e82c3c|Administration.gs:3434|文字列 diagnoseSetup|設定とバックアップを確認してから設定を保存してください。|—|—|—|—|未|未|未翻訳|
+|fb3f16d9a9391b07|Administration.gs:3437|文字列 diagnoseSetup|設定の入力|—|—|—|—|未|未|未翻訳|
+|a3268361944a4cc4|Administration.gs:3437|文字列 diagnoseSetup|設定の各手順を保存してください。|—|—|—|—|未|未|未翻訳|
+|01318c18edd77d18|Administration.gs:3440|文字列 diagnoseSetup|本文の差し込み|—|—|—|—|未|未|未翻訳|
+|5155412a32672cd4|Administration.gs:3440|文字列 diagnoseSetup|本文の候補から差し込み名を選び直してください。|—|—|—|—|未|未|未翻訳|
+|f62ac543d373b14c|Administration.gs:3443,3453|文字列 diagnoseSetup|生徒一覧|—|—|—|—|未|未|未翻訳|
+|710500a566fac569|Administration.gs:3453|文字列 diagnoseSetup|照合できる生徒がいません。|—|—|—|—|未|未|未翻訳|
+|71d55d4fe1130379|Administration.gs:3453|文字列 diagnoseSetup|クラスを選択して生徒一覧を取得してください。|—|—|—|—|未|未|未翻訳|
+|b81b6de7b2757c1e|Administration.gs:3456,3460,3543,3549|文字列 diagnoseSetup|元SS_ID|—|—|—|—|未|未|未翻訳|
+|df8a14b766013b9d|Administration.gs:3456,3460,3543,3549|文字列 diagnoseSetup|元シート名|—|—|—|—|未|未|未翻訳|
+|8fdfaea636b65138|Administration.gs:3456|文字列 diagnoseSetup|メモ|—|—|—|—|未|未|未翻訳|
+|3a2193913538ce54|Administration.gs:3456,3461|文字列 diagnoseSetup|対応表|—|—|—|—|未|未|未翻訳|
+|51b3f5cbf978d6ef|Administration.gs:3461|文字列 diagnoseSetup|同じ元シートの割り当てが重複しています。|—|—|—|—|未|未|未翻訳|
+|74acb10b481535b6|Administration.gs:3461|文字列 diagnoseSetup|対応表を1シートにつき1行に整理してください。|—|—|—|—|未|未|未翻訳|
+|7416173bd54f8a76|Administration.gs:3470|文字列 diagnoseSetup|旧評価データ|—|—|—|—|未|未|未翻訳|
+|66198f22fee3700b|Administration.gs:3474|文字列 diagnoseSetup|旧評価データの項目列|—|—|—|—|未|未|未翻訳|
+|5170a4bd6f87c25d|Administration.gs:3474|文字列 diagnoseSetup|旧項目の列対応を確認し、移行を完了してから項目を変更してください。|—|—|—|—|未|未|未翻訳|
+|0ac2fc15782572ee|Administration.gs:3480,3550,3553,3556|文字列 diagnoseSetup|送信シート|—|—|—|—|未|未|未翻訳|
+|8e49d095c3416619|Administration.gs:3482|文字列 diagnoseSetup|送信シートの列|—|—|—|—|未|未|未翻訳|
+|b7a6f192b21b8773|Administration.gs:3482|文字列 diagnoseSetup|データ行はありません。送信データを準備すると、現在の設定に合わせて見出しを更新します。|—|—|—|—|未|未|未翻訳|
+|63c627f869f7752d|Administration.gs:3496|文字列 diagnoseSetup|フォームの接続・返却条件|—|—|—|—|未|未|未翻訳|
+|930d1f2fb9a64b13|Administration.gs:3496|文字列 diagnoseSetup|回答タブ・管理列・対応表とアクセス権を確認してください。|—|—|—|—|未|未|未翻訳|
+|5e810b9270fda181|Administration.gs:3507|文字列 diagnoseSetup|行|sourceRow|—|—|—|未|未|未翻訳|
+|9c6fe50da97d7644|Administration.gs:3507|文字列 diagnoseSetup|生徒一覧・対応表と対象行を確認してください。|—|—|—|—|未|未|未翻訳|
+|8db73a2d60577414|Administration.gs:3510|文字列 diagnoseSetup|元回答の情報が不正です。|—|—|—|—|未|未|未翻訳|
+|aa9509c9f7b3f1fe|Administration.gs:3514|文字列 diagnoseSetup|元回答を確認できません。|—|—|—|—|未|未|未翻訳|
+|aacac0e4754c8b7a|Administration.gs:3514|文字列 diagnoseSetup|採点画面で回答と保存状態を確認してください。|—|—|—|—|未|未|未翻訳|
+|5d70b9fa97850220|Administration.gs:3520|文字列 diagnoseSetup|返却済み、または保存済みの宛先と元回答が一致しません。|—|—|—|—|未|未|未翻訳|
+|2c6dabcc2911c5d6|Administration.gs:3520|文字列 diagnoseSetup|送信シートと投稿を照合してください。|—|—|—|—|未|未|未翻訳|
+|762940e749a82d03|Administration.gs:3524|文字列 diagnoseSetup|送信先の生徒・クラスを一意に特定できません。|—|—|—|—|未|未|未翻訳|
+|2b9f6205320806b1|Administration.gs:3524|文字列 diagnoseSetup|生徒一覧と宛先が一致しません。|—|—|—|—|未|未|未翻訳|
+|0e6037c58394bd76|Administration.gs:3526|文字列 diagnoseSetup|このクラスの生徒は名簿で除外されています。|—|—|—|—|未|未|未翻訳|
+|a029dbb2518e38c3|Administration.gs:3527|文字列 diagnoseSetup|studentIdまたはコースIDを確認してください。|—|—|—|—|未|未|未翻訳|
+|5bc3b71470373be5|Administration.gs:3535|文字列 diagnoseSetup|名前または生成される本文が空です。|—|—|—|—|未|未|未翻訳|
+|61ff53532eef24a1|Administration.gs:3535|文字列 diagnoseSetup|本文・差し込み項目と生徒名を確認してください。|—|—|—|—|未|未|未翻訳|
+|175cd728d56acfbc|Administration.gs:3539|文字列 diagnoseSetup|さんへ(個別メッセージ)\n\n|name, String|—|—|—|未|未|未翻訳|
+|3553577eae9b8804|Administration.gs:3539|文字列 diagnoseSetup|\n（表示を省略）|—|—|—|—|未|未|未翻訳|
+|d64a28c155659649|Administration.gs:3543,3549|文字列 diagnoseSetup|元行番号|—|—|—|—|未|未|未翻訳|
+|2c5632f24f4d666b|Administration.gs:3549,3590|文字列 diagnoseSetup|済|—|—|—|—|未|未|未翻訳|
+|d435d7a941d39572|Administration.gs:3550|文字列 diagnoseSetup|投稿結果の確認が必要です。|—|—|—|—|未|未|未翻訳|
+|f190e89d132e0ea9|Administration.gs:3550|文字列 diagnoseSetup|Classroomの投稿と送信先を照合してください。|—|—|—|—|未|未|未翻訳|
+|d812f14b0fb0eeb3|Administration.gs:3551|文字列 diagnoseSetup|送信待ち|—|—|—|—|未|未|未翻訳|
+|fe7e3297a9f6e287|Administration.gs:3553|文字列 diagnoseSetup|同じ元回答の送信行が重複しています。|—|—|—|—|未|未|未翻訳|
+|b05a89038d177826|Administration.gs:3553|文字列 diagnoseSetup|投稿の有無を確認し、重複行を整理してください。|—|—|—|—|未|未|未翻訳|
+|fb39dda72c869c4d|Administration.gs:3556|文字列 diagnoseSetup|保存済みの宛先が不完全です。|—|—|—|—|未|未|未翻訳|
+|320fb25e83c19d63|Administration.gs:3556|文字列 diagnoseSetup|送信シートのコースIDとstudentIdを確認してください。|—|—|—|—|未|未|未翻訳|
+|319367a9358d0411|Administration.gs:3561|文字列 diagnoseSetup|旧評価データの移行待ち|—|—|—|—|未|未|未翻訳|
+|824beb2f56c9712e|Administration.gs:3577|文字列 diagnoseSetup|フォームの対象シート|—|—|—|—|未|未|未翻訳|
+|fb481dcb35cfcdaf|Administration.gs:3577|文字列 diagnoseSetup|設定した先頭文字に一致するシートがありません。|—|—|—|—|未|未|未翻訳|
+|ff6d4c10d2a370de|Administration.gs:3577|文字列 diagnoseSetup|対象シート名の先頭文字を確認してください。|—|—|—|—|未|未|未翻訳|
+|fb85811d5115ccf1|Administration.gs:3585|文字列 diagnoseSetup|の接続と列|—|—|—|—|未|未|未翻訳|
+|697f51a195f37274|Administration.gs:3585|文字列 diagnoseSetup|参照でき、必要な列が揃っています。|—|—|—|—|未|未|未翻訳|
+|df2dac3283670ecb|Administration.gs:3593|文字列 diagnoseSetup|行|rowNo|—|—|—|未|未|未翻訳|
+|346c4545c15f2999|Administration.gs:3593|文字列 diagnoseSetup|送信行を確認できません。|—|—|—|—|未|未|未翻訳|
+|4fe705993c8450c7|Administration.gs:3593|文字列 diagnoseSetup|Classroomの投稿履歴と照合してください。|—|—|—|—|未|未|未翻訳|
+|6d061726aa49599d|Administration.gs:3597|文字列 diagnoseSetup|送信データ準備待ち|—|—|—|—|未|未|未翻訳|
+|95db5454741dc178|Administration.gs:3606|文字列 diagnoseSetup|フォームの接続・読み取り|—|—|—|—|未|未|未翻訳|
+|a0bc6a7886a12a75|Administration.gs:3606|文字列 diagnoseSetup|参照元URL・アクセス権・列の設定を確認してください。|—|—|—|—|未|未|未翻訳|
+|f5672dd24fefd914|Administration.gs:3608|文字列 diagnoseSetup|評価変換 /|header|—|—|—|未|未|未翻訳|
+|763c5055af06b018|Administration.gs:3608|文字列 diagnoseSetup|件は変換表にないため、そのまま本文に使います。|count|—|—|—|未|未|未翻訳|
+|e82772e7710bf596|Administration.gs:3608|文字列 diagnoseSetup|元の値を使うか、評価変換表に追加するか確認してください。|—|—|—|—|未|未|未翻訳|
+|1155fa84b53e8e2f|Administration.gs:3609|文字列 diagnoseSetup|診断範囲の上限|—|—|—|—|未|未|未翻訳|
+|916a088852dd3214|Administration.gs:3609|文字列 diagnoseSetup|対象候補500件・読取データ行5000行までを確認しました。未確認の行があります。|—|—|—|—|未|未|未翻訳|
+|cf6a910345c290ed|Administration.gs:3609|文字列 diagnoseSetup|対象や過去データを整理し、分けて確認してください。|—|—|—|—|未|未|未翻訳|
+|02bef0271b55a135|Administration.gs:3610|文字列 diagnoseSetup|今回の処理対象|—|—|—|—|未|未|未翻訳|
+|e75626a3e4db1bc2|Administration.gs:3610|文字列 diagnoseSetup|確認できる未処理の採点済み回答・送信待ち行がありません。|—|—|—|—|未|未|未翻訳|
+|6bea5020c0b33aad|Administration.gs:3610|文字列 diagnoseSetup|回答・採点済み判定列・処理状態を確認してください。|—|—|—|—|未|未|未翻訳|
+|7f7773f1b01aa78f|Administration.gs:3620|エラー assertAdminReadyForAutomation_|自動実行を開始する準備ができていません。|—|—|—|—|未|未|未翻訳|
+|d2c7437cf9eff745|Administration.gs:3621|文字列 assertAdminReadyForAutomation_|設定の復旧と確認が必要です。|—|—|—|—|未|未|未翻訳|
+|a2f343c679c5dbea|Administration.gs:3621|文字列 assertAdminReadyForAutomation_|を確認してください。|—|—|—|—|未|未|未翻訳|
+|3fab6fa8ef0f751e|Administration.gs:3627|エラー openAdminSheet|対象のシート操作が不正です。|—|—|—|—|未|未|未翻訳|
+|6b8785c0d7e4d824|Administration.gs:3629|文字列 openAdminSheet|」がありません。先に該当手順で作成してください。|label|—|—|—|未|未|未翻訳|
+|2f388779186ecfdd|Administration.gs:3632|文字列 openAdminSheet|」を開きました。シートを編集後、管理画面で再読込してください。|label|—|—|—|未|未|未翻訳|
+|31e36a2b1619062b|Administration.gs:3641|エラー runAdminAction|未対応の操作です。|—|—|—|—|未|未|未翻訳|
+|b7a84a7726a732f8|Administration.gs:3644|エラー runAdminAction|画面を開いた後に設定が変更されました。再読込して確認してください。|—|—|—|—|未|未|未翻訳|
+|ac62a7b56258574d|Administration.gs:3646|エラー runAdminAction|操作内容の確認が必要です。|—|—|—|—|未|未|未翻訳|
+|5e703c8abbb505f2|Administration.gs:3647|エラー runAdminAction|確認対象のデータが変更されました。再読込して件数と内容を確認してください。|—|—|—|—|未|未|未翻訳|
+|3eee321e8753ef6e|Administration.gs:3651|文字列 runAdminAction|必要なシートを準備しました（クラス一覧・生徒一覧・採点テンプレ・対応表・送信シート・エラー・システム管理）。|—|—|—|—|未|未|未翻訳|
+|2c29dcdcc2f5aeeb|Administration.gs:3652|文字列 runAdminAction|クラス一覧を更新しました。シートで同期対象に1を入力してください。|—|—|—|—|未|未|未翻訳|
+|39848a29e86508f2|Administration.gs:3654|文字列 runAdminAction|クラス一覧を整列しました。|—|—|—|—|未|未|未翻訳|
+|e117d10494f7f529|Administration.gs:3655|文字列 runAdminAction|生徒一覧を整列しました。転退学者は除外(1)に1を入力すると再取得後も除外します。|—|—|—|—|未|未|未翻訳|
+|b9e138c21b9520c5|Administration.gs:3658|文字列 runAdminAction|送信データの準備が終了しました。送信シートとエラーを確認してください。|—|—|—|—|未|未|未翻訳|
+|13613737ab4b3cb0|Administration.gs:3666|文字列 runAdminAction|」のデータ行をクリアしました。|—|—|—|—|未|未|未翻訳|
+|b422dfd877233695|Administration.gs:3680|文字列 adminUnknownTokens_|差し込み「|key|—|—|—|未|未|未翻訳|
+|12b11aefaf2ed767|Administration.gs:3680|文字列 adminUnknownTokens_|」に対応する項目がありません。|key|—|—|—|未|未|未翻訳|
+|7d78bae91d743a79|Administration.gs:3687|画面 previewReplyTemplate|生徒の名前|—|—|—|—|未|未|未翻訳|
+|be0b292b9b6d5d41|Administration.gs:3687|文字列 previewReplyTemplate|生徒一覧の名前|—|—|—|—|未|未|未翻訳|
+|c04fcd160c68d36c|Administration.gs:3687|文字列 previewReplyTemplate|山田 太郎（例）|—|—|—|—|未|未|未翻訳|
+|bed0e629e81ba4fb|Administration.gs:3688|画面 previewReplyTemplate|クラス名|—|—|—|—|未|未|未翻訳|
+|e711b5f5f97fd04d|Administration.gs:3688|文字列 previewReplyTemplate|送信先のクラス|—|—|—|—|未|未|未翻訳|
+|dd7290dc1988cb76|Administration.gs:3688|文字列 previewReplyTemplate|サンプル授業|—|—|—|—|未|未|未翻訳|
+|124bc41d5c2362fa|Administration.gs:3689|画面 previewReplyTemplate|ClassroomのコースID|—|—|—|—|未|未|未翻訳|
+|89af4ef9513cca75|Administration.gs:3689|文字列 previewReplyTemplate|クラス一覧のコースID|—|—|—|—|未|未|未翻訳|
+|5b07e5433fe49031|Administration.gs:3690|画面 previewReplyTemplate|送信データの番号|—|—|—|—|未|未|未翻訳|
+|794a05d5d59dd43f|Administration.gs:3690|文字列 previewReplyTemplate|送信シートのNo|—|—|—|—|未|未|未翻訳|
+|d7e53e7e85888cfb|Administration.gs:3695|文字列 previewReplyTemplate|フォームの「|sourceHeader|—|—|—|未|未|未翻訳|
+|1cf37031075cb19d|Administration.gs:3695|文字列 previewReplyTemplate|」列|sourceHeader|—|—|—|未|未|未翻訳|
+|929d7c729a9101e6|Administration.gs:3696|文字列 previewReplyTemplate|（変換先未設定）|—|—|—|—|未|未|未翻訳|
+|005673a5de3d52b4|Administration.gs:3696|文字列 previewReplyTemplate|」の回答例|sourceHeader|—|—|—|未|未|未翻訳|
+|a103ecd44770edf8|Administration.gs:3701|文字列 previewReplyTemplate|さんへ(個別メッセージ)\n\n|student_name, body|—|—|—|未|未|未翻訳|
+|797e182b6abaa2d3|Administration.gs:3718|エラー buildSettingsProfile_|保存済みのひな形フォームURLがありません。「フォームを準備」でひな形からフォームを作成してください。|—|—|—|—|未|未|未翻訳|
+|ffb6b670572da857|Administration.gs:3727,3728,3728|文字列 configurationFilename_|運用|—|—|—|—|未|未|未翻訳|
+|b34555898f1e818b|Administration.gs:3735|エラー requireConfigurationKind_|設定ファイルの種類を選んでください。|—|—|—|—|未|未|未翻訳|
+|3da42e222d6bc697|Administration.gs:3740|エラー detectConfigurationKind_|設定JSONは1MiB以内にしてください。|—|—|—|—|未|未|未翻訳|
+|6f62fe1f0cee3c7d|Administration.gs:3742,3811|エラー detectConfigurationKind_|JSONを読み取れません。書き出したファイルを選んでください。|—|—|—|—|未|未|未翻訳|
+|af554169f6ed5cd3|Administration.gs:3743,3812,3963,3964|文字列 detectConfigurationKind_|設定JSON|—|—|—|—|未|未|未翻訳|
+|f8193279768d23dc|Administration.gs:3744|文字列 detectConfigurationKind_|設定JSONの種類を判定できません。turretから書き出したファイルを選んでください。|—|—|—|—|未|未|未翻訳|
+|5e23d971e2e39b26|Administration.gs:3779|エラー exportConfigurationFile|設定ファイルが大きすぎます。個別の出力、または内容の整理を行ってください。|—|—|—|—|未|未|未翻訳|
+|23a570ad812bd750|Administration.gs:3787,3790|文字列 parseConfigurationScoring_|採点設定|—|—|—|—|未|未|未翻訳|
+|ae8ed274ca2abc31|Administration.gs:3798,3799|文字列 parseConfigurationTemplates_|採点テンプレパック|—|—|—|—|未|未|未翻訳|
+|40d570aa16ab41ee|Administration.gs:3809|文字列 parseConfigurationFile_|管理設定JSONは128KiB以内にしてください。|—|—|—|—|未|未|未翻訳|
+|5db021c584f71b82|Administration.gs:3809|文字列 parseConfigurationFile_|設定JSONは1MiB以内にしてください。|—|—|—|—|未|未|未翻訳|
+|9dfc81290a352972|Administration.gs:3815|文字列 parseConfigurationFile_|一括設定JSON|—|—|—|—|未|未|未翻訳|
+|cae80611fe1dad10|Administration.gs:3816|エラー parseConfigurationFile_|未対応の一括設定JSONの形式またはバージョンです。|—|—|—|—|未|未|未翻訳|
+|bf21d858acc57497|Administration.gs:3821|エラー parseConfigurationFile_|採点設定で選択したテンプレートがパッケージにありません:|ruleTemplateId|—|—|—|未|未|未翻訳|
+|038c373f3d2b3b18|Administration.gs:3844|エラー configurationIncomingTemplates_|同名のテンプレートがあります:|name|—|—|—|未|未|未翻訳|
+|b170924697dad73d|Administration.gs:3859,4000|文字列 inspectConfigurationFile|フォーム回答スプレッドシートのURL|—|—|—|—|未|未|未翻訳|
+|7b8840a2a57105cd|Administration.gs:3860,4001|文字列 inspectConfigurationFile|ひな形フォームのURL|—|—|—|—|未|未|未翻訳|
+|d203795bd138adb5|Administration.gs:3861,4002|文字列 inspectConfigurationFile|通知先メール|—|—|—|—|未|未|未翻訳|
+|578d660295c99c7f|Administration.gs:3862|文字列 inspectConfigurationFile|管理設定を置き換えます。取り込み項目|length|—|—|—|未|未|未翻訳|
+|0385e0a155d0602b|Administration.gs:3862,4003|文字列 inspectConfigurationFile|件／本文|length, length|—|—|—|未|未|未翻訳|
+|be18541364516312|Administration.gs:3862,4003|文字列 inspectConfigurationFile|文字／|length|—|—|—|未|未|未翻訳|
+|e82d52981d2792ff|Administration.gs:3862|文字列 inspectConfigurationFile|も置き換えます。|—|—|—|—|未|未|未翻訳|
+|40db2a10fd456f75|Administration.gs:3862|文字列 inspectConfigurationFile|フォームのURL・通知先メールは保持します。|—|—|—|—|未|未|未翻訳|
+|a22f63f324a2b911|Administration.gs:3863|文字列 inspectConfigurationFile|自動実行を停止してから適用してください。適用しても自動実行は開始しません。|—|—|—|—|未|未|未翻訳|
+|1d1409878747ed29|Administration.gs:3866|文字列 inspectConfigurationFile|採点設定を置き換えます。テンプレート：|—|—|—|—|未|未|未翻訳|
+|37398acc45e88805|Administration.gs:3866|文字列 inspectConfigurationFile|未選択|—|—|—|—|未|未|未翻訳|
+|b2b055a100f321ff|Administration.gs:3867|文字列 inspectConfigurationFile|採点画面の未保存の設定を先に保存してください。適用後は採点画面を開き直し、列設定を確認してください。|—|—|—|—|未|未|未翻訳|
+|642f180a9b9b65a0|Administration.gs:3868|文字列 inspectConfigurationFile|選択したテンプレートは読み込み先にありません。テンプレパックも読み込んでください。|—|—|—|—|未|未|未翻訳|
+|c89a03adb811f00d|Administration.gs:3872|文字列 inspectConfigurationFile|採点テンプレート|length|—|—|—|未|未|未翻訳|
+|4110191cbfa99ddb|Administration.gs:3872|文字列 inspectConfigurationFile|件を|length|—|—|—|未|未|未翻訳|
+|4285118d9b125c0a|Administration.gs:3872|文字列 inspectConfigurationFile|適用し、既存のテンプレートをすべて置き換えます。|—|—|—|—|未|未|未翻訳|
+|e0164e31440c3c10|Administration.gs:3872|文字列 inspectConfigurationFile|追加します。同名のテンプレートは追加できません。|—|—|—|—|未|未|未翻訳|
+|0a47b014fab94c16|Administration.gs:3873|文字列 inspectConfigurationFile|テンプレ編集画面の未保存の内容を先に保存してください。適用後はシートから再読込してください。|—|—|—|—|未|未|未翻訳|
+|e8cb23c8f6ec4f37|Administration.gs:3889|エラー applyConfigurationFile|確認後にファイルまたは設定が変更されました。再読み込みしてから適用してください。|—|—|—|—|未|未|未翻訳|
+|d027c796ef5dbe53|Administration.gs:3895,4016|エラー applyConfigurationFile|別の管理者が自動実行を管理しています。同じ管理者アカウントで設定を適用してください。|—|—|—|—|未|未|未翻訳|
+|5528bcf6635815e5|Administration.gs:3896,4018|エラー applyConfigurationFile|設定JSONを適用する前に、自動実行を停止してください。|—|—|—|—|未|未|未翻訳|
+|9b56a9fe20820033|Administration.gs:3899|エラー applyConfigurationFile|管理設定はUTF-8で8,000バイト以内にしてください。|—|—|—|—|未|未|未翻訳|
+|cb885c83ad3f9d7d|Administration.gs:3905|エラー applyConfigurationFile|採点テンプレートに不正な条件があります。|—|—|—|—|未|未|未翻訳|
+|3501f60351e4f1ac|Administration.gs:3922,4031|エラー applyConfigurationFile|ひな形フォームURLの保存を確認できません。|—|—|—|—|未|未|未翻訳|
+|7756281f0acdecba|Administration.gs:3928|エラー applyConfigurationFile|採点設定の保存を確認できません。|—|—|—|—|未|未|未翻訳|
+|73509132ac62e55c|Administration.gs:3936|エラー applyConfigurationFile|復元値が一致しません|—|—|—|—|未|未|未翻訳|
+|d7767259025c413c|Administration.gs:3941|エラー applyConfigurationFile|設定JSONの適用に失敗し、復旧も完了していません。自動実行を停止し、設定JSONと内部設定を確認してください。|error|—|—|—|未|未|未翻訳|
+|88d939790ed70903|Administration.gs:3945|画面 applyConfigurationFile|設定JSONを適用しました。|—|—|—|—|未|未|未翻訳|
+|3c0e421bfdc52d08|Administration.gs:3945|文字列 applyConfigurationFile|自動実行は開始していません。|—|—|—|—|未|未|未翻訳|
+|90981a31a67cf32f|Administration.gs:3945|文字列 applyConfigurationFile|各画面で設定を再読み込みしてください。|—|—|—|—|未|未|未翻訳|
+|b813d4a7bcbb60ed|Administration.gs:3950|文字列 requireProfileObject_|はオブジェクトで指定してください。|label|—|—|—|未|未|未翻訳|
+|1e1f333fb771d4c2|Administration.gs:3955|文字列 profileKeys_|に未対応の項目があります:|label, key|—|—|—|未|未|未翻訳|
+|34848f939b974f62|Administration.gs:3960|エラー parseSettingsProfile_|設定JSONは128KB以内のテキストで指定してください。|—|—|—|—|未|未|未翻訳|
+|0d3a30de682a6e6d|Administration.gs:3962|エラー parseSettingsProfile_|JSONを読み取れません。設定書き出しで作成したファイルを選んでください。|—|—|—|—|未|未|未翻訳|
+|fbc9544c72475ae4|Administration.gs:3965|エラー parseSettingsProfile_|未対応の設定ファイル、またはバージョンです。|—|—|—|—|未|未|未翻訳|
+|246c206e26524fd0|Administration.gs:3966|エラー parseSettingsProfile_|接続先を含む設定か指定されていません。|—|—|—|—|未|未|未翻訳|
+|55abd7f015caf2b2|Administration.gs:3967|エラー parseSettingsProfile_|新しい設定JSONでは接続先を個別に選んでください。|—|—|—|—|未|未|未翻訳|
+|1a12b72db0eb4cd1|Administration.gs:3969,3973|文字列 parseSettingsProfile_|設定|—|—|—|—|未|未|未翻訳|
+|a50fffaa978d5fa7|Administration.gs:3975|エラー parseSettingsProfile_|設定の項目がありません:|key|—|—|—|未|未|未翻訳|
+|7235c8b3d30a8abf|Administration.gs:3977|エラー parseSettingsProfile_|取り込み項目fieldsは配列で指定してください。|—|—|—|—|未|未|未翻訳|
+|e7d68a3a247aa61e|Administration.gs:3979,3980|文字列 parseSettingsProfile_|取り込み項目|—|—|—|—|未|未|未翻訳|
+|548ecc95d648d7cd|Administration.gs:3983|エラー parseSettingsProfile_|フォームURLと通知先は配列で指定してください。|—|—|—|—|未|未|未翻訳|
+|344d1de0649944b9|Administration.gs:3986|エラー parseSettingsProfile_|通知先メールは配列で指定してください。|—|—|—|—|未|未|未翻訳|
+|8b07a5f536d65076|Administration.gs:3988,3989|文字列 parseSettingsProfile_|自動実行時間|—|—|—|—|未|未|未翻訳|
+|2fec3e3babe04d37|Administration.gs:4003|文字列 inspectSettingsProfile|取り込み項目|length|—|—|—|未|未|未翻訳|
+|5be164edd1178728|Administration.gs:4004|文字列 inspectSettingsProfile|も置き換えます|—|—|—|—|未|未|未翻訳|
+|74a71d17ed3fd30e|Administration.gs:4004|文字列 inspectSettingsProfile|フォームのURL・通知先メールは保持します|—|—|—|—|未|未|未翻訳|
+|478150f2e060ff34|Administration.gs:4006|文字列 inspectSettingsProfile|適用しても自動実行は開始しません。実行中の自動処理がある場合は、先に停止してください。|—|—|—|—|未|未|未翻訳|
+|08e5a7e7147e6fc2|Administration.gs:4013|エラー applySettingsProfile|設定が変更されました。再読込してから適用してください。|—|—|—|—|未|未|未翻訳|
+|5ba62b78509d0c8c|Administration.gs:4037|文字列 applySettingsProfile|。ひな形フォームURLの復元にも失敗しました。設定を確認してください。|—|—|—|—|未|未|未翻訳|
+|f746739850f3b599|Administration.gs:4040|文字列 applySettingsProfile|。希望時刻の復元にも失敗しました。再読込して自動実行設定を確認してください。|—|—|—|—|未|未|未翻訳|
+|4a2a60337790ea19|Administration.gs:4044|画面 applySettingsProfile|設定JSONを適用しました。自動実行は開始していません。各手順の設定を確認してください。|—|—|—|—|未|未|未翻訳|
+|cbdebd84de490a29|Administration.gs:4068|エラー readManagedFormSchedule_|受付終了タイマーの登録情報を読めません。|—|—|—|—|未|未|未翻訳|
+|dbe7dfcdd5c24357|Administration.gs:4069|エラー readManagedFormSchedule_|受付終了タイマーの登録情報が不正です。|—|—|—|—|未|未|未翻訳|
+|4cbdc328ecccdeba|Administration.gs:4075|エラー assertManagedFormScheduleOwner_|別の運用の受付終了タイマーです。|—|—|—|—|未|未|未翻訳|
+|8f6f606295cca51b|Administration.gs:4084|エラー ensureManagedFormScheduleTrigger_|受付終了タイマーの作成結果が未確認です。Apps Scriptの未登録トリガーを確認してから修復してください。|—|—|—|—|未|未|未翻訳|
+|78b4b3ee11056417|Administration.gs:4090|エラー ensureManagedFormScheduleTrigger_|受付終了タイマーの保存結果が未確認です。状態を更新してください。|—|—|—|—|未|未|未翻訳|
+|c76a07ebf61704bf|Administration.gs:4100|画面 ensureManagedPublicationTimer_|予約投稿の確認タイマーを起動できません。「タイマーを修復」を実行してください。|—|—|—|—|未|未|未翻訳|
+|0308db858776157b|Administration.gs:4106|画面 getManagedFormScheduleSummary_|予約投稿または受付終了の実行時に専用タイマーを登録します。|—|—|—|—|未|未|未翻訳|
+|cc4550122800dcf9|Administration.gs:4108|画面 getManagedFormScheduleSummary_|受付終了タイマーを設定した管理者・運用で確認してください。|—|—|—|—|未|未|未翻訳|
+|ea8577cbb99f9a52|Administration.gs:4110|文字列 getManagedFormScheduleSummary_|予約投稿の公開状態と受付開始・終了を約5分間隔で確認します。実行時刻は遅れる場合があります。|—|—|—|—|未|未|未翻訳|
+|ddb2a6bb44d379fd|Administration.gs:4110|文字列 getManagedFormScheduleSummary_|予約確認・受付終了タイマーが見つかりません。「タイマーを修復」を実行してください。|—|—|—|—|未|未|未翻訳|
+|4fcb296d751b775c|Administration.gs:4129|エラー managedFormScheduleTick_|フォームが受付中のままです。|—|—|—|—|未|未|未翻訳|
+|1de2214b758b47a3|Administration.gs:4150|文字列 managedFormScheduleTick_|資料の予約状態を確認できません。|minutes|—|—|—|未|未|未翻訳|
+|a08672bdc8b336b5|Administration.gs:4150|文字列 managedFormScheduleTick_|分後に再確認します。|minutes|—|—|—|未|未|未翻訳|
+|005a50667afbf401|Administration.gs:4174|エラー ensureManagedResponseTrigger_|別の運用の回答トリガーが登録されています。|—|—|—|—|未|未|未翻訳|
+|9a9cf76e5f418c6d|Administration.gs:4177|エラー ensureManagedResponseTrigger_|回答トリガーの作成結果を確認してください。Apps Scriptで残った未登録トリガーを確認・削除してから再実行してください。|—|—|—|—|未|未|未翻訳|
+|f7a8952ec6bc9906|Administration.gs:4212|エラー validateAutomationSchedule_|自動実行の時刻設定が不正です。|—|—|—|—|未|未|未翻訳|
+|867f4d6cc58b20db|Administration.gs:4215|エラー validateAutomationSchedule_|時刻は0〜23の整数で入力してください。|—|—|—|—|未|未|未翻訳|
+|bf5ea115cf5952e7|Administration.gs:4218|エラー validateAutomationSchedule_|リマインダーの有効・無効を選択してください。|—|—|—|—|未|未|未翻訳|
+|139e8cd6b7e66485|Administration.gs:4220|エラー validateAutomationSchedule_|時間帯は送信データ準備、送信、リマインダーの順に重ならないよう設定してください。|—|—|—|—|未|未|未翻訳|
+|1a76efc316eb1cce|Administration.gs:4222|エラー validateAutomationSchedule_|通知詳細の設定が不正です。|—|—|—|—|未|未|未翻訳|
+|ce6209e390cf877a|Administration.gs:4234|エラー readAutomationRecord_|自動実行の保存情報を読めません。管理者に確認してください。|—|—|—|—|未|未|未翻訳|
+|78f99b783e879809|Administration.gs:4236|エラー readAutomationRecord_|自動実行の保存情報が不正です。管理者に確認してください。|—|—|—|—|未|未|未翻訳|
+|de98bceab960cf6a|Administration.gs:4271|エラー writeAutomationRecord_|自動実行の保存結果を確認できません。画面を再読込して状態を確認してください。|—|—|—|—|未|未|未翻訳|
+|92714ea707624a79|Administration.gs:4275|エラー writeAutomationRecord_|自動実行の設定を保存できませんでした。画面を再読込して再実行してください。|—|—|—|—|未|未|未翻訳|
+|48935e6b42fce3e0|Administration.gs:4280|エラー assertAutomationRevision_|自動実行の設定が別の操作で変更されました。画面を再読込してください。|—|—|—|—|未|未|未翻訳|
+|cb7a5687d47e9b33|Administration.gs:4285|エラー assertAutomationOwner_|別の管理者が自動実行を管理しています。同じ管理者アカウントで操作してください。|—|—|—|—|未|未|未翻訳|
+|b2d1bd77e3c00023|Administration.gs:4309|エラー reminderRecipients_|通知先メールアドレスを確認してください。|—|—|—|—|未|未|未翻訳|
+|094b6b9abca5a07c|Administration.gs:4341|通知 reminderWarning_|通知先の再確認が必要です。「開始・変更」で反映してください。|—|—|—|—|未|未|未翻訳|
+|80977dd594b065c1|Administration.gs:4343|通知 reminderWarning_|通知トリガーが見つかりません。「開始・変更」で作り直してください。|—|—|—|—|未|未|未翻訳|
+|ee094c9b3f0c75da|Administration.gs:4346|通知 reminderWarning_|通知の送信記録を確認できないため、再送を停止しています。実行履歴と送信済みメールを確認してください。|—|—|—|—|未|未|未翻訳|
+|c3c0b5ce21931fe7|Administration.gs:4348,4349|通知 reminderWarning_|通知の送信結果不明です。同日中の再送を止めています。|—|—|—|—|未|未|未翻訳|
+|06ff94b8582f4bca|Administration.gs:4349|通知 reminderWarning_|通知の実行に失敗しました。|—|—|—|—|未|未|未翻訳|
+|ab36928f790e3e19|Administration.gs:4354|通知 reminderWarning_|直近の通知が未実行です。|—|—|—|—|未|未|未翻訳|
+|c216075a27019079|Administration.gs:4364|文字列 getAutomationStateUnlocked_|実行時刻はAsia/Tokyoの指定した時台です。分単位の定刻は保証されません。|—|—|—|—|未|未|未翻訳|
+|21295c51960537da|Administration.gs:4365|文字列 getAutomationStateUnlocked_|他のアカウントが作成したトリガーは確認できません。管理者を一人に決め、他のアカウントの旧トリガーは各作成者が停止してください。|—|—|—|—|未|未|未翻訳|
+|81dd8f0b32f0ac33|Administration.gs:4367|文字列 getAutomationStateUnlocked_|別の管理者の自動実行設定です。開始・変更・停止はその管理者アカウントで行ってください。|—|—|—|—|未|未|未翻訳|
+|70e64f4942cebfdd|Administration.gs:4369|文字列 getAutomationStateUnlocked_|保存した時間帯と稼働中の時間帯が異なります。「開始・変更」で反映してください。|—|—|—|—|未|未|未翻訳|
+|8c0e7da4ecd2aeac|Administration.gs:4375|文字列 getAutomationStateUnlocked_|旧処理のトリガーが|legacyCount|—|—|—|未|未|未翻訳|
+|d68d8e3ea0f9e035|Administration.gs:4375|文字列 getAutomationStateUnlocked_|件あります。切り替える場合は旧トリガーの置換を確認してください。|legacyCount|—|—|—|未|未|未翻訳|
+|cc9b26ab983e55a0|Administration.gs:4376|文字列 getAutomationStateUnlocked_|無効な管理用トリガーが残っています。実行は抑止されています。開始・変更または停止で削除を再試行できます。|—|—|—|—|未|未|未翻訳|
+|47bc4b798034f298|Administration.gs:4378|文字列 getAutomationStateUnlocked_|稼働予定のトリガーが見つかりません。「開始・変更」で作り直してください。|—|—|—|—|未|未|未翻訳|
+|2c2ccd855a08108b|Administration.gs:4381|文字列 getAutomationStateUnlocked_|最近の実行結果を読み取れませんでした。|—|—|—|—|未|未|未翻訳|
+|b7fc780743474352|Administration.gs:4403|エラー configureAutomation|画面を開いた後に送信設定が変更されました。再読込して内容を確認してください。|—|—|—|—|未|未|未翻訳|
+|4c2737f7b2bb28fe|Administration.gs:4412|エラー configureAutomation|通知の運用先を確認してください。|—|—|—|—|未|未|未翻訳|
+|30534be6aad2229e|Administration.gs:4415|エラー configureAutomation|旧トリガーの置換確認が必要です。対象を確認してから切り替えてください。|—|—|—|—|未|未|未翻訳|
+|0bf5d0d3d94be9f4|Administration.gs:4424|エラー configureAutomation|自動実行トリガーの作成に失敗しました。新しいトリガーは有効化していません。画面を再読込してください。|—|—|—|—|未|未|未翻訳|
+|9724e7713e831c8c|Administration.gs:4429|エラー configureAutomation|旧トリガーを一部削除できませんでした。新しい自動実行は有効化していません。削除済みの旧時間帯は復元できないため、残った旧トリガーを確認して切り替えを再実行してください。|—|—|—|—|未|未|未翻訳|
+|4446ff3a1f4ae5d8|Administration.gs:4440|文字列 configureAutomation|旧トリガーは削除済みで時間帯を復元できません。状態を確認して開始を再実行してください。|message|—|—|—|未|未|未翻訳|
+|6c1d79820d7fb68f|Administration.gs:4466|文字列 stopAutomation|旧トリガーを一部停止できませんでした。旧処理が動く可能性があります。残った旧トリガーを停止してください。|—|—|—|—|未|未|未翻訳|
+|e68139244af39d30|Administration.gs:4473|文字列 automationErrorRowCount_|エラー|—|—|—|—|未|未|未翻訳|
+|de36f97f39cdc0f2|Administration.gs:4484|文字列 recordAutomationRun_|処理が完了しました。処理対象の状態とエラーシートも確認してください。|—|—|—|—|未|未|未翻訳|
+|706bdc283f589702|Administration.gs:4484|文字列 recordAutomationRun_|処理に失敗しました。Apps Scriptの実行履歴とエラーシートを確認してください。|—|—|—|—|未|未|未翻訳|
+|3afc91603f964f1c|Administration.gs:4491|文字列 recordAutomationRun_|送信成功：|sent|—|—|—|未|未|未翻訳|
+|e282d2ca65929154|Administration.gs:4491|文字列 recordAutomationRun_|件、エラー：|errors|—|—|—|未|未|未翻訳|
+|f185d2427b14ca32|Administration.gs:4491|文字列 recordAutomationRun_|件、要確認：|reviews|—|—|—|未|未|未翻訳|
+|3d61117166f263c4|Administration.gs:4491|文字列 recordAutomationRun_|件。送信シートとエラーシートで確認してください。|—|—|—|—|未|未|未翻訳|
+|0ecb4a52135ff56e|Administration.gs:4496|文字列 recordAutomationRun_|定期メールを送信しました。|—|—|—|—|未|未|未翻訳|
+|a3dd893d36d97e45|Administration.gs:4496|文字列 recordAutomationRun_|通知対象なし（0件）。|—|—|—|—|未|未|未翻訳|
+|bf1675306a78a1e9|Administration.gs:4496|文字列 recordAutomationRun_|送信結果不明のため同日中の再送を止めています。|—|—|—|—|未|未|未翻訳|
+|a9a5fb92c4ac9322|Administration.gs:4496|文字列 recordAutomationRun_|通知先の再確認が必要です。自動実行で開始・変更を行ってください。|—|—|—|—|未|未|未翻訳|
+|d52ea9b751d2a041|Administration.gs:4499|文字列 recordAutomationRun_|ロック競合のため未実行です。|—|—|—|—|未|未|未翻訳|
+|6c63c13f1d6d2fca|Administration.gs:4501|文字列 recordAutomationRun_|完了|completed|—|—|—|未|未|未翻訳|
+|a7d7baba28feb181|Administration.gs:4501|文字列 recordAutomationRun_|件、保留|completed, pending|—|—|—|未|未|未翻訳|
+|409c7d456bb86ddb|Administration.gs:4501|文字列 recordAutomationRun_|件、|pending, remainingDeliveryText_|—|—|—|未|未|未翻訳|
+|16b6009d04ef2ffa|Administration.gs:4502|文字列 recordAutomationRun_|当日の準備が未実行です。|—|—|—|—|未|未|未翻訳|
+|1fe4f9fb9fe139cd|Administration.gs:4507|文字列 recordAutomationRun_|エラー記録を確認できませんでした。保守画面で状態を確認してください。|—|—|—|—|未|未|未翻訳|
+|8cc1b99b0fbd7b4b|Administration.gs:4507|文字列 recordAutomationRun_|新しいエラー記録が|errorDelta|—|—|—|未|未|未翻訳|
+|e46cb14cdf6b6c5e|Administration.gs:4507|文字列 recordAutomationRun_|件あります。保守画面で確認してください。|errorDelta|—|—|—|未|未|未翻訳|
+|785946a7432d945a|Administration.gs:4533|文字列 automationRuns_|日付が変わったため当日の再開を停止しました。未着手|—|—|—|—|未|未|未翻訳|
+|d50fbc7823a123de|Administration.gs:4533|文字列 automationRuns_|件。|—|—|—|—|未|未|未翻訳|
+|09154ce479dae542|Administration.gs:4548|エラー scheduleDailyTicket_|日付変更|—|—|—|—|未|未|未翻訳|
+|1f99c33186f0fa44|Administration.gs:4556|文字列 scheduleDailyTicket_|再試行の予約に失敗しました。|—|—|—|—|未|未|未翻訳|
+|52c0f2437f652aca|Administration.gs:4595|画面 runManagedAutomation_|ロック競合のため未実行です。|—|—|—|—|未|未|未翻訳|
+|e47d5b48038cc3cd|Administration.gs:4601|文字列 runManagedAutomation_|再試行の上限です。|—|—|—|—|未|未|未翻訳|
+|371f514eefd5ff61|Administration.gs:4642|文字列 runManagedAutomation_|進捗がないため停止しました。|—|—|—|—|未|未|未翻訳|
+|62040684f0cc1ead|Administration.gs:4643|文字列 runManagedAutomation_|同日の再開上限です。|—|—|—|—|未|未|未翻訳|
+|0fa42fc5ff013255|Administration.gs:4645|文字列 runManagedAutomation_|再開予約に失敗しました。|—|—|—|—|未|未|未翻訳|
+|ac925ce590755261|Administration.gs:4655|文字列 runManagedAutomation_|同じ自動処理が連続して失敗しています。|—|—|—|—|未|未|未翻訳|
 
 ## Setting.html の移行候補（1122件）
 
 |ID|出典|利用場面|原文|変数|日本語修正|英語案|監査版|Neon|Opus|採否|
 |---|---|---|---|---|---|---|---|---|---|---|
-|109eedce84479c2c|Setting.html:396|aria-label|管理メニュー|—|—|—|—|未|未|未翻訳|
-|bb710d142533955a|Setting.html:397|aria-label|設定の手順|—|—|—|—|未|未|未翻訳|
-|ae688e698ef2e8b1|Setting.html:4,396|画面|自動送信の設定と管理|—|—|—|—|未|未|未翻訳|
-|bd59fed4c8b6f93c|Setting.html:396|画面|採点画面|—|—|—|—|未|未|未翻訳|
-|97c6f76da6139ed4|Setting.html:396|画面|運用スプレッドシート|—|—|—|—|未|未|未翻訳|
-|eb01ce50cc5e7f37|Setting.html:396|画面|設定を保存・出力|—|—|—|—|未|未|未翻訳|
-|ef0fd13e9febbea3|Setting.html:396|画面|状態を更新|—|—|—|—|未|未|未翻訳|
-|d877170afe2ed7b0|Setting.html:396,859,2661|画面|閉じる|—|—|—|—|未|未|未翻訳|
-|94ce03a76a42502a|Setting.html:396|画面|設定|—|—|—|—|未|未|未翻訳|
-|e825b1e8bf4f9cb0|Setting.html:396|画面|管理|—|—|—|—|未|未|未翻訳|
-|29ce302d5ded9bd8|Setting.html:396|画面|成績出力|—|—|—|—|未|未|未翻訳|
-|7942e7d5f0ab8cf0|Setting.html:397|画面|セットアップガイド|—|—|—|—|未|未|未翻訳|
-|45a44a97b0267f10|Setting.html:397|画面|途中まででも保存できます。|—|—|—|—|未|未|未翻訳|
-|bc448723894df06f|Setting.html:397|画面|毎日の操作は必要ありません。|—|—|—|—|未|未|未翻訳|
-|9698cce069ffba92|Setting.html:397|画面|設定とシートの状態を読み込んでいます…|—|—|—|—|未|未|未翻訳|
-|99c5e181bf314fc4|Setting.html:398|画面|保存済みの設定を確認しています|—|—|—|—|未|未|未翻訳|
-|acc4244a276f854f|Setting.html:398|画面|Classroom 自動送信|—|—|—|—|未|未|未翻訳|
-|c495f0cbd7f91da3|Setting.html:399|画面|対象と影響を確認しました|—|—|—|—|未|未|未翻訳|
-|3e5d3a2e05e82412|Setting.html:399|画面|キャンセル|—|—|—|—|未|未|未翻訳|
-|2666097d471d80da|Setting.html:399|画面|実行する|—|—|—|—|未|未|未翻訳|
-|b4ef1b8197d45b56|Setting.html:404|画面|シートを準備|—|—|—|—|未|未|未翻訳|
-|9ad0aa4fd1b00161|Setting.html:404|画面|新規作成・JSONの再利用|—|—|—|—|未|未|未翻訳|
-|604367a48a24ae22|Setting.html:405|画面|クラスと生徒|—|—|—|—|未|未|未翻訳|
-|3b50f3ce5d994550|Setting.html:405|画面|対象の選択・名簿の取得|—|—|—|—|未|未|未翻訳|
-|1d2da1a03a360cca|Setting.html:406,587|画面|フォームを準備|—|—|—|—|未|未|未翻訳|
-|9aee8d155b2f1fcc|Setting.html:406|画面|ひな形・クラス別作成|—|—|—|—|未|未|未翻訳|
-|599e10e46e293702|Setting.html:407|画面|列の設定|—|—|—|—|未|未|未翻訳|
-|47f3366e88b8ca81|Setting.html:407|画面|追加・順序・変換|—|—|—|—|未|未|未翻訳|
-|144a5795b4d822d6|Setting.html:408|画面|回答先と通知先|—|—|—|—|未|未|未翻訳|
-|081ec35224aedaed|Setting.html:408|画面|接続状況と定期メール|—|—|—|—|未|未|未翻訳|
-|425e318477bf70ad|Setting.html:409|画面|メッセージ|—|—|—|—|未|未|未翻訳|
-|30fdbc0897a5e01a|Setting.html:409|画面|本文と差し込み|—|—|—|—|未|未|未翻訳|
-|861fd14e2e6308f7|Setting.html:410|画面|資料を投稿|—|—|—|—|未|未|未翻訳|
-|c6bc9f47cffe09fd|Setting.html:410|画面|配布・受付管理|—|—|—|—|未|未|未翻訳|
-|905be970a65f39b5|Setting.html:411|画面|自動実行|—|—|—|—|未|未|未翻訳|
-|acb498c723177cd4|Setting.html:411|画面|日本時間・開始と停止|—|—|—|—|未|未|未翻訳|
-|50e0efff6654dd67|Setting.html:418,574,764|文字列 progressFor|未確認|—|—|—|—|未|未|未翻訳|
-|aa9e7c5d340124eb|Setting.html:421|文字列 visibleProgress|列の設定を再開してください。|—|—|—|—|未|未|未翻訳|
-|38069ec7087c50fa|Setting.html:422|文字列 visibleProgress|最新情報を取得できません。手順を開いて再取得してください。|—|—|—|—|未|未|未翻訳|
-|596777f6dce49bf6|Setting.html:457|文字列 updateTemplatePreview|本文は空です。|—|—|—|—|未|未|未翻訳|
-|0b0339cd870995b2|Setting.html:457|文字列 updateTemplatePreview|プレビューを更新できませんでした。|—|—|—|—|未|未|未翻訳|
-|621907e725732f7e|Setting.html:457,745|文字列 updateTemplatePreview|仕上がりを更新しています…|—|—|—|—|未|未|未翻訳|
-|faa6dc8d3968cea1|Setting.html:459|文字列 updateTemplatePreview|入力に合わせて自動更新します。|—|—|—|—|未|未|未翻訳|
-|dd0064a317ed5830|Setting.html:459|文字列 updateTemplatePreview|プレビューを更新中…|—|—|—|—|未|未|未翻訳|
-|c348902b5147eb70|Setting.html:485|文字列 scheduleTemplatePreview|プレビューを更新できませんでした：|—|—|—|—|未|未|未翻訳|
-|4a243a4e6d16591f|Setting.html:485|文字列 scheduleTemplatePreview|。「プレビューを更新」で再試行できます。|—|—|—|—|未|未|未翻訳|
-|395c3fbd27948d79|Setting.html:492|画面 offerSettingsDownload|設定JSONを保存|—|—|—|—|未|未|未翻訳|
-|ac3c3e6c0ea1eae5|Setting.html:496|文字列 offerSettingsDownload|\n入力中の内容は保持しています。内容を確認して再実行してください。|—|—|—|—|未|未|未翻訳|
-|ea065f274d8829fb|Setting.html:500|動的HTML helpButton|の説明|—|—|—|—|未|未|未翻訳|
-|e32c2831f70c8863|Setting.html:529|文字列 sheetButton|シートを開く|—|—|—|—|未|未|未翻訳|
-|b26442fe2f6b7e36|Setting.html:531|title sheetButton|先に対象シートを作成してください|—|—|—|—|未|未|未翻訳|
-|198111e4ac68a9d2|Setting.html:539|画面 saveFooter|この手順を保存|—|—|—|—|未|未|未翻訳|
-|e23db3b1a7266dbf|Setting.html:539|ヘルプ saveFooter|設定の保存|—|—|—|—|未|未|未翻訳|
-|e8a7f7783afc3c14|Setting.html:539|ヘルプ saveFooter|未完成でも保存できます。|—|—|—|—|未|未|未翻訳|
-|ea77e9fd1b9a1108|Setting.html:539|画面 saveFooter|入力を戻す|—|—|—|—|未|未|未翻訳|
-|18868e560caa358f|Setting.html:542|文字列 headerOptions|管理|—|—|—|—|未|未|未翻訳|
-|10f9d97d1d0a1c54|Setting.html:542,619,1134,1171,2454|文字列 headerOptions|送信状態|—|—|—|—|未|未|未翻訳|
-|46a86a9ef97f4c97|Setting.html:544|動的HTML headerOptions|列を選択|—|—|—|—|未|未|未翻訳|
-|dd679067e049c4ca|Setting.html:544|動的HTML headerOptions|＋ 新規作成…|—|—|—|—|未|未|未翻訳|
-|eafa78b06ee7593f|Setting.html:571|aria-label render|未保存|—|—|—|—|未|未|未翻訳|
-|82de0187401f506f|Setting.html:574|文字列 render|設定済み|—|—|—|—|未|未|未翻訳|
-|5a3dd8566d6ac01f|Setting.html:574|文字列 render|未完了|—|—|—|—|未|未|未翻訳|
-|2fdb3183e7811914|Setting.html:574,764,764,771,772,871,924,2692|文字列 render|要確認|—|—|—|—|未|未|未翻訳|
-|0f26b7f5d330c0f7|Setting.html:574|画面 render|次へ：|steps|—|—|—|未|未|未翻訳|
-|13ceaad80b53873f|Setting.html:577|動的HTML render|設定の復旧が必要です|esc|—|—|—|未|未|未翻訳|
-|f9d01cdbb682cb7c|Setting.html:577|文字列 render|直前の保存を完全に復旧できませんでした。内部設定と設定JSONを確認してください。|—|—|—|—|未|未|未翻訳|
-|f16188faffd32497|Setting.html:577|動的HTML render|自動実行の停止は「自動実行を設定」から行えます。|—|—|—|—|未|未|未翻訳|
-|3b3c78ae15863844|Setting.html:583|画面 renderStep|必要なシートを準備|—|—|—|—|未|未|未翻訳|
-|2a98edd45edef4c3|Setting.html:583|画面 renderStep|前の設定を再利用(JSON)|—|—|—|—|未|未|未翻訳|
-|071a6ad2d8c645b6|Setting.html:584,2772|文字列 renderStep|クラス|—|—|—|—|未|未|未翻訳|
-|90f95e3963125181|Setting.html:584|文字列 renderStep|選択中|—|—|—|—|未|未|未翻訳|
-|8fc647f71746e9c3|Setting.html:584|文字列 renderStep|生徒|—|—|—|—|未|未|未翻訳|
-|da176cd89a262a7e|Setting.html:584|文字列 renderStep|1　クラス一覧を取得|—|—|—|—|未|未|未翻訳|
-|9b68b64f4c87c5cf|Setting.html:584|文字列 renderStep|取得時にクラス名の数字順で整列します。|—|—|—|—|未|未|未翻訳|
-|052a09cd003bb6f7|Setting.html:584|文字列 renderStep|取得・更新|—|—|—|—|未|未|未翻訳|
-|f26ad89718040bf2|Setting.html:584|動的HTML renderStep|2　対象クラスを選択|sheetButton|—|—|—|未|未|未翻訳|
-|fbf913035252cc8c|Setting.html:584|動的HTML renderStep|シートの「同期対象(1)」に 1 を入力|sheetButton|—|—|—|未|未|未翻訳|
-|a2df0800ad44313a|Setting.html:584|文字列 renderStep|クラス一覧を開く|—|—|—|—|未|未|未翻訳|
-|0911fb0198904487|Setting.html:584|文字列 renderStep|3　選んだクラスの生徒を取得|—|—|—|—|未|未|未翻訳|
-|05b19d7cbbb41daf|Setting.html:584|文字列 renderStep|生徒を取得・更新|—|—|—|—|未|未|未翻訳|
-|99a07fc311c9030a|Setting.html:584|動的HTML renderStep|生徒はクラス別・出席番号順（空欄は名前順）で整列します。転退学者は生徒一覧の「除外(1)」に 1 を入力してください。再取得後も除外を保持し、送信・名前補完・成績出力の対象から外します。行を削除しただけの場合は、Classroomに登録が残っていると再取得で戻ります。|sheetButton|—|—|—|未|未|未翻訳|
-|e64ecb9ea96aaf83|Setting.html:584|文字列 renderStep|生徒一覧を確認|—|—|—|—|未|未|未翻訳|
-|2cb74e6b46fd71a5|Setting.html:584|画面 renderStep|選択状態を更新|—|—|—|—|未|未|未翻訳|
-|b62046ef7432bf53|Setting.html:584|動的HTML renderStep|並べ替えは各シート上で行ってください。手編集後は「選択状態を更新」で管理画面へ反映します。生徒の再取得時はNoを連番で振り直します。|—|—|—|—|未|未|未翻訳|
-|743b07f5f10e1fb8|Setting.html:587|ヘルプ renderStep|回答先の接続|—|—|—|—|未|未|未翻訳|
-|3ba6af28d7d6ba82|Setting.html:587|ヘルプ renderStep|未採点・送信待ち・要確認は管理画面で確認します。返却記録の不整合や連続失敗は自動実行した本人にメールで通知します。|—|—|—|—|未|未|未翻訳|
-|84c86719274a5a83|Setting.html:594|ヘルプ renderMapping|回答シートとクラスの対応表|—|—|—|—|未|未|未翻訳|
-|0024fc406850d26e|Setting.html:594|ヘルプ renderMapping|回答の送信先クラスを指定します。フォーム作成時に自動登録され、クラス名を選ぶとcourseIdが自動反映されます。|—|—|—|—|未|未|未翻訳|
-|213d32ee78896add|Setting.html:594|文字列 renderMapping|対応表シートへ|—|—|—|—|未|未|未翻訳|
-|6ab2b055ff0d9048|Setting.html:594|画面 renderMapping|対応表を更新|—|—|—|—|未|未|未翻訳|
-|f7998758aee87934|Setting.html:594|動的HTML renderMapping|クラス追加後や既存行の自動反映を整えるときに更新してください。割り当てとメモは保持します。|—|—|—|—|未|未|未翻訳|
-|87faf3220e08a241|Setting.html:594|文字列 renderMapping|先にフォームを準備して回答先を接続してください。|—|—|—|—|未|未|未翻訳|
-|155f64dccc280969|Setting.html:595|動的HTML renderMapping|クラスの割り当てを確認・変更|card|—|—|—|未|未|未翻訳|
-|38167b9b46e467c4|Setting.html:597|動的HTML sheetHelp|この画面を移動してシートを編集できます。閉じた場合は「自動送信システム」メニューから開き直し、「状態を更新」してください。|—|—|—|—|未|未|未翻訳|
-|1b9a1309da5d5267|Setting.html:601|動的HTML columnMessages|全クラスへの反映が途中です。|button|—|—|—|未|未|未翻訳|
-|bcbf0fe51ea01e50|Setting.html:601,602|画面 columnMessages|列の設定を再開|—|—|—|—|未|未|未翻訳|
-|16a1c2fbcb4602f0|Setting.html:604|動的HTML columnMessages|作成予定（保存時に不足分のみ追加）|map|—|—|—|未|未|未翻訳|
-|df982d98b65f7bd9|Setting.html:604|文字列 columnMessages|クラス）|n|—|—|—|未|未|未翻訳|
-|145a958f4e9bdb44|Setting.html:611|文字列 renderFields|生徒メールの列|—|—|—|—|未|未|未翻訳|
-|c2e19d1398c3e694|Setting.html:611|文字列 renderFields|回答者を名簿と照合します。|—|—|—|—|未|未|未翻訳|
-|3948b6080b76e8bf|Setting.html:612|文字列 renderFields|生徒名の列|—|—|—|—|未|未|未翻訳|
-|b7655465256e1d60|Setting.html:612|文字列 renderFields|取り込んだ回答の名前表示に使います。|—|—|—|—|未|未|未翻訳|
-|bcc643b3ec2fe8dc|Setting.html:613|文字列 renderFields|採点済みを判定する列|—|—|—|—|未|未|未翻訳|
-|8d428fb0cc9bf3d4|Setting.html:613|文字列 renderFields|空でない回答を取り込みます。項目に未登録なら自動で追加します。|—|—|—|—|未|未|未翻訳|
-|48d693b9c9c99503|Setting.html:614|aria-label renderFields|取り込み項目を追加|headerOptions|—|—|—|未|未|未翻訳|
-|70946bf7312b087f|Setting.html:615|ヘルプ renderFields|列の役割|—|—|—|—|未|未|未翻訳|
-|41d8fe043b6ec405|Setting.html:615|ヘルプ renderFields|全クラスで共通の列を使います。保存済みの列名も候補に残します。|—|—|—|—|未|未|未翻訳|
-|3ae852bfbb4659a8|Setting.html:616|画面 renderFields|回答シートから列名候補を取得|—|—|—|—|未|未|未翻訳|
-|6faebe36f5257258|Setting.html:618|文字列 renderFields|列名候補を取得しています…|—|—|—|—|未|未|未翻訳|
-|5e233c3464926b21|Setting.html:619|文字列 renderFields|システム専用列：管理 /|esc|—|—|—|未|未|未翻訳|
-|05eef081850751cc|Setting.html:619|文字列 renderFields|（自動作成・列名変更不可）　本文の保存列：|esc|—|—|—|未|未|未翻訳|
-|0652387c9092fd32|Setting.html:619,935|文字列 renderFields|返信本文|—|—|—|—|未|未|未翻訳|
-|f25e2d9ac071731d|Setting.html:619|動的HTML renderFields|（固定）|—|—|—|—|未|未|未翻訳|
-|c1bbf76a2d14c246|Setting.html:620|ヘルプ renderFields|各列のメッセージへの取り込みルール|—|—|—|—|未|未|未翻訳|
-|0d91ee8d3d586f7d|Setting.html:620|ヘルプ renderFields|最下行で既存の列を選ぶか「新規作成」で列名を入力します。差し込み名は半角英数字とアンダースコアで指定します。同名の既存列と回答・採点値・入力規則は保持します。× は取り込みの解除だけで、作成済みの列と回答は残ります。|—|—|—|—|未|未|未翻訳|
-|2dca30b69e36f8cd|Setting.html:621|動的HTML renderFields|最下行で項目を追加できます。左端をドラッグして並べ替えると、保存時に全クラスの追加列がこの順に並びます。フォームの質問順は変わりません。|—|—|—|—|未|未|未翻訳|
-|d4ee9b7f9586c7d1|Setting.html:622|aria-label renderFields|列の取り込みルール|map|—|—|—|未|未|未翻訳|
-|073eedd8f1bdcdf8|Setting.html:622|動的HTML renderFields|回答シートの列名|map|—|—|—|未|未|未翻訳|
-|45af3e3efa8669a3|Setting.html:622|動的HTML renderFields|差し込み名|map|—|—|—|未|未|未翻訳|
-|54ad8bf7198387b7|Setting.html:622|動的HTML renderFields|値の扱い|map|—|—|—|未|未|未翻訳|
-|3484e4bba9deb719|Setting.html:625|文字列 gradeExample|元の評価値|—|—|—|—|未|未|未翻訳|
-|34e01e15fa64a2b0|Setting.html:627|文字列 scaleSummary|/ ほか|—|—|—|—|未|未|未翻訳|
-|ea51e254519fde46|Setting.html:627,854|文字列 scaleSummary|件|—|—|—|—|未|未|未翻訳|
-|4aba769b3d91e462|Setting.html:627|文字列 scaleSummary|変換表は未設定です|—|—|—|—|未|未|未翻訳|
-|47a5edd928958a3f|Setting.html:630|動的HTML gradeRows|元の値|index, prefix|—|—|—|未|未|未翻訳|
-|17849e534bab02f4|Setting.html:630|動的HTML gradeRows|表示する値|index, prefix|—|—|—|未|未|未翻訳|
-|374cb9ce96488491|Setting.html:630,751,2661,2688|画面 gradeRows|削除|—|—|—|—|未|未|未翻訳|
-|aad3d70d4ccc5086|Setting.html:634|動的HTML renderGradeScale|共通の変換表（継承する項目用）：|esc|—|—|—|未|未|未翻訳|
-|61ad5dbdaeb92529|Setting.html:634|ヘルプ renderGradeScale|共通の変換表|—|—|—|—|未|未|未翻訳|
-|d414475a0233c919|Setting.html:634|ヘルプ renderGradeScale|一致しない値はそのまま使用。数値の 5・05・+5.0 は同じ値です。|—|—|—|—|未|未|未翻訳|
-|0693c312be72c085|Setting.html:634,639|画面 renderGradeScale|＋ 変換を追加|—|—|—|—|未|未|未翻訳|
-|ac9944b00a3efeb4|Setting.html:639|動的HTML renderFieldScale|評価の変換：|esc|—|—|—|未|未|未翻訳|
-|9f9f9ec13967f26b|Setting.html:639|文字列 renderFieldScale|（共通）|—|—|—|—|未|未|未翻訳|
-|e6981039b0f31945|Setting.html:639|文字列 renderFieldScale|共通の変換表を使う|—|—|—|—|未|未|未翻訳|
-|0b6e39a5b3a1ad92|Setting.html:639|文字列 renderFieldScale|この項目専用に変更|—|—|—|—|未|未|未翻訳|
-|2dde6b8993460c69|Setting.html:639|ヘルプ renderFieldScale|項目別の評価変換|—|—|—|—|未|未|未翻訳|
-|a3c6c653d3dd86fd|Setting.html:639|ヘルプ renderFieldScale|下の共通の変換表を使います。専用に変更すると、項目ごとに編集できます。|—|—|—|—|未|未|未翻訳|
-|cd95463ea7465a7f|Setting.html:645|aria-label fieldCard|新しい列名|id, esc|—|—|—|未|未|未翻訳|
-|0ff672756f3a3de0|Setting.html:645|placeholder fieldCard|新しい列名|id, esc|—|—|—|未|未|未翻訳|
-|c35b45c9bf9cabd9|Setting.html:645|動的HTML fieldCard|作成予定|—|—|—|—|未|未|未翻訳|
-|a46f3e3c8642d39e|Setting.html:647|文字列 fieldCard|文字（そのまま）|—|—|—|—|未|未|未翻訳|
-|631b01e944e5c524|Setting.html:647|文字列 fieldCard|日付|—|—|—|—|未|未|未翻訳|
-|6ae86c24905f036e|Setting.html:647|文字列 fieldCard|評価（段階に変換）|—|—|—|—|未|未|未翻訳|
-|4a71e59121366efb|Setting.html:649|aria-label fieldCard|項目|—|—|—|—|未|未|未翻訳|
-|2fd6298af4e0a116|Setting.html:649|title fieldCard|ドラッグまたは上下キーで移動|—|—|—|—|未|未|未翻訳|
-|1c3a887e82a42a9c|Setting.html:649|動的HTML fieldCard|を移動|—|—|—|—|未|未|未翻訳|
-|5125bc0f92ab3acc|Setting.html:650|動的HTML fieldCard|回答シートの列名|id, source|—|—|—|未|未|未翻訳|
-|a696230227982afe|Setting.html:651|aria-label fieldCard|差し込み名|prefix, esc|—|—|—|未|未|未翻訳|
-|c291ca7d92a86b25|Setting.html:651|placeholder fieldCard|例：feedback|—|—|—|—|未|未|未翻訳|
-|9bf764c98f868021|Setting.html:652|aria-label fieldCard|値の扱い|map|—|—|—|未|未|未翻訳|
-|0121105104e6aa65|Setting.html:653|aria-label fieldCard|項目|index|—|—|—|未|未|未翻訳|
-|3b01e2c88fc05331|Setting.html:653|動的HTML fieldCard|を取り込みから外す|—|—|—|—|未|未|未翻訳|
-|6787dfe2b326504e|Setting.html:654|動的HTML fieldCard|クラスで不足しています。質問名を選び直すか、追加列なら「新規作成」を選んでください。|missing|—|—|—|未|未|未翻訳|
-|59c0a0e06bc46261|Setting.html:742|画面 tokenItems|生徒の名前|—|—|—|—|未|未|未翻訳|
-|e6b07d2dc62c55e3|Setting.html:742|文字列 tokenItems|生徒一覧・名前|—|—|—|—|未|未|未翻訳|
-|36b833e02c104964|Setting.html:742|文字列 tokenItems|山田 はな|—|—|—|—|未|未|未翻訳|
-|93453cdf72c98c02|Setting.html:742|画面 tokenItems|クラス名|—|—|—|—|未|未|未翻訳|
-|7033c716e817de6a|Setting.html:742|文字列 tokenItems|生徒一覧・クラス名|—|—|—|—|未|未|未翻訳|
-|b64826c6822efa7b|Setting.html:742|文字列 tokenItems|1年A組|—|—|—|—|未|未|未翻訳|
-|bd9f6d4a01608784|Setting.html:742|画面 tokenItems|ClassroomのコースID|—|—|—|—|未|未|未翻訳|
-|f63a9e8e3e11431d|Setting.html:742|文字列 tokenItems|生徒一覧・コースID|—|—|—|—|未|未|未翻訳|
-|0b3a3d96602ac68a|Setting.html:742|画面 tokenItems|送信の通し番号|—|—|—|—|未|未|未翻訳|
-|8cb1b1a481d7d670|Setting.html:742|文字列 tokenItems|送信シート・No|—|—|—|—|未|未|未翻訳|
-|32d2b5ea502b14b3|Setting.html:742|文字列 tokenItems|取り込み項目|—|—|—|—|未|未|未翻訳|
-|2bfae96f0f4a822d|Setting.html:742|文字列 tokenItems|回答シート・|sourceHeader|—|—|—|未|未|未翻訳|
-|c834a93d25475552|Setting.html:742|文字列 tokenItems|確認用の値|—|—|—|—|未|未|未翻訳|
-|3e7448a28056bc0f|Setting.html:745|ヘルプ renderTemplate|生徒に送る本文|—|—|—|—|未|未|未翻訳|
-|8a228eab4b2b7ca7|Setting.html:745|ヘルプ renderTemplate|候補から {student_name} などを挿入できます。値が空の項目は対応する行が省略されます。|student_name|—|—|—|未|未|未翻訳|
-|7da1d6386a2809e9|Setting.html:745|placeholder renderTemplate|ここに本文を入力してください|esc|—|—|—|未|未|未翻訳|
-|6c416ac76ece8109|Setting.html:745|動的HTML renderTemplate|入力に合わせて仕上がりを自動更新します。|button|—|—|—|未|未|未翻訳|
-|a54035c9ca5d2014|Setting.html:745|画面 renderTemplate|プレビューを更新|—|—|—|—|未|未|未翻訳|
-|8786adee90d6bb2a|Setting.html:745|ヘルプ renderTemplate|差し込み候補|—|—|—|—|未|未|未翻訳|
-|b33dda576dbb4cf8|Setting.html:745|ヘルプ renderTemplate|候補を押すと、本文のカーソル位置に挿入します。|—|—|—|—|未|未|未翻訳|
-|a68b02c8aae3c780|Setting.html:745|ヘルプ renderTemplate|差し込み名：{|key|—|—|—|未|未|未翻訳|
-|8c86233b476a4a89|Setting.html:745|ヘルプ renderTemplate|}\n取得元：|key, source|—|—|—|未|未|未翻訳|
-|2155fcc128b69099|Setting.html:745|ヘルプ renderTemplate|\n例：|source, example|—|—|—|未|未|未翻訳|
-|44a8fc318e6eebff|Setting.html:745|動的HTML renderTemplate|仕上がりの確認|—|—|—|—|未|未|未翻訳|
-|1193e6c5bc767e98|Setting.html:745|動的HTML renderTemplate|架空のデータ・送信しません|—|—|—|—|未|未|未翻訳|
-|b04b914ed88645ea|Setting.html:745|動的HTML renderTemplate|入力に合わせて自動更新します。|saveFooter|—|—|—|未|未|未翻訳|
-|39af9f37a0bc5ceb|Setting.html:750|動的HTML renderRecipients|定期メールの通知先（任意）|—|—|—|—|未|未|未翻訳|
-|95a2e25c25088b55|Setting.html:750|動的HTML renderRecipients|ご自身のメールアドレスを登録し、自動実行で通知を開始・変更してください。|—|—|—|—|未|未|未翻訳|
-|f147f6f85ec2d067|Setting.html:751|aria-label renderRecipients|通知先|—|—|—|—|未|未|未翻訳|
-|e9b0664a8dfd586d|Setting.html:752|画面 renderRecipients|宛先を追加|—|—|—|—|未|未|未翻訳|
-|dd17c23e67c8a53e|Setting.html:756|ヘルプ renderAutomation|毎日の時間帯|—|—|—|—|未|未|未翻訳|
-|75fcc01063400d77|Setting.html:756|ヘルプ renderAutomation|日本時間。指定した1時間の間に実行（分単位の定刻指定ではありません）|—|—|—|—|未|未|未翻訳|
-|80d23b0d05d77bfc|Setting.html:756,812|文字列 renderAutomation|稼働状況を確認|—|—|—|—|未|未|未翻訳|
-|425f8408e169154b|Setting.html:756,812|文字列 renderAutomation|自動実行中|—|—|—|—|未|未|未翻訳|
-|dd0e4da16a03df3b|Setting.html:756,760|文字列 renderAutomation|停止中|—|—|—|—|未|未|未翻訳|
-|50870c9fd009827c|Setting.html:756|文字列 renderAutomation|① 送信データを準備|—|—|—|—|未|未|未翻訳|
-|74405533b0d65357|Setting.html:756|文字列 renderAutomation|② 生徒に送信|—|—|—|—|未|未|未翻訳|
-|ba6503db5cd594ae|Setting.html:756|文字列 renderAutomation|③ 定期メール|—|—|—|—|未|未|未翻訳|
-|c8ffed75df4ddfec|Setting.html:757|動的HTML renderAutomation|定期メールを送る|—|—|—|—|未|未|未翻訳|
-|14f35e5629b2b1cf|Setting.html:758|動的HTML renderAutomation|エラーの種類と対処を載せる|—|—|—|—|未|未|未翻訳|
-|e44d7ca5ee0bd708|Setting.html:759|動的HTML renderAutomation|通知先|esc|—|—|—|未|未|未翻訳|
-|84cb4e8d03102d4a|Setting.html:759|文字列 renderAutomation|未登録|—|—|—|—|未|未|未翻訳|
-|68eec21f839aff05|Setting.html:760|動的HTML renderAutomation|稼働中の通知|—|—|—|—|未|未|未翻訳|
-|4be770d28c0d97f8|Setting.html:760|文字列 renderAutomation|時台|—|—|—|—|未|未|未翻訳|
-|486a9986536c82b3|Setting.html:761|動的HTML renderAutomation|開始するには、手順1〜5を完了してください。各手順の状態を確認できます。|—|—|—|—|未|未|未翻訳|
-|4cabac3798224ee0|Setting.html:761|文字列 renderAutomation|時間帯を変更して更新|—|—|—|—|未|未|未翻訳|
-|bef43b27dc9c413e|Setting.html:761|文字列 renderAutomation|自動実行を開始|—|—|—|—|未|未|未翻訳|
-|060815529a8fb42e|Setting.html:761|画面 renderAutomation|自動実行を停止|—|—|—|—|未|未|未翻訳|
-|9d06306863acee16|Setting.html:761|画面 renderAutomation|時間帯の入力を戻す|—|—|—|—|未|未|未翻訳|
-|fd78ebff687de862|Setting.html:761|動的HTML renderAutomation|以前の処理のトリガーが|Number|—|—|—|未|未|未翻訳|
-|06ed3b39dcaf2f02|Setting.html:761|動的HTML renderAutomation|件あります。開始・停止時に対象を確認します。|—|—|—|—|未|未|未翻訳|
-|e1e13b92e32de566|Setting.html:761|ヘルプ renderAutomation|トリガーの管理|—|—|—|—|未|未|未翻訳|
-|bccfbd04a7750e2b|Setting.html:761|ヘルプ renderAutomation|このアカウントの管理対象トリガーだけを操作します。別の管理者のトリガーは表示できません。管理者を1人に決めて運用してください。|—|—|—|—|未|未|未翻訳|
-|8ab7fd3e86a48fd3|Setting.html:761|動的HTML renderAutomation|自動実行の補足（|length|—|—|—|未|未|未翻訳|
-|b701e179e9d4e49e|Setting.html:761|動的HTML renderAutomation|件）|length, map|—|—|—|未|未|未翻訳|
-|ad56708098b11f03|Setting.html:761,783|動的HTML renderAutomation|直近の実行|renderLastRuns|—|—|—|未|未|未翻訳|
-|bfd88c3bebc20caf|Setting.html:764|文字列 renderLastRuns|送信データ準備|—|—|—|—|未|未|未翻訳|
-|e7a4ca2837c9e15b|Setting.html:764|文字列 renderLastRuns|送信|—|—|—|—|未|未|未翻訳|
-|e112bb4889f8436c|Setting.html:764|文字列 renderLastRuns|通知|—|—|—|—|未|未|未翻訳|
-|0adbc766699a9395|Setting.html:764,2394|文字列 renderLastRuns|完了|—|—|—|—|未|未|未翻訳|
-|61520abc7960b80b|Setting.html:764|文字列 renderLastRuns|失敗|—|—|—|—|未|未|未翻訳|
-|180354984e214e8f|Setting.html:764|文字列 renderLastRuns|送信済み|—|—|—|—|未|未|未翻訳|
-|adecdf6efc90a9df|Setting.html:764|文字列 renderLastRuns|対象なし|—|—|—|—|未|未|未翻訳|
-|f1f14948a9460ea0|Setting.html:764|文字列 renderLastRuns|送信結果不明|—|—|—|—|未|未|未翻訳|
-|317783b5635bf5ed|Setting.html:764|文字列 renderLastRuns|再確認待ち|—|—|—|—|未|未|未翻訳|
-|6b597ef03e43d40b|Setting.html:764|文字列 renderLastRuns|未実行|—|—|—|—|未|未|未翻訳|
-|fa4895b97dc08239|Setting.html:764|文字列 renderLastRuns|継続待ち|—|—|—|—|未|未|未翻訳|
-|47d3c5a19eb99b96|Setting.html:764|文字列 renderLastRuns|· 所要時間|—|—|—|—|未|未|未翻訳|
-|9a444883041b19d2|Setting.html:764|文字列 renderLastRuns|秒|—|—|—|—|未|未|未翻訳|
-|26adbc9e6cd56a02|Setting.html:764|動的HTML renderLastRuns|まだ実行記録はありません。|—|—|—|—|未|未|未翻訳|
-|f94c0e2b4aafb5bc|Setting.html:770|文字列 renderDiagnostics|今回の確認範囲では問題なし|—|—|—|—|未|未|未翻訳|
-|c57359e4e5f9408d|Setting.html:770|文字列 renderDiagnostics|確認が必要|—|—|—|—|未|未|未翻訳|
-|1e66bdac5da7cb25|Setting.html:770|文字列 renderDiagnostics|問題があります|—|—|—|—|未|未|未翻訳|
-|c08118900b69a3b1|Setting.html:770|文字列 renderDiagnostics|確認結果|—|—|—|—|未|未|未翻訳|
-|e26a707ef418500a|Setting.html:771|文字列 renderDiagnostics|参照元|—|—|—|—|未|未|未翻訳|
-|df38348dae3b0bec|Setting.html:771,2772|文字列 renderDiagnostics|対象シート|—|—|—|—|未|未|未翻訳|
-|7c3c92d36a371374|Setting.html:771|文字列 renderDiagnostics|処理候補|—|—|—|—|未|未|未翻訳|
-|8d42349700f64b46|Setting.html:771,775|文字列 renderDiagnostics|本文確認|—|—|—|—|未|未|未翻訳|
-|5d728026c78a7fc4|Setting.html:771|文字列 renderDiagnostics|対象外|—|—|—|—|未|未|未翻訳|
-|01da8f430cc30462|Setting.html:772|文字列 renderDiagnostics|確認済み|—|—|—|—|未|未|未翻訳|
-|a01a1d8b5b66d961|Setting.html:772|文字列 renderDiagnostics|問題あり|—|—|—|—|未|未|未翻訳|
-|b116dcdf9173c5d7|Setting.html:772|文字列 renderDiagnostics|確認|—|—|—|—|未|未|未翻訳|
-|051ca56f50b0e517|Setting.html:772|動的HTML renderDiagnostics|次にすること：|esc|—|—|—|未|未|未翻訳|
-|a2fbf0942ae584e1|Setting.html:773|動的HTML renderDiagnostics|確認件数が上限に達しました。結果は一部のデータに限られます。未確認のデータが残っています。|—|—|—|—|未|未|未翻訳|
-|154b467142ec3d41|Setting.html:775|動的HTML renderDiagnostics|宛先と本文の確認例|—|—|—|—|未|未|未翻訳|
-|46652b682fb8006b|Setting.html:775|動的HTML renderDiagnostics|実データ・最大10件|—|—|—|—|未|未|未翻訳|
-|28a15e24a0226247|Setting.html:775|文字列 renderDiagnostics|名前未設定|—|—|—|—|未|未|未翻訳|
-|6b56bfcb0773f937|Setting.html:775|文字列 renderDiagnostics|クラス未設定|—|—|—|—|未|未|未翻訳|
-|e8fe8397d9d465f9|Setting.html:775|動的HTML renderDiagnostics|宛先|esc|—|—|—|未|未|未翻訳|
-|3f09852b65294fec|Setting.html:775,775,1316,1322,2771|文字列 renderDiagnostics|未設定|—|—|—|—|未|未|未翻訳|
-|9433f1805fcff322|Setting.html:775|動的HTML renderDiagnostics|コースID|esc|—|—|—|未|未|未翻訳|
-|2bac438e5144a4bf|Setting.html:775|動的HTML renderDiagnostics|参照元|esc|—|—|—|未|未|未翻訳|
-|d88d9c3ce5b14ef6|Setting.html:775|動的HTML renderDiagnostics|行目|—|—|—|—|未|未|未翻訳|
-|14fefb5c311a0044|Setting.html:775,871,924|文字列 renderDiagnostics|送信待ち|—|—|—|—|未|未|未翻訳|
-|9168a470ad5a9ca1|Setting.html:775|文字列 renderDiagnostics|送信シートに保存されている本文です。|—|—|—|—|未|未|未翻訳|
-|605ca4b9c6b63705|Setting.html:775|文字列 renderDiagnostics|現在の設定で確認用に生成した本文です。|—|—|—|—|未|未|未翻訳|
-|f2130977b7e30c69|Setting.html:775,1987|文字列 renderDiagnostics|（本文なし）|—|—|—|—|未|未|未翻訳|
-|34cc967e7b634a11|Setting.html:775|動的HTML renderDiagnostics|表示できる本文はありません。上の確認結果をご覧ください。|—|—|—|—|未|未|未翻訳|
-|0688ec396d299f93|Setting.html:777|動的HTML renderDiagnostics|送信前の診断|helpButton|—|—|—|未|未|未翻訳|
-|6e752cbfb089a1c7|Setting.html:777|ヘルプ renderDiagnostics|送信前の診断|—|—|—|—|未|未|未翻訳|
-|9f71a18bd5e90d94|Setting.html:777|ヘルプ renderDiagnostics|実データを読み取り専用で確認します。\n診断時点のデータを確認する機能です。Google Classroomへの投稿権限や、今後の送信成功を保証するものではありません。設定やデータを変更したら、再度診断してください。|—|—|—|—|未|未|未翻訳|
-|358c35a88956a02b|Setting.html:777|画面 renderDiagnostics|保存済み設定で診断する|—|—|—|—|未|未|未翻訳|
-|1dc5acf084af05c1|Setting.html:777|動的HTML renderDiagnostics|診断結果を表示|result|—|—|—|未|未|未翻訳|
-|4b7c672078db7828|Setting.html:783|動的HTML renderHealth|運用の状態|—|—|—|—|未|未|未翻訳|
-|bd86695424529e62|Setting.html:783,1783,2768|動的HTML renderHealth|件|—|—|—|—|未|未|未翻訳|
-|3a16c67ebae15a9c|Setting.html:783|動的HTML renderHealth|原因・次にすること|esc|—|—|—|未|未|未翻訳|
-|a430c298eb596a26|Setting.html:783|文字列 renderHealth|シートを確認|—|—|—|—|未|未|未翻訳|
-|69f2c7cc77dd6db7|Setting.html:783|文字列 renderHealth|設定・送信シート・直近の実行に問題はありません。|—|—|—|—|未|未|未翻訳|
-|9f401012afad5b61|Setting.html:783|文字列 renderHealth|状態を更新し、エラーと直近の実行を確認してください。|—|—|—|—|未|未|未翻訳|
-|b9824b79d42282b7|Setting.html:783|動的HTML renderHealth|過去のエラー履歴|map|—|—|—|未|未|未翻訳|
-|5b24f749ad1427d3|Setting.html:783|文字列 renderHealth|件 ·|esc|—|—|—|未|未|未翻訳|
-|8e1eb9c98d2d507c|Setting.html:783|文字列 renderHealth|履歴を確認|—|—|—|—|未|未|未翻訳|
-|10459bd3e3ebce45|Setting.html:790|エラー renderHealth|診断中に設定が変更されました。状態を更新して再診断してください。|—|—|—|—|未|未|未翻訳|
-|93d172163ac7ee54|Setting.html:791|文字列 renderHealth|診断が完了しました。確認範囲と本文をご確認ください。|—|—|—|—|未|未|未翻訳|
-|7eb1b54d7f53a6c0|Setting.html:791|文字列 renderHealth|診断が完了しました。確認結果の「次にすること」をご確認ください。|—|—|—|—|未|未|未翻訳|
-|964edcf6caf548c5|Setting.html:797,1109|動的HTML maintenanceSheetLinks|スプレッドシートを開く|—|—|—|—|未|未|未翻訳|
-|54e5ac42c0bf28e2|Setting.html:797|画面 maintenanceSheetLinks|スプレッドシート未接続|—|—|—|—|未|未|未翻訳|
-|168b1e5eea09cbe2|Setting.html:812|文字列 renderReturnOverview|自動実行停止中|—|—|—|—|未|未|未翻訳|
-|9d7c0a5371cfd330|Setting.html:812|文字列 renderReturnOverview|自動実行の状態不明|—|—|—|—|未|未|未翻訳|
-|c0eaf92d95f2d2fd|Setting.html:814|画面 renderReturnOverview|自動実行の設定|—|—|—|—|未|未|未翻訳|
-|c3dc19d3b5b1a796|Setting.html:814,2651,2741|画面 renderReturnOverview|情報更新|—|—|—|—|未|未|未翻訳|
-|568b465ea1f5a5e1|Setting.html:813|動的HTML renderReturnOverview|返却状況|—|—|—|—|未|未|未翻訳|
-|75447b656ee32b25|Setting.html:815|動的HTML renderReturnOverview|返却状況を集計しています…|top|—|—|—|未|未|未翻訳|
-|e0b45a01941b802e|Setting.html:816|文字列 renderReturnOverview|情報更新で最新の返却状況を確認してください。|—|—|—|—|未|未|未翻訳|
-|f2adddd49eac7074|Setting.html:823|文字列 renderReturnOverview|投稿結果を確認してください|—|—|—|—|未|未|未翻訳|
-|e68a6d50e640c48f|Setting.html:823|文字列 renderReturnOverview|確認が必要です|—|—|—|—|未|未|未翻訳|
-|e2b80a3cca2ce0c3|Setting.html:823|文字列 renderReturnOverview|正常に稼働しています|—|—|—|—|未|未|未翻訳|
-|dbd163fbd7b6091a|Setting.html:824|文字列 renderReturnOverview|対象の送信行は自動で再送しません。|—|—|—|—|未|未|未翻訳|
-|0c9636cee4bcf993|Setting.html:824|文字列 renderReturnOverview|クラスの内訳から原因を確認してください。|—|—|—|—|未|未|未翻訳|
-|f7fb90eb02104eb9|Setting.html:825|文字列 renderReturnOverview|自動実行の設定を確認してください。|—|—|—|—|未|未|未翻訳|
-|079f38179229781f|Setting.html:825|文字列 renderReturnOverview|メンテナンスで実行結果を確認してください。|—|—|—|—|未|未|未翻訳|
-|97a6b455aab4b43f|Setting.html:825|文字列 renderReturnOverview|手動で対応する問題はありません。|—|—|—|—|未|未|未翻訳|
-|0bc3642bbe78ea13|Setting.html:826|文字列 renderReturnOverview|毎日　{value}時台|value|—|—|—|未|未|未翻訳|
-|0d9eaefecb83c647|Setting.html:829|画面 renderReturnOverview|実行履歴|—|—|—|—|未|未|未翻訳|
-|613454bbc267cb3b|Setting.html:829|動的HTML renderReturnOverview|送信準備|—|—|—|—|未|未|未翻訳|
-|20de233a5e2712cb|Setting.html:829|動的HTML renderReturnOverview|個別返却|—|—|—|—|未|未|未翻訳|
-|e193e87f580dd64b|Setting.html:830|文字列 renderReturnOverview|投稿結果不明|—|—|—|—|未|未|未翻訳|
-|0a66aa20e751bfb0|Setting.html:830|文字列 renderReturnOverview|投稿IDの照合待ち|—|—|—|—|未|未|未翻訳|
-|92be8d1f84c94e0f|Setting.html:830|文字列 renderReturnOverview|投稿済み・記録を確認|—|—|—|—|未|未|未翻訳|
-|335532c62b885844|Setting.html:830|文字列 renderReturnOverview|送信エラー|—|—|—|—|未|未|未翻訳|
-|c8a2f13c739c10a7|Setting.html:830|文字列 renderReturnOverview|記録の不整合|—|—|—|—|未|未|未翻訳|
-|ca6ef88b69303492|Setting.html:830|文字列 renderReturnOverview|送信先・元回答を確認|—|—|—|—|未|未|未翻訳|
-|c482bcdbfddcc6c8|Setting.html:832|画面 renderReturnOverview|投稿を確認 →|—|—|—|—|未|未|未翻訳|
-|b735054285aae23a|Setting.html:832|文字列 renderReturnOverview|送信シートへ|—|—|—|—|未|未|未翻訳|
-|232b0477eda7babc|Setting.html:838|文字列 renderReturnOverview|送信シートと|—|—|—|—|未|未|未翻訳|
-|0ce4889b3fb162af|Setting.html:838|動的HTML renderReturnOverview|{action} {count}件|action, count|—|—|—|未|未|未翻訳|
-|45ea783555848970|Setting.html:838|画面 renderReturnOverview|内訳を見る|—|—|—|—|未|未|未翻訳|
-|b48290a3359f724e|Setting.html:839|動的HTML renderReturnOverview|元回答のない問題|Number|—|—|—|未|未|未翻訳|
-|0319ceb4cb815b84|Setting.html:839|動的HTML renderReturnOverview|件。送信記録を確認してください。|—|—|—|—|未|未|未翻訳|
-|98d631a849890e99|Setting.html:840|動的HTML renderReturnOverview|確認が必要な送信記録　{length}件|length|—|—|—|未|未|未翻訳|
-|444cf4a1fd6732de|Setting.html:845|動的HTML renderReturnOverview|{value}　{action}　送信シート {row}行|action, row, value|—|—|—|未|未|未翻訳|
-|03ba53b0bb0960fd|Setting.html:845|動的HTML renderReturnOverview|まだ復旧履歴はありません。|—|—|—|—|未|未|未翻訳|
-|2e1d19c122d8e8b8|Setting.html:841|動的HTML renderReturnOverview|クラス別の返却状況|—|—|—|—|未|未|未翻訳|
-|086a13e8bd5615a7|Setting.html:842|動的HTML renderReturnOverview|クラス・回答タブ|—|—|—|—|未|未|未翻訳|
-|15c4b11637deb65f|Setting.html:842|動的HTML renderReturnOverview|未採点|—|—|—|—|未|未|未翻訳|
-|24b503aa48277b2e|Setting.html:842|動的HTML renderReturnOverview|送信待ち|—|—|—|—|未|未|未翻訳|
-|d7bfdb6c0758ad53|Setting.html:842|動的HTML renderReturnOverview|返却済み|—|—|—|—|未|未|未翻訳|
-|4b723abca913e071|Setting.html:842,1720|動的HTML renderReturnOverview|要確認|—|—|—|—|未|未|未翻訳|
-|2d40533b6ab5f566|Setting.html:843|動的HTML renderReturnOverview|合計|—|—|—|—|未|未|未翻訳|
-|eec4ecfa0d1b5be9|Setting.html:844|動的HTML renderReturnOverview|対応・自動修復の履歴|—|—|—|—|未|未|未翻訳|
-|f966b85d8b6d1f8b|Setting.html:849|動的HTML renderMaintenance|メンテナンス|—|—|—|—|未|未|未翻訳|
-|bd4616a8dc6444fc|Setting.html:850|画面 renderMaintenance|投稿IDを再照合|—|—|—|—|未|未|未翻訳|
-|d836bc73e8ff055e|Setting.html:850,854,873|文字列 renderMaintenance|送信シート|—|—|—|—|未|未|未翻訳|
-|14b5e6862db1ff6a|Setting.html:850,873|文字列 renderMaintenance|エラー履歴|—|—|—|—|未|未|未翻訳|
-|40ca58b2ddc87a22|Setting.html:850|画面 renderMaintenance|フォームの受付・資料投稿|—|—|—|—|未|未|未翻訳|
-|d30748aa9885035d|Setting.html:851|動的HTML renderMaintenance|再照合は記録の修復だけを行います。Classroomへの投稿はありません。|renderHealth|—|—|—|未|未|未翻訳|
-|59ba35cbb7e4288c|Setting.html:853|動的HTML renderMaintenance|一括操作・旧データの移行|renderBulkReturn|—|—|—|未|未|未翻訳|
-|a3e770d16ff68554|Setting.html:854|動的HTML renderMaintenance|データのクリア|—|—|—|—|未|未|未翻訳|
-|5ad6325ee1703271|Setting.html:854|文字列 renderMaintenance|旧評価データ（移行元）|—|—|—|—|未|未|未翻訳|
-|c119a6c6d1e8256b|Setting.html:854|文字列 renderMaintenance|行 · 未移行|count|—|—|—|未|未|未翻訳|
-|1ec3c1ae50cd86b1|Setting.html:854|文字列 renderMaintenance|件。移行前にクリアしないでください。|—|—|—|—|未|未|未翻訳|
-|99924fbf3942e022|Setting.html:854,854,854|文字列 renderMaintenance|クリア|—|—|—|—|未|未|未翻訳|
-|acece11a92c4ec9a|Setting.html:854|文字列 renderMaintenance|行 · 未送信|count|—|—|—|未|未|未翻訳|
-|d04277bfd79149cb|Setting.html:854|文字列 renderMaintenance|件 · 確認待ち|count|—|—|—|未|未|未翻訳|
-|d807f297b665c66d|Setting.html:854|文字列 renderMaintenance|エラーログ|—|—|—|—|未|未|未翻訳|
-|5f44c54a214117ac|Setting.html:854|文字列 renderMaintenance|行|—|—|—|—|未|未|未翻訳|
-|4676f985dc3cf6d0|Setting.html:867|文字列 showReturnDialog|自動実行の履歴|—|—|—|—|未|未|未翻訳|
-|279c5cebfd05343f|Setting.html:871|文字列 showReturnDialog|未採点|—|—|—|—|未|未|未翻訳|
-|82b658947a2902ff|Setting.html:871|文字列 showReturnDialog|返却済み|—|—|—|—|未|未|未翻訳|
-|7e4c22ab90f6186a|Setting.html:872|動的HTML showReturnDialog|{action}　{count}件|action, count|—|—|—|未|未|未翻訳|
-|24998b8b041e2e24|Setting.html:872|動的HTML showReturnDialog|確認が必要な回答はありません。|—|—|—|—|未|未|未翻訳|
-|ea4f4b912405d511|Setting.html:878|文字列 showReturnDialog|投稿結果の確認|—|—|—|—|未|未|未翻訳|
-|483751f24f00f895|Setting.html:880|文字列 showReturnDialog|投稿IDがあります。保留にすると次回の定時送信で再照合します。|—|—|—|—|未|未|未翻訳|
-|1db77621eba561c9|Setting.html:879|動的HTML showReturnDialog|送信予定だった内容|—|—|—|—|未|未|未翻訳|
-|ceceac33a0a0e336|Setting.html:879|動的HTML showReturnDialog|{name}さんへ(個別メッセージ)\n\n{body}|body, name|—|—|—|未|未|未翻訳|
-|0fa38bcea8c9ac78|Setting.html:880|動的HTML showReturnDialog|{value}Classroomで宛先と本文を確認してください。不明な場合は保留にできます。|value|—|—|—|未|未|未翻訳|
-|c60e7affb2d96906|Setting.html:881|動的HTML showReturnDialog|Classroomで確認 ↗|—|—|—|—|未|未|未翻訳|
-|c38f5dd0e4c0e0ef|Setting.html:882|画面 showReturnDialog|保留にする|—|—|—|—|未|未|未翻訳|
-|c39b197a7dd6b8bc|Setting.html:882|画面 showReturnDialog|全件の投稿IDを再照合|—|—|—|—|未|未|未翻訳|
-|8c7ea94fd72634f5|Setting.html:882|画面 showReturnDialog|投稿済み・記録だけ直す|—|—|—|—|未|未|未翻訳|
-|1b51c161915ffb31|Setting.html:883|画面 showReturnDialog|未投稿・再送へ進む|—|—|—|—|未|未|未翻訳|
-|40d16fe74bddb175|Setting.html:888|画面 showReturnDialog|Classroomのホームで確認 ↗|—|—|—|—|未|未|未翻訳|
-|7b4810a562b2cd5c|Setting.html:897|文字列 showReturnDialog|未投稿を確認した場合だけ実行してください。ほかの生徒には送信しません。|—|—|—|—|未|未|未翻訳|
-|6984435f1dbee59e|Setting.html:897|文字列 showReturnDialog|送信済みとして記録します。生徒への再送はありません。|—|—|—|—|未|未|未翻訳|
-|3c7634bc0742e0dc|Setting.html:898|文字列 showReturnDialog|この1件を再送しますか？|—|—|—|—|未|未|未翻訳|
-|804bac1fb7e72628|Setting.html:898|文字列 showReturnDialog|投稿済みとして記録しますか？|—|—|—|—|未|未|未翻訳|
-|5e70a81d9f1bc653|Setting.html:898|文字列 showReturnDialog|この1件だけ再送|—|—|—|—|未|未|未翻訳|
-|e83ba18d215648bd|Setting.html:898|文字列 showReturnDialog|送信済みにする|—|—|—|—|未|未|未翻訳|
-|8ad44c07c7bf65da|Setting.html:906|画面 showReturnDialog|復旧結果を確認できませんでした。情報更新してから状態を確認してください。|message|—|—|—|未|未|未翻訳|
-|7790874b6b871477|Setting.html:909|文字列 showReturnDialog|画面の更新に失敗しました。情報更新してください。|message|—|—|—|未|未|未翻訳|
-|3c6fef9ada6607a7|Setting.html:914|画面 renderSettings|全部まとめて（引っ越し用）|—|—|—|—|未|未|未翻訳|
-|a58b23cedd2b44dc|Setting.html:914|文字列 renderSettings|管理設定・採点設定・採点テンプレパックを1ファイルにまとめます。読み込みでは3種類とも置き換えます。|—|—|—|—|未|未|未翻訳|
-|735228259b68d5d7|Setting.html:915|画面 renderSettings|管理設定|—|—|—|—|未|未|未翻訳|
-|04d4b8308a5c3b84|Setting.html:915|文字列 renderSettings|取り込み項目・返信本文・採点済みの判定列・自動実行の希望時刻を保存します。読み込みでは管理設定を置き換えます。|—|—|—|—|未|未|未翻訳|
-|3945ff51e3134ce2|Setting.html:916|画面 renderSettings|採点設定|—|—|—|—|未|未|未翻訳|
-|cfecbb63b051ec20|Setting.html:916|文字列 renderSettings|表示列・得点列・講評列・テンプレートの選択を保存します。読み込みでは採点設定を置き換えます。テンプレート本体は含みません。|—|—|—|—|未|未|未翻訳|
-|027f7308a7236dde|Setting.html:917|画面 renderSettings|採点テンプレパック|—|—|—|—|未|未|未翻訳|
-|7f6b397ae7272287|Setting.html:917|文字列 renderSettings|テンプレートの条件・講評文・出力ごとの表示・各枠の入力制限を保存します。読み込みでは追加し、同名のテンプレートがある場合は取り込みません。|—|—|—|—|未|未|未翻訳|
-|a4a243f5f6b342c1|Setting.html:921|動的HTML renderSettings|設定を保存・出力|button|—|—|—|未|未|未翻訳|
-|3b1cf303ec5f5bdf|Setting.html:921|画面 renderSettings|前の画面に戻る|—|—|—|—|未|未|未翻訳|
-|c79576d16dd73173|Setting.html:921|ヘルプ renderSettings|編集中の設定|—|—|—|—|未|未|未翻訳|
-|555f5f45309a9bb9|Setting.html:921|ヘルプ renderSettings|フォーム・項目・本文をまとめて保存|—|—|—|—|未|未|未翻訳|
-|0538c53813700d37|Setting.html:921|画面 renderSettings|変更を保存|—|—|—|—|未|未|未翻訳|
-|d83b2a9764ca808a|Setting.html:921|動的HTML renderSettings|時間帯の入力は未確定です。ここで保存しても自動実行は変わりません。|button|—|—|—|未|未|未翻訳|
-|6ee2e9e83f700fbe|Setting.html:921|画面 renderSettings|自動実行で時間帯を確定|—|—|—|—|未|未|未翻訳|
-|6f7df66ae8796058|Setting.html:921|動的HTML renderSettings|書き出しは保存済みの内容が対象です。管理・採点・テンプレ編集の各画面で変更を保存してください。時間帯は自動実行画面で確定します。|helpHeading|—|—|—|未|未|未翻訳|
-|7a16efc574221997|Setting.html:921|ヘルプ renderSettings|JSONの入出力|—|—|—|—|未|未|未翻訳|
-|0c0818d4e2d7d758|Setting.html:921|ヘルプ renderSettings|名簿・送信履歴・自動実行の有効状態に加え、回答・採点結果・フォーム受付終了予約も含みません。|—|—|—|—|未|未|未翻訳|
-|1f99141e2c2e3d31|Setting.html:921|動的HTML renderSettings|名簿・回答・採点結果・送信履歴の移行はスプレッドシート側で行ってください。|map|—|—|—|未|未|未翻訳|
-|62e1beb98766bb73|Setting.html:921|動的HTML renderSettings|出力|map|—|—|—|未|未|未翻訳|
-|e271f3dc1fb92e39|Setting.html:921|動的HTML renderSettings|出力する種類|map|—|—|—|未|未|未翻訳|
-|b14b48a8412eb187|Setting.html:921|動的HTML renderSettings|ひな形フォームのURLを含める|—|—|—|—|未|未|未翻訳|
-|3fe812cdf9bce201|Setting.html:921|動的HTML renderSettings|通知先メールを含める|button|—|—|—|未|未|未翻訳|
-|5fbeecd5408b36be|Setting.html:921,2661|画面 renderSettings|JSONを書き出す|—|—|—|—|未|未|未翻訳|
-|030ea83a4dcd9cdc|Setting.html:921|動的HTML renderSettings|入力|—|—|—|—|未|未|未翻訳|
-|c0f23f4d83e93924|Setting.html:921|動的HTML renderSettings|読み込むJSONファイル|—|—|—|—|未|未|未翻訳|
-|a6c347cb28e531e0|Setting.html:921|動的HTML renderSettings|種類はファイルの内容から自動判定します。内容を確認してから適用してください。|—|—|—|—|未|未|未翻訳|
-|05949bf0a6ab65c4|Setting.html:921|動的HTML renderSettings|判定結果：|esc|—|—|—|未|未|未翻訳|
-|1ac82d0c109f1af0|Setting.html:921,2661|画面 renderSettings|確認した設定を適用|—|—|—|—|未|未|未翻訳|
-|c5f4bafd7c7db847|Setting.html:921|画面 renderSettings|読み込みを取り消す|—|—|—|—|未|未|未翻訳|
-|825705b9178ba85c|Setting.html:923|ヘルプ renderLegacyMigration|旧評価データの移行|—|—|—|—|未|未|未翻訳|
-|d2097450c84609dd|Setting.html:923|ヘルプ renderLegacyMigration|「送信データを準備」で、旧取り込み値を優先して引き継ぎます。旧シートは確認用に残ります。|—|—|—|—|未|未|未翻訳|
-|d8c14e6e54463d60|Setting.html:923|動的HTML renderLegacyMigration|未移行|count|—|—|—|未|未|未翻訳|
-|9ee6247fe478115d|Setting.html:923|動的HTML renderLegacyMigration|件|sheetButton|—|—|—|未|未|未翻訳|
-|da4607bd4a9b9c31|Setting.html:923|文字列 renderLegacyMigration|旧評価データを確認|—|—|—|—|未|未|未翻訳|
-|26d07c2d4951b854|Setting.html:924|文字列 renderBulkReturn|送信データ|—|—|—|—|未|未|未翻訳|
-|d8cea10078b78afa|Setting.html:924|文字列 renderBulkReturn|1　送信データを準備|—|—|—|—|未|未|未翻訳|
-|f09c6baa97e60551|Setting.html:924|文字列 renderBulkReturn|採点済みの回答 → 返信本文と宛先を送信シートに保存|—|—|—|—|未|未|未翻訳|
-|1e20e090a7eb457a|Setting.html:924,2461|文字列 renderBulkReturn|準備する|—|—|—|—|未|未|未翻訳|
-|de2136b916e85e9d|Setting.html:924|文字列 renderBulkReturn|2　生徒に送信|—|—|—|—|未|未|未翻訳|
-|68edf49078cdd42c|Setting.html:924|文字列 renderBulkReturn|保存済みの未送信本文 → Classroom|—|—|—|—|未|未|未翻訳|
-|9520fa0f993be979|Setting.html:924|文字列 renderBulkReturn|送信内容を確認|—|—|—|—|未|未|未翻訳|
-|cce62253601205cd|Setting.html:924|動的HTML renderBulkReturn|準備後の採点・テンプレート変更で、保存済みの本文は自動更新されません。|renderLegacyMigration|—|—|—|未|未|未翻訳|
-|97a871c5c4697e4b|Setting.html:949,1437,1450|文字列 updateDirtyStatus|資料を投稿|—|—|—|—|未|未|未翻訳|
-|1e50f8d40b04734f|Setting.html:949|文字列 updateDirtyStatus|未保存：|join|—|—|—|未|未|未翻訳|
-|bcb1f49d9af22864|Setting.html:949|文字列 updateDirtyStatus|（画面の切り替え・状態の更新でも入力を保持）|—|—|—|—|未|未|未翻訳|
-|505ff693d90b0ac0|Setting.html:949|文字列 updateDirtyStatus|保存済みの設定を表示しています|—|—|—|—|未|未|未翻訳|
-|50471b0f450ee97e|Setting.html:950|画面 requireSaved|先に未保存の手順を保存するか「入力を戻す」を選んでください：|map|—|—|—|未|未|未翻訳|
-|e8c3218cb18321cd|Setting.html:950|文字列 requireSaved|\n入力内容は保持しています。|—|—|—|—|未|未|未翻訳|
-|6564f3f92bd5ff08|Setting.html:963|文字列 requireSaved|現在の設定を取得できませんでした。「状態を更新」で再試行してください。自動実行の停止はできます。|—|—|—|—|未|未|未翻訳|
-|c62d76846cc9c1fa|Setting.html:981|エラー requireSaved|回答列を確認できません。候補を再取得してください。|—|—|—|—|未|未|未翻訳|
-|6dd783b728d437a8|Setting.html:982|エラー requireSaved|先に列の設定を再開してください。|—|—|—|—|未|未|未翻訳|
-|1e55bc609c61e4fd|Setting.html:985|エラー requireSaved|新しい列名を入力してください。|—|—|—|—|未|未|未翻訳|
-|854c0068e49cbdeb|Setting.html:991|文字列 requireSaved|追加する列を確認|—|—|—|—|未|未|未翻訳|
-|cd67822fe5ae9ca3|Setting.html:991|文字列 requireSaved|全|count|—|—|—|未|未|未翻訳|
-|36b3c6584988a356|Setting.html:991|文字列 requireSaved|クラスの不足分を追加します。|count|—|—|—|未|未|未翻訳|
-|03277491ebae617f|Setting.html:991|文字列 requireSaved|今後作成するフォームの回答タブに追加します。|—|—|—|—|未|未|未翻訳|
-|f525bfb791dc0124|Setting.html:991|文字列 requireSaved|既存の回答と採点値は保持します。|—|—|—|—|未|未|未翻訳|
-|de24df17998dc656|Setting.html:991,2324|文字列 requireSaved|保存する|—|—|—|—|未|未|未翻訳|
-|79a1a83403ac36bc|Setting.html:1001|文字列 requireSaved|設定を保存しました。|—|—|—|—|未|未|未翻訳|
-|64e2d307def35a8a|Setting.html:1001|文字列 requireSaved|時間帯の入力は保持しています。|—|—|—|—|未|未|未翻訳|
-|074926c9803420d7|Setting.html:1015|文字列 requireSaved|時間帯は「自動実行」で確定してください。入力は保持しています。|—|—|—|—|未|未|未翻訳|
-|9874e9e6d1d194be|Setting.html:1015|文字列 requireSaved|保存する変更はありません。|—|—|—|—|未|未|未翻訳|
-|d36f6c469c35fe34|Setting.html:1017|画面 requireSaved|外部で設定が変更されています。各手順の入力を確認し、競合を解消してから保存してください。入力は保持しています。|—|—|—|—|未|未|未翻訳|
-|4c9b403ebe327ef6|Setting.html:1022|文字列 confirmAction|実行する|—|—|—|—|未|未|未翻訳|
-|68558649a1d02fdb|Setting.html:1027|文字列 actionSummary|送信先：送信シートの生徒（Classroom）\n未送信：|count|—|—|—|未|未|未翻訳|
-|fc41f37a56de7cf8|Setting.html:1027|文字列 actionSummary|件\n送信確認待ち：|count|—|—|—|未|未|未翻訳|
-|849161cf8f0bdecf|Setting.html:1027|文字列 actionSummary|件（自動再送しません）\n送信後のメッセージは取り消せません。先に送信シートの本文と宛先をご確認ください。|—|—|—|—|未|未|未翻訳|
-|73d2e8f46feed94a|Setting.html:1029|文字列 actionSummary|対象：評価データ|count|—|—|—|未|未|未翻訳|
-|83d67740ab510b0f|Setting.html:1029|文字列 actionSummary|行\nデータ行を削除します。元のフォーム回答と送信シートは残ります。削除は元に戻せません。|—|—|—|—|未|未|未翻訳|
-|604fd4c4054c3757|Setting.html:1030|文字列 actionSummary|対象：送信シート|count|—|—|—|未|未|未翻訳|
-|ca0926a662b5aec7|Setting.html:1030|文字列 actionSummary|行\n未送信|count|—|—|—|未|未|未翻訳|
-|98c50406e096c250|Setting.html:1030|文字列 actionSummary|件、送信確認待ち|count|—|—|—|未|未|未翻訳|
-|028b0484437d3ba8|Setting.html:1030|文字列 actionSummary|件を含む送信記録を削除します。\n削除は元に戻せません。送信状況と必要な記録を保存してから実行してください。|—|—|—|—|未|未|未翻訳|
-|b3fa7af56f19d80a|Setting.html:1031|文字列 actionSummary|対象：エラーシート|count|—|—|—|未|未|未翻訳|
-|de112b5c3839a362|Setting.html:1031|文字列 actionSummary|行\nエラーログを削除します。原因そのものは解消されません。削除は元に戻せません。|—|—|—|—|未|未|未翻訳|
-|4ea92f95988349fd|Setting.html:1038|文字列 actionSummary|生徒への送信|—|—|—|—|未|未|未翻訳|
-|0294cdeaee995a6c|Setting.html:1038|文字列 actionSummary|評価データの削除|—|—|—|—|未|未|未翻訳|
-|a3b92e1681d87ddc|Setting.html:1038|文字列 actionSummary|送信シートの削除|—|—|—|—|未|未|未翻訳|
-|4e47905cd096c302|Setting.html:1038|文字列 actionSummary|エラーログの削除|—|—|—|—|未|未|未翻訳|
-|a8834f52bfc783f7|Setting.html:1041|文字列 actionSummary|処理が完了しました。|—|—|—|—|未|未|未翻訳|
-|ac453778fb15e20e|Setting.html:1045|画面 actionSummary|自動実行の開始には手順1〜5の完了が必要です。|—|—|—|—|未|未|未翻訳|
-|07642aabbaff2262|Setting.html:1048|画面 actionSummary|回答先と通知先で通知先を登録してください。|—|—|—|—|未|未|未翻訳|
-|aee2b3deeb9fee67|Setting.html:1049|画面 actionSummary|準備、送信、通知の順に時間帯を設定してください。|—|—|—|—|未|未|未翻訳|
-|5974e1c3c4be38df|Setting.html:1050|文字列 actionSummary|このアカウントが作成した管理対象の自動実行を停止します。\n|—|—|—|—|未|未|未翻訳|
-|8dd328caf51d7cf4|Setting.html:1050,1050|文字列 actionSummary|以前の処理のトリガー|legacyCount|—|—|—|未|未|未翻訳|
-|590ae9dc8cc09d9e|Setting.html:1050|文字列 actionSummary|件も削除します。\n|legacyCount|—|—|—|未|未|未翻訳|
-|7674d1319726d4c6|Setting.html:1050|文字列 actionSummary|他の用途や別アカウントのトリガーは対象外です。|—|—|—|—|未|未|未翻訳|
-|b83463519792e4da|Setting.html:1050|文字列 actionSummary|毎日・日本時間\n送信データの準備：|importHour|—|—|—|未|未|未翻訳|
-|40534b10aa7b4e18|Setting.html:1050|文字列 actionSummary|時台\n生徒への送信：|importHour, deliveryHour|—|—|—|未|未|未翻訳|
-|002249195ca44c6f|Setting.html:1050|文字列 actionSummary|時台\n|deliveryHour|—|—|—|未|未|未翻訳|
-|15ba01b65ff4feef|Setting.html:1050|文字列 actionSummary|定期メール：|reminderHour|—|—|—|未|未|未翻訳|
-|9b08480c8db2b940|Setting.html:1050|文字列 actionSummary|時台|reminderHour, join|—|—|—|未|未|未翻訳|
-|e5ac525c26179722|Setting.html:1050|文字列 actionSummary|定期メール：オフ\n|—|—|—|—|未|未|未翻訳|
-|c0ca09ae0ce44afe|Setting.html:1050|文字列 actionSummary|件を削除して切り替えます。\n|legacyCount|—|—|—|未|未|未翻訳|
-|0309e71a0028aec7|Setting.html:1050|文字列 actionSummary|開始後は生徒へ自動的に送信されます。|—|—|—|—|未|未|未翻訳|
-|b0a8d282e4ee6998|Setting.html:1051|文字列 actionSummary|自動実行を停止する|—|—|—|—|未|未|未翻訳|
-|89ee362213a228ac|Setting.html:1051|文字列 actionSummary|自動実行の時間帯を変更する|—|—|—|—|未|未|未翻訳|
-|74b4cdb967b9b6a7|Setting.html:1051|文字列 actionSummary|自動実行を開始する|—|—|—|—|未|未|未翻訳|
-|bcdaf9d7fa3d6d46|Setting.html:1051|文字列 actionSummary|停止する|—|—|—|—|未|未|未翻訳|
-|90541f09b3e799f5|Setting.html:1051|文字列 actionSummary|開始・更新する|—|—|—|—|未|未|未翻訳|
-|5e77fe97e9f000a9|Setting.html:1057|画面 actionSummary|自動実行を設定しました。|—|—|—|—|未|未|未翻訳|
-|f3887146d7f38b17|Setting.html:1059|文字列 actionSummary|管理対象の自動実行は停止しましたが、以前の処理のトリガーが残っています。自動実行画面の注意事項を確認してください。|—|—|—|—|未|未|未翻訳|
-|015a0b470870ff69|Setting.html:1059|文字列 actionSummary|自動実行を停止しました。|—|—|—|—|未|未|未翻訳|
-|a8c14c90482ca8ee|Setting.html:1062|文字列 actionSummary|\nただし、停止後の画面更新に失敗しました。「状態を更新」で再取得してください。\n|message, String|—|—|—|未|未|未翻訳|
-|a80416e8309e5c93|Setting.html:1065|文字列 profileSummary|\n\n確認事項：\n|join|—|—|—|未|未|未翻訳|
-|2e5e3635e26511f1|Setting.html:1066|画面 profileSummary|設定ファイルは|—|—|—|—|未|未|未翻訳|
-|4ab011b7303ca573|Setting.html:1066|文字列 profileSummary|以下のJSONを選んでください。|—|—|—|—|未|未|未翻訳|
-|33764cd6aabc2e28|Setting.html:1066|画面 profileSummary|読み込んだ設定の内容を確認してください。まだ適用していません。|—|—|—|—|未|未|未翻訳|
-|f57b3146df23657f|Setting.html:1067|文字列 profileSummary|読み込んだ設定を適用する|—|—|—|—|未|未|未翻訳|
-|1585b05c2a212093|Setting.html:1067|文字列 profileSummary|適用する|—|—|—|—|未|未|未翻訳|
-|7d5caff48c7e4ff6|Setting.html:1067|文字列 profileSummary|設定を適用しました。|—|—|—|—|未|未|未翻訳|
-|767508f79138f623|Setting.html:1067|画面 profileSummary|設定は適用しましたが、画面の更新に失敗しました。「状態を更新」で再取得してください。\n|String|—|—|—|未|未|未翻訳|
-|a08907e6e6a311d6|Setting.html:1074|文字列 profileSummary|未保存の入力があります|—|—|—|—|未|未|未翻訳|
-|ded6db450a5a1405|Setting.html:1074|文字列 profileSummary|画面を閉じると、未保存の入力は失われます。\n保存する場合はキャンセルして、各手順の保存ボタンを押してください。|—|—|—|—|未|未|未翻訳|
-|4564b9bef6b6a840|Setting.html:1074|文字列 profileSummary|保存せず閉じる|—|—|—|—|未|未|未翻訳|
-|7b1f5e7fe33ff626|Setting.html:1074|画面 profileSummary|このブラウザーのタブを閉じてください。|—|—|—|—|未|未|未翻訳|
-|f8d8851785c88b56|Setting.html:1075|文字列 profileSummary|状態を更新しました。未保存の入力は保持しています。外部で設定が変わった場合、保存時に競合をお知らせします。|—|—|—|—|未|未|未翻訳|
-|24892c3e63b5f971|Setting.html:1075|文字列 profileSummary|最新の状態を読み込みました。|—|—|—|—|未|未|未翻訳|
-|7c33d612ee9752e3|Setting.html:1076|画面 profileSummary|列名候補は保存済みの参照元から取得します。先に「回答先」を保存してください。|—|—|—|—|未|未|未翻訳|
-|deb91d9cf2a4e708|Setting.html:1076|文字列 profileSummary|件の列名候補を取得しました。|length|—|—|—|未|未|未翻訳|
-|0acff4dcfb6ba82b|Setting.html:1088|画面 profileSummary|全クラスの列設定を完了しました。|—|—|—|—|未|未|未翻訳|
-|6d77ab1817e7edc8|Setting.html:1093|画面 profileSummary|設定ファイルを書き出しました。自動で保存されない場合はリンクから保存してください。|—|—|—|—|未|未|未翻訳|
-|0ea9a130cb33dcaf|Setting.html:1107|文字列 profileSummary|この手順の入力を戻す|—|—|—|—|未|未|未翻訳|
-|5c644aaecc146afa|Setting.html:1107|文字列 profileSummary|未保存の「|find|—|—|—|未|未|未翻訳|
-|f65dcd3efeac6181|Setting.html:1107|文字列 profileSummary|」の入力を破棄し、最後に読み込んだ設定に戻します。|title|—|—|—|未|未|未翻訳|
-|6d6ccf3c1201c353|Setting.html:1107|文字列 profileSummary|入力を戻す|—|—|—|—|未|未|未翻訳|
-|1a2b89af933372d2|Setting.html:1107|画面 profileSummary|この手順の入力を戻しました。|—|—|—|—|未|未|未翻訳|
-|80f8b19bdfd12376|Setting.html:1109|文字列 profileSummary|シートを開きました。|—|—|—|—|未|未|未翻訳|
-|3faad52e02bb94eb|Setting.html:1109|文字列 profileSummary|\nシートを編集したら「状態を更新」を押してください。入力中の内容は保持しています。|—|—|—|—|未|未|未翻訳|
-|40d4a3f95a9d6b22|Setting.html:1128|placeholder renderWebWelcome|例：化学・1学期中間|button|—|—|—|未|未|未翻訳|
-|60d9557ac61adc95|Setting.html:1128|動的HTML renderWebWelcome|運用をはじめる|button|—|—|—|未|未|未翻訳|
-|c043bab9170d9b17|Setting.html:1128|動的HTML renderWebWelcome|この管理画面用のスプレッドシートを作成します。|button|—|—|—|未|未|未翻訳|
-|fff70ba45d912439|Setting.html:1128|動的HTML renderWebWelcome|運用名|button|—|—|—|未|未|未翻訳|
-|85d1d073fb62f5cf|Setting.html:1128|画面 renderWebWelcome|スプレッドシートを作成|—|—|—|—|未|未|未翻訳|
-|a6f919238b007947|Setting.html:1128|動的HTML renderWebWelcome|既存のturretスプシがある場合は、そのメニューの「管理画面を開く」を先に実行してください。|—|—|—|—|未|未|未翻訳|
-|91fd15f568584398|Setting.html:1128|動的HTML renderWebWelcome|独立GASから新規作成する場合は1プロジェクト1運用です。次期間は別GASへ5ファイルを配置し、設定JSONを再利用します。|—|—|—|—|未|未|未翻訳|
-|51b357d8c9f9f1dc|Setting.html:1134,1134,1188,1242,1472|文字列 defaultFormDraft|{class_label} 授業の振り返り|class_label|—|—|—|未|未|未翻訳|
-|403850863b45c504|Setting.html:1134|文字列 defaultFormDraft|フォーム回答|—|—|—|—|未|未|未翻訳|
-|984ca7c76e34eab1|Setting.html:1134|文字列 defaultFormDraft|メールアドレス|—|—|—|—|未|未|未翻訳|
-|a409bcbd165e35ea|Setting.html:1134|文字列 defaultFormDraft|名前|—|—|—|—|未|未|未翻訳|
-|c2f770a779592ca3|Setting.html:1159|動的HTML renderFormSettingsEditor|の短い表記|esc|—|—|—|未|未|未翻訳|
-|8c353d1b4d2eb062|Setting.html:1161|動的HTML renderFormSettingsEditor|設定を編集：|esc|—|—|—|未|未|未翻訳|
-|4a66915743cb7b38|Setting.html:1161|動的HTML renderFormSettingsEditor|保存済み設定を読み込みました。変更した項目だけを、選択したフォームへ反映します。各クラスの変更していない設定は保持します。|field|—|—|—|未|未|未翻訳|
-|761c93bbb1fe935d|Setting.html:1161|文字列 renderFormSettingsEditor|フォーム名（{class_label} は短い表記）|class_label|—|—|—|未|未|未翻訳|
-|f4a716f38cd311a9|Setting.html:1161|文字列 renderFormSettingsEditor|回答許可ドメイン（@なし）|—|—|—|—|未|未|未翻訳|
-|bbc10e6b55e48f03|Setting.html:1161|文字列 renderFormSettingsEditor|個別に許可するメール|—|—|—|—|未|未|未翻訳|
-|b8bdb56b23cdd5c6|Setting.html:1161|動的HTML renderFormSettingsEditor|クラスの短い表記を編集|labels|—|—|—|未|未|未翻訳|
-|6b65d9a510dc08d3|Setting.html:1161|動的HTML renderFormSettingsEditor|フォーム名と資料タイトルへ反映します。回答タブ名は返却履歴を保持するため変更しません。|labels|—|—|—|未|未|未翻訳|
-|9951cb8b725e771b|Setting.html:1161|動的HTML renderFormSettingsEditor|ひな形・保存先・回答列の設定|labels, esc|—|—|—|未|未|未翻訳|
-|d34eb292a99eaa75|Setting.html:1161|動的HTML renderFormSettingsEditor|ひな形：|labels, esc|—|—|—|未|未|未翻訳|
-|b0e80b44acdf0c87|Setting.html:1161|動的HTML renderFormSettingsEditor|保存先：|esc|—|—|—|未|未|未翻訳|
-|bafcca5fb6a695f7|Setting.html:1161|動的HTML renderFormSettingsEditor|メール列：|esc|—|—|—|未|未|未翻訳|
-|fd2e46945df2a64b|Setting.html:1161|文字列 renderFormSettingsEditor|／ 名前列：|esc|—|—|—|未|未|未翻訳|
-|7c665439dc8f10ee|Setting.html:1161|動的HTML renderFormSettingsEditor|これらは作成時の設定です。設問はひな形を編集して「ひな形から更新」、評価・コメント列は専用の手順で追加できます。|targets|—|—|—|未|未|未翻訳|
-|494fec24d5980467|Setting.html:1161|動的HTML renderFormSettingsEditor|変更を適用するフォーム|targets|—|—|—|未|未|未翻訳|
-|dd39f8c6cdb4d2e0|Setting.html:1161|動的HTML renderFormSettingsEditor|投稿タイトルと投稿文は「資料を投稿」で保存してください。公開状態・予約日時・回答・採点結果は保持します。回答許可先を変更する場合は受付を一時停止し、完了後に元の状態へ戻します。|targets, button|—|—|—|未|未|未翻訳|
-|60ebf618d4f3634f|Setting.html:1161|画面 renderFormSettingsEditor|変更内容を確認して保存|—|—|—|—|未|未|未翻訳|
-|d3697a0f5694ba75|Setting.html:1161|画面 renderFormSettingsEditor|編集を取り消す|—|—|—|—|未|未|未翻訳|
-|2ba2b7331bf0c210|Setting.html:1179|動的HTML templateFormInput|ひな形を編集|—|—|—|—|未|未|未翻訳|
-|e6355d0c2a32026f|Setting.html:1180|画面 templateFormInput|保存済み設定を読み込む|—|—|—|—|未|未|未翻訳|
-|5f2093d3f4ad7d7e|Setting.html:1181|ヘルプ templateFormInput|ひな形フォームURL|—|—|—|—|未|未|未翻訳|
-|83b0ba121fbed95d|Setting.html:1181|ヘルプ templateFormInput|このスプレッドシートと同じフォルダに、必須の「授業の日付」を入れたひな形を作成し、URLを自動入力します。その他の設問を追加し、メール収集はフォーム側で必ず「確認済み」に設定してください。|—|—|—|—|未|未|未翻訳|
-|5bec5fbed7bd7d4f|Setting.html:1181|画面 templateFormInput|ひな形フォームを新規作成|—|—|—|—|未|未|未翻訳|
-|fb707315dcf4bdae|Setting.html:1181|動的HTML templateFormInput|ひな形の「設定 → 回答 → メールアドレスを収集する」を「確認済み」に設定した|helpButton|—|—|—|未|未|未翻訳|
-|878bc0151a7ad096|Setting.html:1181|ヘルプ templateFormInput|メール収集の確認|—|—|—|—|未|未|未翻訳|
-|bfec8ec010e602c1|Setting.html:1181|ヘルプ templateFormInput|メール収集の有効・無効は自動確認します。収集方式は自動判定できないため、フォーム画面で確認してください。|—|—|—|—|未|未|未翻訳|
-|3fd2e81234e7f706|Setting.html:1204|エラー materialSettingsChanges|新しいトピック名を入力してください。|—|—|—|—|未|未|未翻訳|
-|ce80ff3468012059|Setting.html:1205|エラー materialSettingsChanges|トピック名は100文字以内で指定してください。|—|—|—|—|未|未|未翻訳|
-|109ff0e7073e9540|Setting.html:1212|文字列 materialTopicSummary|変更しない（既存のまま）|—|—|—|—|未|未|未翻訳|
-|409bdd951cf0165d|Setting.html:1213|文字列 materialTopicSummary|トピック：|—|—|—|—|未|未|未翻訳|
-|2d494e6f9ec38354|Setting.html:1214|文字列 materialTopicSummary|（なし・登録済みのトピックを解除）|—|—|—|—|未|未|未翻訳|
-|bc1e1fb9711e2f1c|Setting.html:1262|文字列 individualMaterialSettings|トピックを取得できませんでした：|—|—|—|—|未|未|未翻訳|
-|da5a911fa00f9522|Setting.html:1266|文字列 missingMaterialTopicsSummary|\n\n同名トピックがないクラス：\n|map|—|—|—|未|未|未翻訳|
-|df38a49e4b0d9eef|Setting.html:1266|文字列 missingMaterialTopicsSummary|\n上記のクラスに同名トピックを作成して反映します。|—|—|—|—|未|未|未翻訳|
-|c67d4c66badb2aa2|Setting.html:1269|文字列 remoteMaterialDifferencesSummary|Classroom の資料|—|—|—|—|未|未|未翻訳|
-|33c25e7d2cd89c8b|Setting.html:1270|文字列 remoteMaterialDifferencesSummary|\n\nClassroom側の文面の差分：\n|join|—|—|—|未|未|未翻訳|
-|b99e92281d93c94a|Setting.html:1274,1297|文字列 batchMaterialSaveStatus|保存済み|—|—|—|—|未|未|未翻訳|
-|3233df8108b9ad2a|Setting.html:1274|文字列 batchMaterialSaveStatus|未保存|—|—|—|—|未|未|未翻訳|
-|51f6db61bae9930e|Setting.html:1279|画面 requireMaterialSettings|先に対象のクラスを選択して「設定を保存」を押してください：|map|—|—|—|未|未|未翻訳|
-|50df0f96947221b1|Setting.html:1294|文字列 updateMaterialSettingsControls|：このボタンは投稿タイトル・投稿文・トピックだけを保存します。|—|—|—|—|未|未|未翻訳|
-|1f01c3e1af9f7fbd|Setting.html:1297|文字列 updateMaterialSettingsControls|未保存：保存してから投稿してください。|—|—|—|—|未|未|未翻訳|
-|6b471df15c192c14|Setting.html:1304|エラー scheduleInputToIso|日本時間の日時を入力してください。|—|—|—|—|未|未|未翻訳|
-|38cf24869c35dd3d|Setting.html:1306|エラー scheduleInputToIso|日時が不正です。|—|—|—|—|未|未|未翻訳|
-|38072a4556f6e66d|Setting.html:1317,1323,1375|文字列 scheduleDisplay|日時が不正です。|—|—|—|—|未|未|未翻訳|
-|b26430a0598073e6|Setting.html:1318,1330,1700,1870|文字列 scheduleDisplay|日月火水木金土|—|—|—|—|未|未|未翻訳|
-|b2e89236a23d9e42|Setting.html:1319|文字列 scheduleDisplay|（日本時間）|—|—|—|—|未|未|未翻訳|
-|9bd1a0ce9d4073f7|Setting.html:1342|エラー parseDateInputText|日付は年/月/日、日時は年/月/日 時:分で入力してください。|—|—|—|—|未|未|未翻訳|
-|518d97bae91cfb51|Setting.html:1344|エラー parseDateInputText|日付・日時が不正です。|—|—|—|—|未|未|未翻訳|
-|a3711f5d99a75d8f|Setting.html:1352|文字列 dateInputControl|年/月/日|—|—|—|—|未|未|未翻訳|
-|9012aa3883bd05cd|Setting.html:1352|文字列 dateInputControl|年/月/日 時:分|—|—|—|—|未|未|未翻訳|
-|688c8a30372818e9|Setting.html:1352|動的HTML dateInputControl|をカレンダーで選択|described|—|—|—|未|未|未翻訳|
-|3843557d96ae2d66|Setting.html:1388|動的HTML scheduleInput|（日本時間）|dateInputControl|—|—|—|未|未|未翻訳|
-|7611df1334fc6a48|Setting.html:1388|文字列 scheduleInput|（日本時間）|label|—|—|—|未|未|未翻訳|
-|e4ee1c1dd0c85a3d|Setting.html:1394,2158|エラー validatePublishingDates|未来の日時を入力してください。|—|—|—|—|未|未|未翻訳|
-|2d5485c7951c5949|Setting.html:1395|文字列 validatePublishingDates|：受付終了日時は資料の公開予定より後にしてください。|—|—|—|—|未|未|未翻訳|
-|f96cf957d2491c1f|Setting.html:1419|画面 acceptManagedPostingState|日時を各クラスの個別設定に保存しました。|—|—|—|—|未|未|未翻訳|
-|1148f6f873deaa51|Setting.html:1433|文字列 individualOperations|設定の更新を再開|—|—|—|—|未|未|未翻訳|
-|9565cd635c9ba41b|Setting.html:1433,1434,1438,1439,1450|文字列 individualOperations|回答受付を停止|—|—|—|—|未|未|未翻訳|
-|40365214314427bc|Setting.html:1434|文字列 individualOperations|更新を再開|—|—|—|—|未|未|未翻訳|
-|cf2091c82b354637|Setting.html:1436|文字列 individualOperations|フォームを準備|—|—|—|—|未|未|未翻訳|
-|b3f0943b1937a37d|Setting.html:1437|文字列 individualOperations|資料を再投稿|—|—|—|—|未|未|未翻訳|
-|c3ec4e5fff2a781e|Setting.html:1438,1450|文字列 individualOperations|回答受付を開始|—|—|—|—|未|未|未翻訳|
-|888fbdeafb541979|Setting.html:1438|文字列 individualOperations|ひな形から更新|—|—|—|—|未|未|未翻訳|
-|a5d003f5798b545c|Setting.html:1440,1450|文字列 individualOperations|資料の予約を取消|—|—|—|—|未|未|未翻訳|
-|82bfb5f4544cad99|Setting.html:1441|文字列 individualOperations|資料の予約日時を反映|—|—|—|—|未|未|未翻訳|
-|cd0d3058b513ae23|Setting.html:1442|文字列 individualOperations|受付終了日時を反映|—|—|—|—|未|未|未翻訳|
-|af796bab12a1249d|Setting.html:1443,1450|文字列 individualOperations|受付終了予約を取消|—|—|—|—|未|未|未翻訳|
-|ab25bf9e73b413d0|Setting.html:1445|文字列 individualOperations|投稿結果を照合|—|—|—|—|未|未|未翻訳|
-|682e81431126211e|Setting.html:1445|文字列 individualOperations|投稿状態を確認|—|—|—|—|未|未|未翻訳|
-|a7680e093f29e3a9|Setting.html:1446,1450|文字列 individualOperations|投稿を削除|—|—|—|—|未|未|未翻訳|
-|70579b567039a2d6|Setting.html:1447|文字列 individualOperations|保存済みの投稿文面を読み込む|—|—|—|—|未|未|未翻訳|
-|5ffb35e74e60497e|Setting.html:1450|文字列 managedActionLabel|資料を予約|—|—|—|—|未|未|未翻訳|
-|ab683c367d36cd45|Setting.html:1450|文字列 managedActionLabel|予約日時を変更|—|—|—|—|未|未|未翻訳|
-|5ff7615142698e0c|Setting.html:1450|文字列 managedActionLabel|受付終了日時を設定|—|—|—|—|未|未|未翻訳|
-|5be407544d53665b|Setting.html:1453|文字列 managedActionSummary|\n資料公開：|scheduleDisplay|—|—|—|未|未|未翻訳|
-|a42d48f50533e5f0|Setting.html:1454|文字列 managedActionSummary|\n受付終了：|scheduleDisplay|—|—|—|未|未|未翻訳|
-|e27e484420ec39d7|Setting.html:1455|文字列 managedActionSummary|\n現在のフォーム：|—|—|—|—|未|未|未翻訳|
-|6b6c46e3dbea59e4|Setting.html:1455,1719|文字列 managedActionSummary|受付中|—|—|—|—|未|未|未翻訳|
-|44959a8099107b1a|Setting.html:1455,1719|文字列 managedActionSummary|受付停止|—|—|—|—|未|未|未翻訳|
-|0bba1045b39fd9b6|Setting.html:1456|文字列 managedActionSummary|\n回答受付開始：|scheduleDisplay|—|—|—|未|未|未翻訳|
-|2a3b2c4c44b0ac88|Setting.html:1457|文字列 managedActionSummary|\nClassroomでの公開を確認してからフォームの受付を開始します。|—|—|—|—|未|未|未翻訳|
-|81324524a85b1398|Setting.html:1458|文字列 managedActionSummary|\n約5分間隔で期限を確認し、受付を停止します。実行時刻は遅れる場合があります。|—|—|—|—|未|未|未翻訳|
-|2d410ff26b59a116|Setting.html:1459|文字列 managedActionSummary|\n資料を下書きとして保持します。フォーム受付と受付終了予約は変更しません。|—|—|—|—|未|未|未翻訳|
-|f064abc6dd3625cb|Setting.html:1460|文字列 managedActionSummary|\n受付終了の予約だけを取り消します。資料の公開予定は変更せず、フォーム受付も自動再開しません。|—|—|—|—|未|未|未翻訳|
-|2514f68c8edbd95b|Setting.html:1462|文字列 managedActionSummary|\n投稿ID：|postId|—|—|—|未|未|未翻訳|
-|83278a3f569590e1|Setting.html:1462|文字列 managedActionSummary|\n投稿日時：|postId|—|—|—|未|未|未翻訳|
-|15f88c6e6f553692|Setting.html:1462|文字列 managedActionSummary|未取得|—|—|—|—|未|未|未翻訳|
-|ded63e42f9c84e3d|Setting.html:1462|文字列 managedActionSummary|\n投稿だけを削除します。回答・採点・送信済み状態は保持されます。削除した投稿は元に戻せません。|—|—|—|—|未|未|未翻訳|
-|35fccc446198f3ff|Setting.html:1465|文字列 managedStage|準備待ち|—|—|—|—|未|未|未翻訳|
-|6199d7d80f6f8d50|Setting.html:1465|文字列 managedStage|作成結果の確認待ち|—|—|—|—|未|未|未翻訳|
-|b4ef40101891c9e4|Setting.html:1465|文字列 managedStage|フォーム作成済み|—|—|—|—|未|未|未翻訳|
-|00087a466dd14641|Setting.html:1465|文字列 managedStage|回答先を設定中|—|—|—|—|未|未|未翻訳|
-|550454b7f95b5e34|Setting.html:1465|文字列 managedStage|列を準備中|—|—|—|—|未|未|未翻訳|
-|615fd1d7218cc64d|Setting.html:1465|文字列 managedStage|配布準備完了|—|—|—|—|未|未|未翻訳|
-|6e03f9395001b75c|Setting.html:1465|文字列 managedStage|投稿結果の確認待ち|—|—|—|—|未|未|未翻訳|
-|7530d8fab4b09bd2|Setting.html:1465|文字列 managedStage|予約変更結果の確認待ち|—|—|—|—|未|未|未翻訳|
-|7614a4ddb731f46f|Setting.html:1465,1701,2057|文字列 managedStage|予約済み|—|—|—|—|未|未|未翻訳|
-|61d3e357133eb93a|Setting.html:1465|文字列 managedStage|資料は下書き|—|—|—|—|未|未|未翻訳|
-|193ee046168d1bfc|Setting.html:1465,1701|文字列 managedStage|投稿済み|—|—|—|—|未|未|未翻訳|
-|47a08ce9a6b0fe56|Setting.html:1465|文字列 managedStage|削除結果の確認待ち|—|—|—|—|未|未|未翻訳|
-|0e6e5f0c1a6a41f8|Setting.html:1465|文字列 managedStage|投稿を削除済み|—|—|—|—|未|未|未翻訳|
-|99d2467f0b20d1df|Setting.html:1467|画面 managedStage|タイトル|—|—|—|—|未|未|未翻訳|
-|bce8e7c3586210ef|Setting.html:1467|文字列 managedStage|投稿文|—|—|—|—|未|未|未翻訳|
-|2131308e9e4902bf|Setting.html:1467,1761,1907,1987|文字列 managedStage|トピック|—|—|—|—|未|未|未翻訳|
-|ad4b59dfeedb168f|Setting.html:1467|文字列 managedStage|公開日時|—|—|—|—|未|未|未翻訳|
-|8ee0f6e44563a366|Setting.html:1467|文字列 managedStage|受付開始|—|—|—|—|未|未|未翻訳|
-|44acded34c4db198|Setting.html:1467|文字列 managedStage|受付終了|—|—|—|—|未|未|未翻訳|
-|e3521fc19af119e7|Setting.html:1530|文字列 job|の状態を確認してください。|name|—|—|—|未|未|未翻訳|
-|50e0a17e12b214a9|Setting.html:1548|ヘルプ publicationPanel|資料を投稿|—|—|—|—|未|未|未翻訳|
-|ad91f45e862dabff|Setting.html:1548|ヘルプ publicationPanel|Classroomの「授業」に資料を即時投稿、または日時を指定して予約します。タイトルには {class_label} を使えます。受付開始の「公開と同時」は公開確認後に開始します。タイマーは約5分間隔で、実行が遅れることがあります。|class_label|—|—|—|未|未|未翻訳|
-|5e7c384ec7542ab4|Setting.html:1549|動的HTML publicationPanel|「フォームを準備」でクラス別のフォームを作成してください。|html|—|—|—|未|未|未翻訳|
-|f250100c0c61ddbc|Setting.html:1550|画面 publicationPanel|タイマーを修復|—|—|—|—|未|未|未翻訳|
-|71215f8e77bea4a9|Setting.html:1552|画面 publicationPanel|トピックを再取得|—|—|—|—|未|未|未翻訳|
-|6512af75e6032a3d|Setting.html:1552|画面 publicationPanel|すべてのフォームを更新|—|—|—|—|未|未|未翻訳|
-|269b2460874b30e8|Setting.html:1552|画面 publicationPanel|状態を再取得|—|—|—|—|未|未|未翻訳|
-|c5516a5f471a7f3b|Setting.html:1677|aria-label mountPublicationBoard|クラス別の投稿一覧|—|—|—|—|未|未|未翻訳|
-|e434981cccdfd559|Setting.html:1677|aria-label mountPublicationBoard|クラス別の投稿とフォーム受付|—|—|—|—|未|未|未翻訳|
-|0925343846da117d|Setting.html:1678|aria-label mountPublicationBoard|全クラスを選択|—|—|—|—|未|未|未翻訳|
-|1d7d3c1ce061c122|Setting.html:1682|aria-label mountPublicationBoard|閉じる|—|—|—|—|未|未|未翻訳|
-|2d61c409bbc14ea7|Setting.html:1674|動的HTML mountPublicationBoard|日時は日本時間です。複数選択で表の先頭に共通の入力欄が開きます。色付きの編集箇所は未保存です。|—|—|—|—|未|未|未翻訳|
-|82e61a1b3364078e|Setting.html:1676|動的HTML mountPublicationBoard|未投稿だけ選択|—|—|—|—|未|未|未翻訳|
-|d94a2cb5e6abd644|Setting.html:1676|動的HTML mountPublicationBoard|選択解除|—|—|—|—|未|未|未翻訳|
-|a8606ecee6907fe1|Setting.html:1676|動的HTML mountPublicationBoard|適用を取り消す|—|—|—|—|未|未|未翻訳|
-|038aed511c8f1efb|Setting.html:1676|動的HTML mountPublicationBoard|設定を保存|—|—|—|—|未|未|未翻訳|
-|0cfd673cd396fd59|Setting.html:1676|動的HTML mountPublicationBoard|クラスに投稿|—|—|—|—|未|未|未翻訳|
-|7fdd21190fe7be76|Setting.html:1678,2670,2671,2674|動的HTML mountPublicationBoard|クラス|—|—|—|—|未|未|未翻訳|
-|1215269ac8f502b5|Setting.html:1678|動的HTML mountPublicationBoard|投稿内容|—|—|—|—|未|未|未翻訳|
-|e99b2bb01857382a|Setting.html:1678|動的HTML mountPublicationBoard|Classroom投稿|—|—|—|—|未|未|未翻訳|
-|b8054ceccd185044|Setting.html:1678|動的HTML mountPublicationBoard|フォーム受付|—|—|—|—|未|未|未翻訳|
-|f1fbb1298c0e47e2|Setting.html:1678|動的HTML mountPublicationBoard|状態|—|—|—|—|未|未|未翻訳|
-|7b251f8b03b83114|Setting.html:1682|動的HTML mountPublicationBoard|キャンセル|—|—|—|—|未|未|未翻訳|
-|a69d83a39802ebdf|Setting.html:1701|文字列 mountPublicationBoard|削除済み|—|—|—|—|未|未|未翻訳|
-|ca4357012c8f1f80|Setting.html:1701|文字列 mountPublicationBoard|予約解除|—|—|—|—|未|未|未翻訳|
-|af2f76afb9869563|Setting.html:1701|文字列 mountPublicationBoard|未投稿|—|—|—|—|未|未|未翻訳|
-|68b8b45ab590404f|Setting.html:1704|文字列 dialog|キャンセル|—|—|—|—|未|未|未翻訳|
-|db265d9b665348b2|Setting.html:1711|動的HTML dialog|対象|esc|—|—|—|未|未|未翻訳|
-|2183ed3c925a1a7f|Setting.html:1713,1856,1984|文字列 dialog|今すぐ投稿|—|—|—|—|未|未|未翻訳|
-|048f53bd5873f3a0|Setting.html:1713,1856|文字列 dialog|公開と同時|—|—|—|—|未|未|未翻訳|
-|d9463fb28974bbc9|Setting.html:1713,1856|文字列 dialog|終了なし|—|—|—|—|未|未|未翻訳|
-|dd37d9fdf71d9e56|Setting.html:1713,1907,1987,2643,2643|文字列 dialog|指定なし|—|—|—|—|未|未|未翻訳|
-|0b3b812a2677b344|Setting.html:1713|文字列 dialog|（空欄）|—|—|—|—|未|未|未翻訳|
-|f48a36dfb27be60a|Setting.html:1719|文字列 badges|受付前|—|—|—|—|未|未|未翻訳|
-|bb109f6a1dfae572|Setting.html:1721|文字列 badges|登録内容が変わりました。未保存の変更を確認してください。|—|—|—|—|未|未|未翻訳|
-|7dd9d69176577dbb|Setting.html:1722|aria-label badges|Classroom|post|—|—|—|未|未|未翻訳|
-|e3bc4fd3908ea7e2|Setting.html:1722|aria-label badges|フォーム|post|—|—|—|未|未|未翻訳|
-|d73fb26c53472ab4|Setting.html:1725|文字列 content|選択行|—|—|—|—|未|未|未翻訳|
-|ae85e801e57e0ecf|Setting.html:1726|文字列 content|本文を編集済み|—|—|—|—|未|未|未翻訳|
-|b7ce24721b2471e3|Setting.html:1726|文字列 content|本文を削除|—|—|—|—|未|未|未翻訳|
-|a5b58d77b77ff44d|Setting.html:1726,1726,1899|文字列 content|本文を編集|—|—|—|—|未|未|未翻訳|
-|d6231a186e8a9edc|Setting.html:1726,1899|文字列 content|本文を追加|—|—|—|—|未|未|未翻訳|
-|099516ff3bc1fedc|Setting.html:1728|placeholder content|タイトル|esc|—|—|—|未|未|未翻訳|
-|f72b19501689852b|Setting.html:1728|動的HTML content|のタイトル|esc|—|—|—|未|未|未翻訳|
-|e9250c9038cadfdf|Setting.html:1729|文字列 content|の|text|—|—|—|未|未|未翻訳|
-|3a97943b45a8473e|Setting.html:1733,1762|動的HTML cell|を編集|name, name|—|—|—|未|未|未翻訳|
-|78500dc269df50e9|Setting.html:1736|動的HTML dates|開始|start|—|—|—|未|未|未翻訳|
-|e776c443661adebc|Setting.html:1736|動的HTML dates|終了|start, end|—|—|—|未|未|未翻訳|
-|0a3191e6c1a0e5d6|Setting.html:1741|title render|公開済みのため日時は変更できません|fmt|—|—|—|未|未|未翻訳|
-|0d9382bacd296b27|Setting.html:1742|文字列 render|を選択"|—|—|—|—|未|未|未翻訳|
-|d1d334c7e29b6e1d|Setting.html:1742|動的HTML render|の個別操作|icon|—|—|—|未|未|未翻訳|
-|dfc5f3e678ac759e|Setting.html:1753|文字列 describe|の|classes, fields|—|—|—|未|未|未翻訳|
-|7f95323776d41a70|Setting.html:1757|文字列 describe|を適用前に戻しました。|—|—|—|—|未|未|未翻訳|
-|7073f5ba1a631584|Setting.html:1761|文字列 bulkCell|公開済み|—|—|—|—|未|未|未翻訳|
-|47297402c0f1e715|Setting.html:1761,2164,2164|文字列 bulkCell|変更しない|—|—|—|—|未|未|未翻訳|
-|adb9981fe1f0d1cf|Setting.html:1762|aria-label bulkCell|まとめて|name|—|—|—|未|未|未翻訳|
-|4fa331840ce19b10|Setting.html:1767|文字列 sync|を適用前に戻します。|—|—|—|—|未|未|未翻訳|
-|d1bf3f0d46bc79b7|Setting.html:1767|文字列 sync|「選択行に適用」で変更した内容を保存前に取り消せます。|—|—|—|—|未|未|未翻訳|
-|4c1dd171825e42e0|Setting.html:1771|文字列 sync|クラスを選択中|length|—|—|—|未|未|未翻訳|
-|d8277918e5de18dd|Setting.html:1774|文字列 sync|選択が2クラス未満になったため、まとめて変更する欄をリセットしました。|—|—|—|—|未|未|未翻訳|
-|826407d4767501ca|Setting.html:1778|動的HTML sync|選択行に適用|content|—|—|—|未|未|未翻訳|
-|ab0d6e33adaedaf5|Setting.html:1778|動的HTML sync|クリア|—|—|—|—|未|未|未翻訳|
-|d9a7028d37ed9678|Setting.html:1781|title sync|選択したクラスの変更を保存します。新しい投稿は行いません。|—|—|—|—|未|未|未翻訳|
-|4434b5d683d1111e|Setting.html:1782|title sync|選択したクラスの変更を保存し、未投稿のクラスに投稿・予約します。|—|—|—|—|未|未|未翻訳|
-|5af9e3a48323a464|Setting.html:1783|動的HTML sync|まとめて変更を編集中|—|—|—|—|未|未|未翻訳|
-|08ec7525c1f1a2d7|Setting.html:1783|動的HTML sync|選択行に適用してください|—|—|—|—|未|未|未翻訳|
-|f9ea930456ff23d7|Setting.html:1783|文字列 sync|今すぐ投稿|now|—|—|—|未|未|未翻訳|
-|c0c3146a626eedf4|Setting.html:1783|文字列 sync|件　予約|now|—|—|—|未|未|未翻訳|
-|33fe98d3036ebd19|Setting.html:1783|文字列 sync|既存の投稿・予約も|existing|—|—|—|未|未|未翻訳|
-|7c0b4bc6699a9f7b|Setting.html:1783|文字列 sync|件更新|existing|—|—|—|未|未|未翻訳|
-|382bb24917ab2048|Setting.html:1783|文字列 sync|投稿時に設定も保存します|—|—|—|—|未|未|未翻訳|
-|d1f1f2820e86c5ac|Setting.html:1783|文字列 sync|設定の変更|length|—|—|—|未|未|未翻訳|
-|a3bf6d6359ad137f|Setting.html:1783,2386|文字列 sync|件|length|—|—|—|未|未|未翻訳|
-|0fb330a71e98d46d|Setting.html:1783|文字列 sync|新規投稿なし|—|—|—|—|未|未|未翻訳|
-|9b38627cfaa0fda1|Setting.html:1783|動的HTML sync|既存の資料は再投稿しません|—|—|—|—|未|未|未翻訳|
-|ccd62e47bc674b19|Setting.html:1783|文字列 sync|クラスを選択してください|—|—|—|—|未|未|未翻訳|
-|f8477d73106e4601|Setting.html:1801|文字列 select|を選択に追加しました。|name|—|—|—|未|未|未翻訳|
-|b286caad96c56637|Setting.html:1862|文字列 calendar|公開前の|length|—|—|—|未|未|未翻訳|
-|3bff2bc36036b022|Setting.html:1862,1862,1907,2002,2014|文字列 calendar|クラス|length|—|—|—|未|未|未翻訳|
-|17bb533275bf9050|Setting.html:1863|aria-label calendar|閉じる|icon|—|—|—|未|未|未翻訳|
-|0788984d1274cfed|Setting.html:1863|aria-label calendar|前の月|icon|—|—|—|未|未|未翻訳|
-|d373f6df2827a1fc|Setting.html:1863|aria-label calendar|次の月|icon|—|—|—|未|未|未翻訳|
-|36a862a6b0ea72ea|Setting.html:1863|動的HTML calendar|今日|—|—|—|—|未|未|未翻訳|
-|3c2745b9e5184167|Setting.html:1863|動的HTML calendar|時刻|—|—|—|—|未|未|未翻訳|
-|f9ccd3d125757ace|Setting.html:1863|動的HTML calendar|決定|—|—|—|—|未|未|未翻訳|
-|e7186bb43f771dfe|Setting.html:1865|文字列 calendar|日付を選択|—|—|—|—|未|未|未翻訳|
-|c75bc42fc8bbdb4f|Setting.html:1865|文字列 calendar|時刻を入力|—|—|—|—|未|未|未翻訳|
-|3713e51325227102|Setting.html:1869|文字列 draw|年|y|—|—|—|未|未|未翻訳|
-|277b2bbd65a358db|Setting.html:1869|文字列 draw|月|—|—|—|—|未|未|未翻訳|
-|dcd2d8d6c56f2f84|Setting.html:1886|画面 draw|適用する日付を選んでください。|—|—|—|—|未|未|未翻訳|
-|58e7bfb7ca998a41|Setting.html:1887|画面 draw|未来の日時を指定してください。|—|—|—|—|未|未|未翻訳|
-|0fea88a518aed0c2|Setting.html:1890|文字列 draw|の公開・受付開始より後を選んでください。|name|—|—|—|未|未|未翻訳|
-|3c583873f683b965|Setting.html:1898|文字列 writing|「選択行に適用」を押すと、選択中のクラスの本文が置き換わります。|—|—|—|—|未|未|未翻訳|
-|fa0666cf11a776ce|Setting.html:1898|文字列 writing|タイトルや公開日時はそのままに、本文だけを変更します。|—|—|—|—|未|未|未翻訳|
-|9c68bbbef38494fe|Setting.html:1899|動的HTML writing|投稿本文|—|—|—|—|未|未|未翻訳|
-|9a30588219337a0e|Setting.html:1899|文字列 writing|生徒に伝えたい内容を入力|—|—|—|—|未|未|未翻訳|
-|a496e44ca5fffeeb|Setting.html:1899|文字列 writing|各クラスの本文は異なります|—|—|—|—|未|未|未翻訳|
-|fdc57bc0515df79a|Setting.html:1899,1908|文字列 writing|決定|—|—|—|—|未|未|未翻訳|
-|bf5478f22b358dc0|Setting.html:1899,1908|文字列 writing|一覧に反映|—|—|—|—|未|未|未翻訳|
-|7dbd7a8e1c47077f|Setting.html:1901|エラー writing|共通の本文を入力してください。|—|—|—|—|未|未|未翻訳|
-|c88904073a387870|Setting.html:1907|文字列 topicMenu|＋ 新しいトピックを作成|—|—|—|—|未|未|未翻訳|
-|0c375d884c0f8dee|Setting.html:1908|文字列 topicMenu|新しいトピックを作成|—|—|—|—|未|未|未翻訳|
-|751af2a59240c88d|Setting.html:1908|placeholder topicMenu|例　遺伝情報の発現|—|—|—|—|未|未|未翻訳|
-|7ca916cd2d4864ec|Setting.html:1908|動的HTML topicMenu|トピック名|—|—|—|—|未|未|未翻訳|
-|f0aefac8c8517e3c|Setting.html:1908|動的HTML topicMenu|設定の保存または投稿の確定時に作成します。同名のトピックがあるクラスでは既存のものを使います。|—|—|—|—|未|未|未翻訳|
-|f013165a3a78b75c|Setting.html:1909|エラー topicMenu|1〜100文字のトピック名を入力してください。|—|—|—|—|未|未|未翻訳|
-|a00ae7b071c9886f|Setting.html:1920|文字列 individual|未保存の変更を戻す|—|—|—|—|未|未|未翻訳|
-|fc4be069eafcf51b|Setting.html:1927|文字列 individual|先に設定を保存するか、未保存の変更を戻してください。|—|—|—|—|未|未|未翻訳|
-|05f69f9669c6486e|Setting.html:1932|文字列 individual|保存内容が更新されています|—|—|—|—|未|未|未翻訳|
-|1294d992eb8a6c30|Setting.html:1933|文字列 individual|フォーム|—|—|—|—|未|未|未翻訳|
-|69af68e8cc449cb7|Setting.html:1933|文字列 individual|回答・採点|—|—|—|—|未|未|未翻訳|
-|97da985d3f4beeb0|Setting.html:1933|文字列 individual|投稿を開く|—|—|—|—|未|未|未翻訳|
-|d95649a60161e739|Setting.html:1953|文字列 individual|一覧に適用しました。保存・投稿はまだ行っていません。|—|—|—|—|未|未|未翻訳|
-|22912a8e1a8a13de|Setting.html:1953|文字列 individual|変更はありません。|—|—|—|—|未|未|未翻訳|
-|a1b307f5132e0c03|Setting.html:1975|エラー submit|確認対象が一致しません。|—|—|—|—|未|未|未翻訳|
-|696aa3ef0531969e|Setting.html:1980|文字列 submit|対象クラスを確認できませんでした。|—|—|—|—|未|未|未翻訳|
-|817adc6e9d995034|Setting.html:1984|文字列 submit|予約投稿|—|—|—|—|未|未|未翻訳|
-|de80925856ea428c|Setting.html:1984,1998,2292|文字列 submit|設定を保存|—|—|—|—|未|未|未翻訳|
-|4384a97f0f678a3e|Setting.html:1984|文字列 submit|予約済みの資料を更新|—|—|—|—|未|未|未翻訳|
-|5f1234b2a9d9ac7b|Setting.html:1984|文字列 submit|公開中の設定を更新|—|—|—|—|未|未|未翻訳|
-|3cd41927db9dccc4|Setting.html:1993|文字列 submit|このクラスにトピックを新規作成：|topic|—|—|—|未|未|未翻訳|
-|7a200c9b8f3a66af|Setting.html:1997|文字列 submit|対象フォームでメールアドレスの収集が「確認済み」に設定されていることを確認してください。|—|—|—|—|未|未|未翻訳|
-|8b90fb6a7f92c36b|Setting.html:1998|文字列 submit|保存と投稿の確認|—|—|—|—|未|未|未翻訳|
-|95f9d847d12cd81d|Setting.html:1998|文字列 submit|設定の保存内容を確認|—|—|—|—|未|未|未翻訳|
-|401e03b51b074678|Setting.html:1998|文字列 submit|保存して投稿・予約|—|—|—|—|未|未|未翻訳|
-|fea7b152e9f0e984|Setting.html:2002|画面 submit|処理中|i|—|—|—|未|未|未翻訳|
-|dc932c0cb6e557e7|Setting.html:2014,2386|画面 submit|完了|done|—|—|—|未|未|未翻訳|
-|27fe4f8769ede96e|Setting.html:2022,2065|動的HTML renderForms|最新情報を取得中…|—|—|—|—|未|未|未翻訳|
-|577eee56665370d9|Setting.html:2022,2022,2065,2065|文字列 renderForms|前回取得した内容を表示しています。|—|—|—|—|未|未|未翻訳|
-|82bba2218983c7fc|Setting.html:2022,2065|動的HTML renderForms|最新情報を取得できませんでした。|esc|—|—|—|未|未|未翻訳|
-|47bc7711526929a2|Setting.html:2022,2065|画面 renderForms|再取得|—|—|—|—|未|未|未翻訳|
-|5a67416f80d613d5|Setting.html:2023,2066|動的HTML renderForms|フォーム情報を取得しています…|—|—|—|—|未|未|未翻訳|
-|9841b1024cc9f5b9|Setting.html:2027|文字列 renderForms|保存先フォルダURL|—|—|—|—|未|未|未翻訳|
-|f1a5fd102d26a6d9|Setting.html:2027|文字列 renderForms|フォーム名（{class_label} は下の短い表記）|class_label|—|—|—|未|未|未翻訳|
-|f673bfc5d97dc9c6|Setting.html:2027|文字列 renderForms|回答を許可する学校ドメイン（@なし・例：school.example）|—|—|—|—|未|未|未翻訳|
-|f918fda6502e10b3|Setting.html:2027|文字列 renderForms|個別に許可するメール（個人テスト用など）|—|—|—|—|未|未|未翻訳|
-|679ff8f2b83ae0ea|Setting.html:2028|文字列 renderForms|既存のメール列名|—|—|—|—|未|未|未翻訳|
-|7ae23e5450737438|Setting.html:2028|文字列 renderForms|名前を補完する列|—|—|—|—|未|未|未翻訳|
-|ed284ec572077399|Setting.html:2029|動的HTML renderForms|名前補完・管理・|esc|—|—|—|未|未|未翻訳|
-|78bb429f84b46000|Setting.html:2029|動的HTML renderForms|の列は自動作成します。管理・送信状態の列名は変更できません。評価・コメント列は全クラス共通です。|button|—|—|—|未|未|未翻訳|
-|7d1be83e4e39c713|Setting.html:2029|画面 renderForms|列の設定へ|—|—|—|—|未|未|未翻訳|
-|2a84fe88c3391761|Setting.html:2030|動的HTML renderForms|の短い表記|—|—|—|—|未|未|未翻訳|
-|b162ac7a905f258e|Setting.html:2031|動的HTML renderForms|ひな形からフォームを作成|helpButton|—|—|—|未|未|未翻訳|
-|9e4d504160118501|Setting.html:2031|ヘルプ renderForms|ひな形からフォームを作成|—|—|—|—|未|未|未翻訳|
-|ba121986a05c1442|Setting.html:2031|ヘルプ renderForms|ひな形は「確認済みメールを収集」に設定。作成時は非公開で準備します。|—|—|—|—|未|未|未翻訳|
-|5b2bdf32d2418b54|Setting.html:2031|動的HTML renderForms|回答タブと管理用の列|input, columns|—|—|—|未|未|未翻訳|
-|3787ba3ac863a375|Setting.html:2031|動的HTML renderForms|クラスの表記|extraSettings|—|—|—|未|未|未翻訳|
-|a87e49feb8d25dce|Setting.html:2031|文字列 renderForms|対象クラスを選択してください。|—|—|—|—|未|未|未翻訳|
-|fc17014ee9153972|Setting.html:2031|画面 renderForms|クラスを選択する|—|—|—|—|未|未|未翻訳|
-|3ccb91cded3be4c2|Setting.html:2031|画面 renderForms|作成内容を確認|—|—|—|—|未|未|未翻訳|
-|9593201713a4e586|Setting.html:2042|画面 renderFormRecords|準備を続ける|—|—|—|—|未|未|未翻訳|
-|e1900d187c09c340|Setting.html:2044|画面 renderFormRecords|作成結果を照合|—|—|—|—|未|未|未翻訳|
-|92f3816946f31f97|Setting.html:2045|画面 renderFormRecords|このフォームだけ再作成|—|—|—|—|未|未|未翻訳|
-|56edc05c9c9fb5f7|Setting.html:2049|画面 renderFormRecords|設定の更新を再開|—|—|—|—|未|未|未翻訳|
-|36077aacbfda68f6|Setting.html:2049,2051|画面 renderFormRecords|受付停止|—|—|—|—|未|未|未翻訳|
-|40b4e2c95ace0865|Setting.html:2051|画面 renderFormRecords|更新を再開|—|—|—|—|未|未|未翻訳|
-|26707a38223de1a8|Setting.html:2053|画面 renderFormRecords|投稿結果を照合|—|—|—|—|未|未|未翻訳|
-|f50be8a67873cc91|Setting.html:2054|画面 renderFormRecords|投稿を削除|—|—|—|—|未|未|未翻訳|
-|362780dd1586ce05|Setting.html:2055|動的HTML renderFormRecords|フォーム|—|—|—|—|未|未|未翻訳|
-|8f3f56beccbd607b|Setting.html:2055|動的HTML renderFormRecords|回答・採点|—|—|—|—|未|未|未翻訳|
-|761213cbd83047fe|Setting.html:2055|動的HTML renderFormRecords|投稿|—|—|—|—|未|未|未翻訳|
-|3138ebb930cf6388|Setting.html:2056|画面 renderFormRecords|設定を編集|—|—|—|—|未|未|未翻訳|
-|361c1cf3a917a5da|Setting.html:2057|動的HTML renderFormRecords|資料公開予定：|esc|—|—|—|未|未|未翻訳|
-|b9b718d4867dd1e4|Setting.html:2057|動的HTML renderFormRecords|受付終了：|esc|—|—|—|未|未|未翻訳|
-|6debdfd440e41326|Setting.html:2057|文字列 renderFormRecords|停止確認済み|—|—|—|—|未|未|未翻訳|
-|4f5c950aa07c3f7d|Setting.html:2057|文字列 renderFormRecords|停止失敗・再試行待ち|—|—|—|—|未|未|未翻訳|
-|f103481742af96f5|Setting.html:2057|文字列 renderFormRecords|確認待ち|—|—|—|—|未|未|未翻訳|
-|08e7141380d545f9|Setting.html:2058|画面 renderFormRecords|個別返却|—|—|—|—|未|未|未翻訳|
-|b50685cfcd3c4021|Setting.html:2058|文字列 renderFormRecords|設定の更新途中|—|—|—|—|未|未|未翻訳|
-|becc20d5df8b38b3|Setting.html:2058|文字列 renderFormRecords|更新途中|—|—|—|—|未|未|未翻訳|
-|616ad75d0008a57a|Setting.html:2058|動的HTML renderFormRecords|最終確認時：回答受付|—|—|—|—|未|未|未翻訳|
-|9f59df3364d85ec4|Setting.html:2058|文字列 renderFormRecords|中|—|—|—|—|未|未|未翻訳|
-|3217a00e3b87c509|Setting.html:2058|文字列 renderFormRecords|停止|—|—|—|—|未|未|未翻訳|
-|84e474e49586abb0|Setting.html:2060|文字列 renderFormRecords|準備したフォーム|—|—|—|—|未|未|未翻訳|
-|9e02a1f556c7063a|Setting.html:2060|文字列 renderFormRecords|個別返却の履歴|—|—|—|—|未|未|未翻訳|
-|fd41816cebf39c11|Setting.html:2061|動的HTML renderFormRecords|件|length, rows|—|—|—|未|未|未翻訳|
-|9d41b03e162ece9b|Setting.html:2061|動的HTML renderFormRecords|対象|length, rows|—|—|—|未|未|未翻訳|
-|ed1e84a7af541581|Setting.html:2061|動的HTML renderFormRecords|状態|length, rows|—|—|—|未|未|未翻訳|
-|4770d00614a2f896|Setting.html:2061|動的HTML renderFormRecords|操作|length, rows|—|—|—|未|未|未翻訳|
-|4c1cb5c1c90cceaa|Setting.html:2061|画面 renderFormRecords|前の50件|—|—|—|—|未|未|未翻訳|
-|20f9ee763fff570e|Setting.html:2061|動的HTML renderFormRecords|返却|—|—|—|—|未|未|未翻訳|
-|919c5386677502b5|Setting.html:2061|動的HTML renderFormRecords|件|total, button|—|—|—|未|未|未翻訳|
-|24143ecd64441e40|Setting.html:2061|画面 renderFormRecords|次の50件|—|—|—|—|未|未|未翻訳|
-|2c8ee2752a988e70|Setting.html:2061|動的HTML renderFormRecords|まだ作成履歴がありません。|—|—|—|—|未|未|未翻訳|
-|96b66657ddc5c322|Setting.html:2063|動的HTML renderOperationCopy|次の期間用に複製|helpButton|—|—|—|未|未|未翻訳|
-|c646f30286bdfdd3|Setting.html:2063|ヘルプ renderOperationCopy|次の期間用に複製|—|—|—|—|未|未|未翻訳|
-|6a13dbdee20e89c2|Setting.html:2063|ヘルプ renderOperationCopy|名簿を複製し、設定JSONを出力します。複製先でJSONを読み込み、Webデプロイと自動実行を設定してください。|—|—|—|—|未|未|未翻訳|
-|875d19de05a54b98|Setting.html:2063|動的HTML renderOperationCopy|新しい運用名|button|—|—|—|未|未|未翻訳|
-|975f37b0296cd589|Setting.html:2063|動的HTML renderOperationCopy|保存先フォルダURL|button|—|—|—|未|未|未翻訳|
-|9224d917ebd279f3|Setting.html:2063|画面 renderOperationCopy|複製内容を確認|—|—|—|—|未|未|未翻訳|
-|6ac0eca6edec9e75|Setting.html:2067|動的HTML renderReturnHistory|個別返却の投稿を管理|helpButton|—|—|—|未|未|未翻訳|
-|e83b357106fb310a|Setting.html:2067|ヘルプ renderReturnHistory|個別返却の投稿管理|—|—|—|—|未|未|未翻訳|
-|e0f92dad6a701261|Setting.html:2067|ヘルプ renderReturnHistory|削除しても回答・採点・送信済み状態は保持され、再送しません。|—|—|—|—|未|未|未翻訳|
-|a2434d180168c58e|Setting.html:2157|エラー canRefreshMaterialPublications|受付終了日時は資料の公開予定より後にしてください。|—|—|—|—|未|未|未翻訳|
-|7e363d5330c38743|Setting.html:2161|画面 canRefreshMaterialPublications|登録できる対象がありません。|—|—|—|—|未|未|未翻訳|
-|8c9698c6f55b63d7|Setting.html:2164|文字列 canRefreshMaterialPublications|対象：|labels|—|—|—|未|未|未翻訳|
-|d417fc036354a6fb|Setting.html:2164|文字列 canRefreshMaterialPublications|\n資料の公開日時：|labels|—|—|—|未|未|未翻訳|
-|72e9b26a596dd903|Setting.html:2164|文字列 canRefreshMaterialPublications|\nフォームの受付終了日時：|—|—|—|—|未|未|未翻訳|
-|968f607a9eaf96bb|Setting.html:2164|文字列 canRefreshMaterialPublications|\n文面・トピックと入力済みの日時を各クラスの個別設定へ保存します。日時の登録では投稿・受付開始・終了タイマーの有効化を行いません。途中で失敗した場合、成功済みの登録は保持されます。|—|—|—|—|未|未|未翻訳|
-|753b3d19c7c3205d|Setting.html:2169|画面 canRefreshMaterialPublications|対象クラスが変わりました。状態を更新してください。|—|—|—|—|未|未|未翻訳|
-|e9b994b8c6b1e2f5|Setting.html:2171|画面 canRefreshMaterialPublications|一括登録が完了しました。|—|—|—|—|未|未|未翻訳|
-|c92adb5d97e3929e|Setting.html:2181|文字列 canRefreshMaterialPublications|保存済みの日時を読み直す|—|—|—|—|未|未|未翻訳|
-|013013a05e3452bd|Setting.html:2181|文字列 canRefreshMaterialPublications|このクラスの入力中の日時を、保存済みの日時に戻します。|—|—|—|—|未|未|未翻訳|
-|689e445a55373f89|Setting.html:2181|文字列 canRefreshMaterialPublications|読み直す|—|—|—|—|未|未|未翻訳|
-|5ac5a129433e1883|Setting.html:2188|画面 canRefreshMaterialPublications|日時を登録できる対象がありません。|—|—|—|—|未|未|未翻訳|
-|5cd17c2b1ded690d|Setting.html:2190|画面 canRefreshMaterialPublications|一括登録する日時を入力してください。空欄は変更しません。|—|—|—|—|未|未|未翻訳|
-|908e9ad9f5079455|Setting.html:2193|文字列 canRefreshMaterialPublications|日時を保存|—|—|—|—|未|未|未翻訳|
-|870591caefa3219e|Setting.html:2193|文字列 canRefreshMaterialPublications|資料の公開日時：|—|—|—|—|未|未|未翻訳|
-|ebc01fadd700de07|Setting.html:2193|文字列 canRefreshMaterialPublications|受付終了日時：|—|—|—|—|未|未|未翻訳|
-|156299ab7493a8f5|Setting.html:2193|文字列 canRefreshMaterialPublications|\n各クラスの個別設定へ保存します。投稿・受付開始・終了タイマーの有効化は行いません。|—|—|—|—|未|未|未翻訳|
-|12f8b182b5c4e8d7|Setting.html:2193|文字列 canRefreshMaterialPublications|保存|—|—|—|—|未|未|未翻訳|
-|0772603ed68a34dd|Setting.html:2195|画面 canRefreshMaterialPublications|対象の状態が更新されました。再確認してください。|—|—|—|—|未|未|未翻訳|
-|1c067cc73285611d|Setting.html:2200|画面 canRefreshMaterialPublications|現在の状態で実行できる操作を選択してください。|—|—|—|—|未|未|未翻訳|
-|30f13819bf8d0b4d|Setting.html:2207,2278|画面 canRefreshMaterialPublications|投稿設定を編集できる対象がありません。|—|—|—|—|未|未|未翻訳|
-|35b484a80a97e279|Setting.html:2209|画面 canRefreshMaterialPublications|投稿タイトルを入力してください。|—|—|—|—|未|未|未翻訳|
-|5166cdf3aec0b3e7|Setting.html:2213|画面 canRefreshMaterialPublications|更新が途中のクラスで「設定の更新を再開」を完了してください：|map|—|—|—|未|未|未翻訳|
-|1577fffeb5f936ab|Setting.html:2215,2215,2223,2223|文字列 canRefreshMaterialPublications|一括登録|—|—|—|—|未|未|未翻訳|
-|310e3d732ae959d6|Setting.html:2215|画面 canRefreshMaterialPublications|すべてのクラスに登録済みです。|—|—|—|—|未|未|未翻訳|
-|0835a78ff527b391|Setting.html:2222,2291|文字列 canRefreshMaterialPublications|（投稿文なし）|—|—|—|—|未|未|未翻訳|
-|ea9084df66d38789|Setting.html:2222,2291|文字列 canRefreshMaterialPublications|\nトピック：|materialTopicSummary|—|—|—|未|未|未翻訳|
-|d5800def13189d43|Setting.html:2222|文字列 canRefreshMaterialPublications|\n\n各クラスの投稿タイトル・投稿文・トピックを保存します。個別の文面も置き換わり、投稿済み・予約済みの資料にも反映します。|—|—|—|—|未|未|未翻訳|
-|e743b3251f01b4c3|Setting.html:2223|文字列 canRefreshMaterialPublications|クラスルーム投稿の一括登録|—|—|—|—|未|未|未翻訳|
-|078ddf64f5b9f466|Setting.html:2223|文字列 canRefreshMaterialPublications|各クラスに反映|—|—|—|—|未|未|未翻訳|
-|ba15ca532d337aa6|Setting.html:2224|画面 canRefreshMaterialPublications|対象の状態が更新されました。内容を再確認して、もう一度反映してください。|—|—|—|—|未|未|未翻訳|
-|bff58269336820ee|Setting.html:2252|文字列 canRefreshMaterialPublications|。残りの登録を停止しました。|—|—|—|—|未|未|未翻訳|
-|d52891ac0bc5b04e|Setting.html:2273|画面 canRefreshMaterialPublications|反映完了|done|—|—|—|未|未|未翻訳|
-|f27b2674efe5c0ed|Setting.html:2273,2329,2394,2404|文字列 canRefreshMaterialPublications|件|done|—|—|—|未|未|未翻訳|
-|52e76ba96563d05e|Setting.html:2283|文字列 canRefreshMaterialPublications|投稿設定を読み直す|—|—|—|—|未|未|未翻訳|
-|68a45dc118cb993b|Setting.html:2283|文字列 canRefreshMaterialPublications|未保存の投稿タイトル・投稿文を、保存済みの内容に戻します。|—|—|—|—|未|未|未翻訳|
-|a311fe61acabb44b|Setting.html:2283,2304,2309,2991,3069|文字列 canRefreshMaterialPublications|読み込む|—|—|—|—|未|未|未翻訳|
-|1d54d86d5d168bb5|Setting.html:2291|文字列 canRefreshMaterialPublications|\n\n投稿タイトル・投稿文・トピックを保存します。投稿済み・予約済みの資料にも反映します。|—|—|—|—|未|未|未翻訳|
-|4cade0631a8ab6a8|Setting.html:2292|文字列 canRefreshMaterialPublications|投稿設定を保存|—|—|—|—|未|未|未翻訳|
-|4581f86c49a2fef1|Setting.html:2299|画面 canRefreshMaterialPublications|投稿設定を保存しました。|—|—|—|—|未|未|未翻訳|
-|34f327a5fcb3eb80|Setting.html:2304|文字列 canRefreshMaterialPublications|保存済み設定を新規作成欄へ読み込む|—|—|—|—|未|未|未翻訳|
-|6a182772eccd8f21|Setting.html:2304|文字列 canRefreshMaterialPublications|入力中の新規作成設定を、直近の保存済み設定に置き換えます。既存フォームは変更しません。|—|—|—|—|未|未|未翻訳|
-|597a2f23db96bb6a|Setting.html:2309|文字列 canRefreshMaterialPublications|編集中の設定を置き換える|—|—|—|—|未|未|未翻訳|
-|2658c9288060f80d|Setting.html:2309|文字列 canRefreshMaterialPublications|保存していないフォーム設定の編集を取り消し、選択したフォームの設定を読み込みます。|—|—|—|—|未|未|未翻訳|
-|ad58cf62041d2598|Setting.html:2313|文字列 canRefreshMaterialPublications|設定の編集を取り消す|—|—|—|—|未|未|未翻訳|
-|c80d3ec87e26761c|Setting.html:2313|文字列 canRefreshMaterialPublications|保存していないフォーム設定の変更を取り消します。|—|—|—|—|未|未|未翻訳|
-|413a0b18d42a3409|Setting.html:2313|文字列 canRefreshMaterialPublications|取り消す|—|—|—|—|未|未|未翻訳|
-|5444b3aaeb88645b|Setting.html:2319|画面 canRefreshMaterialPublications|適用するフォームを選択してください。|—|—|—|—|未|未|未翻訳|
-|6f16d8a2d9b8abf0|Setting.html:2320|画面 canRefreshMaterialPublications|設定は変更されていません。|—|—|—|—|未|未|未翻訳|
-|04ae36707d5db78e|Setting.html:2323|文字列 canRefreshMaterialPublications|変更なし|—|—|—|—|未|未|未翻訳|
-|3645330500cf123d|Setting.html:2323|文字列 canRefreshMaterialPublications|\n\n選択したフォームの変更項目だけを反映します。回答タブ名・回答・採点・投稿ID・公開予約は保持します。回答許可先の変更中は受付を一時停止します。|—|—|—|—|未|未|未翻訳|
-|2ed2de5a87a309be|Setting.html:2324|文字列 canRefreshMaterialPublications|フォーム設定の変更を保存|—|—|—|—|未|未|未翻訳|
-|cc03fd48b0afe5d8|Setting.html:2329|画面 canRefreshMaterialPublications|設定変更完了|done|—|—|—|未|未|未翻訳|
-|e01363d449e42070|Setting.html:2329|文字列 canRefreshMaterialPublications|\n途中の設定は一覧の「設定の更新を再開」で続けられます。確認後の競合は編集を開き直してください。|—|—|—|—|未|未|未翻訳|
-|fe528ff92a7168c1|Setting.html:2334|文字列 canRefreshMaterialPublications|旧バージョンの設定更新を再開|—|—|—|—|未|未|未翻訳|
-|550347347c59f2ca|Setting.html:2334|文字列 canRefreshMaterialPublications|トピックは変更せず、現在のClassroomの設定を保持して他の変更を再開します。トピックを変更する場合は、再開完了後に「トピックを変更する」をチェックして保存してください。|—|—|—|—|未|未|未翻訳|
-|2fc82f011abd0a0a|Setting.html:2334|文字列 canRefreshMaterialPublications|再開する|—|—|—|—|未|未|未翻訳|
-|b0d98c366edbcf39|Setting.html:2335|画面 canRefreshMaterialPublications|設定の更新が完了しました。|—|—|—|—|未|未|未翻訳|
-|439f9f3e4f591191|Setting.html:2340|画面 canRefreshMaterialPublications|列の設定を完了しました。|—|—|—|—|未|未|未翻訳|
-|b76ea97c4fcdb5e7|Setting.html:2343|文字列 canRefreshMaterialPublications|予約確認・受付終了タイマーを修復|—|—|—|—|未|未|未翻訳|
-|a8e25596e4d5a1a0|Setting.html:2343|文字列 canRefreshMaterialPublications|予約投稿の公開状態と受付終了の確認を復旧します。|—|—|—|—|未|未|未翻訳|
-|110b17b3c6f00171|Setting.html:2343|文字列 canRefreshMaterialPublications|修復する|—|—|—|—|未|未|未翻訳|
-|05ca3c0e2e06f349|Setting.html:2350|画面 canRefreshMaterialPublications|個別設定の日時を保存してから投稿してください。|—|—|—|—|未|未|未翻訳|
-|4d7d8c3355a26771|Setting.html:2351|画面 canRefreshMaterialPublications|操作対象のフォームがありません。|—|—|—|—|未|未|未翻訳|
-|00ed1ca805a67472|Setting.html:2373|文字列 canRefreshMaterialPublications|一括投稿|—|—|—|—|未|未|未翻訳|
-|f4c2ef7015912587|Setting.html:2373|文字列 canRefreshMaterialPublications|\n\n対象外：\n|join|—|—|—|未|未|未翻訳|
-|dc1292cf9d43a9a2|Setting.html:2373|文字列 canRefreshMaterialPublications|確認済み・実行する|—|—|—|—|未|未|未翻訳|
-|0dac49fee95a8944|Setting.html:2388|文字列 canRefreshMaterialPublications|。残りの送信を停止しました。各クラスの投稿状態を確認してください。|—|—|—|—|未|未|未翻訳|
-|2445f79b14e6fb80|Setting.html:2392|文字列 canRefreshMaterialPublications|状態の再取得に失敗しました。|String|—|—|—|未|未|未翻訳|
-|cf91096eabd615aa|Setting.html:2394|文字列 canRefreshMaterialPublications|完了応答を確認|—|—|—|—|未|未|未翻訳|
-|51bbb30e7eecb816|Setting.html:2402|文字列 canRefreshMaterialPublications|質問の追加・削除・内容変更なし|—|—|—|—|未|未|未翻訳|
-|676d34806afbe135|Setting.html:2402|文字列 canRefreshMaterialPublications|\n更新後の列：|join|—|—|—|未|未|未翻訳|
-|40e8142d68276959|Setting.html:2402|文字列 canRefreshMaterialPublications|\n右端に保存：|—|—|—|—|未|未|未翻訳|
-|9d1a9510d1b68b27|Setting.html:2402,2402|文字列 canRefreshMaterialPublications|なし|—|—|—|—|未|未|未翻訳|
-|6732f0e47210a143|Setting.html:2402|文字列 canRefreshMaterialPublications|\n空のため削除：|—|—|—|—|未|未|未翻訳|
-|818fa055a84db2b3|Setting.html:2402|文字列 canRefreshMaterialPublications|\n質問文変更後も既存の回答列名を維持：|map|—|—|—|未|未|未翻訳|
-|8cc4fed323651caf|Setting.html:2402|文字列 canRefreshMaterialPublications|\n\n回答受付を一時停止して更新し、完了後に元の受付状態へ戻します。ただし、受付終了日時を過ぎたフォームは停止したままにします。質問の削除はフォーム内の回答にも影響します。回答シートの既存データは保持します。テーマ・公開範囲・クラス別タイトルは変更しません。|—|—|—|—|未|未|未翻訳|
-|8411d2e339bc6c4f|Setting.html:2403|文字列 canRefreshMaterialPublications|ひな形の変更を反映|—|—|—|—|未|未|未翻訳|
-|a3700591300b46c0|Setting.html:2403|文字列 canRefreshMaterialPublications|更新する|—|—|—|—|未|未|未翻訳|
-|785f495383e997fa|Setting.html:2404|文字列 canRefreshMaterialPublications|のフォームと回答列を更新しています…|label|—|—|—|未|未|未翻訳|
-|32827a91c4107d92|Setting.html:2404|画面 canRefreshMaterialPublications|更新完了|done|—|—|—|未|未|未翻訳|
-|98de0d0689956c10|Setting.html:2408|画面 canRefreshMaterialPublications|フォーム更新と回答列の整理が完了しました。|—|—|—|—|未|未|未翻訳|
-|c4c1f07e91c9bfd8|Setting.html:2412|文字列 canRefreshMaterialPublications|ひな形を新規作成|—|—|—|—|未|未|未翻訳|
-|ecd1f02eb74a7877|Setting.html:2412|文字列 canRefreshMaterialPublications|入力中のひな形URLを、新しく作成するフォームのURLに置き換えます。既存のフォームは残ります。|—|—|—|—|未|未|未翻訳|
-|77f0cdd5be989a5a|Setting.html:2412|文字列 canRefreshMaterialPublications|作成して置き換える|—|—|—|—|未|未|未翻訳|
-|403198ddef90da41|Setting.html:2420|画面 canRefreshMaterialPublications|授業日の項目があるひな形を作成し、URLを入力しました。「ひな形を編集」でその他の設問を追加し、メール収集を必ず「確認済み」に設定してください。|—|—|—|—|未|未|未翻訳|
-|8967c0436d5c9a45|Setting.html:2435|文字列 canRefreshMaterialPublications|運用を作成する|—|—|—|—|未|未|未翻訳|
-|a6ad86531b27470c|Setting.html:2435|文字列 canRefreshMaterialPublications|\n新しいスプレッドシートを作成します。|name|—|—|—|未|未|未翻訳|
-|df235384cea0f649|Setting.html:2435|文字列 canRefreshMaterialPublications|作成する|—|—|—|—|未|未|未翻訳|
-|dcfb43338f415844|Setting.html:2436|画面 canRefreshMaterialPublications|運用スプレッドシートを作成しました。|—|—|—|—|未|未|未翻訳|
-|690f877500e585b5|Setting.html:2442|文字列 canRefreshMaterialPublications|次の期間用に複製|—|—|—|—|未|未|未翻訳|
-|c4efd2a5fc13a41b|Setting.html:2442|文字列 canRefreshMaterialPublications|\n名簿を複製し、設定JSONを出力します。複製先でJSONを読み込んでください。回答・送信待ち・旧フォームへの接続は引き継ぎません。元の運用は保持します。|name|—|—|—|未|未|未翻訳|
-|bc0e3a836c828058|Setting.html:2442|文字列 canRefreshMaterialPublications|複製する|—|—|—|—|未|未|未翻訳|
-|adad3fb2892f165f|Setting.html:2448|動的HTML canRefreshMaterialPublications|複製先を確認|—|—|—|—|未|未|未翻訳|
-|e0dc90ef8f14cfeb|Setting.html:2451|画面 canRefreshMaterialPublications|複製しました。設定JSONを保存し、新しい運用の管理画面で読み込んでください。|—|—|—|—|未|未|未翻訳|
-|0cd2aed9f9ad3f77|Setting.html:2451|動的HTML canRefreshMaterialPublications|新しい運用を開く|—|—|—|—|未|未|未翻訳|
-|38e335cd3b42679c|Setting.html:2457|画面 canRefreshMaterialPublications|選択したクラスはすべて準備済みです。作成済みのフォームをスキップしました。|—|—|—|—|未|未|未翻訳|
-|1389c41bacd2f866|Setting.html:2458,2460|文字列 canRefreshMaterialPublications|新規作成|—|—|—|—|未|未|未翻訳|
-|d32e3ab9574b8239|Setting.html:2458|文字列 canRefreshMaterialPublications|準備を再開|—|—|—|—|未|未|未翻訳|
-|2e0d70caaa63df32|Setting.html:2458|文字列 canRefreshMaterialPublications|照合して再開|—|—|—|—|未|未|未翻訳|
-|833085511f706958|Setting.html:2458|文字列 canRefreshMaterialPublications|再作成|—|—|—|—|未|未|未翻訳|
-|f8e96ccc63951c24|Setting.html:2458|文字列 canRefreshMaterialPublications|スキップ（準備済み）|—|—|—|—|未|未|未翻訳|
-|30adab6f99e8c7b0|Setting.html:2460|文字列 canRefreshMaterialPublications|\n\n準備済みのフォームは変更しません。途中のフォームは保存済みの設定で再開します。\n名前・管理・|statusHeader|—|—|—|未|未|未翻訳|
-|5d625d886283fe60|Setting.html:2460|文字列 canRefreshMaterialPublications|は自動作成します。\n評価・コメント列は「列の設定」で確認できます。\n\n非公開のフォームと回答タブを準備します。資料投稿は別操作です。|statusHeader|—|—|—|未|未|未翻訳|
-|4ff2a9a83b14cb8e|Setting.html:2460|文字列 canRefreshMaterialPublications|\n\n再作成の対象：|map|—|—|—|未|未|未翻訳|
-|37a0b68ad8297887|Setting.html:2460|文字列 canRefreshMaterialPublications|\n前回の作成処理が終了し、Driveの保存先フォルダにも対象のフォームがないことを確認してください。実行直前にも照合し、見つかったフォームは再作成せず利用します。|—|—|—|—|未|未|未翻訳|
-|7945e6209e5f3a56|Setting.html:2461|文字列 canRefreshMaterialPublications|フォームを準備する|—|—|—|—|未|未|未翻訳|
-|7a16d962d58ea08a|Setting.html:2467|文字列 canRefreshMaterialPublications|を準備しています…|label|—|—|—|未|未|未翻訳|
-|b380cc32c1cbefc9|Setting.html:2472|文字列 canRefreshMaterialPublications|作成済みフォームが見つかりません。作成内容を再確認してください。|—|—|—|—|未|未|未翻訳|
-|a3d34e697717d63d|Setting.html:2477,2492|文字列 canRefreshMaterialPublications|準備が途中です。「準備を続ける」で再開してください。|—|—|—|—|未|未|未翻訳|
-|3d5ce1ce19630024|Setting.html:2480|文字列 canRefreshMaterialPublications|未完了のフォームと回答先を準備しました。準備済みのフォームはスキップしました。次の「列の設定」で必要な列を設定してください。|—|—|—|—|未|未|未翻訳|
-|4a867110019323b9|Setting.html:2487|文字列 canRefreshMaterialPublications|対象：|label|—|—|—|未|未|未翻訳|
-|0b8e7db07dda840d|Setting.html:2487|文字列 canRefreshMaterialPublications|\nDriveの保存先フォルダに対象のフォームがないことと、前回の作成処理が終了していることを確認してください。少し待って再度照合すると、作成済みフォームが見つかる場合があります。\n\n再度照合し、見つかればそのフォームを使います。見つからない場合だけ、保存済みの設定でこの1件を再作成します。ほかのクラスのフォームは変更しません。|title|—|—|—|未|未|未翻訳|
-|ef346c5e7fe764ec|Setting.html:2488|文字列 canRefreshMaterialPublications|このフォームだけ再作成|—|—|—|—|未|未|未翻訳|
-|36372c413e3dd4a7|Setting.html:2488|文字列 canRefreshMaterialPublications|存在しないことを確認して再作成|—|—|—|—|未|未|未翻訳|
-|d1f3148218668d88|Setting.html:2492|文字列 canRefreshMaterialPublications|フォームと回答先を準備しました。|—|—|—|—|未|未|未翻訳|
-|cdfbba1cbc3ab8e6|Setting.html:2497|文字列 canRefreshMaterialPublications|処理結果を更新しました。|—|—|—|—|未|未|未翻訳|
-|9213e98bae45d7c1|Setting.html:2501|画面 canRefreshMaterialPublications|個別設定の日時を保存してから実行してください。|—|—|—|—|未|未|未翻訳|
-|594900d3ad798727|Setting.html:2511|文字列 canRefreshMaterialPublications|確認済み・|—|—|—|—|未|未|未翻訳|
-|1d0925f8084381c6|Setting.html:2511|文字列 canRefreshMaterialPublications|する|label|—|—|—|未|未|未翻訳|
-|6c9c1b5d02d6ce61|Setting.html:2520|文字列 canRefreshMaterialPublications|しました。|label|—|—|—|未|未|未翻訳|
-|27e2e4d14c5d4cca|Setting.html:2526|画面 canRefreshMaterialPublications|【成績出力】すべて|—|—|—|—|未|未|未翻訳|
-|4e193a22cb4e6de9|Setting.html:2526|文字列 canRefreshMaterialPublications|出力設定・授業日・補正ルールを保存します。読み込みでは新しいプリセットを追加します。|—|—|—|—|未|未|未翻訳|
-|02aecc035315e21d|Setting.html:2526|画面 canRefreshMaterialPublications|【成績出力】並び順＋対応関係|—|—|—|—|未|未|未翻訳|
-|87c8dff587571cdd|Setting.html:2526|文字列 canRefreshMaterialPublications|出力列・並び順・クラスと授業の対応を保存します。|—|—|—|—|未|未|未翻訳|
-|58701bfd2d0ffa71|Setting.html:2526|画面 canRefreshMaterialPublications|【成績出力】補正ルール|—|—|—|—|未|未|未翻訳|
-|6880fdbbef858769|Setting.html:2526|文字列 canRefreshMaterialPublications|基準となる授業日と補正・採否の判断を保存します。競合は確認して統合します。|—|—|—|—|未|未|未翻訳|
-|11365bec9b966f55|Setting.html:2528|画面 gradeSelect|見つからない項目：|value|—|—|—|未|未|未翻訳|
-|7476ff53170eb90b|Setting.html:2534|画面 gradeOptions|生徒一覧：出席番号|—|—|—|—|未|未|未翻訳|
-|25172c587e2919d6|Setting.html:2534|画面 gradeOptions|生徒一覧：名前|—|—|—|—|未|未|未翻訳|
-|397448016db06d93|Setting.html:2534|画面 gradeOptions|生徒一覧：メールアドレス|—|—|—|—|未|未|未翻訳|
-|e008a6735f4ddc58|Setting.html:2534|画面 gradeOptions|生徒一覧：No|—|—|—|—|未|未|未翻訳|
-|233732e9e2d1dc59|Setting.html:2534|画面 gradeOptions|回答：|h|—|—|—|未|未|未翻訳|
-|a2aa28c4c8135250|Setting.html:2541|画面 gradeChanged|下書きの保存に失敗しました。入力は画面に残っています。|message|—|—|—|未|未|未翻訳|
-|d7ea57aaa6235038|Setting.html:2572|文字列 renderGradeResponse|/ 提出|source|—|—|—|未|未|未翻訳|
-|6829df6f5a1cfd78|Setting.html:2572|文字列 renderGradeResponse|不明|—|—|—|—|未|未|未翻訳|
-|85f3e8a181847a27|Setting.html:2572|文字列 renderGradeResponse|/ 評価|value|—|—|—|未|未|未翻訳|
-|73a057ec7ce0144e|Setting.html:2576|動的HTML gradeRuleControls|近い授業日の候補|gradeSelect|—|—|—|未|未|未翻訳|
-|966f288ef660f899|Setting.html:2576|画面 gradeRuleControls|候補から選ぶ（任意）|—|—|—|—|未|未|未翻訳|
-|5fb7cfb99ffc4702|Setting.html:2576|画面 gradeRuleControls|予定内にする／日付を補正|—|—|—|—|未|未|未翻訳|
-|b025331ff5eab3c4|Setting.html:2576|画面 gradeRuleControls|予定外として右端に残す|—|—|—|—|未|未|未翻訳|
-|60dc718304055741|Setting.html:2576|aria-label gradeRuleControls|日付の扱い|—|—|—|—|未|未|未翻訳|
-|e696720bf6979408|Setting.html:2576|動的HTML gradeRuleControls|出力に使う日付|dateInputControl|—|—|—|未|未|未翻訳|
-|7f5cc89afd2d7d3d|Setting.html:2576|文字列 gradeRuleControls|出力に使う日付|—|—|—|—|未|未|未翻訳|
-|90fbacf4cd264c8d|Setting.html:2610|画面 renderGradeCorrection|扱いを選択|—|—|—|—|未|未|未翻訳|
-|e82f42970b66d6d4|Setting.html:2611|画面 renderGradeCorrection|この回答を除外|—|—|—|—|未|未|未翻訳|
-|639412c64dd8b244|Setting.html:2612|文字列 renderGradeCorrection|回目の授業に使う|n|—|—|—|未|未|未翻訳|
-|b903d044344f0faf|Setting.html:2613|画面 renderGradeCorrection|表示順に授業回を入れる|—|—|—|—|未|未|未翻訳|
-|eb8c4d7ca7237099|Setting.html:2614|aria-label renderGradeCorrection|回答|—|—|—|—|未|未|未翻訳|
-|e0b3a6b47b47917a|Setting.html:2614|動的HTML renderGradeCorrection|の扱い|—|—|—|—|未|未|未翻訳|
-|061512fcc6914ef5|Setting.html:2619|動的HTML renderGradeCorrection|一括適用に含める|—|—|—|—|未|未|未翻訳|
-|fde0cfa0973ea03c|Setting.html:2634|画面 renderGradeCorrection|回答を読み込んでいます…|—|—|—|—|未|未|未翻訳|
-|eb6498b2d136367e|Setting.html:2643|文字列 gradeScope|全期間|—|—|—|—|未|未|未翻訳|
-|b95f821b42b1fc60|Setting.html:2646|動的HTML renderGrades|成績出力|—|—|—|—|未|未|未翻訳|
-|f5475e9118479597|Setting.html:2646|文字列 renderGrades|設定と名簿を読み込んでいます…|—|—|—|—|未|未|未翻訳|
-|429214f08b52e0e1|Setting.html:2646|文字列 renderGrades|出力条件と保存済みプリセットを読み込みます。|—|—|—|—|未|未|未翻訳|
-|fd2bc3103e289ba5|Setting.html:2646|画面 renderGrades|読み込み|—|—|—|—|未|未|未翻訳|
-|86caa07ee0c62e03|Setting.html:2648|文字列 renderGrades|対象と期間|—|—|—|—|未|未|未翻訳|
-|7050e52a997e3e29|Setting.html:2648|文字列 renderGrades|列と並び順|—|—|—|—|未|未|未翻訳|
-|d63884421e979bc5|Setting.html:2648|文字列 renderGrades|出力前チェック|—|—|—|—|未|未|未翻訳|
-|b4a2a0e53dad284d|Setting.html:2648|文字列 renderGrades|出力プレビュー|—|—|—|—|未|未|未翻訳|
-|14ce8a2996c34255|Setting.html:2651|画面 renderGrades|授業予定の設定|—|—|—|—|未|未|未翻訳|
-|81048b3ee61f8689|Setting.html:2651|画面 renderGrades|出力前チェックへ戻る|—|—|—|—|未|未|未翻訳|
-|29dd51988a32796e|Setting.html:2653|画面 renderGrades|プリセット・設定|—|—|—|—|未|未|未翻訳|
-|8e2a9222d7be6698|Setting.html:2655|文字列 renderGrades|出力するクラスと授業日の範囲を選びます。変更は下書きに自動保存されます。|—|—|—|—|未|未|未翻訳|
-|e07c02ac09de92cc|Setting.html:2653|aria-label renderGrades|出力の手順|—|—|—|—|未|未|未翻訳|
-|b703459120f025da|Setting.html:2661|動的HTML renderGradeSettings|プリセット・設定|gradeButton|—|—|—|未|未|未翻訳|
-|88b77549eff00d45|Setting.html:2661|画面 renderGradeSettings|プリセットを選択|—|—|—|—|未|未|未翻訳|
-|c7b3ab72e786f713|Setting.html:2661|画面 renderGradeSettings|呼び出す|—|—|—|—|未|未|未翻訳|
-|1ed3d75c69cd8680|Setting.html:2661|aria-label renderGradeSettings|プリセット名|esc|—|—|—|未|未|未翻訳|
-|59ee5064925e9339|Setting.html:2661|placeholder renderGradeSettings|プリセット名|esc|—|—|—|未|未|未翻訳|
-|271b1f2907c77c10|Setting.html:2661|画面 renderGradeSettings|保存|—|—|—|—|未|未|未翻訳|
-|5152f90fe920820d|Setting.html:2661|画面 renderGradeSettings|別名保存|—|—|—|—|未|未|未翻訳|
-|5b9cb381ea7df65e|Setting.html:2661|動的HTML renderGradeSettings|対象クラス・期間もプリセットに含める|gradeButton|—|—|—|未|未|未翻訳|
-|e5b61047f9db14ab|Setting.html:2661|画面 renderGradeSettings|下書きを保存|—|—|—|—|未|未|未翻訳|
-|02439f28cfab153d|Setting.html:2661|画面 renderGradeSettings|保存済みを再読み込み|—|—|—|—|未|未|未翻訳|
-|be00a57f06d4d0f5|Setting.html:2661|文字列 renderGradeSettings|下書き保存待ち|—|—|—|—|未|未|未翻訳|
-|a43614fc380d854e|Setting.html:2661|文字列 renderGradeSettings|下書き保存済み|—|—|—|—|未|未|未翻訳|
-|e35001cd501cda58|Setting.html:2661|動的HTML renderGradeSettings|成績出力設定のJSON入出力|gradeSelect|—|—|—|未|未|未翻訳|
-|3f41dc1813ddeb42|Setting.html:2661|動的HTML renderGradeSettings|JSONを読み込む|—|—|—|—|未|未|未翻訳|
-|ea0038246db4e44b|Setting.html:2664,2725|画面 gradeFooter|戻る|—|—|—|—|未|未|未翻訳|
-|2f6501429d319467|Setting.html:2670|文字列 gradeTargets|選択を解除|—|—|—|—|未|未|未翻訳|
-|9ddf2e4133f4a361|Setting.html:2670|文字列 gradeTargets|すべて選択|—|—|—|—|未|未|未翻訳|
-|f531daca170f0726|Setting.html:2673|動的HTML gradeTargets|{length}人|length|—|—|—|未|未|未翻訳|
-|75c144675d5d7214|Setting.html:2673|動的HTML gradeTargets|{value}件|value|—|—|—|未|未|未翻訳|
-|69ad266de71d2b2f|Setting.html:2675|画面 gradeTargets|全期間にする|—|—|—|—|未|未|未翻訳|
-|af52ec295e4f52ab|Setting.html:2676|文字列 gradeTargets|開始日|—|—|—|—|未|未|未翻訳|
-|0fbc07ba3d632766|Setting.html:2676|文字列 gradeTargets|終了日|—|—|—|—|未|未|未翻訳|
-|5cda5793cfdd801c|Setting.html:2676|文字列 gradeTargets|（空欄は制限なし）|label|—|—|—|未|未|未翻訳|
-|c9da684c145ccb75|Setting.html:2678|文字列 gradeTargets|クラスを選択してください。|—|—|—|—|未|未|未翻訳|
-|a824f1aaa06c92b0|Setting.html:2678|文字列 gradeTargets|列と並び順へ|—|—|—|—|未|未|未翻訳|
-|2d08a8e2f06c1950|Setting.html:2670|動的HTML gradeTargets|{length} / {length} 選択中|length, length|—|—|—|未|未|未翻訳|
-|a48eddfda21f00b0|Setting.html:2671|動的HTML gradeTargets|回答シート|—|—|—|—|未|未|未翻訳|
-|6cb7a6e92b477d4e|Setting.html:2671|動的HTML gradeTargets|対象生徒|—|—|—|—|未|未|未翻訳|
-|24ae07669c7e93bf|Setting.html:2671|動的HTML gradeTargets|回答行数（全期間）|—|—|—|—|未|未|未翻訳|
-|961d8864c7bf98b1|Setting.html:2674|動的HTML gradeTargets|人|—|—|—|—|未|未|未翻訳|
-|5a71c40e85fc73ad|Setting.html:2674|動的HTML gradeTargets|行|—|—|—|—|未|未|未翻訳|
-|35befc3bac553b76|Setting.html:2675|動的HTML gradeTargets|対象期間|—|—|—|—|未|未|未翻訳|
-|afcdec936234df2b|Setting.html:2677|動的HTML gradeTargets|空欄は制限なし。日付不明の回答は期間にかかわらずチェックします。|—|—|—|—|未|未|未翻訳|
-|931fbbaef12dcae4|Setting.html:2687|画面 gradeColumns|列を選択|—|—|—|—|未|未|未翻訳|
-|be3ce4d222bb2b57|Setting.html:2688|動的HTML gradeColumns|回答シートから使う列|gradeSelect|—|—|—|未|未|未翻訳|
-|0fe6c73f3e176638|Setting.html:2688|動的HTML gradeColumns|授業日の列|gradeSelect|—|—|—|未|未|未翻訳|
-|b69ea820f714d10f|Setting.html:2688|動的HTML gradeColumns|成績として出す列|gradeSelect|—|—|—|未|未|未翻訳|
-|abbdb3ed7320be8d|Setting.html:2688|動的HTML gradeColumns|生徒の並び順|gradeSelect|—|—|—|未|未|未翻訳|
-|7a37de63edd1dd8c|Setting.html:2688|画面 gradeColumns|名前の昇順（数字順に対応）|—|—|—|—|未|未|未翻訳|
-|d86419dc26172744|Setting.html:2688|画面 gradeColumns|出席番号の昇順（空欄は末尾）|—|—|—|—|未|未|未翻訳|
-|74ad7924ae24e77f|Setting.html:2688|画面 gradeColumns|生徒一覧の掲載順|—|—|—|—|未|未|未翻訳|
-|bec2044df7cc283f|Setting.html:2688|動的HTML gradeColumns|先頭に置く列|gradeButton|—|—|—|未|未|未翻訳|
-|d406361f378a0600|Setting.html:2688|画面 gradeColumns|＋ 列を追加|—|—|—|—|未|未|未翻訳|
-|5f7d1c99cdf94390|Setting.html:2692|文字列 gradeColumns|青木 葵|—|—|—|—|未|未|未翻訳|
-|efa8303dbab1b7f7|Setting.html:2692|文字列 gradeColumns|佐伯 悠|—|—|—|—|未|未|未翻訳|
-|28df001a5e474058|Setting.html:2692|文字列 gradeColumns|回答例|—|—|—|—|未|未|未翻訳|
-|d1d9723c4d1b8549|Setting.html:2697|文字列 gradeColumns|未回答は空欄です。チェック時に回答シートの授業日セルを色付けします。|—|—|—|—|未|未|未翻訳|
-|17134837fb152dbd|Setting.html:2697|文字列 gradeColumns|出力前チェックを実行|—|—|—|—|未|未|未翻訳|
-|bd6f5ad7b6594ba1|Setting.html:2695|動的HTML gradeColumns|出力イメージ|—|—|—|—|未|未|未翻訳|
-|bbd44c565d67371a|Setting.html:2695|動的HTML gradeColumns|{valueHeader} ／ 表示例（架空データ）|valueHeader|—|—|—|未|未|未翻訳|
-|612d94cd1117ffe5|Setting.html:2700|動的HTML gradeCalendar|ICSとクラスの対応|length|—|—|—|未|未|未翻訳|
-|8c67b6bfe381f45a|Setting.html:2700|動的HTML gradeCalendar|ICSは任意です。読み込まなくても出力できます。現在の保存日程：|length|—|—|—|未|未|未翻訳|
-|417bec5c604f7dec|Setting.html:2700|動的HTML gradeCalendar|件|length, map|—|—|—|未|未|未翻訳|
-|b8fe75a606f1a5b9|Setting.html:2700|動的HTML gradeCalendar|ICSファイル|length, map|—|—|—|未|未|未翻訳|
-|704d369e3a6e4737|Setting.html:2700|動的HTML gradeCalendar|個別予定の日本時間・UTCに対応。繰り返し指定は個別予定に展開して書き出してください。|length, map|—|—|—|未|未|未翻訳|
-|c62fbcbdf7d0efc8|Setting.html:2700|動的HTML gradeCalendar|クラス|length, map|—|—|—|未|未|未翻訳|
-|2e43afbb948041b2|Setting.html:2700|動的HTML gradeCalendar|対応する授業名|length, map|—|—|—|未|未|未翻訳|
-|c131d451c5e62ccd|Setting.html:2700|画面 gradeCalendar|ICSを使わない|—|—|—|—|未|未|未翻訳|
-|4e8226ac49c267a0|Setting.html:2707|動的HTML gradeSheetLink|回答シートへ ↗|—|—|—|—|未|未|未翻訳|
-|348cd8a1d5047c0e|Setting.html:2716|画面 gradeSplit|授業回を選択|—|—|—|—|未|未|未翻訳|
-|5fdea64cbc9cf708|Setting.html:2716|画面 gradeSplit|① 1回目|—|—|—|—|未|未|未翻訳|
-|9be76ff31e062510|Setting.html:2716|画面 gradeSplit|② 2回目|—|—|—|—|未|未|未翻訳|
-|886c3bd09a5a2223|Setting.html:2716|画面 gradeSplit|除外|—|—|—|—|未|未|未翻訳|
-|0768ed308c9afee1|Setting.html:2719,2758|文字列 gradeSplit|内容を表示|—|—|—|—|未|未|未翻訳|
-|45c3b0bead9a4566|Setting.html:2719|aria-label gradeSplit|授業回|—|—|—|—|未|未|未翻訳|
-|5c6463366af81919|Setting.html:2721|画面 gradeSplit|授業回を確定|—|—|—|—|未|未|未翻訳|
-|840ebfd651a03272|Setting.html:2721|動的HTML gradeSplit|回答が1件の生徒も含めて、授業回を選択してください。{rows}{value}|rows, value|—|—|—|未|未|未翻訳|
-|128dbe83743e6977|Setting.html:2725|動的HTML renderGradeReview|出力前チェックで情報更新してください。|gradeButton|—|—|—|未|未|未翻訳|
-|778bc4aca5b4b82a|Setting.html:2731,2811,2958|文字列 renderGradeReview|日付不明|—|—|—|—|未|未|未翻訳|
-|5a8e6cb09d8925f6|Setting.html:2731|文字列 renderGradeReview|授業予定外|—|—|—|—|未|未|未翻訳|
-|a447d936cf685387|Setting.html:2731|文字列 renderGradeReview|提出日より後|—|—|—|—|未|未|未翻訳|
-|9ee40dc135227003|Setting.html:2731|文字列 renderGradeReview|同日重複|—|—|—|—|未|未|未翻訳|
-|a31a687015106f3d|Setting.html:2741|画面 renderGradeReview|値を選択|—|—|—|—|未|未|未翻訳|
-|d56507a1e982f1e5|Setting.html:2741|画面 renderGradeReview|この値を使う|—|—|—|—|未|未|未翻訳|
-|0113df35bb49ee1e|Setting.html:2746|文字列 renderGradeReview|補正の再確認|—|—|—|—|未|未|未翻訳|
-|02944a7bf8536563|Setting.html:2746|文字列 renderGradeReview|授業回未定|—|—|—|—|未|未|未翻訳|
-|0a0094f1e621bd5e|Setting.html:2746|文字列 renderGradeReview|採否の再確認|—|—|—|—|未|未|未翻訳|
-|29a397ae607cf264|Setting.html:2751|文字列 renderGradeReview|シートで修正|—|—|—|—|未|未|未翻訳|
-|8ff1edc46deb4fd3|Setting.html:2752|画面 renderGradeReview|予定外に残す|—|—|—|—|未|未|未翻訳|
-|cba8bc34f64f4e6e|Setting.html:2753|文字列 renderGradeReview|授業回を指定|—|—|—|—|未|未|未翻訳|
-|792afe9633e54f3f|Setting.html:2753|画面 renderGradeReview|この回答を採用|—|—|—|—|未|未|未翻訳|
-|ca2d9864d594ac85|Setting.html:2754|文字列 renderGradeReview|個別補正で確認|—|—|—|—|未|未|未翻訳|
-|556b7e1f7f22e205|Setting.html:2758|文字列 renderGradeReview|空欄|—|—|—|—|未|未|未翻訳|
-|cf66758c1501a28c|Setting.html:2763|文字列 renderGradeReview|閉じる ▴|—|—|—|—|未|未|未翻訳|
-|aa88ea9b8f318932|Setting.html:2763|文字列 renderGradeReview|授業回を分ける ▾|—|—|—|—|未|未|未翻訳|
-|3159bb714bc28200|Setting.html:2767|文字列 renderGradeReview|未適用の入力があります。個別補正・一括操作で適用してください。|—|—|—|—|未|未|未翻訳|
-|5041a4d28eb0e5bb|Setting.html:2767|文字列 renderGradeReview|シートで修正後に「情報更新」を押してください。|—|—|—|—|未|未|未翻訳|
-|35aa42cd051c29cd|Setting.html:2767,2946|文字列 renderGradeReview|確認が完了しました。|—|—|—|—|未|未|未翻訳|
-|07ef7774287f56e2|Setting.html:2771|文字列 renderGradeReview|ほか|—|—|—|—|未|未|未翻訳|
-|7967fdfc242cb0a7|Setting.html:2772|文字列 renderGradeReview|確認理由|—|—|—|—|未|未|未翻訳|
-|3b2969b636f807cf|Setting.html:2772|文字列 renderGradeReview|生徒名|—|—|—|—|未|未|未翻訳|
-|8fb9a9a485dfa2d0|Setting.html:2772|文字列 renderGradeReview|提出日時|—|—|—|—|未|未|未翻訳|
-|f273c82784d53aff|Setting.html:2772,2834|文字列 renderGradeReview|授業日|—|—|—|—|未|未|未翻訳|
-|fd45d7e94c9f2263|Setting.html:2772|文字列 renderGradeReview|回答の内容|—|—|—|—|未|未|未翻訳|
-|6a1153688ae8aff6|Setting.html:2772|文字列 renderGradeReview|評価|—|—|—|—|未|未|未翻訳|
-|cd9331f0f3d9e57b|Setting.html:2772|文字列 renderGradeReview|対応|—|—|—|—|未|未|未翻訳|
-|c514ed918242b43f|Setting.html:2773|文字列 renderGradeReview|出力プレビューへ|—|—|—|—|未|未|未翻訳|
-|47120aff81920891|Setting.html:2771|動的HTML renderGradeReview|確認が必要な回答　{total}件|total|—|—|—|未|未|未翻訳|
-|bf3218fa307f8c98|Setting.html:2771|動的HTML renderGradeReview|授業予定　{value}|value|—|—|—|未|未|未翻訳|
-|2014e7f13a7fd0b2|Setting.html:2789|画面 add|取り消す|—|—|—|—|未|未|未翻訳|
-|fc32cd88a560144e|Setting.html:2801|文字列 add|授業回を分割|—|—|—|—|未|未|未翻訳|
-|53b1a0745ebc6e49|Setting.html:2804|文字列 add|の回答を採用|—|—|—|—|未|未|未翻訳|
-|3ff088054478c321|Setting.html:2809|文字列 add|予定外として残す|—|—|—|—|未|未|未翻訳|
-|95bf8c8a49b6e04e|Setting.html:2809|文字列 add|日付を補正|—|—|—|—|未|未|未翻訳|
-|aef2d436168dc98e|Setting.html:2811|文字列 add|を|—|—|—|—|未|未|未翻訳|
-|3f08565a630c5ed1|Setting.html:2811|文字列 add|予定外に設定|—|—|—|—|未|未|未翻訳|
-|39cfbe20098d1342|Setting.html:2811|文字列 add|予定内に設定|—|—|—|—|未|未|未翻訳|
-|e3336b8502a017bf|Setting.html:2812|文字列 add|授業回数|count|—|—|—|未|未|未翻訳|
-|6d65378616b32497|Setting.html:2812|文字列 add|回|count|—|—|—|未|未|未翻訳|
-|a361e7c121f20b24|Setting.html:2817|動的HTML add|対応済みの判断　{length}件|length|—|—|—|未|未|未翻訳|
-|3d7042305bb647c2|Setting.html:2822|動的HTML gradeAdvanced|個別補正・一括操作|—|—|—|—|未|未|未翻訳|
-|c87b5b5045e946e1|Setting.html:2823|動的HTML gradeAdvanced|確認するクラス{value}|value|—|—|—|未|未|未翻訳|
-|5b6a139aa00b81e2|Setting.html:2824|画面 gradeAdvanced|このクラスの入力をまとめて適用|—|—|—|—|未|未|未翻訳|
-|02369cd852a122c6|Setting.html:2832|動的HTML gradeAdvanced|この手順で確認が必要なものはありません。|—|—|—|—|未|未|未翻訳|
-|78c9d1e178c7bc34|Setting.html:2833|動的HTML gradeAdvanced|回答ごとに日付を手動修正（正しい日付に見える入力ミスも修正できます）|—|—|—|—|未|未|未翻訳|
-|a81bf56f071f6993|Setting.html:2834|動的HTML gradeAdvanced|クラス共通の授業回数を設定|dateInputControl|—|—|—|未|未|未翻訳|
-|06f4bfeec98fb89f|Setting.html:2834|動的HTML gradeAdvanced|授業日|dateInputControl|—|—|—|未|未|未翻訳|
-|5f2add6726754278|Setting.html:2834|動的HTML gradeAdvanced|授業回数|gradeButton|—|—|—|未|未|未翻訳|
-|0a23fe0bdef6d3ea|Setting.html:2834|画面 gradeAdvanced|この日の授業回数を設定|—|—|—|—|未|未|未翻訳|
-|c18889b243119601|Setting.html:2839|動的HTML gradeOutput|{value}人|value|—|—|—|未|未|未翻訳|
-|a48bda0cbd4c41b5|Setting.html:2840|動的HTML gradeOutput|{value}　{value}人|value, value|—|—|—|未|未|未翻訳|
-|2970b6439f60aeb5|Setting.html:2842|文字列 gradeOutput|つのCSVをZIPにまとめます。|length|—|—|—|未|未|未翻訳|
-|8f8febe14a9c4762|Setting.html:2843|文字列 gradeOutput|出力前チェックで再確認してください。|—|—|—|—|未|未|未翻訳|
-|6a88eaf8d5d417b3|Setting.html:2843|文字列 gradeOutput|✓ 確認済み・エラー 0件|—|—|—|—|未|未|未翻訳|
-|0c78f24e6a91d733|Setting.html:2843|文字列 gradeOutput|出力の確認へ →|format|—|—|—|未|未|未翻訳|
-|0112d257b3e613d0|Setting.html:2841|動的HTML gradeOutput|未回答は空欄です。授業が複数回ある日は回ごとに列を分けます。|—|—|—|—|未|未|未翻訳|
-|fac731a0308e18da|Setting.html:2842|動的HTML gradeOutput|出力ファイル|—|—|—|—|未|未|未翻訳|
-|9622784a5df53550|Setting.html:2842|動的HTML gradeOutput|{value}文字コード　UTF-8（BOM付き）|value|—|—|—|未|未|未翻訳|
-|ae7037a99f907fd2|Setting.html:2852|動的HTML renderGradeConflicts|現在：|esc|—|—|—|未|未|未翻訳|
-|c3e066a6b34fbdf3|Setting.html:2852|動的HTML renderGradeConflicts|読み込み：|esc|—|—|—|未|未|未翻訳|
-|13eb89515facbedb|Setting.html:2852|画面 renderGradeConflicts|どちらを使うか選択|—|—|—|—|未|未|未翻訳|
-|5756cce168615a27|Setting.html:2852|画面 renderGradeConflicts|現在の判断を保持|—|—|—|—|未|未|未翻訳|
-|a6fe378cd78724e1|Setting.html:2852|画面 renderGradeConflicts|読み込んだ判断を使う|—|—|—|—|未|未|未翻訳|
-|81f35233a1a52273|Setting.html:2946|文字列 gradeCaptureCorrection|未適用の入力があります。|—|—|—|—|未|未|未翻訳|
-|6cdff04cb18dbb61|Setting.html:2952|文字列 gradeCorrectionRule|の各回答の扱いを選択してください。|label|—|—|—|未|未|未翻訳|
-|cb08127bf645a410|Setting.html:2954|文字列 gradeCorrectionRule|の授業回を確認してください。同じ回には1件だけ割り当てられます。|label|—|—|—|未|未|未翻訳|
-|e173a4e18daac52d|Setting.html:2958|文字列 gradeCorrectionRule|の補正先の日付を指定してください。|—|—|—|—|未|未|未翻訳|
-|17991fb13db65211|Setting.html:2970|文字列 gradeCorrectionRule|件の修正を反映しました。|length|—|—|—|未|未|未翻訳|
-|2cea09fbeeb0ab19|Setting.html:2984|画面 gradeCorrectionRule|下書き保存済み|—|—|—|—|未|未|未翻訳|
-|04bf6469446659e5|Setting.html:2991|文字列 gradeCorrectionRule|保存済みを再読み込み|—|—|—|—|未|未|未翻訳|
-|a78e210660aa6815|Setting.html:2991|文字列 gradeCorrectionRule|未保存の入力を破棄します。|—|—|—|—|未|未|未翻訳|
-|ed3f216b5d5c011d|Setting.html:3002|エラー gradeCorrectionRule|クラスを選択してください。|—|—|—|—|未|未|未翻訳|
-|490e4d1e59d9d858|Setting.html:3004|エラー gradeCorrectionRule|授業日と成績の列を選んでください。|—|—|—|—|未|未|未翻訳|
-|4248db9900437ff8|Setting.html:3029|エラー gradeCorrectionRule|1回目と2回目にそれぞれ回答を割り当ててください。|—|—|—|—|未|未|未翻訳|
-|5102b4907826ed0c|Setting.html:3033|画面 gradeCorrectionRule|作業下書きを保存しました。|—|—|—|—|未|未|未翻訳|
-|3925504e8d856d7f|Setting.html:3035,3042|エラー gradeCorrectionRule|プリセットを選択してください。|—|—|—|—|未|未|未翻訳|
-|ce9155d952e02da4|Setting.html:3040|画面 gradeCorrectionRule|プリセットを保存しました。|—|—|—|—|未|未|未翻訳|
-|4a11296f1ddbf64c|Setting.html:3042|文字列 gradeCorrectionRule|プリセットを削除|—|—|—|—|未|未|未翻訳|
-|f39d75023a289739|Setting.html:3042|文字列 gradeCorrectionRule|作業下書きと元回答は残します。|—|—|—|—|未|未|未翻訳|
-|1de02adc32e7ccb2|Setting.html:3042|文字列 gradeCorrectionRule|削除する|—|—|—|—|未|未|未翻訳|
-|2f56c76d6a8dc4df|Setting.html:3043|画面 gradeCorrectionRule|成績出力設定のJSONを作成しました。|—|—|—|—|未|未|未翻訳|
-|72edc69fedd78cde|Setting.html:3049|文字列 gradeCorrectionRule|出力の確認|format|—|—|—|未|未|未翻訳|
-|1c5d10e0240d292d|Setting.html:3049|文字列 gradeCorrectionRule|人|—|—|—|—|未|未|未翻訳|
-|5e1b5e3a6568a4ff|Setting.html:3049|文字列 gradeCorrectionRule|\n成績ファイルをこのPCに保存します。|—|—|—|—|未|未|未翻訳|
-|cd1010ef2a68925f|Setting.html:3049|文字列 gradeCorrectionRule|をダウンロード|format|—|—|—|未|未|未翻訳|
-|13118a38a0ffbc36|Setting.html:3050|動的HTML gradeCorrectionRule|を保存|—|—|—|—|未|未|未翻訳|
-|7b517236ff1eb61d|Setting.html:3058|エラー gradeCorrectionRule|授業日と1〜20の回数を指定してください。|—|—|—|—|未|未|未翻訳|
-|9c7e6f59c0123108|Setting.html:3065|エラー gradeCorrectionRule|出力する値を選んでください。|—|—|—|—|未|未|未翻訳|
-|3364ebf836fa1a8a|Setting.html:3069|エラー gradeCorrectionRule|ICSは2MB以内で指定してください。|—|—|—|—|未|未|未翻訳|
-|3b7b263fd1d9f6ff|Setting.html:3069|文字列 gradeCorrectionRule|授業日一覧を読み込む|—|—|—|—|未|未|未翻訳|
-|e736d15662af9cfd|Setting.html:3069|文字列 gradeCorrectionRule|件の予定で基準日程を更新します。先生が保存した補正・予定内の判断は保持します。|length|—|—|—|未|未|未翻訳|
+|ae688e698ef2e8b1|Setting.html:4,534|画面|自動送信の設定と管理|—|—|—|—|未|未|未翻訳|
+|109eedce84479c2c|Setting.html:534|aria-label|管理メニュー|—|—|—|—|未|未|未翻訳|
+|bb710d142533955a|Setting.html:535|aria-label|設定の手順|—|—|—|—|未|未|未翻訳|
+|bd59fed4c8b6f93c|Setting.html:534|画面|採点画面|—|—|—|—|未|未|未翻訳|
+|97c6f76da6139ed4|Setting.html:534|画面|運用スプレッドシート|—|—|—|—|未|未|未翻訳|
+|eb01ce50cc5e7f37|Setting.html:534|画面|設定を保存・出力|—|—|—|—|未|未|未翻訳|
+|ef0fd13e9febbea3|Setting.html:534|画面|状態を更新|—|—|—|—|未|未|未翻訳|
+|d877170afe2ed7b0|Setting.html:534,1001,2804|画面|閉じる|—|—|—|—|未|未|未翻訳|
+|94ce03a76a42502a|Setting.html:534|画面|設定|—|—|—|—|未|未|未翻訳|
+|e825b1e8bf4f9cb0|Setting.html:534|画面|管理|—|—|—|—|未|未|未翻訳|
+|29ce302d5ded9bd8|Setting.html:534|画面|成績出力|—|—|—|—|未|未|未翻訳|
+|7942e7d5f0ab8cf0|Setting.html:535|画面|セットアップガイド|—|—|—|—|未|未|未翻訳|
+|45a44a97b0267f10|Setting.html:535|画面|途中まででも保存できます。|—|—|—|—|未|未|未翻訳|
+|bc448723894df06f|Setting.html:535|画面|毎日の操作は必要ありません。|—|—|—|—|未|未|未翻訳|
+|9698cce069ffba92|Setting.html:535|画面|設定とシートの状態を読み込んでいます…|—|—|—|—|未|未|未翻訳|
+|99c5e181bf314fc4|Setting.html:536|画面|保存済みの設定を確認しています|—|—|—|—|未|未|未翻訳|
+|acc4244a276f854f|Setting.html:536|画面|Classroom 自動送信|—|—|—|—|未|未|未翻訳|
+|c495f0cbd7f91da3|Setting.html:537|画面|対象と影響を確認しました|—|—|—|—|未|未|未翻訳|
+|3e5d3a2e05e82412|Setting.html:537|画面|キャンセル|—|—|—|—|未|未|未翻訳|
+|2666097d471d80da|Setting.html:537|画面|実行する|—|—|—|—|未|未|未翻訳|
+|b4ef1b8197d45b56|Setting.html:542|画面|シートを準備|—|—|—|—|未|未|未翻訳|
+|9ad0aa4fd1b00161|Setting.html:542|画面|新規作成・JSONの再利用|—|—|—|—|未|未|未翻訳|
+|604367a48a24ae22|Setting.html:543|画面|クラスと生徒|—|—|—|—|未|未|未翻訳|
+|3b50f3ce5d994550|Setting.html:543|画面|対象の選択・名簿の取得|—|—|—|—|未|未|未翻訳|
+|1d2da1a03a360cca|Setting.html:544,729|画面|フォームを準備|—|—|—|—|未|未|未翻訳|
+|9aee8d155b2f1fcc|Setting.html:544|画面|ひな形・クラス別作成|—|—|—|—|未|未|未翻訳|
+|599e10e46e293702|Setting.html:545|画面|列の設定|—|—|—|—|未|未|未翻訳|
+|47f3366e88b8ca81|Setting.html:545|画面|追加・順序・変換|—|—|—|—|未|未|未翻訳|
+|144a5795b4d822d6|Setting.html:546|画面|回答先と通知先|—|—|—|—|未|未|未翻訳|
+|081ec35224aedaed|Setting.html:546|画面|接続状況と定期メール|—|—|—|—|未|未|未翻訳|
+|425e318477bf70ad|Setting.html:547|画面|メッセージ|—|—|—|—|未|未|未翻訳|
+|30fdbc0897a5e01a|Setting.html:547|画面|本文と差し込み|—|—|—|—|未|未|未翻訳|
+|861fd14e2e6308f7|Setting.html:548|画面|資料を投稿|—|—|—|—|未|未|未翻訳|
+|c6bc9f47cffe09fd|Setting.html:548|画面|配布・受付管理|—|—|—|—|未|未|未翻訳|
+|905be970a65f39b5|Setting.html:549|画面|自動実行|—|—|—|—|未|未|未翻訳|
+|acb498c723177cd4|Setting.html:549|画面|日本時間・開始と停止|—|—|—|—|未|未|未翻訳|
+|50e0efff6654dd67|Setting.html:556,715,906|文字列 progressFor|未確認|—|—|—|—|未|未|未翻訳|
+|aa9e7c5d340124eb|Setting.html:559|文字列 visibleProgress|列の設定を再開してください。|—|—|—|—|未|未|未翻訳|
+|38069ec7087c50fa|Setting.html:560|文字列 visibleProgress|最新情報を取得できません。手順を開いて再取得してください。|—|—|—|—|未|未|未翻訳|
+|596777f6dce49bf6|Setting.html:595|文字列 updateTemplatePreview|本文は空です。|—|—|—|—|未|未|未翻訳|
+|0b0339cd870995b2|Setting.html:595|文字列 updateTemplatePreview|プレビューを更新できませんでした。|—|—|—|—|未|未|未翻訳|
+|621907e725732f7e|Setting.html:595,887|文字列 updateTemplatePreview|仕上がりを更新しています…|—|—|—|—|未|未|未翻訳|
+|faa6dc8d3968cea1|Setting.html:597|文字列 updateTemplatePreview|入力に合わせて自動更新します。|—|—|—|—|未|未|未翻訳|
+|dd0064a317ed5830|Setting.html:597|文字列 updateTemplatePreview|プレビューを更新中…|—|—|—|—|未|未|未翻訳|
+|c348902b5147eb70|Setting.html:623|文字列 scheduleTemplatePreview|プレビューを更新できませんでした：|—|—|—|—|未|未|未翻訳|
+|4a243a4e6d16591f|Setting.html:623|文字列 scheduleTemplatePreview|。「プレビューを更新」で再試行できます。|—|—|—|—|未|未|未翻訳|
+|395c3fbd27948d79|Setting.html:630|画面 offerSettingsDownload|設定JSONを保存|—|—|—|—|未|未|未翻訳|
+|ac3c3e6c0ea1eae5|Setting.html:634|文字列 offerSettingsDownload|\n入力中の内容は保持しています。内容を確認して再実行してください。|—|—|—|—|未|未|未翻訳|
+|ea065f274d8829fb|Setting.html:638|動的HTML helpButton|の説明|—|—|—|—|未|未|未翻訳|
+|e32c2831f70c8863|Setting.html:667|文字列 sheetButton|シートを開く|—|—|—|—|未|未|未翻訳|
+|b26442fe2f6b7e36|Setting.html:669|title sheetButton|先に対象シートを作成してください|—|—|—|—|未|未|未翻訳|
+|198111e4ac68a9d2|Setting.html:677|画面 saveFooter|この手順を保存|—|—|—|—|未|未|未翻訳|
+|e23db3b1a7266dbf|Setting.html:677|ヘルプ saveFooter|設定の保存|—|—|—|—|未|未|未翻訳|
+|e8a7f7783afc3c14|Setting.html:677|ヘルプ saveFooter|未完成でも保存できます。|—|—|—|—|未|未|未翻訳|
+|ea77e9fd1b9a1108|Setting.html:677|画面 saveFooter|入力を戻す|—|—|—|—|未|未|未翻訳|
+|18868e560caa358f|Setting.html:680|文字列 headerOptions|管理|—|—|—|—|未|未|未翻訳|
+|10f9d97d1d0a1c54|Setting.html:680,761,1277,1314,2597|文字列 headerOptions|送信状態|—|—|—|—|未|未|未翻訳|
+|46a86a9ef97f4c97|Setting.html:682|動的HTML headerOptions|列を選択|—|—|—|—|未|未|未翻訳|
+|dd679067e049c4ca|Setting.html:682|動的HTML headerOptions|＋ 新規作成…|—|—|—|—|未|未|未翻訳|
+|eafa78b06ee7593f|Setting.html:712|aria-label render|未保存|—|—|—|—|未|未|未翻訳|
+|82de0187401f506f|Setting.html:715|文字列 render|設定済み|—|—|—|—|未|未|未翻訳|
+|5a3dd8566d6ac01f|Setting.html:715|文字列 render|未完了|—|—|—|—|未|未|未翻訳|
+|2fdb3183e7811914|Setting.html:715,906,906,913,914,1013,1066,2835|文字列 render|要確認|—|—|—|—|未|未|未翻訳|
+|0f26b7f5d330c0f7|Setting.html:715|画面 render|次へ：|steps|—|—|—|未|未|未翻訳|
+|13ceaad80b53873f|Setting.html:718|動的HTML render|設定の復旧が必要です|esc|—|—|—|未|未|未翻訳|
+|f9d01cdbb682cb7c|Setting.html:718|文字列 render|直前の保存を完全に復旧できませんでした。内部設定と設定JSONを確認してください。|—|—|—|—|未|未|未翻訳|
+|f16188faffd32497|Setting.html:718|動的HTML render|自動実行の停止は「自動実行を設定」から行えます。|—|—|—|—|未|未|未翻訳|
+|3b3c78ae15863844|Setting.html:725|画面 renderStep|必要なシートを準備|—|—|—|—|未|未|未翻訳|
+|2a98edd45edef4c3|Setting.html:725|画面 renderStep|前の設定を再利用(JSON)|—|—|—|—|未|未|未翻訳|
+|071a6ad2d8c645b6|Setting.html:726,2915|文字列 renderStep|クラス|—|—|—|—|未|未|未翻訳|
+|90f95e3963125181|Setting.html:726|文字列 renderStep|選択中|—|—|—|—|未|未|未翻訳|
+|8fc647f71746e9c3|Setting.html:726|文字列 renderStep|生徒|—|—|—|—|未|未|未翻訳|
+|da176cd89a262a7e|Setting.html:726|文字列 renderStep|1　クラス一覧を取得|—|—|—|—|未|未|未翻訳|
+|9b68b64f4c87c5cf|Setting.html:726|文字列 renderStep|取得時にクラス名の数字順で整列します。|—|—|—|—|未|未|未翻訳|
+|052a09cd003bb6f7|Setting.html:726|文字列 renderStep|取得・更新|—|—|—|—|未|未|未翻訳|
+|f26ad89718040bf2|Setting.html:726|動的HTML renderStep|2　対象クラスを選択|sheetButton|—|—|—|未|未|未翻訳|
+|fbf913035252cc8c|Setting.html:726|動的HTML renderStep|シートの「同期対象(1)」に 1 を入力|sheetButton|—|—|—|未|未|未翻訳|
+|a2df0800ad44313a|Setting.html:726|文字列 renderStep|クラス一覧を開く|—|—|—|—|未|未|未翻訳|
+|0911fb0198904487|Setting.html:726|文字列 renderStep|3　選んだクラスの生徒を取得|—|—|—|—|未|未|未翻訳|
+|05b19d7cbbb41daf|Setting.html:726|文字列 renderStep|生徒を取得・更新|—|—|—|—|未|未|未翻訳|
+|99a07fc311c9030a|Setting.html:726|動的HTML renderStep|生徒はクラス別・出席番号順（空欄は名前順）で整列します。転退学者は生徒一覧の「除外(1)」に 1 を入力してください。再取得後も除外を保持し、送信・名前補完・成績出力の対象から外します。行を削除しただけの場合は、Classroomに登録が残っていると再取得で戻ります。|sheetButton|—|—|—|未|未|未翻訳|
+|e64ecb9ea96aaf83|Setting.html:726|文字列 renderStep|生徒一覧を確認|—|—|—|—|未|未|未翻訳|
+|2cb74e6b46fd71a5|Setting.html:726|画面 renderStep|選択状態を更新|—|—|—|—|未|未|未翻訳|
+|b62046ef7432bf53|Setting.html:726|動的HTML renderStep|並べ替えは各シート上で行ってください。手編集後は「選択状態を更新」で管理画面へ反映します。生徒の再取得時はNoを連番で振り直します。|—|—|—|—|未|未|未翻訳|
+|743b07f5f10e1fb8|Setting.html:729|ヘルプ renderStep|回答先の接続|—|—|—|—|未|未|未翻訳|
+|3ba6af28d7d6ba82|Setting.html:729|ヘルプ renderStep|未採点・送信待ち・要確認は管理画面で確認します。返却記録の不整合や連続失敗は自動実行した本人にメールで通知します。|—|—|—|—|未|未|未翻訳|
+|84c86719274a5a83|Setting.html:736|ヘルプ renderMapping|回答シートとクラスの対応表|—|—|—|—|未|未|未翻訳|
+|0024fc406850d26e|Setting.html:736|ヘルプ renderMapping|回答の送信先クラスを指定します。フォーム作成時に自動登録され、クラス名を選ぶとcourseIdが自動反映されます。|—|—|—|—|未|未|未翻訳|
+|213d32ee78896add|Setting.html:736|文字列 renderMapping|対応表シートへ|—|—|—|—|未|未|未翻訳|
+|6ab2b055ff0d9048|Setting.html:736|画面 renderMapping|対応表を更新|—|—|—|—|未|未|未翻訳|
+|f7998758aee87934|Setting.html:736|動的HTML renderMapping|クラス追加後や既存行の自動反映を整えるときに更新してください。割り当てとメモは保持します。|—|—|—|—|未|未|未翻訳|
+|87faf3220e08a241|Setting.html:736|文字列 renderMapping|先にフォームを準備して回答先を接続してください。|—|—|—|—|未|未|未翻訳|
+|155f64dccc280969|Setting.html:737|動的HTML renderMapping|クラスの割り当てを確認・変更|card|—|—|—|未|未|未翻訳|
+|38167b9b46e467c4|Setting.html:739|動的HTML sheetHelp|この画面を移動してシートを編集できます。閉じた場合は「自動送信システム」メニューから開き直し、「状態を更新」してください。|—|—|—|—|未|未|未翻訳|
+|1b9a1309da5d5267|Setting.html:743|動的HTML columnMessages|全クラスへの反映が途中です。|button|—|—|—|未|未|未翻訳|
+|bcbf0fe51ea01e50|Setting.html:743,744|画面 columnMessages|列の設定を再開|—|—|—|—|未|未|未翻訳|
+|16a1c2fbcb4602f0|Setting.html:746|動的HTML columnMessages|作成予定（保存時に不足分のみ追加）|map|—|—|—|未|未|未翻訳|
+|df982d98b65f7bd9|Setting.html:746|文字列 columnMessages|クラス）|n|—|—|—|未|未|未翻訳|
+|145a958f4e9bdb44|Setting.html:753|文字列 renderFields|生徒メールの列|—|—|—|—|未|未|未翻訳|
+|c2e19d1398c3e694|Setting.html:753|文字列 renderFields|回答者を名簿と照合します。|—|—|—|—|未|未|未翻訳|
+|3948b6080b76e8bf|Setting.html:754|文字列 renderFields|生徒名の列|—|—|—|—|未|未|未翻訳|
+|b7655465256e1d60|Setting.html:754|文字列 renderFields|取り込んだ回答の名前表示に使います。|—|—|—|—|未|未|未翻訳|
+|bcc643b3ec2fe8dc|Setting.html:755|文字列 renderFields|採点済みを判定する列|—|—|—|—|未|未|未翻訳|
+|8d428fb0cc9bf3d4|Setting.html:755|文字列 renderFields|空でない回答を取り込みます。項目に未登録なら自動で追加します。|—|—|—|—|未|未|未翻訳|
+|48d693b9c9c99503|Setting.html:756|aria-label renderFields|取り込み項目を追加|headerOptions|—|—|—|未|未|未翻訳|
+|70946bf7312b087f|Setting.html:757|ヘルプ renderFields|列の役割|—|—|—|—|未|未|未翻訳|
+|41d8fe043b6ec405|Setting.html:757|ヘルプ renderFields|全クラスで共通の列を使います。保存済みの列名も候補に残します。|—|—|—|—|未|未|未翻訳|
+|3ae852bfbb4659a8|Setting.html:758|画面 renderFields|回答シートから列名候補を取得|—|—|—|—|未|未|未翻訳|
+|6faebe36f5257258|Setting.html:760|文字列 renderFields|列名候補を取得しています…|—|—|—|—|未|未|未翻訳|
+|5e233c3464926b21|Setting.html:761|文字列 renderFields|システム専用列：管理 /|esc|—|—|—|未|未|未翻訳|
+|05eef081850751cc|Setting.html:761|文字列 renderFields|（自動作成・列名変更不可）　本文の保存列：|esc|—|—|—|未|未|未翻訳|
+|0652387c9092fd32|Setting.html:761,1077|文字列 renderFields|返信本文|—|—|—|—|未|未|未翻訳|
+|f25e2d9ac071731d|Setting.html:761|動的HTML renderFields|（固定）|—|—|—|—|未|未|未翻訳|
+|c1bbf76a2d14c246|Setting.html:762|ヘルプ renderFields|各列のメッセージへの取り込みルール|—|—|—|—|未|未|未翻訳|
+|0d91ee8d3d586f7d|Setting.html:762|ヘルプ renderFields|最下行で既存の列を選ぶか「新規作成」で列名を入力します。差し込み名は半角英数字とアンダースコアで指定します。同名の既存列と回答・採点値・入力規則は保持します。× は取り込みの解除だけで、作成済みの列と回答は残ります。|—|—|—|—|未|未|未翻訳|
+|2dca30b69e36f8cd|Setting.html:763|動的HTML renderFields|最下行で項目を追加できます。左端をドラッグして並べ替えると、保存時に全クラスの追加列がこの順に並びます。フォームの質問順は変わりません。|—|—|—|—|未|未|未翻訳|
+|d4ee9b7f9586c7d1|Setting.html:764|aria-label renderFields|列の取り込みルール|map|—|—|—|未|未|未翻訳|
+|073eedd8f1bdcdf8|Setting.html:764|動的HTML renderFields|回答シートの列名|map|—|—|—|未|未|未翻訳|
+|45af3e3efa8669a3|Setting.html:764|動的HTML renderFields|差し込み名|map|—|—|—|未|未|未翻訳|
+|54ad8bf7198387b7|Setting.html:764|動的HTML renderFields|値の扱い|map|—|—|—|未|未|未翻訳|
+|3484e4bba9deb719|Setting.html:767|文字列 gradeExample|元の評価値|—|—|—|—|未|未|未翻訳|
+|34e01e15fa64a2b0|Setting.html:769|文字列 scaleSummary|/ ほか|—|—|—|—|未|未|未翻訳|
+|ea51e254519fde46|Setting.html:769,996|文字列 scaleSummary|件|—|—|—|—|未|未|未翻訳|
+|4aba769b3d91e462|Setting.html:769|文字列 scaleSummary|変換表は未設定です|—|—|—|—|未|未|未翻訳|
+|47a5edd928958a3f|Setting.html:772|動的HTML gradeRows|元の値|index, prefix|—|—|—|未|未|未翻訳|
+|17849e534bab02f4|Setting.html:772|動的HTML gradeRows|表示する値|index, prefix|—|—|—|未|未|未翻訳|
+|374cb9ce96488491|Setting.html:772,893,2804,2831|画面 gradeRows|削除|—|—|—|—|未|未|未翻訳|
+|aad3d70d4ccc5086|Setting.html:776|動的HTML renderGradeScale|共通の変換表（継承する項目用）：|esc|—|—|—|未|未|未翻訳|
+|61ad5dbdaeb92529|Setting.html:776|ヘルプ renderGradeScale|共通の変換表|—|—|—|—|未|未|未翻訳|
+|d414475a0233c919|Setting.html:776|ヘルプ renderGradeScale|一致しない値はそのまま使用。数値の 5・05・+5.0 は同じ値です。|—|—|—|—|未|未|未翻訳|
+|0693c312be72c085|Setting.html:776,781|画面 renderGradeScale|＋ 変換を追加|—|—|—|—|未|未|未翻訳|
+|ac9944b00a3efeb4|Setting.html:781|動的HTML renderFieldScale|評価の変換：|esc|—|—|—|未|未|未翻訳|
+|9f9f9ec13967f26b|Setting.html:781|文字列 renderFieldScale|（共通）|—|—|—|—|未|未|未翻訳|
+|e6981039b0f31945|Setting.html:781|文字列 renderFieldScale|共通の変換表を使う|—|—|—|—|未|未|未翻訳|
+|0b6e39a5b3a1ad92|Setting.html:781|文字列 renderFieldScale|この項目専用に変更|—|—|—|—|未|未|未翻訳|
+|2dde6b8993460c69|Setting.html:781|ヘルプ renderFieldScale|項目別の評価変換|—|—|—|—|未|未|未翻訳|
+|a3c6c653d3dd86fd|Setting.html:781|ヘルプ renderFieldScale|下の共通の変換表を使います。専用に変更すると、項目ごとに編集できます。|—|—|—|—|未|未|未翻訳|
+|cd95463ea7465a7f|Setting.html:787|aria-label fieldCard|新しい列名|id, esc|—|—|—|未|未|未翻訳|
+|0ff672756f3a3de0|Setting.html:787|placeholder fieldCard|新しい列名|id, esc|—|—|—|未|未|未翻訳|
+|c35b45c9bf9cabd9|Setting.html:787|動的HTML fieldCard|作成予定|—|—|—|—|未|未|未翻訳|
+|a46f3e3c8642d39e|Setting.html:789|文字列 fieldCard|文字（そのまま）|—|—|—|—|未|未|未翻訳|
+|631b01e944e5c524|Setting.html:789|文字列 fieldCard|日付|—|—|—|—|未|未|未翻訳|
+|6ae86c24905f036e|Setting.html:789|文字列 fieldCard|評価（段階に変換）|—|—|—|—|未|未|未翻訳|
+|4a71e59121366efb|Setting.html:791|aria-label fieldCard|項目|—|—|—|—|未|未|未翻訳|
+|2fd6298af4e0a116|Setting.html:791|title fieldCard|ドラッグまたは上下キーで移動|—|—|—|—|未|未|未翻訳|
+|1c3a887e82a42a9c|Setting.html:791|動的HTML fieldCard|を移動|—|—|—|—|未|未|未翻訳|
+|5125bc0f92ab3acc|Setting.html:792|動的HTML fieldCard|回答シートの列名|id, source|—|—|—|未|未|未翻訳|
+|a696230227982afe|Setting.html:793|aria-label fieldCard|差し込み名|prefix, esc|—|—|—|未|未|未翻訳|
+|c291ca7d92a86b25|Setting.html:793|placeholder fieldCard|例：feedback|—|—|—|—|未|未|未翻訳|
+|9bf764c98f868021|Setting.html:794|aria-label fieldCard|値の扱い|map|—|—|—|未|未|未翻訳|
+|0121105104e6aa65|Setting.html:795|aria-label fieldCard|項目|index|—|—|—|未|未|未翻訳|
+|3b01e2c88fc05331|Setting.html:795|動的HTML fieldCard|を取り込みから外す|—|—|—|—|未|未|未翻訳|
+|6787dfe2b326504e|Setting.html:796|動的HTML fieldCard|クラスで不足しています。質問名を選び直すか、追加列なら「新規作成」を選んでください。|missing|—|—|—|未|未|未翻訳|
+|59c0a0e06bc46261|Setting.html:884|画面 tokenItems|生徒の名前|—|—|—|—|未|未|未翻訳|
+|e6b07d2dc62c55e3|Setting.html:884|文字列 tokenItems|生徒一覧・名前|—|—|—|—|未|未|未翻訳|
+|36b833e02c104964|Setting.html:884|文字列 tokenItems|山田 はな|—|—|—|—|未|未|未翻訳|
+|93453cdf72c98c02|Setting.html:884|画面 tokenItems|クラス名|—|—|—|—|未|未|未翻訳|
+|7033c716e817de6a|Setting.html:884|文字列 tokenItems|生徒一覧・クラス名|—|—|—|—|未|未|未翻訳|
+|b64826c6822efa7b|Setting.html:884|文字列 tokenItems|1年A組|—|—|—|—|未|未|未翻訳|
+|bd9f6d4a01608784|Setting.html:884|画面 tokenItems|ClassroomのコースID|—|—|—|—|未|未|未翻訳|
+|f63a9e8e3e11431d|Setting.html:884|文字列 tokenItems|生徒一覧・コースID|—|—|—|—|未|未|未翻訳|
+|0b3a3d96602ac68a|Setting.html:884|画面 tokenItems|送信の通し番号|—|—|—|—|未|未|未翻訳|
+|8cb1b1a481d7d670|Setting.html:884|文字列 tokenItems|送信シート・No|—|—|—|—|未|未|未翻訳|
+|32d2b5ea502b14b3|Setting.html:884|文字列 tokenItems|取り込み項目|—|—|—|—|未|未|未翻訳|
+|2bfae96f0f4a822d|Setting.html:884|文字列 tokenItems|回答シート・|sourceHeader|—|—|—|未|未|未翻訳|
+|c834a93d25475552|Setting.html:884|文字列 tokenItems|確認用の値|—|—|—|—|未|未|未翻訳|
+|3e7448a28056bc0f|Setting.html:887|ヘルプ renderTemplate|生徒に送る本文|—|—|—|—|未|未|未翻訳|
+|8a228eab4b2b7ca7|Setting.html:887|ヘルプ renderTemplate|候補から {student_name} などを挿入できます。値が空の項目は対応する行が省略されます。|student_name|—|—|—|未|未|未翻訳|
+|7da1d6386a2809e9|Setting.html:887|placeholder renderTemplate|ここに本文を入力してください|esc|—|—|—|未|未|未翻訳|
+|6c416ac76ece8109|Setting.html:887|動的HTML renderTemplate|入力に合わせて仕上がりを自動更新します。|button|—|—|—|未|未|未翻訳|
+|a54035c9ca5d2014|Setting.html:887|画面 renderTemplate|プレビューを更新|—|—|—|—|未|未|未翻訳|
+|8786adee90d6bb2a|Setting.html:887|ヘルプ renderTemplate|差し込み候補|—|—|—|—|未|未|未翻訳|
+|b33dda576dbb4cf8|Setting.html:887|ヘルプ renderTemplate|候補を押すと、本文のカーソル位置に挿入します。|—|—|—|—|未|未|未翻訳|
+|a68b02c8aae3c780|Setting.html:887|ヘルプ renderTemplate|差し込み名：{|key|—|—|—|未|未|未翻訳|
+|8c86233b476a4a89|Setting.html:887|ヘルプ renderTemplate|}\n取得元：|key, source|—|—|—|未|未|未翻訳|
+|2155fcc128b69099|Setting.html:887|ヘルプ renderTemplate|\n例：|source, example|—|—|—|未|未|未翻訳|
+|44a8fc318e6eebff|Setting.html:887|動的HTML renderTemplate|仕上がりの確認|—|—|—|—|未|未|未翻訳|
+|1193e6c5bc767e98|Setting.html:887|動的HTML renderTemplate|架空のデータ・送信しません|—|—|—|—|未|未|未翻訳|
+|b04b914ed88645ea|Setting.html:887|動的HTML renderTemplate|入力に合わせて自動更新します。|saveFooter|—|—|—|未|未|未翻訳|
+|39af9f37a0bc5ceb|Setting.html:892|動的HTML renderRecipients|定期メールの通知先（任意）|—|—|—|—|未|未|未翻訳|
+|95a2e25c25088b55|Setting.html:892|動的HTML renderRecipients|ご自身のメールアドレスを登録し、自動実行で通知を開始・変更してください。|—|—|—|—|未|未|未翻訳|
+|f147f6f85ec2d067|Setting.html:893|aria-label renderRecipients|通知先|—|—|—|—|未|未|未翻訳|
+|e9b0664a8dfd586d|Setting.html:894|画面 renderRecipients|宛先を追加|—|—|—|—|未|未|未翻訳|
+|dd17c23e67c8a53e|Setting.html:898|ヘルプ renderAutomation|毎日の時間帯|—|—|—|—|未|未|未翻訳|
+|75fcc01063400d77|Setting.html:898|ヘルプ renderAutomation|日本時間。指定した1時間の間に実行（分単位の定刻指定ではありません）|—|—|—|—|未|未|未翻訳|
+|80d23b0d05d77bfc|Setting.html:898,954|文字列 renderAutomation|稼働状況を確認|—|—|—|—|未|未|未翻訳|
+|425f8408e169154b|Setting.html:898,954|文字列 renderAutomation|自動実行中|—|—|—|—|未|未|未翻訳|
+|dd0e4da16a03df3b|Setting.html:898,902|文字列 renderAutomation|停止中|—|—|—|—|未|未|未翻訳|
+|50870c9fd009827c|Setting.html:898|文字列 renderAutomation|① 送信データを準備|—|—|—|—|未|未|未翻訳|
+|74405533b0d65357|Setting.html:898|文字列 renderAutomation|② 生徒に送信|—|—|—|—|未|未|未翻訳|
+|ba6503db5cd594ae|Setting.html:898|文字列 renderAutomation|③ 定期メール|—|—|—|—|未|未|未翻訳|
+|c8ffed75df4ddfec|Setting.html:899|動的HTML renderAutomation|定期メールを送る|—|—|—|—|未|未|未翻訳|
+|14f35e5629b2b1cf|Setting.html:900|動的HTML renderAutomation|エラーの種類と対処を載せる|—|—|—|—|未|未|未翻訳|
+|e44d7ca5ee0bd708|Setting.html:901|動的HTML renderAutomation|通知先|esc|—|—|—|未|未|未翻訳|
+|84cb4e8d03102d4a|Setting.html:901|文字列 renderAutomation|未登録|—|—|—|—|未|未|未翻訳|
+|68eec21f839aff05|Setting.html:902|動的HTML renderAutomation|稼働中の通知|—|—|—|—|未|未|未翻訳|
+|4be770d28c0d97f8|Setting.html:902|文字列 renderAutomation|時台|—|—|—|—|未|未|未翻訳|
+|486a9986536c82b3|Setting.html:903|動的HTML renderAutomation|開始するには、手順1〜5を完了してください。各手順の状態を確認できます。|—|—|—|—|未|未|未翻訳|
+|4cabac3798224ee0|Setting.html:903|文字列 renderAutomation|時間帯を変更して更新|—|—|—|—|未|未|未翻訳|
+|bef43b27dc9c413e|Setting.html:903|文字列 renderAutomation|自動実行を開始|—|—|—|—|未|未|未翻訳|
+|060815529a8fb42e|Setting.html:903|画面 renderAutomation|自動実行を停止|—|—|—|—|未|未|未翻訳|
+|9d06306863acee16|Setting.html:903|画面 renderAutomation|時間帯の入力を戻す|—|—|—|—|未|未|未翻訳|
+|fd78ebff687de862|Setting.html:903|動的HTML renderAutomation|以前の処理のトリガーが|Number|—|—|—|未|未|未翻訳|
+|06ed3b39dcaf2f02|Setting.html:903|動的HTML renderAutomation|件あります。開始・停止時に対象を確認します。|—|—|—|—|未|未|未翻訳|
+|e1e13b92e32de566|Setting.html:903|ヘルプ renderAutomation|トリガーの管理|—|—|—|—|未|未|未翻訳|
+|bccfbd04a7750e2b|Setting.html:903|ヘルプ renderAutomation|このアカウントの管理対象トリガーだけを操作します。別の管理者のトリガーは表示できません。管理者を1人に決めて運用してください。|—|—|—|—|未|未|未翻訳|
+|8ab7fd3e86a48fd3|Setting.html:903|動的HTML renderAutomation|自動実行の補足（|length|—|—|—|未|未|未翻訳|
+|b701e179e9d4e49e|Setting.html:903|動的HTML renderAutomation|件）|length, map|—|—|—|未|未|未翻訳|
+|ad56708098b11f03|Setting.html:903,925|動的HTML renderAutomation|直近の実行|renderLastRuns|—|—|—|未|未|未翻訳|
+|bfd88c3bebc20caf|Setting.html:906|文字列 renderLastRuns|送信データ準備|—|—|—|—|未|未|未翻訳|
+|e7a4ca2837c9e15b|Setting.html:906|文字列 renderLastRuns|送信|—|—|—|—|未|未|未翻訳|
+|e112bb4889f8436c|Setting.html:906|文字列 renderLastRuns|通知|—|—|—|—|未|未|未翻訳|
+|0adbc766699a9395|Setting.html:906,2537|文字列 renderLastRuns|完了|—|—|—|—|未|未|未翻訳|
+|61520abc7960b80b|Setting.html:906|文字列 renderLastRuns|失敗|—|—|—|—|未|未|未翻訳|
+|180354984e214e8f|Setting.html:906|文字列 renderLastRuns|送信済み|—|—|—|—|未|未|未翻訳|
+|adecdf6efc90a9df|Setting.html:906|文字列 renderLastRuns|対象なし|—|—|—|—|未|未|未翻訳|
+|f1f14948a9460ea0|Setting.html:906|文字列 renderLastRuns|送信結果不明|—|—|—|—|未|未|未翻訳|
+|317783b5635bf5ed|Setting.html:906|文字列 renderLastRuns|再確認待ち|—|—|—|—|未|未|未翻訳|
+|6b597ef03e43d40b|Setting.html:906|文字列 renderLastRuns|未実行|—|—|—|—|未|未|未翻訳|
+|fa4895b97dc08239|Setting.html:906|文字列 renderLastRuns|継続待ち|—|—|—|—|未|未|未翻訳|
+|47d3c5a19eb99b96|Setting.html:906|文字列 renderLastRuns|· 所要時間|—|—|—|—|未|未|未翻訳|
+|9a444883041b19d2|Setting.html:906|文字列 renderLastRuns|秒|—|—|—|—|未|未|未翻訳|
+|26adbc9e6cd56a02|Setting.html:906|動的HTML renderLastRuns|まだ実行記録はありません。|—|—|—|—|未|未|未翻訳|
+|f94c0e2b4aafb5bc|Setting.html:912|文字列 renderDiagnostics|今回の確認範囲では問題なし|—|—|—|—|未|未|未翻訳|
+|c57359e4e5f9408d|Setting.html:912|文字列 renderDiagnostics|確認が必要|—|—|—|—|未|未|未翻訳|
+|1e66bdac5da7cb25|Setting.html:912|文字列 renderDiagnostics|問題があります|—|—|—|—|未|未|未翻訳|
+|c08118900b69a3b1|Setting.html:912|文字列 renderDiagnostics|確認結果|—|—|—|—|未|未|未翻訳|
+|e26a707ef418500a|Setting.html:913|文字列 renderDiagnostics|参照元|—|—|—|—|未|未|未翻訳|
+|df38348dae3b0bec|Setting.html:913,2915|文字列 renderDiagnostics|対象シート|—|—|—|—|未|未|未翻訳|
+|7c3c92d36a371374|Setting.html:913|文字列 renderDiagnostics|処理候補|—|—|—|—|未|未|未翻訳|
+|8d42349700f64b46|Setting.html:913,917|文字列 renderDiagnostics|本文確認|—|—|—|—|未|未|未翻訳|
+|5d728026c78a7fc4|Setting.html:913|文字列 renderDiagnostics|対象外|—|—|—|—|未|未|未翻訳|
+|01da8f430cc30462|Setting.html:914|文字列 renderDiagnostics|確認済み|—|—|—|—|未|未|未翻訳|
+|a01a1d8b5b66d961|Setting.html:914|文字列 renderDiagnostics|問題あり|—|—|—|—|未|未|未翻訳|
+|b116dcdf9173c5d7|Setting.html:914|文字列 renderDiagnostics|確認|—|—|—|—|未|未|未翻訳|
+|051ca56f50b0e517|Setting.html:914|動的HTML renderDiagnostics|次にすること：|esc|—|—|—|未|未|未翻訳|
+|a2fbf0942ae584e1|Setting.html:915|動的HTML renderDiagnostics|確認件数が上限に達しました。結果は一部のデータに限られます。未確認のデータが残っています。|—|—|—|—|未|未|未翻訳|
+|154b467142ec3d41|Setting.html:917|動的HTML renderDiagnostics|宛先と本文の確認例|—|—|—|—|未|未|未翻訳|
+|46652b682fb8006b|Setting.html:917|動的HTML renderDiagnostics|実データ・最大10件|—|—|—|—|未|未|未翻訳|
+|28a15e24a0226247|Setting.html:917|文字列 renderDiagnostics|名前未設定|—|—|—|—|未|未|未翻訳|
+|6b56bfcb0773f937|Setting.html:917|文字列 renderDiagnostics|クラス未設定|—|—|—|—|未|未|未翻訳|
+|e8fe8397d9d465f9|Setting.html:917|動的HTML renderDiagnostics|宛先|esc|—|—|—|未|未|未翻訳|
+|3f09852b65294fec|Setting.html:917,917,1459,1465,2914|文字列 renderDiagnostics|未設定|—|—|—|—|未|未|未翻訳|
+|9433f1805fcff322|Setting.html:917|動的HTML renderDiagnostics|コースID|esc|—|—|—|未|未|未翻訳|
+|2bac438e5144a4bf|Setting.html:917|動的HTML renderDiagnostics|参照元|esc|—|—|—|未|未|未翻訳|
+|d88d9c3ce5b14ef6|Setting.html:917|動的HTML renderDiagnostics|行目|—|—|—|—|未|未|未翻訳|
+|14fefb5c311a0044|Setting.html:917,1013,1066|文字列 renderDiagnostics|送信待ち|—|—|—|—|未|未|未翻訳|
+|9168a470ad5a9ca1|Setting.html:917|文字列 renderDiagnostics|送信シートに保存されている本文です。|—|—|—|—|未|未|未翻訳|
+|605ca4b9c6b63705|Setting.html:917|文字列 renderDiagnostics|現在の設定で確認用に生成した本文です。|—|—|—|—|未|未|未翻訳|
+|f2130977b7e30c69|Setting.html:917,2130|文字列 renderDiagnostics|（本文なし）|—|—|—|—|未|未|未翻訳|
+|34cc967e7b634a11|Setting.html:917|動的HTML renderDiagnostics|表示できる本文はありません。上の確認結果をご覧ください。|—|—|—|—|未|未|未翻訳|
+|0688ec396d299f93|Setting.html:919|動的HTML renderDiagnostics|送信前の診断|helpButton|—|—|—|未|未|未翻訳|
+|6e752cbfb089a1c7|Setting.html:919|ヘルプ renderDiagnostics|送信前の診断|—|—|—|—|未|未|未翻訳|
+|9f71a18bd5e90d94|Setting.html:919|ヘルプ renderDiagnostics|実データを読み取り専用で確認します。\n診断時点のデータを確認する機能です。Google Classroomへの投稿権限や、今後の送信成功を保証するものではありません。設定やデータを変更したら、再度診断してください。|—|—|—|—|未|未|未翻訳|
+|358c35a88956a02b|Setting.html:919|画面 renderDiagnostics|保存済み設定で診断する|—|—|—|—|未|未|未翻訳|
+|1dc5acf084af05c1|Setting.html:919|動的HTML renderDiagnostics|診断結果を表示|result|—|—|—|未|未|未翻訳|
+|4b7c672078db7828|Setting.html:925|動的HTML renderHealth|運用の状態|—|—|—|—|未|未|未翻訳|
+|bd86695424529e62|Setting.html:925,1926,2911|動的HTML renderHealth|件|—|—|—|—|未|未|未翻訳|
+|3a16c67ebae15a9c|Setting.html:925|動的HTML renderHealth|原因・次にすること|esc|—|—|—|未|未|未翻訳|
+|a430c298eb596a26|Setting.html:925|文字列 renderHealth|シートを確認|—|—|—|—|未|未|未翻訳|
+|69f2c7cc77dd6db7|Setting.html:925|文字列 renderHealth|設定・送信シート・直近の実行に問題はありません。|—|—|—|—|未|未|未翻訳|
+|9f401012afad5b61|Setting.html:925|文字列 renderHealth|状態を更新し、エラーと直近の実行を確認してください。|—|—|—|—|未|未|未翻訳|
+|b9824b79d42282b7|Setting.html:925|動的HTML renderHealth|過去のエラー履歴|map|—|—|—|未|未|未翻訳|
+|5b24f749ad1427d3|Setting.html:925|文字列 renderHealth|件 ·|esc|—|—|—|未|未|未翻訳|
+|8e1eb9c98d2d507c|Setting.html:925|文字列 renderHealth|履歴を確認|—|—|—|—|未|未|未翻訳|
+|10459bd3e3ebce45|Setting.html:932|エラー renderHealth|診断中に設定が変更されました。状態を更新して再診断してください。|—|—|—|—|未|未|未翻訳|
+|93d172163ac7ee54|Setting.html:933|文字列 renderHealth|診断が完了しました。確認範囲と本文をご確認ください。|—|—|—|—|未|未|未翻訳|
+|7eb1b54d7f53a6c0|Setting.html:933|文字列 renderHealth|診断が完了しました。確認結果の「次にすること」をご確認ください。|—|—|—|—|未|未|未翻訳|
+|964edcf6caf548c5|Setting.html:939,1251|動的HTML maintenanceSheetLinks|スプレッドシートを開く|—|—|—|—|未|未|未翻訳|
+|54e5ac42c0bf28e2|Setting.html:939|画面 maintenanceSheetLinks|スプレッドシート未接続|—|—|—|—|未|未|未翻訳|
+|168b1e5eea09cbe2|Setting.html:954|文字列 renderReturnOverview|自動実行停止中|—|—|—|—|未|未|未翻訳|
+|9d7c0a5371cfd330|Setting.html:954|文字列 renderReturnOverview|自動実行の状態不明|—|—|—|—|未|未|未翻訳|
+|c0eaf92d95f2d2fd|Setting.html:956|画面 renderReturnOverview|自動実行の設定|—|—|—|—|未|未|未翻訳|
+|c3dc19d3b5b1a796|Setting.html:956,2794,2884|画面 renderReturnOverview|情報更新|—|—|—|—|未|未|未翻訳|
+|568b465ea1f5a5e1|Setting.html:955|動的HTML renderReturnOverview|返却状況|—|—|—|—|未|未|未翻訳|
+|75447b656ee32b25|Setting.html:957|動的HTML renderReturnOverview|返却状況を集計しています…|top|—|—|—|未|未|未翻訳|
+|e0b45a01941b802e|Setting.html:958|文字列 renderReturnOverview|情報更新で最新の返却状況を確認してください。|—|—|—|—|未|未|未翻訳|
+|f2adddd49eac7074|Setting.html:965|文字列 renderReturnOverview|投稿結果を確認してください|—|—|—|—|未|未|未翻訳|
+|e68a6d50e640c48f|Setting.html:965|文字列 renderReturnOverview|確認が必要です|—|—|—|—|未|未|未翻訳|
+|e2b80a3cca2ce0c3|Setting.html:965|文字列 renderReturnOverview|正常に稼働しています|—|—|—|—|未|未|未翻訳|
+|dbd163fbd7b6091a|Setting.html:966|文字列 renderReturnOverview|対象の送信行は自動で再送しません。|—|—|—|—|未|未|未翻訳|
+|0c9636cee4bcf993|Setting.html:966|文字列 renderReturnOverview|クラスの内訳から原因を確認してください。|—|—|—|—|未|未|未翻訳|
+|f7fb90eb02104eb9|Setting.html:967|文字列 renderReturnOverview|自動実行の設定を確認してください。|—|—|—|—|未|未|未翻訳|
+|079f38179229781f|Setting.html:967|文字列 renderReturnOverview|メンテナンスで実行結果を確認してください。|—|—|—|—|未|未|未翻訳|
+|97a6b455aab4b43f|Setting.html:967|文字列 renderReturnOverview|手動で対応する問題はありません。|—|—|—|—|未|未|未翻訳|
+|0bc3642bbe78ea13|Setting.html:968|文字列 renderReturnOverview|毎日　{value}時台|value|—|—|—|未|未|未翻訳|
+|0d9eaefecb83c647|Setting.html:971|画面 renderReturnOverview|実行履歴|—|—|—|—|未|未|未翻訳|
+|613454bbc267cb3b|Setting.html:971|動的HTML renderReturnOverview|送信準備|—|—|—|—|未|未|未翻訳|
+|20de233a5e2712cb|Setting.html:971|動的HTML renderReturnOverview|個別返却|—|—|—|—|未|未|未翻訳|
+|e193e87f580dd64b|Setting.html:972|文字列 renderReturnOverview|投稿結果不明|—|—|—|—|未|未|未翻訳|
+|0a66aa20e751bfb0|Setting.html:972|文字列 renderReturnOverview|投稿IDの照合待ち|—|—|—|—|未|未|未翻訳|
+|92be8d1f84c94e0f|Setting.html:972|文字列 renderReturnOverview|投稿済み・記録を確認|—|—|—|—|未|未|未翻訳|
+|335532c62b885844|Setting.html:972|文字列 renderReturnOverview|送信エラー|—|—|—|—|未|未|未翻訳|
+|c8a2f13c739c10a7|Setting.html:972|文字列 renderReturnOverview|記録の不整合|—|—|—|—|未|未|未翻訳|
+|ca6ef88b69303492|Setting.html:972|文字列 renderReturnOverview|送信先・元回答を確認|—|—|—|—|未|未|未翻訳|
+|c482bcdbfddcc6c8|Setting.html:974|画面 renderReturnOverview|投稿を確認 →|—|—|—|—|未|未|未翻訳|
+|b735054285aae23a|Setting.html:974|文字列 renderReturnOverview|送信シートへ|—|—|—|—|未|未|未翻訳|
+|232b0477eda7babc|Setting.html:980|文字列 renderReturnOverview|送信シートと|—|—|—|—|未|未|未翻訳|
+|0ce4889b3fb162af|Setting.html:980|動的HTML renderReturnOverview|{action} {count}件|action, count|—|—|—|未|未|未翻訳|
+|45ea783555848970|Setting.html:980|画面 renderReturnOverview|内訳を見る|—|—|—|—|未|未|未翻訳|
+|b48290a3359f724e|Setting.html:981|動的HTML renderReturnOverview|元回答のない問題|Number|—|—|—|未|未|未翻訳|
+|0319ceb4cb815b84|Setting.html:981|動的HTML renderReturnOverview|件。送信記録を確認してください。|—|—|—|—|未|未|未翻訳|
+|98d631a849890e99|Setting.html:982|動的HTML renderReturnOverview|確認が必要な送信記録　{length}件|length|—|—|—|未|未|未翻訳|
+|444cf4a1fd6732de|Setting.html:987|動的HTML renderReturnOverview|{value}　{action}　送信シート {row}行|action, row, value|—|—|—|未|未|未翻訳|
+|03ba53b0bb0960fd|Setting.html:987|動的HTML renderReturnOverview|まだ復旧履歴はありません。|—|—|—|—|未|未|未翻訳|
+|2e1d19c122d8e8b8|Setting.html:983|動的HTML renderReturnOverview|クラス別の返却状況|—|—|—|—|未|未|未翻訳|
+|086a13e8bd5615a7|Setting.html:984|動的HTML renderReturnOverview|クラス・回答タブ|—|—|—|—|未|未|未翻訳|
+|15c4b11637deb65f|Setting.html:984|動的HTML renderReturnOverview|未採点|—|—|—|—|未|未|未翻訳|
+|24b503aa48277b2e|Setting.html:984|動的HTML renderReturnOverview|送信待ち|—|—|—|—|未|未|未翻訳|
+|d7bfdb6c0758ad53|Setting.html:984|動的HTML renderReturnOverview|返却済み|—|—|—|—|未|未|未翻訳|
+|4b723abca913e071|Setting.html:984,1863|動的HTML renderReturnOverview|要確認|—|—|—|—|未|未|未翻訳|
+|2d40533b6ab5f566|Setting.html:985|動的HTML renderReturnOverview|合計|—|—|—|—|未|未|未翻訳|
+|eec4ecfa0d1b5be9|Setting.html:986|動的HTML renderReturnOverview|対応・自動修復の履歴|—|—|—|—|未|未|未翻訳|
+|f966b85d8b6d1f8b|Setting.html:991|動的HTML renderMaintenance|メンテナンス|—|—|—|—|未|未|未翻訳|
+|bd4616a8dc6444fc|Setting.html:992|画面 renderMaintenance|投稿IDを再照合|—|—|—|—|未|未|未翻訳|
+|d836bc73e8ff055e|Setting.html:992,996,1015|文字列 renderMaintenance|送信シート|—|—|—|—|未|未|未翻訳|
+|14b5e6862db1ff6a|Setting.html:992,1015|文字列 renderMaintenance|エラー履歴|—|—|—|—|未|未|未翻訳|
+|40ca58b2ddc87a22|Setting.html:992|画面 renderMaintenance|フォームの受付・資料投稿|—|—|—|—|未|未|未翻訳|
+|d30748aa9885035d|Setting.html:993|動的HTML renderMaintenance|再照合は記録の修復だけを行います。Classroomへの投稿はありません。|renderHealth|—|—|—|未|未|未翻訳|
+|59ba35cbb7e4288c|Setting.html:995|動的HTML renderMaintenance|一括操作・旧データの移行|renderBulkReturn|—|—|—|未|未|未翻訳|
+|a3e770d16ff68554|Setting.html:996|動的HTML renderMaintenance|データのクリア|—|—|—|—|未|未|未翻訳|
+|5ad6325ee1703271|Setting.html:996|文字列 renderMaintenance|旧評価データ（移行元）|—|—|—|—|未|未|未翻訳|
+|c119a6c6d1e8256b|Setting.html:996|文字列 renderMaintenance|行 · 未移行|count|—|—|—|未|未|未翻訳|
+|1ec3c1ae50cd86b1|Setting.html:996|文字列 renderMaintenance|件。移行前にクリアしないでください。|—|—|—|—|未|未|未翻訳|
+|99924fbf3942e022|Setting.html:996,996,996|文字列 renderMaintenance|クリア|—|—|—|—|未|未|未翻訳|
+|acece11a92c4ec9a|Setting.html:996|文字列 renderMaintenance|行 · 未送信|count|—|—|—|未|未|未翻訳|
+|d04277bfd79149cb|Setting.html:996|文字列 renderMaintenance|件 · 確認待ち|count|—|—|—|未|未|未翻訳|
+|d807f297b665c66d|Setting.html:996|文字列 renderMaintenance|エラーログ|—|—|—|—|未|未|未翻訳|
+|5f44c54a214117ac|Setting.html:996|文字列 renderMaintenance|行|—|—|—|—|未|未|未翻訳|
+|4676f985dc3cf6d0|Setting.html:1009|文字列 showReturnDialog|自動実行の履歴|—|—|—|—|未|未|未翻訳|
+|279c5cebfd05343f|Setting.html:1013|文字列 showReturnDialog|未採点|—|—|—|—|未|未|未翻訳|
+|82b658947a2902ff|Setting.html:1013|文字列 showReturnDialog|返却済み|—|—|—|—|未|未|未翻訳|
+|7e4c22ab90f6186a|Setting.html:1014|動的HTML showReturnDialog|{action}　{count}件|action, count|—|—|—|未|未|未翻訳|
+|24998b8b041e2e24|Setting.html:1014|動的HTML showReturnDialog|確認が必要な回答はありません。|—|—|—|—|未|未|未翻訳|
+|ea4f4b912405d511|Setting.html:1020|文字列 showReturnDialog|投稿結果の確認|—|—|—|—|未|未|未翻訳|
+|483751f24f00f895|Setting.html:1022|文字列 showReturnDialog|投稿IDがあります。保留にすると次回の定時送信で再照合します。|—|—|—|—|未|未|未翻訳|
+|1db77621eba561c9|Setting.html:1021|動的HTML showReturnDialog|送信予定だった内容|—|—|—|—|未|未|未翻訳|
+|ceceac33a0a0e336|Setting.html:1021|動的HTML showReturnDialog|{name}さんへ(個別メッセージ)\n\n{body}|body, name|—|—|—|未|未|未翻訳|
+|0fa38bcea8c9ac78|Setting.html:1022|動的HTML showReturnDialog|{value}Classroomで宛先と本文を確認してください。不明な場合は保留にできます。|value|—|—|—|未|未|未翻訳|
+|c60e7affb2d96906|Setting.html:1023|動的HTML showReturnDialog|Classroomで確認 ↗|—|—|—|—|未|未|未翻訳|
+|c38f5dd0e4c0e0ef|Setting.html:1024|画面 showReturnDialog|保留にする|—|—|—|—|未|未|未翻訳|
+|c39b197a7dd6b8bc|Setting.html:1024|画面 showReturnDialog|全件の投稿IDを再照合|—|—|—|—|未|未|未翻訳|
+|8c7ea94fd72634f5|Setting.html:1024|画面 showReturnDialog|投稿済み・記録だけ直す|—|—|—|—|未|未|未翻訳|
+|1b51c161915ffb31|Setting.html:1025|画面 showReturnDialog|未投稿・再送へ進む|—|—|—|—|未|未|未翻訳|
+|40d16fe74bddb175|Setting.html:1030|画面 showReturnDialog|Classroomのホームで確認 ↗|—|—|—|—|未|未|未翻訳|
+|7b4810a562b2cd5c|Setting.html:1039|文字列 showReturnDialog|未投稿を確認した場合だけ実行してください。ほかの生徒には送信しません。|—|—|—|—|未|未|未翻訳|
+|6984435f1dbee59e|Setting.html:1039|文字列 showReturnDialog|送信済みとして記録します。生徒への再送はありません。|—|—|—|—|未|未|未翻訳|
+|3c7634bc0742e0dc|Setting.html:1040|文字列 showReturnDialog|この1件を再送しますか？|—|—|—|—|未|未|未翻訳|
+|804bac1fb7e72628|Setting.html:1040|文字列 showReturnDialog|投稿済みとして記録しますか？|—|—|—|—|未|未|未翻訳|
+|5e70a81d9f1bc653|Setting.html:1040|文字列 showReturnDialog|この1件だけ再送|—|—|—|—|未|未|未翻訳|
+|e83ba18d215648bd|Setting.html:1040|文字列 showReturnDialog|送信済みにする|—|—|—|—|未|未|未翻訳|
+|8ad44c07c7bf65da|Setting.html:1048|画面 showReturnDialog|復旧結果を確認できませんでした。情報更新してから状態を確認してください。|message|—|—|—|未|未|未翻訳|
+|7790874b6b871477|Setting.html:1051|文字列 showReturnDialog|画面の更新に失敗しました。情報更新してください。|message|—|—|—|未|未|未翻訳|
+|3c6fef9ada6607a7|Setting.html:1056|画面 renderSettings|全部まとめて（引っ越し用）|—|—|—|—|未|未|未翻訳|
+|a58b23cedd2b44dc|Setting.html:1056|文字列 renderSettings|管理設定・採点設定・採点テンプレパックを1ファイルにまとめます。読み込みでは3種類とも置き換えます。|—|—|—|—|未|未|未翻訳|
+|735228259b68d5d7|Setting.html:1057|画面 renderSettings|管理設定|—|—|—|—|未|未|未翻訳|
+|04d4b8308a5c3b84|Setting.html:1057|文字列 renderSettings|取り込み項目・返信本文・採点済みの判定列・自動実行の希望時刻を保存します。読み込みでは管理設定を置き換えます。|—|—|—|—|未|未|未翻訳|
+|3945ff51e3134ce2|Setting.html:1058|画面 renderSettings|採点設定|—|—|—|—|未|未|未翻訳|
+|cfecbb63b051ec20|Setting.html:1058|文字列 renderSettings|表示列・得点列・講評列・テンプレートの選択を保存します。読み込みでは採点設定を置き換えます。テンプレート本体は含みません。|—|—|—|—|未|未|未翻訳|
+|027f7308a7236dde|Setting.html:1059|画面 renderSettings|採点テンプレパック|—|—|—|—|未|未|未翻訳|
+|7f6b397ae7272287|Setting.html:1059|文字列 renderSettings|テンプレートの条件・講評文・出力ごとの表示・各枠の入力制限を保存します。読み込みでは追加し、同名のテンプレートがある場合は取り込みません。|—|—|—|—|未|未|未翻訳|
+|a4a243f5f6b342c1|Setting.html:1063|動的HTML renderSettings|設定を保存・出力|button|—|—|—|未|未|未翻訳|
+|3b1cf303ec5f5bdf|Setting.html:1063|画面 renderSettings|前の画面に戻る|—|—|—|—|未|未|未翻訳|
+|c79576d16dd73173|Setting.html:1063|ヘルプ renderSettings|編集中の設定|—|—|—|—|未|未|未翻訳|
+|555f5f45309a9bb9|Setting.html:1063|ヘルプ renderSettings|フォーム・項目・本文をまとめて保存|—|—|—|—|未|未|未翻訳|
+|0538c53813700d37|Setting.html:1063|画面 renderSettings|変更を保存|—|—|—|—|未|未|未翻訳|
+|d83b2a9764ca808a|Setting.html:1063|動的HTML renderSettings|時間帯の入力は未確定です。ここで保存しても自動実行は変わりません。|button|—|—|—|未|未|未翻訳|
+|6ee2e9e83f700fbe|Setting.html:1063|画面 renderSettings|自動実行で時間帯を確定|—|—|—|—|未|未|未翻訳|
+|6f7df66ae8796058|Setting.html:1063|動的HTML renderSettings|書き出しは保存済みの内容が対象です。管理・採点・テンプレ編集の各画面で変更を保存してください。時間帯は自動実行画面で確定します。|helpHeading|—|—|—|未|未|未翻訳|
+|7a16efc574221997|Setting.html:1063|ヘルプ renderSettings|JSONの入出力|—|—|—|—|未|未|未翻訳|
+|0c0818d4e2d7d758|Setting.html:1063|ヘルプ renderSettings|名簿・送信履歴・自動実行の有効状態に加え、回答・採点結果・フォーム受付終了予約も含みません。|—|—|—|—|未|未|未翻訳|
+|1f99141e2c2e3d31|Setting.html:1063|動的HTML renderSettings|名簿・回答・採点結果・送信履歴の移行はスプレッドシート側で行ってください。|map|—|—|—|未|未|未翻訳|
+|62e1beb98766bb73|Setting.html:1063|動的HTML renderSettings|出力|map|—|—|—|未|未|未翻訳|
+|e271f3dc1fb92e39|Setting.html:1063|動的HTML renderSettings|出力する種類|map|—|—|—|未|未|未翻訳|
+|b14b48a8412eb187|Setting.html:1063|動的HTML renderSettings|ひな形フォームのURLを含める|—|—|—|—|未|未|未翻訳|
+|3fe812cdf9bce201|Setting.html:1063|動的HTML renderSettings|通知先メールを含める|button|—|—|—|未|未|未翻訳|
+|5fbeecd5408b36be|Setting.html:1063,2804|画面 renderSettings|JSONを書き出す|—|—|—|—|未|未|未翻訳|
+|030ea83a4dcd9cdc|Setting.html:1063|動的HTML renderSettings|入力|—|—|—|—|未|未|未翻訳|
+|c0f23f4d83e93924|Setting.html:1063|動的HTML renderSettings|読み込むJSONファイル|—|—|—|—|未|未|未翻訳|
+|a6c347cb28e531e0|Setting.html:1063|動的HTML renderSettings|種類はファイルの内容から自動判定します。内容を確認してから適用してください。|—|—|—|—|未|未|未翻訳|
+|05949bf0a6ab65c4|Setting.html:1063|動的HTML renderSettings|判定結果：|esc|—|—|—|未|未|未翻訳|
+|1ac82d0c109f1af0|Setting.html:1063,2804|画面 renderSettings|確認した設定を適用|—|—|—|—|未|未|未翻訳|
+|c5f4bafd7c7db847|Setting.html:1063|画面 renderSettings|読み込みを取り消す|—|—|—|—|未|未|未翻訳|
+|825705b9178ba85c|Setting.html:1065|ヘルプ renderLegacyMigration|旧評価データの移行|—|—|—|—|未|未|未翻訳|
+|d2097450c84609dd|Setting.html:1065|ヘルプ renderLegacyMigration|「送信データを準備」で、旧取り込み値を優先して引き継ぎます。旧シートは確認用に残ります。|—|—|—|—|未|未|未翻訳|
+|d8c14e6e54463d60|Setting.html:1065|動的HTML renderLegacyMigration|未移行|count|—|—|—|未|未|未翻訳|
+|9ee6247fe478115d|Setting.html:1065|動的HTML renderLegacyMigration|件|sheetButton|—|—|—|未|未|未翻訳|
+|da4607bd4a9b9c31|Setting.html:1065|文字列 renderLegacyMigration|旧評価データを確認|—|—|—|—|未|未|未翻訳|
+|26d07c2d4951b854|Setting.html:1066|文字列 renderBulkReturn|送信データ|—|—|—|—|未|未|未翻訳|
+|d8cea10078b78afa|Setting.html:1066|文字列 renderBulkReturn|1　送信データを準備|—|—|—|—|未|未|未翻訳|
+|f09c6baa97e60551|Setting.html:1066|文字列 renderBulkReturn|採点済みの回答 → 返信本文と宛先を送信シートに保存|—|—|—|—|未|未|未翻訳|
+|1e20e090a7eb457a|Setting.html:1066,2604|文字列 renderBulkReturn|準備する|—|—|—|—|未|未|未翻訳|
+|de2136b916e85e9d|Setting.html:1066|文字列 renderBulkReturn|2　生徒に送信|—|—|—|—|未|未|未翻訳|
+|68edf49078cdd42c|Setting.html:1066|文字列 renderBulkReturn|保存済みの未送信本文 → Classroom|—|—|—|—|未|未|未翻訳|
+|9520fa0f993be979|Setting.html:1066|文字列 renderBulkReturn|送信内容を確認|—|—|—|—|未|未|未翻訳|
+|cce62253601205cd|Setting.html:1066|動的HTML renderBulkReturn|準備後の採点・テンプレート変更で、保存済みの本文は自動更新されません。|renderLegacyMigration|—|—|—|未|未|未翻訳|
+|97a871c5c4697e4b|Setting.html:1091,1580,1593|文字列 updateDirtyStatus|資料を投稿|—|—|—|—|未|未|未翻訳|
+|1e50f8d40b04734f|Setting.html:1091|文字列 updateDirtyStatus|未保存：|join|—|—|—|未|未|未翻訳|
+|bcb1f49d9af22864|Setting.html:1091|文字列 updateDirtyStatus|（画面の切り替え・状態の更新でも入力を保持）|—|—|—|—|未|未|未翻訳|
+|505ff693d90b0ac0|Setting.html:1091|文字列 updateDirtyStatus|保存済みの設定を表示しています|—|—|—|—|未|未|未翻訳|
+|50471b0f450ee97e|Setting.html:1092|画面 requireSaved|先に未保存の手順を保存するか「入力を戻す」を選んでください：|map|—|—|—|未|未|未翻訳|
+|e8c3218cb18321cd|Setting.html:1092|文字列 requireSaved|\n入力内容は保持しています。|—|—|—|—|未|未|未翻訳|
+|6564f3f92bd5ff08|Setting.html:1105|文字列 requireSaved|現在の設定を取得できませんでした。「状態を更新」で再試行してください。自動実行の停止はできます。|—|—|—|—|未|未|未翻訳|
+|c62d76846cc9c1fa|Setting.html:1123|エラー requireSaved|回答列を確認できません。候補を再取得してください。|—|—|—|—|未|未|未翻訳|
+|6dd783b728d437a8|Setting.html:1124|エラー requireSaved|先に列の設定を再開してください。|—|—|—|—|未|未|未翻訳|
+|1e55bc609c61e4fd|Setting.html:1127|エラー requireSaved|新しい列名を入力してください。|—|—|—|—|未|未|未翻訳|
+|854c0068e49cbdeb|Setting.html:1133|文字列 requireSaved|追加する列を確認|—|—|—|—|未|未|未翻訳|
+|cd67822fe5ae9ca3|Setting.html:1133|文字列 requireSaved|全|count|—|—|—|未|未|未翻訳|
+|36b3c6584988a356|Setting.html:1133|文字列 requireSaved|クラスの不足分を追加します。|count|—|—|—|未|未|未翻訳|
+|03277491ebae617f|Setting.html:1133|文字列 requireSaved|今後作成するフォームの回答タブに追加します。|—|—|—|—|未|未|未翻訳|
+|f525bfb791dc0124|Setting.html:1133|文字列 requireSaved|既存の回答と採点値は保持します。|—|—|—|—|未|未|未翻訳|
+|de24df17998dc656|Setting.html:1133,2467|文字列 requireSaved|保存する|—|—|—|—|未|未|未翻訳|
+|79a1a83403ac36bc|Setting.html:1143|文字列 requireSaved|設定を保存しました。|—|—|—|—|未|未|未翻訳|
+|64e2d307def35a8a|Setting.html:1143|文字列 requireSaved|時間帯の入力は保持しています。|—|—|—|—|未|未|未翻訳|
+|074926c9803420d7|Setting.html:1157|文字列 requireSaved|時間帯は「自動実行」で確定してください。入力は保持しています。|—|—|—|—|未|未|未翻訳|
+|9874e9e6d1d194be|Setting.html:1157|文字列 requireSaved|保存する変更はありません。|—|—|—|—|未|未|未翻訳|
+|d36f6c469c35fe34|Setting.html:1159|画面 requireSaved|外部で設定が変更されています。各手順の入力を確認し、競合を解消してから保存してください。入力は保持しています。|—|—|—|—|未|未|未翻訳|
+|4c9b403ebe327ef6|Setting.html:1164|文字列 confirmAction|実行する|—|—|—|—|未|未|未翻訳|
+|68558649a1d02fdb|Setting.html:1169|文字列 actionSummary|送信先：送信シートの生徒（Classroom）\n未送信：|count|—|—|—|未|未|未翻訳|
+|fc41f37a56de7cf8|Setting.html:1169|文字列 actionSummary|件\n送信確認待ち：|count|—|—|—|未|未|未翻訳|
+|849161cf8f0bdecf|Setting.html:1169|文字列 actionSummary|件（自動再送しません）\n送信後のメッセージは取り消せません。先に送信シートの本文と宛先をご確認ください。|—|—|—|—|未|未|未翻訳|
+|73d2e8f46feed94a|Setting.html:1171|文字列 actionSummary|対象：評価データ|count|—|—|—|未|未|未翻訳|
+|83d67740ab510b0f|Setting.html:1171|文字列 actionSummary|行\nデータ行を削除します。元のフォーム回答と送信シートは残ります。削除は元に戻せません。|—|—|—|—|未|未|未翻訳|
+|604fd4c4054c3757|Setting.html:1172|文字列 actionSummary|対象：送信シート|count|—|—|—|未|未|未翻訳|
+|ca0926a662b5aec7|Setting.html:1172|文字列 actionSummary|行\n未送信|count|—|—|—|未|未|未翻訳|
+|98c50406e096c250|Setting.html:1172|文字列 actionSummary|件、送信確認待ち|count|—|—|—|未|未|未翻訳|
+|028b0484437d3ba8|Setting.html:1172|文字列 actionSummary|件を含む送信記録を削除します。\n削除は元に戻せません。送信状況と必要な記録を保存してから実行してください。|—|—|—|—|未|未|未翻訳|
+|b3fa7af56f19d80a|Setting.html:1173|文字列 actionSummary|対象：エラーシート|count|—|—|—|未|未|未翻訳|
+|de112b5c3839a362|Setting.html:1173|文字列 actionSummary|行\nエラーログを削除します。原因そのものは解消されません。削除は元に戻せません。|—|—|—|—|未|未|未翻訳|
+|4ea92f95988349fd|Setting.html:1180|文字列 actionSummary|生徒への送信|—|—|—|—|未|未|未翻訳|
+|0294cdeaee995a6c|Setting.html:1180|文字列 actionSummary|評価データの削除|—|—|—|—|未|未|未翻訳|
+|a3b92e1681d87ddc|Setting.html:1180|文字列 actionSummary|送信シートの削除|—|—|—|—|未|未|未翻訳|
+|4e47905cd096c302|Setting.html:1180|文字列 actionSummary|エラーログの削除|—|—|—|—|未|未|未翻訳|
+|a8834f52bfc783f7|Setting.html:1183|文字列 actionSummary|処理が完了しました。|—|—|—|—|未|未|未翻訳|
+|ac453778fb15e20e|Setting.html:1187|画面 actionSummary|自動実行の開始には手順1〜5の完了が必要です。|—|—|—|—|未|未|未翻訳|
+|07642aabbaff2262|Setting.html:1190|画面 actionSummary|回答先と通知先で通知先を登録してください。|—|—|—|—|未|未|未翻訳|
+|aee2b3deeb9fee67|Setting.html:1191|画面 actionSummary|準備、送信、通知の順に時間帯を設定してください。|—|—|—|—|未|未|未翻訳|
+|5974e1c3c4be38df|Setting.html:1192|文字列 actionSummary|このアカウントが作成した管理対象の自動実行を停止します。\n|—|—|—|—|未|未|未翻訳|
+|8dd328caf51d7cf4|Setting.html:1192,1192|文字列 actionSummary|以前の処理のトリガー|legacyCount|—|—|—|未|未|未翻訳|
+|590ae9dc8cc09d9e|Setting.html:1192|文字列 actionSummary|件も削除します。\n|legacyCount|—|—|—|未|未|未翻訳|
+|7674d1319726d4c6|Setting.html:1192|文字列 actionSummary|他の用途や別アカウントのトリガーは対象外です。|—|—|—|—|未|未|未翻訳|
+|b83463519792e4da|Setting.html:1192|文字列 actionSummary|毎日・日本時間\n送信データの準備：|importHour|—|—|—|未|未|未翻訳|
+|40534b10aa7b4e18|Setting.html:1192|文字列 actionSummary|時台\n生徒への送信：|importHour, deliveryHour|—|—|—|未|未|未翻訳|
+|002249195ca44c6f|Setting.html:1192|文字列 actionSummary|時台\n|deliveryHour|—|—|—|未|未|未翻訳|
+|15ba01b65ff4feef|Setting.html:1192|文字列 actionSummary|定期メール：|reminderHour|—|—|—|未|未|未翻訳|
+|9b08480c8db2b940|Setting.html:1192|文字列 actionSummary|時台|reminderHour, join|—|—|—|未|未|未翻訳|
+|e5ac525c26179722|Setting.html:1192|文字列 actionSummary|定期メール：オフ\n|—|—|—|—|未|未|未翻訳|
+|c0ca09ae0ce44afe|Setting.html:1192|文字列 actionSummary|件を削除して切り替えます。\n|legacyCount|—|—|—|未|未|未翻訳|
+|0309e71a0028aec7|Setting.html:1192|文字列 actionSummary|開始後は生徒へ自動的に送信されます。|—|—|—|—|未|未|未翻訳|
+|b0a8d282e4ee6998|Setting.html:1193|文字列 actionSummary|自動実行を停止する|—|—|—|—|未|未|未翻訳|
+|89ee362213a228ac|Setting.html:1193|文字列 actionSummary|自動実行の時間帯を変更する|—|—|—|—|未|未|未翻訳|
+|74b4cdb967b9b6a7|Setting.html:1193|文字列 actionSummary|自動実行を開始する|—|—|—|—|未|未|未翻訳|
+|bcdaf9d7fa3d6d46|Setting.html:1193|文字列 actionSummary|停止する|—|—|—|—|未|未|未翻訳|
+|90541f09b3e799f5|Setting.html:1193|文字列 actionSummary|開始・更新する|—|—|—|—|未|未|未翻訳|
+|5e77fe97e9f000a9|Setting.html:1199|画面 actionSummary|自動実行を設定しました。|—|—|—|—|未|未|未翻訳|
+|f3887146d7f38b17|Setting.html:1201|文字列 actionSummary|管理対象の自動実行は停止しましたが、以前の処理のトリガーが残っています。自動実行画面の注意事項を確認してください。|—|—|—|—|未|未|未翻訳|
+|015a0b470870ff69|Setting.html:1201|文字列 actionSummary|自動実行を停止しました。|—|—|—|—|未|未|未翻訳|
+|a8c14c90482ca8ee|Setting.html:1204|文字列 actionSummary|\nただし、停止後の画面更新に失敗しました。「状態を更新」で再取得してください。\n|message, String|—|—|—|未|未|未翻訳|
+|a80416e8309e5c93|Setting.html:1207|文字列 profileSummary|\n\n確認事項：\n|join|—|—|—|未|未|未翻訳|
+|2e5e3635e26511f1|Setting.html:1208|画面 profileSummary|設定ファイルは|—|—|—|—|未|未|未翻訳|
+|4ab011b7303ca573|Setting.html:1208|文字列 profileSummary|以下のJSONを選んでください。|—|—|—|—|未|未|未翻訳|
+|33764cd6aabc2e28|Setting.html:1208|画面 profileSummary|読み込んだ設定の内容を確認してください。まだ適用していません。|—|—|—|—|未|未|未翻訳|
+|f57b3146df23657f|Setting.html:1209|文字列 profileSummary|読み込んだ設定を適用する|—|—|—|—|未|未|未翻訳|
+|1585b05c2a212093|Setting.html:1209|文字列 profileSummary|適用する|—|—|—|—|未|未|未翻訳|
+|7d5caff48c7e4ff6|Setting.html:1209|文字列 profileSummary|設定を適用しました。|—|—|—|—|未|未|未翻訳|
+|767508f79138f623|Setting.html:1209|画面 profileSummary|設定は適用しましたが、画面の更新に失敗しました。「状態を更新」で再取得してください。\n|String|—|—|—|未|未|未翻訳|
+|a08907e6e6a311d6|Setting.html:1216|文字列 profileSummary|未保存の入力があります|—|—|—|—|未|未|未翻訳|
+|ded6db450a5a1405|Setting.html:1216|文字列 profileSummary|画面を閉じると、未保存の入力は失われます。\n保存する場合はキャンセルして、各手順の保存ボタンを押してください。|—|—|—|—|未|未|未翻訳|
+|4564b9bef6b6a840|Setting.html:1216|文字列 profileSummary|保存せず閉じる|—|—|—|—|未|未|未翻訳|
+|7b1f5e7fe33ff626|Setting.html:1216|画面 profileSummary|このブラウザーのタブを閉じてください。|—|—|—|—|未|未|未翻訳|
+|f8d8851785c88b56|Setting.html:1217|文字列 profileSummary|状態を更新しました。未保存の入力は保持しています。外部で設定が変わった場合、保存時に競合をお知らせします。|—|—|—|—|未|未|未翻訳|
+|24892c3e63b5f971|Setting.html:1217|文字列 profileSummary|最新の状態を読み込みました。|—|—|—|—|未|未|未翻訳|
+|7c33d612ee9752e3|Setting.html:1218|画面 profileSummary|列名候補は保存済みの参照元から取得します。先に「回答先」を保存してください。|—|—|—|—|未|未|未翻訳|
+|deb91d9cf2a4e708|Setting.html:1218|文字列 profileSummary|件の列名候補を取得しました。|length|—|—|—|未|未|未翻訳|
+|0acff4dcfb6ba82b|Setting.html:1230|画面 profileSummary|全クラスの列設定を完了しました。|—|—|—|—|未|未|未翻訳|
+|6d77ab1817e7edc8|Setting.html:1235|画面 profileSummary|設定ファイルを書き出しました。自動で保存されない場合はリンクから保存してください。|—|—|—|—|未|未|未翻訳|
+|0ea9a130cb33dcaf|Setting.html:1249|文字列 profileSummary|この手順の入力を戻す|—|—|—|—|未|未|未翻訳|
+|5c644aaecc146afa|Setting.html:1249|文字列 profileSummary|未保存の「|find|—|—|—|未|未|未翻訳|
+|f65dcd3efeac6181|Setting.html:1249|文字列 profileSummary|」の入力を破棄し、最後に読み込んだ設定に戻します。|title|—|—|—|未|未|未翻訳|
+|6d6ccf3c1201c353|Setting.html:1249|文字列 profileSummary|入力を戻す|—|—|—|—|未|未|未翻訳|
+|1a2b89af933372d2|Setting.html:1249|画面 profileSummary|この手順の入力を戻しました。|—|—|—|—|未|未|未翻訳|
+|80f8b19bdfd12376|Setting.html:1251|文字列 profileSummary|シートを開きました。|—|—|—|—|未|未|未翻訳|
+|3faad52e02bb94eb|Setting.html:1251|文字列 profileSummary|\nシートを編集したら「状態を更新」を押してください。入力中の内容は保持しています。|—|—|—|—|未|未|未翻訳|
+|40d4a3f95a9d6b22|Setting.html:1270|placeholder renderWebWelcome|例：化学・1学期中間|button|—|—|—|未|未|未翻訳|
+|60d9557ac61adc95|Setting.html:1270|動的HTML renderWebWelcome|運用をはじめる|button|—|—|—|未|未|未翻訳|
+|c043bab9170d9b17|Setting.html:1270|動的HTML renderWebWelcome|この管理画面用のスプレッドシートを作成します。|button|—|—|—|未|未|未翻訳|
+|fff70ba45d912439|Setting.html:1270|動的HTML renderWebWelcome|運用名|button|—|—|—|未|未|未翻訳|
+|85d1d073fb62f5cf|Setting.html:1270|画面 renderWebWelcome|スプレッドシートを作成|—|—|—|—|未|未|未翻訳|
+|a6f919238b007947|Setting.html:1270|動的HTML renderWebWelcome|既存のturretスプシがある場合は、そのメニューの「管理画面を開く」を先に実行してください。|—|—|—|—|未|未|未翻訳|
+|91fd15f568584398|Setting.html:1270|動的HTML renderWebWelcome|独立GASから新規作成する場合は1プロジェクト1運用です。次期間は別GASへ5ファイルを配置し、設定JSONを再利用します。|—|—|—|—|未|未|未翻訳|
+|51b357d8c9f9f1dc|Setting.html:1277,1277,1331,1385,1615|文字列 defaultFormDraft|{class_label} 授業の振り返り|class_label|—|—|—|未|未|未翻訳|
+|403850863b45c504|Setting.html:1277|文字列 defaultFormDraft|フォーム回答|—|—|—|—|未|未|未翻訳|
+|984ca7c76e34eab1|Setting.html:1277|文字列 defaultFormDraft|メールアドレス|—|—|—|—|未|未|未翻訳|
+|a409bcbd165e35ea|Setting.html:1277|文字列 defaultFormDraft|名前|—|—|—|—|未|未|未翻訳|
+|c2f770a779592ca3|Setting.html:1302|動的HTML renderFormSettingsEditor|の短い表記|esc|—|—|—|未|未|未翻訳|
+|8c353d1b4d2eb062|Setting.html:1304|動的HTML renderFormSettingsEditor|設定を編集：|esc|—|—|—|未|未|未翻訳|
+|4a66915743cb7b38|Setting.html:1304|動的HTML renderFormSettingsEditor|保存済み設定を読み込みました。変更した項目だけを、選択したフォームへ反映します。各クラスの変更していない設定は保持します。|field|—|—|—|未|未|未翻訳|
+|761c93bbb1fe935d|Setting.html:1304|文字列 renderFormSettingsEditor|フォーム名（{class_label} は短い表記）|class_label|—|—|—|未|未|未翻訳|
+|f4a716f38cd311a9|Setting.html:1304|文字列 renderFormSettingsEditor|回答許可ドメイン（@なし）|—|—|—|—|未|未|未翻訳|
+|bbc10e6b55e48f03|Setting.html:1304|文字列 renderFormSettingsEditor|個別に許可するメール|—|—|—|—|未|未|未翻訳|
+|b8bdb56b23cdd5c6|Setting.html:1304|動的HTML renderFormSettingsEditor|クラスの短い表記を編集|labels|—|—|—|未|未|未翻訳|
+|6b65d9a510dc08d3|Setting.html:1304|動的HTML renderFormSettingsEditor|フォーム名と資料タイトルへ反映します。回答タブ名は返却履歴を保持するため変更しません。|labels|—|—|—|未|未|未翻訳|
+|9951cb8b725e771b|Setting.html:1304|動的HTML renderFormSettingsEditor|ひな形・保存先・回答列の設定|labels, esc|—|—|—|未|未|未翻訳|
+|d34eb292a99eaa75|Setting.html:1304|動的HTML renderFormSettingsEditor|ひな形：|labels, esc|—|—|—|未|未|未翻訳|
+|b0e80b44acdf0c87|Setting.html:1304|動的HTML renderFormSettingsEditor|保存先：|esc|—|—|—|未|未|未翻訳|
+|bafcca5fb6a695f7|Setting.html:1304|動的HTML renderFormSettingsEditor|メール列：|esc|—|—|—|未|未|未翻訳|
+|fd2e46945df2a64b|Setting.html:1304|文字列 renderFormSettingsEditor|／ 名前列：|esc|—|—|—|未|未|未翻訳|
+|7c665439dc8f10ee|Setting.html:1304|動的HTML renderFormSettingsEditor|これらは作成時の設定です。設問はひな形を編集して「ひな形から更新」、評価・コメント列は専用の手順で追加できます。|targets|—|—|—|未|未|未翻訳|
+|494fec24d5980467|Setting.html:1304|動的HTML renderFormSettingsEditor|変更を適用するフォーム|targets|—|—|—|未|未|未翻訳|
+|dd39f8c6cdb4d2e0|Setting.html:1304|動的HTML renderFormSettingsEditor|投稿タイトルと投稿文は「資料を投稿」で保存してください。公開状態・予約日時・回答・採点結果は保持します。回答許可先を変更する場合は受付を一時停止し、完了後に元の状態へ戻します。|targets, button|—|—|—|未|未|未翻訳|
+|60ebf618d4f3634f|Setting.html:1304|画面 renderFormSettingsEditor|変更内容を確認して保存|—|—|—|—|未|未|未翻訳|
+|d3697a0f5694ba75|Setting.html:1304|画面 renderFormSettingsEditor|編集を取り消す|—|—|—|—|未|未|未翻訳|
+|2ba2b7331bf0c210|Setting.html:1322|動的HTML templateFormInput|ひな形を編集|—|—|—|—|未|未|未翻訳|
+|e6355d0c2a32026f|Setting.html:1323|画面 templateFormInput|保存済み設定を読み込む|—|—|—|—|未|未|未翻訳|
+|5f2093d3f4ad7d7e|Setting.html:1324|ヘルプ templateFormInput|ひな形フォームURL|—|—|—|—|未|未|未翻訳|
+|83b0ba121fbed95d|Setting.html:1324|ヘルプ templateFormInput|このスプレッドシートと同じフォルダに、必須の「授業の日付」を入れたひな形を作成し、URLを自動入力します。その他の設問を追加し、メール収集はフォーム側で必ず「確認済み」に設定してください。|—|—|—|—|未|未|未翻訳|
+|5bec5fbed7bd7d4f|Setting.html:1324|画面 templateFormInput|ひな形フォームを新規作成|—|—|—|—|未|未|未翻訳|
+|fb707315dcf4bdae|Setting.html:1324|動的HTML templateFormInput|ひな形の「設定 → 回答 → メールアドレスを収集する」を「確認済み」に設定した|helpButton|—|—|—|未|未|未翻訳|
+|878bc0151a7ad096|Setting.html:1324|ヘルプ templateFormInput|メール収集の確認|—|—|—|—|未|未|未翻訳|
+|bfec8ec010e602c1|Setting.html:1324|ヘルプ templateFormInput|メール収集の有効・無効は自動確認します。収集方式は自動判定できないため、フォーム画面で確認してください。|—|—|—|—|未|未|未翻訳|
+|3fd2e81234e7f706|Setting.html:1347|エラー materialSettingsChanges|新しいトピック名を入力してください。|—|—|—|—|未|未|未翻訳|
+|ce80ff3468012059|Setting.html:1348|エラー materialSettingsChanges|トピック名は100文字以内で指定してください。|—|—|—|—|未|未|未翻訳|
+|109ff0e7073e9540|Setting.html:1355|文字列 materialTopicSummary|変更しない（既存のまま）|—|—|—|—|未|未|未翻訳|
+|409bdd951cf0165d|Setting.html:1356|文字列 materialTopicSummary|トピック：|—|—|—|—|未|未|未翻訳|
+|2d494e6f9ec38354|Setting.html:1357|文字列 materialTopicSummary|（なし・登録済みのトピックを解除）|—|—|—|—|未|未|未翻訳|
+|bc1e1fb9711e2f1c|Setting.html:1405|文字列 individualMaterialSettings|トピックを取得できませんでした：|—|—|—|—|未|未|未翻訳|
+|da5a911fa00f9522|Setting.html:1409|文字列 missingMaterialTopicsSummary|\n\n同名トピックがないクラス：\n|map|—|—|—|未|未|未翻訳|
+|df38a49e4b0d9eef|Setting.html:1409|文字列 missingMaterialTopicsSummary|\n上記のクラスに同名トピックを作成して反映します。|—|—|—|—|未|未|未翻訳|
+|c67d4c66badb2aa2|Setting.html:1412|文字列 remoteMaterialDifferencesSummary|Classroom の資料|—|—|—|—|未|未|未翻訳|
+|33c25e7d2cd89c8b|Setting.html:1413|文字列 remoteMaterialDifferencesSummary|\n\nClassroom側の文面の差分：\n|join|—|—|—|未|未|未翻訳|
+|b99e92281d93c94a|Setting.html:1417,1440|文字列 batchMaterialSaveStatus|保存済み|—|—|—|—|未|未|未翻訳|
+|3233df8108b9ad2a|Setting.html:1417|文字列 batchMaterialSaveStatus|未保存|—|—|—|—|未|未|未翻訳|
+|51f6db61bae9930e|Setting.html:1422|画面 requireMaterialSettings|先に対象のクラスを選択して「設定を保存」を押してください：|map|—|—|—|未|未|未翻訳|
+|50df0f96947221b1|Setting.html:1437|文字列 updateMaterialSettingsControls|：このボタンは投稿タイトル・投稿文・トピックだけを保存します。|—|—|—|—|未|未|未翻訳|
+|1f01c3e1af9f7fbd|Setting.html:1440|文字列 updateMaterialSettingsControls|未保存：保存してから投稿してください。|—|—|—|—|未|未|未翻訳|
+|6b471df15c192c14|Setting.html:1447|エラー scheduleInputToIso|日本時間の日時を入力してください。|—|—|—|—|未|未|未翻訳|
+|38cf24869c35dd3d|Setting.html:1449|エラー scheduleInputToIso|日時が不正です。|—|—|—|—|未|未|未翻訳|
+|38072a4556f6e66d|Setting.html:1460,1466,1518|文字列 scheduleDisplay|日時が不正です。|—|—|—|—|未|未|未翻訳|
+|b26430a0598073e6|Setting.html:1461,1473,1843,2013|文字列 scheduleDisplay|日月火水木金土|—|—|—|—|未|未|未翻訳|
+|b2e89236a23d9e42|Setting.html:1462|文字列 scheduleDisplay|（日本時間）|—|—|—|—|未|未|未翻訳|
+|9bd1a0ce9d4073f7|Setting.html:1485|エラー parseDateInputText|日付は年/月/日、日時は年/月/日 時:分で入力してください。|—|—|—|—|未|未|未翻訳|
+|518d97bae91cfb51|Setting.html:1487|エラー parseDateInputText|日付・日時が不正です。|—|—|—|—|未|未|未翻訳|
+|a3711f5d99a75d8f|Setting.html:1495|文字列 dateInputControl|年/月/日|—|—|—|—|未|未|未翻訳|
+|9012aa3883bd05cd|Setting.html:1495|文字列 dateInputControl|年/月/日 時:分|—|—|—|—|未|未|未翻訳|
+|688c8a30372818e9|Setting.html:1495|動的HTML dateInputControl|をカレンダーで選択|described|—|—|—|未|未|未翻訳|
+|3843557d96ae2d66|Setting.html:1531|動的HTML scheduleInput|（日本時間）|dateInputControl|—|—|—|未|未|未翻訳|
+|7611df1334fc6a48|Setting.html:1531|文字列 scheduleInput|（日本時間）|label|—|—|—|未|未|未翻訳|
+|e4ee1c1dd0c85a3d|Setting.html:1537,2301|エラー validatePublishingDates|未来の日時を入力してください。|—|—|—|—|未|未|未翻訳|
+|2d5485c7951c5949|Setting.html:1538|文字列 validatePublishingDates|：受付終了日時は資料の公開予定より後にしてください。|—|—|—|—|未|未|未翻訳|
+|f96cf957d2491c1f|Setting.html:1562|画面 acceptManagedPostingState|日時を各クラスの個別設定に保存しました。|—|—|—|—|未|未|未翻訳|
+|1148f6f873deaa51|Setting.html:1576|文字列 individualOperations|設定の更新を再開|—|—|—|—|未|未|未翻訳|
+|9565cd635c9ba41b|Setting.html:1576,1577,1581,1582,1593|文字列 individualOperations|回答受付を停止|—|—|—|—|未|未|未翻訳|
+|40365214314427bc|Setting.html:1577|文字列 individualOperations|更新を再開|—|—|—|—|未|未|未翻訳|
+|cf2091c82b354637|Setting.html:1579|文字列 individualOperations|フォームを準備|—|—|—|—|未|未|未翻訳|
+|b3f0943b1937a37d|Setting.html:1580|文字列 individualOperations|資料を再投稿|—|—|—|—|未|未|未翻訳|
+|c3ec4e5fff2a781e|Setting.html:1581,1593|文字列 individualOperations|回答受付を開始|—|—|—|—|未|未|未翻訳|
+|888fbdeafb541979|Setting.html:1581|文字列 individualOperations|ひな形から更新|—|—|—|—|未|未|未翻訳|
+|a5d003f5798b545c|Setting.html:1583,1593|文字列 individualOperations|資料の予約を取消|—|—|—|—|未|未|未翻訳|
+|82bfb5f4544cad99|Setting.html:1584|文字列 individualOperations|資料の予約日時を反映|—|—|—|—|未|未|未翻訳|
+|cd0d3058b513ae23|Setting.html:1585|文字列 individualOperations|受付終了日時を反映|—|—|—|—|未|未|未翻訳|
+|af796bab12a1249d|Setting.html:1586,1593|文字列 individualOperations|受付終了予約を取消|—|—|—|—|未|未|未翻訳|
+|ab25bf9e73b413d0|Setting.html:1588|文字列 individualOperations|投稿結果を照合|—|—|—|—|未|未|未翻訳|
+|682e81431126211e|Setting.html:1588|文字列 individualOperations|投稿状態を確認|—|—|—|—|未|未|未翻訳|
+|a7680e093f29e3a9|Setting.html:1589,1593|文字列 individualOperations|投稿を削除|—|—|—|—|未|未|未翻訳|
+|70579b567039a2d6|Setting.html:1590|文字列 individualOperations|保存済みの投稿文面を読み込む|—|—|—|—|未|未|未翻訳|
+|5ffb35e74e60497e|Setting.html:1593|文字列 managedActionLabel|資料を予約|—|—|—|—|未|未|未翻訳|
+|ab683c367d36cd45|Setting.html:1593|文字列 managedActionLabel|予約日時を変更|—|—|—|—|未|未|未翻訳|
+|5ff7615142698e0c|Setting.html:1593|文字列 managedActionLabel|受付終了日時を設定|—|—|—|—|未|未|未翻訳|
+|5be407544d53665b|Setting.html:1596|文字列 managedActionSummary|\n資料公開：|scheduleDisplay|—|—|—|未|未|未翻訳|
+|a42d48f50533e5f0|Setting.html:1597|文字列 managedActionSummary|\n受付終了：|scheduleDisplay|—|—|—|未|未|未翻訳|
+|e27e484420ec39d7|Setting.html:1598|文字列 managedActionSummary|\n現在のフォーム：|—|—|—|—|未|未|未翻訳|
+|6b6c46e3dbea59e4|Setting.html:1598,1862|文字列 managedActionSummary|受付中|—|—|—|—|未|未|未翻訳|
+|44959a8099107b1a|Setting.html:1598,1862|文字列 managedActionSummary|受付停止|—|—|—|—|未|未|未翻訳|
+|0bba1045b39fd9b6|Setting.html:1599|文字列 managedActionSummary|\n回答受付開始：|scheduleDisplay|—|—|—|未|未|未翻訳|
+|2a3b2c4c44b0ac88|Setting.html:1600|文字列 managedActionSummary|\nClassroomでの公開を確認してからフォームの受付を開始します。|—|—|—|—|未|未|未翻訳|
+|81324524a85b1398|Setting.html:1601|文字列 managedActionSummary|\n約5分間隔で期限を確認し、受付を停止します。実行時刻は遅れる場合があります。|—|—|—|—|未|未|未翻訳|
+|2d410ff26b59a116|Setting.html:1602|文字列 managedActionSummary|\n資料を下書きとして保持します。フォーム受付と受付終了予約は変更しません。|—|—|—|—|未|未|未翻訳|
+|f064abc6dd3625cb|Setting.html:1603|文字列 managedActionSummary|\n受付終了の予約だけを取り消します。資料の公開予定は変更せず、フォーム受付も自動再開しません。|—|—|—|—|未|未|未翻訳|
+|2514f68c8edbd95b|Setting.html:1605|文字列 managedActionSummary|\n投稿ID：|postId|—|—|—|未|未|未翻訳|
+|83278a3f569590e1|Setting.html:1605|文字列 managedActionSummary|\n投稿日時：|postId|—|—|—|未|未|未翻訳|
+|15f88c6e6f553692|Setting.html:1605|文字列 managedActionSummary|未取得|—|—|—|—|未|未|未翻訳|
+|ded63e42f9c84e3d|Setting.html:1605|文字列 managedActionSummary|\n投稿だけを削除します。回答・採点・送信済み状態は保持されます。削除した投稿は元に戻せません。|—|—|—|—|未|未|未翻訳|
+|35fccc446198f3ff|Setting.html:1608|文字列 managedStage|準備待ち|—|—|—|—|未|未|未翻訳|
+|6199d7d80f6f8d50|Setting.html:1608|文字列 managedStage|作成結果の確認待ち|—|—|—|—|未|未|未翻訳|
+|b4ef40101891c9e4|Setting.html:1608|文字列 managedStage|フォーム作成済み|—|—|—|—|未|未|未翻訳|
+|00087a466dd14641|Setting.html:1608|文字列 managedStage|回答先を設定中|—|—|—|—|未|未|未翻訳|
+|550454b7f95b5e34|Setting.html:1608|文字列 managedStage|列を準備中|—|—|—|—|未|未|未翻訳|
+|615fd1d7218cc64d|Setting.html:1608|文字列 managedStage|配布準備完了|—|—|—|—|未|未|未翻訳|
+|6e03f9395001b75c|Setting.html:1608|文字列 managedStage|投稿結果の確認待ち|—|—|—|—|未|未|未翻訳|
+|7530d8fab4b09bd2|Setting.html:1608|文字列 managedStage|予約変更結果の確認待ち|—|—|—|—|未|未|未翻訳|
+|7614a4ddb731f46f|Setting.html:1608,1844,2200|文字列 managedStage|予約済み|—|—|—|—|未|未|未翻訳|
+|61d3e357133eb93a|Setting.html:1608|文字列 managedStage|資料は下書き|—|—|—|—|未|未|未翻訳|
+|193ee046168d1bfc|Setting.html:1608,1844|文字列 managedStage|投稿済み|—|—|—|—|未|未|未翻訳|
+|47a08ce9a6b0fe56|Setting.html:1608|文字列 managedStage|削除結果の確認待ち|—|—|—|—|未|未|未翻訳|
+|0e6e5f0c1a6a41f8|Setting.html:1608|文字列 managedStage|投稿を削除済み|—|—|—|—|未|未|未翻訳|
+|99d2467f0b20d1df|Setting.html:1610|画面 managedStage|タイトル|—|—|—|—|未|未|未翻訳|
+|bce8e7c3586210ef|Setting.html:1610|文字列 managedStage|投稿文|—|—|—|—|未|未|未翻訳|
+|2131308e9e4902bf|Setting.html:1610,1904,2050,2130|文字列 managedStage|トピック|—|—|—|—|未|未|未翻訳|
+|ad4b59dfeedb168f|Setting.html:1610|文字列 managedStage|公開日時|—|—|—|—|未|未|未翻訳|
+|8ee0f6e44563a366|Setting.html:1610|文字列 managedStage|受付開始|—|—|—|—|未|未|未翻訳|
+|44acded34c4db198|Setting.html:1610|文字列 managedStage|受付終了|—|—|—|—|未|未|未翻訳|
+|e3521fc19af119e7|Setting.html:1673|文字列 job|の状態を確認してください。|name|—|—|—|未|未|未翻訳|
+|50e0a17e12b214a9|Setting.html:1691|ヘルプ publicationPanel|資料を投稿|—|—|—|—|未|未|未翻訳|
+|ad91f45e862dabff|Setting.html:1691|ヘルプ publicationPanel|Classroomの「授業」に資料を即時投稿、または日時を指定して予約します。タイトルには {class_label} を使えます。受付開始の「公開と同時」は公開確認後に開始します。タイマーは約5分間隔で、実行が遅れることがあります。|class_label|—|—|—|未|未|未翻訳|
+|5e7c384ec7542ab4|Setting.html:1692|動的HTML publicationPanel|「フォームを準備」でクラス別のフォームを作成してください。|html|—|—|—|未|未|未翻訳|
+|f250100c0c61ddbc|Setting.html:1693|画面 publicationPanel|タイマーを修復|—|—|—|—|未|未|未翻訳|
+|71215f8e77bea4a9|Setting.html:1695|画面 publicationPanel|トピックを再取得|—|—|—|—|未|未|未翻訳|
+|6512af75e6032a3d|Setting.html:1695|画面 publicationPanel|すべてのフォームを更新|—|—|—|—|未|未|未翻訳|
+|269b2460874b30e8|Setting.html:1695|画面 publicationPanel|状態を再取得|—|—|—|—|未|未|未翻訳|
+|c5516a5f471a7f3b|Setting.html:1820|aria-label mountPublicationBoard|クラス別の投稿一覧|—|—|—|—|未|未|未翻訳|
+|e434981cccdfd559|Setting.html:1820|aria-label mountPublicationBoard|クラス別の投稿とフォーム受付|—|—|—|—|未|未|未翻訳|
+|0925343846da117d|Setting.html:1821|aria-label mountPublicationBoard|全クラスを選択|—|—|—|—|未|未|未翻訳|
+|1d7d3c1ce061c122|Setting.html:1825|aria-label mountPublicationBoard|閉じる|—|—|—|—|未|未|未翻訳|
+|2d61c409bbc14ea7|Setting.html:1817|動的HTML mountPublicationBoard|日時は日本時間です。複数選択で表の先頭に共通の入力欄が開きます。色付きの編集箇所は未保存です。|—|—|—|—|未|未|未翻訳|
+|82e61a1b3364078e|Setting.html:1819|動的HTML mountPublicationBoard|未投稿だけ選択|—|—|—|—|未|未|未翻訳|
+|d94a2cb5e6abd644|Setting.html:1819|動的HTML mountPublicationBoard|選択解除|—|—|—|—|未|未|未翻訳|
+|a8606ecee6907fe1|Setting.html:1819|動的HTML mountPublicationBoard|適用を取り消す|—|—|—|—|未|未|未翻訳|
+|038aed511c8f1efb|Setting.html:1819|動的HTML mountPublicationBoard|設定を保存|—|—|—|—|未|未|未翻訳|
+|0cfd673cd396fd59|Setting.html:1819|動的HTML mountPublicationBoard|クラスに投稿|—|—|—|—|未|未|未翻訳|
+|7fdd21190fe7be76|Setting.html:1821,2813,2814,2817|動的HTML mountPublicationBoard|クラス|—|—|—|—|未|未|未翻訳|
+|1215269ac8f502b5|Setting.html:1821|動的HTML mountPublicationBoard|投稿内容|—|—|—|—|未|未|未翻訳|
+|e99b2bb01857382a|Setting.html:1821|動的HTML mountPublicationBoard|Classroom投稿|—|—|—|—|未|未|未翻訳|
+|b8054ceccd185044|Setting.html:1821|動的HTML mountPublicationBoard|フォーム受付|—|—|—|—|未|未|未翻訳|
+|f1fbb1298c0e47e2|Setting.html:1821|動的HTML mountPublicationBoard|状態|—|—|—|—|未|未|未翻訳|
+|7b251f8b03b83114|Setting.html:1825|動的HTML mountPublicationBoard|キャンセル|—|—|—|—|未|未|未翻訳|
+|a69d83a39802ebdf|Setting.html:1844|文字列 mountPublicationBoard|削除済み|—|—|—|—|未|未|未翻訳|
+|ca4357012c8f1f80|Setting.html:1844|文字列 mountPublicationBoard|予約解除|—|—|—|—|未|未|未翻訳|
+|af2f76afb9869563|Setting.html:1844|文字列 mountPublicationBoard|未投稿|—|—|—|—|未|未|未翻訳|
+|68b8b45ab590404f|Setting.html:1847|文字列 dialog|キャンセル|—|—|—|—|未|未|未翻訳|
+|db265d9b665348b2|Setting.html:1854|動的HTML dialog|対象|esc|—|—|—|未|未|未翻訳|
+|2183ed3c925a1a7f|Setting.html:1856,1999,2127|文字列 dialog|今すぐ投稿|—|—|—|—|未|未|未翻訳|
+|048f53bd5873f3a0|Setting.html:1856,1999|文字列 dialog|公開と同時|—|—|—|—|未|未|未翻訳|
+|d9463fb28974bbc9|Setting.html:1856,1999|文字列 dialog|終了なし|—|—|—|—|未|未|未翻訳|
+|dd37d9fdf71d9e56|Setting.html:1856,2050,2130,2786,2786|文字列 dialog|指定なし|—|—|—|—|未|未|未翻訳|
+|0b3b812a2677b344|Setting.html:1856|文字列 dialog|（空欄）|—|—|—|—|未|未|未翻訳|
+|f48a36dfb27be60a|Setting.html:1862|文字列 badges|受付前|—|—|—|—|未|未|未翻訳|
+|bb109f6a1dfae572|Setting.html:1864|文字列 badges|登録内容が変わりました。未保存の変更を確認してください。|—|—|—|—|未|未|未翻訳|
+|7dd9d69176577dbb|Setting.html:1865|aria-label badges|Classroom|post|—|—|—|未|未|未翻訳|
+|e3bc4fd3908ea7e2|Setting.html:1865|aria-label badges|フォーム|post|—|—|—|未|未|未翻訳|
+|d73fb26c53472ab4|Setting.html:1868|文字列 content|選択行|—|—|—|—|未|未|未翻訳|
+|ae85e801e57e0ecf|Setting.html:1869|文字列 content|本文を編集済み|—|—|—|—|未|未|未翻訳|
+|b7ce24721b2471e3|Setting.html:1869|文字列 content|本文を削除|—|—|—|—|未|未|未翻訳|
+|a5b58d77b77ff44d|Setting.html:1869,1869,2042|文字列 content|本文を編集|—|—|—|—|未|未|未翻訳|
+|d6231a186e8a9edc|Setting.html:1869,2042|文字列 content|本文を追加|—|—|—|—|未|未|未翻訳|
+|099516ff3bc1fedc|Setting.html:1871|placeholder content|タイトル|esc|—|—|—|未|未|未翻訳|
+|f72b19501689852b|Setting.html:1871|動的HTML content|のタイトル|esc|—|—|—|未|未|未翻訳|
+|e9250c9038cadfdf|Setting.html:1872|文字列 content|の|text|—|—|—|未|未|未翻訳|
+|3a97943b45a8473e|Setting.html:1876,1905|動的HTML cell|を編集|name, name|—|—|—|未|未|未翻訳|
+|78500dc269df50e9|Setting.html:1879|動的HTML dates|開始|start|—|—|—|未|未|未翻訳|
+|e776c443661adebc|Setting.html:1879|動的HTML dates|終了|start, end|—|—|—|未|未|未翻訳|
+|0a3191e6c1a0e5d6|Setting.html:1884|title render|公開済みのため日時は変更できません|fmt|—|—|—|未|未|未翻訳|
+|0d9382bacd296b27|Setting.html:1885|文字列 render|を選択"|—|—|—|—|未|未|未翻訳|
+|d1d334c7e29b6e1d|Setting.html:1885|動的HTML render|の個別操作|icon|—|—|—|未|未|未翻訳|
+|dfc5f3e678ac759e|Setting.html:1896|文字列 describe|の|classes, fields|—|—|—|未|未|未翻訳|
+|7f95323776d41a70|Setting.html:1900|文字列 describe|を適用前に戻しました。|—|—|—|—|未|未|未翻訳|
+|7073f5ba1a631584|Setting.html:1904|文字列 bulkCell|公開済み|—|—|—|—|未|未|未翻訳|
+|47297402c0f1e715|Setting.html:1904,2307,2307|文字列 bulkCell|変更しない|—|—|—|—|未|未|未翻訳|
+|adb9981fe1f0d1cf|Setting.html:1905|aria-label bulkCell|まとめて|name|—|—|—|未|未|未翻訳|
+|4fa331840ce19b10|Setting.html:1910|文字列 sync|を適用前に戻します。|—|—|—|—|未|未|未翻訳|
+|d1bf3f0d46bc79b7|Setting.html:1910|文字列 sync|「選択行に適用」で変更した内容を保存前に取り消せます。|—|—|—|—|未|未|未翻訳|
+|4c1dd171825e42e0|Setting.html:1914|文字列 sync|クラスを選択中|length|—|—|—|未|未|未翻訳|
+|d8277918e5de18dd|Setting.html:1917|文字列 sync|選択が2クラス未満になったため、まとめて変更する欄をリセットしました。|—|—|—|—|未|未|未翻訳|
+|826407d4767501ca|Setting.html:1921|動的HTML sync|選択行に適用|content|—|—|—|未|未|未翻訳|
+|ab0d6e33adaedaf5|Setting.html:1921|動的HTML sync|クリア|—|—|—|—|未|未|未翻訳|
+|d9a7028d37ed9678|Setting.html:1924|title sync|選択したクラスの変更を保存します。新しい投稿は行いません。|—|—|—|—|未|未|未翻訳|
+|4434b5d683d1111e|Setting.html:1925|title sync|選択したクラスの変更を保存し、未投稿のクラスに投稿・予約します。|—|—|—|—|未|未|未翻訳|
+|5af9e3a48323a464|Setting.html:1926|動的HTML sync|まとめて変更を編集中|—|—|—|—|未|未|未翻訳|
+|08ec7525c1f1a2d7|Setting.html:1926|動的HTML sync|選択行に適用してください|—|—|—|—|未|未|未翻訳|
+|f9ea930456ff23d7|Setting.html:1926|文字列 sync|今すぐ投稿|now|—|—|—|未|未|未翻訳|
+|c0c3146a626eedf4|Setting.html:1926|文字列 sync|件　予約|now|—|—|—|未|未|未翻訳|
+|33fe98d3036ebd19|Setting.html:1926|文字列 sync|既存の投稿・予約も|existing|—|—|—|未|未|未翻訳|
+|7c0b4bc6699a9f7b|Setting.html:1926|文字列 sync|件更新|existing|—|—|—|未|未|未翻訳|
+|382bb24917ab2048|Setting.html:1926|文字列 sync|投稿時に設定も保存します|—|—|—|—|未|未|未翻訳|
+|d1f1f2820e86c5ac|Setting.html:1926|文字列 sync|設定の変更|length|—|—|—|未|未|未翻訳|
+|a3bf6d6359ad137f|Setting.html:1926,2529|文字列 sync|件|length|—|—|—|未|未|未翻訳|
+|0fb330a71e98d46d|Setting.html:1926|文字列 sync|新規投稿なし|—|—|—|—|未|未|未翻訳|
+|9b38627cfaa0fda1|Setting.html:1926|動的HTML sync|既存の資料は再投稿しません|—|—|—|—|未|未|未翻訳|
+|ccd62e47bc674b19|Setting.html:1926|文字列 sync|クラスを選択してください|—|—|—|—|未|未|未翻訳|
+|f8477d73106e4601|Setting.html:1944|文字列 select|を選択に追加しました。|name|—|—|—|未|未|未翻訳|
+|b286caad96c56637|Setting.html:2005|文字列 calendar|公開前の|length|—|—|—|未|未|未翻訳|
+|3bff2bc36036b022|Setting.html:2005,2005,2050,2145,2157|文字列 calendar|クラス|length|—|—|—|未|未|未翻訳|
+|17bb533275bf9050|Setting.html:2006|aria-label calendar|閉じる|icon|—|—|—|未|未|未翻訳|
+|0788984d1274cfed|Setting.html:2006|aria-label calendar|前の月|icon|—|—|—|未|未|未翻訳|
+|d373f6df2827a1fc|Setting.html:2006|aria-label calendar|次の月|icon|—|—|—|未|未|未翻訳|
+|36a862a6b0ea72ea|Setting.html:2006|動的HTML calendar|今日|—|—|—|—|未|未|未翻訳|
+|3c2745b9e5184167|Setting.html:2006|動的HTML calendar|時刻|—|—|—|—|未|未|未翻訳|
+|f9ccd3d125757ace|Setting.html:2006|動的HTML calendar|決定|—|—|—|—|未|未|未翻訳|
+|e7186bb43f771dfe|Setting.html:2008|文字列 calendar|日付を選択|—|—|—|—|未|未|未翻訳|
+|c75bc42fc8bbdb4f|Setting.html:2008|文字列 calendar|時刻を入力|—|—|—|—|未|未|未翻訳|
+|3713e51325227102|Setting.html:2012|文字列 draw|年|y|—|—|—|未|未|未翻訳|
+|277b2bbd65a358db|Setting.html:2012|文字列 draw|月|—|—|—|—|未|未|未翻訳|
+|dcd2d8d6c56f2f84|Setting.html:2029|画面 draw|適用する日付を選んでください。|—|—|—|—|未|未|未翻訳|
+|58e7bfb7ca998a41|Setting.html:2030|画面 draw|未来の日時を指定してください。|—|—|—|—|未|未|未翻訳|
+|0fea88a518aed0c2|Setting.html:2033|文字列 draw|の公開・受付開始より後を選んでください。|name|—|—|—|未|未|未翻訳|
+|3c583873f683b965|Setting.html:2041|文字列 writing|「選択行に適用」を押すと、選択中のクラスの本文が置き換わります。|—|—|—|—|未|未|未翻訳|
+|fa0666cf11a776ce|Setting.html:2041|文字列 writing|タイトルや公開日時はそのままに、本文だけを変更します。|—|—|—|—|未|未|未翻訳|
+|9c68bbbef38494fe|Setting.html:2042|動的HTML writing|投稿本文|—|—|—|—|未|未|未翻訳|
+|9a30588219337a0e|Setting.html:2042|文字列 writing|生徒に伝えたい内容を入力|—|—|—|—|未|未|未翻訳|
+|a496e44ca5fffeeb|Setting.html:2042|文字列 writing|各クラスの本文は異なります|—|—|—|—|未|未|未翻訳|
+|fdc57bc0515df79a|Setting.html:2042,2051|文字列 writing|決定|—|—|—|—|未|未|未翻訳|
+|bf5478f22b358dc0|Setting.html:2042,2051|文字列 writing|一覧に反映|—|—|—|—|未|未|未翻訳|
+|7dbd7a8e1c47077f|Setting.html:2044|エラー writing|共通の本文を入力してください。|—|—|—|—|未|未|未翻訳|
+|c88904073a387870|Setting.html:2050|文字列 topicMenu|＋ 新しいトピックを作成|—|—|—|—|未|未|未翻訳|
+|0c375d884c0f8dee|Setting.html:2051|文字列 topicMenu|新しいトピックを作成|—|—|—|—|未|未|未翻訳|
+|751af2a59240c88d|Setting.html:2051|placeholder topicMenu|例　遺伝情報の発現|—|—|—|—|未|未|未翻訳|
+|7ca916cd2d4864ec|Setting.html:2051|動的HTML topicMenu|トピック名|—|—|—|—|未|未|未翻訳|
+|f0aefac8c8517e3c|Setting.html:2051|動的HTML topicMenu|設定の保存または投稿の確定時に作成します。同名のトピックがあるクラスでは既存のものを使います。|—|—|—|—|未|未|未翻訳|
+|f013165a3a78b75c|Setting.html:2052|エラー topicMenu|1〜100文字のトピック名を入力してください。|—|—|—|—|未|未|未翻訳|
+|a00ae7b071c9886f|Setting.html:2063|文字列 individual|未保存の変更を戻す|—|—|—|—|未|未|未翻訳|
+|fc4be069eafcf51b|Setting.html:2070|文字列 individual|先に設定を保存するか、未保存の変更を戻してください。|—|—|—|—|未|未|未翻訳|
+|05f69f9669c6486e|Setting.html:2075|文字列 individual|保存内容が更新されています|—|—|—|—|未|未|未翻訳|
+|1294d992eb8a6c30|Setting.html:2076|文字列 individual|フォーム|—|—|—|—|未|未|未翻訳|
+|69af68e8cc449cb7|Setting.html:2076|文字列 individual|回答・採点|—|—|—|—|未|未|未翻訳|
+|97da985d3f4beeb0|Setting.html:2076|文字列 individual|投稿を開く|—|—|—|—|未|未|未翻訳|
+|d95649a60161e739|Setting.html:2096|文字列 individual|一覧に適用しました。保存・投稿はまだ行っていません。|—|—|—|—|未|未|未翻訳|
+|22912a8e1a8a13de|Setting.html:2096|文字列 individual|変更はありません。|—|—|—|—|未|未|未翻訳|
+|a1b307f5132e0c03|Setting.html:2118|エラー submit|確認対象が一致しません。|—|—|—|—|未|未|未翻訳|
+|696aa3ef0531969e|Setting.html:2123|文字列 submit|対象クラスを確認できませんでした。|—|—|—|—|未|未|未翻訳|
+|817adc6e9d995034|Setting.html:2127|文字列 submit|予約投稿|—|—|—|—|未|未|未翻訳|
+|de80925856ea428c|Setting.html:2127,2141,2435|文字列 submit|設定を保存|—|—|—|—|未|未|未翻訳|
+|4384a97f0f678a3e|Setting.html:2127|文字列 submit|予約済みの資料を更新|—|—|—|—|未|未|未翻訳|
+|5f1234b2a9d9ac7b|Setting.html:2127|文字列 submit|公開中の設定を更新|—|—|—|—|未|未|未翻訳|
+|3cd41927db9dccc4|Setting.html:2136|文字列 submit|このクラスにトピックを新規作成：|topic|—|—|—|未|未|未翻訳|
+|7a200c9b8f3a66af|Setting.html:2140|文字列 submit|対象フォームでメールアドレスの収集が「確認済み」に設定されていることを確認してください。|—|—|—|—|未|未|未翻訳|
+|8b90fb6a7f92c36b|Setting.html:2141|文字列 submit|保存と投稿の確認|—|—|—|—|未|未|未翻訳|
+|95f9d847d12cd81d|Setting.html:2141|文字列 submit|設定の保存内容を確認|—|—|—|—|未|未|未翻訳|
+|401e03b51b074678|Setting.html:2141|文字列 submit|保存して投稿・予約|—|—|—|—|未|未|未翻訳|
+|fea7b152e9f0e984|Setting.html:2145|画面 submit|処理中|i|—|—|—|未|未|未翻訳|
+|dc932c0cb6e557e7|Setting.html:2157,2529|画面 submit|完了|done|—|—|—|未|未|未翻訳|
+|27fe4f8769ede96e|Setting.html:2165,2208|動的HTML renderForms|最新情報を取得中…|—|—|—|—|未|未|未翻訳|
+|577eee56665370d9|Setting.html:2165,2165,2208,2208|文字列 renderForms|前回取得した内容を表示しています。|—|—|—|—|未|未|未翻訳|
+|82bba2218983c7fc|Setting.html:2165,2208|動的HTML renderForms|最新情報を取得できませんでした。|esc|—|—|—|未|未|未翻訳|
+|47bc7711526929a2|Setting.html:2165,2208|画面 renderForms|再取得|—|—|—|—|未|未|未翻訳|
+|5a67416f80d613d5|Setting.html:2166,2209|動的HTML renderForms|フォーム情報を取得しています…|—|—|—|—|未|未|未翻訳|
+|9841b1024cc9f5b9|Setting.html:2170|文字列 renderForms|保存先フォルダURL|—|—|—|—|未|未|未翻訳|
+|f1a5fd102d26a6d9|Setting.html:2170|文字列 renderForms|フォーム名（{class_label} は下の短い表記）|class_label|—|—|—|未|未|未翻訳|
+|f673bfc5d97dc9c6|Setting.html:2170|文字列 renderForms|回答を許可する学校ドメイン（@なし・例：school.example）|—|—|—|—|未|未|未翻訳|
+|f918fda6502e10b3|Setting.html:2170|文字列 renderForms|個別に許可するメール（個人テスト用など）|—|—|—|—|未|未|未翻訳|
+|679ff8f2b83ae0ea|Setting.html:2171|文字列 renderForms|既存のメール列名|—|—|—|—|未|未|未翻訳|
+|7ae23e5450737438|Setting.html:2171|文字列 renderForms|名前を補完する列|—|—|—|—|未|未|未翻訳|
+|ed284ec572077399|Setting.html:2172|動的HTML renderForms|名前補完・管理・|esc|—|—|—|未|未|未翻訳|
+|78bb429f84b46000|Setting.html:2172|動的HTML renderForms|の列は自動作成します。管理・送信状態の列名は変更できません。評価・コメント列は全クラス共通です。|button|—|—|—|未|未|未翻訳|
+|7d1be83e4e39c713|Setting.html:2172|画面 renderForms|列の設定へ|—|—|—|—|未|未|未翻訳|
+|2a84fe88c3391761|Setting.html:2173|動的HTML renderForms|の短い表記|—|—|—|—|未|未|未翻訳|
+|b162ac7a905f258e|Setting.html:2174|動的HTML renderForms|ひな形からフォームを作成|helpButton|—|—|—|未|未|未翻訳|
+|9e4d504160118501|Setting.html:2174|ヘルプ renderForms|ひな形からフォームを作成|—|—|—|—|未|未|未翻訳|
+|ba121986a05c1442|Setting.html:2174|ヘルプ renderForms|ひな形は「確認済みメールを収集」に設定。作成時は非公開で準備します。|—|—|—|—|未|未|未翻訳|
+|5b2bdf32d2418b54|Setting.html:2174|動的HTML renderForms|回答タブと管理用の列|input, columns|—|—|—|未|未|未翻訳|
+|3787ba3ac863a375|Setting.html:2174|動的HTML renderForms|クラスの表記|extraSettings|—|—|—|未|未|未翻訳|
+|a87e49feb8d25dce|Setting.html:2174|文字列 renderForms|対象クラスを選択してください。|—|—|—|—|未|未|未翻訳|
+|fc17014ee9153972|Setting.html:2174|画面 renderForms|クラスを選択する|—|—|—|—|未|未|未翻訳|
+|3ccb91cded3be4c2|Setting.html:2174|画面 renderForms|作成内容を確認|—|—|—|—|未|未|未翻訳|
+|9593201713a4e586|Setting.html:2185|画面 renderFormRecords|準備を続ける|—|—|—|—|未|未|未翻訳|
+|e1900d187c09c340|Setting.html:2187|画面 renderFormRecords|作成結果を照合|—|—|—|—|未|未|未翻訳|
+|92f3816946f31f97|Setting.html:2188|画面 renderFormRecords|このフォームだけ再作成|—|—|—|—|未|未|未翻訳|
+|56edc05c9c9fb5f7|Setting.html:2192|画面 renderFormRecords|設定の更新を再開|—|—|—|—|未|未|未翻訳|
+|36077aacbfda68f6|Setting.html:2192,2194|画面 renderFormRecords|受付停止|—|—|—|—|未|未|未翻訳|
+|40b4e2c95ace0865|Setting.html:2194|画面 renderFormRecords|更新を再開|—|—|—|—|未|未|未翻訳|
+|26707a38223de1a8|Setting.html:2196|画面 renderFormRecords|投稿結果を照合|—|—|—|—|未|未|未翻訳|
+|f50be8a67873cc91|Setting.html:2197|画面 renderFormRecords|投稿を削除|—|—|—|—|未|未|未翻訳|
+|362780dd1586ce05|Setting.html:2198|動的HTML renderFormRecords|フォーム|—|—|—|—|未|未|未翻訳|
+|8f3f56beccbd607b|Setting.html:2198|動的HTML renderFormRecords|回答・採点|—|—|—|—|未|未|未翻訳|
+|761213cbd83047fe|Setting.html:2198|動的HTML renderFormRecords|投稿|—|—|—|—|未|未|未翻訳|
+|3138ebb930cf6388|Setting.html:2199|画面 renderFormRecords|設定を編集|—|—|—|—|未|未|未翻訳|
+|361c1cf3a917a5da|Setting.html:2200|動的HTML renderFormRecords|資料公開予定：|esc|—|—|—|未|未|未翻訳|
+|b9b718d4867dd1e4|Setting.html:2200|動的HTML renderFormRecords|受付終了：|esc|—|—|—|未|未|未翻訳|
+|6debdfd440e41326|Setting.html:2200|文字列 renderFormRecords|停止確認済み|—|—|—|—|未|未|未翻訳|
+|4f5c950aa07c3f7d|Setting.html:2200|文字列 renderFormRecords|停止失敗・再試行待ち|—|—|—|—|未|未|未翻訳|
+|f103481742af96f5|Setting.html:2200|文字列 renderFormRecords|確認待ち|—|—|—|—|未|未|未翻訳|
+|08e7141380d545f9|Setting.html:2201|画面 renderFormRecords|個別返却|—|—|—|—|未|未|未翻訳|
+|b50685cfcd3c4021|Setting.html:2201|文字列 renderFormRecords|設定の更新途中|—|—|—|—|未|未|未翻訳|
+|becc20d5df8b38b3|Setting.html:2201|文字列 renderFormRecords|更新途中|—|—|—|—|未|未|未翻訳|
+|616ad75d0008a57a|Setting.html:2201|動的HTML renderFormRecords|最終確認時：回答受付|—|—|—|—|未|未|未翻訳|
+|9f59df3364d85ec4|Setting.html:2201|文字列 renderFormRecords|中|—|—|—|—|未|未|未翻訳|
+|3217a00e3b87c509|Setting.html:2201|文字列 renderFormRecords|停止|—|—|—|—|未|未|未翻訳|
+|84e474e49586abb0|Setting.html:2203|文字列 renderFormRecords|準備したフォーム|—|—|—|—|未|未|未翻訳|
+|9e02a1f556c7063a|Setting.html:2203|文字列 renderFormRecords|個別返却の履歴|—|—|—|—|未|未|未翻訳|
+|fd41816cebf39c11|Setting.html:2204|動的HTML renderFormRecords|件|length, rows|—|—|—|未|未|未翻訳|
+|9d41b03e162ece9b|Setting.html:2204|動的HTML renderFormRecords|対象|length, rows|—|—|—|未|未|未翻訳|
+|ed1e84a7af541581|Setting.html:2204|動的HTML renderFormRecords|状態|length, rows|—|—|—|未|未|未翻訳|
+|4770d00614a2f896|Setting.html:2204|動的HTML renderFormRecords|操作|length, rows|—|—|—|未|未|未翻訳|
+|4c1cb5c1c90cceaa|Setting.html:2204|画面 renderFormRecords|前の50件|—|—|—|—|未|未|未翻訳|
+|20f9ee763fff570e|Setting.html:2204|動的HTML renderFormRecords|返却|—|—|—|—|未|未|未翻訳|
+|919c5386677502b5|Setting.html:2204|動的HTML renderFormRecords|件|total, button|—|—|—|未|未|未翻訳|
+|24143ecd64441e40|Setting.html:2204|画面 renderFormRecords|次の50件|—|—|—|—|未|未|未翻訳|
+|2c8ee2752a988e70|Setting.html:2204|動的HTML renderFormRecords|まだ作成履歴がありません。|—|—|—|—|未|未|未翻訳|
+|96b66657ddc5c322|Setting.html:2206|動的HTML renderOperationCopy|次の期間用に複製|helpButton|—|—|—|未|未|未翻訳|
+|c646f30286bdfdd3|Setting.html:2206|ヘルプ renderOperationCopy|次の期間用に複製|—|—|—|—|未|未|未翻訳|
+|6a13dbdee20e89c2|Setting.html:2206|ヘルプ renderOperationCopy|名簿を複製し、設定JSONを出力します。複製先でJSONを読み込み、Webデプロイと自動実行を設定してください。|—|—|—|—|未|未|未翻訳|
+|875d19de05a54b98|Setting.html:2206|動的HTML renderOperationCopy|新しい運用名|button|—|—|—|未|未|未翻訳|
+|975f37b0296cd589|Setting.html:2206|動的HTML renderOperationCopy|保存先フォルダURL|button|—|—|—|未|未|未翻訳|
+|9224d917ebd279f3|Setting.html:2206|画面 renderOperationCopy|複製内容を確認|—|—|—|—|未|未|未翻訳|
+|6ac0eca6edec9e75|Setting.html:2210|動的HTML renderReturnHistory|個別返却の投稿を管理|helpButton|—|—|—|未|未|未翻訳|
+|e83b357106fb310a|Setting.html:2210|ヘルプ renderReturnHistory|個別返却の投稿管理|—|—|—|—|未|未|未翻訳|
+|e0f92dad6a701261|Setting.html:2210|ヘルプ renderReturnHistory|削除しても回答・採点・送信済み状態は保持され、再送しません。|—|—|—|—|未|未|未翻訳|
+|a2434d180168c58e|Setting.html:2300|エラー canRefreshMaterialPublications|受付終了日時は資料の公開予定より後にしてください。|—|—|—|—|未|未|未翻訳|
+|7e363d5330c38743|Setting.html:2304|画面 canRefreshMaterialPublications|登録できる対象がありません。|—|—|—|—|未|未|未翻訳|
+|8c9698c6f55b63d7|Setting.html:2307|文字列 canRefreshMaterialPublications|対象：|labels|—|—|—|未|未|未翻訳|
+|d417fc036354a6fb|Setting.html:2307|文字列 canRefreshMaterialPublications|\n資料の公開日時：|labels|—|—|—|未|未|未翻訳|
+|72e9b26a596dd903|Setting.html:2307|文字列 canRefreshMaterialPublications|\nフォームの受付終了日時：|—|—|—|—|未|未|未翻訳|
+|968f607a9eaf96bb|Setting.html:2307|文字列 canRefreshMaterialPublications|\n文面・トピックと入力済みの日時を各クラスの個別設定へ保存します。日時の登録では投稿・受付開始・終了タイマーの有効化を行いません。途中で失敗した場合、成功済みの登録は保持されます。|—|—|—|—|未|未|未翻訳|
+|753b3d19c7c3205d|Setting.html:2312|画面 canRefreshMaterialPublications|対象クラスが変わりました。状態を更新してください。|—|—|—|—|未|未|未翻訳|
+|e9b994b8c6b1e2f5|Setting.html:2314|画面 canRefreshMaterialPublications|一括登録が完了しました。|—|—|—|—|未|未|未翻訳|
+|c92adb5d97e3929e|Setting.html:2324|文字列 canRefreshMaterialPublications|保存済みの日時を読み直す|—|—|—|—|未|未|未翻訳|
+|013013a05e3452bd|Setting.html:2324|文字列 canRefreshMaterialPublications|このクラスの入力中の日時を、保存済みの日時に戻します。|—|—|—|—|未|未|未翻訳|
+|689e445a55373f89|Setting.html:2324|文字列 canRefreshMaterialPublications|読み直す|—|—|—|—|未|未|未翻訳|
+|5ac5a129433e1883|Setting.html:2331|画面 canRefreshMaterialPublications|日時を登録できる対象がありません。|—|—|—|—|未|未|未翻訳|
+|5cd17c2b1ded690d|Setting.html:2333|画面 canRefreshMaterialPublications|一括登録する日時を入力してください。空欄は変更しません。|—|—|—|—|未|未|未翻訳|
+|908e9ad9f5079455|Setting.html:2336|文字列 canRefreshMaterialPublications|日時を保存|—|—|—|—|未|未|未翻訳|
+|870591caefa3219e|Setting.html:2336|文字列 canRefreshMaterialPublications|資料の公開日時：|—|—|—|—|未|未|未翻訳|
+|ebc01fadd700de07|Setting.html:2336|文字列 canRefreshMaterialPublications|受付終了日時：|—|—|—|—|未|未|未翻訳|
+|156299ab7493a8f5|Setting.html:2336|文字列 canRefreshMaterialPublications|\n各クラスの個別設定へ保存します。投稿・受付開始・終了タイマーの有効化は行いません。|—|—|—|—|未|未|未翻訳|
+|12f8b182b5c4e8d7|Setting.html:2336|文字列 canRefreshMaterialPublications|保存|—|—|—|—|未|未|未翻訳|
+|0772603ed68a34dd|Setting.html:2338|画面 canRefreshMaterialPublications|対象の状態が更新されました。再確認してください。|—|—|—|—|未|未|未翻訳|
+|1c067cc73285611d|Setting.html:2343|画面 canRefreshMaterialPublications|現在の状態で実行できる操作を選択してください。|—|—|—|—|未|未|未翻訳|
+|30f13819bf8d0b4d|Setting.html:2350,2421|画面 canRefreshMaterialPublications|投稿設定を編集できる対象がありません。|—|—|—|—|未|未|未翻訳|
+|35b484a80a97e279|Setting.html:2352|画面 canRefreshMaterialPublications|投稿タイトルを入力してください。|—|—|—|—|未|未|未翻訳|
+|5166cdf3aec0b3e7|Setting.html:2356|画面 canRefreshMaterialPublications|更新が途中のクラスで「設定の更新を再開」を完了してください：|map|—|—|—|未|未|未翻訳|
+|1577fffeb5f936ab|Setting.html:2358,2358,2366,2366|文字列 canRefreshMaterialPublications|一括登録|—|—|—|—|未|未|未翻訳|
+|310e3d732ae959d6|Setting.html:2358|画面 canRefreshMaterialPublications|すべてのクラスに登録済みです。|—|—|—|—|未|未|未翻訳|
+|0835a78ff527b391|Setting.html:2365,2434|文字列 canRefreshMaterialPublications|（投稿文なし）|—|—|—|—|未|未|未翻訳|
+|ea9084df66d38789|Setting.html:2365,2434|文字列 canRefreshMaterialPublications|\nトピック：|materialTopicSummary|—|—|—|未|未|未翻訳|
+|d5800def13189d43|Setting.html:2365|文字列 canRefreshMaterialPublications|\n\n各クラスの投稿タイトル・投稿文・トピックを保存します。個別の文面も置き換わり、投稿済み・予約済みの資料にも反映します。|—|—|—|—|未|未|未翻訳|
+|e743b3251f01b4c3|Setting.html:2366|文字列 canRefreshMaterialPublications|クラスルーム投稿の一括登録|—|—|—|—|未|未|未翻訳|
+|078ddf64f5b9f466|Setting.html:2366|文字列 canRefreshMaterialPublications|各クラスに反映|—|—|—|—|未|未|未翻訳|
+|ba15ca532d337aa6|Setting.html:2367|画面 canRefreshMaterialPublications|対象の状態が更新されました。内容を再確認して、もう一度反映してください。|—|—|—|—|未|未|未翻訳|
+|bff58269336820ee|Setting.html:2395|文字列 canRefreshMaterialPublications|。残りの登録を停止しました。|—|—|—|—|未|未|未翻訳|
+|d52891ac0bc5b04e|Setting.html:2416|画面 canRefreshMaterialPublications|反映完了|done|—|—|—|未|未|未翻訳|
+|f27b2674efe5c0ed|Setting.html:2416,2472,2537,2547|文字列 canRefreshMaterialPublications|件|done|—|—|—|未|未|未翻訳|
+|52e76ba96563d05e|Setting.html:2426|文字列 canRefreshMaterialPublications|投稿設定を読み直す|—|—|—|—|未|未|未翻訳|
+|68a45dc118cb993b|Setting.html:2426|文字列 canRefreshMaterialPublications|未保存の投稿タイトル・投稿文を、保存済みの内容に戻します。|—|—|—|—|未|未|未翻訳|
+|a311fe61acabb44b|Setting.html:2426,2447,2452,3135,3213|文字列 canRefreshMaterialPublications|読み込む|—|—|—|—|未|未|未翻訳|
+|1d54d86d5d168bb5|Setting.html:2434|文字列 canRefreshMaterialPublications|\n\n投稿タイトル・投稿文・トピックを保存します。投稿済み・予約済みの資料にも反映します。|—|—|—|—|未|未|未翻訳|
+|4cade0631a8ab6a8|Setting.html:2435|文字列 canRefreshMaterialPublications|投稿設定を保存|—|—|—|—|未|未|未翻訳|
+|4581f86c49a2fef1|Setting.html:2442|画面 canRefreshMaterialPublications|投稿設定を保存しました。|—|—|—|—|未|未|未翻訳|
+|34f327a5fcb3eb80|Setting.html:2447|文字列 canRefreshMaterialPublications|保存済み設定を新規作成欄へ読み込む|—|—|—|—|未|未|未翻訳|
+|6a182772eccd8f21|Setting.html:2447|文字列 canRefreshMaterialPublications|入力中の新規作成設定を、直近の保存済み設定に置き換えます。既存フォームは変更しません。|—|—|—|—|未|未|未翻訳|
+|597a2f23db96bb6a|Setting.html:2452|文字列 canRefreshMaterialPublications|編集中の設定を置き換える|—|—|—|—|未|未|未翻訳|
+|2658c9288060f80d|Setting.html:2452|文字列 canRefreshMaterialPublications|保存していないフォーム設定の編集を取り消し、選択したフォームの設定を読み込みます。|—|—|—|—|未|未|未翻訳|
+|ad58cf62041d2598|Setting.html:2456|文字列 canRefreshMaterialPublications|設定の編集を取り消す|—|—|—|—|未|未|未翻訳|
+|c80d3ec87e26761c|Setting.html:2456|文字列 canRefreshMaterialPublications|保存していないフォーム設定の変更を取り消します。|—|—|—|—|未|未|未翻訳|
+|413a0b18d42a3409|Setting.html:2456|文字列 canRefreshMaterialPublications|取り消す|—|—|—|—|未|未|未翻訳|
+|5444b3aaeb88645b|Setting.html:2462|画面 canRefreshMaterialPublications|適用するフォームを選択してください。|—|—|—|—|未|未|未翻訳|
+|6f16d8a2d9b8abf0|Setting.html:2463|画面 canRefreshMaterialPublications|設定は変更されていません。|—|—|—|—|未|未|未翻訳|
+|04ae36707d5db78e|Setting.html:2466|文字列 canRefreshMaterialPublications|変更なし|—|—|—|—|未|未|未翻訳|
+|3645330500cf123d|Setting.html:2466|文字列 canRefreshMaterialPublications|\n\n選択したフォームの変更項目だけを反映します。回答タブ名・回答・採点・投稿ID・公開予約は保持します。回答許可先の変更中は受付を一時停止します。|—|—|—|—|未|未|未翻訳|
+|2ed2de5a87a309be|Setting.html:2467|文字列 canRefreshMaterialPublications|フォーム設定の変更を保存|—|—|—|—|未|未|未翻訳|
+|cc03fd48b0afe5d8|Setting.html:2472|画面 canRefreshMaterialPublications|設定変更完了|done|—|—|—|未|未|未翻訳|
+|e01363d449e42070|Setting.html:2472|文字列 canRefreshMaterialPublications|\n途中の設定は一覧の「設定の更新を再開」で続けられます。確認後の競合は編集を開き直してください。|—|—|—|—|未|未|未翻訳|
+|fe528ff92a7168c1|Setting.html:2477|文字列 canRefreshMaterialPublications|旧バージョンの設定更新を再開|—|—|—|—|未|未|未翻訳|
+|550347347c59f2ca|Setting.html:2477|文字列 canRefreshMaterialPublications|トピックは変更せず、現在のClassroomの設定を保持して他の変更を再開します。トピックを変更する場合は、再開完了後に「トピックを変更する」をチェックして保存してください。|—|—|—|—|未|未|未翻訳|
+|2fc82f011abd0a0a|Setting.html:2477|文字列 canRefreshMaterialPublications|再開する|—|—|—|—|未|未|未翻訳|
+|b0d98c366edbcf39|Setting.html:2478|画面 canRefreshMaterialPublications|設定の更新が完了しました。|—|—|—|—|未|未|未翻訳|
+|439f9f3e4f591191|Setting.html:2483|画面 canRefreshMaterialPublications|列の設定を完了しました。|—|—|—|—|未|未|未翻訳|
+|b76ea97c4fcdb5e7|Setting.html:2486|文字列 canRefreshMaterialPublications|予約確認・受付終了タイマーを修復|—|—|—|—|未|未|未翻訳|
+|a8e25596e4d5a1a0|Setting.html:2486|文字列 canRefreshMaterialPublications|予約投稿の公開状態と受付終了の確認を復旧します。|—|—|—|—|未|未|未翻訳|
+|110b17b3c6f00171|Setting.html:2486|文字列 canRefreshMaterialPublications|修復する|—|—|—|—|未|未|未翻訳|
+|05ca3c0e2e06f349|Setting.html:2493|画面 canRefreshMaterialPublications|個別設定の日時を保存してから投稿してください。|—|—|—|—|未|未|未翻訳|
+|4d7d8c3355a26771|Setting.html:2494|画面 canRefreshMaterialPublications|操作対象のフォームがありません。|—|—|—|—|未|未|未翻訳|
+|00ed1ca805a67472|Setting.html:2516|文字列 canRefreshMaterialPublications|一括投稿|—|—|—|—|未|未|未翻訳|
+|f4c2ef7015912587|Setting.html:2516|文字列 canRefreshMaterialPublications|\n\n対象外：\n|join|—|—|—|未|未|未翻訳|
+|dc1292cf9d43a9a2|Setting.html:2516|文字列 canRefreshMaterialPublications|確認済み・実行する|—|—|—|—|未|未|未翻訳|
+|0dac49fee95a8944|Setting.html:2531|文字列 canRefreshMaterialPublications|。残りの送信を停止しました。各クラスの投稿状態を確認してください。|—|—|—|—|未|未|未翻訳|
+|2445f79b14e6fb80|Setting.html:2535|文字列 canRefreshMaterialPublications|状態の再取得に失敗しました。|String|—|—|—|未|未|未翻訳|
+|cf91096eabd615aa|Setting.html:2537|文字列 canRefreshMaterialPublications|完了応答を確認|—|—|—|—|未|未|未翻訳|
+|51bbb30e7eecb816|Setting.html:2545|文字列 canRefreshMaterialPublications|質問の追加・削除・内容変更なし|—|—|—|—|未|未|未翻訳|
+|676d34806afbe135|Setting.html:2545|文字列 canRefreshMaterialPublications|\n更新後の列：|join|—|—|—|未|未|未翻訳|
+|40e8142d68276959|Setting.html:2545|文字列 canRefreshMaterialPublications|\n右端に保存：|—|—|—|—|未|未|未翻訳|
+|9d1a9510d1b68b27|Setting.html:2545,2545|文字列 canRefreshMaterialPublications|なし|—|—|—|—|未|未|未翻訳|
+|6732f0e47210a143|Setting.html:2545|文字列 canRefreshMaterialPublications|\n空のため削除：|—|—|—|—|未|未|未翻訳|
+|818fa055a84db2b3|Setting.html:2545|文字列 canRefreshMaterialPublications|\n質問文変更後も既存の回答列名を維持：|map|—|—|—|未|未|未翻訳|
+|8cc4fed323651caf|Setting.html:2545|文字列 canRefreshMaterialPublications|\n\n回答受付を一時停止して更新し、完了後に元の受付状態へ戻します。ただし、受付終了日時を過ぎたフォームは停止したままにします。質問の削除はフォーム内の回答にも影響します。回答シートの既存データは保持します。テーマ・公開範囲・クラス別タイトルは変更しません。|—|—|—|—|未|未|未翻訳|
+|8411d2e339bc6c4f|Setting.html:2546|文字列 canRefreshMaterialPublications|ひな形の変更を反映|—|—|—|—|未|未|未翻訳|
+|a3700591300b46c0|Setting.html:2546|文字列 canRefreshMaterialPublications|更新する|—|—|—|—|未|未|未翻訳|
+|785f495383e997fa|Setting.html:2547|文字列 canRefreshMaterialPublications|のフォームと回答列を更新しています…|label|—|—|—|未|未|未翻訳|
+|32827a91c4107d92|Setting.html:2547|画面 canRefreshMaterialPublications|更新完了|done|—|—|—|未|未|未翻訳|
+|98de0d0689956c10|Setting.html:2551|画面 canRefreshMaterialPublications|フォーム更新と回答列の整理が完了しました。|—|—|—|—|未|未|未翻訳|
+|c4c1f07e91c9bfd8|Setting.html:2555|文字列 canRefreshMaterialPublications|ひな形を新規作成|—|—|—|—|未|未|未翻訳|
+|ecd1f02eb74a7877|Setting.html:2555|文字列 canRefreshMaterialPublications|入力中のひな形URLを、新しく作成するフォームのURLに置き換えます。既存のフォームは残ります。|—|—|—|—|未|未|未翻訳|
+|77f0cdd5be989a5a|Setting.html:2555|文字列 canRefreshMaterialPublications|作成して置き換える|—|—|—|—|未|未|未翻訳|
+|403198ddef90da41|Setting.html:2563|画面 canRefreshMaterialPublications|授業日の項目があるひな形を作成し、URLを入力しました。「ひな形を編集」でその他の設問を追加し、メール収集を必ず「確認済み」に設定してください。|—|—|—|—|未|未|未翻訳|
+|8967c0436d5c9a45|Setting.html:2578|文字列 canRefreshMaterialPublications|運用を作成する|—|—|—|—|未|未|未翻訳|
+|a6ad86531b27470c|Setting.html:2578|文字列 canRefreshMaterialPublications|\n新しいスプレッドシートを作成します。|name|—|—|—|未|未|未翻訳|
+|df235384cea0f649|Setting.html:2578|文字列 canRefreshMaterialPublications|作成する|—|—|—|—|未|未|未翻訳|
+|dcfb43338f415844|Setting.html:2579|画面 canRefreshMaterialPublications|運用スプレッドシートを作成しました。|—|—|—|—|未|未|未翻訳|
+|690f877500e585b5|Setting.html:2585|文字列 canRefreshMaterialPublications|次の期間用に複製|—|—|—|—|未|未|未翻訳|
+|c4efd2a5fc13a41b|Setting.html:2585|文字列 canRefreshMaterialPublications|\n名簿を複製し、設定JSONを出力します。複製先でJSONを読み込んでください。回答・送信待ち・旧フォームへの接続は引き継ぎません。元の運用は保持します。|name|—|—|—|未|未|未翻訳|
+|bc0e3a836c828058|Setting.html:2585|文字列 canRefreshMaterialPublications|複製する|—|—|—|—|未|未|未翻訳|
+|adad3fb2892f165f|Setting.html:2591|動的HTML canRefreshMaterialPublications|複製先を確認|—|—|—|—|未|未|未翻訳|
+|e0dc90ef8f14cfeb|Setting.html:2594|画面 canRefreshMaterialPublications|複製しました。設定JSONを保存し、新しい運用の管理画面で読み込んでください。|—|—|—|—|未|未|未翻訳|
+|0cd2aed9f9ad3f77|Setting.html:2594|動的HTML canRefreshMaterialPublications|新しい運用を開く|—|—|—|—|未|未|未翻訳|
+|38e335cd3b42679c|Setting.html:2600|画面 canRefreshMaterialPublications|選択したクラスはすべて準備済みです。作成済みのフォームをスキップしました。|—|—|—|—|未|未|未翻訳|
+|1389c41bacd2f866|Setting.html:2601,2603|文字列 canRefreshMaterialPublications|新規作成|—|—|—|—|未|未|未翻訳|
+|d32e3ab9574b8239|Setting.html:2601|文字列 canRefreshMaterialPublications|準備を再開|—|—|—|—|未|未|未翻訳|
+|2e0d70caaa63df32|Setting.html:2601|文字列 canRefreshMaterialPublications|照合して再開|—|—|—|—|未|未|未翻訳|
+|833085511f706958|Setting.html:2601|文字列 canRefreshMaterialPublications|再作成|—|—|—|—|未|未|未翻訳|
+|f8e96ccc63951c24|Setting.html:2601|文字列 canRefreshMaterialPublications|スキップ（準備済み）|—|—|—|—|未|未|未翻訳|
+|30adab6f99e8c7b0|Setting.html:2603|文字列 canRefreshMaterialPublications|\n\n準備済みのフォームは変更しません。途中のフォームは保存済みの設定で再開します。\n名前・管理・|statusHeader|—|—|—|未|未|未翻訳|
+|5d625d886283fe60|Setting.html:2603|文字列 canRefreshMaterialPublications|は自動作成します。\n評価・コメント列は「列の設定」で確認できます。\n\n非公開のフォームと回答タブを準備します。資料投稿は別操作です。|statusHeader|—|—|—|未|未|未翻訳|
+|4ff2a9a83b14cb8e|Setting.html:2603|文字列 canRefreshMaterialPublications|\n\n再作成の対象：|map|—|—|—|未|未|未翻訳|
+|37a0b68ad8297887|Setting.html:2603|文字列 canRefreshMaterialPublications|\n前回の作成処理が終了し、Driveの保存先フォルダにも対象のフォームがないことを確認してください。実行直前にも照合し、見つかったフォームは再作成せず利用します。|—|—|—|—|未|未|未翻訳|
+|7945e6209e5f3a56|Setting.html:2604|文字列 canRefreshMaterialPublications|フォームを準備する|—|—|—|—|未|未|未翻訳|
+|7a16d962d58ea08a|Setting.html:2610|文字列 canRefreshMaterialPublications|を準備しています…|label|—|—|—|未|未|未翻訳|
+|b380cc32c1cbefc9|Setting.html:2615|文字列 canRefreshMaterialPublications|作成済みフォームが見つかりません。作成内容を再確認してください。|—|—|—|—|未|未|未翻訳|
+|a3d34e697717d63d|Setting.html:2620,2635|文字列 canRefreshMaterialPublications|準備が途中です。「準備を続ける」で再開してください。|—|—|—|—|未|未|未翻訳|
+|3d5ce1ce19630024|Setting.html:2623|文字列 canRefreshMaterialPublications|未完了のフォームと回答先を準備しました。準備済みのフォームはスキップしました。次の「列の設定」で必要な列を設定してください。|—|—|—|—|未|未|未翻訳|
+|4a867110019323b9|Setting.html:2630|文字列 canRefreshMaterialPublications|対象：|label|—|—|—|未|未|未翻訳|
+|0b8e7db07dda840d|Setting.html:2630|文字列 canRefreshMaterialPublications|\nDriveの保存先フォルダに対象のフォームがないことと、前回の作成処理が終了していることを確認してください。少し待って再度照合すると、作成済みフォームが見つかる場合があります。\n\n再度照合し、見つかればそのフォームを使います。見つからない場合だけ、保存済みの設定でこの1件を再作成します。ほかのクラスのフォームは変更しません。|title|—|—|—|未|未|未翻訳|
+|ef346c5e7fe764ec|Setting.html:2631|文字列 canRefreshMaterialPublications|このフォームだけ再作成|—|—|—|—|未|未|未翻訳|
+|36372c413e3dd4a7|Setting.html:2631|文字列 canRefreshMaterialPublications|存在しないことを確認して再作成|—|—|—|—|未|未|未翻訳|
+|d1f3148218668d88|Setting.html:2635|文字列 canRefreshMaterialPublications|フォームと回答先を準備しました。|—|—|—|—|未|未|未翻訳|
+|cdfbba1cbc3ab8e6|Setting.html:2640|文字列 canRefreshMaterialPublications|処理結果を更新しました。|—|—|—|—|未|未|未翻訳|
+|9213e98bae45d7c1|Setting.html:2644|画面 canRefreshMaterialPublications|個別設定の日時を保存してから実行してください。|—|—|—|—|未|未|未翻訳|
+|594900d3ad798727|Setting.html:2654|文字列 canRefreshMaterialPublications|確認済み・|—|—|—|—|未|未|未翻訳|
+|1d0925f8084381c6|Setting.html:2654|文字列 canRefreshMaterialPublications|する|label|—|—|—|未|未|未翻訳|
+|6c9c1b5d02d6ce61|Setting.html:2663|文字列 canRefreshMaterialPublications|しました。|label|—|—|—|未|未|未翻訳|
+|27e2e4d14c5d4cca|Setting.html:2669|画面 canRefreshMaterialPublications|【成績出力】すべて|—|—|—|—|未|未|未翻訳|
+|4e193a22cb4e6de9|Setting.html:2669|文字列 canRefreshMaterialPublications|出力設定・授業日・補正ルールを保存します。読み込みでは新しいプリセットを追加します。|—|—|—|—|未|未|未翻訳|
+|02aecc035315e21d|Setting.html:2669|画面 canRefreshMaterialPublications|【成績出力】並び順＋対応関係|—|—|—|—|未|未|未翻訳|
+|87c8dff587571cdd|Setting.html:2669|文字列 canRefreshMaterialPublications|出力列・並び順・クラスと授業の対応を保存します。|—|—|—|—|未|未|未翻訳|
+|58701bfd2d0ffa71|Setting.html:2669|画面 canRefreshMaterialPublications|【成績出力】補正ルール|—|—|—|—|未|未|未翻訳|
+|6880fdbbef858769|Setting.html:2669|文字列 canRefreshMaterialPublications|基準となる授業日と補正・採否の判断を保存します。競合は確認して統合します。|—|—|—|—|未|未|未翻訳|
+|11365bec9b966f55|Setting.html:2671|画面 gradeSelect|見つからない項目：|value|—|—|—|未|未|未翻訳|
+|7476ff53170eb90b|Setting.html:2677|画面 gradeOptions|生徒一覧：出席番号|—|—|—|—|未|未|未翻訳|
+|25172c587e2919d6|Setting.html:2677|画面 gradeOptions|生徒一覧：名前|—|—|—|—|未|未|未翻訳|
+|397448016db06d93|Setting.html:2677|画面 gradeOptions|生徒一覧：メールアドレス|—|—|—|—|未|未|未翻訳|
+|e008a6735f4ddc58|Setting.html:2677|画面 gradeOptions|生徒一覧：No|—|—|—|—|未|未|未翻訳|
+|233732e9e2d1dc59|Setting.html:2677|画面 gradeOptions|回答：|h|—|—|—|未|未|未翻訳|
+|a2aa28c4c8135250|Setting.html:2684|画面 gradeChanged|下書きの保存に失敗しました。入力は画面に残っています。|message|—|—|—|未|未|未翻訳|
+|d7ea57aaa6235038|Setting.html:2715|文字列 renderGradeResponse|/ 提出|source|—|—|—|未|未|未翻訳|
+|6829df6f5a1cfd78|Setting.html:2715|文字列 renderGradeResponse|不明|—|—|—|—|未|未|未翻訳|
+|85f3e8a181847a27|Setting.html:2715|文字列 renderGradeResponse|/ 評価|value|—|—|—|未|未|未翻訳|
+|73a057ec7ce0144e|Setting.html:2719|動的HTML gradeRuleControls|近い授業日の候補|gradeSelect|—|—|—|未|未|未翻訳|
+|966f288ef660f899|Setting.html:2719|画面 gradeRuleControls|候補から選ぶ（任意）|—|—|—|—|未|未|未翻訳|
+|5fb7cfb99ffc4702|Setting.html:2719|画面 gradeRuleControls|予定内にする／日付を補正|—|—|—|—|未|未|未翻訳|
+|b025331ff5eab3c4|Setting.html:2719|画面 gradeRuleControls|予定外として右端に残す|—|—|—|—|未|未|未翻訳|
+|60dc718304055741|Setting.html:2719|aria-label gradeRuleControls|日付の扱い|—|—|—|—|未|未|未翻訳|
+|e696720bf6979408|Setting.html:2719|動的HTML gradeRuleControls|出力に使う日付|dateInputControl|—|—|—|未|未|未翻訳|
+|7f5cc89afd2d7d3d|Setting.html:2719|文字列 gradeRuleControls|出力に使う日付|—|—|—|—|未|未|未翻訳|
+|90fbacf4cd264c8d|Setting.html:2753|画面 renderGradeCorrection|扱いを選択|—|—|—|—|未|未|未翻訳|
+|e82f42970b66d6d4|Setting.html:2754|画面 renderGradeCorrection|この回答を除外|—|—|—|—|未|未|未翻訳|
+|639412c64dd8b244|Setting.html:2755|文字列 renderGradeCorrection|回目の授業に使う|n|—|—|—|未|未|未翻訳|
+|b903d044344f0faf|Setting.html:2756|画面 renderGradeCorrection|表示順に授業回を入れる|—|—|—|—|未|未|未翻訳|
+|eb8c4d7ca7237099|Setting.html:2757|aria-label renderGradeCorrection|回答|—|—|—|—|未|未|未翻訳|
+|e0b3a6b47b47917a|Setting.html:2757|動的HTML renderGradeCorrection|の扱い|—|—|—|—|未|未|未翻訳|
+|061512fcc6914ef5|Setting.html:2762|動的HTML renderGradeCorrection|一括適用に含める|—|—|—|—|未|未|未翻訳|
+|fde0cfa0973ea03c|Setting.html:2777|画面 renderGradeCorrection|回答を読み込んでいます…|—|—|—|—|未|未|未翻訳|
+|eb6498b2d136367e|Setting.html:2786|文字列 gradeScope|全期間|—|—|—|—|未|未|未翻訳|
+|b95f821b42b1fc60|Setting.html:2789|動的HTML renderGrades|成績出力|—|—|—|—|未|未|未翻訳|
+|f5475e9118479597|Setting.html:2789|文字列 renderGrades|設定と名簿を読み込んでいます…|—|—|—|—|未|未|未翻訳|
+|429214f08b52e0e1|Setting.html:2789|文字列 renderGrades|出力条件と保存済みプリセットを読み込みます。|—|—|—|—|未|未|未翻訳|
+|fd2bc3103e289ba5|Setting.html:2789|画面 renderGrades|読み込み|—|—|—|—|未|未|未翻訳|
+|86caa07ee0c62e03|Setting.html:2791|文字列 renderGrades|対象と期間|—|—|—|—|未|未|未翻訳|
+|7050e52a997e3e29|Setting.html:2791|文字列 renderGrades|列と並び順|—|—|—|—|未|未|未翻訳|
+|d63884421e979bc5|Setting.html:2791|文字列 renderGrades|出力前チェック|—|—|—|—|未|未|未翻訳|
+|b4a2a0e53dad284d|Setting.html:2791|文字列 renderGrades|出力プレビュー|—|—|—|—|未|未|未翻訳|
+|14ce8a2996c34255|Setting.html:2794|画面 renderGrades|授業予定の設定|—|—|—|—|未|未|未翻訳|
+|81048b3ee61f8689|Setting.html:2794|画面 renderGrades|出力前チェックへ戻る|—|—|—|—|未|未|未翻訳|
+|29dd51988a32796e|Setting.html:2796|画面 renderGrades|プリセット・設定|—|—|—|—|未|未|未翻訳|
+|8e2a9222d7be6698|Setting.html:2798|文字列 renderGrades|出力するクラスと授業日の範囲を選びます。変更は下書きに自動保存されます。|—|—|—|—|未|未|未翻訳|
+|e07c02ac09de92cc|Setting.html:2796|aria-label renderGrades|出力の手順|—|—|—|—|未|未|未翻訳|
+|b703459120f025da|Setting.html:2804|動的HTML renderGradeSettings|プリセット・設定|gradeButton|—|—|—|未|未|未翻訳|
+|88b77549eff00d45|Setting.html:2804|画面 renderGradeSettings|プリセットを選択|—|—|—|—|未|未|未翻訳|
+|c7b3ab72e786f713|Setting.html:2804|画面 renderGradeSettings|呼び出す|—|—|—|—|未|未|未翻訳|
+|1ed3d75c69cd8680|Setting.html:2804|aria-label renderGradeSettings|プリセット名|esc|—|—|—|未|未|未翻訳|
+|59ee5064925e9339|Setting.html:2804|placeholder renderGradeSettings|プリセット名|esc|—|—|—|未|未|未翻訳|
+|271b1f2907c77c10|Setting.html:2804|画面 renderGradeSettings|保存|—|—|—|—|未|未|未翻訳|
+|5152f90fe920820d|Setting.html:2804|画面 renderGradeSettings|別名保存|—|—|—|—|未|未|未翻訳|
+|5b9cb381ea7df65e|Setting.html:2804|動的HTML renderGradeSettings|対象クラス・期間もプリセットに含める|gradeButton|—|—|—|未|未|未翻訳|
+|e5b61047f9db14ab|Setting.html:2804|画面 renderGradeSettings|下書きを保存|—|—|—|—|未|未|未翻訳|
+|02439f28cfab153d|Setting.html:2804|画面 renderGradeSettings|保存済みを再読み込み|—|—|—|—|未|未|未翻訳|
+|be00a57f06d4d0f5|Setting.html:2804|文字列 renderGradeSettings|下書き保存待ち|—|—|—|—|未|未|未翻訳|
+|a43614fc380d854e|Setting.html:2804|文字列 renderGradeSettings|下書き保存済み|—|—|—|—|未|未|未翻訳|
+|e35001cd501cda58|Setting.html:2804|動的HTML renderGradeSettings|成績出力設定のJSON入出力|gradeSelect|—|—|—|未|未|未翻訳|
+|3f41dc1813ddeb42|Setting.html:2804|動的HTML renderGradeSettings|JSONを読み込む|—|—|—|—|未|未|未翻訳|
+|ea0038246db4e44b|Setting.html:2807,2868|画面 gradeFooter|戻る|—|—|—|—|未|未|未翻訳|
+|2f6501429d319467|Setting.html:2813|文字列 gradeTargets|選択を解除|—|—|—|—|未|未|未翻訳|
+|9ddf2e4133f4a361|Setting.html:2813|文字列 gradeTargets|すべて選択|—|—|—|—|未|未|未翻訳|
+|f531daca170f0726|Setting.html:2816|動的HTML gradeTargets|{length}人|length|—|—|—|未|未|未翻訳|
+|75c144675d5d7214|Setting.html:2816|動的HTML gradeTargets|{value}件|value|—|—|—|未|未|未翻訳|
+|69ad266de71d2b2f|Setting.html:2818|画面 gradeTargets|全期間にする|—|—|—|—|未|未|未翻訳|
+|af52ec295e4f52ab|Setting.html:2819|文字列 gradeTargets|開始日|—|—|—|—|未|未|未翻訳|
+|0fbc07ba3d632766|Setting.html:2819|文字列 gradeTargets|終了日|—|—|—|—|未|未|未翻訳|
+|5cda5793cfdd801c|Setting.html:2819|文字列 gradeTargets|（空欄は制限なし）|label|—|—|—|未|未|未翻訳|
+|c9da684c145ccb75|Setting.html:2821|文字列 gradeTargets|クラスを選択してください。|—|—|—|—|未|未|未翻訳|
+|a824f1aaa06c92b0|Setting.html:2821|文字列 gradeTargets|列と並び順へ|—|—|—|—|未|未|未翻訳|
+|2d08a8e2f06c1950|Setting.html:2813|動的HTML gradeTargets|{length} / {length} 選択中|length, length|—|—|—|未|未|未翻訳|
+|a48eddfda21f00b0|Setting.html:2814|動的HTML gradeTargets|回答シート|—|—|—|—|未|未|未翻訳|
+|6cb7a6e92b477d4e|Setting.html:2814|動的HTML gradeTargets|対象生徒|—|—|—|—|未|未|未翻訳|
+|24ae07669c7e93bf|Setting.html:2814|動的HTML gradeTargets|回答行数（全期間）|—|—|—|—|未|未|未翻訳|
+|961d8864c7bf98b1|Setting.html:2817|動的HTML gradeTargets|人|—|—|—|—|未|未|未翻訳|
+|5a71c40e85fc73ad|Setting.html:2817|動的HTML gradeTargets|行|—|—|—|—|未|未|未翻訳|
+|35befc3bac553b76|Setting.html:2818|動的HTML gradeTargets|対象期間|—|—|—|—|未|未|未翻訳|
+|afcdec936234df2b|Setting.html:2820|動的HTML gradeTargets|空欄は制限なし。日付不明の回答は期間にかかわらずチェックします。|—|—|—|—|未|未|未翻訳|
+|931fbbaef12dcae4|Setting.html:2830|画面 gradeColumns|列を選択|—|—|—|—|未|未|未翻訳|
+|be3ce4d222bb2b57|Setting.html:2831|動的HTML gradeColumns|回答シートから使う列|gradeSelect|—|—|—|未|未|未翻訳|
+|0fe6c73f3e176638|Setting.html:2831|動的HTML gradeColumns|授業日の列|gradeSelect|—|—|—|未|未|未翻訳|
+|b69ea820f714d10f|Setting.html:2831|動的HTML gradeColumns|成績として出す列|gradeSelect|—|—|—|未|未|未翻訳|
+|abbdb3ed7320be8d|Setting.html:2831|動的HTML gradeColumns|生徒の並び順|gradeSelect|—|—|—|未|未|未翻訳|
+|7a37de63edd1dd8c|Setting.html:2831|画面 gradeColumns|名前の昇順（数字順に対応）|—|—|—|—|未|未|未翻訳|
+|d86419dc26172744|Setting.html:2831|画面 gradeColumns|出席番号の昇順（空欄は末尾）|—|—|—|—|未|未|未翻訳|
+|74ad7924ae24e77f|Setting.html:2831|画面 gradeColumns|生徒一覧の掲載順|—|—|—|—|未|未|未翻訳|
+|bec2044df7cc283f|Setting.html:2831|動的HTML gradeColumns|先頭に置く列|gradeButton|—|—|—|未|未|未翻訳|
+|d406361f378a0600|Setting.html:2831|画面 gradeColumns|＋ 列を追加|—|—|—|—|未|未|未翻訳|
+|5f7d1c99cdf94390|Setting.html:2835|文字列 gradeColumns|青木 葵|—|—|—|—|未|未|未翻訳|
+|efa8303dbab1b7f7|Setting.html:2835|文字列 gradeColumns|佐伯 悠|—|—|—|—|未|未|未翻訳|
+|28df001a5e474058|Setting.html:2835|文字列 gradeColumns|回答例|—|—|—|—|未|未|未翻訳|
+|d1d9723c4d1b8549|Setting.html:2840|文字列 gradeColumns|未回答は空欄です。チェック時に回答シートの授業日セルを色付けします。|—|—|—|—|未|未|未翻訳|
+|17134837fb152dbd|Setting.html:2840|文字列 gradeColumns|出力前チェックを実行|—|—|—|—|未|未|未翻訳|
+|bd6f5ad7b6594ba1|Setting.html:2838|動的HTML gradeColumns|出力イメージ|—|—|—|—|未|未|未翻訳|
+|bbd44c565d67371a|Setting.html:2838|動的HTML gradeColumns|{valueHeader} ／ 表示例（架空データ）|valueHeader|—|—|—|未|未|未翻訳|
+|612d94cd1117ffe5|Setting.html:2843|動的HTML gradeCalendar|ICSとクラスの対応|length|—|—|—|未|未|未翻訳|
+|8c67b6bfe381f45a|Setting.html:2843|動的HTML gradeCalendar|ICSは任意です。読み込まなくても出力できます。現在の保存日程：|length|—|—|—|未|未|未翻訳|
+|417bec5c604f7dec|Setting.html:2843|動的HTML gradeCalendar|件|length, map|—|—|—|未|未|未翻訳|
+|b8fe75a606f1a5b9|Setting.html:2843|動的HTML gradeCalendar|ICSファイル|length, map|—|—|—|未|未|未翻訳|
+|704d369e3a6e4737|Setting.html:2843|動的HTML gradeCalendar|個別予定の日本時間・UTCに対応。繰り返し指定は個別予定に展開して書き出してください。|length, map|—|—|—|未|未|未翻訳|
+|c62fbcbdf7d0efc8|Setting.html:2843|動的HTML gradeCalendar|クラス|length, map|—|—|—|未|未|未翻訳|
+|2e43afbb948041b2|Setting.html:2843|動的HTML gradeCalendar|対応する授業名|length, map|—|—|—|未|未|未翻訳|
+|c131d451c5e62ccd|Setting.html:2843|画面 gradeCalendar|ICSを使わない|—|—|—|—|未|未|未翻訳|
+|4e8226ac49c267a0|Setting.html:2850|動的HTML gradeSheetLink|回答シートへ ↗|—|—|—|—|未|未|未翻訳|
+|348cd8a1d5047c0e|Setting.html:2859|画面 gradeSplit|授業回を選択|—|—|—|—|未|未|未翻訳|
+|5fdea64cbc9cf708|Setting.html:2859|画面 gradeSplit|① 1回目|—|—|—|—|未|未|未翻訳|
+|9be76ff31e062510|Setting.html:2859|画面 gradeSplit|② 2回目|—|—|—|—|未|未|未翻訳|
+|886c3bd09a5a2223|Setting.html:2859|画面 gradeSplit|除外|—|—|—|—|未|未|未翻訳|
+|0768ed308c9afee1|Setting.html:2862,2901|文字列 gradeSplit|内容を表示|—|—|—|—|未|未|未翻訳|
+|45c3b0bead9a4566|Setting.html:2862|aria-label gradeSplit|授業回|—|—|—|—|未|未|未翻訳|
+|5c6463366af81919|Setting.html:2864|画面 gradeSplit|授業回を確定|—|—|—|—|未|未|未翻訳|
+|840ebfd651a03272|Setting.html:2864|動的HTML gradeSplit|回答が1件の生徒も含めて、授業回を選択してください。{rows}{value}|rows, value|—|—|—|未|未|未翻訳|
+|128dbe83743e6977|Setting.html:2868|動的HTML renderGradeReview|出力前チェックで情報更新してください。|gradeButton|—|—|—|未|未|未翻訳|
+|778bc4aca5b4b82a|Setting.html:2874,2954,3102|文字列 renderGradeReview|日付不明|—|—|—|—|未|未|未翻訳|
+|5a8e6cb09d8925f6|Setting.html:2874|文字列 renderGradeReview|授業予定外|—|—|—|—|未|未|未翻訳|
+|a447d936cf685387|Setting.html:2874|文字列 renderGradeReview|提出日より後|—|—|—|—|未|未|未翻訳|
+|9ee40dc135227003|Setting.html:2874|文字列 renderGradeReview|同日重複|—|—|—|—|未|未|未翻訳|
+|a31a687015106f3d|Setting.html:2884|画面 renderGradeReview|値を選択|—|—|—|—|未|未|未翻訳|
+|d56507a1e982f1e5|Setting.html:2884|画面 renderGradeReview|この値を使う|—|—|—|—|未|未|未翻訳|
+|0113df35bb49ee1e|Setting.html:2889|文字列 renderGradeReview|補正の再確認|—|—|—|—|未|未|未翻訳|
+|02944a7bf8536563|Setting.html:2889|文字列 renderGradeReview|授業回未定|—|—|—|—|未|未|未翻訳|
+|0a0094f1e621bd5e|Setting.html:2889|文字列 renderGradeReview|採否の再確認|—|—|—|—|未|未|未翻訳|
+|29a397ae607cf264|Setting.html:2894|文字列 renderGradeReview|シートで修正|—|—|—|—|未|未|未翻訳|
+|8ff1edc46deb4fd3|Setting.html:2895|画面 renderGradeReview|予定外に残す|—|—|—|—|未|未|未翻訳|
+|cba8bc34f64f4e6e|Setting.html:2896|文字列 renderGradeReview|授業回を指定|—|—|—|—|未|未|未翻訳|
+|792afe9633e54f3f|Setting.html:2896|画面 renderGradeReview|この回答を採用|—|—|—|—|未|未|未翻訳|
+|ca2d9864d594ac85|Setting.html:2897|文字列 renderGradeReview|個別補正で確認|—|—|—|—|未|未|未翻訳|
+|556b7e1f7f22e205|Setting.html:2901|文字列 renderGradeReview|空欄|—|—|—|—|未|未|未翻訳|
+|cf66758c1501a28c|Setting.html:2906|文字列 renderGradeReview|閉じる ▴|—|—|—|—|未|未|未翻訳|
+|aa88ea9b8f318932|Setting.html:2906|文字列 renderGradeReview|授業回を分ける ▾|—|—|—|—|未|未|未翻訳|
+|3159bb714bc28200|Setting.html:2910|文字列 renderGradeReview|未適用の入力があります。個別補正・一括操作で適用してください。|—|—|—|—|未|未|未翻訳|
+|5041a4d28eb0e5bb|Setting.html:2910|文字列 renderGradeReview|シートで修正後に「情報更新」を押してください。|—|—|—|—|未|未|未翻訳|
+|35aa42cd051c29cd|Setting.html:2910,3090|文字列 renderGradeReview|確認が完了しました。|—|—|—|—|未|未|未翻訳|
+|07ef7774287f56e2|Setting.html:2914|文字列 renderGradeReview|ほか|—|—|—|—|未|未|未翻訳|
+|7967fdfc242cb0a7|Setting.html:2915|文字列 renderGradeReview|確認理由|—|—|—|—|未|未|未翻訳|
+|3b2969b636f807cf|Setting.html:2915|文字列 renderGradeReview|生徒名|—|—|—|—|未|未|未翻訳|
+|8fb9a9a485dfa2d0|Setting.html:2915|文字列 renderGradeReview|提出日時|—|—|—|—|未|未|未翻訳|
+|f273c82784d53aff|Setting.html:2915,2977|文字列 renderGradeReview|授業日|—|—|—|—|未|未|未翻訳|
+|fd45d7e94c9f2263|Setting.html:2915|文字列 renderGradeReview|回答の内容|—|—|—|—|未|未|未翻訳|
+|6a1153688ae8aff6|Setting.html:2915|文字列 renderGradeReview|評価|—|—|—|—|未|未|未翻訳|
+|cd9331f0f3d9e57b|Setting.html:2915|文字列 renderGradeReview|対応|—|—|—|—|未|未|未翻訳|
+|c514ed918242b43f|Setting.html:2916|文字列 renderGradeReview|出力プレビューへ|—|—|—|—|未|未|未翻訳|
+|47120aff81920891|Setting.html:2914|動的HTML renderGradeReview|確認が必要な回答　{total}件|total|—|—|—|未|未|未翻訳|
+|bf3218fa307f8c98|Setting.html:2914|動的HTML renderGradeReview|授業予定　{value}|value|—|—|—|未|未|未翻訳|
+|2014e7f13a7fd0b2|Setting.html:2932|画面 add|取り消す|—|—|—|—|未|未|未翻訳|
+|fc32cd88a560144e|Setting.html:2944|文字列 add|授業回を分割|—|—|—|—|未|未|未翻訳|
+|53b1a0745ebc6e49|Setting.html:2947|文字列 add|の回答を採用|—|—|—|—|未|未|未翻訳|
+|3ff088054478c321|Setting.html:2952|文字列 add|予定外として残す|—|—|—|—|未|未|未翻訳|
+|95bf8c8a49b6e04e|Setting.html:2952|文字列 add|日付を補正|—|—|—|—|未|未|未翻訳|
+|aef2d436168dc98e|Setting.html:2954|文字列 add|を|—|—|—|—|未|未|未翻訳|
+|3f08565a630c5ed1|Setting.html:2954|文字列 add|予定外に設定|—|—|—|—|未|未|未翻訳|
+|39cfbe20098d1342|Setting.html:2954|文字列 add|予定内に設定|—|—|—|—|未|未|未翻訳|
+|e3336b8502a017bf|Setting.html:2955|文字列 add|授業回数|count|—|—|—|未|未|未翻訳|
+|6d65378616b32497|Setting.html:2955|文字列 add|回|count|—|—|—|未|未|未翻訳|
+|a361e7c121f20b24|Setting.html:2960|動的HTML add|対応済みの判断　{length}件|length|—|—|—|未|未|未翻訳|
+|3d7042305bb647c2|Setting.html:2965|動的HTML gradeAdvanced|個別補正・一括操作|—|—|—|—|未|未|未翻訳|
+|c87b5b5045e946e1|Setting.html:2966|動的HTML gradeAdvanced|確認するクラス{value}|value|—|—|—|未|未|未翻訳|
+|5b6a139aa00b81e2|Setting.html:2967|画面 gradeAdvanced|このクラスの入力をまとめて適用|—|—|—|—|未|未|未翻訳|
+|02369cd852a122c6|Setting.html:2975|動的HTML gradeAdvanced|この手順で確認が必要なものはありません。|—|—|—|—|未|未|未翻訳|
+|78c9d1e178c7bc34|Setting.html:2976|動的HTML gradeAdvanced|回答ごとに日付を手動修正（正しい日付に見える入力ミスも修正できます）|—|—|—|—|未|未|未翻訳|
+|a81bf56f071f6993|Setting.html:2977|動的HTML gradeAdvanced|クラス共通の授業回数を設定|dateInputControl|—|—|—|未|未|未翻訳|
+|06f4bfeec98fb89f|Setting.html:2977|動的HTML gradeAdvanced|授業日|dateInputControl|—|—|—|未|未|未翻訳|
+|5f2add6726754278|Setting.html:2977|動的HTML gradeAdvanced|授業回数|gradeButton|—|—|—|未|未|未翻訳|
+|0a23fe0bdef6d3ea|Setting.html:2977|画面 gradeAdvanced|この日の授業回数を設定|—|—|—|—|未|未|未翻訳|
+|c18889b243119601|Setting.html:2982|動的HTML gradeOutput|{value}人|value|—|—|—|未|未|未翻訳|
+|a48bda0cbd4c41b5|Setting.html:2983|動的HTML gradeOutput|{value}　{value}人|value, value|—|—|—|未|未|未翻訳|
+|2970b6439f60aeb5|Setting.html:2985|文字列 gradeOutput|つのCSVをZIPにまとめます。|length|—|—|—|未|未|未翻訳|
+|8f8febe14a9c4762|Setting.html:2986|文字列 gradeOutput|出力前チェックで再確認してください。|—|—|—|—|未|未|未翻訳|
+|6a88eaf8d5d417b3|Setting.html:2986|文字列 gradeOutput|✓ 確認済み・エラー 0件|—|—|—|—|未|未|未翻訳|
+|0c78f24e6a91d733|Setting.html:2986|文字列 gradeOutput|出力の確認へ →|format|—|—|—|未|未|未翻訳|
+|0112d257b3e613d0|Setting.html:2984|動的HTML gradeOutput|未回答は空欄です。授業が複数回ある日は回ごとに列を分けます。|—|—|—|—|未|未|未翻訳|
+|fac731a0308e18da|Setting.html:2985|動的HTML gradeOutput|出力ファイル|—|—|—|—|未|未|未翻訳|
+|9622784a5df53550|Setting.html:2985|動的HTML gradeOutput|{value}文字コード　UTF-8（BOM付き）|value|—|—|—|未|未|未翻訳|
+|ae7037a99f907fd2|Setting.html:2996|動的HTML renderGradeConflicts|現在：|esc|—|—|—|未|未|未翻訳|
+|c3e066a6b34fbdf3|Setting.html:2996|動的HTML renderGradeConflicts|読み込み：|esc|—|—|—|未|未|未翻訳|
+|13eb89515facbedb|Setting.html:2996|画面 renderGradeConflicts|どちらを使うか選択|—|—|—|—|未|未|未翻訳|
+|5756cce168615a27|Setting.html:2996|画面 renderGradeConflicts|現在の判断を保持|—|—|—|—|未|未|未翻訳|
+|a6fe378cd78724e1|Setting.html:2996|画面 renderGradeConflicts|読み込んだ判断を使う|—|—|—|—|未|未|未翻訳|
+|81f35233a1a52273|Setting.html:3090|文字列 gradeCaptureCorrection|未適用の入力があります。|—|—|—|—|未|未|未翻訳|
+|6cdff04cb18dbb61|Setting.html:3096|文字列 gradeCorrectionRule|の各回答の扱いを選択してください。|label|—|—|—|未|未|未翻訳|
+|cb08127bf645a410|Setting.html:3098|文字列 gradeCorrectionRule|の授業回を確認してください。同じ回には1件だけ割り当てられます。|label|—|—|—|未|未|未翻訳|
+|e173a4e18daac52d|Setting.html:3102|文字列 gradeCorrectionRule|の補正先の日付を指定してください。|—|—|—|—|未|未|未翻訳|
+|17991fb13db65211|Setting.html:3114|文字列 gradeCorrectionRule|件の修正を反映しました。|length|—|—|—|未|未|未翻訳|
+|2cea09fbeeb0ab19|Setting.html:3128|画面 gradeCorrectionRule|下書き保存済み|—|—|—|—|未|未|未翻訳|
+|04bf6469446659e5|Setting.html:3135|文字列 gradeCorrectionRule|保存済みを再読み込み|—|—|—|—|未|未|未翻訳|
+|a78e210660aa6815|Setting.html:3135|文字列 gradeCorrectionRule|未保存の入力を破棄します。|—|—|—|—|未|未|未翻訳|
+|ed3f216b5d5c011d|Setting.html:3146|エラー gradeCorrectionRule|クラスを選択してください。|—|—|—|—|未|未|未翻訳|
+|490e4d1e59d9d858|Setting.html:3148|エラー gradeCorrectionRule|授業日と成績の列を選んでください。|—|—|—|—|未|未|未翻訳|
+|4248db9900437ff8|Setting.html:3173|エラー gradeCorrectionRule|1回目と2回目にそれぞれ回答を割り当ててください。|—|—|—|—|未|未|未翻訳|
+|5102b4907826ed0c|Setting.html:3177|画面 gradeCorrectionRule|作業下書きを保存しました。|—|—|—|—|未|未|未翻訳|
+|3925504e8d856d7f|Setting.html:3179,3186|エラー gradeCorrectionRule|プリセットを選択してください。|—|—|—|—|未|未|未翻訳|
+|ce9155d952e02da4|Setting.html:3184|画面 gradeCorrectionRule|プリセットを保存しました。|—|—|—|—|未|未|未翻訳|
+|4a11296f1ddbf64c|Setting.html:3186|文字列 gradeCorrectionRule|プリセットを削除|—|—|—|—|未|未|未翻訳|
+|f39d75023a289739|Setting.html:3186|文字列 gradeCorrectionRule|作業下書きと元回答は残します。|—|—|—|—|未|未|未翻訳|
+|1de02adc32e7ccb2|Setting.html:3186|文字列 gradeCorrectionRule|削除する|—|—|—|—|未|未|未翻訳|
+|2f56c76d6a8dc4df|Setting.html:3187|画面 gradeCorrectionRule|成績出力設定のJSONを作成しました。|—|—|—|—|未|未|未翻訳|
+|72edc69fedd78cde|Setting.html:3193|文字列 gradeCorrectionRule|出力の確認|format|—|—|—|未|未|未翻訳|
+|1c5d10e0240d292d|Setting.html:3193|文字列 gradeCorrectionRule|人|—|—|—|—|未|未|未翻訳|
+|5e1b5e3a6568a4ff|Setting.html:3193|文字列 gradeCorrectionRule|\n成績ファイルをこのPCに保存します。|—|—|—|—|未|未|未翻訳|
+|cd1010ef2a68925f|Setting.html:3193|文字列 gradeCorrectionRule|をダウンロード|format|—|—|—|未|未|未翻訳|
+|13118a38a0ffbc36|Setting.html:3194|動的HTML gradeCorrectionRule|を保存|—|—|—|—|未|未|未翻訳|
+|7b517236ff1eb61d|Setting.html:3202|エラー gradeCorrectionRule|授業日と1〜20の回数を指定してください。|—|—|—|—|未|未|未翻訳|
+|9c7e6f59c0123108|Setting.html:3209|エラー gradeCorrectionRule|出力する値を選んでください。|—|—|—|—|未|未|未翻訳|
+|3364ebf836fa1a8a|Setting.html:3213|エラー gradeCorrectionRule|ICSは2MB以内で指定してください。|—|—|—|—|未|未|未翻訳|
+|3b7b263fd1d9f6ff|Setting.html:3213|文字列 gradeCorrectionRule|授業日一覧を読み込む|—|—|—|—|未|未|未翻訳|
+|e736d15662af9cfd|Setting.html:3213|文字列 gradeCorrectionRule|件の予定で基準日程を更新します。先生が保存した補正・予定内の判断は保持します。|length|—|—|—|未|未|未翻訳|
 
 ## Scoring.html の移行候補（503件）
 
@@ -2611,7 +2669,7 @@
 |0f59a5f4f670b1a4|Scoring.html:128|画面|（講評/改善点）：下の枠へ（最後は採点へ戻る）|—|—|—|—|未|未|未翻訳|
 |a3a789c066c161d0|Scoring.html:129|画面|：ラベル編集中→スコアへ戻る|—|—|—|—|未|未|未翻訳|
 |4273cefb24647a32|Scoring.html:130|画面|：まとめて保存|—|—|—|—|未|未|未翻訳|
-|5c06fddaa0bb7a5f|Scoring.html:139,2164|画面|生徒名：-|—|—|—|—|未|未|未翻訳|
+|5c06fddaa0bb7a5f|Scoring.html:139,2172|画面|生徒名：-|—|—|—|—|未|未|未翻訳|
 |bf65cfb29b24bfb1|Scoring.html:140|画面|行:|—|—|—|—|未|未|未翻訳|
 |41d0cc8c8e236158|Scoring.html:140|画面|/ ヘッダ:|—|—|—|—|未|未|未翻訳|
 |f6f756c88cb7f00f|Scoring.html:142|画面|シート|—|—|—|—|未|未|未翻訳|
@@ -2654,7 +2712,7 @@
 |a3957d074bf6fb53|Scoring.html:391|画面|チェックした枠だけ、採点画面の「講評/改善点」を表示し、編集できるようにします。|—|—|—|—|未|未|未翻訳|
 |2ef2caa2e1ebe074|Scoring.html:392|画面|列の指定が不足している場合は、保存時に警告を表示します（動作自体は継続します）。|—|—|—|—|未|未|未翻訳|
 |1b8ae9d513ce5e18|Scoring.html:413|画面|ルールテンプレ|—|—|—|—|未|未|未翻訳|
-|4b6e7d7df4db4009|Scoring.html:416,2568|画面|読み込み中...|—|—|—|—|未|未|未翻訳|
+|4b6e7d7df4db4009|Scoring.html:416,2576|画面|読み込み中...|—|—|—|—|未|未|未翻訳|
 |4f6a051996bca71a|Scoring.html:418|画面|再読み込み|—|—|—|—|未|未|未翻訳|
 |90a7b27d7976cfe3|Scoring.html:423|画面|ルール編集|—|—|—|—|未|未|未翻訳|
 |10779dcce6d05727|Scoring.html:425|画面|採点テンプレシートを準備|—|—|—|—|未|未|未翻訳|
@@ -2669,7 +2727,7 @@
 |a80207b63a17968f|Scoring.html:448|画面|テンプレパックをエクスポート|—|—|—|—|未|未|未翻訳|
 |63b365b068878800|Scoring.html:449|画面|テンプレパックをインポート|—|—|—|—|未|未|未翻訳|
 |9c291139b91a08ee|Scoring.html:461|画面|同じ授業日の回答を比較|—|—|—|—|未|未|未翻訳|
-|83a637a25d6a3756|Scoring.html:461,468,3395|画面|閉じる|—|—|—|—|未|未|未翻訳|
+|83a637a25d6a3756|Scoring.html:461,468,3404|画面|閉じる|—|—|—|—|未|未|未翻訳|
 |885de5bbf3a81c42|Scoring.html:462|画面|シートに保存済みの回答・評価です。返却済みの投稿は残し、新しく採用した回答を追加で返却します。|—|—|—|—|未|未|未翻訳|
 |92acd1007e3995fc|Scoring.html:463|画面|右側に表示する回答|—|—|—|—|未|未|未翻訳|
 |a8ff6e626df90f8a|Scoring.html:463|画面|比較先の採点に移動|—|—|—|—|未|未|未翻訳|
@@ -2678,347 +2736,347 @@
 |ec981cb0d96f877b|Scoring.html:466|画面|採用判断を保留に戻す|—|—|—|—|未|未|未翻訳|
 |c1fbfc4049d4ead1|Scoring.html:513|画面 setStatus|状態:|text|—|—|—|未|未|未翻訳|
 |33a5e3352b053703|Scoring.html:543|文字列 initElements|行の下書きを破棄します。必要な入力を控え、シートの回答と採点を確認しましたか？|rowNumber|—|—|—|未|未|未翻訳|
-|8140edec775a0c31|Scoring.html:641,791|文字列 initElements|turret 採点|—|—|—|—|未|未|未翻訳|
-|7e45d7cd14e30295|Scoring.html:760|画面 scheduleSaveSlotLabels_|ラベル保存エラー:|—|—|—|—|未|未|未翻訳|
-|4c37790841d6e61d|Scoring.html:1078|文字列 otherDrafts_|件|count|—|—|—|未|未|未翻訳|
-|3c389b132c029ffb|Scoring.html:1080|文字列 otherDrafts_|下書きを読み取れません|—|—|—|—|未|未|未翻訳|
-|d3b110bf0568ba39|Scoring.html:1082|文字列 otherDrafts_|未反映の下書きがあります。シートを選び直してください。|join|—|—|—|未|未|未翻訳|
-|daeadf557c88e897|Scoring.html:1086|画面 afterDraftSave_|処理中です。完了後にもう一度操作してください。|—|—|—|—|未|未|未翻訳|
-|5bdf8b88045d00fe|Scoring.html:1090|画面 afterDraftSave_|下書きを読み取れません。変更を保留しました。|—|—|—|—|未|未|未翻訳|
-|73161ebeeb4bf0cb|Scoring.html:1092|文字列 afterDraftSave_|未反映の下書きが|count|—|—|—|未|未|未翻訳|
-|1aee856d4bb28ac2|Scoring.html:1092|文字列 afterDraftSave_|件あります。現在の設定で保存してから変更しますか？ キャンセルすると今の画面に留まります。|count|—|—|—|未|未|未翻訳|
-|f944de382786d537|Scoring.html:1107|画面 persistStartRow_|ほかのシートの下書きを保存してから開始行を変更してください。|—|—|—|—|未|未|未翻訳|
-|098e7b36d1971f4e|Scoring.html:1136|画面 restore|開始行を保存できません。|—|—|—|—|未|未|未翻訳|
-|83d6d17c236dd99a|Scoring.html:1193,1196,1247,1250|画面 openRulesSpreadsheet_|URL取得中...|—|—|—|—|未|未|未翻訳|
-|770118e80cb16cda|Scoring.html:1204,1207,1260,1263|画面 openRulesSpreadsheet_|URL取得に失敗しました|—|—|—|—|未|未|未翻訳|
-|8d321bff563f0aa9|Scoring.html:1219,1280|文字列 openRulesSpreadsheet_|URL取得エラー:|—|—|—|—|未|未|未翻訳|
-|374bf18d9fa24467|Scoring.html:1365,1366,1995,1997,3503,3504,3569,3582|文字列 scoreInputError_|枠|—|—|—|—|未|未|未翻訳|
-|d060ea25b6037d3a|Scoring.html:1365,1995|文字列 scoreInputError_|には数値を入力してください。|—|—|—|—|未|未|未翻訳|
-|8552460b311d1144|Scoring.html:1366|文字列 scoreInputError_|は設定した点数から選んでください。|—|—|—|—|未|未|未翻訳|
-|f33223f51c5d0b0b|Scoring.html:1537|画面 markDirty|未保存|—|—|—|—|未|未|未翻訳|
-|40144d926bc3f8b3|Scoring.html:1546,2308,2413|画面 clearDirty|保存済み|—|—|—|—|未|未|未翻訳|
-|c9a6f261809cdbc6|Scoring.html:1690|文字列 failed|エラー|—|—|—|—|未|未|未翻訳|
-|0ed3f65529d805ef|Scoring.html:1691|文字列 failed|取得失敗:|message|—|—|—|未|未|未翻訳|
-|08e353cfb4b8e75f|Scoring.html:1694|文字列 failed|読み込み中...|—|—|—|—|未|未|未翻訳|
-|cb2d2734dcafdde9|Scoring.html:1709|画面 failed|（未選択）|—|—|—|—|未|未|未翻訳|
-|4c5516605ea106fe|Scoring.html:1729|画面 failed|選択していたテンプレートが削除または無効化されました。講評は保持しています。設定でテンプレートを選び直してください。|—|—|—|—|未|未|未翻訳|
-|4d4d0163f00365b6|Scoring.html:1757|画面 updateRulesPanelTitle_|現在のテンプレ条件（未設定）|—|—|—|—|未|未|未翻訳|
-|72a61a95950f378a|Scoring.html:1781|画面 updateRulesPanelTitle_|現在のテンプレ条件（|templateId|—|—|—|未|未|未翻訳|
-|caf8daf4567fa5e1|Scoring.html:1805,3511|文字列 buildRulesSummaryRows_|条件なし|—|—|—|—|未|未|未翻訳|
-|13de3c1351dcfc73|Scoring.html:1817|画面 renderRulesSummary|（ルール未設定）|—|—|—|—|未|未|未翻訳|
-|1538d56b7cb7ac46|Scoring.html:1819|画面 renderRulesSummary|ルールを読み込み中…|—|—|—|—|未|未|未翻訳|
-|75452c99119c2722|Scoring.html:1820|画面 renderRulesSummary|（ルール取得失敗 / 未設定）|—|—|—|—|未|未|未翻訳|
-|042799ffd54a4182|Scoring.html:1822|文字列 renderRulesSummary|（表示対象のルールがありません）|—|—|—|—|未|未|未翻訳|
-|182b4c93f5b409e4|Scoring.html:1822|文字列 renderRulesSummary|（ルール未設定）|—|—|—|—|未|未|未翻訳|
-|c5da26c757ce5216|Scoring.html:1900|文字列 failed|取得失敗|—|—|—|—|未|未|未翻訳|
-|59eff9a87f89dda6|Scoring.html:1902|画面 failed|ルールの取得に失敗しました。再評価で再試行できます。入力内容は保持しています。|—|—|—|—|未|未|未翻訳|
-|ec6fb211a4351d2f|Scoring.html:1930,3518,3583|文字列 resolveRuleOutputSlots_|出力|—|—|—|—|未|未|未翻訳|
-|fb441611fc99c53f|Scoring.html:1930|文字列 resolveRuleOutputSlots_|講評・改善点|—|—|—|—|未|未|未翻訳|
-|e272e3872f596ccd|Scoring.html:1944,1964|文字列 applyRuleOutputSlotsToUI_|（未使用）|—|—|—|—|未|未|未翻訳|
-|ff80cd6015def998|Scoring.html:1997|文字列 evaluateRulesLocallyMulti_|はテンプレートで設定した点数から入力してください。|—|—|—|—|未|未|未翻訳|
-|fd9fb5d0df3b8472|Scoring.html:2019|文字列 matches|採点テンプレの条件を読み直してください。|—|—|—|—|未|未|未翻訳|
-|44dc3f8930e28c7c|Scoring.html:2022|文字列 matches|合計|—|—|—|—|未|未|未翻訳|
-|2fa4a5f6da69b36c|Scoring.html:2083|画面 applyAutoRuleOutputs_|ルール取得待ちです。講評は保持しています。取得失敗時は再評価で再試行できます。|—|—|—|—|未|未|未翻訳|
-|6a3c6f4b39523fa9|Scoring.html:2095,2134|文字列 applyAutoRuleOutputs_|講評は保持しています。|error|—|—|—|未|未|未翻訳|
-|7d5d5326390add86|Scoring.html:2125|画面 reapplyRuleOutputSlot_|ルール取得待ちです。入力内容は保持しています。|—|—|—|—|未|未|未翻訳|
-|5accab22dfe078fd|Scoring.html:2177,2525|文字列 renderCurrentRow|生徒名：|nameText|—|—|—|未|未|未翻訳|
-|be839ecce7cc3b04|Scoring.html:2177,2525|文字列 renderCurrentRow|生徒名：-|—|—|—|—|未|未|未翻訳|
-|5d2b8156cf4f7328|Scoring.html:2208,2497|文字列 renderCurrentRow|字)|—|—|—|—|未|未|未翻訳|
-|a0edf42048c77f0f|Scoring.html:2236|画面 renderCurrentRow|下書きと回答を確認してください。読込時の採点|—|—|—|—|未|未|未翻訳|
-|99b7630d7cc97e21|Scoring.html:2237|文字列 renderCurrentRow|下書き|—|—|—|—|未|未|未翻訳|
-|366b6cc2142f84a5|Scoring.html:2304|画面 renderCurrentRow|未反映の下書きです。元回答と現在の入力を確認してください。|—|—|—|—|未|未|未翻訳|
-|6aae0b190f764d65|Scoring.html:2305|画面 renderCurrentRow|ローカル保存済み（未送信）|—|—|—|—|未|未|未翻訳|
-|b8f04eb9385e550e|Scoring.html:2323|エラー getDraftKey|採点対象が未選択です|—|—|—|—|未|未|未翻訳|
-|ae0b12d7dd15d751|Scoring.html:2329|エラー readDrafts_|下書きを読み取れません|—|—|—|—|未|未|未翻訳|
-|f46313386d5d01fd|Scoring.html:2337|画面 savePendingEditToLocalStorage|別の画面で下書きが変更されました。入力を控えてから読み直してください。|—|—|—|—|未|未|未翻訳|
-|42c42c4a9acce9c6|Scoring.html:2347|画面 savePendingEditToLocalStorage|ブラウザへの保存に失敗しました。画面を閉じずに再試行してください。|—|—|—|—|未|未|未翻訳|
-|97560391f801fe0e|Scoring.html:2351|画面 loadPendingEditFromLocalStorage|下書きを読み取れません。画面を閉じずに確認してください。|—|—|—|—|未|未|未翻訳|
-|0167e9524927de36|Scoring.html:2385|画面 saveCurrentRow|ルールを取得してから保存します。再評価で再試行するか、講評を手入力してください。|—|—|—|—|未|未|未翻訳|
-|ed0dd483100e3d98|Scoring.html:2392|文字列 saveCurrentRow|行|rowNumber, issue|—|—|—|未|未|未翻訳|
-|26b25ef363bd2454|Scoring.html:2392|文字列 saveCurrentRow|下書きを保持しています。|issue|—|—|—|未|未|未翻訳|
-|d1a7f4e778df0c8a|Scoring.html:2393|画面 saveCurrentRow|ブラウザに保存済み・シート未反映|—|—|—|—|未|未|未翻訳|
-|52a0202c086a9d6e|Scoring.html:2411|画面 flushPendingEdits|下書きの読み込みに失敗しました|—|—|—|—|未|未|未翻訳|
-|b1ccb4a822af908d|Scoring.html:2414|画面 flushPendingEdits|シートへ保存中…|—|—|—|—|未|未|未翻訳|
-|ce46b17f53a41e55|Scoring.html:2419|文字列 flushPendingEdits|行|n, problem|—|—|—|未|未|未翻訳|
-|0b84f7529c2e52f8|Scoring.html:2432|文字列 next|保存失敗|failures|—|—|—|未|未|未翻訳|
-|36d93b1348b7169b|Scoring.html:2432|文字列 next|件（成功|failures, successes|—|—|—|未|未|未翻訳|
-|6b28f271c9dc2f68|Scoring.html:2432|文字列 next|件）。下書きを保持しています。|successes|—|—|—|未|未|未翻訳|
-|dc916f029976e5a9|Scoring.html:2432|文字列 next|シートへ保存しました（|successes|—|—|—|未|未|未翻訳|
-|1243c2bc77fa9e2b|Scoring.html:2432|文字列 next|件）|successes|—|—|—|未|未|未翻訳|
-|407905b323a8e499|Scoring.html:2434|文字列 next|表示データを更新できませんでした。「適用」で読み直してください。|—|—|—|—|未|未|未翻訳|
-|24956c82ee2bf395|Scoring.html:2453|画面 next|別の処理中です。|delay|—|—|—|未|未|未翻訳|
-|9352f25b658c62f5|Scoring.html:2453|文字列 next|秒後に再試行します。|1000|—|—|—|未|未|未翻訳|
-|37498cf5490f2edb|Scoring.html:2461|文字列 next|別の処理中です。まとめて保存を再試行してください。|—|—|—|—|未|未|未翻訳|
-|78c2456c26db1b18|Scoring.html:2468|文字列 next|行|n|—|—|—|未|未|未翻訳|
-|56c2c8c50d96ca5e|Scoring.html:2468|文字列 next|保存結果を確認できません|—|—|—|—|未|未|未翻訳|
-|8d58bc24284f1154|Scoring.html:2474|文字列 next|行|—|—|—|—|未|未|未翻訳|
-|dee047587c6ffe8f|Scoring.html:2474|文字列 next|通信失敗|—|—|—|—|未|未|未翻訳|
-|1456ae326d6ca43a|Scoring.html:2514|文字列 refreshScoringNames_|名前の自動表示を設定中…|—|—|—|—|未|未|未翻訳|
-|cd00446160522efe|Scoring.html:2517|文字列 refreshScoringNames_|自動表示を設定済み・未照合|unmatched|—|—|—|未|未|未翻訳|
-|33883cabe9fe8c13|Scoring.html:2517|文字列 refreshScoringNames_|件|unmatched|—|—|—|未|未|未翻訳|
-|9272e32740d3a875|Scoring.html:2520|文字列 refreshScoringNames_|。表示設定が変わりました。「適用」で読み直してください。|—|—|—|—|未|未|未翻訳|
-|a883e08b04dffb95|Scoring.html:2530|文字列 refreshScoringNames_|名前の自動表示を設定できません:|—|—|—|—|未|未|未翻訳|
-|fd77af36dd5be7bb|Scoring.html:2566|画面 showLoadError|読み込みエラー:|—|—|—|—|未|未|未翻訳|
-|0a5d4b0252af4141|Scoring.html:2621|画面 showLoadError|データなし|—|—|—|—|未|未|未翻訳|
-|88d8b70eb07c2d3b|Scoring.html:2648|文字列 updateColumnSettingsAvailability_|ヘッダ行を修正するか、現在の見出しから列を選び直してください。|—|—|—|—|未|未|未翻訳|
-|3d87389dfe846879|Scoring.html:2649|文字列 updateColumnSettingsAvailability_|列設定を変更するには、対象の回答を読み込んでください。|—|—|—|—|未|未|未翻訳|
-|3f0577fcb905bae9|Scoring.html:2694|文字列 setSelectOptions_|（見つかりません）|current|—|—|—|未|未|未翻訳|
-|470bab029a1de532|Scoring.html:2788,2818|画面 validateScoreColsBeforeSave_|採点値入力列が重複しています:|join|—|—|—|未|未|未翻訳|
-|d8886b9ab0e723e0|Scoring.html:2801|画面 applyColumnSettings_|対象に「|value|—|—|—|未|未|未翻訳|
-|e4bf84e18c002beb|Scoring.html:2801|文字列 applyColumnSettings_|」の列がありません。列を選び直してください。|value|—|—|—|未|未|未翻訳|
-|a748fcffbc9e1596|Scoring.html:2821|画面 applyColumnSettings_|保存エラー: 採点値入力列が重複しています:|join|—|—|—|未|未|未翻訳|
-|d663f475150624a8|Scoring.html:2885|画面 applyColumnSettings_|⚠ 編集有効化の数に対して、講評/改善点入力列の指定が不足しています（指定済みの枠だけ駆動します）|—|—|—|—|未|未|未翻訳|
-|59a57c52624d557a|Scoring.html:2909|画面 saveConfig|保存中...|—|—|—|—|未|未|未翻訳|
-|bfc835badf64e36d|Scoring.html:2921|文字列 saveConfig|ヘッダ行を保存しました。読み込み後に列設定を確認してください。|—|—|—|—|未|未|未翻訳|
-|0ebb6ac99141486f|Scoring.html:2922|文字列 saveConfig|保存しました|—|—|—|—|未|未|未翻訳|
-|2ee62fae9d33cdca|Scoring.html:2929|画面 saveConfig|保存エラー:|—|—|—|—|未|未|未翻訳|
-|abe9e5f87be56204|Scoring.html:2936|画面 exportConfig|エラー: 設定が読み込まれていません|—|—|—|—|未|未|未翻訳|
-|1d0855a96d412945|Scoring.html:2942|画面 exportConfig|エクスポート中...|—|—|—|—|未|未|未翻訳|
-|3e78742b33fad22b|Scoring.html:2951|画面 exportConfig|エクスポートエラー:|—|—|—|—|未|未|未翻訳|
-|a262c08e3b3a984e|Scoring.html:2968|画面 offerConfigurationDownload_|JSONを書き出しました。自動で保存されない場合はリンクから保存してください。|—|—|—|—|未|未|未翻訳|
-|277c3f4ebb7b2659|Scoring.html:2975|文字列 exportTemplatePack|テンプレパックをエクスポート中...|—|—|—|—|未|未|未翻訳|
-|14011920ad43a266|Scoring.html:2982|文字列 exportTemplatePack|テンプレパックのエクスポートエラー:|—|—|—|—|未|未|未翻訳|
-|b6fc50924e4f0cc2|Scoring.html:2989|画面 ensureRuleSheetsFromSettings_|採点テンプレシートを準備中...|—|—|—|—|未|未|未翻訳|
-|c476a620ca61a8f7|Scoring.html:2996|画面 ensureRuleSheetsFromSettings_|採点テンプレの日本語ヘッダを準備しました|—|—|—|—|未|未|未翻訳|
-|7c838104bfc35e60|Scoring.html:3003|画面 ensureRuleSheetsFromSettings_|ルール用シートの準備エラー:|—|—|—|—|未|未|未翻訳|
-|58bce53f30b8ee4e|Scoring.html:3024|文字列 failed|インポートエラー:|—|—|—|—|未|未|未翻訳|
-|c934c35385bfaa6e|Scoring.html:3026|文字列 failed|設定ファイルは1MiB以下のJSONを選んでください。|—|—|—|—|未|未|未翻訳|
-|9d9904ee6652f7ac|Scoring.html:3027|文字列 failed|設定ファイルを確認中...|—|—|—|—|未|未|未翻訳|
-|f6e88ada01fabbec|Scoring.html:3033|文字列 failed|\n\n確認事項：\n|join|—|—|—|未|未|未翻訳|
-|48cea7a6ef30fb21|Scoring.html:3034|文字列 failed|\n\nこの内容を適用しますか？|message|—|—|—|未|未|未翻訳|
-|4860f8f6b4c9058d|Scoring.html:3034|文字列 failed|読み込みを取り消しました。|—|—|—|—|未|未|未翻訳|
-|5cb09e6d954a8a6c|Scoring.html:3035|文字列 failed|未保存の採点を保持できません。先に採点を保存してください。|—|—|—|—|未|未|未翻訳|
-|92e36282b69269cf|Scoring.html:3036|文字列 failed|インポート中...|—|—|—|—|未|未|未翻訳|
-|b7269512d5590ea1|Scoring.html:3038|文字列 failed|インポート完了|—|—|—|—|未|未|未翻訳|
-|bdd155649ee98624|Scoring.html:3043|文字列 failed|ファイルを読み込めませんでした|—|—|—|—|未|未|未翻訳|
-|77e1a366aa6160bc|Scoring.html:3049|文字列 restoreLatestConfigBackup|直近のバックアップ設定に復元します。続行しますか？|—|—|—|—|未|未|未翻訳|
-|70755630634a1d24|Scoring.html:3052|画面 restoreLatestConfigBackup|復元中...|—|—|—|—|未|未|未翻訳|
-|1f98086414581601|Scoring.html:3058|画面 restoreLatestConfigBackup|復元完了|—|—|—|—|未|未|未翻訳|
-|b68c03728b7d6c18|Scoring.html:3063|画面 restoreLatestConfigBackup|復元エラー:|—|—|—|—|未|未|未翻訳|
-|ca55d9b532948007|Scoring.html:3105|画面 initSheetsAndConfig|初期化中...|—|—|—|—|未|未|未翻訳|
-|1821cbe54b5ea531|Scoring.html:3136|画面 receiveTargets|管理画面で運用スプレッドシートを接続してください|—|—|—|—|未|未|未翻訳|
-|77b7193e9c0975ef|Scoring.html:3146|画面 receiveTargets|設定取得エラー:|configError|—|—|—|未|未|未翻訳|
-|3e66e94252331f54|Scoring.html:3171|画面 receiveTargets|対象の回答シートがありません|—|—|—|—|未|未|未翻訳|
-|a30ee44a89b2cef3|Scoring.html:3176|文字列 receiveTargets|状態: 初期化中...|—|—|—|—|未|未|未翻訳|
-|e06e3566a3d1ab6a|Scoring.html:3177|画面 receiveTargets|シート一覧取得エラー:|—|—|—|—|未|未|未翻訳|
-|c252eafca1e6c7eb|Scoring.html:3201|文字列 reviewLabel_|重複判定の対象外|—|—|—|—|未|未|未翻訳|
-|2b3844d49fe92ff5|Scoring.html:3202|文字列 reviewLabel_|授業日未設定・重複判定なし|—|—|—|—|未|未|未翻訳|
-|01eeb95779adbe1e|Scoring.html:3202|文字列 reviewLabel_|同じ授業日の重複なし|—|—|—|—|未|未|未翻訳|
-|8cd0011bb89e3c51|Scoring.html:3202|文字列 reviewLabel_|重複あり・採用判断まで返却保留|—|—|—|—|未|未|未翻訳|
-|b9d66859f1a168ec|Scoring.html:3202|文字列 reviewLabel_|重複あり・この回答を採用|—|—|—|—|未|未|未翻訳|
-|3c3b5ebabd7ea474|Scoring.html:3202|文字列 reviewLabel_|重複あり・この回答は返却対象外|—|—|—|—|未|未|未翻訳|
-|394855e706034e96|Scoring.html:3202|文字列 reviewLabel_|授業日を確認・返却保留|—|—|—|—|未|未|未翻訳|
-|0412f960302dd2d4|Scoring.html:3202|文字列 reviewLabel_|クラスの対応を確認・返却保留|—|—|—|—|未|未|未翻訳|
-|c68c8982be3eedbc|Scoring.html:3203|文字列 reviewLabel_|採点の保存が未完了・再保存してください /|—|—|—|—|未|未|未翻訳|
-|e26bc502adc7f2e0|Scoring.html:3208|文字列 renderSubmissionTiming_|日付不明|—|—|—|—|未|未|未翻訳|
-|8943b22887fab70f|Scoring.html:3208|文字列 renderSubmissionTiming_|提出日不明|—|—|—|—|未|未|未翻訳|
-|f589639ac3b1d7d6|Scoring.html:3208,3210|文字列 renderSubmissionTiming_|当日提出|—|—|—|—|未|未|未翻訳|
-|980af2cc51dd2a47|Scoring.html:3208|文字列 renderSubmissionTiming_|授業日前|—|—|—|—|未|未|未翻訳|
-|ff190ea0365a31d4|Scoring.html:3208|文字列 renderSubmissionTiming_|99日超|—|—|—|—|未|未|未翻訳|
-|7d5ea4969274a9db|Scoring.html:3208,3210|文字列 renderSubmissionTiming_|日遅れ|days|—|—|—|未|未|未翻訳|
-|2d8dbccc074f73e0|Scoring.html:3210|title renderSubmissionTiming_|授業日:|—|—|—|—|未|未|未翻訳|
-|b3509892f2f839ca|Scoring.html:3210|文字列 renderSubmissionTiming_|不明|—|—|—|—|未|未|未翻訳|
-|d362a92087439eca|Scoring.html:3210|文字列 renderSubmissionTiming_|/ 提出日時:|—|—|—|—|未|未|未翻訳|
-|d19ccfa23c568334|Scoring.html:3210,3240|文字列 renderSubmissionTiming_|記録なし|—|—|—|—|未|未|未翻訳|
-|89e92851b36aeb6a|Scoring.html:3210|文字列 renderSubmissionTiming_|日前の提出|—|—|—|—|未|未|未翻訳|
-|ca96ef6204d965b1|Scoring.html:3229|画面 renderReviewStatus_|返却状態:|—|—|—|—|未|未|未翻訳|
-|a89da7126c32fa9a|Scoring.html:3230|画面 renderReviewStatus_|採点の保存が未完了・再保存してください|—|—|—|—|未|未|未翻訳|
-|ce3b9703ac9c790d|Scoring.html:3235|画面 renderReviewStatus_|重複|—|—|—|—|未|未|未翻訳|
-|381b1077475b9e4b|Scoring.html:3235|文字列 renderReviewStatus_|件を比較|—|—|—|—|未|未|未翻訳|
-|e81a9d551c38e110|Scoring.html:3240|動的HTML comparisonCard_|行|rowNumber, scoringEscape_|—|—|—|未|未|未翻訳|
-|c11e8c29c95e63d9|Scoring.html:3240|動的HTML comparisonCard_|提出:|rowNumber, scoringEscape_|—|—|—|未|未|未翻訳|
-|8d563013f901733e|Scoring.html:3240|文字列 comparisonCard_|/ 授業日:|scoringEscape_|—|—|—|未|未|未翻訳|
-|ed1982d70ebf5d72|Scoring.html:3240|文字列 comparisonCard_|· 返却:|scoringEscape_|—|—|—|未|未|未翻訳|
-|12afdd7def2ba803|Scoring.html:3252|画面 openComparison_|比較する回答を取得中…|—|—|—|—|未|未|未翻訳|
-|d9091ea424f3adb6|Scoring.html:3256|画面 openComparison_|表示中の回答が変更されました。採点画面を読み直してください。|—|—|—|—|未|未|未翻訳|
-|58a3aefa465a4087|Scoring.html:3267,3270|文字列 showComparisonGroup_|行|rowNumber|—|—|—|未|未|未翻訳|
-|67284d07e817635c|Scoring.html:3270|文字列 showComparisonGroup_|（返却済み）|—|—|—|—|未|未|未翻訳|
-|74bf2a8ba8a663af|Scoring.html:3275|画面 adoptComparison_|採用する回答を選択してください。|—|—|—|—|未|未|未翻訳|
-|7c7ddf5c8c5162e1|Scoring.html:3276|画面 adoptComparison_|採用判断を保存中…|—|—|—|—|未|未|未翻訳|
-|bec22141e9000400|Scoring.html:3281|画面 adoptComparison_|採用判断を保存しました。返却は既存の日次処理で行います。|—|—|—|—|未|未|未翻訳|
-|addc9f198eb3d8e5|Scoring.html:3296|画面 fillLessonDateSetting_|ひな形の「授業の日付を入力してください」を自動検出|—|—|—|—|未|未|未翻訳|
-|a83aac23f3bd2cfa|Scoring.html:3296|画面 fillLessonDateSetting_|重複判定を使わない|—|—|—|—|未|未|未翻訳|
-|9c19051e27f26c1d|Scoring.html:3297|文字列 fillLessonDateSetting_|（このシートに見つかりません）|value|—|—|—|未|未|未翻訳|
-|a2b6ea31799c5316|Scoring.html:3377|aria-label|編集するテンプレート|—|—|—|—|未|未|未翻訳|
-|83f0475334ab2bb6|Scoring.html:3377|aria-label|書き方とAI向け説明|—|—|—|—|未|未|未翻訳|
-|b971bcbba5fa7aa4|Scoring.html:3377|aria-label|テンプレートの編集の説明|—|—|—|—|未|未|未翻訳|
-|03374135fb895676|Scoring.html:3377|data-help-title|テンプレートの編集|—|—|—|—|未|未|未翻訳|
-|6d804cb5c060be7a|Scoring.html:3377|data-help-body|新規作成または複製して編集し、「シートに保存」で反映します。選択を変えても編集中の内容は保持します。再読込すると未保存の内容を破棄します。|—|—|—|—|未|未|未翻訳|
-|15bdc9d93c85d1d7|Scoring.html:3381|aria-label|入力制限の説明|—|—|—|—|未|未|未翻訳|
-|706d5e216c7cb9de|Scoring.html:3381|data-help-title|点数の入力制限|—|—|—|—|未|未|未翻訳|
-|534c8d351ae85e7f|Scoring.html:3381|data-help-body|初期値は制限なしで、0・負数・小数を含む数値を入力できます。「一覧から」を選ぶと 1,2,3 のように指定した点数だけを使います。未使用の枠は採点画面の列設定で指定します。制限はこの画面で設定し、テンプレJSONにも含まれます。|—|—|—|—|未|未|未翻訳|
-|4037131863a5dcc6|Scoring.html:3382|aria-label|表の操作の説明|—|—|—|—|未|未|未翻訳|
-|cb08e3d18d7786c8|Scoring.html:3382|data-help-title|表の操作|—|—|—|—|未|未|未翻訳|
-|406d9f6adb4c6185|Scoring.html:3382|data-help-body|矢印・Tabで移動、文字入力で置き換えます。Enter・F2・ダブルクリックで編集し、編集中は改行も入力できます。Escは編集取消、Tabは確定して移動。Shift＋矢印で範囲選択し、コピー・貼り付け・Deleteで消去できます。元に戻すはCtrl／⌘＋Z、やり直しはCtrl／⌘＋Shift＋Zです。|—|—|—|—|未|未|未翻訳|
-|b5725c4e5faec134|Scoring.html:3383|aria-label|採点ルールの条件と出力|—|—|—|—|未|未|未翻訳|
-|24a8b4231152887b|Scoring.html:3383|aria-label|条件の優先順の説明|—|—|—|—|未|未|未翻訳|
-|2af86f790ac8bd6f|Scoring.html:3383|data-help-title|条件の優先順|—|—|—|—|未|未|未翻訳|
-|d976a9b30f7c427e|Scoring.html:3383|data-help-body|上の行から評価し、出力1〜3それぞれで最初に一致する空欄でない文言を使います。行の「上」「下」で優先順位を変えられます。|—|—|—|—|未|未|未翻訳|
-|8cbf3f28afb761a2|Scoring.html:3383|aria-label|枠の条件の説明|—|—|—|—|未|未|未翻訳|
-|9415b40f9955d8e1|Scoring.html:3383|data-help-title|枠の条件|—|—|—|—|未|未|未翻訳|
-|153e538a43f81ff0|Scoring.html:3383|data-help-body|数値、&amp;gt;1、&amp;gt;=2、&amp;lt;3、&amp;lt;=2 を指定できます。空欄は条件なし。同じ行の条件はすべて満たす必要があります。点数未入力と0は区別します。|—|—|—|—|未|未|未翻訳|
-|3f80ab7e7b31d629|Scoring.html:3383|aria-label|出力の文言の説明|—|—|—|—|未|未|未翻訳|
-|72cfafc6fc931229|Scoring.html:3383|data-help-title|出力の文言|—|—|—|—|未|未|未翻訳|
-|cca771cb2c2e6c55|Scoring.html:3383|data-help-body|条件に一致したときの文言です。空欄なら次の行を調べます。一致する文言がなければ空欄にします。{枠1}〜{枠5} と {合計} で点数を差し込めます。|—|—|—|—|未|未|未翻訳|
-|a78fc8d9c5e94210|Scoring.html:3383|aria-label|出力別表示の説明|—|—|—|—|未|未|未翻訳|
-|6c143a3c0bb4acc9|Scoring.html:3383|data-help-title|条件一覧への表示|—|—|—|—|未|未|未翻訳|
-|4b5e8954e2f04dcd|Scoring.html:3383|data-help-body|出力1〜3それぞれの条件を採点画面に表示するか指定します。チェックを外しても文言の生成・保存は続けます。|—|—|—|—|未|未|未翻訳|
-|2273810d0aa03976|Scoring.html:3383|aria-label|ルールを使用の説明|—|—|—|—|未|未|未翻訳|
-|ce66f47c9153d749|Scoring.html:3383|data-help-title|ルールを使用|—|—|—|—|未|未|未翻訳|
-|81cbcbc1e6d79dd2|Scoring.html:3383|data-help-body|チェックした行を採点に使います。外すとその行を評価しません。|—|—|—|—|未|未|未翻訳|
-|b038a4d1d825fd61|Scoring.html:3385|aria-label|CSVの取り込みの説明|—|—|—|—|未|未|未翻訳|
-|506886c235b9a050|Scoring.html:3385|data-help-title|CSVの取り込み|—|—|—|—|未|未|未翻訳|
-|0d240c5a6f72d602|Scoring.html:3385|data-help-body|1行目は列名のガイドです。見出しは取り込みません。その下に8列のデータを貼り付けてください。見出し付きCSVへの置き換えや、スプシからのコピーにも対応します。 確認して末尾に追加した後、シートに保存してください。|—|—|—|—|未|未|未翻訳|
-|e6d868be567da8bf|Scoring.html:3388|aria-label|枠1〜5・出力1〜3のCSV|—|—|—|—|未|未|未翻訳|
-|65207a4d5e83f6d4|Scoring.html:3391|aria-label|文言の試算の説明|—|—|—|—|未|未|未翻訳|
-|6482b008627484a2|Scoring.html:3391|data-help-title|文言の試算|—|—|—|—|未|未|未翻訳|
-|f6d92b29d8445cd4|Scoring.html:3391|data-help-body|現在編集中のテンプレートに点数を入れて出力を確認します。シートへの保存や生徒への送信は行いません。|—|—|—|—|未|未|未翻訳|
-|faf9bee2d99db927|Scoring.html:3395|aria-label|AI向けの記述ルール|—|—|—|—|未|未|未翻訳|
-|aa2e9897f7aa49fd|Scoring.html:3395|aria-label|編集中の全内容|—|—|—|—|未|未|未翻訳|
-|609f5ecfcc99c1c4|Scoring.html:3377|画面|新規|—|—|—|—|未|未|未翻訳|
-|ebfed53986e23bca|Scoring.html:3377|画面|複製|—|—|—|—|未|未|未翻訳|
-|3935cfe44f57eb77|Scoring.html:3377,3395|画面|書き方・AIへの依頼文|—|—|—|—|未|未|未翻訳|
-|e48d85b783083834|Scoring.html:3378|画面|シートに保存|—|—|—|—|未|未|未翻訳|
-|85a95309e04e9999|Scoring.html:3378|画面|シートから再読込|—|—|—|—|未|未|未翻訳|
-|fa6c7a2dc723663d|Scoring.html:3378|画面|スプシを開く|—|—|—|—|未|未|未翻訳|
-|608b6059387b7561|Scoring.html:3380|画面|名前|—|—|—|—|未|未|未翻訳|
-|9eab803dbaa1198e|Scoring.html:3380|画面|削除|—|—|—|—|未|未|未翻訳|
-|bab30ce18e3b87e8|Scoring.html:3381|画面|点数の入力制限|—|—|—|—|未|未|未翻訳|
-|3ed5073cfb222b54|Scoring.html:3382|画面|元に戻す|—|—|—|—|未|未|未翻訳|
-|b03c381ad78c44db|Scoring.html:3382|画面|やり直し|—|—|—|—|未|未|未翻訳|
-|4a678e1d3f9cecd2|Scoring.html:3382|画面|選択範囲を消去|—|—|—|—|未|未|未翻訳|
-|6897d8ef0cecca8e|Scoring.html:3383|画面|順番|—|—|—|—|未|未|未翻訳|
-|aa17fb04abf598b7|Scoring.html:3383|画面|枠1|—|—|—|—|未|未|未翻訳|
-|66548fe51402fcf3|Scoring.html:3383|画面|枠2|—|—|—|—|未|未|未翻訳|
-|680c9f6fbf951b7e|Scoring.html:3383|画面|枠3|—|—|—|—|未|未|未翻訳|
-|781b1f31771fcb59|Scoring.html:3383|画面|枠4|—|—|—|—|未|未|未翻訳|
-|2dcbcdc5c9d77067|Scoring.html:3383|画面|枠5|—|—|—|—|未|未|未翻訳|
-|b10d15c72162a8d0|Scoring.html:3383|画面|出力1|—|—|—|—|未|未|未翻訳|
-|93ea4b0c4fc1e0ae|Scoring.html:3383|画面|出力2|—|—|—|—|未|未|未翻訳|
-|6abfa32ff7337eb7|Scoring.html:3383|画面|出力3|—|—|—|—|未|未|未翻訳|
-|cfa1bff08ff789f9|Scoring.html:3383|画面|表示1|—|—|—|—|未|未|未翻訳|
-|a374eecf70f102e0|Scoring.html:3383|画面|表示2|—|—|—|—|未|未|未翻訳|
-|f3ba789dd03d04b8|Scoring.html:3383|画面|表示3|—|—|—|—|未|未|未翻訳|
-|b2eba8fdb9f6953f|Scoring.html:3383|画面|使用|—|—|—|—|未|未|未翻訳|
-|5b8da01c94b4cac7|Scoring.html:3383|画面|行の操作|—|—|—|—|未|未|未翻訳|
-|6ffe88376713ac44|Scoring.html:3384|画面|行を追加|—|—|—|—|未|未|未翻訳|
-|e48f8c2402d66b3e|Scoring.html:3384|画面|表をコピー|—|—|—|—|未|未|未翻訳|
-|dc87ac36fa0c4af5|Scoring.html:3384|画面|CSVを取り込む|—|—|—|—|未|未|未翻訳|
-|34943dad75009bfe|Scoring.html:3384|画面|ルールを検査|—|—|—|—|未|未|未翻訳|
-|399670d8d098ee01|Scoring.html:3385|画面|CSVの貼り付け・読み込み|—|—|—|—|未|未|未翻訳|
-|5a373dfad0d17e27|Scoring.html:3387|画面|CSVファイル|—|—|—|—|未|未|未翻訳|
-|843ea5bc12986e4c|Scoring.html:3387|画面|文字コード|—|—|—|—|未|未|未翻訳|
-|2ba0040d1b8f1fd4|Scoring.html:3387|画面|Shift_JIS（Excelなど）|—|—|—|—|未|未|未翻訳|
-|dab134d57651a175|Scoring.html:3389|画面|取り込み内容を確認|—|—|—|—|未|未|未翻訳|
-|ffe0125c257262af|Scoring.html:3389|画面|末尾に追加|—|—|—|—|未|未|未翻訳|
-|ea7a35035a9ad1a0|Scoring.html:3391|画面|点数を入れて試す|—|—|—|—|未|未|未翻訳|
-|243ad4b7bc551226|Scoring.html:3391|画面|試す|—|—|—|—|未|未|未翻訳|
-|2bce17d273f8d76f|Scoring.html:3395|画面|説明をコピー|—|—|—|—|未|未|未翻訳|
-|47dd7866003bee59|Scoring.html:3395|画面|説明をコピーし、「依頼内容」「枠と出力の指定」の「　　　」を埋めてAIに渡してください。|—|—|—|—|未|未|未翻訳|
-|a1595de8c3910896|Scoring.html:3395|画面|シートの13列|—|—|—|—|未|未|未翻訳|
-|63e36f1f3e7f79cb|Scoring.html:3395|画面|テンプレート名、枠1〜5、出力1〜3、出力1を表示、出力2を表示、出力3を表示、使用する、の13列です。表示と使用は 1 がはい、0 がいいえ、空欄ははい。表示を外しても文言の生成・保存は続けます。入力制限はシートの列には置かず、この画面で設定し、テンプレJSONに含めて持ち出せます。|—|—|—|—|未|未|未翻訳|
-|079559263a9d691f|Scoring.html:3395|画面|全条件が空欄の行は常に一致します。出力別に上から最初の空欄でない文言を使い、一致しない出力は空欄にします。制限なしの枠がある場合、検査は条件の重なりなどに限られ、すべての点数の網羅性は保証しません。|—|—|—|—|未|未|未翻訳|
-|df1ed7cc9bba5e80|Scoring.html:3395|画面|編集中の全内容を退避|—|—|—|—|未|未|未翻訳|
-|3e0a858d793ca119|Scoring.html:3395|画面|退避用JSONを表示|—|—|—|—|未|未|未翻訳|
-|86e915ca51546d6e|Scoring.html:3435|文字列 delay|枠1|—|—|—|—|未|未|未翻訳|
-|e7fbfec751c9699e|Scoring.html:3435|文字列 delay|枠2|—|—|—|—|未|未|未翻訳|
-|1f2273588e977cdf|Scoring.html:3435|文字列 delay|枠3|—|—|—|—|未|未|未翻訳|
-|4f22179dc42cfacb|Scoring.html:3435|文字列 delay|枠4|—|—|—|—|未|未|未翻訳|
-|34f4b3866f7ef834|Scoring.html:3435|文字列 delay|枠5|—|—|—|—|未|未|未翻訳|
-|c3b664bf1560753a|Scoring.html:3435|文字列 delay|出力1|—|—|—|—|未|未|未翻訳|
-|d36dece939204f76|Scoring.html:3435|文字列 delay|出力2|—|—|—|—|未|未|未翻訳|
-|c24e68d3d5ca79dd|Scoring.html:3435|文字列 delay|出力3|—|—|—|—|未|未|未翻訳|
-|e0a1f1f60788fa9c|Scoring.html:3441|画面 changed|未保存の変更があります。|—|—|—|—|未|未|未翻訳|
-|31ce24c569cfd261|Scoring.html:3460,3492|文字列 paintSelection|行|tableHeader|—|—|—|未|未|未翻訳|
-|0ddadba9e66947d5|Scoring.html:3460|文字列 paintSelection|行×|—|—|—|—|未|未|未翻訳|
-|46a4572f4d7f250f|Scoring.html:3460|文字列 paintSelection|列を選択）|—|—|—|—|未|未|未翻訳|
-|81acb30e922c6dc3|Scoring.html:3480|エラー readRectangle|貼り付けは5MB以内にしてください。|—|—|—|—|未|未|未翻訳|
-|16fa14e3a5801813|Scoring.html:3486|エラー finish|引用符の後に余分な文字があります。|—|—|—|—|未|未|未翻訳|
-|2566f62e2b07dd91|Scoring.html:3488|エラー finish|貼り付けの引用符が閉じていません。|—|—|—|—|未|未|未翻訳|
-|9d3823bdaf78a811|Scoring.html:3489|エラー finish|貼り付けは最大8列です。|—|—|—|—|未|未|未翻訳|
-|ff49eed4b8d9dadc|Scoring.html:3489|エラー finish|貼り付けの列数が揃っていません。矩形でコピーしてください。|—|—|—|—|未|未|未翻訳|
-|a1e860a7efcaecc4|Scoring.html:3491|エラー validCell|出力は10000文字以内で入力してください。|—|—|—|—|未|未|未翻訳|
-|e770b3bb6d035e76|Scoring.html:3491|エラー validCell|条件は数値、&gt;1、&gt;=2、&lt;3、&lt;=2 の形式で入力してください。|—|—|—|—|未|未|未翻訳|
-|234df8e687d35930|Scoring.html:3492|エラー pasteCells|貼り付けが8列の右端を超えます。|—|—|—|—|未|未|未翻訳|
-|3d059edf9414fb34|Scoring.html:3492,3549,3586|エラー pasteCells|ルールは500行以内で入力してください。|—|—|—|—|未|未|未翻訳|
-|aa1a4cfb8c50acfc|Scoring.html:3493|文字列 pasteCells|行×|length, rows|—|—|—|未|未|未翻訳|
-|3a56b14e74670cdc|Scoring.html:3493|文字列 pasteCells|列を貼り付けました（未保存）。|length|—|—|—|未|未|未翻訳|
-|4c0fcd61d55b7159|Scoring.html:3496|エラー parsePolicy|点数を1〜20種類指定してください。|—|—|—|—|未|未|未翻訳|
-|cf474d7aa0c466f9|Scoring.html:3496|エラー parsePolicy|点数は有限の数値で指定してください。|—|—|—|—|未|未|未翻訳|
-|8ee6b3f24bd052d3|Scoring.html:3496|エラー parsePolicy|同じ点数が重複しています。|—|—|—|—|未|未|未翻訳|
-|a7161086976ab2fd|Scoring.html:3497|文字列 checkPolicies|枠|name|—|—|—|未|未|未翻訳|
-|9f34149491d4e3b5|Scoring.html:3503,3507|画面 render|枠|—|—|—|—|未|未|未翻訳|
-|4cdebc1e5eba42b8|Scoring.html:3503|文字列 render|の入力制限|—|—|—|—|未|未|未翻訳|
-|99c88e311ce20701|Scoring.html:3503|文字列 render|制限なし|—|—|—|—|未|未|未翻訳|
-|6361d3f2fee69da2|Scoring.html:3503|文字列 render|一覧から|—|—|—|—|未|未|未翻訳|
-|28690821df61eb3c|Scoring.html:3504|画面 render|例: 1,2,3|—|—|—|—|未|未|未翻訳|
-|3eaffc99c8ba7d24|Scoring.html:3504|文字列 render|で使える点数|—|—|—|—|未|未|未翻訳|
-|adf96d93f8f0e4a7|Scoring.html:3507|文字列 apply|試す点数 枠|—|—|—|—|未|未|未翻訳|
-|65de52dca8aab699|Scoring.html:3510|文字列 renderRules|行)|sheetRow|—|—|—|未|未|未翻訳|
-|4f8611b65e5deeee|Scoring.html:3511,3517,3519|文字列 renderRules|ルール|—|—|—|—|未|未|未翻訳|
-|7a53443e6a098c46|Scoring.html:3511|文字列 renderRules|出力なし|—|—|—|—|未|未|未翻訳|
-|6b4eac593b5087a5|Scoring.html:3518|文字列 flag|の条件を表示|—|—|—|—|未|未|未翻訳|
-|b00afad0e12c20fa|Scoring.html:3518|文字列 flag|を使用|—|—|—|—|未|未|未翻訳|
-|b983927e24f17ab0|Scoring.html:3519|文字列 flag|上|—|—|—|—|未|未|未翻訳|
-|5e6664cc95b58fb8|Scoring.html:3519|文字列 flag|下|—|—|—|—|未|未|未翻訳|
-|41c84f199e84ceb6|Scoring.html:3519|文字列 flag|を|pair|—|—|—|未|未|未翻訳|
-|9d1106416a5c4906|Scoring.html:3519|文字列 flag|へ|—|—|—|—|未|未|未翻訳|
-|def6695faba1f1d2|Scoring.html:3520|文字列 flag|複製|—|—|—|—|未|未|未翻訳|
-|c737d99893063cdf|Scoring.html:3520,3578|画面 flag|ルールは500行以内です。|—|—|—|—|未|未|未翻訳|
-|93d2df89ab3eb7ac|Scoring.html:3520|文字列 flag|削除|—|—|—|—|未|未|未翻訳|
-|311b81d9c0ea2532|Scoring.html:3523|文字列 load|シートの内容を読み込みました。|—|—|—|—|未|未|未翻訳|
-|093290a7e08237d6|Scoring.html:3523|文字列 load|「新規」からテンプレートを作れます。|—|—|—|—|未|未|未翻訳|
-|ae02431877066f9c|Scoring.html:3530|文字列 finish|行目は|start, length|—|—|—|未|未|未翻訳|
-|8d2d92fc4989a5fe|Scoring.html:3530|文字列 finish|列です。枠1〜5と出力1〜3の8列で入力してください。|length|—|—|—|未|未|未翻訳|
-|1fecfb8d11a6d17b|Scoring.html:3531|文字列 finish|行目に見出しがあります。見出しは先頭だけに置いてください。|start|—|—|—|未|未|未翻訳|
-|5047d0b6cf1c6145|Scoring.html:3535|文字列 finish|行目の引用符が不正です。セル全体を引用符で囲み、文中の引用符は二重にしてください。|line|—|—|—|未|未|未翻訳|
-|9eb1209014d37eb4|Scoring.html:3538|文字列 finish|行目: 引用符の後に余分な文字があります。|line|—|—|—|未|未|未翻訳|
-|24f4f0c6676994a4|Scoring.html:3540|文字列 finish|行目: 引用符が閉じていません。|start|—|—|—|未|未|未翻訳|
-|267575e64371ee77|Scoring.html:3541|文字列 finish|スプシのコピー（タブ区切り）|—|—|—|—|未|未|未翻訳|
-|d8d4927da66e2edb|Scoring.html:3544|エラー finish|区切り文字を判別できません。CSVの文言を引用符で囲んでください。|—|—|—|—|未|未|未翻訳|
-|c8c875ff260d4e89|Scoring.html:3549|エラー previewPaste|見出しの下にデータ行を入力してください。|—|—|—|—|未|未|未翻訳|
-|5922540c3b9ad792|Scoring.html:3552|文字列 previewPaste|行（見出し|length, headers|—|—|—|未|未|未翻訳|
-|19d668dca8942279|Scoring.html:3552|文字列 previewPaste|行を除外）。確認後「末尾に追加」を押してください。|headers|—|—|—|未|未|未翻訳|
-|25a90f9c734f120b|Scoring.html:3556|エラー previewPaste|CSVファイルは5MB以内で指定してください。|—|—|—|—|未|未|未翻訳|
-|7bcb59d7e6b13822|Scoring.html:3558|エラー previewPaste|文字コードを読み取れません。UTF-8 / Shift_JISを切り替えてください。|—|—|—|—|未|未|未翻訳|
-|87ac42d841844e5b|Scoring.html:3561|文字列 aiText|採点テンプレのルールを作成してください。|—|—|—|—|未|未|未翻訳|
-|796d1b3f08a3bb05|Scoring.html:3562|文字列 aiText|【依頼内容】\n以下の「　　　」に内容を記入して依頼します。不要な欄は削除してください。\n・採点・フィードバックの目的：「　　　」\n・評価対象者（学年・習熟度など）：「　　　」\n・評価する課題・提出物の内容：「　　　」\n・授業や課題の条件・前提：「　　　」\n・採点基準（各点数の意味・重視する点）：「　　　」\n・文言を読む相手：「　　　」\n・文言の口調・長さ・配慮事項：「　　　」|—|—|—|—|未|未|未翻訳|
-|93fd642a46063616|Scoring.html:3563|文字列 aiText|【枠と出力の指定】\n枠1で評価する内容：「　　　」\n枠2で評価する内容：「　　　」\n枠3で評価する内容：「　　　」\n枠4で評価する内容：「　　　」\n枠5で評価する内容：「　　　」\n出力1に入れる内容：「　　　」\n出力2に入れる内容：「　　　」\n出力3に入れる内容：「　　　」\n未使用の枠・出力：「　　　」\n点数の組合せに応じた個別条件・例外：「　　　」|—|—|—|—|未|未|未翻訳|
-|2ece1ddc0fccbeed|Scoring.html:3564|文字列 aiText|【表の記述ルール】\nカンマ区切り8列のCSVだけを出力してください。説明文やコードブロックは不要です。最初の行は必ず次の見出しにしてください。\n|join|—|—|—|未|未|未翻訳|
-|8af67b14c4ddda19|Scoring.html:3564|文字列 aiText|\n空欄の列も省略せず、各行を必ず8列にしてください。カンマ・改行・引用符を含むセルは半角の二重引用符で囲み、文中の二重引用符は二重にしてください。|—|—|—|—|未|未|未翻訳|
-|be6ec395f817b2b1|Scoring.html:3565|文字列 aiText|条件セルは空欄（条件なし）、数値（その値と一致）、&gt;1、&gt;=2、&lt;3、&lt;=2 のいずれかです。=&lt; と =&gt; は &lt;= と &gt;= に読み替えます。同じ行の条件はすべて満たす必要があります。|—|—|—|—|未|未|未翻訳|
-|18c23c1804190fd3|Scoring.html:3566|文字列 aiText|複数行は上から評価し、出力1〜3それぞれで最初に一致した空欄でない出力を採用します。出力空欄はその出力を指定せず、次の行に進みます。0は空欄ではありません。全条件が空欄の行は常に一致します。一致しない出力は空欄にします。共通の予備文言が必要な場合は、最後に全条件が空欄の行を置いてください。|—|—|—|—|未|未|未翻訳|
-|d3020afc539ee4a3|Scoring.html:3567|文字列 aiText|点数が未入力の場合、数値条件には一致しません。条件なしの枠は未入力でも構いません。枠同士の加算やORは書けません。必要なら複数行に分けてください。|—|—|—|—|未|未|未翻訳|
-|f3dd4cefaacaed78|Scoring.html:3568|文字列 aiText|出力は普通の文章です。{枠1}〜{枠5} と {合計} で点数を差し込めます。合計は入力済みの枠の和です。出力セル内のタブは使わないでください。入力制限に違反した点数や数値でない入力がある場合は、現在の講評を保持してエラーを知らせます。条件不一致で空欄になる場合とは異なります。|—|—|—|—|未|未|未翻訳|
-|bbb03f31c88f9d3d|Scoring.html:3569|文字列 aiText|点数の入力制限:|—|—|—|—|未|未|未翻訳|
-|13f2a86b42724bff|Scoring.html:3569|文字列 aiText|制限なし（0・負数・小数を含む任意の有限数値）|—|—|—|—|未|未|未翻訳|
-|34e150387eb932a8|Scoring.html:3569|文字列 aiText|枠ごとに指定してください。|—|—|—|—|未|未|未翻訳|
-|9c510b44fe2f47fa|Scoring.html:3570|文字列 aiText|入力制限はこの画面で設定済みです。CSVには含めず8列を維持してください。未使用の枠は採点画面の列設定で指定します。制限なしの枠は有限一覧として網羅性を保証できません。|—|—|—|—|未|未|未翻訳|
-|3a1bdd6a9c2e50c1|Scoring.html:3571|文字列 aiText|上記の依頼内容・採点基準に従い、必要な出力の条件範囲を明確にしてください。制限なしの枠は境界値・負数・小数・未入力も考慮してください。重複させる場合は優先順位に注意してください。|—|—|—|—|未|未|未翻訳|
-|3a5e919d7011b6e4|Scoring.html:3572|画面 copy|コピーできませんでした。表示された内容を選択してコピーしてください。|—|—|—|—|未|未|未翻訳|
-|72297246d34131f7|Scoring.html:3572|画面 copy|表示された内容を選択してコピーしてください。|—|—|—|—|未|未|未翻訳|
-|385be5837541857c|Scoring.html:3573|文字列 copy|新しいテンプレート|—|—|—|—|未|未|未翻訳|
-|d016193b3f65b964|Scoring.html:3574|文字列 copy|のコピー|name|—|—|—|未|未|未翻訳|
-|b31f7bcf1e86d522|Scoring.html:3575|文字列 copy|このテンプレートを削除します。シートへの反映は保存時です。|—|—|—|—|未|未|未翻訳|
-|ff998c05336b23f6|Scoring.html:3580|文字列 copy|未保存の編集を破棄して、シートから読み直しますか？|—|—|—|—|未|未|未翻訳|
-|56d07691b5bc5e66|Scoring.html:3581|画面 copy|保存しています…|—|—|—|—|未|未|未翻訳|
-|5760d4facf511a7c|Scoring.html:3581|画面 copy|シートに保存しました。|—|—|—|—|未|未|未翻訳|
-|74c81652622b5d3b|Scoring.html:3582|画面 copy|検査しています…|—|—|—|—|未|未|未翻訳|
-|41be03fa2cc1915b|Scoring.html:3582|文字列 copy|（シート|sheetRow|—|—|—|未|未|未翻訳|
-|ff77c12d03c472f9|Scoring.html:3582|文字列 copy|行）|sheetRow|—|—|—|未|未|未翻訳|
-|d8cfa6cb5dca4a35|Scoring.html:3582|文字列 copy|例:|map|—|—|—|未|未|未翻訳|
-|88ee335f50964698|Scoring.html:3582|文字列 copy|未入力|—|—|—|—|未|未|未翻訳|
-|b35cd5c5f30ce506|Scoring.html:3582|文字列 copy|検査完了|—|—|—|—|未|未|未翻訳|
-|db4fbcc349100979|Scoring.html:3582|文字列 copy|一部のみ検査|—|—|—|—|未|未|未翻訳|
-|136e69dc866f8f48|Scoring.html:3582|文字列 copy|件|length|—|—|—|未|未|未翻訳|
-|7ca815913c9f1148|Scoring.html:3582|文字列 copy|。エラーは保存前に修正してください。警告は保存できます。|—|—|—|—|未|未|未翻訳|
-|5129c21500827f40|Scoring.html:3582|文字列 copy|。問題は見つかりませんでした。|—|—|—|—|未|未|未翻訳|
-|ac972cb0375a8257|Scoring.html:3583|文字列 copy|（空欄）|—|—|—|—|未|未|未翻訳|
-|77ba4090fbabaee7|Scoring.html:3583|画面 copy|試算しました。|—|—|—|—|未|未|未翻訳|
-|1dd53ce7c6080662|Scoring.html:3586|エラー copy|取り込み内容を確認してから追加してください。|—|—|—|—|未|未|未翻訳|
-|9161f470a088e43e|Scoring.html:3586|文字列 copy|行を追加しました（未保存）。|length|—|—|—|未|未|未翻訳|
-|b0fe9b40b19fae8e|Scoring.html:3587|文字列 copy|見出し付きCSVをコピーしました。|—|—|—|—|未|未|未翻訳|
-|d3e2cc4e9916f756|Scoring.html:3588|文字列 copy|AI向けの説明をコピーしました。|—|—|—|—|未|未|未翻訳|
+|8140edec775a0c31|Scoring.html:643,799|文字列 paintTitle|turret 採点|—|—|—|—|未|未|未翻訳|
+|7e45d7cd14e30295|Scoring.html:767|画面 scheduleSaveSlotLabels_|ラベル保存エラー:|—|—|—|—|未|未|未翻訳|
+|4c37790841d6e61d|Scoring.html:1086|文字列 otherDrafts_|件|count|—|—|—|未|未|未翻訳|
+|3c389b132c029ffb|Scoring.html:1088|文字列 otherDrafts_|下書きを読み取れません|—|—|—|—|未|未|未翻訳|
+|d3b110bf0568ba39|Scoring.html:1090|文字列 otherDrafts_|未反映の下書きがあります。シートを選び直してください。|join|—|—|—|未|未|未翻訳|
+|daeadf557c88e897|Scoring.html:1094|画面 afterDraftSave_|処理中です。完了後にもう一度操作してください。|—|—|—|—|未|未|未翻訳|
+|5bdf8b88045d00fe|Scoring.html:1098|画面 afterDraftSave_|下書きを読み取れません。変更を保留しました。|—|—|—|—|未|未|未翻訳|
+|73161ebeeb4bf0cb|Scoring.html:1100|文字列 afterDraftSave_|未反映の下書きが|count|—|—|—|未|未|未翻訳|
+|1aee856d4bb28ac2|Scoring.html:1100|文字列 afterDraftSave_|件あります。現在の設定で保存してから変更しますか？ キャンセルすると今の画面に留まります。|count|—|—|—|未|未|未翻訳|
+|f944de382786d537|Scoring.html:1115|画面 persistStartRow_|ほかのシートの下書きを保存してから開始行を変更してください。|—|—|—|—|未|未|未翻訳|
+|098e7b36d1971f4e|Scoring.html:1144|画面 restore|開始行を保存できません。|—|—|—|—|未|未|未翻訳|
+|83d6d17c236dd99a|Scoring.html:1201,1204,1255,1258|画面 openRulesSpreadsheet_|URL取得中...|—|—|—|—|未|未|未翻訳|
+|770118e80cb16cda|Scoring.html:1212,1215,1268,1271|画面 openRulesSpreadsheet_|URL取得に失敗しました|—|—|—|—|未|未|未翻訳|
+|8d321bff563f0aa9|Scoring.html:1227,1288|文字列 openRulesSpreadsheet_|URL取得エラー:|—|—|—|—|未|未|未翻訳|
+|374bf18d9fa24467|Scoring.html:1373,1374,2003,2005,3512,3513,3578,3591|文字列 scoreInputError_|枠|—|—|—|—|未|未|未翻訳|
+|d060ea25b6037d3a|Scoring.html:1373,2003|文字列 scoreInputError_|には数値を入力してください。|—|—|—|—|未|未|未翻訳|
+|8552460b311d1144|Scoring.html:1374|文字列 scoreInputError_|は設定した点数から選んでください。|—|—|—|—|未|未|未翻訳|
+|f33223f51c5d0b0b|Scoring.html:1545|画面 markDirty|未保存|—|—|—|—|未|未|未翻訳|
+|40144d926bc3f8b3|Scoring.html:1554,2316,2421|画面 clearDirty|保存済み|—|—|—|—|未|未|未翻訳|
+|c9a6f261809cdbc6|Scoring.html:1698|文字列 failed|エラー|—|—|—|—|未|未|未翻訳|
+|0ed3f65529d805ef|Scoring.html:1699|文字列 failed|取得失敗:|message|—|—|—|未|未|未翻訳|
+|08e353cfb4b8e75f|Scoring.html:1702|文字列 failed|読み込み中...|—|—|—|—|未|未|未翻訳|
+|cb2d2734dcafdde9|Scoring.html:1717|画面 failed|（未選択）|—|—|—|—|未|未|未翻訳|
+|4c5516605ea106fe|Scoring.html:1737|画面 failed|選択していたテンプレートが削除または無効化されました。講評は保持しています。設定でテンプレートを選び直してください。|—|—|—|—|未|未|未翻訳|
+|4d4d0163f00365b6|Scoring.html:1765|画面 updateRulesPanelTitle_|現在のテンプレ条件（未設定）|—|—|—|—|未|未|未翻訳|
+|72a61a95950f378a|Scoring.html:1789|画面 updateRulesPanelTitle_|現在のテンプレ条件（|templateId|—|—|—|未|未|未翻訳|
+|caf8daf4567fa5e1|Scoring.html:1813,3520|文字列 buildRulesSummaryRows_|条件なし|—|—|—|—|未|未|未翻訳|
+|13de3c1351dcfc73|Scoring.html:1825|画面 renderRulesSummary|（ルール未設定）|—|—|—|—|未|未|未翻訳|
+|1538d56b7cb7ac46|Scoring.html:1827|画面 renderRulesSummary|ルールを読み込み中…|—|—|—|—|未|未|未翻訳|
+|75452c99119c2722|Scoring.html:1828|画面 renderRulesSummary|（ルール取得失敗 / 未設定）|—|—|—|—|未|未|未翻訳|
+|042799ffd54a4182|Scoring.html:1830|文字列 renderRulesSummary|（表示対象のルールがありません）|—|—|—|—|未|未|未翻訳|
+|182b4c93f5b409e4|Scoring.html:1830|文字列 renderRulesSummary|（ルール未設定）|—|—|—|—|未|未|未翻訳|
+|c5da26c757ce5216|Scoring.html:1908|文字列 failed|取得失敗|—|—|—|—|未|未|未翻訳|
+|59eff9a87f89dda6|Scoring.html:1910|画面 failed|ルールの取得に失敗しました。再評価で再試行できます。入力内容は保持しています。|—|—|—|—|未|未|未翻訳|
+|ec6fb211a4351d2f|Scoring.html:1938,3527,3592|文字列 resolveRuleOutputSlots_|出力|—|—|—|—|未|未|未翻訳|
+|fb441611fc99c53f|Scoring.html:1938|文字列 resolveRuleOutputSlots_|講評・改善点|—|—|—|—|未|未|未翻訳|
+|e272e3872f596ccd|Scoring.html:1952,1972|文字列 applyRuleOutputSlotsToUI_|（未使用）|—|—|—|—|未|未|未翻訳|
+|ff80cd6015def998|Scoring.html:2005|文字列 evaluateRulesLocallyMulti_|はテンプレートで設定した点数から入力してください。|—|—|—|—|未|未|未翻訳|
+|fd9fb5d0df3b8472|Scoring.html:2027|文字列 matches|採点テンプレの条件を読み直してください。|—|—|—|—|未|未|未翻訳|
+|44dc3f8930e28c7c|Scoring.html:2030|文字列 matches|合計|—|—|—|—|未|未|未翻訳|
+|2fa4a5f6da69b36c|Scoring.html:2091|画面 applyAutoRuleOutputs_|ルール取得待ちです。講評は保持しています。取得失敗時は再評価で再試行できます。|—|—|—|—|未|未|未翻訳|
+|6a3c6f4b39523fa9|Scoring.html:2103,2142|文字列 applyAutoRuleOutputs_|講評は保持しています。|error|—|—|—|未|未|未翻訳|
+|7d5d5326390add86|Scoring.html:2133|画面 reapplyRuleOutputSlot_|ルール取得待ちです。入力内容は保持しています。|—|—|—|—|未|未|未翻訳|
+|5accab22dfe078fd|Scoring.html:2185,2533|文字列 renderCurrentRow|生徒名：|nameText|—|—|—|未|未|未翻訳|
+|be839ecce7cc3b04|Scoring.html:2185,2533|文字列 renderCurrentRow|生徒名：-|—|—|—|—|未|未|未翻訳|
+|5d2b8156cf4f7328|Scoring.html:2216,2505|文字列 renderCurrentRow|字)|—|—|—|—|未|未|未翻訳|
+|a0edf42048c77f0f|Scoring.html:2244|画面 renderCurrentRow|下書きと回答を確認してください。読込時の採点|—|—|—|—|未|未|未翻訳|
+|99b7630d7cc97e21|Scoring.html:2245|文字列 renderCurrentRow|下書き|—|—|—|—|未|未|未翻訳|
+|366b6cc2142f84a5|Scoring.html:2312|画面 renderCurrentRow|未反映の下書きです。元回答と現在の入力を確認してください。|—|—|—|—|未|未|未翻訳|
+|6aae0b190f764d65|Scoring.html:2313|画面 renderCurrentRow|ローカル保存済み（未送信）|—|—|—|—|未|未|未翻訳|
+|b8f04eb9385e550e|Scoring.html:2331|エラー getDraftKey|採点対象が未選択です|—|—|—|—|未|未|未翻訳|
+|ae0b12d7dd15d751|Scoring.html:2337|エラー readDrafts_|下書きを読み取れません|—|—|—|—|未|未|未翻訳|
+|f46313386d5d01fd|Scoring.html:2345|画面 savePendingEditToLocalStorage|別の画面で下書きが変更されました。入力を控えてから読み直してください。|—|—|—|—|未|未|未翻訳|
+|42c42c4a9acce9c6|Scoring.html:2355|画面 savePendingEditToLocalStorage|ブラウザへの保存に失敗しました。画面を閉じずに再試行してください。|—|—|—|—|未|未|未翻訳|
+|97560391f801fe0e|Scoring.html:2359|画面 loadPendingEditFromLocalStorage|下書きを読み取れません。画面を閉じずに確認してください。|—|—|—|—|未|未|未翻訳|
+|0167e9524927de36|Scoring.html:2393|画面 saveCurrentRow|ルールを取得してから保存します。再評価で再試行するか、講評を手入力してください。|—|—|—|—|未|未|未翻訳|
+|ed0dd483100e3d98|Scoring.html:2400|文字列 saveCurrentRow|行|rowNumber, issue|—|—|—|未|未|未翻訳|
+|26b25ef363bd2454|Scoring.html:2400|文字列 saveCurrentRow|下書きを保持しています。|issue|—|—|—|未|未|未翻訳|
+|d1a7f4e778df0c8a|Scoring.html:2401|画面 saveCurrentRow|ブラウザに保存済み・シート未反映|—|—|—|—|未|未|未翻訳|
+|52a0202c086a9d6e|Scoring.html:2419|画面 flushPendingEdits|下書きの読み込みに失敗しました|—|—|—|—|未|未|未翻訳|
+|b1ccb4a822af908d|Scoring.html:2422|画面 flushPendingEdits|シートへ保存中…|—|—|—|—|未|未|未翻訳|
+|ce46b17f53a41e55|Scoring.html:2427|文字列 flushPendingEdits|行|n, problem|—|—|—|未|未|未翻訳|
+|0b84f7529c2e52f8|Scoring.html:2440|文字列 next|保存失敗|failures|—|—|—|未|未|未翻訳|
+|36d93b1348b7169b|Scoring.html:2440|文字列 next|件（成功|failures, successes|—|—|—|未|未|未翻訳|
+|6b28f271c9dc2f68|Scoring.html:2440|文字列 next|件）。下書きを保持しています。|successes|—|—|—|未|未|未翻訳|
+|dc916f029976e5a9|Scoring.html:2440|文字列 next|シートへ保存しました（|successes|—|—|—|未|未|未翻訳|
+|1243c2bc77fa9e2b|Scoring.html:2440|文字列 next|件）|successes|—|—|—|未|未|未翻訳|
+|407905b323a8e499|Scoring.html:2442|文字列 next|表示データを更新できませんでした。「適用」で読み直してください。|—|—|—|—|未|未|未翻訳|
+|24956c82ee2bf395|Scoring.html:2461|画面 next|別の処理中です。|delay|—|—|—|未|未|未翻訳|
+|9352f25b658c62f5|Scoring.html:2461|文字列 next|秒後に再試行します。|1000|—|—|—|未|未|未翻訳|
+|37498cf5490f2edb|Scoring.html:2469|文字列 next|別の処理中です。まとめて保存を再試行してください。|—|—|—|—|未|未|未翻訳|
+|78c2456c26db1b18|Scoring.html:2476|文字列 next|行|n|—|—|—|未|未|未翻訳|
+|56c2c8c50d96ca5e|Scoring.html:2476|文字列 next|保存結果を確認できません|—|—|—|—|未|未|未翻訳|
+|8d58bc24284f1154|Scoring.html:2482|文字列 next|行|—|—|—|—|未|未|未翻訳|
+|dee047587c6ffe8f|Scoring.html:2482|文字列 next|通信失敗|—|—|—|—|未|未|未翻訳|
+|1456ae326d6ca43a|Scoring.html:2522|文字列 refreshScoringNames_|名前の自動表示を設定中…|—|—|—|—|未|未|未翻訳|
+|cd00446160522efe|Scoring.html:2525|文字列 refreshScoringNames_|自動表示を設定済み・未照合|unmatched|—|—|—|未|未|未翻訳|
+|33883cabe9fe8c13|Scoring.html:2525|文字列 refreshScoringNames_|件|unmatched|—|—|—|未|未|未翻訳|
+|9272e32740d3a875|Scoring.html:2528|文字列 refreshScoringNames_|。表示設定が変わりました。「適用」で読み直してください。|—|—|—|—|未|未|未翻訳|
+|a883e08b04dffb95|Scoring.html:2538|文字列 refreshScoringNames_|名前の自動表示を設定できません:|—|—|—|—|未|未|未翻訳|
+|fd77af36dd5be7bb|Scoring.html:2574|画面 showLoadError|読み込みエラー:|—|—|—|—|未|未|未翻訳|
+|0a5d4b0252af4141|Scoring.html:2629|画面 showLoadError|データなし|—|—|—|—|未|未|未翻訳|
+|88d8b70eb07c2d3b|Scoring.html:2656|文字列 updateColumnSettingsAvailability_|ヘッダ行を修正するか、現在の見出しから列を選び直してください。|—|—|—|—|未|未|未翻訳|
+|3d87389dfe846879|Scoring.html:2657|文字列 updateColumnSettingsAvailability_|列設定を変更するには、対象の回答を読み込んでください。|—|—|—|—|未|未|未翻訳|
+|3f0577fcb905bae9|Scoring.html:2702|文字列 setSelectOptions_|（見つかりません）|current|—|—|—|未|未|未翻訳|
+|470bab029a1de532|Scoring.html:2796,2826|画面 validateScoreColsBeforeSave_|採点値入力列が重複しています:|join|—|—|—|未|未|未翻訳|
+|d8886b9ab0e723e0|Scoring.html:2809|画面 applyColumnSettings_|対象に「|value|—|—|—|未|未|未翻訳|
+|e4bf84e18c002beb|Scoring.html:2809|文字列 applyColumnSettings_|」の列がありません。列を選び直してください。|value|—|—|—|未|未|未翻訳|
+|a748fcffbc9e1596|Scoring.html:2829|画面 applyColumnSettings_|保存エラー: 採点値入力列が重複しています:|join|—|—|—|未|未|未翻訳|
+|d663f475150624a8|Scoring.html:2893|画面 applyColumnSettings_|⚠ 編集有効化の数に対して、講評/改善点入力列の指定が不足しています（指定済みの枠だけ駆動します）|—|—|—|—|未|未|未翻訳|
+|59a57c52624d557a|Scoring.html:2917|画面 saveConfig|保存中...|—|—|—|—|未|未|未翻訳|
+|bfc835badf64e36d|Scoring.html:2929|文字列 saveConfig|ヘッダ行を保存しました。読み込み後に列設定を確認してください。|—|—|—|—|未|未|未翻訳|
+|0ebb6ac99141486f|Scoring.html:2930|文字列 saveConfig|保存しました|—|—|—|—|未|未|未翻訳|
+|2ee62fae9d33cdca|Scoring.html:2937|画面 saveConfig|保存エラー:|—|—|—|—|未|未|未翻訳|
+|abe9e5f87be56204|Scoring.html:2944|画面 exportConfig|エラー: 設定が読み込まれていません|—|—|—|—|未|未|未翻訳|
+|1d0855a96d412945|Scoring.html:2950|画面 exportConfig|エクスポート中...|—|—|—|—|未|未|未翻訳|
+|3e78742b33fad22b|Scoring.html:2959|画面 exportConfig|エクスポートエラー:|—|—|—|—|未|未|未翻訳|
+|a262c08e3b3a984e|Scoring.html:2976|画面 offerConfigurationDownload_|JSONを書き出しました。自動で保存されない場合はリンクから保存してください。|—|—|—|—|未|未|未翻訳|
+|277c3f4ebb7b2659|Scoring.html:2983|文字列 exportTemplatePack|テンプレパックをエクスポート中...|—|—|—|—|未|未|未翻訳|
+|14011920ad43a266|Scoring.html:2990|文字列 exportTemplatePack|テンプレパックのエクスポートエラー:|—|—|—|—|未|未|未翻訳|
+|b6fc50924e4f0cc2|Scoring.html:2997|画面 ensureRuleSheetsFromSettings_|採点テンプレシートを準備中...|—|—|—|—|未|未|未翻訳|
+|c476a620ca61a8f7|Scoring.html:3004|画面 ensureRuleSheetsFromSettings_|採点テンプレの日本語ヘッダを準備しました|—|—|—|—|未|未|未翻訳|
+|7c838104bfc35e60|Scoring.html:3011|画面 ensureRuleSheetsFromSettings_|ルール用シートの準備エラー:|—|—|—|—|未|未|未翻訳|
+|58bce53f30b8ee4e|Scoring.html:3032|文字列 failed|インポートエラー:|—|—|—|—|未|未|未翻訳|
+|c934c35385bfaa6e|Scoring.html:3034|文字列 failed|設定ファイルは1MiB以下のJSONを選んでください。|—|—|—|—|未|未|未翻訳|
+|9d9904ee6652f7ac|Scoring.html:3035|文字列 failed|設定ファイルを確認中...|—|—|—|—|未|未|未翻訳|
+|f6e88ada01fabbec|Scoring.html:3041|文字列 failed|\n\n確認事項：\n|join|—|—|—|未|未|未翻訳|
+|48cea7a6ef30fb21|Scoring.html:3042|文字列 failed|\n\nこの内容を適用しますか？|message|—|—|—|未|未|未翻訳|
+|4860f8f6b4c9058d|Scoring.html:3042|文字列 failed|読み込みを取り消しました。|—|—|—|—|未|未|未翻訳|
+|5cb09e6d954a8a6c|Scoring.html:3043|文字列 failed|未保存の採点を保持できません。先に採点を保存してください。|—|—|—|—|未|未|未翻訳|
+|92e36282b69269cf|Scoring.html:3044|文字列 failed|インポート中...|—|—|—|—|未|未|未翻訳|
+|b7269512d5590ea1|Scoring.html:3046|文字列 failed|インポート完了|—|—|—|—|未|未|未翻訳|
+|bdd155649ee98624|Scoring.html:3051|文字列 failed|ファイルを読み込めませんでした|—|—|—|—|未|未|未翻訳|
+|77e1a366aa6160bc|Scoring.html:3057|文字列 restoreLatestConfigBackup|直近のバックアップ設定に復元します。続行しますか？|—|—|—|—|未|未|未翻訳|
+|70755630634a1d24|Scoring.html:3060|画面 restoreLatestConfigBackup|復元中...|—|—|—|—|未|未|未翻訳|
+|1f98086414581601|Scoring.html:3066|画面 restoreLatestConfigBackup|復元完了|—|—|—|—|未|未|未翻訳|
+|b68c03728b7d6c18|Scoring.html:3071|画面 restoreLatestConfigBackup|復元エラー:|—|—|—|—|未|未|未翻訳|
+|ca55d9b532948007|Scoring.html:3113|画面 initSheetsAndConfig|初期化中...|—|—|—|—|未|未|未翻訳|
+|1821cbe54b5ea531|Scoring.html:3144|画面 receiveTargets|管理画面で運用スプレッドシートを接続してください|—|—|—|—|未|未|未翻訳|
+|77b7193e9c0975ef|Scoring.html:3154|画面 receiveTargets|設定取得エラー:|configError|—|—|—|未|未|未翻訳|
+|3e66e94252331f54|Scoring.html:3179|画面 receiveTargets|対象の回答シートがありません|—|—|—|—|未|未|未翻訳|
+|a30ee44a89b2cef3|Scoring.html:3184|文字列 receiveTargets|状態: 初期化中...|—|—|—|—|未|未|未翻訳|
+|e06e3566a3d1ab6a|Scoring.html:3185|画面 receiveTargets|シート一覧取得エラー:|—|—|—|—|未|未|未翻訳|
+|c252eafca1e6c7eb|Scoring.html:3209|文字列 reviewLabel_|重複判定の対象外|—|—|—|—|未|未|未翻訳|
+|2b3844d49fe92ff5|Scoring.html:3210|文字列 reviewLabel_|授業日未設定・重複判定なし|—|—|—|—|未|未|未翻訳|
+|01eeb95779adbe1e|Scoring.html:3210|文字列 reviewLabel_|同じ授業日の重複なし|—|—|—|—|未|未|未翻訳|
+|8cd0011bb89e3c51|Scoring.html:3210|文字列 reviewLabel_|重複あり・採用判断まで返却保留|—|—|—|—|未|未|未翻訳|
+|b9d66859f1a168ec|Scoring.html:3210|文字列 reviewLabel_|重複あり・この回答を採用|—|—|—|—|未|未|未翻訳|
+|3c3b5ebabd7ea474|Scoring.html:3210|文字列 reviewLabel_|重複あり・この回答は返却対象外|—|—|—|—|未|未|未翻訳|
+|394855e706034e96|Scoring.html:3210|文字列 reviewLabel_|授業日を確認・返却保留|—|—|—|—|未|未|未翻訳|
+|0412f960302dd2d4|Scoring.html:3210|文字列 reviewLabel_|クラスの対応を確認・返却保留|—|—|—|—|未|未|未翻訳|
+|c68c8982be3eedbc|Scoring.html:3211|文字列 reviewLabel_|採点の保存が未完了・再保存してください /|—|—|—|—|未|未|未翻訳|
+|e26bc502adc7f2e0|Scoring.html:3216|文字列 renderSubmissionTiming_|日付不明|—|—|—|—|未|未|未翻訳|
+|8943b22887fab70f|Scoring.html:3216|文字列 renderSubmissionTiming_|提出日不明|—|—|—|—|未|未|未翻訳|
+|f589639ac3b1d7d6|Scoring.html:3216,3218|文字列 renderSubmissionTiming_|当日提出|—|—|—|—|未|未|未翻訳|
+|980af2cc51dd2a47|Scoring.html:3216|文字列 renderSubmissionTiming_|授業日前|—|—|—|—|未|未|未翻訳|
+|ff190ea0365a31d4|Scoring.html:3216|文字列 renderSubmissionTiming_|99日超|—|—|—|—|未|未|未翻訳|
+|7d5ea4969274a9db|Scoring.html:3216,3218|文字列 renderSubmissionTiming_|日遅れ|days|—|—|—|未|未|未翻訳|
+|2d8dbccc074f73e0|Scoring.html:3218|title renderSubmissionTiming_|授業日:|—|—|—|—|未|未|未翻訳|
+|b3509892f2f839ca|Scoring.html:3218|文字列 renderSubmissionTiming_|不明|—|—|—|—|未|未|未翻訳|
+|d362a92087439eca|Scoring.html:3218|文字列 renderSubmissionTiming_|/ 提出日時:|—|—|—|—|未|未|未翻訳|
+|d19ccfa23c568334|Scoring.html:3218,3248|文字列 renderSubmissionTiming_|記録なし|—|—|—|—|未|未|未翻訳|
+|89e92851b36aeb6a|Scoring.html:3218|文字列 renderSubmissionTiming_|日前の提出|—|—|—|—|未|未|未翻訳|
+|ca96ef6204d965b1|Scoring.html:3237|画面 renderReviewStatus_|返却状態:|—|—|—|—|未|未|未翻訳|
+|a89da7126c32fa9a|Scoring.html:3238|画面 renderReviewStatus_|採点の保存が未完了・再保存してください|—|—|—|—|未|未|未翻訳|
+|ce3b9703ac9c790d|Scoring.html:3243|画面 renderReviewStatus_|重複|—|—|—|—|未|未|未翻訳|
+|381b1077475b9e4b|Scoring.html:3243|文字列 renderReviewStatus_|件を比較|—|—|—|—|未|未|未翻訳|
+|e81a9d551c38e110|Scoring.html:3248|動的HTML comparisonCard_|行|rowNumber, scoringEscape_|—|—|—|未|未|未翻訳|
+|c11e8c29c95e63d9|Scoring.html:3248|動的HTML comparisonCard_|提出:|rowNumber, scoringEscape_|—|—|—|未|未|未翻訳|
+|8d563013f901733e|Scoring.html:3248|文字列 comparisonCard_|/ 授業日:|scoringEscape_|—|—|—|未|未|未翻訳|
+|ed1982d70ebf5d72|Scoring.html:3248|文字列 comparisonCard_|· 返却:|scoringEscape_|—|—|—|未|未|未翻訳|
+|12afdd7def2ba803|Scoring.html:3260|画面 openComparison_|比較する回答を取得中…|—|—|—|—|未|未|未翻訳|
+|d9091ea424f3adb6|Scoring.html:3264|画面 openComparison_|表示中の回答が変更されました。採点画面を読み直してください。|—|—|—|—|未|未|未翻訳|
+|58a3aefa465a4087|Scoring.html:3275,3278|文字列 showComparisonGroup_|行|rowNumber|—|—|—|未|未|未翻訳|
+|67284d07e817635c|Scoring.html:3278|文字列 showComparisonGroup_|（返却済み）|—|—|—|—|未|未|未翻訳|
+|74bf2a8ba8a663af|Scoring.html:3283|画面 adoptComparison_|採用する回答を選択してください。|—|—|—|—|未|未|未翻訳|
+|7c7ddf5c8c5162e1|Scoring.html:3284|画面 adoptComparison_|採用判断を保存中…|—|—|—|—|未|未|未翻訳|
+|bec22141e9000400|Scoring.html:3289|画面 adoptComparison_|採用判断を保存しました。返却は既存の日次処理で行います。|—|—|—|—|未|未|未翻訳|
+|addc9f198eb3d8e5|Scoring.html:3304|画面 fillLessonDateSetting_|ひな形の「授業の日付を入力してください」を自動検出|—|—|—|—|未|未|未翻訳|
+|a83aac23f3bd2cfa|Scoring.html:3304|画面 fillLessonDateSetting_|重複判定を使わない|—|—|—|—|未|未|未翻訳|
+|9c19051e27f26c1d|Scoring.html:3305|文字列 fillLessonDateSetting_|（このシートに見つかりません）|value|—|—|—|未|未|未翻訳|
+|a2b6ea31799c5316|Scoring.html:3386|aria-label|編集するテンプレート|—|—|—|—|未|未|未翻訳|
+|83f0475334ab2bb6|Scoring.html:3386|aria-label|書き方とAI向け説明|—|—|—|—|未|未|未翻訳|
+|b971bcbba5fa7aa4|Scoring.html:3386|aria-label|テンプレートの編集の説明|—|—|—|—|未|未|未翻訳|
+|03374135fb895676|Scoring.html:3386|data-help-title|テンプレートの編集|—|—|—|—|未|未|未翻訳|
+|6d804cb5c060be7a|Scoring.html:3386|data-help-body|新規作成または複製して編集し、「シートに保存」で反映します。選択を変えても編集中の内容は保持します。再読込すると未保存の内容を破棄します。|—|—|—|—|未|未|未翻訳|
+|15bdc9d93c85d1d7|Scoring.html:3390|aria-label|入力制限の説明|—|—|—|—|未|未|未翻訳|
+|706d5e216c7cb9de|Scoring.html:3390|data-help-title|点数の入力制限|—|—|—|—|未|未|未翻訳|
+|534c8d351ae85e7f|Scoring.html:3390|data-help-body|初期値は制限なしで、0・負数・小数を含む数値を入力できます。「一覧から」を選ぶと 1,2,3 のように指定した点数だけを使います。未使用の枠は採点画面の列設定で指定します。制限はこの画面で設定し、テンプレJSONにも含まれます。|—|—|—|—|未|未|未翻訳|
+|4037131863a5dcc6|Scoring.html:3391|aria-label|表の操作の説明|—|—|—|—|未|未|未翻訳|
+|cb08e3d18d7786c8|Scoring.html:3391|data-help-title|表の操作|—|—|—|—|未|未|未翻訳|
+|406d9f6adb4c6185|Scoring.html:3391|data-help-body|矢印・Tabで移動、文字入力で置き換えます。Enter・F2・ダブルクリックで編集し、編集中は改行も入力できます。Escは編集取消、Tabは確定して移動。Shift＋矢印で範囲選択し、コピー・貼り付け・Deleteで消去できます。元に戻すはCtrl／⌘＋Z、やり直しはCtrl／⌘＋Shift＋Zです。|—|—|—|—|未|未|未翻訳|
+|b5725c4e5faec134|Scoring.html:3392|aria-label|採点ルールの条件と出力|—|—|—|—|未|未|未翻訳|
+|24a8b4231152887b|Scoring.html:3392|aria-label|条件の優先順の説明|—|—|—|—|未|未|未翻訳|
+|2af86f790ac8bd6f|Scoring.html:3392|data-help-title|条件の優先順|—|—|—|—|未|未|未翻訳|
+|d976a9b30f7c427e|Scoring.html:3392|data-help-body|上の行から評価し、出力1〜3それぞれで最初に一致する空欄でない文言を使います。行の「上」「下」で優先順位を変えられます。|—|—|—|—|未|未|未翻訳|
+|8cbf3f28afb761a2|Scoring.html:3392|aria-label|枠の条件の説明|—|—|—|—|未|未|未翻訳|
+|9415b40f9955d8e1|Scoring.html:3392|data-help-title|枠の条件|—|—|—|—|未|未|未翻訳|
+|153e538a43f81ff0|Scoring.html:3392|data-help-body|数値、&amp;gt;1、&amp;gt;=2、&amp;lt;3、&amp;lt;=2 を指定できます。空欄は条件なし。同じ行の条件はすべて満たす必要があります。点数未入力と0は区別します。|—|—|—|—|未|未|未翻訳|
+|3f80ab7e7b31d629|Scoring.html:3392|aria-label|出力の文言の説明|—|—|—|—|未|未|未翻訳|
+|72cfafc6fc931229|Scoring.html:3392|data-help-title|出力の文言|—|—|—|—|未|未|未翻訳|
+|cca771cb2c2e6c55|Scoring.html:3392|data-help-body|条件に一致したときの文言です。空欄なら次の行を調べます。一致する文言がなければ空欄にします。{枠1}〜{枠5} と {合計} で点数を差し込めます。|—|—|—|—|未|未|未翻訳|
+|a78fc8d9c5e94210|Scoring.html:3392|aria-label|出力別表示の説明|—|—|—|—|未|未|未翻訳|
+|6c143a3c0bb4acc9|Scoring.html:3392|data-help-title|条件一覧への表示|—|—|—|—|未|未|未翻訳|
+|4b5e8954e2f04dcd|Scoring.html:3392|data-help-body|出力1〜3それぞれの条件を採点画面に表示するか指定します。チェックを外しても文言の生成・保存は続けます。|—|—|—|—|未|未|未翻訳|
+|2273810d0aa03976|Scoring.html:3392|aria-label|ルールを使用の説明|—|—|—|—|未|未|未翻訳|
+|ce66f47c9153d749|Scoring.html:3392|data-help-title|ルールを使用|—|—|—|—|未|未|未翻訳|
+|81cbcbc1e6d79dd2|Scoring.html:3392|data-help-body|チェックした行を採点に使います。外すとその行を評価しません。|—|—|—|—|未|未|未翻訳|
+|b038a4d1d825fd61|Scoring.html:3394|aria-label|CSVの取り込みの説明|—|—|—|—|未|未|未翻訳|
+|506886c235b9a050|Scoring.html:3394|data-help-title|CSVの取り込み|—|—|—|—|未|未|未翻訳|
+|0d240c5a6f72d602|Scoring.html:3394|data-help-body|1行目は列名のガイドです。見出しは取り込みません。その下に8列のデータを貼り付けてください。見出し付きCSVへの置き換えや、スプシからのコピーにも対応します。 確認して末尾に追加した後、シートに保存してください。|—|—|—|—|未|未|未翻訳|
+|e6d868be567da8bf|Scoring.html:3397|aria-label|枠1〜5・出力1〜3のCSV|—|—|—|—|未|未|未翻訳|
+|65207a4d5e83f6d4|Scoring.html:3400|aria-label|文言の試算の説明|—|—|—|—|未|未|未翻訳|
+|6482b008627484a2|Scoring.html:3400|data-help-title|文言の試算|—|—|—|—|未|未|未翻訳|
+|f6d92b29d8445cd4|Scoring.html:3400|data-help-body|現在編集中のテンプレートに点数を入れて出力を確認します。シートへの保存や生徒への送信は行いません。|—|—|—|—|未|未|未翻訳|
+|faf9bee2d99db927|Scoring.html:3404|aria-label|AI向けの記述ルール|—|—|—|—|未|未|未翻訳|
+|aa2e9897f7aa49fd|Scoring.html:3404|aria-label|編集中の全内容|—|—|—|—|未|未|未翻訳|
+|609f5ecfcc99c1c4|Scoring.html:3386|画面|新規|—|—|—|—|未|未|未翻訳|
+|ebfed53986e23bca|Scoring.html:3386|画面|複製|—|—|—|—|未|未|未翻訳|
+|3935cfe44f57eb77|Scoring.html:3386,3404|画面|書き方・AIへの依頼文|—|—|—|—|未|未|未翻訳|
+|e48d85b783083834|Scoring.html:3387|画面|シートに保存|—|—|—|—|未|未|未翻訳|
+|85a95309e04e9999|Scoring.html:3387|画面|シートから再読込|—|—|—|—|未|未|未翻訳|
+|fa6c7a2dc723663d|Scoring.html:3387|画面|スプシを開く|—|—|—|—|未|未|未翻訳|
+|608b6059387b7561|Scoring.html:3389|画面|名前|—|—|—|—|未|未|未翻訳|
+|9eab803dbaa1198e|Scoring.html:3389|画面|削除|—|—|—|—|未|未|未翻訳|
+|bab30ce18e3b87e8|Scoring.html:3390|画面|点数の入力制限|—|—|—|—|未|未|未翻訳|
+|3ed5073cfb222b54|Scoring.html:3391|画面|元に戻す|—|—|—|—|未|未|未翻訳|
+|b03c381ad78c44db|Scoring.html:3391|画面|やり直し|—|—|—|—|未|未|未翻訳|
+|4a678e1d3f9cecd2|Scoring.html:3391|画面|選択範囲を消去|—|—|—|—|未|未|未翻訳|
+|6897d8ef0cecca8e|Scoring.html:3392|画面|順番|—|—|—|—|未|未|未翻訳|
+|aa17fb04abf598b7|Scoring.html:3392|画面|枠1|—|—|—|—|未|未|未翻訳|
+|66548fe51402fcf3|Scoring.html:3392|画面|枠2|—|—|—|—|未|未|未翻訳|
+|680c9f6fbf951b7e|Scoring.html:3392|画面|枠3|—|—|—|—|未|未|未翻訳|
+|781b1f31771fcb59|Scoring.html:3392|画面|枠4|—|—|—|—|未|未|未翻訳|
+|2dcbcdc5c9d77067|Scoring.html:3392|画面|枠5|—|—|—|—|未|未|未翻訳|
+|b10d15c72162a8d0|Scoring.html:3392|画面|出力1|—|—|—|—|未|未|未翻訳|
+|93ea4b0c4fc1e0ae|Scoring.html:3392|画面|出力2|—|—|—|—|未|未|未翻訳|
+|6abfa32ff7337eb7|Scoring.html:3392|画面|出力3|—|—|—|—|未|未|未翻訳|
+|cfa1bff08ff789f9|Scoring.html:3392|画面|表示1|—|—|—|—|未|未|未翻訳|
+|a374eecf70f102e0|Scoring.html:3392|画面|表示2|—|—|—|—|未|未|未翻訳|
+|f3ba789dd03d04b8|Scoring.html:3392|画面|表示3|—|—|—|—|未|未|未翻訳|
+|b2eba8fdb9f6953f|Scoring.html:3392|画面|使用|—|—|—|—|未|未|未翻訳|
+|5b8da01c94b4cac7|Scoring.html:3392|画面|行の操作|—|—|—|—|未|未|未翻訳|
+|6ffe88376713ac44|Scoring.html:3393|画面|行を追加|—|—|—|—|未|未|未翻訳|
+|e48f8c2402d66b3e|Scoring.html:3393|画面|表をコピー|—|—|—|—|未|未|未翻訳|
+|dc87ac36fa0c4af5|Scoring.html:3393|画面|CSVを取り込む|—|—|—|—|未|未|未翻訳|
+|34943dad75009bfe|Scoring.html:3393|画面|ルールを検査|—|—|—|—|未|未|未翻訳|
+|399670d8d098ee01|Scoring.html:3394|画面|CSVの貼り付け・読み込み|—|—|—|—|未|未|未翻訳|
+|5a373dfad0d17e27|Scoring.html:3396|画面|CSVファイル|—|—|—|—|未|未|未翻訳|
+|843ea5bc12986e4c|Scoring.html:3396|画面|文字コード|—|—|—|—|未|未|未翻訳|
+|2ba0040d1b8f1fd4|Scoring.html:3396|画面|Shift_JIS（Excelなど）|—|—|—|—|未|未|未翻訳|
+|dab134d57651a175|Scoring.html:3398|画面|取り込み内容を確認|—|—|—|—|未|未|未翻訳|
+|ffe0125c257262af|Scoring.html:3398|画面|末尾に追加|—|—|—|—|未|未|未翻訳|
+|ea7a35035a9ad1a0|Scoring.html:3400|画面|点数を入れて試す|—|—|—|—|未|未|未翻訳|
+|243ad4b7bc551226|Scoring.html:3400|画面|試す|—|—|—|—|未|未|未翻訳|
+|2bce17d273f8d76f|Scoring.html:3404|画面|説明をコピー|—|—|—|—|未|未|未翻訳|
+|47dd7866003bee59|Scoring.html:3404|画面|説明をコピーし、「依頼内容」「枠と出力の指定」の「　　　」を埋めてAIに渡してください。|—|—|—|—|未|未|未翻訳|
+|a1595de8c3910896|Scoring.html:3404|画面|シートの13列|—|—|—|—|未|未|未翻訳|
+|63e36f1f3e7f79cb|Scoring.html:3404|画面|テンプレート名、枠1〜5、出力1〜3、出力1を表示、出力2を表示、出力3を表示、使用する、の13列です。表示と使用は 1 がはい、0 がいいえ、空欄ははい。表示を外しても文言の生成・保存は続けます。入力制限はシートの列には置かず、この画面で設定し、テンプレJSONに含めて持ち出せます。|—|—|—|—|未|未|未翻訳|
+|079559263a9d691f|Scoring.html:3404|画面|全条件が空欄の行は常に一致します。出力別に上から最初の空欄でない文言を使い、一致しない出力は空欄にします。制限なしの枠がある場合、検査は条件の重なりなどに限られ、すべての点数の網羅性は保証しません。|—|—|—|—|未|未|未翻訳|
+|df1ed7cc9bba5e80|Scoring.html:3404|画面|編集中の全内容を退避|—|—|—|—|未|未|未翻訳|
+|3e0a858d793ca119|Scoring.html:3404|画面|退避用JSONを表示|—|—|—|—|未|未|未翻訳|
+|86e915ca51546d6e|Scoring.html:3444|文字列 delay|枠1|—|—|—|—|未|未|未翻訳|
+|e7fbfec751c9699e|Scoring.html:3444|文字列 delay|枠2|—|—|—|—|未|未|未翻訳|
+|1f2273588e977cdf|Scoring.html:3444|文字列 delay|枠3|—|—|—|—|未|未|未翻訳|
+|4f22179dc42cfacb|Scoring.html:3444|文字列 delay|枠4|—|—|—|—|未|未|未翻訳|
+|34f4b3866f7ef834|Scoring.html:3444|文字列 delay|枠5|—|—|—|—|未|未|未翻訳|
+|c3b664bf1560753a|Scoring.html:3444|文字列 delay|出力1|—|—|—|—|未|未|未翻訳|
+|d36dece939204f76|Scoring.html:3444|文字列 delay|出力2|—|—|—|—|未|未|未翻訳|
+|c24e68d3d5ca79dd|Scoring.html:3444|文字列 delay|出力3|—|—|—|—|未|未|未翻訳|
+|e0a1f1f60788fa9c|Scoring.html:3450|画面 changed|未保存の変更があります。|—|—|—|—|未|未|未翻訳|
+|31ce24c569cfd261|Scoring.html:3469,3501|文字列 paintSelection|行|tableHeader|—|—|—|未|未|未翻訳|
+|0ddadba9e66947d5|Scoring.html:3469|文字列 paintSelection|行×|—|—|—|—|未|未|未翻訳|
+|46a4572f4d7f250f|Scoring.html:3469|文字列 paintSelection|列を選択）|—|—|—|—|未|未|未翻訳|
+|81acb30e922c6dc3|Scoring.html:3489|エラー readRectangle|貼り付けは5MB以内にしてください。|—|—|—|—|未|未|未翻訳|
+|16fa14e3a5801813|Scoring.html:3495|エラー finish|引用符の後に余分な文字があります。|—|—|—|—|未|未|未翻訳|
+|2566f62e2b07dd91|Scoring.html:3497|エラー finish|貼り付けの引用符が閉じていません。|—|—|—|—|未|未|未翻訳|
+|9d3823bdaf78a811|Scoring.html:3498|エラー finish|貼り付けは最大8列です。|—|—|—|—|未|未|未翻訳|
+|ff49eed4b8d9dadc|Scoring.html:3498|エラー finish|貼り付けの列数が揃っていません。矩形でコピーしてください。|—|—|—|—|未|未|未翻訳|
+|a1e860a7efcaecc4|Scoring.html:3500|エラー validCell|出力は10000文字以内で入力してください。|—|—|—|—|未|未|未翻訳|
+|e770b3bb6d035e76|Scoring.html:3500|エラー validCell|条件は数値、&gt;1、&gt;=2、&lt;3、&lt;=2 の形式で入力してください。|—|—|—|—|未|未|未翻訳|
+|234df8e687d35930|Scoring.html:3501|エラー pasteCells|貼り付けが8列の右端を超えます。|—|—|—|—|未|未|未翻訳|
+|3d059edf9414fb34|Scoring.html:3501,3558,3595|エラー pasteCells|ルールは500行以内で入力してください。|—|—|—|—|未|未|未翻訳|
+|aa1a4cfb8c50acfc|Scoring.html:3502|文字列 pasteCells|行×|length, rows|—|—|—|未|未|未翻訳|
+|3a56b14e74670cdc|Scoring.html:3502|文字列 pasteCells|列を貼り付けました（未保存）。|length|—|—|—|未|未|未翻訳|
+|4c0fcd61d55b7159|Scoring.html:3505|エラー parsePolicy|点数を1〜20種類指定してください。|—|—|—|—|未|未|未翻訳|
+|cf474d7aa0c466f9|Scoring.html:3505|エラー parsePolicy|点数は有限の数値で指定してください。|—|—|—|—|未|未|未翻訳|
+|8ee6b3f24bd052d3|Scoring.html:3505|エラー parsePolicy|同じ点数が重複しています。|—|—|—|—|未|未|未翻訳|
+|a7161086976ab2fd|Scoring.html:3506|文字列 checkPolicies|枠|name|—|—|—|未|未|未翻訳|
+|9f34149491d4e3b5|Scoring.html:3512,3516|画面 render|枠|—|—|—|—|未|未|未翻訳|
+|4cdebc1e5eba42b8|Scoring.html:3512|文字列 render|の入力制限|—|—|—|—|未|未|未翻訳|
+|99c88e311ce20701|Scoring.html:3512|文字列 render|制限なし|—|—|—|—|未|未|未翻訳|
+|6361d3f2fee69da2|Scoring.html:3512|文字列 render|一覧から|—|—|—|—|未|未|未翻訳|
+|28690821df61eb3c|Scoring.html:3513|画面 render|例: 1,2,3|—|—|—|—|未|未|未翻訳|
+|3eaffc99c8ba7d24|Scoring.html:3513|文字列 render|で使える点数|—|—|—|—|未|未|未翻訳|
+|adf96d93f8f0e4a7|Scoring.html:3516|文字列 apply|試す点数 枠|—|—|—|—|未|未|未翻訳|
+|65de52dca8aab699|Scoring.html:3519|文字列 renderRules|行)|sheetRow|—|—|—|未|未|未翻訳|
+|4f8611b65e5deeee|Scoring.html:3520,3526,3528|文字列 renderRules|ルール|—|—|—|—|未|未|未翻訳|
+|7a53443e6a098c46|Scoring.html:3520|文字列 renderRules|出力なし|—|—|—|—|未|未|未翻訳|
+|6b4eac593b5087a5|Scoring.html:3527|文字列 flag|の条件を表示|—|—|—|—|未|未|未翻訳|
+|b00afad0e12c20fa|Scoring.html:3527|文字列 flag|を使用|—|—|—|—|未|未|未翻訳|
+|b983927e24f17ab0|Scoring.html:3528|文字列 flag|上|—|—|—|—|未|未|未翻訳|
+|5e6664cc95b58fb8|Scoring.html:3528|文字列 flag|下|—|—|—|—|未|未|未翻訳|
+|41c84f199e84ceb6|Scoring.html:3528|文字列 flag|を|pair|—|—|—|未|未|未翻訳|
+|9d1106416a5c4906|Scoring.html:3528|文字列 flag|へ|—|—|—|—|未|未|未翻訳|
+|def6695faba1f1d2|Scoring.html:3529|文字列 flag|複製|—|—|—|—|未|未|未翻訳|
+|c737d99893063cdf|Scoring.html:3529,3587|画面 flag|ルールは500行以内です。|—|—|—|—|未|未|未翻訳|
+|93d2df89ab3eb7ac|Scoring.html:3529|文字列 flag|削除|—|—|—|—|未|未|未翻訳|
+|311b81d9c0ea2532|Scoring.html:3532|文字列 load|シートの内容を読み込みました。|—|—|—|—|未|未|未翻訳|
+|093290a7e08237d6|Scoring.html:3532|文字列 load|「新規」からテンプレートを作れます。|—|—|—|—|未|未|未翻訳|
+|ae02431877066f9c|Scoring.html:3539|文字列 finish|行目は|start, length|—|—|—|未|未|未翻訳|
+|8d2d92fc4989a5fe|Scoring.html:3539|文字列 finish|列です。枠1〜5と出力1〜3の8列で入力してください。|length|—|—|—|未|未|未翻訳|
+|1fecfb8d11a6d17b|Scoring.html:3540|文字列 finish|行目に見出しがあります。見出しは先頭だけに置いてください。|start|—|—|—|未|未|未翻訳|
+|5047d0b6cf1c6145|Scoring.html:3544|文字列 finish|行目の引用符が不正です。セル全体を引用符で囲み、文中の引用符は二重にしてください。|line|—|—|—|未|未|未翻訳|
+|9eb1209014d37eb4|Scoring.html:3547|文字列 finish|行目: 引用符の後に余分な文字があります。|line|—|—|—|未|未|未翻訳|
+|24f4f0c6676994a4|Scoring.html:3549|文字列 finish|行目: 引用符が閉じていません。|start|—|—|—|未|未|未翻訳|
+|267575e64371ee77|Scoring.html:3550|文字列 finish|スプシのコピー（タブ区切り）|—|—|—|—|未|未|未翻訳|
+|d8d4927da66e2edb|Scoring.html:3553|エラー finish|区切り文字を判別できません。CSVの文言を引用符で囲んでください。|—|—|—|—|未|未|未翻訳|
+|c8c875ff260d4e89|Scoring.html:3558|エラー previewPaste|見出しの下にデータ行を入力してください。|—|—|—|—|未|未|未翻訳|
+|5922540c3b9ad792|Scoring.html:3561|文字列 previewPaste|行（見出し|length, headers|—|—|—|未|未|未翻訳|
+|19d668dca8942279|Scoring.html:3561|文字列 previewPaste|行を除外）。確認後「末尾に追加」を押してください。|headers|—|—|—|未|未|未翻訳|
+|25a90f9c734f120b|Scoring.html:3565|エラー previewPaste|CSVファイルは5MB以内で指定してください。|—|—|—|—|未|未|未翻訳|
+|7bcb59d7e6b13822|Scoring.html:3567|エラー previewPaste|文字コードを読み取れません。UTF-8 / Shift_JISを切り替えてください。|—|—|—|—|未|未|未翻訳|
+|87ac42d841844e5b|Scoring.html:3570|文字列 aiText|採点テンプレのルールを作成してください。|—|—|—|—|未|未|未翻訳|
+|796d1b3f08a3bb05|Scoring.html:3571|文字列 aiText|【依頼内容】\n以下の「　　　」に内容を記入して依頼します。不要な欄は削除してください。\n・採点・フィードバックの目的：「　　　」\n・評価対象者（学年・習熟度など）：「　　　」\n・評価する課題・提出物の内容：「　　　」\n・授業や課題の条件・前提：「　　　」\n・採点基準（各点数の意味・重視する点）：「　　　」\n・文言を読む相手：「　　　」\n・文言の口調・長さ・配慮事項：「　　　」|—|—|—|—|未|未|未翻訳|
+|93fd642a46063616|Scoring.html:3572|文字列 aiText|【枠と出力の指定】\n枠1で評価する内容：「　　　」\n枠2で評価する内容：「　　　」\n枠3で評価する内容：「　　　」\n枠4で評価する内容：「　　　」\n枠5で評価する内容：「　　　」\n出力1に入れる内容：「　　　」\n出力2に入れる内容：「　　　」\n出力3に入れる内容：「　　　」\n未使用の枠・出力：「　　　」\n点数の組合せに応じた個別条件・例外：「　　　」|—|—|—|—|未|未|未翻訳|
+|2ece1ddc0fccbeed|Scoring.html:3573|文字列 aiText|【表の記述ルール】\nカンマ区切り8列のCSVだけを出力してください。説明文やコードブロックは不要です。最初の行は必ず次の見出しにしてください。\n|join|—|—|—|未|未|未翻訳|
+|8af67b14c4ddda19|Scoring.html:3573|文字列 aiText|\n空欄の列も省略せず、各行を必ず8列にしてください。カンマ・改行・引用符を含むセルは半角の二重引用符で囲み、文中の二重引用符は二重にしてください。|—|—|—|—|未|未|未翻訳|
+|be6ec395f817b2b1|Scoring.html:3574|文字列 aiText|条件セルは空欄（条件なし）、数値（その値と一致）、&gt;1、&gt;=2、&lt;3、&lt;=2 のいずれかです。=&lt; と =&gt; は &lt;= と &gt;= に読み替えます。同じ行の条件はすべて満たす必要があります。|—|—|—|—|未|未|未翻訳|
+|18c23c1804190fd3|Scoring.html:3575|文字列 aiText|複数行は上から評価し、出力1〜3それぞれで最初に一致した空欄でない出力を採用します。出力空欄はその出力を指定せず、次の行に進みます。0は空欄ではありません。全条件が空欄の行は常に一致します。一致しない出力は空欄にします。共通の予備文言が必要な場合は、最後に全条件が空欄の行を置いてください。|—|—|—|—|未|未|未翻訳|
+|d3020afc539ee4a3|Scoring.html:3576|文字列 aiText|点数が未入力の場合、数値条件には一致しません。条件なしの枠は未入力でも構いません。枠同士の加算やORは書けません。必要なら複数行に分けてください。|—|—|—|—|未|未|未翻訳|
+|f3dd4cefaacaed78|Scoring.html:3577|文字列 aiText|出力は普通の文章です。{枠1}〜{枠5} と {合計} で点数を差し込めます。合計は入力済みの枠の和です。出力セル内のタブは使わないでください。入力制限に違反した点数や数値でない入力がある場合は、現在の講評を保持してエラーを知らせます。条件不一致で空欄になる場合とは異なります。|—|—|—|—|未|未|未翻訳|
+|bbb03f31c88f9d3d|Scoring.html:3578|文字列 aiText|点数の入力制限:|—|—|—|—|未|未|未翻訳|
+|13f2a86b42724bff|Scoring.html:3578|文字列 aiText|制限なし（0・負数・小数を含む任意の有限数値）|—|—|—|—|未|未|未翻訳|
+|34e150387eb932a8|Scoring.html:3578|文字列 aiText|枠ごとに指定してください。|—|—|—|—|未|未|未翻訳|
+|9c510b44fe2f47fa|Scoring.html:3579|文字列 aiText|入力制限はこの画面で設定済みです。CSVには含めず8列を維持してください。未使用の枠は採点画面の列設定で指定します。制限なしの枠は有限一覧として網羅性を保証できません。|—|—|—|—|未|未|未翻訳|
+|3a1bdd6a9c2e50c1|Scoring.html:3580|文字列 aiText|上記の依頼内容・採点基準に従い、必要な出力の条件範囲を明確にしてください。制限なしの枠は境界値・負数・小数・未入力も考慮してください。重複させる場合は優先順位に注意してください。|—|—|—|—|未|未|未翻訳|
+|3a5e919d7011b6e4|Scoring.html:3581|画面 copy|コピーできませんでした。表示された内容を選択してコピーしてください。|—|—|—|—|未|未|未翻訳|
+|72297246d34131f7|Scoring.html:3581|画面 copy|表示された内容を選択してコピーしてください。|—|—|—|—|未|未|未翻訳|
+|385be5837541857c|Scoring.html:3582|文字列 copy|新しいテンプレート|—|—|—|—|未|未|未翻訳|
+|d016193b3f65b964|Scoring.html:3583|文字列 copy|のコピー|name|—|—|—|未|未|未翻訳|
+|b31f7bcf1e86d522|Scoring.html:3584|文字列 copy|このテンプレートを削除します。シートへの反映は保存時です。|—|—|—|—|未|未|未翻訳|
+|ff998c05336b23f6|Scoring.html:3589|文字列 copy|未保存の編集を破棄して、シートから読み直しますか？|—|—|—|—|未|未|未翻訳|
+|56d07691b5bc5e66|Scoring.html:3590|画面 copy|保存しています…|—|—|—|—|未|未|未翻訳|
+|5760d4facf511a7c|Scoring.html:3590|画面 copy|シートに保存しました。|—|—|—|—|未|未|未翻訳|
+|74c81652622b5d3b|Scoring.html:3591|画面 copy|検査しています…|—|—|—|—|未|未|未翻訳|
+|41be03fa2cc1915b|Scoring.html:3591|文字列 copy|（シート|sheetRow|—|—|—|未|未|未翻訳|
+|ff77c12d03c472f9|Scoring.html:3591|文字列 copy|行）|sheetRow|—|—|—|未|未|未翻訳|
+|d8cfa6cb5dca4a35|Scoring.html:3591|文字列 copy|例:|map|—|—|—|未|未|未翻訳|
+|88ee335f50964698|Scoring.html:3591|文字列 copy|未入力|—|—|—|—|未|未|未翻訳|
+|b35cd5c5f30ce506|Scoring.html:3591|文字列 copy|検査完了|—|—|—|—|未|未|未翻訳|
+|db4fbcc349100979|Scoring.html:3591|文字列 copy|一部のみ検査|—|—|—|—|未|未|未翻訳|
+|136e69dc866f8f48|Scoring.html:3591|文字列 copy|件|length|—|—|—|未|未|未翻訳|
+|7ca815913c9f1148|Scoring.html:3591|文字列 copy|。エラーは保存前に修正してください。警告は保存できます。|—|—|—|—|未|未|未翻訳|
+|5129c21500827f40|Scoring.html:3591|文字列 copy|。問題は見つかりませんでした。|—|—|—|—|未|未|未翻訳|
+|ac972cb0375a8257|Scoring.html:3592|文字列 copy|（空欄）|—|—|—|—|未|未|未翻訳|
+|77ba4090fbabaee7|Scoring.html:3592|画面 copy|試算しました。|—|—|—|—|未|未|未翻訳|
+|1dd53ce7c6080662|Scoring.html:3595|エラー copy|取り込み内容を確認してから追加してください。|—|—|—|—|未|未|未翻訳|
+|9161f470a088e43e|Scoring.html:3595|文字列 copy|行を追加しました（未保存）。|length|—|—|—|未|未|未翻訳|
+|b0fe9b40b19fae8e|Scoring.html:3596|文字列 copy|見出し付きCSVをコピーしました。|—|—|—|—|未|未|未翻訳|
+|d3e2cc4e9916f756|Scoring.html:3597|文字列 copy|AI向けの説明をコピーしました。|—|—|—|—|未|未|未翻訳|
 
 ## 追加の監査記録
 

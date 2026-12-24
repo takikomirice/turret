@@ -3,6 +3,137 @@
 <head><meta charset="utf-8">
 <base target="_top"><meta name="viewport" content="width=device-width,initial-scale=1"><title>自動送信の設定と管理</title>
 <!-- 管理・投稿一覧・採点・採点テンプレで使う共通のデザイン規則。 -->
+<script id="turret-display">
+'use strict';
+(() => {
+ // 画面ごとに一つの保存待ち行列を持ち、埋め込み編集画面は採点側と共有する。
+ function createPreferences() {
+   const initial={language:/^ja(?:-|$)/i.test(navigator.language||'')?'ja':'en',theme:'system'};
+   let current=initial,version=0,saving=false,dirty=false,warning='',loaded=false;
+   const views=new Set();
+   function notify(){views.forEach(view=>view(current,warning,loaded));}
+   function request(name,...args){
+     return new Promise((resolve,reject)=>{
+       google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[name](...args);
+     });
+   }
+   async function save(){
+     if(saving)return;
+     saving=true;
+     try{
+       while(dirty){
+         const sent=current;
+         try{
+           await request('saveDisplayPreferences',sent);
+           if(current===sent)dirty=false;
+         }catch(error){
+           if(current!==sent)continue;
+           warning='common.unsaved';
+           break;
+         }
+       }
+     }finally{saving=false;notify();}
+   }
+   function change(field,value){
+     version++;
+     current={...current,[field]:value};
+     dirty=true;warning='';
+     notify();save();
+   }
+   async function refresh(){
+     if(dirty||saving)return;
+     const read=++version;
+     try{
+       const prefs=await request('getDisplayPreferences');
+       if(read!==version)return;
+       loaded=true;warning='';
+       current=prefs||initial;
+       dirty=!prefs;
+       notify();
+       if(dirty)save();
+     }catch(error){
+       if(read===version){warning='common.loadFailed';notify();}
+     }
+   }
+   function retry(){
+     if(dirty){warning='';notify();save();}
+     else refresh();
+   }
+   return {change,refresh,retry,subscribe(view){views.add(view);view(current,warning,loaded);return ()=>views.delete(view);}};
+ }
+
+ document.addEventListener('DOMContentLoaded',()=>{
+   const data=document.getElementById('turret-messages');
+   if(!data)return;
+   const messages=JSON.parse(data.textContent);
+   const embedded=window.frameElement?.id==='ruleBuilderFrame';
+   const model=embedded?window.parent.turretDisplay.model:createPreferences();
+   let prefs,warning,loaded,composing=false,returnTo=null;
+   const each=(selector,fn)=>document.querySelectorAll(selector).forEach(fn);
+   function text(key,args={}){
+     const error=messages[prefs.language]['common.error']||messages.en['common.error'];
+     let message=messages[prefs.language][key]||messages.en[key];
+     if(!message)return error;
+     if(typeof message!=='string')message=message.forms[message.by.map(name=>args[name]===1?'one':'other').join('_')];
+     let missing=false;
+     const result=message.replace(/\{([A-Za-z_]\w*)\}/g,(_,name)=>{
+       if(!Object.prototype.hasOwnProperty.call(args,name)||args[name]==null){missing=true;return '';}
+       return String(args[name]);
+     });
+     return missing?error:result;
+   }
+   // 表示用の葉だけを書き換え、業務用フォームや編集領域は作り直さない。
+   function paint(){
+     if(!prefs||composing)return;
+     document.documentElement.lang=prefs.language;
+     document.documentElement.dataset.theme=prefs.theme;
+     document.title=text(document.querySelector('[data-display-title]').dataset.displayTitle);
+     each('[data-copy]',el=>{el.textContent=text(el.dataset.copy);});
+     each('[data-copy-next]',el=>{el.textContent=text('setting.next',{step:text(el.dataset.copyNext)});});
+     each('[data-copy-aria]',el=>el.setAttribute('aria-label',text(el.dataset.copyAria)));
+     each('[data-copy-title]',el=>el.title=text(el.dataset.copyTitle));
+     each('[data-display]',el=>{el.value=prefs[el.dataset.display];el.disabled=!loaded;});
+     each('[data-display-status]',el=>{el.textContent=warning?text(warning):'';});
+     each('[data-display-retry]',el=>el.hidden=!warning);
+     window.turretDisplay.onPaint?.();
+   }
+   window.turretDisplay={model,paint,text};
+   each('.header-tools [data-panel="settings"]',el=>{el.dataset.copy='setting.profile';});
+   each('[data-display-controls]',host=>{
+     host.innerHTML='<select data-display="language" data-copy-aria="common.language"><option value="ja" lang="ja" data-copy="common.japanese"></option><option value="en" lang="en" data-copy="common.english"></option></select>'+
+       '<select data-display="theme" data-copy-aria="common.theme"><option value="system" data-copy="common.system"></option><option value="light" data-copy="common.light"></option><option value="dark" data-copy="common.dark"></option></select>'+
+       '<span data-display-status role="status"></span><button type="button" data-display-retry data-copy="common.retry" hidden></button>';
+     host.addEventListener('keydown',event=>event.stopPropagation());
+     host.addEventListener('input',event=>event.stopPropagation());
+     host.addEventListener('pointerdown',()=>{
+       const active=document.activeElement;
+       returnTo=active?.matches('input,textarea,[contenteditable=true]')?active:null;
+     });
+   });
+   document.addEventListener('change',event=>{
+     const field=event.target.dataset?.display;
+     if(field!=='language'&&field!=='theme')return;
+     event.stopPropagation();
+     model.change(field,event.target.value);
+     if(returnTo?.isConnected)returnTo.focus({preventScroll:true});
+     returnTo=null;
+   },true);
+   document.addEventListener('click',event=>{
+     if(event.target.dataset?.displayRetry!==undefined)model.retry();
+   });
+   document.addEventListener('compositionstart',()=>{composing=true;},true);
+   document.addEventListener('compositionend',()=>{composing=false;paint();},true);
+   const unsubscribe=model.subscribe((value,status,ready)=>{
+     prefs=value;warning=status;loaded=ready;paint();
+   });
+   if(embedded)window.addEventListener('pagehide',unsubscribe);
+   else {
+     window.addEventListener('focus',model.refresh);
+     model.refresh();
+   }
+ });
+})();
+</script>
 <style id="app-theme">
 :root{
  --paper:#f5f7fb;--white:#fff;--ink:#18263f;--muted:#5d6b80;
@@ -47,6 +178,10 @@
 :where(.navigation-link){color:var(--teal);font-size:13px}
 :where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 :where(.screen-header){background:var(--white);border-bottom:1px solid var(--line)}
+[data-display-controls]{display:inline-flex;align-items:center;gap:var(--space-2);flex-wrap:wrap}
+[data-display-controls] select[data-display],[data-display-retry]{min-height:var(--control-compact);min-width:0;padding:var(--space-1) var(--space-2);font-size:13px;width:auto}
+[data-display-status]{color:var(--red);font-size:13px}
+[data-display-status]:empty,[data-display-retry][hidden]{display:none}
 :where(.card){background:var(--white);border:1px solid var(--line);border-radius:var(--radius-panel);box-shadow:var(--shadow-card)}
 :where(.inset-panel){border:1px solid var(--line);border-radius:var(--radius-control);padding:var(--space-3)}
 :where(dialog,.modal-content){
@@ -113,6 +248,9 @@ p+p{margin-top:var(--space-2)}
 .step-copy small{display:block;font-size:10px;font-weight:400;color:var(--muted);line-height:1.35}
 .draft-dot{color:var(--amber);font-size:11px}
 .rail-note{flex:none;margin:14px 10px 0;font-size:11px;color:var(--muted)}
+.display-settings{flex:none;margin:var(--space-2);font-size:13px}
+.display-settings summary{cursor:pointer;font-weight:650}
+.display-settings [data-display-controls]{margin-top:var(--space-2)}
 .content{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:var(--space-4) var(--space-6);min-width:0;width:100%;scroll-padding:var(--space-4)}
 .content:focus-visible{outline-offset:-3px}
 .progress-info{display:flex;gap:var(--space-2);align-items:baseline;margin-bottom:var(--space-2);font-size:13px}
@@ -309,7 +447,7 @@ h1{font-size:16px}
 .grade-bar+.grade-bar,.grade-app>.card+.grade-bar,.grade-app .card+.card{margin-top:var(--space-3)}
 .grade-steps{margin:0;font-weight:650;color:var(--muted)}
 .grade-grid>.card+.card{margin-top:0}
-.grade-steps span{padding:var(--space-2) var(--space-3);border-radius:var(--radius-control)}
+.grade-steps>span{padding:var(--space-2) var(--space-3);border-radius:var(--radius-control)}
 .grade-steps b{background:var(--disabled-bg);border-radius:50%;width:22px;text-align:center}
 .grade-steps [aria-current]{background:var(--wash);color:var(--teal)}
 .grade-steps [aria-current] b{color:white;background:var(--teal)}
@@ -393,8 +531,8 @@ h1{font-size:16px}
 }
 </style></head><body>
 <div class="busy-line" id="busyLine" hidden></div>
-<header class="app-header screen-header"><div class="head-row"><div class="brand"><div><h1>自動送信の設定と管理</h1></div></div><div class="header-tools"><a id="scoringScreenLink" class="navigation-link" hidden target="_blank" rel="noopener">採点画面</a><a id="operationScreenLink" class="navigation-link" hidden target="_blank" rel="noopener">運用スプレッドシート</a><button type="button" data-panel="settings">設定を保存・出力</button><button type="button" data-command="refresh">状態を更新</button><button type="button" data-command="close">閉じる</button></div></div><nav class="top-nav" aria-label="管理メニュー"><button type="button" data-panel="setup" aria-current="page">設定</button><button type="button" data-panel="maintenance">管理</button><button type="button" data-panel="grades">成績出力</button></nav></header>
-<div class="workspace setup-layout" id="workspace"><aside class="rail" id="rail"><p class="rail-title">セットアップガイド</p><nav class="steps" id="stepNav" aria-label="設定の手順"></nav><p class="rail-note">途中まででも保存できます。<br>毎日の操作は必要ありません。</p></aside><main class="content" id="content" tabindex="-1"><p class="loading">設定とシートの状態を読み込んでいます…</p></main></div>
+<header class="app-header screen-header"><div class="head-row"><div class="brand"><div><h1 data-copy="setting.title">自動送信の設定と管理</h1></div></div><div class="header-tools"><span data-display-controls data-display-title="setting.title"></span><a id="scoringScreenLink" data-copy="common.gradingLink" class="navigation-link" hidden target="_blank" rel="noopener">採点画面</a><a id="operationScreenLink" data-copy="common.workbook" class="navigation-link" hidden target="_blank" rel="noopener">運用スプレッドシート</a><button type="button" data-panel="settings">設定を保存・出力</button><button type="button" data-command="refresh" data-copy="setting.refresh">状態を更新</button><button type="button" data-command="close" data-copy="common.close">閉じる</button></div></div><nav class="top-nav" data-copy-aria="setting.nav" aria-label="管理メニュー"><button type="button" data-panel="setup" data-copy="common.settings" aria-current="page">設定</button><button type="button" data-panel="maintenance" data-copy="common.manage">管理</button><button type="button" data-panel="grades" data-copy="common.gradeExport">成績出力</button></nav></header>
+<div class="workspace setup-layout" id="workspace"><aside class="rail" id="rail"><p class="rail-title" data-copy="setting.guide">セットアップガイド</p><nav class="steps" id="stepNav" data-copy-aria="setting.steps" aria-label="設定の手順"></nav><details class="display-settings"><summary data-copy="common.display"></summary><span data-display-controls></span></details><p class="rail-note" data-copy="setting.note">途中まででも保存できます。<br>毎日の操作は必要ありません。</p></aside><main class="content" id="content" tabindex="-1"><p class="loading">設定とシートの状態を読み込んでいます…</p></main></div>
 <div id="statusRegion" class="status" role="status" aria-live="polite" aria-atomic="true"></div><footer class="global-footer"><span id="draftStatus">保存済みの設定を確認しています</span><span>Classroom 自動送信</span></footer>
 <dialog id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmSummary"><h2 id="confirmTitle"></h2><p class="summary" id="confirmSummary"></p><label class="check-line"><input type="checkbox" id="confirmCheck">対象と影響を確認しました</label><form method="dialog" id="confirmForm"><div class="actions"><button type="submit" value="cancel" id="confirmCancel">キャンセル</button><button type="submit" value="confirm" class="primary" id="confirmAccept" disabled>実行する</button></div></form></dialog>
 <div id="contextTooltip" class="context-tooltip" role="tooltip" hidden><strong id="contextHelpTitle"></strong><span id="contextHelpBody"></span></div>
@@ -444,7 +582,7 @@ function status(message,kind) { $('statusRegion').textContent=message||''; $('st
 function setBusy(busy) {
  state.busy=busy; $('busyLine').hidden=!busy; $('workspace').setAttribute('aria-busy',String(busy));
  const board=$('publicationBoard');if(board)board.inert=!!(busy||state.formsLoading||state.formsStale||state.formsError);
- document.querySelectorAll('button,input,select,textarea').forEach(el=>{if(el.closest('dialog'))return; if(busy){el.dataset.wasDisabled=String(el.disabled);el.disabled=true;}else if('wasDisabled'in el.dataset){el.disabled=el.dataset.wasDisabled==='true';delete el.dataset.wasDisabled;}});
+ document.querySelectorAll('button,input,select,textarea').forEach(el=>{if(el.closest('dialog,[data-display-controls]'))return; if(busy){el.dataset.wasDisabled=String(el.disabled);el.disabled=true;}else if('wasDisabled'in el.dataset){el.disabled=el.dataset.wasDisabled==='true';delete el.dataset.wasDisabled;}});
 }
 function rpc(method,...args) { return new Promise((resolve,reject)=>{google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[method](...args);}); }
 // 本文だけを更新する。入力欄の再描画や保存・送信は行わない。
@@ -559,6 +697,9 @@ function refreshHeadersInBackground(force=false){
  });
  return state.headersLoadingPromise;
 }
+function stepTitleKey(id){
+ return id==='publish'?'setting.postMaterials':id==='automation'?'common.automation':'setting.step.'+id;
+}
 function render() {
  if(activeHelp)hideHelp();
  if(!state.data)return;
@@ -568,16 +709,17 @@ function render() {
  const publishing=state.panel==='setup'&&state.step==='publish';
  $('workspace').classList.toggle('publishing',publishing);$('content').classList.toggle('publishing',publishing);
  $('rail').hidden=state.panel!=='setup'; $('content').classList.toggle('full-width',state.panel!=='setup');
- $('stepNav').innerHTML=steps.map((s,i)=>'<button type="button" class="step '+esc(visibleProgress(s.id).state)+'" data-step="'+s.id+'"'+(state.step===s.id?' aria-current="step"':'')+'><span class="step-number">'+(visibleProgress(s.id).state==='complete'?'✓':i+1)+'</span><span class="step-copy">'+s.title+'<small>'+s.subtitle+'</small></span>'+(state.drafts[s.id]?'<span class="draft-dot" aria-label="未保存">●</span>':'')+'</button>').join('');
+ $('stepNav').innerHTML=steps.map((s,i)=>'<button type="button" class="step '+esc(visibleProgress(s.id).state)+'" data-step="'+s.id+'"'+(state.step===s.id?' aria-current="step"':'')+'><span class="step-number">'+(visibleProgress(s.id).state==='complete'?'✓':i+1)+'</span><span class="step-copy"><span data-copy="'+stepTitleKey(s.id)+'">'+s.title+'</span><small data-copy="setting.hint.'+s.id+'">'+s.subtitle+'</small></span>'+(state.drafts[s.id]?'<span class="draft-dot" aria-label="未保存">●</span>':'')+'</button>').join('');
  if(state.panel==='setup') {
   const step=steps.find(s=>s.id===state.step)||steps[0],p=visibleProgress(step.id);
-  $('content').innerHTML=(publishing?'':'<div class="progress-info"><span class="tag '+esc(p.state)+'">'+({complete:'設定済み',pending:'未完了',attention:'要確認'}[p.state]||'未確認')+'</span><span class="muted">'+esc(p.detail||'')+'</span></div>')+renderStep(step.id)+(steps.indexOf(step)<steps.length-1?'<div class="actions next-step">'+button('次へ：'+steps[steps.indexOf(step)+1].title,'data-step="'+steps[steps.indexOf(step)+1].id+'"')+'</div>':'');
+  $('content').innerHTML=(publishing?'':'<div class="progress-info"><span class="tag '+esc(p.state)+'">'+({complete:'設定済み',pending:'未完了',attention:'要確認'}[p.state]||'未確認')+'</span><span class="muted">'+esc(p.detail||'')+'</span></div>')+renderStep(step.id)+(steps.indexOf(step)<steps.length-1?'<div class="actions next-step">'+button('次へ：'+steps[steps.indexOf(step)+1].title,'data-step="'+steps[steps.indexOf(step)+1].id+'" data-copy-next="'+stepTitleKey(steps[steps.indexOf(step)+1].id)+'"')+'</div>':'');
   if(publishing&&$('publicationBoard'))mountPublicationBoard($('publicationBoard'));
  }else $('content').innerHTML=state.panel==='grades'?renderGrades():state.panel==='maintenance'?renderMaintenance():state.panel==='settings'?renderSettings():renderMaintenance();
  if(state.data.recoveryRequired||state.data.configParseError) $('content').insertAdjacentHTML('afterbegin','<div class="notice" role="alert"><strong>設定の復旧が必要です</strong><p>'+esc((state.data.warnings||[]).join('\n')||'直前の保存を完全に復旧できませんでした。内部設定と設定JSONを確認してください。')+'</p><p>自動実行の停止は「自動実行を設定」から行えます。</p></div>');
  updateDirtyStatus();
  if(state.busy)document.querySelectorAll('#content button,#content input,#content select,#content textarea,#stepNav button').forEach(el=>{el.dataset.wasDisabled=String(el.disabled);el.disabled=true;});
  if(templatePreviewActive())scheduleTemplatePreview();else cancelTemplatePreview();
+ globalThis.turretDisplay?.paint();
 }
 function renderStep(id) {
  if(id==='prepare')return '<div class="actions prepare-actions">'+button('必要なシートを準備','data-action="initialize"',true)+button('前の設定を再利用(JSON)','data-panel="settings"')+'</div>';
@@ -810,8 +952,8 @@ function renderReturnOverview(){
  const running=a.enabled&&schedule&&!reminderWarning&&a.managedByCurrentUser!==false&&
    (!a.triggers||['import','delivery'].every(k=>a.triggers.some(t=>t.active&&t.kind===k)));
  const badge=running?'自動実行中':a.enabled?'稼働状況を確認':state.automation?'自動実行停止中':'自動実行の状態不明';
- const top=`<div class="compact-heading"><div class="return-row"><h2>返却状況</h2><span class="tag ${running?'complete':'attention'}">${badge}</span></div>
- <div class="return-row">${button('自動実行の設定','data-step="automation"')}${button('情報更新','data-command="refresh"',true)}</div></div>`;
+ const top=`<div class="compact-heading"><div class="return-row"><h2 data-copy="setting.feedbackStatus">返却状況</h2><span class="tag ${running?'complete':'attention'}">${badge}</span></div>
+ <div class="return-row">${button('自動実行の設定','data-step="automation" data-copy="setting.automationSettings"')}${button('情報更新','data-command="refresh" data-copy="common.refresh"',true)}</div></div>`;
  if(state.formsLoading)return top+'<p role="status">返却状況を集計しています…</p>';
  if(!summary||data.overviewError||state.formsError||state.formsStale)return top+'<p class="notice">'+esc(state.formsError||data.overviewError||'情報更新で最新の返却状況を確認してください。')+'</p>';
  const issues=data.recovery?.items||[],health=state.data.health||{};
@@ -846,7 +988,7 @@ function renderReturnOverview(){
 }
 function renderMaintenance(){
  return '<section class="return-dash">'+renderReturnOverview()+
- '<details class="card" id="returnTools"><summary>メンテナンス</summary>'+
+ '<details class="card" id="returnTools"><summary data-copy="setting.maintenance">メンテナンス</summary>'+
  '<div class="actions">'+recoveryButton('投稿IDを再照合','check')+sheetButton('send','送信シート')+sheetButton('errors','エラー履歴')+maintenanceSheetLinks()+button('フォームの受付・資料投稿','data-step="publish"')+'</div>'+
  '<p class="help">再照合は記録の修復だけを行います。Classroomへの投稿はありません。</p>'+
  renderHealth()+renderReturnHistory()+renderOperationCopy()+
@@ -918,7 +1060,7 @@ function renderSettings(){
  ];
  const selected=choices.find(choice=>choice.kind===state.exportKind)||choices[0];
  const detected=state.profile&&choices.find(choice=>choice.kind===state.profile.kind);
- return '<div class="compact-heading"><h2>設定を保存・出力</h2>'+button('前の画面に戻る','data-command="settings-back"')+'</div><div class="card"><div class="compact-heading"><div>'+helpHeading('編集中の設定','フォーム・項目・本文をまとめて保存')+'</div>'+button('変更を保存','data-command="save-all"',true)+'</div>'+(state.drafts.automation?'<p class="notice">時間帯の入力は未確定です。ここで保存しても自動実行は変わりません。</p><div class="actions">'+button('自動実行で時間帯を確定','data-step="automation"')+'</div>':'')+'<p class="help">書き出しは保存済みの内容が対象です。管理・採点・テンプレ編集の各画面で変更を保存してください。時間帯は自動実行画面で確定します。</p></div><div class="card">'+helpHeading('JSONの入出力','名簿・送信履歴・自動実行の有効状態に加え、回答・採点結果・フォーム受付終了予約も含みません。')+'<p class="help">名簿・回答・採点結果・送信履歴の移行はスプレッドシート側で行ってください。</p><div class="grid two configuration-io"><section><h3>出力</h3><label for="configurationExportKind">出力する種類</label><select id="configurationExportKind">'+choices.map(choice=>'<option value="'+choice.kind+'"'+(selected.kind===choice.kind?' selected':'')+'>'+choice.title+'</option>').join('')+'</select><p class="help">'+esc(selected.description)+'</p><label class="check-line"'+(!['settings','bundle'].includes(selected.kind)?' hidden':'')+'><input type="checkbox" id="includeTemplateFormUrl"'+(state.includeTemplateFormUrl?' checked':'')+'>ひな形フォームのURLを含める</label><label class="check-line"'+(!['settings','bundle'].includes(selected.kind)?' hidden':'')+'><input type="checkbox" id="includeReminderTo"'+(state.includeReminderTo?' checked':'')+'>通知先メールを含める</label><div class="actions">'+button('JSONを書き出す','data-command="export"',true)+'</div></section><section><h3>入力</h3><label for="profileFile">読み込むJSONファイル</label><input id="profileFile" class="profile-file" data-profile-kind="auto" type="file" accept=".json,application/json"><p class="help">種類はファイルの内容から自動判定します。内容を確認してから適用してください。</p>'+(detected?'<div class="notice"><strong>判定結果：'+esc(detected.title)+'</strong><p class="profile-summary">'+esc(profileSummary(state.profile.inspection))+'</p>'+renderGradeConflicts()+'</div><div class="actions">'+button('確認した設定を適用','data-command="apply-profile"',true)+button('読み込みを取り消す','data-command="cancel-profile"')+'</div>':'')+'</section></div></div>';
+ return '<div class="compact-heading"><h2 data-copy="setting.profile">設定を保存・出力</h2>'+button('前の画面に戻る','data-command="settings-back" data-copy="setting.backToPrevious"')+'</div><div class="card"><div class="compact-heading"><div>'+helpHeading('編集中の設定','フォーム・項目・本文をまとめて保存')+'</div>'+button('変更を保存','data-command="save-all"',true)+'</div>'+(state.drafts.automation?'<p class="notice">時間帯の入力は未確定です。ここで保存しても自動実行は変わりません。</p><div class="actions">'+button('自動実行で時間帯を確定','data-step="automation"')+'</div>':'')+'<p class="help">書き出しは保存済みの内容が対象です。管理・採点・テンプレ編集の各画面で変更を保存してください。時間帯は自動実行画面で確定します。</p></div><div class="card">'+helpHeading('JSONの入出力','名簿・送信履歴・自動実行の有効状態に加え、回答・採点結果・フォーム受付終了予約も含みません。')+'<p class="help">名簿・回答・採点結果・送信履歴の移行はスプレッドシート側で行ってください。</p><div class="grid two configuration-io"><section><h3>出力</h3><label for="configurationExportKind">出力する種類</label><select id="configurationExportKind">'+choices.map(choice=>'<option value="'+choice.kind+'"'+(selected.kind===choice.kind?' selected':'')+'>'+choice.title+'</option>').join('')+'</select><p class="help">'+esc(selected.description)+'</p><label class="check-line"'+(!['settings','bundle'].includes(selected.kind)?' hidden':'')+'><input type="checkbox" id="includeTemplateFormUrl"'+(state.includeTemplateFormUrl?' checked':'')+'>ひな形フォームのURLを含める</label><label class="check-line"'+(!['settings','bundle'].includes(selected.kind)?' hidden':'')+'><input type="checkbox" id="includeReminderTo"'+(state.includeReminderTo?' checked':'')+'>通知先メールを含める</label><div class="actions">'+button('JSONを書き出す','data-command="export"',true)+'</div></section><section><h3>入力</h3><label for="profileFile">読み込むJSONファイル</label><input id="profileFile" class="profile-file" data-profile-kind="auto" type="file" accept=".json,application/json"><p class="help">種類はファイルの内容から自動判定します。内容を確認してから適用してください。</p>'+(detected?'<div class="notice"><strong>判定結果：'+esc(detected.title)+'</strong><p class="profile-summary">'+esc(profileSummary(state.profile.inspection))+'</p>'+renderGradeConflicts()+'</div><div class="actions">'+button('確認した設定を適用','data-command="apply-profile"',true)+button('読み込みを取り消す','data-command="cancel-profile"')+'</div>':'')+'</section></div></div>';
 }
 function renderLegacyMigration(){return count('legacyPending')?'<div class="card">'+helpHeading('旧評価データの移行','「送信データを準備」で、旧取り込み値を優先して引き継ぎます。旧シートは確認用に残ります。')+'<p>未移行 '+count('legacyPending')+' 件</p>'+sheetButton('evaluation','旧評価データを確認')+'</div>':'';}
 function renderBulkReturn(){return '<div class="card"><div class="stats">'+stat('送信データ',count('sendRows'))+stat('送信待ち',count('pendingSend'))+stat('要確認',count('reviewSend'))+'</div>'+actionRow('1　送信データを準備','採点済みの回答 → 返信本文と宛先を送信シートに保存','prepare','準備する')+actionRow('2　生徒に送信','保存済みの未送信本文 → Classroom','send','送信内容を確認')+'<p class="help">準備後の採点・テンプレート変更で、保存済みの本文は自動更新されません。</p></div>'+renderLegacyMigration();}
@@ -1125,7 +1267,8 @@ async function handleClick(event){
 function renderWebWelcome(){
  $('rail').hidden=true;$('workspace').classList.remove('setup-layout');
  document.querySelectorAll('[data-panel],[data-command]').forEach(b=>b.disabled=true);
- $('content').innerHTML='<section class="card operation-welcome"><div class="eyebrow">TURRET / START</div><h2>運用をはじめる</h2><p class="muted">この管理画面用のスプレッドシートを作成します。</p><label for="operationName">運用名</label><input id="operationName" placeholder="例：化学・1学期中間"><div class="actions">'+button('スプレッドシートを作成','data-form-command="create-operation"',true)+'</div><p class="help">既存のturretスプシがある場合は、そのメニューの「管理画面を開く」を先に実行してください。<br>独立GASから新規作成する場合は1プロジェクト1運用です。次期間は別GASへ5ファイルを配置し、設定JSONを再利用します。</p></section>';
+ $('content').innerHTML='<section class="card operation-welcome"><div class="eyebrow">TURRET / START</div><h2 data-copy="setting.welcome">運用をはじめる</h2><p class="muted">この管理画面用のスプレッドシートを作成します。</p><label for="operationName">運用名</label><input id="operationName" placeholder="例：化学・1学期中間"><div class="actions">'+button('スプレッドシートを作成','data-form-command="create-operation"',true)+'</div><p class="help">既存のturretスプシがある場合は、そのメニューの「管理画面を開く」を先に実行してください。<br>独立GASから新規作成する場合は1プロジェクト1運用です。次期間は別GASへ5ファイルを配置し、設定JSONを再利用します。</p></section>';
+ globalThis.turretDisplay?.paint();
 }
 function defaultFormDraft(){
  const d=state.forms&&state.forms.defaults||{};
@@ -2643,25 +2786,25 @@ function gradeScope(classes,b){
  return classes.map(c=>c.name).join('・')+'　｜　'+(!b.start&&!b.end?'全期間':(b.start||'指定なし')+' 〜 '+(b.end||'指定なし'));
 }
 function renderGrades(){
- if(!gradeUI.loaded)return '<div class="card"><h2>成績出力</h2><p>'+(gradeUI.loading?'設定と名簿を読み込んでいます…':'出力条件と保存済みプリセットを読み込みます。')+'</p>'+gradeButton('読み込み','reload')+'</div>';
+ if(!gradeUI.loaded)return '<div class="card"><h2 data-copy="common.gradeExport">成績出力</h2><p>'+(gradeUI.loading?'設定と名簿を読み込んでいます…':'出力条件と保存済みプリセットを読み込みます。')+'</p>'+gradeButton('読み込み','reload')+'</div>';
  const g=gradeUI,p=g.profile,b=p.base,classes=gradeSelectedClasses();if(!classes.some(c=>c.id===g.course))g.course=classes[0]?.id||'';
  const steps=['対象と期間','列と並び順','出力前チェック','出力プレビュー'];
  const scope=gradeScope(classes,b);
- const nav=steps.map((name,i)=>`<span ${i+1===g.step?'aria-current="step"':''}><b>${i+1}</b>${name}</span>`).join(' › ');
- const tools=g.step===3?gradeButton('授業予定の設定 '+(g.calendarOpen?'▴':'▾'),'calendar')+gradeButton('情報更新','analyze'):g.step===4?gradeButton('出力前チェックへ戻る','back'):'';
+ const nav=steps.map((name,i)=>`<span ${i+1===g.step?'aria-current="step"':''}><b>${i+1}</b><span data-copy="setting.grade${i+1}">${name}</span></span>`).join(' › ');
+ const tools=g.step===3?gradeButton('授業予定の設定 '+(g.calendarOpen?'▴':'▾'),'calendar')+gradeButton('情報更新','analyze','data-copy="common.refresh"'):g.step===4?gradeButton('出力前チェックへ戻る','back','data-copy="setting.backToCheck"'):'';
  return `<section class="grade-app">
-  <div class="grade-bar"><nav class="grade-steps" aria-label="出力の手順">${nav}</nav>${gradeButton('プリセット・設定','settings')}</div>
+  <div class="grade-bar"><nav class="grade-steps" data-copy-aria="setting.exportSteps" aria-label="出力の手順">${nav}</nav>${gradeButton('プリセット・設定','settings','data-copy="setting.presets"')}</div>
   ${g.settings?renderGradeSettings(g):''}
-  <div class="grade-bar"><div><h2>${steps[g.step-1]}</h2><span class="muted">${g.step===1?'出力するクラスと授業日の範囲を選びます。変更は下書きに自動保存されます。':esc(scope)}</span></div>${tools}</div>
+  <div class="grade-bar"><div><h2 data-copy="setting.grade${g.step}">${steps[g.step-1]}</h2><span class="muted">${g.step===1?'出力するクラスと授業日の範囲を選びます。変更は下書きに自動保存されます。':esc(scope)}</span></div>${tools}</div>
   ${g.step===1?gradeTargets(g,b,classes,scope):g.step===2?gradeColumns(b):
     (g.step===3&&g.calendarOpen?gradeCalendar(p,b,classes):'')+'<div id="gradeReview">'+renderGradeReview()+'</div>'}
  </section>`;
 }
 function renderGradeSettings(g){
- return '<div class="card"><div class="grade-bar"><h3>プリセット・設定</h3>'+gradeButton('閉じる','settings')+'</div><div class="grade-toolbar">'+gradeSelect('gradePreset',[{value:'',label:'プリセットを選択'}].concat(g.store.value.presets.map(x=>({value:x.id,label:x.name}))),g.preset)+gradeButton('呼び出す','load-preset')+'<input id="gradePresetName" aria-label="プリセット名" placeholder="プリセット名" value="'+esc(g.store.value.presets.find(x=>x.id===g.preset)?.name||'')+'">'+gradeButton('保存','save-preset')+gradeButton('別名保存','save-as')+gradeButton('削除','delete-preset')+'</div><label class="check-line"><input type="checkbox" id="gradeRemember"'+(g.remember?' checked':'')+'>対象クラス・期間もプリセットに含める</label><div class="grade-toolbar">'+gradeButton('下書きを保存','save-draft')+gradeButton('保存済みを再読み込み','reload')+'<span id="gradeDraftStatus">'+(g.dirty?'下書き保存待ち':'下書き保存済み')+'</span></div><details'+(state.profile?' open':'')+'><summary>成績出力設定のJSON入出力</summary><div class="grade-toolbar">'+gradeSelect('gradeJsonKind',gradeKinds.map(x=>({value:x.kind,label:x.title})),'grade-all')+gradeButton('JSONを書き出す','export-json')+'<label>JSONを読み込む<input type="file" accept=".json,application/json" data-profile-kind="auto"></label></div>'+(state.profile?'<pre>'+esc(profileSummary(state.profile.inspection))+'</pre>'+renderGradeConflicts()+button('確認した設定を適用','data-command="apply-profile"'):'')+'</details></div>';
+ return '<div class="card"><div class="grade-bar"><h3 data-copy="setting.presets">プリセット・設定</h3>'+gradeButton('閉じる','settings')+'</div><div class="grade-toolbar">'+gradeSelect('gradePreset',[{value:'',label:'プリセットを選択'}].concat(g.store.value.presets.map(x=>({value:x.id,label:x.name}))),g.preset)+gradeButton('呼び出す','load-preset')+'<input id="gradePresetName" aria-label="プリセット名" placeholder="プリセット名" value="'+esc(g.store.value.presets.find(x=>x.id===g.preset)?.name||'')+'">'+gradeButton('保存','save-preset')+gradeButton('別名保存','save-as')+gradeButton('削除','delete-preset')+'</div><label class="check-line"><input type="checkbox" id="gradeRemember"'+(g.remember?' checked':'')+'>対象クラス・期間もプリセットに含める</label><div class="grade-toolbar">'+gradeButton('下書きを保存','save-draft')+gradeButton('保存済みを再読み込み','reload')+'<span id="gradeDraftStatus">'+(g.dirty?'下書き保存待ち':'下書き保存済み')+'</span></div><details'+(state.profile?' open':'')+'><summary>成績出力設定のJSON入出力</summary><div class="grade-toolbar">'+gradeSelect('gradeJsonKind',gradeKinds.map(x=>({value:x.kind,label:x.title})),'grade-all')+gradeButton('JSONを書き出す','export-json')+'<label>JSONを読み込む<input type="file" accept=".json,application/json" data-profile-kind="auto"></label></div>'+(state.profile?'<pre>'+esc(profileSummary(state.profile.inspection))+'</pre>'+renderGradeConflicts()+button('確認した設定を適用','data-command="apply-profile"'):'')+'</details></div>';
 }
 function gradeFooter(text,label,disabled=false){
- return `<div class="grade-bar grade-footer">${gradeUI.step>1?gradeButton('戻る','back'):''}<span class="muted" id="gradeHint">${esc(text)}</span>${gradeButton(label+' →','next','id="gradeNext"'+(disabled?' disabled':''))}</div>`;
+ return `<div class="grade-bar grade-footer">${gradeUI.step>1?gradeButton('戻る','back','data-copy="setting.back"'):''}<span class="muted" id="gradeHint">${esc(text)}</span>${gradeButton(label+' →','next','id="gradeNext" data-copy="setting.gradeNext'+gradeUI.step+'"'+(disabled?' disabled':''))}</div>`;
 }
 function gradeTargets(g,b,classes,scope){
  const count=c=>(c.sheets||[]).reduce((n,s)=>n+s.count,0);
@@ -2722,7 +2865,7 @@ function gradeSplit(issue,index,name){
 }
 function renderGradeReview(){
  const g=gradeUI,result=g.result;
- if(!result||(g.step===4&&!result.revision))return '<p>出力前チェックで情報更新してください。</p>'+gradeButton('戻る','back');
+ if(!result||(g.step===4&&!result.revision))return '<p>出力前チェックで情報更新してください。</p>'+gradeButton('戻る','back','data-copy="setting.back"');
  if(g.step===4)return gradeOutput(result);
  const classes=gradeSelectedClasses(),issues=result.issues;
  const courses=new Map(classes.map(c=>[c.id,c.name]));
@@ -2738,7 +2881,7 @@ function renderGradeReview(){
  issues.forEach((x,i)=>{
    const course=courses.get(x.courseId)||'';
    if(!gradeIsAssignment(x)&&x.type!=='date'){
-     const field=x.type==='savePending'?gradeButton('情報更新','analyze'):x.type==='field'?gradeSelect('gradeField'+i,[{value:'',label:'値を選択'}].concat(x.values.map(v=>({value:v,label:v}))),'')+gradeButton('この値を使う','field-rule','data-index="'+i+'"'):'';
+     const field=x.type==='savePending'?gradeButton('情報更新','analyze','data-copy="common.refresh"'):x.type==='field'?gradeSelect('gradeField'+i,[{value:'',label:'値を選択'}].concat(x.values.map(v=>({value:v,label:v}))),'')+gradeButton('この値を使う','field-rule','data-index="'+i+'"'):'';
      alerts+=`<div class="notice">${esc([course,x.email,x.message].filter(Boolean).join('　'))}${field}${x.response?gradeSheetLink(x.response.id):''}</div>`;
      return;
    }
@@ -2847,6 +2990,7 @@ function updateGradeReview(){
  const review=$('gradeReview');
  if(!review)return;
  review.innerHTML=renderGradeReview();
+ globalThis.turretDisplay?.paint();
  if(state.busy)review.querySelectorAll('button,input,select,textarea').forEach(el=>{el.dataset.wasDisabled=String(el.disabled);el.disabled=true;});
 }
 function renderGradeConflicts(){return (state.profile?.inspection?.conflicts||[]).map((x,i)=>'<div class="grade-issue"><strong>'+esc(x.label)+'</strong><p>現在：'+esc(x.current)+'</p><p>読み込み：'+esc(x.incoming)+'</p>'+gradeSelect('gradeConflict'+i,[{value:'',label:'どちらを使うか選択'},{value:'current',label:'現在の判断を保持'},{value:'incoming',label:'読み込んだ判断を使う'}],'','data-grade-conflict="'+esc(x.id)+'"')+'</div>').join('');}
