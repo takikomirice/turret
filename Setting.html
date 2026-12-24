@@ -149,6 +149,7 @@
      each('[data-display-retry]',el=>el.hidden=!warning);
    }
    window.turretDisplay={model,paint,text,get language(){return prefs?.language;}};
+   each('[data-product-version]',el=>{el.textContent='v'+initial.version;});
    each('.header-tools [data-panel="settings"]',el=>{el.dataset.copy='setting.profile';});
    each('[data-display-controls]',host=>{
      host.innerHTML='<select data-display="language" data-copy-title="common.menuLanguage" data-copy-aria="common.language"><option value="ja" lang="ja" data-copy="common.japanese"></option><option value="en" lang="en" data-copy="common.english"></option></select>'+
@@ -401,7 +402,12 @@ summary{cursor:pointer;color:var(--teal);font-size:12px}
 .status[data-kind=error]{color:var(--red);border-color:var(--error-line)}
 .status[data-kind=success]{color:var(--green)}
 .status:empty{display:none}
-.global-footer{flex:none;border-top:1px solid var(--line);padding:7px 22px;display:flex;justify-content:space-between;gap:12px;background:var(--white);font-size:11px;color:var(--muted)}
+.product-info{display:flex;align-items:center;gap:var(--space-2);white-space:nowrap;color:var(--muted);font-size:12px}
+.display-settings .product-info{margin-top:var(--space-2)}
+.product-info button{padding:0 4px;min-height:22px;font-size:inherit}
+#licenseDialog{width:min(660px,calc(100vw - var(--space-6)))}
+#licenseText{max-height:55dvh;padding:var(--space-2);overflow:auto;overscroll-behavior:contain;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:14px;line-height:1.6}
+.global-footer{align-items:center;flex:none;border-top:1px solid var(--line);padding:7px 22px;display:flex;justify-content:space-between;gap:12px;background:var(--white);font-size:11px;color:var(--muted)}
 .full-width{grid-column:1/-1}
 .loading{padding:50px;color:var(--muted)}
 .busy-line{height:3px;background:var(--teal);position:fixed;top:0;left:0;right:0;z-index:10}
@@ -466,7 +472,7 @@ h1{font-size:16px}
 .hour-grid{grid-template-columns:1fr}
 .action-row{align-items:flex-start;flex-wrap:wrap}
 .global-footer{padding:6px 14px;gap:6px}
-.global-footer>span:last-child{display:none}
+.global-footer [data-copy="setting.footer"]{display:none}
 .status{max-height:80px;margin:0 10px 5px;font-size:12px}
 .template-grid .token-list{max-height:230px}
 
@@ -615,8 +621,41 @@ h1{font-size:16px}
 </style></head><body>
 <div class="busy-line" id="busyLine" hidden></div>
 <header class="app-header screen-header"><div class="head-row"><div class="brand"><div><h1 data-copy="setting.title">自動送信の設定と管理</h1></div></div><div class="header-tools"><span data-display-controls data-display-title="setting.title"></span><a id="scoringScreenLink" data-copy="common.gradingLink" class="navigation-link" hidden target="_blank" rel="noopener">採点画面</a><a id="operationScreenLink" data-copy="common.workbook" class="navigation-link" hidden target="_blank" rel="noopener">運用スプレッドシート</a><button type="button" data-panel="settings">設定を保存・出力</button><button type="button" data-command="refresh" data-copy="setting.refresh">状態を更新</button><button type="button" data-command="close" data-copy="common.close">閉じる</button></div></div><nav class="top-nav" data-copy-aria="setting.nav" aria-label="管理メニュー"><button type="button" data-panel="setup" data-copy="common.settings" aria-current="page">設定</button><button type="button" data-panel="maintenance" data-copy="common.manage">管理</button><button type="button" data-panel="grades" data-copy="common.gradeExport">成績出力</button></nav></header>
-<div class="workspace setup-layout" id="workspace"><aside class="rail" id="rail"><p class="rail-title" data-copy="setting.guide">セットアップガイド</p><nav class="steps" id="stepNav" data-copy-aria="setting.steps" aria-label="設定の手順"></nav><details class="display-settings"><summary data-copy="common.display"></summary><span data-display-controls></span></details><p class="rail-note" data-copy="setting.note">途中まででも保存できます。<br>毎日の操作は必要ありません。</p></aside><main class="content" id="content" tabindex="-1"><p class="loading" data-copy="setting.loading">設定とシートの状態を読み込んでいます…</p></main></div>
-<div id="statusRegion" class="status" role="status" aria-live="polite" aria-atomic="true"></div><footer class="global-footer"><span id="draftStatus" data-copy="setting.checking">保存済みの設定を確認しています</span><span data-copy="setting.footer">Classroom 自動送信</span></footer>
+<div class="workspace setup-layout" id="workspace"><aside class="rail" id="rail"><p class="rail-title" data-copy="setting.guide">セットアップガイド</p><nav class="steps" id="stepNav" data-copy-aria="setting.steps" aria-label="設定の手順"></nav>
+<details class="display-settings">
+ <summary data-copy="common.display"></summary>
+ <span data-display-controls></span>
+ <div class="product-info"><span data-product-version></span><button type="button" class="link" data-license data-copy="setting.license" aria-haspopup="dialog" aria-controls="licenseDialog" lang="en">MIT License</button></div>
+</details>
+<p class="rail-note" data-copy="setting.note">途中まででも保存できます。<br>毎日の操作は必要ありません。</p></aside><main class="content" id="content" tabindex="-1"><p class="loading" data-copy="setting.loading">設定とシートの状態を読み込んでいます…</p></main></div>
+<div id="statusRegion" class="status" role="status" aria-live="polite" aria-atomic="true"></div>
+<footer class="global-footer">
+ <span id="draftStatus" data-copy="setting.checking">保存済みの設定を確認しています</span>
+ <div class="product-info"><span data-copy="setting.footer">Classroom 自動送信</span><span data-product-version></span><button type="button" class="link" data-license data-copy="setting.license" aria-haspopup="dialog" aria-controls="licenseDialog" lang="en">MIT License</button></div>
+</footer>
+<dialog id="licenseDialog" aria-labelledby="licenseTitle">
+<h2 id="licenseTitle" lang="en">MIT License</h2>
+<pre id="licenseText" lang="en" tabindex="0" aria-labelledby="licenseTitle">Copyright (c) 2026 takikomirice
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+<form method="dialog" class="actions"><button type="submit" data-copy="common.close">閉じる</button></form>
+</dialog>
 <dialog id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmSummary"><h2 id="confirmTitle"></h2><p class="summary" id="confirmSummary"></p><label class="check-line"><input type="checkbox" id="confirmCheck"><span data-copy="setting.confirmScope">対象と影響を確認しました</span></label><form method="dialog" id="confirmForm"><div class="actions"><button type="submit" value="cancel" id="confirmCancel" data-copy="setting.mountPublicationBoard.cancel">キャンセル</button><button type="submit" value="confirm" class="primary" id="confirmAccept" disabled>実行する</button></div></form></dialog>
 <div id="contextTooltip" class="context-tooltip" role="tooltip" hidden><strong id="contextHelpTitle"></strong><span id="contextHelpBody"></span></div>
 <script>
@@ -1620,6 +1659,14 @@ async function command(name,exportKind=state.exportKind){
 }
 async function handleClick(event){
  const b=event.target.closest('button');if(!b||b.disabled||state.busy)return;
+ if(b.dataset.license!==undefined){
+  const dialog=$('licenseDialog'),body=$('licenseText');
+  dialog.addEventListener('close',()=>{if(b.isConnected)b.focus({preventScroll:true});},{once:true});
+  dialog.showModal();
+  body.scrollTop=0;
+  body.focus();
+  return;
+ }
  if(b.dataset.panel||b.dataset.step)assertDateInputsValid();
  if(b.dataset.recover){await recoveryAction(b.dataset.recover,Number(b.dataset.index));return;}
  if(b.dataset.gradeAction){await task(()=>gradeAction(b.dataset.gradeAction,b));return;}

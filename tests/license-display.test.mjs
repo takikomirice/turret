@@ -1,0 +1,80 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import {adminEnvironment} from './helpers/admin-environment.mjs';
+
+const read=file=>readFileSync(file,'utf8').replace(/\r\n/g,'\n');
+const files=['appsscript.json','Code.gs','Administration.gs','Scoring.html','Setting.html'];
+const source=Object.fromEntries(files.map(file=>[file,read(file)]));
+const license=read('LICENSE').trim();
+const version=JSON.parse(read('package.json')).version;
+
+// LICENSE と package.json は期待値専用。配信は手動配置の5ファイルだけで完結する。
+function serve(language){
+ const {c}=adminEnvironment({source});
+ c.HtmlService={createHtmlOutputFromFile(name){
+   assert.equal(name,'Setting');
+   return {html:source[name+'.html'],getContent(){return this.html;},setContent(html){this.html=html;return this;}};
+ }};
+ c.SpreadsheetApp=null;
+ c.PropertiesService=null;
+ return c.createAppHtmlOutput_('Setting',{language,theme:'light'}).getContent();
+}
+test('5ファイルにMITの著作権表示、許諾条件、免責を全文保持する',()=>{
+ assert.deepEqual(read('.claspignore').trim().split('\n').filter(s=>s.startsWith('!')).map(s=>s.slice(1)).sort(),[...files].sort());
+ const comment=source['Code.gs'].match(/^\/\*([\s\S]*?)\*\//)?.[1];
+ assert.ok(comment);
+ assert.match(comment,/Copyright \(c\) 2026 takikomirice/);
+ assert.equal(comment.replace(/^\s*\* ?/gm,'').replace(/\s+/g,' ').trim(),license.replace(/\s+/g,' '));
+ assert.match(source['Code.gs'],/scoring_tool .*94ef234 \(MIT\)/);
+});
+
+for(const language of ['ja','en']){
+ test(language+' フッターと表示設定は同じ版・同じ英語原文を表示し、ナビを増やさない',()=>{
+  const html=serve(language);
+  const initial=JSON.parse(html.match(/id="turret-initial">([\s\S]*?)<\/script>/)[1]);
+  const messages=JSON.parse(html.match(/id="turret-messages">([\s\S]*?)<\/script>/)[1])[language];
+  assert.equal(initial.version,version);
+  assert.equal(messages['setting.license'],'MIT License');
+  assert.equal(messages['common.close'],language==='ja'?'閉じる':'Close');
+  const nav=html.match(/<nav class="top-nav"[^>]*>([\s\S]*?)<\/nav>/)[1];
+  assert.deepEqual([...nav.matchAll(/data-panel="(\w+)"/g)].map(m=>m[1]),['setup','maintenance','grades']);
+  for(const section of ['footer class="global-footer"','details class="display-settings"']){
+   const body=html.split('<'+section+'>')[1].split('</'+section.split(' ')[0]+'>')[0];
+   assert.match(body,/data-product-version/);
+   assert.match(body,/<button type="button"[^>]*data-license[^>]*data-copy="setting.license"/);
+  }
+  assert.equal((html.match(/<dialog id="licenseDialog"/g)||[]).length,1);
+  const dialog=html.match(/<dialog id="licenseDialog" aria-labelledby="licenseTitle">([\s\S]*?)<\/dialog>/)[1];
+  const title=dialog.match(/<h2 id="licenseTitle"[^>]*>([^<]+)<\/h2>/)[1];
+  const body=dialog.match(/<pre id="licenseText"[^>]*lang="en"[^>]*tabindex="0"[^>]*>([^<]+)<\/pre>/)[1];
+  assert.equal(title+'\n\n'+body,license);
+  assert.match(dialog,/<form method="dialog"[^>]*>[\s\S]*data-copy="common.close"/);
+  assert.doesNotMatch(dialog,/(?:src|href|action)=|https?:|<script|@/);
+ });
+ test(language+' どちらから開いても閉じたら操作元へ戻り、内容は先頭からスクロールできる',async()=>{
+  const html=serve(language);
+  const script=html.match(/<script>([\s\S]*?)<\/script>/)[1].replace(/boot\(\);\s*$/,'');
+  let focused,close;
+  const body={scrollTop:99,focus(){focused=this;}};
+  const dialog={open:false,showModal(){this.open=true;},addEventListener(name,fn,options){
+    assert.equal(name,'close');assert.equal(options.once,true);close=fn;
+  }};
+  const document={getElementById:id=>({licenseDialog:dialog,licenseText:body})[id]};
+  const c=vm.createContext({document,structuredClone});
+  vm.runInContext(script,c);
+  for(const trigger of ['footer','settings']){
+   const button={dataset:{license:''},isConnected:true,focus(){focused=this;},closest(){return this;}};
+   document.activeElement=button;
+   await c.handleClick({target:button});
+   assert.equal(dialog.open,true,trigger);
+   assert.equal(body.scrollTop,0);
+   assert.equal(focused,body);
+   body.scrollTop=50;
+   // ネイティブのEscと method="dialog" はいずれも close イベントを発火する。
+   dialog.open=false;close();
+   assert.equal(focused,button);
+  }
+ });
+}

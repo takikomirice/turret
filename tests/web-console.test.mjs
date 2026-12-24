@@ -85,6 +85,9 @@ for(const [page,file] of [[undefined,'Setting'],['settings','Setting'],['scoring
  const html={content:fs.readFileSync(file+'.html','utf8'),getContent(){return this.content;},setContent(value){this.content=value;return this;},setTitle(){return this;},addMetaTag(){return this;}};
  c.HtmlService={createHtmlOutputFromFile:name=>{if(name==='Setting'&&file==='Scoring')return {getContent:()=>fs.readFileSync('Setting.html','utf8')};assert.equal(name,file);return html;}};
  assert.equal(c.doGet({parameter:{page}}),html);
+ assert.equal(html.content.includes('<dialog id="licenseDialog"'),file==='Setting');
+ const initial=JSON.parse(html.content.match(/id="turret-initial">([\s\S]*?)<\/script>/)[1]);
+ assert.equal(initial.version,file==='Setting'?JSON.parse(fs.readFileSync('package.json','utf8')).version:undefined);
  c.Session.getActiveUser=()=>({getEmail:()=> 'other@example.com'});assert.throws(()=>c.doGet({parameter:{page}}),/本人/);
 });
 

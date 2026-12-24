@@ -1,3 +1,27 @@
+/*
+MIT License
+
+Copyright (c) 2026 takikomirice
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+
 /******************************************************
  * Google Classroom 評価自動送信 GAS
  *
@@ -5,6 +29,9 @@
  * - 旧設定シートは初回管理画面表示時に内部保存へ移行して削除する。
  * - 別期間・別プロジェクトへの設定引き継ぎはJSONを使う。
  ******************************************************/
+
+// package.json の製品版と合わせる。設定ファイルの形式番号とは独立。
+const TURRET_VERSION_ = '7.1.0';
 
 const SETTINGS_SHEET_NAME = '設定(編集不可)';
 const INPUT_SETTINGS_SHEET_NAME = '設定シート';
@@ -7634,6 +7661,7 @@ const MESSAGE_ROWS_ = [
   ["setting.confirmScope","対象と影響を確認しました","I checked the targets and what will change"],
   ["setting.loading","設定とシートの状態を読み込んでいます…","Loading settings and sheets…"],
   ["setting.checking","保存済みの設定を確認しています","Checking saved settings"],
+  ["setting.license","MIT License","MIT License"],
   ["setting.footer","Classroom 自動送信","Classroom automation"],
   ["setting.weekdays","日 月 火 水 木 金 土","Sun Mon Tue Wed Thu Fri Sat"],
   ["setting.getStudents","クラスと生徒（生徒を取得・更新）","Classes and students (Get or refresh students)"],

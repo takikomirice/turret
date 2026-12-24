@@ -3057,7 +3057,8 @@ function createAppHtmlOutput_(name, preferences) {
   const content = html.getContent().replace(/<title>[^<]*<\/title>/,'');
   html.setContent(content.replace(/<\/head>/g, () => {
     const initial = appDataScript_('turret-initial',{
-      language:prefs?.language, theme:prefs?.theme||'system', title:section+'.title'
+      language:prefs?.language, theme:prefs?.theme||'system', title:section+'.title',
+      version:name==='Setting'?TURRET_VERSION_:undefined
     });
     const messages = appMessagesJson_(section);
     section = 'templates';
