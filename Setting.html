@@ -68,7 +68,7 @@
    const messages=JSON.parse(data.textContent);
    const embedded=window.frameElement?.id==='ruleBuilderFrame';
    const model=embedded?window.parent.turretDisplay.model:createPreferences();
-   let prefs,warning,loaded,composing=false,returnTo=null;
+   let prefs,warning,loaded,composing=false,returnTo=null,sheetChoice=null;
    const each=(selector,fn)=>document.querySelectorAll(selector).forEach(fn);
    function text(key,args={}){
      const error=messages[prefs.language]['common.error']||messages.en['common.error'];
@@ -92,7 +92,9 @@
      each('[data-copy-next]',el=>{el.textContent=text('setting.next',{step:text(el.dataset.copyNext)});});
      each('[data-copy-aria]',el=>el.setAttribute('aria-label',text(el.dataset.copyAria)));
      each('[data-copy-title]',el=>el.title=text(el.dataset.copyTitle));
+     each('[data-copy-placeholder]',el=>el.placeholder=text(el.dataset.copyPlaceholder));
      each('[data-display]',el=>{el.value=prefs[el.dataset.display];el.disabled=!loaded;});
+     each('[data-sheet-language]',el=>{el.value=sheetChoice||prefs.language;});
      each('[data-display-status]',el=>{el.textContent=warning?text(warning):'';});
      each('[data-display-retry]',el=>el.hidden=!warning);
      window.turretDisplay.onPaint?.();
@@ -111,6 +113,11 @@
      });
    });
    document.addEventListener('change',event=>{
+     if(event.target.dataset?.sheetLanguage!==undefined){
+       sheetChoice=event.target.value;
+       event.stopPropagation();
+       return;
+     }
      const field=event.target.dataset?.display;
      if(field!=='language'&&field!=='theme')return;
      event.stopPropagation();
@@ -721,8 +728,15 @@ function render() {
  if(templatePreviewActive())scheduleTemplatePreview();else cancelTemplatePreview();
  globalThis.turretDisplay?.paint();
 }
+function sheetLanguagePicker(){
+ return '<p class="help" id="sheetLanguageHelp" data-copy="setting.sheetLanguage"></p>'+
+  '<label for="sheetLanguage" data-copy="setting.sheetLanguageLabel"></label>'+
+  '<select id="sheetLanguage" data-sheet-language aria-describedby="sheetLanguageHelp">'+
+  '<option value="ja" lang="ja" data-copy="common.japanese"></option><option value="en" lang="en" data-copy="common.english"></option></select>';
+}
 function renderStep(id) {
- if(id==='prepare')return '<div class="actions prepare-actions">'+button('必要なシートを準備','data-action="initialize"',true)+button('前の設定を再利用(JSON)','data-panel="settings"')+'</div>';
+ if(id==='prepare')return (state.data.canChooseSheetLanguage?sheetLanguagePicker():'')+
+  '<div class="actions prepare-actions">'+button('必要なシートを準備','data-action="initialize" data-copy="setting.prepareSheets"',true)+button('前の設定を再利用(JSON)','data-panel="settings"')+'</div>';
  if(id==='classes')return '<div class="card"><div class="stats">'+stat('クラス',count('classes'))+stat('選択中',count('selectedClasses'))+stat('生徒',count('students'))+'</div>'+actionRow('1　クラス一覧を取得','取得時にクラス名の数字順で整列します。','classes','取得・更新')+'<div class="action-row"><div><h3>2　対象クラスを選択</h3><p>シートの「同期対象(1)」に 1 を入力</p></div>'+sheetButton('classes','クラス一覧を開く')+'</div>'+actionRow('3　選んだクラスの生徒を取得',progressFor('students').detail||'','students','生徒を取得・更新')+'<p class="help">生徒はクラス別・出席番号順（空欄は名前順）で整列します。転退学者は生徒一覧の「除外(1)」に 1 を入力してください。再取得後も除外を保持し、送信・名前補完・成績出力の対象から外します。行を削除しただけの場合は、Classroomに登録が残っていると再取得で戻ります。</p><div class="actions">'+sheetButton('students','生徒一覧を確認')+button('選択状態を更新','data-command="refresh"')+'</div><p class="help">並べ替えは各シート上で行ってください。手編集後は「選択状態を更新」で管理画面へ反映します。生徒の再取得時はNoを連番で振り直します。</p></div>';
  if(id==='forms')return renderForms('prepare');
  if(id==='publish')return renderForms('publish');
@@ -1177,6 +1191,8 @@ function actionSummary(action){
 async function runAction(action){
  readCurrent();if(!requireSaved())return;
  let confirmation=false;const revision=state.data.revision;
+ if(action==='initialize'&&state.data.canChooseSheetLanguage)
+  confirmation={sheetLanguage:$('sheetLanguage').value,spreadsheetId:state.data.spreadsheetId};
  if(['send','clearEval','clearSend','clearErrors'].includes(action)){
   const actionRevision=state.data.actionRevisions&&state.data.actionRevisions[action];
   const accepted=await confirmAction(({send:'生徒への送信',clearEval:'評価データの削除',clearSend:'送信シートの削除',clearErrors:'エラーログの削除'})[action],actionSummary(action));
@@ -1269,7 +1285,11 @@ async function handleClick(event){
 function renderWebWelcome(){
  $('rail').hidden=true;$('workspace').classList.remove('setup-layout');
  document.querySelectorAll('[data-panel],[data-command]').forEach(b=>b.disabled=true);
- $('content').innerHTML='<section class="card operation-welcome"><div class="eyebrow">TURRET / START</div><h2 data-copy="setting.welcome">運用をはじめる</h2><p class="muted">この管理画面用のスプレッドシートを作成します。</p><label for="operationName">運用名</label><input id="operationName" placeholder="例：化学・1学期中間"><div class="actions">'+button('スプレッドシートを作成','data-form-command="create-operation"',true)+'</div><p class="help">既存のturretスプシがある場合は、そのメニューの「管理画面を開く」を先に実行してください。<br>独立GASから新規作成する場合は1プロジェクト1運用です。次期間は別GASへ5ファイルを配置し、設定JSONを再利用します。</p></section>';
+ $('content').innerHTML='<section class="card operation-welcome"><div class="eyebrow">TURRET / START</div>'+
+  '<h2 data-copy="setting.welcome"></h2><p class="muted" data-copy="setting.createIntro"></p>'+
+  '<label for="operationName" data-copy="setting.operationName"></label><input id="operationName" data-copy-placeholder="setting.operationExample">'+
+  sheetLanguagePicker()+'<div class="actions">'+button('','data-form-command="create-operation" data-copy="setting.createBook"',true)+'</div>'+
+  '<p class="help"><span data-copy="setting.existingBook"></span><br><span data-copy="setting.separateProject"></span></p></section>';
  globalThis.turretDisplay?.paint();
 }
 function defaultFormDraft(){
@@ -2576,9 +2596,9 @@ async function formCommand(action,id,registration){
   });return;
  }
  if(action==='create-operation'){
-  const name=$('operationName').value;if(!name.trim())return;
+  const name=$('operationName').value,language=$('sheetLanguage').value;if(!name.trim())return;
   if(!await confirmAction('運用を作成する',name+'\n新しいスプレッドシートを作成します。','作成する'))return;
-  await task(async()=>{state.bootstrap=await rpc('createWebOperation',name);document.querySelectorAll('[data-panel],[data-command]').forEach(b=>{b.disabled=false;delete b.dataset.wasDisabled;});await refresh(true);status('運用スプレッドシートを作成しました。','success');});return;
+  await task(async()=>{state.bootstrap=await rpc('createWebOperation',name,language);document.querySelectorAll('[data-panel],[data-command]').forEach(b=>{b.disabled=false;delete b.dataset.wasDisabled;});await refresh(true);status('運用スプレッドシートを作成しました。','success');});return;
  }
  readCurrent();if(!requireSaved())return;
  if(action==='copy-operation'){

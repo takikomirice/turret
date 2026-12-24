@@ -19,7 +19,12 @@ test('managed forms show intake stop while publication result is unknown',()=>{
 test('new console entrypoints retain explicit destructive confirmation',()=>{
  assert.match(html,/previewManagedFormAction/);assert.match(html,/runManagedFormAction/);
  assert.match(html,/preview\.fingerprint/);assert.match(html,/投稿ID：/);
- assert.match(html,/getWebConsoleBootstrap/);assert.match(html,/別GASへ5ファイル/);
+ assert.match(html,/getWebConsoleBootstrap/);
+ const {c}=adminEnvironment();
+ const copy=JSON.parse(c.appMessagesJson_('setting').match(/>(.*)<\/script>/)[1]);
+ assert.match(html,/data-copy="setting\.separateProject"/);
+ assert.match(copy.ja['setting.separateProject'],/別GASへ5ファイル/);
+ assert.match(copy.en['setting.separateProject'],/five files to another project/);
 });
 function model() {
   const context = vm.createContext({ console, structuredClone });

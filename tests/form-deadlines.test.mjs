@@ -129,10 +129,14 @@ test('資料照合は障害時5分、15分、60分と延長し、受付終了を
  for(const [delay,count] of [[5,2],[5,2],[10,3],[10,3]]){e.advance(delay*60000);e.fire();assert.equal(calls,count);}
  assert.equal(e.read().closeState,'closed');assert.equal(e.read().stage,'scheduled');
  assert.match(e.read().materialWarning,/60分/);
+ assert.equal(e.read().materialWarningCode,'MATERIAL_RETRY');
+ assert.equal(e.read().materialRetryMinutes,60);
  const snapshot={overview:{tabs:[],review:0,waiting:0,ungraded:0,publicationProblems:1}};
  assert.match(e.c.reminderMessage_(snapshot,[]).body,/予約/);
  e.posts.get(e.read().materialId).state='PUBLISHED';e.service.get=get;e.advance(50*60000);e.fire();
  assert.equal(e.read().stage,'published');assert.ok(!e.read().materialWarning);assert.equal(e.form.accepting,false);
+ assert.equal(e.read().materialWarningCode,undefined);
+ assert.equal(e.read().materialRetryMinutes,undefined);
 });
 
 for(const [stage,materialWarning] of [['deleted','資料が削除されたため予約確認を停止しました。'],['draft','資料の予約が解除されたため予約確認を停止しました。']])

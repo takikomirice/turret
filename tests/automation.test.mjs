@@ -49,6 +49,7 @@ function environment() {
     sendMessagesUnlocked_: worker('send'), remindUngradedAndErrorsUnlocked_: worker('reminder')
   });
   c.getAppSpreadsheet_ = () => c.SpreadsheetApp.getActiveSpreadsheet();
+  c.operationSchema_ = ss => { assert.equal(ss.getId(),'book'); return {names:{errors:'エラー'}}; };
   vm.runInContext(code, c);
   return { c, props, triggers, calls, faults, config, add, switchUser: value => { user = value; }, isLocked: () => locked,
     state: () => plain(c.getAutomationState()), start: (s = schedule, replace = false) => c.configureAutomation(s, c.getAutomationState().revision, replace),
