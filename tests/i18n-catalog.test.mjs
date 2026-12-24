@@ -106,6 +106,14 @@ test('台帳更新でも原稿の削除・未登録キーの参照は通らず�
   assert.doesNotThrow(()=>audit.inspectCopy(source,report.replace(/\r?\n/g,'\r\n')));
 });
 
+test('管理画面は辞書IDと日本語の既定文を照合し、別の文字列を除外しない',()=>{
+ const keys=new Set(audit.readRows(source['Code.gs']).map(([id])=>id));
+ const scan=fragment=>audit.extractCopy({...source,'Setting.html':'<script>'+fragment+'</script>'},keys).filter(r=>r.file==='Setting.html');
+ assert.throws(()=>scan('ui("setting.unknownKey","案内")'),/未登録/);
+ assert.throws(()=>scan('ui("setting.step.template","別の案内")'),/不一致/);
+ assert.deepEqual(scan('ui("setting.step.template","メッセージ");show("未登録の案内")').map(r=>r.text),['未登録の案内']);
+});
+
 test('分割した属性や埋め込みスクリプトから本文を抜き、式の長さによる行ずれを防ぐ',()=>{
   const entries=audit.extractCopy({
     'Setting.html':"<script>view='<a href=\"'+url+'\" target=\"_blank\">管理画面</a>'; field='\" placeholder=\"例：点数\">';</script>",

@@ -208,7 +208,7 @@ test('未判定の回答専用ブックを開いても通常のフォーム準�
   ss.insertSheet('Form responses 1').rows=[['Timestamp','Email Address'],['today',email]];
   c.getFormConsoleData();
   assert.deepEqual([...sheets.keys()],['Form responses 1']);
-  assert.throws(()=>c.withAppLock_(()=>c.initializeSheetsUnlocked_()),/空の.*接続/);
+  assert.throws(()=>c.withAppLock_(()=>c.initializeSheetsUnlocked_()),/\[TURRET:UNKNOWN_BOOK\].*空の.*自動.*接続されません/);
   assert.equal(sheets.size,1);
 });
 

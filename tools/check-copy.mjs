@@ -156,6 +156,8 @@ const visibleEnglish=/^(?:[A-Z][a-z]+(?:[ .!?][A-Za-z]+)*[.!?]?|[A-Za-z]+ [A-Za-
 
 export function extractCopy(source,keys) {
   const entries=new Map();
+  // 単独で実行する画面にも残す日本語の既定文は、登録済みIDと原文の両方を照合する。
+  const defaults=keys?new Map(readRows(source['Code.gs']).map(([id,ja])=>[id,ja])):null;
   for(const file of files) {
     const raw=source[file].replace(/\r\n/g,'\n');
     const code=file==='Code.gs'?raw.replace(catalog,s=>s.replace(/[^\n]/g,' ')):raw;
@@ -196,6 +198,16 @@ export function extractCopy(source,keys) {
         if(!japanese.test(text)&&!/[A-Za-z]/.test(text)) return;
         while(index<functions.length && functions[index].index<start) context=functions[index++][1];
         const before=js.slice(Math.max(0,start-110),start);
+        if(keys&&file==='Setting.html'){
+          if(/\bui\(\s*$/.test(before)&&!keys.has(text))
+            throw Error('未登録の辞書ID '+text+' '+file+':'+lineAt(base+start));
+          const fallback=before.match(/\bui\(\s*["']([\w.]+)["'],\s*$/);
+          if(fallback&&js[start]==='"'){
+            if(defaults.get(fallback[1])!==JSON.parse(js.slice(start,end)))
+              throw Error('日本語の既定文が辞書と不一致 '+fallback[1]+' '+file+':'+lineAt(base+start));
+            return;
+          }
+        }
         if(keys && /\btext_\(\s*[^,()]+,\s*$/.test(before) && !keys.has(text))
           throw Error('未登録の辞書ID '+text+' '+file+':'+lineAt(base+start));
         if(/(?:Logger\.log|console\.\w+)\(\s*$/.test(before)) return;
