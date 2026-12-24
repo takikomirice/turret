@@ -695,21 +695,24 @@ function authorizeFormIntegration() {
   return { authorized: true };
 }
 
-function managedSheet_(create, ss = getAppSpreadsheet_()) {
-  let sheet = ss.getSheetByName(MANAGED_FORM_SHEET_);
-  const legacy=ss.getSheetByName('フォーム管理');
+function managedSheet_(create, ss = getAppSpreadsheet_(),schema) {
+  const initializing=!!schema;
+  schema=schema||sheetSchema_('ja');
+  const name=schema.names.system,headers=schema.headers.system;
+  let sheet = ss.getSheetByName(name);
+  const legacy=schema.language==='ja'&&ss.getSheetByName('フォーム管理');
   if(sheet && legacy)throw new Error('システム管理とフォーム管理が両方あります。自動統合はできません。内容を確認してください。');
   if(!sheet && legacy) {
     if(legacy.getLastColumn()!==3 || JSON.stringify(legacy.getRange(1,1,1,3).getDisplayValues()[0])!==JSON.stringify(MANAGED_FORM_HEADERS_))throw new Error('フォーム管理シートの構成が異なります。');
     // 読み取りでは旧名も受理。共通ロックを持つ保存・初期化時に改名する。
-    sheet=legacy;if(create)sheet.setName(MANAGED_FORM_SHEET_);
+    sheet=legacy;if(create)sheet.setName(name);
   }
-  if (!sheet && create) {
-    sheet = ss.insertSheet(MANAGED_FORM_SHEET_);
-    sheet.getRange(1, 1, 1, 3).setValues([MANAGED_FORM_HEADERS_]);
+  if (create && (!sheet || initializing&&!sheet.getLastRow())) {
+    if(!sheet)sheet = ss.insertSheet(name);
+    sheet.getRange(1, 1, 1, 3).setValues([headers]);
     sheet.setFrozenRows(1);
   }
-  if (sheet && (sheet.getLastColumn() !== 3 || JSON.stringify(sheet.getRange(1, 1, 1, 3).getDisplayValues()[0]) !== JSON.stringify(MANAGED_FORM_HEADERS_))) {
+  if (sheet && (sheet.getLastColumn() !== 3 || JSON.stringify(sheet.getRange(1, 1, 1, 3).getDisplayValues()[0]) !== JSON.stringify(headers))) {
     throw new Error('システム管理シートの構成が異なります。既存データは変更していません。');
   }
   return sheet;
@@ -3113,6 +3116,11 @@ function buildWebConsoleBootstrap_(active) {
 }
 
 function createWebOperation(name) {
+  return createWebOperation_(name,'ja');
+}
+
+function createWebOperation_(name,language) {
+  sheetSchema_(language);
   return withAppLock_(function() {
     if (SpreadsheetApp.getActiveSpreadsheet() || PropertiesService.getScriptProperties().getProperty('TURRET_WEB_TARGET')) {
       throw new Error('既存の運用に接続済みです。別の運用は別のGASプロジェクトで作成してください。');
@@ -3127,7 +3135,7 @@ function createWebOperation(name) {
     props.setProperty('TURRET_WEB_TARGET', ss.getId());
     ss.setSpreadsheetTimeZone('Asia/Tokyo');
     props.deleteProperty('TURRET_WEB_CREATING');
-    initializeSheetsUnlocked_();
+    initializeSheetsUnlocked_(language,ss.getId());
     return getWebConsoleBootstrap();
   });
 }

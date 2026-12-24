@@ -45,19 +45,174 @@ const MAPPING_SHEET_HEADERS = ['元SS_ID', '元スプシ名', '元シート名',
 const SEND_REVIEW_STATUS = '送信確認待ち';
 const SCORING_MANAGEMENT_HEADER = '管理';
 
-// === 独立した採点画面で使用できる対象 ===
-function internalSheetKind_(name) {
-  if (['採点テンプレ', '_templates', '_rules', '_scoring_decisions', '_scoring_saves'].includes(name)) return 'scoring';
-  return ['クラス一覧', STUDENT_SHEET_NAME, INPUT_SETTINGS_SHEET_NAME, CONFIG_SHEET_NAME,
-    SETTINGS_SHEET_NAME, EVAL_SHEET_NAME, SEND_SHEET_NAME, ERROR_SHEET_NAME, MAPPING_SHEET_NAME,
-    'フォーム管理', 'システム管理'].includes(name) ? 'operation' : '';
+/** 固定語彙は言語別に共有する。どの言語を使うかは対象ブックごとに決める。 */
+function buildSheetSchema_(language) {
+  function label(name,index){
+    const key='sheet.'+name;
+    return text_(language,key,{index});
+  }
+  const list=(...keys)=>keys.map(key=>label(key));
+  const numbered=(key,n)=>Array.from({length:n},(_,i)=>label(key,i+1));
+  const names={
+    classes:label('classes'), students:label('students'), mapping:label('mapping'),
+    templates:label('templates'), send:label('feedbackPosts'), errors:label('errors'),
+    system:label('system'), evaluation:label('evaluation')
+  };
+  const source=list('sourceId','sourceName','sourceRow');
+  const headers={
+    classes:list('className','courseId','sync'),
+    students:['No',...list('email','number','name','className','courseId'),'studentId',label('exclude')],
+    mapping:[...list('sourceId','sourceBook','sourceName','className'),'courseId',label('note')],
+    templates:[label('templateName'),...numbered('slot',5),...numbered('output',3),...numbered('visible',3),label('enabled')],
+    send:[...source,'No',...list('email','name','className','courseId'),'studentId',label('postingStatus')],
+    errors:list('time','tab','row','email','postingStatus','errorType','errorMessage'),
+    system:[label('kind'),'ID',label('content')],
+    evaluation:[...source,...list('email','name','process')]
+  };
+  const status={
+    empty:'',notPosted:label('notPosted'),posted:label('posted'),unconfirmed:text_(language,'common.postingUnconfirmed'),
+    error:label('error'),waiting:label('waiting'),review:label('review'),prepared:label('prepared'),failed:label('failed')
+  };
+  const templateNotes=[label('templateNote'),...numbered('slotNote',5),...numbered('outputNote',3),...numbered('visibleNote',3),label('enabledNote')];
+  Object.values(headers).forEach(Object.freeze);
+  return Object.freeze({language,names:Object.freeze(names),headers:Object.freeze(headers),status:Object.freeze(status),
+    templateNotes:Object.freeze(templateNotes),replyBody:label('body'),management:label('management')});
 }
-function scoringIsInternalSheet_(name) { return !!internalSheetKind_(name); }
+
+function sheetSchema_(language) {
+  if(language!=='ja'&&language!=='en')throw new Error('INVALID_SHEET_LANGUAGE');
+  return SHEET_SCHEMAS_[language];
+}
+
+function sheetDefinitions_() {
+  const definitions=new Map();
+  for(const schema of Object.values(SHEET_SCHEMAS_)) {
+    for(const [key,name] of Object.entries(schema.names)) definitions.set(name,{schema,key});
+  }
+  const schema=sheetSchema_('ja');
+  definitions.set(text_('ja','sheet.oldSystem'),{schema,key:'legacySystem'});
+  definitions.set(CONFIG_SHEET_NAME,{schema,key:'config'});
+  definitions.set(INPUT_SETTINGS_SHEET_NAME,{schema,key:'input'});
+  definitions.set(SETTINGS_SHEET_NAME,{schema,key:'display'});
+  return definitions;
+}
+
+function sheetHeaderMatches_(sheet,definition) {
+  const {schema,key}=definition;
+  if(sheet.getFormUrl?.())return false;
+  const width=sheet.getLastColumn();
+  if(!width||!sheet.getLastRow())return false;
+  const settings=key==='input'||key==='display';
+  if(settings&&(width<2||width>3))return false;
+  const range=sheet.getRange(1,1,settings?sheet.getLastRow():1,width);
+  if(range.getFormulas?.().some(row=>row.some(Boolean)))return false;
+  const rows=range.getDisplayValues(),row=rows[0];
+  if(key==='config') {
+    if(width!==1||sheet.getLastRow()!==1)return false;
+    try {
+      const config=parseStoredConfig_(row[0]);
+      return !!config&&Array.isArray(config.fields)&&typeof config.messageTemplate==='string';
+    }catch(error){return false;}
+  }
+  if(settings) {
+    // 自動生成された旧表示シートには、注意書きと空行に続いて見出しがある版もある。
+    const header=key==='display'&&row[0]&&!row.slice(1).some(Boolean)&&rows[1]?.every(v=>!v)?rows[2]:row;
+    if(header?.[0]!=='KEY'||header[1]!=='VALUE'||!(width===2||width===3&&header[2]==='NOTE'))return false;
+    return key==='display'||rows.slice(1).every(r=>!r.some(Boolean)||['REMINDER_TO','FORM_SHEET_PREFIX','FORM_SS'].includes(r[0]));
+  }
+  const matches=expected=>expected.every((value,i)=>value===row[i]);
+  if(key==='students'&&schema.language==='ja'&&[LEGACY_STUDENT_SHEET_HEADERS,NUMBERED_STUDENT_SHEET_HEADERS]
+    .some(headers=>width===headers.length&&matches(headers)))return true;
+  const expected=schema.headers[key==='legacySystem'?'system':key];
+  return matches(expected)&&(width===expected.length||key==='send'||key==='evaluation');
+}
+
+function sheetLanguageConflict_(names) {
+  throw new Error(text_('ja','sheet.conflict',{names:names.join(' / ')}));
+}
+
+/** 読取専用。初期化は書込ロック内でもう一度調べ、別ブックの推定値を持ち込まない。 */
+function inspectSheetLanguage_(ss) {
+  const property='TURRET_SHEET_LANG_'+ss.getId();
+  const saved=PropertiesService.getScriptProperties().getProperty(property);
+  const sheets=ss.getSheets(),candidates=[],languages=new Set();
+  let conflict=saved!==null&&saved!=='ja'&&saved!=='en';
+  if(saved)languages.add(saved);
+  const kinds=new Set();
+  for(const sheet of sheets) {
+    const name=sheet.getName(),definition=SHEET_DEFINITIONS_.get(name);
+    if(!definition)continue;
+    const {schema,key}=definition;
+    candidates.push(name);
+    // 見出し作成前に中断したタブを、保存済みの同一言語の場合だけ再開する。
+    if(!sheet.getLastRow()&&saved===schema.language&&schema.names[key]&&!sheet.getFormUrl?.())continue;
+    // 旧3タブが一式あり、他の2タブで設定を検証できた場合の1セル表示用タブ。
+    const oldDisplay=key==='display'&&sheet.getLastRow()===1&&sheet.getLastColumn()===1&&
+      !!ss.getSheetByName(INPUT_SETTINGS_SHEET_NAME)&&!!ss.getSheetByName(CONFIG_SHEET_NAME)&&!sheet.getFormUrl?.()&&
+      !sheet.getRange(1,1).getFormulas()[0][0];
+    if(!oldDisplay&&!sheetHeaderMatches_(sheet,definition))conflict=true;
+    languages.add(schema.language);
+    kinds.add(key);
+  }
+  if(conflict||languages.size>1||kinds.has('legacySystem')&&ss.getSheetByName(sheetSchema_('ja').names.system))
+    sheetLanguageConflict_(candidates.concat(saved?[saved]:[]));
+  return {property,saved,language:saved||languages.values().next().value||null,sheets};
+}
+
+function sheetLanguage_(ss) {
+  return inspectSheetLanguage_(ss).language;
+}
+
+function initializeSheetSchema_(ss,requested) {
+  const state=inspectSheetLanguage_(ss);
+  if(requested!==undefined&&requested!=='ja'&&requested!=='en')sheetLanguageConflict_([String(requested)]);
+  if(state.language&&requested&&requested!==state.language)sheetLanguageConflict_([state.language,requested]);
+  if(!state.language&&state.sheets.some(sheet=>sheet.getLastRow()>0))throw new Error(text_('ja','sheet.unknown'));
+  const schema=sheetSchema_(state.language||requested||'ja');
+  const props=PropertiesService.getScriptProperties();
+  const savedConfig=props.getProperty('APP_CONFIG');
+  // 旧表示だけが残っている場合、初期値で置き換えると元設定の手掛かりが消える。
+  if(!savedConfig&&ss.getSheetByName(SETTINGS_SHEET_NAME)&&!ss.getSheetByName(CONFIG_SHEET_NAME))
+    throw new Error(text_('ja','sheet.recoverConfig'));
+  const send=ss.getSheetByName(schema.names.send);
+  const config=getConfig_(ss);
+  if(props.getProperty('APP_CONFIG_STORAGE')==='properties-v1'&&props.getProperty('APP_CONFIG_PARSE_ERROR')==='1')
+    throw new Error(text_('ja','sheet.recoverConfig'));
+  // 先に管理画面を開いて保存された初期値と未設定の場合だけ、新規英語ブックの本文列を補う。
+  const useEnglishDefault=schema.language==='en'&&(!savedConfig||
+    savedConfig===props.getProperty('APP_CONFIG_BACKUP')&&savedConfig===JSON.stringify(normalizeAppConfig_(buildDefaultConfig_())));
+  if(useEnglishDefault)config.replyBodyHeader=schema.replyBody;
+  // 設定依存の列も既存履歴や未設定の複製に合わせて検査し、他のタブを作る前に止める。
+  if(send?.getLastRow()&&(send.getLastRow()>1||!state.saved)) {
+    const headers=getConfiguredSendHeaders_(config,schema);
+    if(send.getLastColumn()!==headers.length||!hasMatchingHeaders_(send,headers))sheetLanguageConflict_([schema.names.send]);
+  }
+  if(!state.saved) {
+    props.setProperty(state.property,schema.language);
+    if(props.getProperty(state.property)!==schema.language)throw new Error(text_('ja','sheet.languageSave'));
+  }
+  if(useEnglishDefault)saveConfig_(config);
+  return schema;
+}
+
+// === 独立した採点画面で使用できる対象 ===
+function internalSheetKind_(name,sheet,read) {
+  if (['_templates', '_rules', '_scoring_decisions', '_scoring_saves'].includes(name)) return 'scoring';
+  const definition=SHEET_DEFINITIONS_.get(name);
+  if(!definition)return '';
+  // 同名・同じシートIDの別ブックと混同しないよう、今回列挙したシート自体をキーにする。
+  if(sheet&&read?.sheetKinds?.has(sheet))return read.sheetKinds.get(sheet);
+  let kind=definition.key==='templates'?'scoring':'operation';
+  if(sheet&&sheet.getLastRow()&&!sheetHeaderMatches_(sheet,definition))kind='';
+  if(sheet&&read?.sheetKinds)read.sheetKinds.set(sheet,kind);
+  return kind;
+}
+function scoringIsInternalSheet_(name,sheet,read) { return !!internalSheetKind_(name,sheet,read); }
 
 /** キャッシュはこの実行中だけ使う。次のリクエストでは新しい回答と設定を読み取る。 */
 function scoringReadContext_(books,managed) {
   const operation=getAppSpreadsheet_();
-  return {operation:operation,app:getConfig_(operation),books:books || new Map(),sheetLists:new Map(),snapshots:new Map(),targets:null,
+  return {operation:operation,app:getConfig_(operation),books:books || new Map(),sheetLists:new Map(),sheetKinds:new Map(),snapshots:new Map(),targets:null,
     managed:managed || (typeof getManagedRecords_==='function' ? getManagedRecords_(operation) : [])};
 }
 function scoringBook_(read,id) {
@@ -97,7 +252,7 @@ function managedResponseTabs_(read) {
 
 function isReturnSheet_(read,id,sheet,prefixes) {
   const name = sheet.getName();
-  if (isManagedInternalSheet_(name,id,read.operation)) return false;
+  if (isManagedInternalSheet_(name,id,read.operation,sheet,read)) return false;
   if (read.operation.getId && id === read.operation.getId() && managedResponseTabs_(read).size) {
     const tabs=managedResponseTabs_(read);
     if (tabs.has(String(sheet.getSheetId()))) return true;
@@ -124,7 +279,7 @@ function getScoringTargets_(books,read) {
     const book=scoringBook_(read,id),bookName=book.getName();
     scoringSheets_(read,id).forEach(function(sheet) {
       const name = sheet.getName();
-      if (scoringIsInternalSheet_(name)) return;
+      if (scoringIsInternalSheet_(name,sheet,read)) return;
       const record = id === operation.getId() && records.get(String(sheet.getSheetId()));
       const returnEnabled = (config.formSources || []).some(function(s) { return s.id === id; }) && isReturnSheet_(read,id,sheet,config.formSheetNamePrefix);
       if (!returnEnabled && !record) return;
@@ -149,7 +304,7 @@ function resolveScoringTarget_(target,read) {
   if (!found) throw new Error('登録された採点対象ではありません。対象一覧を読み直してください。');
   const book=scoringBook_(read,found.spreadsheetId);
   const sheet=scoringSheets_(read,found.spreadsheetId).find(function(s) { return String(s.getSheetId()) === String(found.sheetId); });
-  if (!sheet || scoringIsInternalSheet_(sheet.getName())) throw new Error('採点対象が変更されました。一覧を読み直してください。');
+  if (!sheet || scoringIsInternalSheet_(sheet.getName(),sheet,read)) throw new Error('採点対象が変更されました。一覧を読み直してください。');
   return {target:found,book:book,sheet:sheet};
 }
 
@@ -483,15 +638,11 @@ function scoringImportConfig(payload) {
 function scoringRestoreLatestConfigBackup() { assertWebOperator_(); return withAppLock_(scoringLegacyApiRestoreLatestConfigBackup_); }
 
 // ルールは13列の表、入力制限は運用ブックとテンプレート名ごとの内部設定に保存する。
-function scoringTemplateHeaders_() {
-  return ['テンプレート名','枠1','枠2','枠3','枠4','枠5','出力1','出力2','出力3','出力1を表示','出力2を表示','出力3を表示','使用する'];
+function scoringTemplateHeaders_(schema=sheetSchema_('ja')) {
+  return schema.headers.templates.slice();
 }
-function scoringTemplateHeaderNotes_() {
-  return ['同じ名前の行が1つのテンプレートです。名前変更・複製は編集画面で行うと入力制限も引き継ぎます。']
-    .concat([1,2,3,4,5].map(function(i){return '枠'+i+'の条件。空欄は条件なし。数値の一致、>、>=、<、<= が使えます。各枠をすべて満たす行が一致します。点数未入力は0と区別し、数値条件には一致しません。入力制限は編集画面で設定します。';}))
-    .concat([1,2,3].map(function(i){return '出力'+i+'の文言。上から最初に一致する空欄でない文言を採用します。空欄ならその出力だけ次の行へ進み、0は文言として出力します。該当なしは空欄です。{枠1}〜{枠5}、{合計}が使えます。';}))
-    .concat([1,2,3].map(function(i){return '出力'+i+'を採点画面の条件一覧に表示するか。空欄・1・はいは表示、0・いいえは非表示。非表示でも出力の生成と保存は行います。';}))
-    .concat(['この行を使うか。空欄・1・はいは使用、0・いいえは不使用。不使用の行は採点に使いません。']);
+function scoringTemplateHeaderNotes_(schema=sheetSchema_('ja')) {
+  return schema.templateNotes.slice();
 }
 function scoringTemplateOldFormatError_() {
   return new Error('採点テンプレは旧形式、またはヘッダ構成が異なります。元のシートと設定JSONをバックアップした後、採点テンプレシートを別名で保管し、新しい13列の表を作り直してください。旧パックはバージョン2の形式で作り直してください。自動変換は行いません。');
@@ -567,28 +718,28 @@ function scoringNormalizeTemplates_(templates) {
   });
 }
 // 連結文字の衝突を避けるため、ブックIDと名前をそれぞれJSON化してハッシュにする。
-function scoringTemplatePolicyPrefix_() {return 'TURRET_TEMPLATE_POLICY_V2_'+scoringDigest_(getAppSpreadsheet_().getId())+'_';}
-function scoringTemplatePolicyKey_(name) {return scoringTemplatePolicyPrefix_()+scoringDigest_(name);}
-function scoringTemplateRecoveryKey_() {return 'TURRET_TEMPLATE_RECOVERY_V2_'+scoringDigest_(getAppSpreadsheet_().getId());}
-function scoringTemplatePolicySnapshot_() {
-  const prefix=scoringTemplatePolicyPrefix_(),all=PropertiesService.getScriptProperties().getProperties(),values={};
+function scoringTemplatePolicyPrefix_(ss=getAppSpreadsheet_()) {return 'TURRET_TEMPLATE_POLICY_V2_'+scoringDigest_(ss.getId())+'_';}
+function scoringTemplatePolicyKey_(name,prefix=scoringTemplatePolicyPrefix_()) {return prefix+scoringDigest_(name);}
+function scoringTemplateRecoveryKey_(ss=getAppSpreadsheet_()) {return 'TURRET_TEMPLATE_RECOVERY_V2_'+scoringDigest_(ss.getId());}
+function scoringTemplatePolicySnapshot_(prefix=scoringTemplatePolicyPrefix_()) {
+  const all=PropertiesService.getScriptProperties().getProperties(),values={};
   Object.keys(all).filter(function(k){return k.indexOf(prefix)===0;}).sort().forEach(function(k){values[k]=all[k];});
   return values;
 }
-function scoringReadTemplatePolicies_(raw,names) {
+function scoringReadTemplatePolicies_(raw,names,prefix=scoringTemplatePolicyPrefix_()) {
   const policies=new Map();
   Object.keys(raw).forEach(function(key){
     let record;try{record=JSON.parse(raw[key]);}catch(e){throw new Error('採点テンプレの入力制限を読み取れません。設定JSONと内部設定を確認してください。');}
-    if(!record || typeof record.name!=='string' || !Array.isArray(record.scorePolicy) || key!==scoringTemplatePolicyKey_(record.name))throw new Error('採点テンプレの入力制限と名前が一致しません。設定JSONと内部設定を確認してください。');
+    if(!record || typeof record.name!=='string' || !Array.isArray(record.scorePolicy) || key!==scoringTemplatePolicyKey_(record.name,prefix))throw new Error('採点テンプレの入力制限と名前が一致しません。設定JSONと内部設定を確認してください。');
     const policy=scoringNormalizeScorePolicy_(record.scorePolicy,record.name);
     if(!names.has(record.name) && policy.some(function(p){return p.mode==='list';}))throw new Error('入力制限があるテンプレート「'+record.name+'」がシートにありません。シートで改名・削除した場合は元の名前に戻し、編集画面で名前変更・削除してください。入力制限を別の名前へ自動で引き継ぐことはできません。');
     if(names.has(record.name))policies.set(record.name,policy);
   });
   return policies;
 }
-function scoringReadTemplateTable_(allowInProgress) {
-  const ss=getAppSpreadsheet_(),sheet=ss.getSheetByName('採点テンプレ'),headers=scoringTemplateHeaders_();
-  const recovery=PropertiesService.getScriptProperties().getProperty(scoringTemplateRecoveryKey_());
+function scoringReadTemplateTable_(allowInProgress,schema=sheetSchema_('ja'),ss=getAppSpreadsheet_()) {
+  const sheet=ss.getSheetByName(schema.names.templates),headers=schema.headers.templates;
+  const recovery=PropertiesService.getScriptProperties().getProperty(scoringTemplateRecoveryKey_(ss));
   if(recovery && allowInProgress!==true)throw new Error('採点テンプレの保存処理中、または保存からの復旧が未完了です。シートと入力制限を設定JSONから確認し、復旧してから再開してください。'+recovery);
   const rawValues=sheet && sheet.getLastRow()?sheet.getRange(1,1,sheet.getLastRow(),Math.max(headers.length,sheet.getLastColumn())).getDisplayValues():[];
   if(rawValues.length && (rawValues[0].slice(0,13).join('\t')!==headers.join('\t') || rawValues.some(function(r){return r.slice(13).some(function(v){return String(v).trim()!=='';});})))throw scoringTemplateOldFormatError_();
@@ -599,30 +750,33 @@ function scoringReadTemplateTable_(allowInProgress) {
     if(!byName.has(name)){const t={name:name,rules:[]};byName.set(name,t);templates.push(t);}
     if(row.slice(1,9).some(function(v){return v!=='';}))byName.get(name).rules.push({conditions:row.slice(1,6),outputs:row.slice(6,9),outputVisible:row.slice(9,12),enabled:row[12],sheetRow:index+2});
   });
-  const rawPolicies=scoringTemplatePolicySnapshot_(),policies=scoringReadTemplatePolicies_(rawPolicies,new Set(byName.keys()));
+  const prefix=scoringTemplatePolicyPrefix_(ss),rawPolicies=scoringTemplatePolicySnapshot_(prefix);
+  const policies=scoringReadTemplatePolicies_(rawPolicies,new Set(byName.keys()),prefix);
   templates.forEach(function(t){t.scorePolicy=policies.get(t.name);});
   return {templates:scoringNormalizeTemplates_(templates),revision:scoringDigest_([ss.getId(),values,rawPolicies]),url:'https://docs.google.com/spreadsheets/d/'+ss.getId()+'/edit'+(sheet?'#gid='+sheet.getSheetId():'')};
 }
-function scoringEnsureTemplateTable_(allowInProgress) {
+function scoringEnsureTemplateTable_(allowInProgress,schema=sheetSchema_('ja'),ss=getAppSpreadsheet_()) {
   // 既存の旧形式を変更しない。初期化にも読込みと同じ安全検査を適用する。
-  scoringReadTemplateTable_(allowInProgress);
-  const ss=getAppSpreadsheet_();let sheet=ss.getSheetByName('採点テンプレ');
-  if(!sheet)sheet=ss.insertSheet('採点テンプレ');
+  scoringReadTemplateTable_(allowInProgress,schema,ss);
+  let sheet=ss.getSheetByName(schema.names.templates);
+  if(!sheet)sheet=ss.insertSheet(schema.names.templates);
   if(sheet.getMaxColumns()<13)sheet.insertColumnsAfter(sheet.getMaxColumns(),13-sheet.getMaxColumns());
   if(!sheet.getLastRow()){
     sheet.getRange(1,1,sheet.getMaxRows(),13).setNumberFormat('@');
-    sheet.getRange(1,1,1,13).setValues([scoringTemplateHeaders_()]).setFontWeight('bold').setBackground('#e7f0ea');sheet.setFrozenRows(1);
+    sheet.getRange(1,1,1,13).setValues([schema.headers.templates]).setFontWeight('bold').setBackground('#e7f0ea');sheet.setFrozenRows(1);
     sheet.setColumnWidths(1,1,180);sheet.setColumnWidths(2,5,80);sheet.setColumnWidths(7,3,240);sheet.setColumnWidths(10,4,125);
     sheet.getRange(1,1,sheet.getMaxRows(),13).setWrap(true);
   }
-  sheet.getRange(1,1,1,13).setNotes([scoringTemplateHeaderNotes_()]);
+  const header=sheet.getRange(1,1,1,13);
+  const notes=header.getNotes()[0];
+  if(notes.some(note=>!note))header.setNotes([schema.templateNotes.map((note,i)=>notes[i]||note)]);
   return sheet;
 }
 function scoringGetTemplateTable() {assertWebOperator_();return withAppLock_(scoringReadTemplateTable_);}
 function scoringTemplatePolicyValues_(templates) {
   const values={},props=PropertiesService.getScriptProperties(),all=props.getProperties(),prefix=scoringTemplatePolicyPrefix_();
   templates.forEach(function(t){
-    const key=scoringTemplatePolicyKey_(t.name),value=JSON.stringify({name:t.name,scorePolicy:t.scorePolicy});
+    const key=scoringTemplatePolicyKey_(t.name,prefix),value=JSON.stringify({name:t.name,scorePolicy:t.scorePolicy});
     if(utf8ByteLength_(value)>8000)throw new Error(t.name+': 入力制限は8,000バイト以内にしてください。');
     values[key]=value;
   });
@@ -1011,8 +1165,8 @@ function scoringWriteDecision_(group,accepted,read,revision) {
 }
 
 /** 旧記録は全件の移行先と読み戻しを確認してから削除する。移行途中は旧記録も読み続ける。 */
-function scoringMigrateLegacyRecords_() {
-  const saves=scoringReadRecords_('_scoring_saves'),decisions=scoringReadRecords_('_scoring_decisions');
+function scoringMigrateLegacyRecords_(ss=getAppSpreadsheet_()) {
+  const saves=scoringReadRecords_('_scoring_saves',ss),decisions=scoringReadRecords_('_scoring_decisions',ss);
   if(!saves.sheet && !decisions.sheet)return;
   const read=scoringReadContext_(),index=scoringBuildReviewIndex_(null,{read:read,summary:true}),byTarget=new Map();
   saves.records.forEach(function(record,key){
@@ -1045,8 +1199,8 @@ function scoringMigrateLegacyRecords_() {
     scoringWriteDecision_(Object.assign({},group,{fingerprint:decision.fingerprint}),decision.accepted,read,revision);
   });
   // 削除の一部が失敗しても、管理列の新しい状態を優先して再開できる。
-  if(saves.sheet)getAppSpreadsheet_().deleteSheet(saves.sheet);
-  if(decisions.sheet)getAppSpreadsheet_().deleteSheet(decisions.sheet);
+  if(saves.sheet)ss.deleteSheet(saves.sheet);
+  if(decisions.sheet)ss.deleteSheet(decisions.sheet);
 }
 function scoringResponseKey_(target,row) {return JSON.stringify([target.spreadsheetId,Number(target.sheetId),Number(row)]);}
 function scoringDigest_(value) {
@@ -1382,17 +1536,23 @@ function initializeSheets() {
   safeAlert_('シートを作成しました（クラス一覧・生徒一覧・採点テンプレ・対応表・送信シート・エラー・システム管理）');
 }
 
-function initializeSheetsUnlocked_() {
-  ensureSheet_('クラス一覧', ['クラス名', 'コースID', '同期対象(1)']);
-  ensureStudentSheetForSync_();
-  migrateConfigStorageUnlocked_();
-  scoringEnsureTemplateTable_();
-  ensureSheet_(MAPPING_SHEET_NAME, MAPPING_SHEET_HEADERS);
+function initializeSheetsUnlocked_(requested,expectedId) {
+  const ss=getAppSpreadsheet_();
+  if(expectedId!==undefined&&ss.getId()!==expectedId)sheetLanguageConflict_([expectedId,ss.getId()]);
+  const schema=initializeSheetSchema_(ss,requested);
+  const {names,headers}=schema;
+  ensureSheet_(names.classes,headers.classes,ss);
+  if(schema.language==='ja')ensureStudentSheetForSync_(ss);
+  else ensureSheet_(names.students,headers.students,ss);
+  migrateConfigStorageUnlocked_(schema,ss);
+  scoringEnsureTemplateTable_(false,schema,ss);
+  ensureSheet_(names.mapping,headers.mapping,ss);
   // 初期設定前も固定列で作成できる。既存の送信データは消さない。
-  ensureSendSheet_(getConfig_());
-  ensureErrorSheet_();
-  managedSheet_(true);
-  scoringMigrateLegacyRecords_();
+  ensureSendSheet_(getConfig_(ss),schema,ss);
+  ensureSheet_(names.errors,headers.errors,ss);
+  managedSheet_(true,ss,schema);
+  scoringMigrateLegacyRecords_(ss);
+  return schema;
 }
 
 function openSettingsDialog() {
@@ -1625,8 +1785,7 @@ function scoreToGrade(v) {
   }
 }
 
-function ensureSheet_(name, headers) {
-  const ss = getAppSpreadsheet_();
+function ensureSheet_(name, headers, ss = getAppSpreadsheet_()) {
   let sheet = ss.getSheetByName(name);
   if (!sheet) {
     sheet = ss.insertSheet(name);
@@ -1645,7 +1804,8 @@ function ensureSheet_(name, headers) {
     sheet.setFrozenRows(1);
   }
 
-  if (name==='クラス一覧' || name===STUDENT_SHEET_NAME) ensureRosterFilter_(sheet,headers.length);
+  const key=SHEET_DEFINITIONS_.get(name)?.key;
+  if (key==='classes'||key==='students')ensureRosterFilter_(sheet,headers.length);
   return sheet;
 }
 
@@ -1903,9 +2063,9 @@ function sheetMatchesPrefixes_(sheetName, prefixes) {
   return active.some(function(p) { return sheetName.indexOf(p) === 0; });
 }
 
-function isManagedInternalSheet_(name, sourceId, operation) {
-  const kind=internalSheetKind_(name);
-  if (kind==='scoring') return true;
+function isManagedInternalSheet_(name, sourceId, operation, sheet, read) {
+  const kind=internalSheetKind_(name,sheet,read);
+  if (kind==='scoring'||kind==='operation'&&sheet?.getLastRow()) return true;
   const ss=operation || getAppSpreadsheet_();
   if(typeof ss.getId!=='function'||sourceId!==ss.getId())return false;
   return kind==='operation';
@@ -2209,29 +2369,33 @@ function extractSpreadsheetId_(value) {
 }
 
 /** アプリ共通ロック中にだけ呼ぶ。旧タブを削除する前に保存と読み戻し確認を行う。 */
-function migrateConfigStorageUnlocked_() {
+function migrateConfigStorageUnlocked_(schema,ss=getAppSpreadsheet_()) {
   const props = PropertiesService.getScriptProperties();
+  // 他の2タブを判定に使う表示用タブから先に削除し、途中で失敗しても再開できるようにする。
+  const names = [SETTINGS_SHEET_NAME, CONFIG_SHEET_NAME, INPUT_SETTINGS_SHEET_NAME];
+  const obsolete = props.getProperty('APP_CONFIG_SHEETS_RETIRED')==='1'?[]:
+    names.map(function(name) { return ss.getSheetByName(name); }).filter(Boolean);
+  // 管理画面を初めて開いた際の自動移行でも、同名の一般タブを削除しない。
+  if(obsolete.length&&!schema)initializeSheetSchema_(ss);
   if (props.getProperty('APP_CONFIG_STORAGE') !== 'properties-v1') {
-    const config = getConfig_();
+    const config = getConfig_(ss);
     validateConfigDraft_(config);
     saveConfig_(config);
   }
   if (props.getProperty('APP_CONFIG_SHEETS_RETIRED') === '1') return;
   // 復旧または読み戻し確認が未完了なら、旧保存先を削除しない。
-  const config = getConfig_();
+  const config = getConfig_(ss);
   validateConfigDraft_(config);
   if (props.getProperty('APP_CONFIG_PARSE_ERROR') === '1' ||
       props.getProperty('APP_CONFIG') !== props.getProperty('APP_CONFIG_BACKUP')) {
     throw new Error('内部設定の保存確認ができないため、旧設定シートを保持しています。');
   }
-  const ss = getAppSpreadsheet_();
-  const names = [CONFIG_SHEET_NAME, INPUT_SETTINGS_SHEET_NAME, SETTINGS_SHEET_NAME];
-  const obsolete = names.map(function(name) { return ss.getSheetByName(name); }).filter(Boolean);
   if (obsolete.length) {
     // スプレッドシートには表示可能なタブが最低1枚必要。無関係なデータはすべて残す。
     let visible = ss.getSheets().find(function(sheet) { return names.indexOf(sheet.getName()) < 0 && !sheet.isSheetHidden(); });
     if (!visible) {
-      visible = ss.getSheetByName('クラス一覧') || ensureSheet_('クラス一覧', ['クラス名', 'コースID', '同期対象(1)']);
+      const {names,headers}=sheetSchema_('ja');
+      visible = ss.getSheetByName(names.classes) || ensureSheet_(names.classes,headers.classes,ss);
       visible.showSheet();
     }
     obsolete.forEach(function(sheet) { ss.deleteSheet(sheet); });
@@ -2434,16 +2598,16 @@ function getConfig_(operation) {
   return loadConfig_(operation);
 }
 
-function getConfiguredEvalHeaders_(config) {
-  const headers = EVAL_BASE_HEADERS.slice();
+function getConfiguredEvalHeaders_(config,schema=sheetSchema_('ja')) {
+  const headers = schema.headers.evaluation.slice();
   config.fields.forEach(function(field) {
     headers.push(getFieldEvalHeader_(field));
   });
   return uniqueHeaders_(headers);
 }
 
-function getConfiguredSendHeaders_(config) {
-  const headers = SEND_BASE_HEADERS.slice();
+function getConfiguredSendHeaders_(config,schema=sheetSchema_('ja')) {
+  const headers = schema.headers.send.slice();
   config.fields.forEach(function(field) {
     headers.push(String(field.sourceHeader || '').trim());
   });
@@ -2476,8 +2640,7 @@ function hasMatchingHeaders_(sheet, expectedHeaders) {
   return true;
 }
 
-function ensureConfiguredSheet_(name, headers) {
-  const ss = getAppSpreadsheet_();
+function ensureConfiguredSheet_(name, headers, ss=getAppSpreadsheet_()) {
   let sheet = ss.getSheetByName(name);
   if (!sheet) {
     sheet = ss.insertSheet(name);
@@ -2507,8 +2670,8 @@ function ensureConfiguredSheet_(name, headers) {
   throw new Error('「' + name + '」シートの構成が設定と一致しません。管理画面で必要なデータを退避・クリアしてから再実行してください。');
 }
 
-function ensureSendSheet_(config) {
-  return ensureConfiguredSheet_(SEND_SHEET_NAME, getConfiguredSendHeaders_(config));
+function ensureSendSheet_(config,schema=sheetSchema_('ja'),ss=getAppSpreadsheet_()) {
+  return ensureConfiguredSheet_(schema.names.send, getConfiguredSendHeaders_(config,schema),ss);
 }
 
 /** 列数も検査し、独自列のある名簿を同期で上書きしない。 */
@@ -2536,8 +2699,7 @@ function migrateStudentAttendanceColumn_(sheet) {
   return true;
 }
 
-function ensureStudentSheetForSync_() {
-  const ss = getAppSpreadsheet_();
+function ensureStudentSheetForSync_(ss=getAppSpreadsheet_()) {
   let sheet = ss.getSheetByName(STUDENT_SHEET_NAME);
   if (!sheet) {
     sheet = ss.insertSheet(STUDENT_SHEET_NAME);
@@ -5403,6 +5565,53 @@ function scoringLegacyApiRestoreLatestConfigBackup_() {
 // 検査時に重複を検出できるよう、キー・日本語・英語の順で1項目ずつ登録する。
 // 英語の単複は by の順に判定する。判定や保存には訳文を使わない。
 const MESSAGE_ROWS_ = [
+  ["sheet.classes", "クラス一覧", "Classes"],
+  ["sheet.mapping", "対応表", "Response mapping"],
+  ["sheet.errors", "エラー", "Errors"],
+  ["sheet.system", "システム管理", "System records"],
+  ["sheet.evaluation", "評価データ", "Grade data"],
+  ["sheet.templates", "採点テンプレ", "Grading templates"],
+  ["sheet.oldSystem", "フォーム管理", "Form records"],
+  ["sheet.className", "クラス名", "Class name"],
+  ["sheet.courseId", "コースID", "Course ID"],
+  ["sheet.sync", "同期対象(1)", "Sync (1)"],
+  ["sheet.number", "出席番号（任意）", "Student number (optional)"],
+  ["sheet.name", "名前", "Name"],
+  ["sheet.exclude", "除外(1)", "Exclude (1)"],
+  ["sheet.sourceId", "元SS_ID", "Source spreadsheet ID"],
+  ["sheet.sourceBook", "元スプシ名", "Source spreadsheet"],
+  ["sheet.sourceName", "元シート名", "Source sheet"],
+  ["sheet.sourceRow", "元行番号", "Source row"],
+  ["sheet.note", "メモ", "Notes"],
+  ["sheet.time", "タイムスタンプ", "Timestamp"],
+  ["sheet.tab", "シート名", "Sheet name"],
+  ["sheet.row", "行番号", "Row number"],
+  ["sheet.errorType", "エラー種別", "Error type"],
+  ["sheet.errorMessage", "エラーメッセージ", "Error message"],
+  ["sheet.kind", "種別", "Type"],
+  ["sheet.content", "内容(JSON)", "Content (JSON)"],
+  ["sheet.process", "処理状態", "Processing status"],
+  ["sheet.body", "返信本文", "Feedback message"],
+  ["sheet.management", "管理", "Turret records"],
+  ["sheet.review", "要確認", "Needs review"],
+  ["sheet.waiting", "送信待ち", "Ready to post"],
+  ["sheet.prepared", "準備〇", "Prepared"],
+  ["sheet.failed", "準備×", "Preparation failed"],
+  ["sheet.error", "エラー", "Error"],
+  ["sheet.templateName", "テンプレート名", "Template name"],
+  ["sheet.slot", "枠{index}", "Score {index}"],
+  ["sheet.output", "出力{index}", "Output {index}"],
+  ["sheet.visible", "出力{index}を表示", "Show output {index}"],
+  ["sheet.enabled", "使用する", "Enabled"],
+  ["sheet.templateNote", "同じ名前の行が1つのテンプレートです。名前変更・複製は編集画面で行うと入力制限も引き継ぎます。", "Rows with the same name form one template. Rename or duplicate it in the editor to keep score restrictions."],
+  ["sheet.slotNote", "枠{index}の条件。空欄は条件なし。数値の一致、>、>=、<、<= が使えます。各枠をすべて満たす行が一致します。点数未入力は0と区別し、数値条件には一致しません。入力制限は編集画面で設定します。", "Condition for score {index}. Leave blank for no condition. Use a number, >, >=, < or <=. All conditions in a row must match. A blank score is different from 0 and matches no numeric condition. Set score restrictions in the editor."],
+  ["sheet.outputNote", "出力{index}の文言。上から最初に一致する空欄でない文言を採用します。空欄ならその出力だけ次の行へ進み、0は文言として出力します。該当なしは空欄です。{枠1}〜{枠5}、{合計}が使えます。", "Text for output {index}. Use the first nonblank match from the top. Skip blanks for this output only and keep 0 as text. If nothing matches, leave blank. Use {枠1} through {枠5} and {合計} to insert scores."],
+  ["sheet.visibleNote", "出力{index}を採点画面の条件一覧に表示するか。空欄・1・はいは表示、0・いいえは非表示。非表示でも出力の生成と保存は行います。", "Show output {index} in the list of grading conditions. Blank, 1 or はい shows it. 0 or いいえ hides it. Hidden outputs are still generated and saved."],
+  ["sheet.enabledNote", "この行を使うか。空欄・1・はいは使用、0・いいえは不使用。不使用の行は採点に使いません。", "Use this row if blank, 1 or はい. Skip the row if 0 or いいえ."],
+  ["sheet.conflict", "候補：{names}。シートの言語または構成を確認してください。変更せずに停止しました。", "Check the sheet language and headers for {names}. No changes were made."],
+  ["sheet.languageSave", "シート言語の保存を確認できません。ブックの設定を確認してください。", "Couldn’t confirm the sheet language was saved. Check the spreadsheet settings."],
+  ["sheet.recoverConfig", "内部設定を復旧してからシートを準備してください。", "Restore the saved settings before setting up the sheets."],
+  ["sheet.unknown", "管理タブを確認できません。新しいシートの言語は空のブックでのみ選択できます。", "No Turret sheets were identified. Choose a sheet language only in an empty spreadsheet."],
   ["setting.next", "次へ：{step}", "Next: {step}"],
   ["setting.back", "戻る", "Back"],
   ["setting.backToPrevious", "前の画面に戻る", "Back to previous screen"],
@@ -5537,6 +5746,8 @@ const MESSAGE_ROWS_ = [
   ["common.refresh", "情報更新", "Refresh"]
 ];
 const MESSAGE_INDEX_ = new Map(MESSAGE_ROWS_.map(row => [row[0], row]));
+const SHEET_SCHEMAS_ = Object.freeze({ja:buildSheetSchema_('ja'),en:buildSheetSchema_('en')});
+const SHEET_DEFINITIONS_ = sheetDefinitions_();
 
 function messages_(lang, section) {
   const result = Object.create(null);

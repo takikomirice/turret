@@ -10,7 +10,8 @@ export function sheet(initial = []) {
 }
 export function harness(){
  const sheets=new Map(), properties=new Map(); const props={getProperty:k=>properties.get(k)??null,setProperty(k,v){properties.set(k,String(v));},deleteProperty(k){properties.delete(k);}};
- const ss={getSheetByName:k=>sheets.get(k)||null,insertSheet(k){const s=sheet();sheets.set(k,s);return s;},deleteSheet(s){for(const[k,v]of sheets)if(v===s)sheets.delete(k);}};
+ const ss={getId:()=> 'test-backend',getSheets:()=>Array.from(sheets,([name,s])=>{s.getName=()=>name;return s;}),
+   getSheetByName:k=>sheets.get(k)||null,insertSheet(k){const s=sheet();sheets.set(k,s);return s;},deleteSheet(s){for(const[k,v]of sheets)if(v===s)sheets.delete(k);}};
  const context=vm.createContext({Logger:{log(){}},LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})},SpreadsheetApp:{getActiveSpreadsheet:()=>ss,flush(){}},PropertiesService:{getScriptProperties:()=>props},Session:{getActiveUser:()=> 'teacher@example.com'},Classroom:{Courses:{list(){return {};},Students:{list(){return {};}}}}});
  vm.runInContext(readFileSync(new URL('../Code.gs',import.meta.url),'utf8'),context);
  return {context,sheets,properties,props,ss};

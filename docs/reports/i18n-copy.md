@@ -1,6 +1,6 @@
 # Turret 日英の文言台帳
 
-原稿一致 18/18場面・用語 22/22、辞書 110キー・116対訳、未翻訳候補 2919件、辞書の未監査 71件
+原稿一致 18/18場面・用語 22/22、辞書 157キー・163対訳、未翻訳候補 2897件、辞書の未監査 118件
 
 ## 読み方
 
@@ -22,6 +22,53 @@
 
 |ID|出典|利用場面|原文|変数|日本語修正|英語案|監査版|Neon|Opus|採否|
 |---|---|---|---|---|---|---|---|---|---|---|
+|sheet.classes|Code.gs d6ee22336956208d|sheet.classes|クラス一覧|—|クラス一覧|Classes|—|未|未|未監査|
+|sheet.mapping|Code.gs 1f217bacb57a2e24|sheet.mapping|対応表|—|対応表|Response mapping|—|未|未|未監査|
+|sheet.errors|Code.gs 7dd14acdc55adabc|sheet.errors|エラー|—|エラー|Errors|—|未|未|未監査|
+|sheet.system|Code.gs 9ac74be773e621b5|sheet.system|システム管理|—|システム管理|System records|—|未|未|未監査|
+|sheet.evaluation|Code.gs 243dae321b506e44|sheet.evaluation|評価データ|—|評価データ|Grade data|—|未|未|未監査|
+|sheet.templates|Code.gs 3d60139d30e27cf8|sheet.templates|採点テンプレ|—|採点テンプレ|Grading templates|—|未|未|未監査|
+|sheet.oldSystem|Code.gs 02da3f204daa50c1|sheet.oldSystem|フォーム管理|—|フォーム管理|Form records|—|未|未|未監査|
+|sheet.className|Code.gs c29cba9691f183ea|sheet.className|クラス名|—|クラス名|Class name|—|未|未|未監査|
+|sheet.courseId|Code.gs ad99a9dedeecda72|sheet.courseId|コースID|—|コースID|Course ID|—|未|未|未監査|
+|sheet.sync|Code.gs e195a9c631b1b673|sheet.sync|同期対象(1)|—|同期対象(1)|Sync (1)|—|未|未|未監査|
+|sheet.number|Code.gs 9532372b115200df|sheet.number|出席番号（任意）|—|出席番号（任意）|Student number (optional)|—|未|未|未監査|
+|sheet.name|Code.gs 50ba8ca993578109|sheet.name|名前|—|名前|Name|—|未|未|未監査|
+|sheet.exclude|Code.gs fbd5638a70ca3d6a|sheet.exclude|除外(1)|—|除外(1)|Exclude (1)|—|未|未|未監査|
+|sheet.sourceId|Code.gs 0610848bcc83ce5a|sheet.sourceId|元SS_ID|—|元SS_ID|Source spreadsheet ID|—|未|未|未監査|
+|sheet.sourceBook|Code.gs 50fba14b26204784|sheet.sourceBook|元スプシ名|—|元スプシ名|Source spreadsheet|—|未|未|未監査|
+|sheet.sourceName|Code.gs b0a523fb313cce05|sheet.sourceName|元シート名|—|元シート名|Source sheet|—|未|未|未監査|
+|sheet.sourceRow|Code.gs 877b220b670b4453|sheet.sourceRow|元行番号|—|元行番号|Source row|—|未|未|未監査|
+|sheet.note|Code.gs 2a27f19dea3280a2|sheet.note|メモ|—|メモ|Notes|—|未|未|未監査|
+|sheet.time|Code.gs 342e00b2067637a8|sheet.time|タイムスタンプ|—|タイムスタンプ|Timestamp|—|未|未|未監査|
+|sheet.tab|Code.gs d92178454ba71839|sheet.tab|シート名|—|シート名|Sheet name|—|未|未|未監査|
+|sheet.row|Code.gs be46abcc9b72f412|sheet.row|行番号|—|行番号|Row number|—|未|未|未監査|
+|sheet.errorType|Code.gs a195e9a34e8c36ca|sheet.errorType|エラー種別|—|エラー種別|Error type|—|未|未|未監査|
+|sheet.errorMessage|Code.gs 37da9dee201f713f|sheet.errorMessage|エラーメッセージ|—|エラーメッセージ|Error message|—|未|未|未監査|
+|sheet.kind|Code.gs 433ca44f8b36f028|sheet.kind|種別|—|種別|Type|—|未|未|未監査|
+|sheet.content|Code.gs fb4e7b9432127ef5|sheet.content|内容(JSON)|—|内容(JSON)|Content (JSON)|—|未|未|未監査|
+|sheet.process|Code.gs dec451879ee23e12|sheet.process|処理状態|—|処理状態|Processing status|—|未|未|未監査|
+|sheet.body|Code.gs ae897232c6b9545d|sheet.body|返信本文|—|返信本文|Feedback message|—|未|未|未監査|
+|sheet.management|Code.gs cbc8bb77bb860d48|sheet.management|管理|—|管理|Turret records|—|未|未|未監査|
+|sheet.review|Code.gs ba1982e2b3e0b6ff|sheet.review|要確認|—|要確認|Needs review|—|未|未|未監査|
+|sheet.waiting|Code.gs 4f8a726c8ba9a0a0|sheet.waiting|送信待ち|—|送信待ち|Ready to post|—|未|未|未監査|
+|sheet.prepared|Code.gs 96168237160cc94c|sheet.prepared|準備〇|—|準備〇|Prepared|—|未|未|未監査|
+|sheet.failed|Code.gs 3671b52e66f3e814|sheet.failed|準備×|—|準備×|Preparation failed|—|未|未|未監査|
+|sheet.error|Code.gs 4eb9cf85ca1c3214|sheet.error|エラー|—|エラー|Error|—|未|未|未監査|
+|sheet.templateName|Code.gs c90ae50dada93483|sheet.templateName|テンプレート名|—|テンプレート名|Template name|—|未|未|未監査|
+|sheet.slot|Code.gs 69a3ebcc119df042|sheet.slot|枠{index}|index|枠{index}|Score {index}|—|未|未|未監査|
+|sheet.output|Code.gs f42810a1886f038a|sheet.output|出力{index}|index|出力{index}|Output {index}|—|未|未|未監査|
+|sheet.visible|Code.gs d9aca63e4e16ae80|sheet.visible|出力{index}を表示|index|出力{index}を表示|Show output {index}|—|未|未|未監査|
+|sheet.enabled|Code.gs 9cee2bd91d60e203|sheet.enabled|使用する|—|使用する|Enabled|—|未|未|未監査|
+|sheet.templateNote|Code.gs 5494663124cf36a2|sheet.templateNote|同じ名前の行が1つのテンプレートです。名前変更・複製は編集画面で行うと入力制限も引き継ぎます。|—|同じ名前の行が1つのテンプレートです。名前変更・複製は編集画面で行うと入力制限も引き継ぎます。|Rows with the same name form one template. Rename or duplicate it in the editor to keep score restrictions.|—|未|未|未監査|
+|sheet.slotNote|Code.gs 00f135e574726072|sheet.slotNote|枠{index}の条件。空欄は条件なし。数値の一致、&gt;、&gt;=、&lt;、&lt;= が使えます。各枠をすべて満たす行が一致します。点数未入力は0と区別し、数値条件には一致しません。入力制限は編集画面で設定します。|index|枠{index}の条件。空欄は条件なし。数値の一致、&gt;、&gt;=、&lt;、&lt;= が使えます。各枠をすべて満たす行が一致します。点数未入力は0と区別し、数値条件には一致しません。入力制限は編集画面で設定します。|Condition for score {index}. Leave blank for no condition. Use a number, &gt;, &gt;=, &lt; or &lt;=. All conditions in a row must match. A blank score is different from 0 and matches no numeric condition. Set score restrictions in the editor.|—|未|未|未監査|
+|sheet.outputNote|Code.gs c5ef4fcff353d45f|sheet.outputNote|出力{index}の文言。上から最初に一致する空欄でない文言を採用します。空欄ならその出力だけ次の行へ進み、0は文言として出力します。該当なしは空欄です。{枠1}〜{枠5}、{合計}が使えます。|index|出力{index}の文言。上から最初に一致する空欄でない文言を採用します。空欄ならその出力だけ次の行へ進み、0は文言として出力します。該当なしは空欄です。{枠1}〜{枠5}、{合計}が使えます。|Text for output {index}. Use the first nonblank match from the top. Skip blanks for this output only and keep 0 as text. If nothing matches, leave blank. Use {枠1} through {枠5} and {合計} to insert scores.|—|未|未|未監査|
+|sheet.visibleNote|Code.gs 46e52defce44515f|sheet.visibleNote|出力{index}を採点画面の条件一覧に表示するか。空欄・1・はいは表示、0・いいえは非表示。非表示でも出力の生成と保存は行います。|index|出力{index}を採点画面の条件一覧に表示するか。空欄・1・はいは表示、0・いいえは非表示。非表示でも出力の生成と保存は行います。|Show output {index} in the list of grading conditions. Blank, 1 or はい shows it. 0 or いいえ hides it. Hidden outputs are still generated and saved.|—|未|未|未監査|
+|sheet.enabledNote|Code.gs 84c8fc57ccdf39d3|sheet.enabledNote|この行を使うか。空欄・1・はいは使用、0・いいえは不使用。不使用の行は採点に使いません。|—|この行を使うか。空欄・1・はいは使用、0・いいえは不使用。不使用の行は採点に使いません。|Use this row if blank, 1 or はい. Skip the row if 0 or いいえ.|—|未|未|未監査|
+|sheet.conflict|Code.gs 82821b91cf0c09be|sheet.conflict|候補：{names}。シートの言語または構成を確認してください。変更せずに停止しました。|names|候補：{names}。シートの言語または構成を確認してください。変更せずに停止しました。|Check the sheet language and headers for {names}. No changes were made.|—|未|未|未監査|
+|sheet.languageSave|Code.gs 7940054ec741e3a3|sheet.languageSave|シート言語の保存を確認できません。ブックの設定を確認してください。|—|シート言語の保存を確認できません。ブックの設定を確認してください。|Couldn’t confirm the sheet language was saved. Check the spreadsheet settings.|—|未|未|未監査|
+|sheet.recoverConfig|Code.gs 7577f11bb2978b22|sheet.recoverConfig|内部設定を復旧してからシートを準備してください。|—|内部設定を復旧してからシートを準備してください。|Restore the saved settings before setting up the sheets.|—|未|未|未監査|
+|sheet.unknown|Code.gs 946f96526551b67d|sheet.unknown|管理タブを確認できません。新しいシートの言語は空のブックでのみ選択できます。|—|管理タブを確認できません。新しいシートの言語は空のブックでのみ選択できます。|No Turret sheets were identified. Choose a sheet language only in an empty spreadsheet.|—|未|未|未監査|
 |setting.next|Code.gs bb18caeaf590c433|setting.next|次へ：{step}|step|次へ：{step}|Next: {step}|—|未|未|未監査|
 |setting.back|Code.gs 558f8f00d0c24924|setting.back|戻る|—|戻る|Back|—|未|未|未監査|
 |setting.backToPrevious|Code.gs 9bca6c7116fb5c2d|setting.backToPrevious|前の画面に戻る|—|前の画面に戻る|Back to previous screen|—|未|未|未監査|
@@ -139,7 +186,7 @@
 |common.saveAll|Code.gs a4868b9d77cbf333|操作例|まとめて保存|—|まとめて保存|Save all|第2稿|承認|承認|採用|
 |common.refresh|Code.gs 6d2fa0546308ee0e|操作例|情報更新|—|情報更新|Refresh|第2稿|承認|承認|採用|
 
-## Code.gs の移行候補（512件）
+## Code.gs の移行候補（490件）
 
 |ID|出典|利用場面|原文|変数|日本語修正|英語案|監査版|Neon|Opus|採否|
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -148,513 +195,491 @@
 |d7a2a684aa8b2c3d|Code.gs:12|文字列|評価データ|—|—|—|—|未|未|未翻訳|
 |b9764eae5742f899|Code.gs:13|文字列|送信シート|—|—|—|—|未|未|未翻訳|
 |3990602661100d3b|Code.gs:14|文字列|生徒一覧|—|—|—|—|未|未|未翻訳|
-|91f185d1ba964b03|Code.gs:15,3640,3660,3864,3870,3989|文字列|エラー|—|—|—|—|未|未|未翻訳|
+|91f185d1ba964b03|Code.gs:15,3802,3822,4026,4032,4151|文字列|エラー|—|—|—|—|未|未|未翻訳|
 |107bd059fdc195bc|Code.gs:16|文字列|対応表|—|—|—|—|未|未|未翻訳|
-|12889388c9c2ecac|Code.gs:19,28,44,1799,1824,2895,2901,2907,3214,3432,3580,3635,3736,3772,3804|文字列|元SS_ID|—|—|—|—|未|未|未翻訳|
-|de1953c42f33979d|Code.gs:20,29,44,1799,1824,2895,2901,2908,3214,3433,3580,3635,3664,3664,3736,3772,3805|文字列|元シート名|—|—|—|—|未|未|未翻訳|
-|3e7e6855559e1439|Code.gs:21,30,1799,1824,3215,3434,3580,3635,3664,3736,3772,3806|文字列|元行番号|—|—|—|—|未|未|未翻訳|
-|86548aed866cdb9c|Code.gs:22,32,40,41,1170,1662,1724,1726,1751,1751,1829,1928,3215,3343,3436,3580,3636,3736,3807,3857,3931|文字列|メールアドレス|—|—|—|—|未|未|未翻訳|
-|3f0552145d176458|Code.gs:23,33,40,41,1732,1750,1750,1929,2625,3216,3343,3437,3580,3664,3736,3808,3858|文字列|名前|—|—|—|—|未|未|未翻訳|
-|b25821c0cfc4d7dd|Code.gs:24,1507,3171,3213,3460|文字列|処理状態|—|—|—|—|未|未|未翻訳|
-|fc486ce7319b096e|Code.gs:34,40,41,44,1386,1732,1746,1746,1748,1748,1761,2234,2626,2816,2895,2901,2914,3040,3054,3090,3343,3438,3664|文字列|クラス名|—|—|—|—|未|未|未翻訳|
-|92dc5317b45c9209|Code.gs:35,40,41,1170,1386,1724,1726,1746,1746,1748,1748,1761,1830,2234,2627,2816,3040,3054,3090,3343,3439,3580,3636,3736,3809,3859|文字列|コースID|—|—|—|—|未|未|未翻訳|
-|f71e0940aaca2a95|Code.gs:37,1663,1831,1831,1930,3441,3617,3629,3636,3736,3769,3800,3813,3819,4259|文字列|送信状態|—|—|—|—|未|未|未翻訳|
-|9eae9c5d7f4abcd0|Code.gs:41,1733,1747,1747|文字列|出席番号（任意）|—|—|—|—|未|未|未翻訳|
-|f3ba72963a349cea|Code.gs:42,1728,1749,1749,2553|文字列|除外(1)|—|—|—|—|未|未|未翻訳|
+|12889388c9c2ecac|Code.gs:19,28,44,1959,1984,3057,3063,3069,3376,3594,3742,3797,3898,3934,3966|文字列|元SS_ID|—|—|—|—|未|未|未翻訳|
+|de1953c42f33979d|Code.gs:20,29,44,1959,1984,3057,3063,3070,3376,3595,3742,3797,3826,3826,3898,3934,3967|文字列|元シート名|—|—|—|—|未|未|未翻訳|
+|3e7e6855559e1439|Code.gs:21,30,1959,1984,3377,3596,3742,3797,3826,3898,3934,3968|文字列|元行番号|—|—|—|—|未|未|未翻訳|
+|86548aed866cdb9c|Code.gs:22,32,40,41,1324,1822,1884,1886,1911,1911,1989,2088,3377,3505,3598,3742,3798,3898,3969,4019,4093|文字列|メールアドレス|—|—|—|—|未|未|未翻訳|
+|3f0552145d176458|Code.gs:23,33,40,41,1892,1910,1910,2089,2787,3378,3505,3599,3742,3826,3898,3970,4020|文字列|名前|—|—|—|—|未|未|未翻訳|
+|b25821c0cfc4d7dd|Code.gs:24,1667,3333,3375,3622|文字列|処理状態|—|—|—|—|未|未|未翻訳|
+|fc486ce7319b096e|Code.gs:34,40,41,44,1892,1906,1906,1908,1908,1921,2788,2978,3057,3063,3076,3202,3216,3252,3505,3600,3826|文字列|クラス名|—|—|—|—|未|未|未翻訳|
+|92dc5317b45c9209|Code.gs:35,40,41,1324,1884,1886,1906,1906,1908,1908,1921,1990,2789,2978,3202,3216,3252,3505,3601,3742,3798,3898,3971,4021|文字列|コースID|—|—|—|—|未|未|未翻訳|
+|f71e0940aaca2a95|Code.gs:37,1823,1991,1991,2090,3603,3779,3791,3798,3898,3931,3962,3975,3981,4421|文字列|送信状態|—|—|—|—|未|未|未翻訳|
+|9eae9c5d7f4abcd0|Code.gs:41,1893,1907,1907|文字列|出席番号（任意）|—|—|—|—|未|未|未翻訳|
+|f3ba72963a349cea|Code.gs:42,1888,1909,1909,2715|文字列|除外(1)|—|—|—|—|未|未|未翻訳|
 |a0904968071741f0|Code.gs:44|文字列|元スプシ名|—|—|—|—|未|未|未翻訳|
-|3a8482a602a358ad|Code.gs:44,2895,2901,2916|文字列|メモ|—|—|—|—|未|未|未翻訳|
+|3a8482a602a358ad|Code.gs:44,3057,3063,3078|文字列|メモ|—|—|—|—|未|未|未翻訳|
 |feaf70c8caf22a98|Code.gs:45|文字列|送信確認待ち|—|—|—|—|未|未|未翻訳|
 |0abc09b0920e1bac|Code.gs:46|文字列|管理|—|—|—|—|未|未|未翻訳|
-|400df24594f346ed|Code.gs:50,590,609,610,646,646,660,663|文字列 internalSheetKind_|採点テンプレ|—|—|—|—|未|未|未翻訳|
-|48f2af928af8d553|Code.gs:51,1386,1648,1746,1756,2234,2234,2816,3036,3054,3073,3088|文字列 internalSheetKind_|クラス一覧|—|—|—|—|未|未|未翻訳|
-|2d108ce3973b4771|Code.gs:53|文字列 internalSheetKind_|フォーム管理|—|—|—|—|未|未|未翻訳|
-|344bf0a56e66b9a7|Code.gs:53|文字列 internalSheetKind_|システム管理|—|—|—|—|未|未|未翻訳|
-|7972baa63efb01bd|Code.gs:74|エラー scoringSnapshot_|回答シートが変更されました。読み直してください。|—|—|—|—|未|未|未翻訳|
-|71244b613bcea566|Code.gs:91|エラー managedResponseTabs_|回答タブの管理登録が重複しています。フォームの登録を確認してください。|—|—|—|—|未|未|未翻訳|
-|3194dfddd120734c|Code.gs:105|エラー isReturnSheet_|登録された回答タブとシートIDが違います。|name|—|—|—|未|未|未翻訳|
-|bff1390bc5b393fc|Code.gs:135|文字列 getScoringTargets_|返却対象の登録または接頭辞が一致していません。管理画面で確認してください。|—|—|—|—|未|未|未翻訳|
-|41b09172652c3614|Code.gs:147|エラー resolveScoringTarget_|採点対象の回答シートを選択してください。|—|—|—|—|未|未|未翻訳|
-|dcbda4737f1af872|Code.gs:149|エラー resolveScoringTarget_|登録された採点対象ではありません。対象一覧を読み直してください。|—|—|—|—|未|未|未翻訳|
-|372f9c7f3c8e33cf|Code.gs:152|エラー resolveScoringTarget_|採点対象が変更されました。一覧を読み直してください。|—|—|—|—|未|未|未翻訳|
-|576db7a532ae0389|Code.gs:168|エラー scoringRefreshNames|名前補完はturretで管理しているフォームの回答シートで利用できます。|—|—|—|—|未|未|未翻訳|
-|b4b54689383c1267|Code.gs:170|エラー scoringRefreshNames|フォーム・列・設定の更新を完了してから名前を補完してください。|—|—|—|—|未|未|未翻訳|
-|ea1e88cfba92f46c|Code.gs:258|文字列 scoringCheckEdit_|元回答を特定できません。下書きと回答を確認してください。|—|—|—|—|未|未|未翻訳|
-|04a44d0563f080df|Code.gs:260|文字列 scoringCheckEdit_|回答が変更されました。元回答と下書きを確認してください。|—|—|—|—|未|未|未翻訳|
-|8660f3da12a91027|Code.gs:274|文字列 scoringCheckEdit_|採点が変更されました。最新の点数・講評と下書きを確認してください。|—|—|—|—|未|未|未翻訳|
-|6850abc33e730083|Code.gs:280|エラー scoringSaveRows|保存する行は100件以内で指定してください。|—|—|—|—|未|未|未翻訳|
-|59f5321b77fdd9ee|Code.gs:288|エラー scoringSaveRows|採点テンプレが変更されました。選択し直して設定を保存してください。|—|—|—|—|未|未|未翻訳|
-|36634e1789fd1601|Code.gs:301|エラー scoringSaveRows|採点の列設定が変更されました。元の列設定に戻して保存するか、下書きの内容と保存先を確認してください。|—|—|—|—|未|未|未翻訳|
-|6214aac769b89f22|Code.gs:303|エラー scoringSaveRows|保存する回答行が不正です。|—|—|—|—|未|未|未翻訳|
-|e3d089716032f3a6|Code.gs:305|エラー scoringSaveRows|採点テンプレが変更されました。選択と設定を確認してください。|—|—|—|—|未|未|未翻訳|
-|4d75cea87461047e|Code.gs:469|エラー scoringImportTemplatePack|同名のテンプレートがあります:|name|—|—|—|未|未|未翻訳|
-|25fe37013e356cd6|Code.gs:487|シート scoringTemplateHeaders_|テンプレート名|—|—|—|—|未|未|未翻訳|
-|deba64bf0251da51|Code.gs:487|シート scoringTemplateHeaders_|枠1|—|—|—|—|未|未|未翻訳|
-|f1a3f1a251cd335f|Code.gs:487|シート scoringTemplateHeaders_|枠2|—|—|—|—|未|未|未翻訳|
-|97ffcabc21e42d03|Code.gs:487|シート scoringTemplateHeaders_|枠3|—|—|—|—|未|未|未翻訳|
-|53544eda8b3736f2|Code.gs:487|シート scoringTemplateHeaders_|枠4|—|—|—|—|未|未|未翻訳|
-|8e4bd964e9a01b7c|Code.gs:487|シート scoringTemplateHeaders_|枠5|—|—|—|—|未|未|未翻訳|
-|626ff72506b1d925|Code.gs:487|シート scoringTemplateHeaders_|出力1|—|—|—|—|未|未|未翻訳|
-|f1b56f5a7129e7f4|Code.gs:487|シート scoringTemplateHeaders_|出力2|—|—|—|—|未|未|未翻訳|
-|dbe494f87a3a7611|Code.gs:487|シート scoringTemplateHeaders_|出力3|—|—|—|—|未|未|未翻訳|
-|41eb3d83d37f5481|Code.gs:487|シート scoringTemplateHeaders_|出力1を表示|—|—|—|—|未|未|未翻訳|
-|f6d03260c775f2ea|Code.gs:487|シート scoringTemplateHeaders_|出力2を表示|—|—|—|—|未|未|未翻訳|
-|3b58eb413b13e36e|Code.gs:487|シート scoringTemplateHeaders_|出力3を表示|—|—|—|—|未|未|未翻訳|
-|1c21fee1ac0967eb|Code.gs:487|シート scoringTemplateHeaders_|使用する|—|—|—|—|未|未|未翻訳|
-|eddb880185e52ae2|Code.gs:490|シートメモ scoringTemplateHeaderNotes_|同じ名前の行が1つのテンプレートです。名前変更・複製は編集画面で行うと入力制限も引き継ぎます。|—|—|—|—|未|未|未翻訳|
-|6047b640d3bb5610|Code.gs:491|シートメモ scoringTemplateHeaderNotes_|枠|i|—|—|—|未|未|未翻訳|
-|6f253af8581acb78|Code.gs:491|シートメモ scoringTemplateHeaderNotes_|の条件。空欄は条件なし。数値の一致、&gt;、&gt;=、&lt;、&lt;= が使えます。各枠をすべて満たす行が一致します。点数未入力は0と区別し、数値条件には一致しません。入力制限は編集画面で設定します。|i|—|—|—|未|未|未翻訳|
-|43e7a00511b2c2e9|Code.gs:492,493|シートメモ scoringTemplateHeaderNotes_|出力|i|—|—|—|未|未|未翻訳|
-|c3d5bf7a662386b3|Code.gs:492|シートメモ scoringTemplateHeaderNotes_|の文言。上から最初に一致する空欄でない文言を採用します。空欄ならその出力だけ次の行へ進み、0は文言として出力します。該当なしは空欄です。{枠1}〜{枠5}、{合計}が使えます。|i|—|—|—|未|未|未翻訳|
-|58ef6ec4585afab6|Code.gs:493|シートメモ scoringTemplateHeaderNotes_|を採点画面の条件一覧に表示するか。空欄・1・はいは表示、0・いいえは非表示。非表示でも出力の生成と保存は行います。|i|—|—|—|未|未|未翻訳|
-|b037877006cf817b|Code.gs:494|シートメモ scoringTemplateHeaderNotes_|この行を使うか。空欄・1・はいは使用、0・いいえは不使用。不使用の行は採点に使いません。|—|—|—|—|未|未|未翻訳|
-|7dc0c2a8b8232230|Code.gs:497|エラー scoringTemplateOldFormatError_|採点テンプレは旧形式、またはヘッダ構成が異なります。元のシートと設定JSONをバックアップした後、採点テンプレシートを別名で保管し、新しい13列の表を作り直してください。旧パックはバージョン2の形式で作り直してください。自動変換は行いません。|—|—|—|—|未|未|未翻訳|
-|3eca8beca40df8c4|Code.gs:500|エラー scoringAssertTemplatePackV2_|採点テンプレパックはバージョン2を指定してください。旧形式は取り込めません。元のJSONをバックアップし、入力制限と出力別表示を含むバージョン2で作り直してください。|—|—|—|—|未|未|未翻訳|
-|d70c7be58389deee|Code.gs:501|エラー scoringAssertTemplatePackV2_|採点テンプレートを配列で指定してください。|—|—|—|—|未|未|未翻訳|
-|f535c6e442988bbf|Code.gs:503|エラー scoringAssertTemplatePackV2_|バージョン2の各テンプレートには枠1〜5の入力制限を含めてください。|—|—|—|—|未|未|未翻訳|
-|6c75ea74679ed3a7|Code.gs:504|エラー scoringAssertTemplatePackV2_|バージョン2の各ルールには出力1〜3の表示設定を含めてください。|—|—|—|—|未|未|未翻訳|
-|4c237176ce4fff00|Code.gs:511|エラー scoringParseCondition_|条件は数値、&gt;1、&gt;=2、&lt;3、&lt;=2 の形式で入力してください:|text|—|—|—|未|未|未翻訳|
-|f1e3b2e3eaa8eaac|Code.gs:522|文字列 scoringTemplateText_|合計|—|—|—|—|未|未|未翻訳|
-|9b7993222208cccf|Code.gs:530|文字列 scoringTemplateFlag_|は 1（はい）または 0（いいえ）で入力してください。|label|—|—|—|未|未|未翻訳|
-|c0b72707c489c38f|Code.gs:534|文字列 scoringNormalizeScorePolicy_|: 枠1〜5の入力制限を5件で指定してください。|name|—|—|—|未|未|未翻訳|
-|98e9107e83e3e660|Code.gs:536|文字列 scoringNormalizeScorePolicy_|: 枠|name|—|—|—|未|未|未翻訳|
-|0fadbee5414665a8|Code.gs:536|文字列 scoringNormalizeScorePolicy_|の入力制限|—|—|—|—|未|未|未翻訳|
-|0f4839e58509341d|Code.gs:537|文字列 scoringNormalizeScorePolicy_|は任意の数値または数値一覧で指定してください。|label|—|—|—|未|未|未翻訳|
-|5942fca9b162ee72|Code.gs:539|文字列 scoringNormalizeScorePolicy_|の点数は1〜20種類で指定してください。|label|—|—|—|未|未|未翻訳|
-|8f3170c7cb79cd8c|Code.gs:540|文字列 scoringNormalizeScorePolicy_|には有限の数値を指定してください。|label|—|—|—|未|未|未翻訳|
-|68adb49fc6cfd29b|Code.gs:541|文字列 scoringNormalizeScorePolicy_|の点数が重複しています。|label|—|—|—|未|未|未翻訳|
-|434418ba1d008a8f|Code.gs:546|エラー scoringNormalizeTemplates_|テンプレートは100件以内で指定してください。|—|—|—|—|未|未|未翻訳|
-|c799605dc8c296cf|Code.gs:549|エラー scoringNormalizeTemplates_|テンプレート名が空欄です。|—|—|—|—|未|未|未翻訳|
-|8f47cc73d27029d0|Code.gs:552|エラー scoringNormalizeTemplates_|テンプレート名が重複、または長すぎます:|name|—|—|—|未|未|未翻訳|
-|c6e77a74dac5db7d|Code.gs:555|文字列 scoringNormalizeTemplates_|: ルールは500行以内で指定してください。|name|—|—|—|未|未|未翻訳|
-|2c9e9cafb74211d5|Code.gs:556|エラー scoringNormalizeTemplates_|表全体のルールは2000行以内で指定してください。|—|—|—|—|未|未|未翻訳|
-|7fc5f122aaab2800|Code.gs:558|文字列 scoringNormalizeTemplates_|: ルール|name|—|—|—|未|未|未翻訳|
-|5f09903dd162b6c4|Code.gs:558|文字列 scoringNormalizeTemplates_|は枠5列・出力3列で指定してください。|—|—|—|—|未|未|未翻訳|
-|51abd04c1d460120|Code.gs:560|エラー scoringNormalizeTemplates_|条件は100文字以内で入力してください。|—|—|—|—|未|未|未翻訳|
-|00eebb06cf912416|Code.gs:561|エラー scoringNormalizeTemplates_|出力は10000文字以内で入力してください。|—|—|—|—|未|未|未翻訳|
-|2f568983eb046bd4|Code.gs:563|文字列 scoringNormalizeTemplates_|: 出力1〜3の表示設定を3件で指定してください。|name|—|—|—|未|未|未翻訳|
-|ebfc862ca343c91d|Code.gs:564,801,832|文字列 scoringNormalizeTemplates_|出力|—|—|—|—|未|未|未翻訳|
-|9d9fe5f764d36519|Code.gs:564|文字列 scoringNormalizeTemplates_|を表示|—|—|—|—|未|未|未翻訳|
-|23a4456b61cbe76b|Code.gs:564|文字列 scoringNormalizeTemplates_|使用する|—|—|—|—|未|未|未翻訳|
-|59fc7213a2191691|Code.gs:581|エラー scoringReadTemplatePolicies_|採点テンプレの入力制限を読み取れません。設定JSONと内部設定を確認してください。|—|—|—|—|未|未|未翻訳|
-|5d62f24c33eef613|Code.gs:582|エラー scoringReadTemplatePolicies_|採点テンプレの入力制限と名前が一致しません。設定JSONと内部設定を確認してください。|—|—|—|—|未|未|未翻訳|
-|a30edec7a677eafb|Code.gs:584|エラー scoringReadTemplatePolicies_|入力制限があるテンプレート「|name|—|—|—|未|未|未翻訳|
-|9a1238344b413fc7|Code.gs:584|文字列 scoringReadTemplatePolicies_|」がシートにありません。シートで改名・削除した場合は元の名前に戻し、編集画面で名前変更・削除してください。入力制限を別の名前へ自動で引き継ぐことはできません。|name|—|—|—|未|未|未翻訳|
-|9a139244397fd8c7|Code.gs:592|エラー scoringReadTemplateTable_|採点テンプレの保存処理中、または保存からの復旧が未完了です。シートと入力制限を設定JSONから確認し、復旧してから再開してください。|recovery|—|—|—|未|未|未翻訳|
-|ef6cb45a8cc55751|Code.gs:598|エラー scoringReadTemplateTable_|採点テンプレ|—|—|—|—|未|未|未翻訳|
-|4d2d800e16919569|Code.gs:598|文字列 scoringReadTemplateTable_|行: テンプレート名が空欄です。|—|—|—|—|未|未|未翻訳|
-|3fdaa733f46fe84b|Code.gs:626|文字列 scoringTemplatePolicyValues_|: 入力制限は8,000バイト以内にしてください。|name|—|—|—|未|未|未翻訳|
-|0bb6588b2c4e1f69|Code.gs:634|エラー scoringTemplatePolicyValues_|内部設定の容量が不足しています。不要なテンプレートや設定をバックアップして整理してください（450,000バイト以内）。|—|—|—|—|未|未|未翻訳|
-|fe1871e1c92d99a9|Code.gs:643|エラー scoringReplaceTemplatePolicies_|採点テンプレの入力制限の保存を確認できません。|—|—|—|—|未|未|未翻訳|
-|dd16029aa35b048e|Code.gs:653|エラー scoringClearTemplateWriteMarker_|採点テンプレの保存中マーカーを解除できません。|—|—|—|—|未|未|未翻訳|
-|589101dac32f8fba|Code.gs:675|エラー scoringRestoreTemplateSnapshot_|採点テンプレートの復元値が一致しません。|—|—|—|—|未|未|未翻訳|
-|46fdd3eadacbf808|Code.gs:686|エラー scoringWriteTemplateTable_|シートが変更されています。入力制限も含めて編集内容をコピーしてから再読込してください。|—|—|—|—|未|未|未翻訳|
-|6e4b8ac436fdffe7|Code.gs:693,700|エラー scoringWriteTemplateTable_|シートが変更されています。編集内容をコピーしてから再読込してください。|—|—|—|—|未|未|未翻訳|
-|1e2e735ecdd70648|Code.gs:697|文字列 scoringWriteTemplateTable_|保存処理中です。完了しない場合はシートと入力制限をバックアップから確認してください。|—|—|—|—|未|未|未翻訳|
-|983f468680d57733|Code.gs:699|エラー scoringWriteTemplateTable_|採点テンプレの保存中マーカーを確認できません。|—|—|—|—|未|未|未翻訳|
-|0cf685aa72077826|Code.gs:710|エラー scoringWriteTemplateTable_|採点テンプレの保存結果が一致しません。|—|—|—|—|未|未|未翻訳|
-|a9bdb78393f08f92|Code.gs:718|エラー scoringWriteTemplateTable_|採点テンプレの保存に失敗し、復旧も完了していません。シートと入力制限をバックアップから確認してください。|detail|—|—|—|未|未|未翻訳|
-|d43cc9c7b2eae309|Code.gs:768,772,773,782,783,800|文字列 scoringValidateTemplateTable_|ルール|—|—|—|—|未|未|未翻訳|
-|668876f48b638846|Code.gs:768,833|文字列 scoringValidateTemplateTable_|枠|—|—|—|—|未|未|未翻訳|
-|41b92075ae91951d|Code.gs:772|文字列 scoringValidateTemplateTable_|は設定した点数では成立しません。|—|—|—|—|未|未|未翻訳|
-|e540d3345bdb150f|Code.gs:773|文字列 scoringValidateTemplateTable_|には出力がありません。|—|—|—|—|未|未|未翻訳|
-|505bdd4c6fa8b7fa|Code.gs:782|文字列 scoringValidateTemplateTable_|と|—|—|—|—|未|未|未翻訳|
-|d81a9b2db3b96ee6|Code.gs:782,783,800|文字列 scoringValidateTemplateTable_|の出力|—|—|—|—|未|未|未翻訳|
-|27404e8f793ffb19|Code.gs:782|文字列 scoringValidateTemplateTable_|が重複します。上の行を優先します。|—|—|—|—|未|未|未翻訳|
-|6af012767b7ce6ed|Code.gs:783|文字列 scoringValidateTemplateTable_|は上のルール|—|—|—|—|未|未|未翻訳|
-|06f7560ed5e6c529|Code.gs:783|文字列 scoringValidateTemplateTable_|に覆われ、一度も使われません。|—|—|—|—|未|未|未翻訳|
-|883e22a2196cd93d|Code.gs:786|文字列 scoringValidateTemplateTable_|重複の表示は最初の200件です（全|overlapCount|—|—|—|未|未|未翻訳|
-|a5809a54f81301a5|Code.gs:786|文字列 scoringValidateTemplateTable_|件）。|overlapCount|—|—|—|未|未|未翻訳|
-|03c018a072525250|Code.gs:787|文字列 scoringValidateTemplateTable_|任意の数値を使う枠があるため、書式・条件区間の重複・単一の上位行による被覆のみを確認しました。条件漏れや複数行による被覆の網羅性は保証しません。|—|—|—|—|未|未|未翻訳|
-|73265a2a96cb8340|Code.gs:789|文字列 scoringValidateTemplateTable_|組合せが多いため、条件漏れと到達不能の全件検査を省略しました。点数の種類かルール数を減らしてください。|—|—|—|—|未|未|未翻訳|
-|3cb209c7b1d696fd|Code.gs:800|文字列 scoringValidateTemplateTable_|は上のルールに覆われ、一度も使われません。|—|—|—|—|未|未|未翻訳|
-|b60231a879daa513|Code.gs:801|文字列 scoringValidateTemplateTable_|に当てはまるルールがない点数の組合せがあります。|—|—|—|—|未|未|未翻訳|
-|dd17e3582be9d6ed|Code.gs:808,809|エラー scoringValidateScores_|枠|—|—|—|—|未|未|未翻訳|
-|79dad288c3c53553|Code.gs:808|文字列 scoringValidateScores_|には有限の数値を入力してください。|—|—|—|—|未|未|未翻訳|
-|35615b088b441b3b|Code.gs:809|文字列 scoringValidateScores_|は設定した点数から選んでください。|—|—|—|—|未|未|未翻訳|
-|4fe1cbddd0926b0e|Code.gs:814|エラー scoringPreviewTemplate|枠1〜5の点数は5要素以内の配列で指定してください。|—|—|—|—|未|未|未翻訳|
-|c0cf5baaa840e9db|Code.gs:828|エラー scoringTableRules_|採点テンプレが見つかりません。|—|—|—|—|未|未|未翻訳|
-|4b27e672f235a994|Code.gs:833|文字列 scoringTableRules_|条件なし|—|—|—|—|未|未|未翻訳|
-|fc1d4de6e0dc790f|Code.gs:839|エラー scoringValidateConfigInput_|採点設定が不正です。|—|—|—|—|未|未|未翻訳|
-|2ac1ba8b7d156327|Code.gs:840|文字列 scoringValidateConfigInput_|は1以上の整数で指定してください。|key|—|—|—|未|未|未翻訳|
-|e520da376c645523|Code.gs:841|エラー scoringValidateConfigInput_|授業日の列はヘッダ名で指定してください。|—|—|—|—|未|未|未翻訳|
-|138c1c0e17019740|Code.gs:843|エラー scoringValidateConfigInput_|列は A、AA のような列記号で指定してください。|—|—|—|—|未|未|未翻訳|
-|0c851d1d0350538f|Code.gs:852|エラー scoringValidateResolvedConfig_|設定したヘッダがありません:|header|—|—|—|未|未|未翻訳|
-|e0ccf5e6ce8a0dc9|Code.gs:852|文字列 scoringValidateResolvedConfig_|。列設定を確認してください。|header|—|—|—|未|未|未翻訳|
-|5c01eeb28877843e|Code.gs:858,1184,1248,1276,1659|文字列 scoringValidateResolvedConfig_|タイムスタンプ|—|—|—|—|未|未|未翻訳|
-|438e49c83134a4d8|Code.gs:863|エラー scoringValidateResolvedConfig_|採点列がシートの範囲外です:|col|—|—|—|未|未|未翻訳|
-|5955397b1ccc520d|Code.gs:864|エラー scoringValidateResolvedConfig_|回答の識別・送信状態の列へ採点値は保存できません:|headers|—|—|—|未|未|未翻訳|
-|0dc4ddb3df124d29|Code.gs:866|エラー scoringValidateResolvedConfig_|講評の出力列が重複しています。|—|—|—|—|未|未|未翻訳|
-|649054512d5c23f6|Code.gs:867|エラー scoringValidateResolvedConfig_|講評列と採点列が重複しています。|—|—|—|—|未|未|未翻訳|
-|70d64b8f5f4a7a7f|Code.gs:876|文字列 scoringReadRecords_|識別子|—|—|—|—|未|未|未翻訳|
-|f9cb9d1f2565ce06|Code.gs:876|文字列 scoringReadRecords_|内容(JSON)|—|—|—|—|未|未|未翻訳|
-|209f91604cc6c651|Code.gs:876|文字列 scoringReadRecords_|の構成が異なります。記録を確認してください。|name|—|—|—|未|未|未翻訳|
-|2a2c8009600f0a41|Code.gs:878|文字列 scoringReadRecords_|の記録が重複または破損しています。|name|—|—|—|未|未|未翻訳|
-|cc040517247d70fb|Code.gs:879|文字列 scoringReadRecords_|の記録を読み取れません。|name|—|—|—|未|未|未翻訳|
-|b78a5ad4dbe9b42c|Code.gs:880|文字列 scoringReadRecords_|の記録形式が不正です。|name|—|—|—|未|未|未翻訳|
-|01973bd79f45c042|Code.gs:888|エラー scoringParseManagement_|管理列のJSONを読み取れません。既存データを確認してください。|—|—|—|—|未|未|未翻訳|
-|ee0686f9dcc5466a|Code.gs:893|エラー scoringParseManagement_|管理列の記録形式が不正です。既存データを確認してください。|—|—|—|—|未|未|未翻訳|
-|95dd3ebdae88482f|Code.gs:901,1138|エラー scoringManagementColumn_|管理列が重複しています。|—|—|—|—|未|未|未翻訳|
-|cf9ecba5ffe64fb5|Code.gs:922|エラー scoringManagementLayout_|管理列ヘッダのメモを確認してください。|—|—|—|—|未|未|未翻訳|
-|a64fc233c45d1591|Code.gs:925|エラー scoringManagementLayout_|管理列ヘッダのメモの形式が不正です。|—|—|—|—|未|未|未翻訳|
-|0c30c348196c5922|Code.gs:948|エラー scoringRememberLayout_|管理列の移行前情報を保存確認できません。|—|—|—|—|未|未|未翻訳|
-|28ccad8e58947a38|Code.gs:953|エラー scoringArrangeManagement_|送信状態列を一意に確認できません。管理列は送信状態と分けてください。|—|—|—|—|未|未|未翻訳|
-|0a7e1e98ea3459dc|Code.gs:964|エラー scoringArrangeManagement_|管理列と送信状態の配置を確認できません。再実行してください。|—|—|—|—|未|未|未翻訳|
-|37ae633c612a2660|Code.gs:998|エラー scoringPatchManagement_|管理列の保存を確認できません。再実行してください。|—|—|—|—|未|未|未翻訳|
-|e54c776a05e2e498|Code.gs:1019|エラー scoringMigrateLegacyRecords_|旧採点保存記録の回答を特定できません。旧シートを保持します。|—|—|—|—|未|未|未翻訳|
-|f96ea5c82bdff227|Code.gs:1022|エラー scoringMigrateLegacyRecords_|旧採点保存記録の移行先を確認できません。旧シートを保持します。|—|—|—|—|未|未|未翻訳|
-|e726ce6a646901df|Code.gs:1027|エラー scoringMigrateLegacyRecords_|旧重複判断の移行先を確認できません。旧シートを保持します。|—|—|—|—|未|未|未翻訳|
-|2fd3d795e1faea70|Code.gs:1038|エラー scoringMigrateLegacyRecords_|旧重複判断の形式を確認してください。|—|—|—|—|未|未|未翻訳|
-|e64a1de418f6a937|Code.gs:1069,1069|シート scoringDateHeader_|授業の日付を入力してください|—|—|—|—|未|未|未翻訳|
-|c4373226a52d46bb|Code.gs:1159|エラー scoringBuildReviewIndex_|対応表と登録済みフォームのクラスが一致しません。|sheetName|—|—|—|未|未|未翻訳|
-|7174365c6f78ff17|Code.gs:1205,1807,1807,1839,1839,1841,1841,1856,2783,3256,3257,3259,3311,3520,3555,3564,3630,3638,3826,3849,3904,4026,4042,4196,4196,4197|文字列 scoringBuildReviewIndex_|済|—|—|—|—|未|未|未翻訳|
-|c0520ce112b9b3fe|Code.gs:1265|エラー scoringGetComparison|重複回答が変更されました。採点画面を読み直してください。|—|—|—|—|未|未|未翻訳|
-|13e1ff03a377ae4a|Code.gs:1284|エラー scoringChooseResponses|回答が更新されました。比較画面を読み直してください。|—|—|—|—|未|未|未翻訳|
-|fa1017eb4a37f30d|Code.gs:1285|エラー scoringChooseResponses|採用する回答を選択してください。|—|—|—|—|未|未|未翻訳|
-|af0521f888fab03d|Code.gs:1305|文字列 scoringBuildReturnGuard_|授業の日付を入力してください|—|—|—|—|未|未|未翻訳|
-|bbd1326072fbebc3|Code.gs:1324|エラー scoringPasteToRuleCell|運用スプレッドシートの式作成サイドバーから実行してください。|—|—|—|—|未|未|未翻訳|
-|a61832d58a18b36e|Code.gs:1326|エラー scoringPasteToRuleCell|_rules の条件式または本文のセルを選択してください。|—|—|—|—|未|未|未翻訳|
-|81e6f8956f9e0f15|Code.gs:1328|エラー scoringPasteToRuleCell|条件式または本文の列を選択してください。|—|—|—|—|未|未|未翻訳|
-|1609b2316ef1c99d|Code.gs:1331|画面 scoringPasteToRuleCell|貼り付けました（1行下へ移動）。|—|—|—|—|未|未|未翻訳|
-|bd93db1a9cc66510|Code.gs:1341|エラー getAppSpreadsheet_|運用スプレッドシートが未接続です。Web画面で新規作成するか、スプシのメニューから接続してください。|—|—|—|—|未|未|未翻訳|
-|7b04bdb45d24d8df|Code.gs:1352|エラー withAppLock_|別の処理を実行中です。終了してからもう一度実行してください。|—|—|—|—|未|未|未翻訳|
-|794b4c1fd358a784|Code.gs:1370|メニュー onOpen|操作画面|—|—|—|—|未|未|未翻訳|
-|1dfbc763bfbbe0fd|Code.gs:1371|メニュー onOpen|管理画面を開く|—|—|—|—|未|未|未翻訳|
-|c5e9b6ac664a530e|Code.gs:1372|メニュー onOpen|採点画面を開く|—|—|—|—|未|未|未翻訳|
-|e0981dea34cfafd5|Code.gs:1373|メニュー onOpen|採点テンプレ作成画面へ|—|—|—|—|未|未|未翻訳|
-|f1665d6f6df9c4dd|Code.gs:1374|メニュー onOpen|このシートを再チェック|—|—|—|—|未|未|未翻訳|
-|b6b7f7a497ebb194|Code.gs:1375|メニュー onOpen|選択した回答を採用|—|—|—|—|未|未|未翻訳|
-|82e2998de325b652|Code.gs:1376|メニュー onOpen|選択した授業日を予定外として残す|—|—|—|—|未|未|未翻訳|
-|a96d85f0fbd0ab37|Code.gs:1382|文字列 initializeSheets|シートを作成しました（クラス一覧・生徒一覧・採点テンプレ・対応表・送信シート・エラー・システム管理）|—|—|—|—|未|未|未翻訳|
-|2e8efcb5654f74df|Code.gs:1386,1761,2234,2816,3040,3054,3090|文字列 initializeSheetsUnlocked_|同期対象(1)|—|—|—|—|未|未|未翻訳|
-|f4d2c06f7e6e5aa5|Code.gs:1422|文字列 getSettingsDialogDataUnlocked_|差し込みは {score} です。例: 評価：{score}|score, score|—|—|—|未|未|未翻訳|
-|322d1dea7b947479|Code.gs:1423|文字列 getSettingsDialogDataUnlocked_|固定トークンも同じ書き方です。例: {student_name}, {class_name}, {course_id}, {row_no}|class_name, course_id, row_no, student_name|—|—|—|未|未|未翻訳|
-|e2db721e27872b21|Code.gs:1424|文字列 getSettingsDialogDataUnlocked_|値だけの行は、値が空なら自動で非表示になります。|—|—|—|—|未|未|未翻訳|
-|f32aeb676567746a|Code.gs:1425|文字列 getSettingsDialogDataUnlocked_|括弧や見出しを付けた行も、対応する値が空ならその行は自動で消えます。|—|—|—|—|未|未|未翻訳|
-|6460ffa5ebb3bc27|Code.gs:1463|エラー saveSetupSections|保存する設定項目の形式が不正です。|—|—|—|—|未|未|未翻訳|
-|5b924b1bdbc3c0bc|Code.gs:1469|エラー saveSetupSections|保存する設定項目の形式が不正です:|section|—|—|—|未|未|未翻訳|
-|2913365ad5ac822d|Code.gs:1472|エラー saveSetupSections|この手順では保存できない設定です:|key|—|—|—|未|未|未翻訳|
-|7de1ae1befbd5d61|Code.gs:1473|エラー saveSetupSections|送信状態はシステム専用列です。列名は変更できません。|—|—|—|—|未|未|未翻訳|
-|f69b5635af475ef3|Code.gs:1474,1918,1933|文字列 saveSetupSections|返信本文|—|—|—|—|未|未|未翻訳|
-|af1c237f44d0f74a|Code.gs:1474|エラー saveSetupSections|送信シートの本文列名は固定です。変更できません。|—|—|—|—|未|未|未翻訳|
-|441b367f9ef01b03|Code.gs:1488|エラー applyConfigDraft_|画面を開いた後に設定が変更されました。再読込してから保存してください。|—|—|—|—|未|未|未翻訳|
-|cc8d693df5e01695|Code.gs:1496|画面 applyConfigDraft_|設定を保存しました。既存データは保持しています。|—|—|—|—|未|未|未翻訳|
-|e5c2c00f7519227c|Code.gs:1507,3173,3384,3453|文字列 validateConfigSheetLayouts_|準備〇|—|—|—|—|未|未|未翻訳|
-|8db98abdf66e5f77|Code.gs:1511|文字列 validateConfigSheetLayouts_|」の既存データと列構成が一致しません。管理画面で必要なデータを退避・クリアしてから保存してください。|—|—|—|—|未|未|未翻訳|
-|615a06e24460d2d2|Code.gs:1532|シート collectAvailableSourceHeaders_|フォーム回答スプレッドシートが未設定です。|—|—|—|—|未|未|未翻訳|
-|cd1a1d97ac441bb3|Code.gs:1536|シート collectAvailableSourceHeaders_|対象シート名の接頭辞が未設定です。管理画面の「フォームを準備」で回答先を接続してください。|—|—|—|—|未|未|未翻訳|
-|37c04d5247aff7f6|Code.gs:1546|シート collectAvailableSourceHeaders_|URLの形式が不正です:|trunc_|—|—|—|未|未|未翻訳|
-|3834cea57e5cbf56|Code.gs:1551|シート collectAvailableSourceHeaders_|URLの解析に失敗しました:|trunc_|—|—|—|未|未|未翻訳|
-|fde43b7800cf4e0b|Code.gs:1564|シート collectAvailableSourceHeaders_|に対象シートがありません。|—|—|—|—|未|未|未翻訳|
-|7804ac550ff62f7f|Code.gs:1566|シート collectAvailableSourceHeaders_|接頭辞「|join|—|—|—|未|未|未翻訳|
-|15e8c70ba90fbca3|Code.gs:1566|シート collectAvailableSourceHeaders_|」を確認してください。|—|—|—|—|未|未|未翻訳|
-|5e87a7aaa24e93bd|Code.gs:1585|シート collectAvailableSourceHeaders_|のヘッダー取得に失敗しました:|sourceId, trunc_|—|—|—|未|未|未翻訳|
-|b5a717f8cf596283|Code.gs:1590|シート collectAvailableSourceHeaders_|対象シートからヘッダー候補を取得できませんでした。|—|—|—|—|未|未|未翻訳|
-|1f618c6bc24b4e70|Code.gs:1642|文字列 ensureSheet_|」の見出しが空です。既存データを確認してください。|name|—|—|—|未|未|未翻訳|
-|4a3f5422ab4ce2ee|Code.gs:1660|文字列 ensureErrorSheet_|シート名|—|—|—|—|未|未|未翻訳|
-|6f839f880337b23b|Code.gs:1661|文字列 ensureErrorSheet_|行番号|—|—|—|—|未|未|未翻訳|
-|329cc0d5e86bea70|Code.gs:1664|文字列 ensureErrorSheet_|エラー種別|—|—|—|—|未|未|未翻訳|
-|85906b87a3a17cdb|Code.gs:1665|文字列 ensureErrorSheet_|エラーメッセージ|—|—|—|—|未|未|未翻訳|
-|5ef75038cc306eae|Code.gs:1724|エラー readStudentRosterRecords_|生徒一覧に必要な列がありません:|key|—|—|—|未|未|未翻訳|
-|5942d90b9ad764af|Code.gs:1727|エラー readStudentRosterRecords_|生徒一覧のメールアドレス・コースIDが空欄です。|—|—|—|—|未|未|未翻訳|
-|10d1406036d8b1a2|Code.gs:1729|エラー readStudentRosterRecords_|同じ生徒・クラスの行が重複しています。出席番号が一致する場合も重複行を整理してください:|email|—|—|—|未|未|未翻訳|
-|cf22bace14d0159d|Code.gs:1730|エラー readStudentRosterRecords_|生徒一覧の除外(1)は、空欄または1にしてください:|email|—|—|—|未|未|未翻訳|
-|026ec8b17f026138|Code.gs:1756|エラー sortRosterSheet_|整列対象が不正です。|—|—|—|—|未|未|未翻訳|
-|e6584b18d4401f7f|Code.gs:1758|エラー sortRosterSheet_|一覧を取得してから整列してください。|—|—|—|—|未|未|未翻訳|
-|c4a28b88ec7d3d4a|Code.gs:1761,3090|エラー sortRosterSheet_|クラス一覧の構成が一致しません。|—|—|—|—|未|未|未翻訳|
-|2522a3f6be6f01f3|Code.gs:1778|エラー sortRosterSheet_|整列の一時列を削除できませんでした。管理画面で一覧の整列を再実行してください。|—|—|—|—|未|未|未翻訳|
-|a2f857f0ba8466a8|Code.gs:1808,3640,3644,3651,3769,3802,3986|文字列 formStatusForSendStatus_|未|—|—|—|—|未|未|未翻訳|
-|569d21bb5ad87863|Code.gs:1808,3453,4196,4210|文字列 formStatusForSendStatus_|送信待ち|—|—|—|—|未|未|未翻訳|
-|f6dae6ddf06416b0|Code.gs:1808,1831,1840,1841,1843,1858,3204,3264,3267,3389,3391,3428,3875,3884,3920,3942,3965,4036,4157,4204|文字列 formStatusForSendStatus_|要確認|—|—|—|—|未|未|未翻訳|
-|b6434aa054a976f0|Code.gs:1848|文字列 reviewReason_|採点の保存を完了してください|—|—|—|—|未|未|未翻訳|
-|b461aeca3de9832e|Code.gs:1849|文字列 reviewReason_|重複回答を採点画面で選んでください|—|—|—|—|未|未|未翻訳|
-|a1cb01158adb608e|Code.gs:1850|文字列 reviewReason_|授業日を確認してください|—|—|—|—|未|未|未翻訳|
-|8bb38989f52170b2|Code.gs:1851|文字列 reviewReason_|名簿とクラスの割り当てを確認してください|—|—|—|—|未|未|未翻訳|
-|a1c05c81a9bcbb4f|Code.gs:1927|文字列 buildLegacyDefaultConfig_|フォームの回答|—|—|—|—|未|未|未翻訳|
-|7904e3150c13bb10|Code.gs:1931,1950,1951|文字列 buildLegacyDefaultConfig_|評価|—|—|—|—|未|未|未翻訳|
-|28a7feee9306fb99|Code.gs:1938|文字列 buildLegacyDefaultConfig_|授業の日付を入力してください。|—|—|—|—|未|未|未翻訳|
-|45e4434c4c0a50ff|Code.gs:1939|文字列 buildLegacyDefaultConfig_|授業日付|—|—|—|—|未|未|未翻訳|
-|2efbada1deee104b|Code.gs:1944|文字列 buildLegacyDefaultConfig_|改行除去|—|—|—|—|未|未|未翻訳|
-|34a78ce9cda04242|Code.gs:1945|文字列 buildLegacyDefaultConfig_|提出内容|—|—|—|—|未|未|未翻訳|
-|be05f70211ab9a78|Code.gs:1956,1957|文字列 buildLegacyDefaultConfig_|評価理由|—|—|—|—|未|未|未翻訳|
-|d940e449174e608d|Code.gs:1962,1963|文字列 buildLegacyDefaultConfig_|改善点|—|—|—|—|未|未|未翻訳|
-|fae1c9af03693c1f|Code.gs:1968|文字列 buildLegacyDefaultConfig_|評価：＜score＞\n\n|—|—|—|—|未|未|未翻訳|
-|444cb82140062641|Code.gs:1969|文字列 buildLegacyDefaultConfig_|【理由】\n＜reason＞\n\n|—|—|—|—|未|未|未翻訳|
-|07752cfc333ff554|Code.gs:1970|文字列 buildLegacyDefaultConfig_|【改善】\n＜advice＞\n\n|—|—|—|—|未|未|未翻訳|
-|320ade7080f591da|Code.gs:1971|文字列 buildLegacyDefaultConfig_|【提出内容（抜粋）】\n授業日付：＜lesson_date＞\n＜submission＞|—|—|—|—|未|未|未翻訳|
-|7dd05bc90b4cfb57|Code.gs:2077|エラー validateAppConfig_|回答先が未設定です。管理画面の「フォームを準備」で回答先を接続してください。|—|—|—|—|未|未|未翻訳|
-|5ca41831840fc484|Code.gs:2080|エラー validateAppConfig_|対象シート名の接頭辞が未設定です。「フォームを準備」で回答先を接続してください。|—|—|—|—|未|未|未翻訳|
-|e8c233db0cd6de70|Code.gs:2083|エラー validateAppConfig_|返信本文の列名が送信シートの固定列名と重複しています:|replyBodyHeader|—|—|—|未|未|未翻訳|
-|96e1d9eb5919bdd3|Code.gs:2086|エラー validateAppConfig_|取り込み項目を1件以上設定してください。|—|—|—|—|未|未|未翻訳|
-|503cd9f3c7de8ba2|Code.gs:2089|エラー validateAppConfig_|返信テンプレートを入力してください。|—|—|—|—|未|未|未翻訳|
-|85d744e362e73b95|Code.gs:2093|文字列 validateAppConfig_|」の評価変換表を1件以上設定してください。|sourceHeader|—|—|—|未|未|未翻訳|
-|f09e5c4fad7289f6|Code.gs:2097|エラー validateAppConfig_|必要な列名が未設定です:|key|—|—|—|未|未|未翻訳|
-|bd43258996d6c8a8|Code.gs:2109|エラー validateAppConfig_|項目キーは半角英数字とアンダースコアで入力してください:|key|—|—|—|未|未|未翻訳|
-|4b67aaf5b4d1c832|Code.gs:2112,2179|エラー validateAppConfig_|フォーム側ヘッダを入力してください:|key|—|—|—|未|未|未翻訳|
-|5641904b227ca044|Code.gs:2115|エラー validateAppConfig_|項目キーが重複しています:|key|—|—|—|未|未|未翻訳|
-|0a70a10978cb3dc3|Code.gs:2118,2178|エラー validateAppConfig_|未対応の項目タイプです:|type|—|—|—|未|未|未翻訳|
-|1f6d1fd9bf26d961|Code.gs:2124|エラー validateAppConfig_|送信シートの列名が重複しています:|sendHeader|—|—|—|未|未|未翻訳|
-|a61ac2aa15515c51|Code.gs:2132|エラー validateAppConfig_|採点済み判定に使うフォーム側ヘッダが fields に存在しません:|scoreSourceHeader|—|—|—|未|未|未翻訳|
-|f6194ff82fb9bcf5|Code.gs:2138,2328|エラー validateConfigDraft_|設定の形式が不正です。|—|—|—|—|未|未|未翻訳|
-|ffaf02f04fd37f7a|Code.gs:2139|エラー validateConfigDraft_|メール通知を利用しない確認は真偽値で指定してください。|—|—|—|—|未|未|未翻訳|
-|f432ad6bc029c7ab|Code.gs:2141|エラー validateConfigDraft_|文字列で入力してください:|key|—|—|—|未|未|未翻訳|
-|bc3230ae142b0ee9|Code.gs:2143|エラー validateConfigDraft_|「管理」はシステム専用列です。列の用途には指定できません。|—|—|—|—|未|未|未翻訳|
-|2af1361a4870778b|Code.gs:2145|エラー validateConfigDraft_|配列で入力してください:|key|—|—|—|未|未|未翻訳|
-|3a818b22f90188a3|Code.gs:2149|エラー validateConfigDraft_|通知先メールアドレスが不正です。|—|—|—|—|未|未|未翻訳|
-|6f96527057495a0c|Code.gs:2152|エラー validateConfigDraft_|対象シート名の接頭辞が不正です。|—|—|—|—|未|未|未翻訳|
-|41b9437515e9fe78|Code.gs:2156,2158|エラー validateConfigDraft_|参照元URLの形式が不正です。|—|—|—|—|未|未|未翻訳|
-|7aae19839ff7e0f6|Code.gs:2161|エラー validateConfigDraft_|参照元URLが空です。|—|—|—|—|未|未|未翻訳|
-|dd5b8e78e313c2b3|Code.gs:2166|エラー validateConfigDraft_|返信本文の列名が固定列名と重複しています:|reply|—|—|—|未|未|未翻訳|
-|38def93ac4954d81|Code.gs:2169|エラー validateConfigDraft_|項目の形式が不正です。|—|—|—|—|未|未|未翻訳|
-|d0a4f6f792150bcd|Code.gs:2171|エラー validateConfigDraft_|項目は文字列で入力してください:|key|—|—|—|未|未|未翻訳|
-|40250cee9a308965|Code.gs:2175|エラー validateConfigDraft_|項目キーが不正です:|key|—|—|—|未|未|未翻訳|
-|79ac5abd63a7704a|Code.gs:2176|エラー validateConfigDraft_|項目キーが重複または予約済みです:|key|—|—|—|未|未|未翻訳|
-|8b7a14272d722835|Code.gs:2180|エラー validateConfigDraft_|「管理」はシステム専用列です。本文の項目には指定できません。|—|—|—|—|未|未|未翻訳|
-|12d635fd744207ff|Code.gs:2182|エラー validateConfigDraft_|項目の列名が重複しています:|key|—|—|—|未|未|未翻訳|
-|cf0cf588278badae|Code.gs:2198|エラー extractSpreadsheetId_|スプレッドシートURLまたはIDが空です。|—|—|—|—|未|未|未翻訳|
-|6b7bafe4d7a1f1df|Code.gs:2208|エラー extractSpreadsheetId_|スプレッドシートURLまたはIDの形式が不正です:|trunc_|—|—|—|未|未|未翻訳|
-|25e15b508535e9bd|Code.gs:2225|エラー migrateConfigStorageUnlocked_|内部設定の保存確認ができないため、旧設定シートを保持しています。|—|—|—|—|未|未|未翻訳|
-|f14b0d18334a742f|Code.gs:2255|エラー readConfigSheet_|旧Configの設定を読み取れません。旧シートを保持して復旧してください。|e|—|—|—|未|未|未翻訳|
-|ade1bc13b139f0ad|Code.gs:2318|エラー loadConfig_|内部設定を読み取れません。設定JSONまたは内部バックアップから復旧してください。|—|—|—|—|未|未|未翻訳|
-|502905eabce2e98a|Code.gs:2322|エラー loadConfig_|保存済み設定を読み取れません。旧設定を保持して復旧してください。|—|—|—|—|未|未|未翻訳|
-|43bb48e619e23b5a|Code.gs:2360|エラー validateGradeScaleDraft_|評価変換表は配列で入力してください。|—|—|—|—|未|未|未翻訳|
-|a364aab8e515512f|Code.gs:2365|エラー validateGradeScaleDraft_|評価変換表の変換前・変換後は空でない文字列を入力してください。|—|—|—|—|未|未|未翻訳|
-|bb2e95d69b44e792|Code.gs:2368|エラー validateGradeScaleDraft_|評価変換表の変換前が重複しています:|from|—|—|—|未|未|未翻訳|
-|db48af9c513ab195|Code.gs:2376|エラー saveConfig_|設定データが大きすぎます（|byteLength|—|—|—|未|未|未翻訳|
-|b10de91319b1c61f|Code.gs:2376|文字列 saveConfig_|バイト）。フォーム回答スプレッドシートの件数や取り込み項目の数を減らしてください。|byteLength|—|—|—|未|未|未翻訳|
-|91165149aa1f7cfe|Code.gs:2383|エラー saveConfig_|内部設定の保存を確認できません。|—|—|—|—|未|未|未翻訳|
-|f7d1a50fe1721340|Code.gs:2385|エラー saveConfig_|内部設定の移行を確認できません。|—|—|—|—|未|未|未翻訳|
-|9d1b820b98b02702|Code.gs:2394|エラー saveConfig_|復元値が一致しません|—|—|—|—|未|未|未翻訳|
-|f909f63d8e56b6c8|Code.gs:2399|エラー saveConfig_|設定保存に失敗し、復旧も完了していません。自動実行を停止し、内部設定と設定JSONを確認してください。|error|—|—|—|未|未|未翻訳|
-|fe65c23c547324ba|Code.gs:2433|エラー getConfig_|前回の設定保存からの復旧が未完了です。内部設定と設定JSONを確認してください。|saveError|—|—|—|未|未|未翻訳|
-|a52d8dfe807ebba5|Code.gs:2507|文字列 ensureConfiguredSheet_|」シートの構成が設定と一致しません。管理画面で必要なデータを退避・クリアしてから再実行してください。|name|—|—|—|未|未|未翻訳|
-|b84da6826b2c515b|Code.gs:2521|エラー studentRosterLayout_|「生徒一覧」の構成が一致しません。既存データを退避してから見出しを確認してください。|—|—|—|—|未|未|未翻訳|
-|3b57c2d22d35d9dc|Code.gs:2533|エラー migrateStudentAttendanceColumn_|出席番号列の移行と復旧に失敗しました。生徒一覧を確認してください。|error|—|—|—|未|未|未翻訳|
-|eb2693e7c38a6746|Code.gs:2560|エラー ensureStudentSheetForSync_|名簿の除外列移行からの復旧が未完了です。列構成を確認してください。|error|—|—|—|未|未|未翻訳|
-|2bc27959e026f462|Code.gs:2775|エラー updateFormStatus_|元回答シートが見つかりません:|sheetName|—|—|—|未|未|未翻訳|
-|7a6cee08806b39e7|Code.gs:2776|エラー updateFormStatus_|元回答シートの状態列が見つかりません:|formStatusHeader|—|—|—|未|未|未翻訳|
-|b81847692e3df57d|Code.gs:2781|エラー updateFormStatus_|元回答と送信シートのメールアドレスが一致しません。|—|—|—|—|未|未|未翻訳|
-|da240ff62d58941a|Code.gs:2796|文字列 updateFormStatus_|Form更新|—|—|—|—|未|未|未翻訳|
-|945627fe6e271494|Code.gs:2810|エラー getStudentSheet_|生徒一覧シートが見つかりません:|STUDENT_SHEET_NAME|—|—|—|未|未|未翻訳|
-|1a5852cfdc3c3370|Code.gs:2819|エラー getSelectedClassRecords_|クラス一覧が空です。設定の「クラスと生徒」で一覧を取得してください。|—|—|—|—|未|未|未翻訳|
-|d892d75c43e92065|Code.gs:2834|エラー getSelectedClassRecords_|クラス一覧で「同期対象(1)」が選択されていません。先に対象クラスへ 1 を入れてください。|—|—|—|—|未|未|未翻訳|
-|f42447255d1fbc00|Code.gs:2844|エラー collectFormTargetSheets_|管理画面の「フォームを準備」で回答先スプレッドシートを接続してください。|—|—|—|—|未|未|未翻訳|
-|7ed974a9f27dfc6b|Code.gs:2874|エラー collectFormTargetSheets_|FORM_SS に対象シートがありません。|—|—|—|—|未|未|未翻訳|
-|f887729679c38f80|Code.gs:2876|文字列 collectFormTargetSheets_|接頭辞「|join|—|—|—|未|未|未翻訳|
-|55df2ee828775f4d|Code.gs:2876|文字列 collectFormTargetSheets_|」を確認してください。|—|—|—|—|未|未|未翻訳|
-|cb650d6d757ab70e|Code.gs:2898|エラー readMappingEntries_|対応表シートのヘッダが不正です。設定の「フォームを準備」で対応表を確認してください。|—|—|—|—|未|未|未翻訳|
-|e2436f6ae640a50d|Code.gs:2912|エラー readMappingEntries_|対応表の割り当てが重複しています。|sheetName|—|—|—|未|未|未翻訳|
-|5a8b3fa59f9ccff3|Code.gs:2912|文字列 readMappingEntries_|を1行に整理してください。|sheetName|—|—|—|未|未|未翻訳|
-|27f339114ce3cb3a|Code.gs:2933|文字列 createMappingSheetUnlocked_|対応表を更新しました（|count|—|—|—|未|未|未翻訳|
-|7b8d7f80611b4573|Code.gs:2933|文字列 createMappingSheetUnlocked_|件）。既存の割り当てとメモは保持しています。|count|—|—|—|未|未|未翻訳|
-|9e35186f935962f9|Code.gs:2940|エラー updateMappingSheet_|対応表の見出しを確認してください。設定の「フォームを準備」から対応表シートを開けます。|—|—|—|—|未|未|未翻訳|
-|bfe7481f45573377|Code.gs:2948|エラー updateMappingSheet_|対応表が重複しています。同じ回答シートの行を1行に整理してください。|—|—|—|—|未|未|未翻訳|
-|e0f0e86aa519b695|Code.gs:2959|エラー updateMappingSheet_|クラス一覧の名前の空欄・コースIDの重複を確認してください。|—|—|—|—|未|未|未翻訳|
-|c1ddaba3bd2c2d96|Code.gs:2985|エラー updateMappingSheet_|対応表の|—|—|—|—|未|未|未翻訳|
-|00edd7e0254f53df|Code.gs:2985|文字列 updateMappingSheet_|行目のクラスを特定できません。同名クラスはコースIDを確認してください。|—|—|—|—|未|未|未翻訳|
-|a67922be1faccb05|Code.gs:3013|エラー updateMappingSheet_|対応表の更新と復旧に失敗しました。対応表を確認してください。|error|—|—|—|未|未|未翻訳|
-|86fa5468ed86040c|Code.gs:3040|エラー classroomdataUnlocked_|クラス一覧の構成が一致しません。見出しを確認してください。|—|—|—|—|未|未|未翻訳|
-|fd644a615fa1396e|Code.gs:3047|エラー classroomdataUnlocked_|クラス一覧の取得結果が不正です。|—|—|—|—|未|未|未翻訳|
-|385e6e6a30e37e4a|Code.gs:3052|エラー classroomdataUnlocked_|取得したクラス一覧に空欄または重複があります。既存一覧は保持しています。|—|—|—|—|未|未|未翻訳|
-|450cf07996b97f6e|Code.gs:3058|文字列 classroomdataUnlocked_|クラス一覧を更新しました（|length|—|—|—|未|未|未翻訳|
-|fc1d735cd8132f1d|Code.gs:3058|文字列 classroomdataUnlocked_|件）。同期対象は保持しています。|length|—|—|—|未|未|未翻訳|
-|27858e1c75f0fbe2|Code.gs:3076|エラー replaceRosterRows_|名簿更新と復旧に失敗しました。シートを確認してください。|error|—|—|—|未|未|未翻訳|
-|cc2087436dc0c10e|Code.gs:3089|文字列 studentdataMultiUnlocked_|クラス一覧が空です。既存の生徒一覧は保持しています。|—|—|—|—|未|未|未翻訳|
-|0c88c64d43381523|Code.gs:3094|文字列 studentdataMultiUnlocked_|同期対象クラスがありません。クラス一覧の同期対象に1を入力してください。既存の生徒一覧は保持しています。|—|—|—|—|未|未|未翻訳|
-|d30e0a23f0ad5b16|Code.gs:3107|エラー studentdataMultiUnlocked_|取得した生徒一覧に空欄または重複があります。既存名簿は保持しています。|—|—|—|—|未|未|未翻訳|
-|83a32da218a7f85f|Code.gs:3123|エラー studentdataMultiUnlocked_|名簿更新後の列構成を復旧できませんでした。生徒一覧を確認してください。|error|—|—|—|未|未|未翻訳|
-|9ae7f4f5f8af7d42|Code.gs:3128|文字列 studentdataMultiUnlocked_|生徒一覧を更新しました（対象|filter|—|—|—|未|未|未翻訳|
-|6f371d0e69ddbde9|Code.gs:3128|文字列 studentdataMultiUnlocked_|名、除外|length, filter|—|—|—|未|未|未翻訳|
-|769e7603b35d9909|Code.gs:3128|文字列 studentdataMultiUnlocked_|名）。|length|—|—|—|未|未|未翻訳|
-|d593ff6b56d0bc4b|Code.gs:3137|エラー getStudentListMax|生徒一覧の取得結果が不正です。|—|—|—|—|未|未|未翻訳|
-|d2a6ef48f9887bfb|Code.gs:3164|エラー validateLegacyEvaluationFields_|旧評価データの項目列が重複しています:|header|—|—|—|未|未|未翻訳|
-|f5cceeabb16afcf8|Code.gs:3164|文字列 validateLegacyEvaluationFields_|。移行を完了するか、旧列の対応を確認してください。|header|—|—|—|未|未|未翻訳|
-|ca212ef8cab0fa3e|Code.gs:3185|エラー readLegacyEvaluation_|旧評価データの列名が重複または空欄です。移行前に列を確認してください。|—|—|—|—|未|未|未翻訳|
-|128d72197261df78|Code.gs:3191|エラー readLegacyEvaluation_|旧評価データの移行に必要な列がありません:|join|—|—|—|未|未|未翻訳|
-|6d989403a0cfa74e|Code.gs:3191|文字列 readLegacyEvaluation_|。旧設定・列を確認してください。|—|—|—|—|未|未|未翻訳|
-|49edac62ff97be7c|Code.gs:3198|文字列 preparationMarker_|turret:準備未完了|stringify|—|—|—|未|未|未翻訳|
-|a8d13d50140e5dbb|Code.gs:3203,3391|文字列 canPrepareResponse_|準備×|—|—|—|—|未|未|未翻訳|
-|d4cada801eac0047|Code.gs:3222|エラー collectSendPreparationCandidates_|scoreSourceHeader に対応する項目が見つかりません。|—|—|—|—|未|未|未翻訳|
-|5bc1893a6388b510|Code.gs:3241|文字列 collectSendPreparationCandidates_|重複ヘッダ:|join|—|—|—|未|未|未翻訳|
-|90105002179b8c48|Code.gs:3244|文字列 collectSendPreparationCandidates_|不足ヘッダ:|join|—|—|—|未|未|未翻訳|
-|57e58fa8cf1d6fff|Code.gs:3318|文字列 writePreparationStatuses_|回答表示を修復|—|—|—|—|未|未|未翻訳|
-|f38b73d44dcf6d4f|Code.gs:3338|エラー prepareSendDataUnlocked_|生徒一覧にデータがありません。|—|—|—|—|未|未|未翻訳|
-|dd52873d683605cb|Code.gs:3345|エラー prepareSendDataUnlocked_|生徒一覧のヘッダに「|header|—|—|—|未|未|未翻訳|
-|6833b5721cc56acc|Code.gs:3345,3740|文字列 prepareSendDataUnlocked_|」が必要です。|header|—|—|—|未|未|未翻訳|
-|34820518d6b24503|Code.gs:3379|エラー prepareSendDataUnlocked_|旧評価データの元回答情報が不正です。行|legacyRow|—|—|—|未|未|未翻訳|
-|29668769d5fd461d|Code.gs:3379|文字列 prepareSendDataUnlocked_|の元SS_ID・元シート名・元行番号を確認してください。|legacyRow|—|—|—|未|未|未翻訳|
-|686fa80b75a59e59|Code.gs:3393|文字列 prepareSendDataUnlocked_|メールアドレスが空のため本文を準備できません。元回答または旧評価データを確認してください。|—|—|—|—|未|未|未翻訳|
-|24778a2deecf3e38|Code.gs:3399|文字列 prepareSendDataUnlocked_|同じメールアドレスが複数クラスに存在するため送信先クラスを特定できません。対応表シートで元シート名にクラスを割り当ててください|—|—|—|—|未|未|未翻訳|
-|4caca2b040c39b54|Code.gs:3401|文字列 prepareSendDataUnlocked_|対応表の courseId と生徒一覧が一致しません:|srcSheetName|—|—|—|未|未|未翻訳|
-|079261614f85117b|Code.gs:3402|文字列 prepareSendDataUnlocked_|生徒一覧にメールアドレスが存在しません|—|—|—|—|未|未|未翻訳|
-|d2ee49036e79a08d|Code.gs:3405|文字列 prepareSendDataUnlocked_|このクラスの生徒は名簿で除外されています。別クラスへの振り替えは行いません。|—|—|—|—|未|未|未翻訳|
-|cf9f1a9b163123ef|Code.gs:3406|文字列 prepareSendDataUnlocked_|生徒一覧に studentId がありません。生徒一覧取得をやり直してください|—|—|—|—|未|未|未翻訳|
-|76c76cabe5c9393d|Code.gs:3421|文字列 prepareSendDataUnlocked_|返信テンプレートの結果が空になりました|—|—|—|—|未|未|未翻訳|
-|5a18e34979c11721|Code.gs:3468|文字列 postAnnouncementIndividual_|さんへ(個別メッセージ)\n\n|name, text|—|—|—|未|未|未翻訳|
-|9080e445a0ac51ee|Code.gs:3534|文字列 readCurrentReturn_|送信行が変更されました。|—|—|—|—|未|未|未翻訳|
-|64cdec1dd4fd17e8|Code.gs:3537|文字列 readCurrentReturn_|投稿の試行が変わりました。|—|—|—|—|未|未|未翻訳|
-|0540c9e564270c9b|Code.gs:3540|文字列 readCurrentReturn_|クラスの対応が変更されました。|—|—|—|—|未|未|未翻訳|
-|f3b3b14eaec0b4be|Code.gs:3542|文字列 readCurrentReturn_|元回答タブ・行を確認してください。|—|—|—|—|未|未|未翻訳|
-|855bc17254fa5a64|Code.gs:3546|文字列 readCurrentReturn_|元回答タブが変更されました。|—|—|—|—|未|未|未翻訳|
-|52715e68b32efb8a|Code.gs:3548|文字列 readCurrentReturn_|元回答の見出しを確認してください。|—|—|—|—|未|未|未翻訳|
-|8714a684b37f8fd0|Code.gs:3555|文字列 readCurrentReturn_|元回答または状態・メール列を確認してください。|—|—|—|—|未|未|未翻訳|
-|9b8fb0134310258d|Code.gs:3560|文字列 readCurrentReturn_|元回答が投稿時から変わりました。|—|—|—|—|未|未|未翻訳|
-|57aa7d312ae6eaf5|Code.gs:3568|文字列 readCurrentReturn_|Turret返却確認|—|—|—|—|未|未|未翻訳|
-|bc4908ffd7479a89|Code.gs:3617|エラー returnIssues_|送信シートに「送信状態」列が必要です。|—|—|—|—|未|未|未翻訳|
-|e088cfe0a7914cdc|Code.gs:3664|文字列 returnIssues_|行|—|—|—|—|未|未|未翻訳|
-|a7a1f69e1db872de|Code.gs:3688|エラー recoverReturn|確認対象を選び直してください。|—|—|—|—|未|未|未翻訳|
-|8b0d5ec9ec3b9ff0|Code.gs:3698|通知 alertReturnOwner_|【Turret】個別返却の確認が必要です|—|—|—|—|未|未|未翻訳|
-|f3f95f51aa8d505d|Code.gs:3698|通知 alertReturnOwner_|\n管理画面の「管理」で実行履歴と送信記録を確認してください。|detail|—|—|—|未|未|未翻訳|
-|9572d682de97bab7|Code.gs:3713|通知 remainingDeliveryText_|再処理対象|remaining|—|—|—|未|未|未翻訳|
-|f5e9f8e82e2fb217|Code.gs:3713|通知 remainingDeliveryText_|件（利用制限で未投稿 1件、未着手|remaining|—|—|—|未|未|未翻訳|
-|d9f1620e9bfd38c8|Code.gs:3713|通知 remainingDeliveryText_|件）。|—|—|—|—|未|未|未翻訳|
-|e632284d3b4fd771|Code.gs:3713|通知 remainingDeliveryText_|未着手|remaining|—|—|—|未|未|未翻訳|
-|2d304ce95890f90a|Code.gs:3713|通知 remainingDeliveryText_|件。|remaining|—|—|—|未|未|未翻訳|
-|5ea557eaa28abf92|Code.gs:3728|エラー sendMessagesUnlocked_|送信シートが変更されました。情報を更新してください。|—|—|—|—|未|未|未翻訳|
-|8b6c94cc6452ce26|Code.gs:3729|画面 sendMessagesUnlocked_|照合する送信行はありません。|—|—|—|—|未|未|未翻訳|
-|2872763ccf38f59b|Code.gs:3730|文字列 sendMessagesUnlocked_|送信シートにデータがありません。|—|—|—|—|未|未|未翻訳|
-|249c41c8bd011a87|Code.gs:3740|エラー sendMessagesUnlocked_|送信シートのヘッダに「|header|—|—|—|未|未|未翻訳|
-|d9870d458401e131|Code.gs:3754|エラー sendMessagesUnlocked_|確認対象が変更されました。情報を更新してください。|—|—|—|—|未|未|未翻訳|
-|8d270ce340edbe48|Code.gs:3757|文字列 sendMessagesUnlocked_|投稿IDや送信記録に不整合があります。該当行の送信を停止しました。|—|—|—|—|未|未|未翻訳|
-|306a01a1844645bc|Code.gs:3786|文字列 sendMessagesUnlocked_|未着手の回答・試行または送信内容が変更されました。|—|—|—|—|未|未|未翻訳|
-|c1493ec2cbdc1369|Code.gs:3835|文字列 sendMessagesUnlocked_|投稿IDと公開状態・宛先の照合に失敗しました。|—|—|—|—|未|未|未翻訳|
-|1353bc8400e617cf|Code.gs:3836|エラー sendMessagesUnlocked_|投稿先との矛盾があるため、記録を変更できません。|—|—|—|—|未|未|未翻訳|
-|d67cfe7ec5b88f5c|Code.gs:3851|文字列 sendMessagesUnlocked_|自動修復|—|—|—|—|未|未|未翻訳|
-|c8b45ead578d017b|Code.gs:3856|文字列 sendMessagesUnlocked_|有効な元SS_ID・元シート名・元行番号（2以上の整数）|—|—|—|—|未|未|未翻訳|
-|32ea8a237a16332c|Code.gs:3872|文字列 sendMessagesUnlocked_|送信に必要な値が不足しています:|join|—|—|—|未|未|未翻訳|
-|b3f0b5ae166df9d8|Code.gs:3887|文字列 sendMessagesUnlocked_|同じ元回答の送信行が複数あります。Classroomの投稿と各行を確認してください。|—|—|—|—|未|未|未翻訳|
-|8a9afd0e79198ad9|Code.gs:3897|エラー sendMessagesUnlocked_|元回答とクラスの対応を確認してください。|—|—|—|—|未|未|未翻訳|
-|77d9f231ad1fcbc8|Code.gs:3901|エラー sendMessagesUnlocked_|元回答を更新できませんでした。回答シートを確認してください。|—|—|—|—|未|未|未翻訳|
-|610f0c1d62f1f66f|Code.gs:3903|エラー sendMessagesUnlocked_|送信行が変更されました。|—|—|—|—|未|未|未翻訳|
-|ecb90e8eb461660b|Code.gs:3906|文字列 sendMessagesUnlocked_|記録修正|—|—|—|—|未|未|未翻訳|
-|93cf5fed5e88d759|Code.gs:3907|画面 sendMessagesUnlocked_|送信済みに修正しました。再送はしていません。|—|—|—|—|未|未|未翻訳|
-|805b2d410f1d7b76|Code.gs:3916|文字列 sendMessagesUnlocked_|回答の返却状況と送信先クラスを照合してください。|—|—|—|—|未|未|未翻訳|
-|1ac7f3c98396172f|Code.gs:3941|文字列 sendMessagesUnlocked_|生徒が名簿から削除・除外されたか、studentIdが変更されています。宛先を確認してください。|—|—|—|—|未|未|未翻訳|
-|362c54512505eda6|Code.gs:3964|文字列 sendMessagesUnlocked_|名簿の重複・変更を確認してください。|—|—|—|—|未|未|未翻訳|
-|b8d35f1512fb6bc8|Code.gs:3979|エラー sendMessagesUnlocked_|投稿IDが返されず、結果を確認できません。|—|—|—|—|未|未|未翻訳|
-|f138768271b7a32b|Code.gs:4008|文字列 sendMessagesUnlocked_|Classroomの利用制限が続いています。時間をおいて再実行してください。|—|—|—|—|未|未|未翻訳|
-|2d55f2aaaf5ffd74|Code.gs:4034|文字列 sendMessagesUnlocked_|Classroom投稿は成功。投稿ID:|String|—|—|—|未|未|未翻訳|
-|ab742a5033212348|Code.gs:4034|文字列 sendMessagesUnlocked_|不明|—|—|—|—|未|未|未翻訳|
-|b2a2546abd5be8d2|Code.gs:4035|文字列 sendMessagesUnlocked_|。送信状態の保存を確認してください。|String|—|—|—|未|未|未翻訳|
-|df0b170e82c82968|Code.gs:4040|文字列 sendMessagesUnlocked_|再送完了|—|—|—|—|未|未|未翻訳|
-|5aa685ec5df9d353|Code.gs:4050|文字列 sendMessagesUnlocked_|時間の上限に達しました。|remaining|—|—|—|未|未|未翻訳|
-|24a799223a07ea5b|Code.gs:4050|文字列 sendMessagesUnlocked_|情報更新して続きを確認してください。|remaining|—|—|—|未|未|未翻訳|
-|2c6bfd0569fdd83c|Code.gs:4051|画面 sendMessagesUnlocked_|照合結果　修復|repaired|—|—|—|未|未|未翻訳|
-|d3723234b584ed74|Code.gs:4051|文字列 sendMessagesUnlocked_|件、保留|repaired, reviewCount|—|—|—|未|未|未翻訳|
-|467738e6403f8b87|Code.gs:4051|文字列 sendMessagesUnlocked_|件。|reviewCount|—|—|—|未|未|未翻訳|
-|9f6af28924af269b|Code.gs:4052|画面 sendMessagesUnlocked_|対象の1件を再送しました。|—|—|—|—|未|未|未翻訳|
-|7a49238e090850ea|Code.gs:4053|画面 sendMessagesUnlocked_|再送に失敗しました。権限・宛先とエラーを確認してください。|—|—|—|—|未|未|未翻訳|
-|a1393dc2206b7a5c|Code.gs:4054|画面 sendMessagesUnlocked_|再送を保留しました。投稿と送信記録を確認してください。|—|—|—|—|未|未|未翻訳|
-|64891d0a3b46a5a5|Code.gs:4055|文字列 sendMessagesUnlocked_|送信処理が終了しました。\n|—|—|—|—|未|未|未翻訳|
-|d39b5c34264489c5|Code.gs:4056|文字列 sendMessagesUnlocked_|送信成功：|sentCount|—|—|—|未|未|未翻訳|
-|23e2f580a79713c4|Code.gs:4056|文字列 sendMessagesUnlocked_|件\n|sentCount|—|—|—|未|未|未翻訳|
-|776161cea8943b23|Code.gs:4057|文字列 sendMessagesUnlocked_|エラー　：|errorCount|—|—|—|未|未|未翻訳|
-|501cfe2dedf5cff6|Code.gs:4057|文字列 sendMessagesUnlocked_|件（エラーシート参照）\n|errorCount|—|—|—|未|未|未翻訳|
-|91ae1d846f80fe06|Code.gs:4058|文字列 sendMessagesUnlocked_|要確認　：|reviewCount|—|—|—|未|未|未翻訳|
-|e10767e7cc55b89b|Code.gs:4058|文字列 sendMessagesUnlocked_|件（送信確認待ち・エラーシート参照）|reviewCount, remaining|—|—|—|未|未|未翻訳|
-|73145a6866055cba|Code.gs:4063|通知 remindUngradedAndErrors|未採点・送信待ち・要確認は「管理」で確認してください。|—|—|—|—|未|未|未翻訳|
-|a28d1a3854a01287|Code.gs:4089|通知 remindUngradedAndErrorsUnlocked_|返却記録の矛盾|—|—|—|—|未|未|未翻訳|
-|2b01ed83d0c00b39|Code.gs:4089|通知 remindUngradedAndErrorsUnlocked_|再送せず管理で記録を確認|—|—|—|—|未|未|未翻訳|
-|c5c1741ac9456e72|Code.gs:4090|通知 remindUngradedAndErrorsUnlocked_|投稿IDの照合待ち|—|—|—|—|未|未|未翻訳|
-|e68f0f5883de5668|Code.gs:4090|通知 remindUngradedAndErrorsUnlocked_|管理で投稿IDを再照合|—|—|—|—|未|未|未翻訳|
-|6223b957541b4da1|Code.gs:4091|通知 remindUngradedAndErrorsUnlocked_|投稿結果不明|—|—|—|—|未|未|未翻訳|
-|4b397b1e01e5ccbd|Code.gs:4091|通知 remindUngradedAndErrorsUnlocked_|Classroomで確認し、管理で記録だけ直すか再送を選択。判断できなければ保留|—|—|—|—|未|未|未翻訳|
-|51574ae9f5b2c9b9|Code.gs:4092|通知 remindUngradedAndErrorsUnlocked_|投稿エラー|—|—|—|—|未|未|未翻訳|
-|d19c516611498874|Code.gs:4092|通知 remindUngradedAndErrorsUnlocked_|Classroomの権限と宛先を確認|—|—|—|—|未|未|未翻訳|
-|d113e8bb16e47191|Code.gs:4093|通知 remindUngradedAndErrorsUnlocked_|保存途中|—|—|—|—|未|未|未翻訳|
-|6de857309495716f|Code.gs:4093|通知 remindUngradedAndErrorsUnlocked_|採点画面で該当行を再保存|—|—|—|—|未|未|未翻訳|
-|cfd464148c5bdb2b|Code.gs:4094|通知 remindUngradedAndErrorsUnlocked_|重複|—|—|—|—|未|未|未翻訳|
-|fd5a9b6a60cbed71|Code.gs:4094|通知 remindUngradedAndErrorsUnlocked_|採点画面で採用する回答を選択|—|—|—|—|未|未|未翻訳|
-|cdd95cbcb6c63aa9|Code.gs:4095|通知 remindUngradedAndErrorsUnlocked_|授業日不明|—|—|—|—|未|未|未翻訳|
-|6db618944f6906f5|Code.gs:4095|通知 remindUngradedAndErrorsUnlocked_|回答シートで日付を確認|—|—|—|—|未|未|未翻訳|
-|3f6be00cf660a243|Code.gs:4096|通知 remindUngradedAndErrorsUnlocked_|対応先不明|—|—|—|—|未|未|未翻訳|
-|8128a43244a3ffbd|Code.gs:4096|通知 remindUngradedAndErrorsUnlocked_|回答先とクラスの割り当てを確認|—|—|—|—|未|未|未翻訳|
-|3e7ad7f9529e9c22|Code.gs:4097|通知 remindUngradedAndErrorsUnlocked_|宛先不備|—|—|—|—|未|未|未翻訳|
-|3095c4f8d3fc99d3|Code.gs:4097|通知 remindUngradedAndErrorsUnlocked_|名簿とクラスを確認|—|—|—|—|未|未|未翻訳|
-|85367941e81f8ee2|Code.gs:4098|通知 remindUngradedAndErrorsUnlocked_|返信本文なし|—|—|—|—|未|未|未翻訳|
-|81f10156ddab5afa|Code.gs:4098|通知 remindUngradedAndErrorsUnlocked_|本文設定を確認|—|—|—|—|未|未|未翻訳|
-|3893c573840114c1|Code.gs:4099|通知 remindUngradedAndErrorsUnlocked_|必要列不足|—|—|—|—|未|未|未翻訳|
-|0d7f5c805af3ab71|Code.gs:4099|通知 remindUngradedAndErrorsUnlocked_|回答タブの見出しを確認|—|—|—|—|未|未|未翻訳|
-|6311b99687f26b04|Code.gs:4100,4108|通知 remindUngradedAndErrorsUnlocked_|要確認|—|—|—|—|未|未|未翻訳|
-|b2466addf66342c8|Code.gs:4100|通知 remindUngradedAndErrorsUnlocked_|原因を特定できません。管理で確認|—|—|—|—|未|未|未翻訳|
-|4c34693609dd3064|Code.gs:4108,4119|通知 reminderMessage_|未採点|—|—|—|—|未|未|未翻訳|
-|c17301cec686ca48|Code.gs:4108,4120|通知 reminderMessage_|送信待ち|—|—|—|—|未|未|未翻訳|
-|65128da0d31b503f|Code.gs:4109,4111|通知 reminderMessage_|件|count|—|—|—|未|未|未翻訳|
-|3d2660a4e1ee0fb3|Code.gs:4116|通知 reminderMessage_|回答クラス|—|—|—|—|未|未|未翻訳|
-|b4fb2b9667426eaf|Code.gs:4119|通知 reminderMessage_|採点する|—|—|—|—|未|未|未翻訳|
-|852f357e0b58e428|Code.gs:4120|通知 reminderMessage_|次回の自動返却を待つ（操作不要）|—|—|—|—|未|未|未翻訳|
-|cb765ac4f5996809|Code.gs:4120|通知 reminderMessage_|利用制限の解除後に再実行|—|—|—|—|未|未|未翻訳|
-|5f1d8d7267913550|Code.gs:4120,4123|通知 reminderMessage_|自動実行の設定を確認|—|—|—|—|未|未|未翻訳|
-|b0dce3478337336e|Code.gs:4123|通知 reminderMessage_|次回の自動照合を待つ（操作不要）|—|—|—|—|未|未|未翻訳|
-|e65c0b386a1f5f5d|Code.gs:4128|通知 reminderMessage_|前回の自動返却停止時|remainingDeliveryText_|—|—|—|未|未|未翻訳|
-|302c688c21597909|Code.gs:4129|通知 reminderMessage_|資料の予約確認|—|—|—|—|未|未|未翻訳|
-|039a838a3c944469|Code.gs:4129|通知 reminderMessage_|管理で再確認の予定と通信状況を確認|—|—|—|—|未|未|未翻訳|
-|0cfe8834e07d2967|Code.gs:4130|通知 reminderMessage_|元回答のない問題|—|—|—|—|未|未|未翻訳|
-|763717b9343cd28e|Code.gs:4130|通知 reminderMessage_|管理で送信記録を確認|—|—|—|—|未|未|未翻訳|
-|353cc4bdca472fd1|Code.gs:4133|通知 reminderMessage_|自動実行の問題|—|—|—|—|未|未|未翻訳|
-|6e2e76d65dbae1b4|Code.gs:4133|通知 reminderMessage_|管理で直近の実行結果と停止理由を確認|—|—|—|—|未|未|未翻訳|
-|c66fee270fc25c94|Code.gs:4135|通知 reminderMessage_|運用の確認が必要です|—|—|—|—|未|未|未翻訳|
-|a6639969d9ab0f11|Code.gs:4160|エラー returnOverview_|採点済み判定列を確認してください。|—|—|—|—|未|未|未翻訳|
-|91f287fbc608bff8|Code.gs:4226|文字列 clearEvaluationData|「評価データ」シートが存在しません。|—|—|—|—|未|未|未翻訳|
-|60b62551e03d769b|Code.gs:4233|文字列 clearEvaluationData|「評価データ」にはクリアする行がありません。|—|—|—|—|未|未|未翻訳|
-|ece86e40f0443967|Code.gs:4239,4290,4313|エラー clearEvaluationData|確認|—|—|—|—|未|未|未翻訳|
-|01ad9f643d8a5123|Code.gs:4240|文字列 clearEvaluationData|「評価データ」シートの 2 行目以降をすべて削除します。\nこの操作は取り消しできません。\n実行しますか？|—|—|—|—|未|未|未翻訳|
-|d531a4aa424d4c12|Code.gs:4251|文字列 clearEvaluationData|「評価データ」シートをクリアしました。|—|—|—|—|未|未|未翻訳|
-|ae90524a6ca628cc|Code.gs:4258|エラー clearResolvedSendRows_|送信シートの|—|—|—|—|未|未|未翻訳|
-|afd30c3edfd2e43a|Code.gs:4258|文字列 clearResolvedSendRows_|行目などに未解決の返却があります。管理画面で投稿と記録を確認し、解消してからクリアしてください。|—|—|—|—|未|未|未翻訳|
-|a7d609d4ad555146|Code.gs:4277|文字列 clearSendSheet|「送信シート」が存在しません。|—|—|—|—|未|未|未翻訳|
-|455e90bb10ae4f67|Code.gs:4284|文字列 clearSendSheet|「送信シート」にはクリアする行がありません。|—|—|—|—|未|未|未翻訳|
-|258980b9f1e3576d|Code.gs:4291|文字列 clearSendSheet|「送信シート」の 2 行目以降をすべて削除します。\nこの操作は取り消せません。\nよろしいですか？|—|—|—|—|未|未|未翻訳|
-|46e6026600c4e914|Code.gs:4300|文字列 clearSendSheet|「送信シート」をクリアしました。|—|—|—|—|未|未|未翻訳|
-|6ddfd46b1ede8bcf|Code.gs:4307|文字列 clearErrorLog|「エラー」シートは存在しません。|—|—|—|—|未|未|未翻訳|
-|73286d5600a73b49|Code.gs:4314|文字列 clearErrorLog|「エラー」シートを削除します。\nこの操作は取り消せません。\n実行しますか？|—|—|—|—|未|未|未翻訳|
-|498b01083c13b9e3|Code.gs:4323|文字列 clearErrorLog|「エラー」シートを削除しました。|—|—|—|—|未|未|未翻訳|
-|5156fd9729f30a76|Code.gs:4412|エラー scoringLegacyColA1ToIndex_|列記号が空です|—|—|—|—|未|未|未翻訳|
-|7a87a6e1ddd8ba2f|Code.gs:4416|エラー scoringLegacyColA1ToIndex_|不正な列記号:|col|—|—|—|未|未|未翻訳|
-|c08617d33a993af8|Code.gs:4425|エラー scoringLegacyIndexToColA1_|列番号が不正です:|index|—|—|—|未|未|未翻訳|
-|120f94c2a2275ae7|Code.gs:4616|エラー scoringLegacyAssertUniqueScoreCols_|採点値入力列が重複しています:|join|—|—|—|未|未|未翻訳|
-|844624171f99c6eb|Code.gs:4634|エラー scoringLegacyAssertNoDeprecatedKeys_|旧設定キーが検出されました。再設定が必要です。検出されたキー:|join|—|—|—|未|未|未翻訳|
-|543d7ba80987ea1b|Code.gs:4672|エラー scoringLegacyApiGetConfig_|保存済みの採点設定を読み取れません。設定JSONを確認・復元してください。|—|—|—|—|未|未|未翻訳|
-|d4318937a01cc63b|Code.gs:4678|エラー scoringLegacyApiSetConfig_|config が空です|—|—|—|—|未|未|未翻訳|
-|4e52d556039d3f4f|Code.gs:5095|エラー scoringLegacyNormalizeRowPayload_|row payload が空です|—|—|—|—|未|未|未翻訳|
-|824780fddb2d323f|Code.gs:5098|エラー scoringLegacyNormalizeRowPayload_|rowNumber が不正です:|rowNumber|—|—|—|未|未|未翻訳|
-|70fcf1ace7f170d2|Code.gs:5103|エラー scoringLegacyNormalizeRowPayload_|scores の配列長が SCORE_COLS と一致しません|—|—|—|—|未|未|未翻訳|
-|efee15cf26b9729a|Code.gs:5176,5182,5188,5194,5197,5201,5210|エラー scoringLegacyEnsureString_|インポートデータが不正です:|key|—|—|—|未|未|未翻訳|
-|451c45e557c72fdc|Code.gs:5176|文字列 scoringLegacyEnsureString_|は文字列で指定してください|key|—|—|—|未|未|未翻訳|
-|ecd2c7032e914935|Code.gs:5182|文字列 scoringLegacyEnsureBool_|は true/false で指定してください|key|—|—|—|未|未|未翻訳|
-|c0605cc3c57ee636|Code.gs:5188|文字列 scoringLegacyEnsureNumberMin_|は|key, minValue|—|—|—|未|未|未翻訳|
-|161f3381a98ef6dd|Code.gs:5188|文字列 scoringLegacyEnsureNumberMin_|以上の数値で指定してください|minValue|—|—|—|未|未|未翻訳|
-|5c1739742d96a347|Code.gs:5194|文字列 scoringLegacyEnsureStringArray_|は配列で指定してください|key|—|—|—|未|未|未翻訳|
-|dd0cbce1d8f52c93|Code.gs:5197|文字列 scoringLegacyEnsureStringArray_|は長さ|key, len|—|—|—|未|未|未翻訳|
-|ec95c9fc3b6f24d6|Code.gs:5197|文字列 scoringLegacyEnsureStringArray_|で指定してください|len|—|—|—|未|未|未翻訳|
-|f3e8949b07844278|Code.gs:5201|文字列 scoringLegacyEnsureStringArray_|] は文字列で指定してください|i|—|—|—|未|未|未翻訳|
-|c40a40ba4d7e5847|Code.gs:5210|文字列 scoringLegacyEnsureColArray_|] は列記号（A, AA など）で指定してください|i|—|—|—|未|未|未翻訳|
-|3e7d350c081afdd3|Code.gs:5217|エラー scoringLegacyValidateMergeRulesStrict_|インポートデータが不正です: mergeRules はオブジェクトで指定してください|—|—|—|—|未|未|未翻訳|
-|dddacf4e1c46049b|Code.gs:5222|エラー scoringLegacyValidateMergeRulesStrict_|インポートデータが不正です: mergeRules のキーは列記号で指定してください|—|—|—|—|未|未|未翻訳|
-|c06ad9372d62d2e8|Code.gs:5225|動的HTML scoringLegacyValidateMergeRulesStrict_|インポートデータが不正です: mergeRules[|col|—|—|—|未|未|未翻訳|
-|93fa3bf811ab4dec|Code.gs:5225|文字列 scoringLegacyValidateMergeRulesStrict_|"] は空でない文字列で指定してください|col|—|—|—|未|未|未翻訳|
-|d2e0485e45fa4726|Code.gs:5232|エラー scoringLegacyValidateRuleOutputSlotsStrict_|インポートデータが不正です: ruleOutputSlots は配列で指定してください|—|—|—|—|未|未|未翻訳|
-|3a92017a4a4da937|Code.gs:5235|エラー scoringLegacyValidateRuleOutputSlotsStrict_|インポートデータが不正です: ruleOutputSlots は最大3件です|—|—|—|—|未|未|未翻訳|
-|ef6b5036467bd75c|Code.gs:5240,5245,5253|エラー scoringLegacyValidateRuleOutputSlotsStrict_|インポートデータが不正です: ruleOutputSlots[|i|—|—|—|未|未|未翻訳|
-|2ded30f36ac5efc1|Code.gs:5240|文字列 scoringLegacyValidateRuleOutputSlotsStrict_|] はオブジェクトで指定してください|i|—|—|—|未|未|未翻訳|
-|491d0c4006be0b61|Code.gs:5245,5265,5287|文字列 scoringLegacyValidateRuleOutputSlotsStrict_|は許可されていません|key|—|—|—|未|未|未翻訳|
-|0387dfdaae6c6c1f|Code.gs:5253|文字列 scoringLegacyValidateRuleOutputSlotsStrict_|].col は列記号（A, AA など）で指定してください|i|—|—|—|未|未|未翻訳|
-|f61d476579e85d5a|Code.gs:5260|エラー scoringLegacyValidateCommentTemplateStrict_|インポートデータが不正です: commentTemplate はオブジェクトで指定してください|—|—|—|—|未|未|未翻訳|
-|711fdc4bae6251f7|Code.gs:5265|エラー scoringLegacyValidateCommentTemplateStrict_|インポートデータが不正です: commentTemplate.|key|—|—|—|未|未|未翻訳|
-|414c0becac261096|Code.gs:5275|エラー scoringLegacyValidateImportedConfigStrict_|インポートデータが不正です: config はオブジェクトで指定してください|—|—|—|—|未|未|未翻訳|
-|d57a88ee3d3d72ac|Code.gs:5287|エラー scoringLegacyValidateImportedConfigStrict_|インポートデータが不正です: config.|key|—|—|—|未|未|未翻訳|
-|8ab2c8eee52209f9|Code.gs:5292|エラー scoringLegacyValidateImportedConfigStrict_|インポートデータが不正です: config.|req|—|—|—|未|未|未翻訳|
-|3e819c973f9f4b6a|Code.gs:5292|文字列 scoringLegacyValidateImportedConfigStrict_|がありません|req|—|—|—|未|未|未翻訳|
-|b2beb8d6c6a84ae5|Code.gs:5310|エラー scoringLegacyValidateImportedConfigStrict_|インポートデータが不正です: config.colChecks は長さ5の配列で指定してください|—|—|—|—|未|未|未翻訳|
-|3ea53c07375707b4|Code.gs:5320|エラー scoringLegacyValidateImportedConfigStrict_|インポートデータが不正です: config.nameCol は列記号（A, AA など）で指定してください|—|—|—|—|未|未|未翻訳|
-|172861645d93e8d8|Code.gs:5323|エラー scoringLegacyValidateImportedConfigStrict_|インポートデータが不正です: config.commentCol は列記号（A, AA など）で指定してください|—|—|—|—|未|未|未翻訳|
-|4778b9b9f159ab18|Code.gs:5354|エラー scoringParseImportedConfig_|インポートデータが不正です|—|—|—|—|未|未|未翻訳|
-|9e482dfc3b6040fc|Code.gs:5360|エラー scoringParseImportedConfig_|インポートデータが不正です: meta はオブジェクトで指定してください|—|—|—|—|未|未|未翻訳|
-|dcdfb63a26575b2f|Code.gs:5365|エラー scoringParseImportedConfig_|インポートデータが不正です: top-level の|topKey|—|—|—|未|未|未翻訳|
-|5201e255506bf71c|Code.gs:5365|文字列 scoringParseImportedConfig_|は許可されていません|topKey|—|—|—|未|未|未翻訳|
-|76f4b47d8169fc4b|Code.gs:5374|エラー scoringParseImportedConfig_|config が見つかりません|—|—|—|—|未|未|未翻訳|
-|8fd946151867e3b8|Code.gs:5378|エラー scoringParseImportedConfig_|採点設定はUTF-8で8,000バイト以内にしてください。|—|—|—|—|未|未|未翻訳|
-|b778daf0fc67b21e|Code.gs:5390|エラー scoringLegacyApiRestoreLatestConfigBackup_|復元可能なバックアップがありません|—|—|—|—|未|未|未翻訳|
-|bc5029e206af005b|Code.gs:5396|エラー scoringLegacyApiRestoreLatestConfigBackup_|バックアップが破損しています|—|—|—|—|未|未|未翻訳|
+|7972baa63efb01bd|Code.gs:229|エラー scoringSnapshot_|回答シートが変更されました。読み直してください。|—|—|—|—|未|未|未翻訳|
+|71244b613bcea566|Code.gs:246|エラー managedResponseTabs_|回答タブの管理登録が重複しています。フォームの登録を確認してください。|—|—|—|—|未|未|未翻訳|
+|3194dfddd120734c|Code.gs:260|エラー isReturnSheet_|登録された回答タブとシートIDが違います。|name|—|—|—|未|未|未翻訳|
+|bff1390bc5b393fc|Code.gs:290|文字列 getScoringTargets_|返却対象の登録または接頭辞が一致していません。管理画面で確認してください。|—|—|—|—|未|未|未翻訳|
+|41b09172652c3614|Code.gs:302|エラー resolveScoringTarget_|採点対象の回答シートを選択してください。|—|—|—|—|未|未|未翻訳|
+|dcbda4737f1af872|Code.gs:304|エラー resolveScoringTarget_|登録された採点対象ではありません。対象一覧を読み直してください。|—|—|—|—|未|未|未翻訳|
+|372f9c7f3c8e33cf|Code.gs:307|エラー resolveScoringTarget_|採点対象が変更されました。一覧を読み直してください。|—|—|—|—|未|未|未翻訳|
+|576db7a532ae0389|Code.gs:323|エラー scoringRefreshNames|名前補完はturretで管理しているフォームの回答シートで利用できます。|—|—|—|—|未|未|未翻訳|
+|b4b54689383c1267|Code.gs:325|エラー scoringRefreshNames|フォーム・列・設定の更新を完了してから名前を補完してください。|—|—|—|—|未|未|未翻訳|
+|ea1e88cfba92f46c|Code.gs:413|文字列 scoringCheckEdit_|元回答を特定できません。下書きと回答を確認してください。|—|—|—|—|未|未|未翻訳|
+|04a44d0563f080df|Code.gs:415|文字列 scoringCheckEdit_|回答が変更されました。元回答と下書きを確認してください。|—|—|—|—|未|未|未翻訳|
+|8660f3da12a91027|Code.gs:429|文字列 scoringCheckEdit_|採点が変更されました。最新の点数・講評と下書きを確認してください。|—|—|—|—|未|未|未翻訳|
+|6850abc33e730083|Code.gs:435|エラー scoringSaveRows|保存する行は100件以内で指定してください。|—|—|—|—|未|未|未翻訳|
+|59f5321b77fdd9ee|Code.gs:443|エラー scoringSaveRows|採点テンプレが変更されました。選択し直して設定を保存してください。|—|—|—|—|未|未|未翻訳|
+|36634e1789fd1601|Code.gs:456|エラー scoringSaveRows|採点の列設定が変更されました。元の列設定に戻して保存するか、下書きの内容と保存先を確認してください。|—|—|—|—|未|未|未翻訳|
+|6214aac769b89f22|Code.gs:458|エラー scoringSaveRows|保存する回答行が不正です。|—|—|—|—|未|未|未翻訳|
+|e3d089716032f3a6|Code.gs:460|エラー scoringSaveRows|採点テンプレが変更されました。選択と設定を確認してください。|—|—|—|—|未|未|未翻訳|
+|4d75cea87461047e|Code.gs:624|エラー scoringImportTemplatePack|同名のテンプレートがあります:|name|—|—|—|未|未|未翻訳|
+|7dc0c2a8b8232230|Code.gs:648|エラー scoringTemplateOldFormatError_|採点テンプレは旧形式、またはヘッダ構成が異なります。元のシートと設定JSONをバックアップした後、採点テンプレシートを別名で保管し、新しい13列の表を作り直してください。旧パックはバージョン2の形式で作り直してください。自動変換は行いません。|—|—|—|—|未|未|未翻訳|
+|3eca8beca40df8c4|Code.gs:651|エラー scoringAssertTemplatePackV2_|採点テンプレパックはバージョン2を指定してください。旧形式は取り込めません。元のJSONをバックアップし、入力制限と出力別表示を含むバージョン2で作り直してください。|—|—|—|—|未|未|未翻訳|
+|d70c7be58389deee|Code.gs:652|エラー scoringAssertTemplatePackV2_|採点テンプレートを配列で指定してください。|—|—|—|—|未|未|未翻訳|
+|f535c6e442988bbf|Code.gs:654|エラー scoringAssertTemplatePackV2_|バージョン2の各テンプレートには枠1〜5の入力制限を含めてください。|—|—|—|—|未|未|未翻訳|
+|6c75ea74679ed3a7|Code.gs:655|エラー scoringAssertTemplatePackV2_|バージョン2の各ルールには出力1〜3の表示設定を含めてください。|—|—|—|—|未|未|未翻訳|
+|4c237176ce4fff00|Code.gs:662|エラー scoringParseCondition_|条件は数値、&gt;1、&gt;=2、&lt;3、&lt;=2 の形式で入力してください:|text|—|—|—|未|未|未翻訳|
+|f1e3b2e3eaa8eaac|Code.gs:673|文字列 scoringTemplateText_|合計|—|—|—|—|未|未|未翻訳|
+|9b7993222208cccf|Code.gs:681|文字列 scoringTemplateFlag_|は 1（はい）または 0（いいえ）で入力してください。|label|—|—|—|未|未|未翻訳|
+|c0b72707c489c38f|Code.gs:685|文字列 scoringNormalizeScorePolicy_|: 枠1〜5の入力制限を5件で指定してください。|name|—|—|—|未|未|未翻訳|
+|98e9107e83e3e660|Code.gs:687|文字列 scoringNormalizeScorePolicy_|: 枠|name|—|—|—|未|未|未翻訳|
+|0fadbee5414665a8|Code.gs:687|文字列 scoringNormalizeScorePolicy_|の入力制限|—|—|—|—|未|未|未翻訳|
+|0f4839e58509341d|Code.gs:688|文字列 scoringNormalizeScorePolicy_|は任意の数値または数値一覧で指定してください。|label|—|—|—|未|未|未翻訳|
+|5942fca9b162ee72|Code.gs:690|文字列 scoringNormalizeScorePolicy_|の点数は1〜20種類で指定してください。|label|—|—|—|未|未|未翻訳|
+|8f3170c7cb79cd8c|Code.gs:691|文字列 scoringNormalizeScorePolicy_|には有限の数値を指定してください。|label|—|—|—|未|未|未翻訳|
+|68adb49fc6cfd29b|Code.gs:692|文字列 scoringNormalizeScorePolicy_|の点数が重複しています。|label|—|—|—|未|未|未翻訳|
+|434418ba1d008a8f|Code.gs:697|エラー scoringNormalizeTemplates_|テンプレートは100件以内で指定してください。|—|—|—|—|未|未|未翻訳|
+|c799605dc8c296cf|Code.gs:700|エラー scoringNormalizeTemplates_|テンプレート名が空欄です。|—|—|—|—|未|未|未翻訳|
+|8f47cc73d27029d0|Code.gs:703|エラー scoringNormalizeTemplates_|テンプレート名が重複、または長すぎます:|name|—|—|—|未|未|未翻訳|
+|c6e77a74dac5db7d|Code.gs:706|文字列 scoringNormalizeTemplates_|: ルールは500行以内で指定してください。|name|—|—|—|未|未|未翻訳|
+|2c9e9cafb74211d5|Code.gs:707|エラー scoringNormalizeTemplates_|表全体のルールは2000行以内で指定してください。|—|—|—|—|未|未|未翻訳|
+|7fc5f122aaab2800|Code.gs:709|文字列 scoringNormalizeTemplates_|: ルール|name|—|—|—|未|未|未翻訳|
+|5f09903dd162b6c4|Code.gs:709|文字列 scoringNormalizeTemplates_|は枠5列・出力3列で指定してください。|—|—|—|—|未|未|未翻訳|
+|51abd04c1d460120|Code.gs:711|エラー scoringNormalizeTemplates_|条件は100文字以内で入力してください。|—|—|—|—|未|未|未翻訳|
+|00eebb06cf912416|Code.gs:712|エラー scoringNormalizeTemplates_|出力は10000文字以内で入力してください。|—|—|—|—|未|未|未翻訳|
+|2f568983eb046bd4|Code.gs:714|文字列 scoringNormalizeTemplates_|: 出力1〜3の表示設定を3件で指定してください。|name|—|—|—|未|未|未翻訳|
+|ebfc862ca343c91d|Code.gs:715,955,986|文字列 scoringNormalizeTemplates_|出力|—|—|—|—|未|未|未翻訳|
+|9d9fe5f764d36519|Code.gs:715|文字列 scoringNormalizeTemplates_|を表示|—|—|—|—|未|未|未翻訳|
+|23a4456b61cbe76b|Code.gs:715|文字列 scoringNormalizeTemplates_|使用する|—|—|—|—|未|未|未翻訳|
+|59fc7213a2191691|Code.gs:732|エラー scoringReadTemplatePolicies_|採点テンプレの入力制限を読み取れません。設定JSONと内部設定を確認してください。|—|—|—|—|未|未|未翻訳|
+|5d62f24c33eef613|Code.gs:733|エラー scoringReadTemplatePolicies_|採点テンプレの入力制限と名前が一致しません。設定JSONと内部設定を確認してください。|—|—|—|—|未|未|未翻訳|
+|a30edec7a677eafb|Code.gs:735|エラー scoringReadTemplatePolicies_|入力制限があるテンプレート「|name|—|—|—|未|未|未翻訳|
+|9a1238344b413fc7|Code.gs:735|文字列 scoringReadTemplatePolicies_|」がシートにありません。シートで改名・削除した場合は元の名前に戻し、編集画面で名前変更・削除してください。入力制限を別の名前へ自動で引き継ぐことはできません。|name|—|—|—|未|未|未翻訳|
+|9a139244397fd8c7|Code.gs:743|エラー scoringReadTemplateTable_|採点テンプレの保存処理中、または保存からの復旧が未完了です。シートと入力制限を設定JSONから確認し、復旧してから再開してください。|recovery|—|—|—|未|未|未翻訳|
+|ef6cb45a8cc55751|Code.gs:749|エラー scoringReadTemplateTable_|採点テンプレ|—|—|—|—|未|未|未翻訳|
+|4d2d800e16919569|Code.gs:749|文字列 scoringReadTemplateTable_|行: テンプレート名が空欄です。|—|—|—|—|未|未|未翻訳|
+|3fdaa733f46fe84b|Code.gs:780|文字列 scoringTemplatePolicyValues_|: 入力制限は8,000バイト以内にしてください。|name|—|—|—|未|未|未翻訳|
+|0bb6588b2c4e1f69|Code.gs:788|エラー scoringTemplatePolicyValues_|内部設定の容量が不足しています。不要なテンプレートや設定をバックアップして整理してください（450,000バイト以内）。|—|—|—|—|未|未|未翻訳|
+|fe1871e1c92d99a9|Code.gs:797|エラー scoringReplaceTemplatePolicies_|採点テンプレの入力制限の保存を確認できません。|—|—|—|—|未|未|未翻訳|
+|400df24594f346ed|Code.gs:800,800,814,817|文字列 scoringTemplateSnapshot_|採点テンプレ|—|—|—|—|未|未|未翻訳|
+|dd16029aa35b048e|Code.gs:807|エラー scoringClearTemplateWriteMarker_|採点テンプレの保存中マーカーを解除できません。|—|—|—|—|未|未|未翻訳|
+|589101dac32f8fba|Code.gs:829|エラー scoringRestoreTemplateSnapshot_|採点テンプレートの復元値が一致しません。|—|—|—|—|未|未|未翻訳|
+|46fdd3eadacbf808|Code.gs:840|エラー scoringWriteTemplateTable_|シートが変更されています。入力制限も含めて編集内容をコピーしてから再読込してください。|—|—|—|—|未|未|未翻訳|
+|6e4b8ac436fdffe7|Code.gs:847,854|エラー scoringWriteTemplateTable_|シートが変更されています。編集内容をコピーしてから再読込してください。|—|—|—|—|未|未|未翻訳|
+|1e2e735ecdd70648|Code.gs:851|文字列 scoringWriteTemplateTable_|保存処理中です。完了しない場合はシートと入力制限をバックアップから確認してください。|—|—|—|—|未|未|未翻訳|
+|983f468680d57733|Code.gs:853|エラー scoringWriteTemplateTable_|採点テンプレの保存中マーカーを確認できません。|—|—|—|—|未|未|未翻訳|
+|0cf685aa72077826|Code.gs:864|エラー scoringWriteTemplateTable_|採点テンプレの保存結果が一致しません。|—|—|—|—|未|未|未翻訳|
+|a9bdb78393f08f92|Code.gs:872|エラー scoringWriteTemplateTable_|採点テンプレの保存に失敗し、復旧も完了していません。シートと入力制限をバックアップから確認してください。|detail|—|—|—|未|未|未翻訳|
+|d43cc9c7b2eae309|Code.gs:922,926,927,936,937,954|文字列 scoringValidateTemplateTable_|ルール|—|—|—|—|未|未|未翻訳|
+|668876f48b638846|Code.gs:922,987|文字列 scoringValidateTemplateTable_|枠|—|—|—|—|未|未|未翻訳|
+|41b92075ae91951d|Code.gs:926|文字列 scoringValidateTemplateTable_|は設定した点数では成立しません。|—|—|—|—|未|未|未翻訳|
+|e540d3345bdb150f|Code.gs:927|文字列 scoringValidateTemplateTable_|には出力がありません。|—|—|—|—|未|未|未翻訳|
+|505bdd4c6fa8b7fa|Code.gs:936|文字列 scoringValidateTemplateTable_|と|—|—|—|—|未|未|未翻訳|
+|d81a9b2db3b96ee6|Code.gs:936,937,954|文字列 scoringValidateTemplateTable_|の出力|—|—|—|—|未|未|未翻訳|
+|27404e8f793ffb19|Code.gs:936|文字列 scoringValidateTemplateTable_|が重複します。上の行を優先します。|—|—|—|—|未|未|未翻訳|
+|6af012767b7ce6ed|Code.gs:937|文字列 scoringValidateTemplateTable_|は上のルール|—|—|—|—|未|未|未翻訳|
+|06f7560ed5e6c529|Code.gs:937|文字列 scoringValidateTemplateTable_|に覆われ、一度も使われません。|—|—|—|—|未|未|未翻訳|
+|883e22a2196cd93d|Code.gs:940|文字列 scoringValidateTemplateTable_|重複の表示は最初の200件です（全|overlapCount|—|—|—|未|未|未翻訳|
+|a5809a54f81301a5|Code.gs:940|文字列 scoringValidateTemplateTable_|件）。|overlapCount|—|—|—|未|未|未翻訳|
+|03c018a072525250|Code.gs:941|文字列 scoringValidateTemplateTable_|任意の数値を使う枠があるため、書式・条件区間の重複・単一の上位行による被覆のみを確認しました。条件漏れや複数行による被覆の網羅性は保証しません。|—|—|—|—|未|未|未翻訳|
+|73265a2a96cb8340|Code.gs:943|文字列 scoringValidateTemplateTable_|組合せが多いため、条件漏れと到達不能の全件検査を省略しました。点数の種類かルール数を減らしてください。|—|—|—|—|未|未|未翻訳|
+|3cb209c7b1d696fd|Code.gs:954|文字列 scoringValidateTemplateTable_|は上のルールに覆われ、一度も使われません。|—|—|—|—|未|未|未翻訳|
+|b60231a879daa513|Code.gs:955|文字列 scoringValidateTemplateTable_|に当てはまるルールがない点数の組合せがあります。|—|—|—|—|未|未|未翻訳|
+|dd17e3582be9d6ed|Code.gs:962,963|エラー scoringValidateScores_|枠|—|—|—|—|未|未|未翻訳|
+|79dad288c3c53553|Code.gs:962|文字列 scoringValidateScores_|には有限の数値を入力してください。|—|—|—|—|未|未|未翻訳|
+|35615b088b441b3b|Code.gs:963|文字列 scoringValidateScores_|は設定した点数から選んでください。|—|—|—|—|未|未|未翻訳|
+|4fe1cbddd0926b0e|Code.gs:968|エラー scoringPreviewTemplate|枠1〜5の点数は5要素以内の配列で指定してください。|—|—|—|—|未|未|未翻訳|
+|c0cf5baaa840e9db|Code.gs:982|エラー scoringTableRules_|採点テンプレが見つかりません。|—|—|—|—|未|未|未翻訳|
+|4b27e672f235a994|Code.gs:987|文字列 scoringTableRules_|条件なし|—|—|—|—|未|未|未翻訳|
+|fc1d4de6e0dc790f|Code.gs:993|エラー scoringValidateConfigInput_|採点設定が不正です。|—|—|—|—|未|未|未翻訳|
+|2ac1ba8b7d156327|Code.gs:994|文字列 scoringValidateConfigInput_|は1以上の整数で指定してください。|key|—|—|—|未|未|未翻訳|
+|e520da376c645523|Code.gs:995|エラー scoringValidateConfigInput_|授業日の列はヘッダ名で指定してください。|—|—|—|—|未|未|未翻訳|
+|138c1c0e17019740|Code.gs:997|エラー scoringValidateConfigInput_|列は A、AA のような列記号で指定してください。|—|—|—|—|未|未|未翻訳|
+|0c851d1d0350538f|Code.gs:1006|エラー scoringValidateResolvedConfig_|設定したヘッダがありません:|header|—|—|—|未|未|未翻訳|
+|e0ccf5e6ce8a0dc9|Code.gs:1006|文字列 scoringValidateResolvedConfig_|。列設定を確認してください。|header|—|—|—|未|未|未翻訳|
+|5c01eeb28877843e|Code.gs:1012,1338,1402,1430,1819|文字列 scoringValidateResolvedConfig_|タイムスタンプ|—|—|—|—|未|未|未翻訳|
+|438e49c83134a4d8|Code.gs:1017|エラー scoringValidateResolvedConfig_|採点列がシートの範囲外です:|col|—|—|—|未|未|未翻訳|
+|5955397b1ccc520d|Code.gs:1018|エラー scoringValidateResolvedConfig_|回答の識別・送信状態の列へ採点値は保存できません:|headers|—|—|—|未|未|未翻訳|
+|0dc4ddb3df124d29|Code.gs:1020|エラー scoringValidateResolvedConfig_|講評の出力列が重複しています。|—|—|—|—|未|未|未翻訳|
+|649054512d5c23f6|Code.gs:1021|エラー scoringValidateResolvedConfig_|講評列と採点列が重複しています。|—|—|—|—|未|未|未翻訳|
+|70d64b8f5f4a7a7f|Code.gs:1030|文字列 scoringReadRecords_|識別子|—|—|—|—|未|未|未翻訳|
+|f9cb9d1f2565ce06|Code.gs:1030|文字列 scoringReadRecords_|内容(JSON)|—|—|—|—|未|未|未翻訳|
+|209f91604cc6c651|Code.gs:1030|文字列 scoringReadRecords_|の構成が異なります。記録を確認してください。|name|—|—|—|未|未|未翻訳|
+|2a2c8009600f0a41|Code.gs:1032|文字列 scoringReadRecords_|の記録が重複または破損しています。|name|—|—|—|未|未|未翻訳|
+|cc040517247d70fb|Code.gs:1033|文字列 scoringReadRecords_|の記録を読み取れません。|name|—|—|—|未|未|未翻訳|
+|b78a5ad4dbe9b42c|Code.gs:1034|文字列 scoringReadRecords_|の記録形式が不正です。|name|—|—|—|未|未|未翻訳|
+|01973bd79f45c042|Code.gs:1042|エラー scoringParseManagement_|管理列のJSONを読み取れません。既存データを確認してください。|—|—|—|—|未|未|未翻訳|
+|ee0686f9dcc5466a|Code.gs:1047|エラー scoringParseManagement_|管理列の記録形式が不正です。既存データを確認してください。|—|—|—|—|未|未|未翻訳|
+|95dd3ebdae88482f|Code.gs:1055,1292|エラー scoringManagementColumn_|管理列が重複しています。|—|—|—|—|未|未|未翻訳|
+|cf9ecba5ffe64fb5|Code.gs:1076|エラー scoringManagementLayout_|管理列ヘッダのメモを確認してください。|—|—|—|—|未|未|未翻訳|
+|a64fc233c45d1591|Code.gs:1079|エラー scoringManagementLayout_|管理列ヘッダのメモの形式が不正です。|—|—|—|—|未|未|未翻訳|
+|0c30c348196c5922|Code.gs:1102|エラー scoringRememberLayout_|管理列の移行前情報を保存確認できません。|—|—|—|—|未|未|未翻訳|
+|28ccad8e58947a38|Code.gs:1107|エラー scoringArrangeManagement_|送信状態列を一意に確認できません。管理列は送信状態と分けてください。|—|—|—|—|未|未|未翻訳|
+|0a7e1e98ea3459dc|Code.gs:1118|エラー scoringArrangeManagement_|管理列と送信状態の配置を確認できません。再実行してください。|—|—|—|—|未|未|未翻訳|
+|37ae633c612a2660|Code.gs:1152|エラー scoringPatchManagement_|管理列の保存を確認できません。再実行してください。|—|—|—|—|未|未|未翻訳|
+|e54c776a05e2e498|Code.gs:1173|エラー scoringMigrateLegacyRecords_|旧採点保存記録の回答を特定できません。旧シートを保持します。|—|—|—|—|未|未|未翻訳|
+|f96ea5c82bdff227|Code.gs:1176|エラー scoringMigrateLegacyRecords_|旧採点保存記録の移行先を確認できません。旧シートを保持します。|—|—|—|—|未|未|未翻訳|
+|e726ce6a646901df|Code.gs:1181|エラー scoringMigrateLegacyRecords_|旧重複判断の移行先を確認できません。旧シートを保持します。|—|—|—|—|未|未|未翻訳|
+|2fd3d795e1faea70|Code.gs:1192|エラー scoringMigrateLegacyRecords_|旧重複判断の形式を確認してください。|—|—|—|—|未|未|未翻訳|
+|e64a1de418f6a937|Code.gs:1223,1223|シート scoringDateHeader_|授業の日付を入力してください|—|—|—|—|未|未|未翻訳|
+|c4373226a52d46bb|Code.gs:1313|エラー scoringBuildReviewIndex_|対応表と登録済みフォームのクラスが一致しません。|sheetName|—|—|—|未|未|未翻訳|
+|7174365c6f78ff17|Code.gs:1359,1967,1967,1999,1999,2001,2001,2016,2945,3418,3419,3421,3473,3682,3717,3726,3792,3800,3988,4011,4066,4188,4204,4358,4358,4359|文字列 scoringBuildReviewIndex_|済|—|—|—|—|未|未|未翻訳|
+|c0520ce112b9b3fe|Code.gs:1419|エラー scoringGetComparison|重複回答が変更されました。採点画面を読み直してください。|—|—|—|—|未|未|未翻訳|
+|13e1ff03a377ae4a|Code.gs:1438|エラー scoringChooseResponses|回答が更新されました。比較画面を読み直してください。|—|—|—|—|未|未|未翻訳|
+|fa1017eb4a37f30d|Code.gs:1439|エラー scoringChooseResponses|採用する回答を選択してください。|—|—|—|—|未|未|未翻訳|
+|af0521f888fab03d|Code.gs:1459|文字列 scoringBuildReturnGuard_|授業の日付を入力してください|—|—|—|—|未|未|未翻訳|
+|bbd1326072fbebc3|Code.gs:1478|エラー scoringPasteToRuleCell|運用スプレッドシートの式作成サイドバーから実行してください。|—|—|—|—|未|未|未翻訳|
+|a61832d58a18b36e|Code.gs:1480|エラー scoringPasteToRuleCell|_rules の条件式または本文のセルを選択してください。|—|—|—|—|未|未|未翻訳|
+|81e6f8956f9e0f15|Code.gs:1482|エラー scoringPasteToRuleCell|条件式または本文の列を選択してください。|—|—|—|—|未|未|未翻訳|
+|1609b2316ef1c99d|Code.gs:1485|画面 scoringPasteToRuleCell|貼り付けました（1行下へ移動）。|—|—|—|—|未|未|未翻訳|
+|bd93db1a9cc66510|Code.gs:1495|エラー getAppSpreadsheet_|運用スプレッドシートが未接続です。Web画面で新規作成するか、スプシのメニューから接続してください。|—|—|—|—|未|未|未翻訳|
+|7b04bdb45d24d8df|Code.gs:1506|エラー withAppLock_|別の処理を実行中です。終了してからもう一度実行してください。|—|—|—|—|未|未|未翻訳|
+|794b4c1fd358a784|Code.gs:1524|メニュー onOpen|操作画面|—|—|—|—|未|未|未翻訳|
+|1dfbc763bfbbe0fd|Code.gs:1525|メニュー onOpen|管理画面を開く|—|—|—|—|未|未|未翻訳|
+|c5e9b6ac664a530e|Code.gs:1526|メニュー onOpen|採点画面を開く|—|—|—|—|未|未|未翻訳|
+|e0981dea34cfafd5|Code.gs:1527|メニュー onOpen|採点テンプレ作成画面へ|—|—|—|—|未|未|未翻訳|
+|f1665d6f6df9c4dd|Code.gs:1528|メニュー onOpen|このシートを再チェック|—|—|—|—|未|未|未翻訳|
+|b6b7f7a497ebb194|Code.gs:1529|メニュー onOpen|選択した回答を採用|—|—|—|—|未|未|未翻訳|
+|82e2998de325b652|Code.gs:1530|メニュー onOpen|選択した授業日を予定外として残す|—|—|—|—|未|未|未翻訳|
+|a96d85f0fbd0ab37|Code.gs:1536|文字列 initializeSheets|シートを作成しました（クラス一覧・生徒一覧・採点テンプレ・対応表・送信シート・エラー・システム管理）|—|—|—|—|未|未|未翻訳|
+|f4d2c06f7e6e5aa5|Code.gs:1582|文字列 getSettingsDialogDataUnlocked_|差し込みは {score} です。例: 評価：{score}|score, score|—|—|—|未|未|未翻訳|
+|322d1dea7b947479|Code.gs:1583|文字列 getSettingsDialogDataUnlocked_|固定トークンも同じ書き方です。例: {student_name}, {class_name}, {course_id}, {row_no}|class_name, course_id, row_no, student_name|—|—|—|未|未|未翻訳|
+|e2db721e27872b21|Code.gs:1584|文字列 getSettingsDialogDataUnlocked_|値だけの行は、値が空なら自動で非表示になります。|—|—|—|—|未|未|未翻訳|
+|f32aeb676567746a|Code.gs:1585|文字列 getSettingsDialogDataUnlocked_|括弧や見出しを付けた行も、対応する値が空ならその行は自動で消えます。|—|—|—|—|未|未|未翻訳|
+|6460ffa5ebb3bc27|Code.gs:1623|エラー saveSetupSections|保存する設定項目の形式が不正です。|—|—|—|—|未|未|未翻訳|
+|5b924b1bdbc3c0bc|Code.gs:1629|エラー saveSetupSections|保存する設定項目の形式が不正です:|section|—|—|—|未|未|未翻訳|
+|2913365ad5ac822d|Code.gs:1632|エラー saveSetupSections|この手順では保存できない設定です:|key|—|—|—|未|未|未翻訳|
+|7de1ae1befbd5d61|Code.gs:1633|エラー saveSetupSections|送信状態はシステム専用列です。列名は変更できません。|—|—|—|—|未|未|未翻訳|
+|f69b5635af475ef3|Code.gs:1634,2078,2093|文字列 saveSetupSections|返信本文|—|—|—|—|未|未|未翻訳|
+|af1c237f44d0f74a|Code.gs:1634|エラー saveSetupSections|送信シートの本文列名は固定です。変更できません。|—|—|—|—|未|未|未翻訳|
+|441b367f9ef01b03|Code.gs:1648|エラー applyConfigDraft_|画面を開いた後に設定が変更されました。再読込してから保存してください。|—|—|—|—|未|未|未翻訳|
+|cc8d693df5e01695|Code.gs:1656|画面 applyConfigDraft_|設定を保存しました。既存データは保持しています。|—|—|—|—|未|未|未翻訳|
+|e5c2c00f7519227c|Code.gs:1667,3335,3546,3615|文字列 validateConfigSheetLayouts_|準備〇|—|—|—|—|未|未|未翻訳|
+|8db98abdf66e5f77|Code.gs:1671|文字列 validateConfigSheetLayouts_|」の既存データと列構成が一致しません。管理画面で必要なデータを退避・クリアしてから保存してください。|—|—|—|—|未|未|未翻訳|
+|615a06e24460d2d2|Code.gs:1692|シート collectAvailableSourceHeaders_|フォーム回答スプレッドシートが未設定です。|—|—|—|—|未|未|未翻訳|
+|cd1a1d97ac441bb3|Code.gs:1696|シート collectAvailableSourceHeaders_|対象シート名の接頭辞が未設定です。管理画面の「フォームを準備」で回答先を接続してください。|—|—|—|—|未|未|未翻訳|
+|37c04d5247aff7f6|Code.gs:1706|シート collectAvailableSourceHeaders_|URLの形式が不正です:|trunc_|—|—|—|未|未|未翻訳|
+|3834cea57e5cbf56|Code.gs:1711|シート collectAvailableSourceHeaders_|URLの解析に失敗しました:|trunc_|—|—|—|未|未|未翻訳|
+|fde43b7800cf4e0b|Code.gs:1724|シート collectAvailableSourceHeaders_|に対象シートがありません。|—|—|—|—|未|未|未翻訳|
+|7804ac550ff62f7f|Code.gs:1726|シート collectAvailableSourceHeaders_|接頭辞「|join|—|—|—|未|未|未翻訳|
+|15e8c70ba90fbca3|Code.gs:1726|シート collectAvailableSourceHeaders_|」を確認してください。|—|—|—|—|未|未|未翻訳|
+|5e87a7aaa24e93bd|Code.gs:1745|シート collectAvailableSourceHeaders_|のヘッダー取得に失敗しました:|sourceId, trunc_|—|—|—|未|未|未翻訳|
+|b5a717f8cf596283|Code.gs:1750|シート collectAvailableSourceHeaders_|対象シートからヘッダー候補を取得できませんでした。|—|—|—|—|未|未|未翻訳|
+|1f618c6bc24b4e70|Code.gs:1801|文字列 ensureSheet_|」の見出しが空です。既存データを確認してください。|name|—|—|—|未|未|未翻訳|
+|4a3f5422ab4ce2ee|Code.gs:1820|文字列 ensureErrorSheet_|シート名|—|—|—|—|未|未|未翻訳|
+|6f839f880337b23b|Code.gs:1821|文字列 ensureErrorSheet_|行番号|—|—|—|—|未|未|未翻訳|
+|329cc0d5e86bea70|Code.gs:1824|文字列 ensureErrorSheet_|エラー種別|—|—|—|—|未|未|未翻訳|
+|85906b87a3a17cdb|Code.gs:1825|文字列 ensureErrorSheet_|エラーメッセージ|—|—|—|—|未|未|未翻訳|
+|5ef75038cc306eae|Code.gs:1884|エラー readStudentRosterRecords_|生徒一覧に必要な列がありません:|key|—|—|—|未|未|未翻訳|
+|5942d90b9ad764af|Code.gs:1887|エラー readStudentRosterRecords_|生徒一覧のメールアドレス・コースIDが空欄です。|—|—|—|—|未|未|未翻訳|
+|10d1406036d8b1a2|Code.gs:1889|エラー readStudentRosterRecords_|同じ生徒・クラスの行が重複しています。出席番号が一致する場合も重複行を整理してください:|email|—|—|—|未|未|未翻訳|
+|cf22bace14d0159d|Code.gs:1890|エラー readStudentRosterRecords_|生徒一覧の除外(1)は、空欄または1にしてください:|email|—|—|—|未|未|未翻訳|
+|48f2af928af8d553|Code.gs:1906,1916,2978,3198,3216,3235,3250|文字列 rosterCompareRows_|クラス一覧|—|—|—|—|未|未|未翻訳|
+|026ec8b17f026138|Code.gs:1916|エラー sortRosterSheet_|整列対象が不正です。|—|—|—|—|未|未|未翻訳|
+|e6584b18d4401f7f|Code.gs:1918|エラー sortRosterSheet_|一覧を取得してから整列してください。|—|—|—|—|未|未|未翻訳|
+|2e8efcb5654f74df|Code.gs:1921,2978,3202,3216,3252|文字列 sortRosterSheet_|同期対象(1)|—|—|—|—|未|未|未翻訳|
+|c4a28b88ec7d3d4a|Code.gs:1921,3252|エラー sortRosterSheet_|クラス一覧の構成が一致しません。|—|—|—|—|未|未|未翻訳|
+|2522a3f6be6f01f3|Code.gs:1938|エラー sortRosterSheet_|整列の一時列を削除できませんでした。管理画面で一覧の整列を再実行してください。|—|—|—|—|未|未|未翻訳|
+|a2f857f0ba8466a8|Code.gs:1968,3802,3806,3813,3931,3964,4148|文字列 formStatusForSendStatus_|未|—|—|—|—|未|未|未翻訳|
+|569d21bb5ad87863|Code.gs:1968,3615,4358,4372|文字列 formStatusForSendStatus_|送信待ち|—|—|—|—|未|未|未翻訳|
+|f6dae6ddf06416b0|Code.gs:1968,1991,2000,2001,2003,2018,3366,3426,3429,3551,3553,3590,4037,4046,4082,4104,4127,4198,4319,4366|文字列 formStatusForSendStatus_|要確認|—|—|—|—|未|未|未翻訳|
+|b6434aa054a976f0|Code.gs:2008|文字列 reviewReason_|採点の保存を完了してください|—|—|—|—|未|未|未翻訳|
+|b461aeca3de9832e|Code.gs:2009|文字列 reviewReason_|重複回答を採点画面で選んでください|—|—|—|—|未|未|未翻訳|
+|a1cb01158adb608e|Code.gs:2010|文字列 reviewReason_|授業日を確認してください|—|—|—|—|未|未|未翻訳|
+|8bb38989f52170b2|Code.gs:2011|文字列 reviewReason_|名簿とクラスの割り当てを確認してください|—|—|—|—|未|未|未翻訳|
+|a1c05c81a9bcbb4f|Code.gs:2087|文字列 buildLegacyDefaultConfig_|フォームの回答|—|—|—|—|未|未|未翻訳|
+|7904e3150c13bb10|Code.gs:2091,2110,2111|文字列 buildLegacyDefaultConfig_|評価|—|—|—|—|未|未|未翻訳|
+|28a7feee9306fb99|Code.gs:2098|文字列 buildLegacyDefaultConfig_|授業の日付を入力してください。|—|—|—|—|未|未|未翻訳|
+|45e4434c4c0a50ff|Code.gs:2099|文字列 buildLegacyDefaultConfig_|授業日付|—|—|—|—|未|未|未翻訳|
+|2efbada1deee104b|Code.gs:2104|文字列 buildLegacyDefaultConfig_|改行除去|—|—|—|—|未|未|未翻訳|
+|34a78ce9cda04242|Code.gs:2105|文字列 buildLegacyDefaultConfig_|提出内容|—|—|—|—|未|未|未翻訳|
+|be05f70211ab9a78|Code.gs:2116,2117|文字列 buildLegacyDefaultConfig_|評価理由|—|—|—|—|未|未|未翻訳|
+|d940e449174e608d|Code.gs:2122,2123|文字列 buildLegacyDefaultConfig_|改善点|—|—|—|—|未|未|未翻訳|
+|fae1c9af03693c1f|Code.gs:2128|文字列 buildLegacyDefaultConfig_|評価：＜score＞\n\n|—|—|—|—|未|未|未翻訳|
+|444cb82140062641|Code.gs:2129|文字列 buildLegacyDefaultConfig_|【理由】\n＜reason＞\n\n|—|—|—|—|未|未|未翻訳|
+|07752cfc333ff554|Code.gs:2130|文字列 buildLegacyDefaultConfig_|【改善】\n＜advice＞\n\n|—|—|—|—|未|未|未翻訳|
+|320ade7080f591da|Code.gs:2131|文字列 buildLegacyDefaultConfig_|【提出内容（抜粋）】\n授業日付：＜lesson_date＞\n＜submission＞|—|—|—|—|未|未|未翻訳|
+|7dd05bc90b4cfb57|Code.gs:2237|エラー validateAppConfig_|回答先が未設定です。管理画面の「フォームを準備」で回答先を接続してください。|—|—|—|—|未|未|未翻訳|
+|5ca41831840fc484|Code.gs:2240|エラー validateAppConfig_|対象シート名の接頭辞が未設定です。「フォームを準備」で回答先を接続してください。|—|—|—|—|未|未|未翻訳|
+|e8c233db0cd6de70|Code.gs:2243|エラー validateAppConfig_|返信本文の列名が送信シートの固定列名と重複しています:|replyBodyHeader|—|—|—|未|未|未翻訳|
+|96e1d9eb5919bdd3|Code.gs:2246|エラー validateAppConfig_|取り込み項目を1件以上設定してください。|—|—|—|—|未|未|未翻訳|
+|503cd9f3c7de8ba2|Code.gs:2249|エラー validateAppConfig_|返信テンプレートを入力してください。|—|—|—|—|未|未|未翻訳|
+|85d744e362e73b95|Code.gs:2253|文字列 validateAppConfig_|」の評価変換表を1件以上設定してください。|sourceHeader|—|—|—|未|未|未翻訳|
+|f09e5c4fad7289f6|Code.gs:2257|エラー validateAppConfig_|必要な列名が未設定です:|key|—|—|—|未|未|未翻訳|
+|bd43258996d6c8a8|Code.gs:2269|エラー validateAppConfig_|項目キーは半角英数字とアンダースコアで入力してください:|key|—|—|—|未|未|未翻訳|
+|4b67aaf5b4d1c832|Code.gs:2272,2339|エラー validateAppConfig_|フォーム側ヘッダを入力してください:|key|—|—|—|未|未|未翻訳|
+|5641904b227ca044|Code.gs:2275|エラー validateAppConfig_|項目キーが重複しています:|key|—|—|—|未|未|未翻訳|
+|0a70a10978cb3dc3|Code.gs:2278,2338|エラー validateAppConfig_|未対応の項目タイプです:|type|—|—|—|未|未|未翻訳|
+|1f6d1fd9bf26d961|Code.gs:2284|エラー validateAppConfig_|送信シートの列名が重複しています:|sendHeader|—|—|—|未|未|未翻訳|
+|a61ac2aa15515c51|Code.gs:2292|エラー validateAppConfig_|採点済み判定に使うフォーム側ヘッダが fields に存在しません:|scoreSourceHeader|—|—|—|未|未|未翻訳|
+|f6194ff82fb9bcf5|Code.gs:2298,2492|エラー validateConfigDraft_|設定の形式が不正です。|—|—|—|—|未|未|未翻訳|
+|ffaf02f04fd37f7a|Code.gs:2299|エラー validateConfigDraft_|メール通知を利用しない確認は真偽値で指定してください。|—|—|—|—|未|未|未翻訳|
+|f432ad6bc029c7ab|Code.gs:2301|エラー validateConfigDraft_|文字列で入力してください:|key|—|—|—|未|未|未翻訳|
+|bc3230ae142b0ee9|Code.gs:2303|エラー validateConfigDraft_|「管理」はシステム専用列です。列の用途には指定できません。|—|—|—|—|未|未|未翻訳|
+|2af1361a4870778b|Code.gs:2305|エラー validateConfigDraft_|配列で入力してください:|key|—|—|—|未|未|未翻訳|
+|3a818b22f90188a3|Code.gs:2309|エラー validateConfigDraft_|通知先メールアドレスが不正です。|—|—|—|—|未|未|未翻訳|
+|6f96527057495a0c|Code.gs:2312|エラー validateConfigDraft_|対象シート名の接頭辞が不正です。|—|—|—|—|未|未|未翻訳|
+|41b9437515e9fe78|Code.gs:2316,2318|エラー validateConfigDraft_|参照元URLの形式が不正です。|—|—|—|—|未|未|未翻訳|
+|7aae19839ff7e0f6|Code.gs:2321|エラー validateConfigDraft_|参照元URLが空です。|—|—|—|—|未|未|未翻訳|
+|dd5b8e78e313c2b3|Code.gs:2326|エラー validateConfigDraft_|返信本文の列名が固定列名と重複しています:|reply|—|—|—|未|未|未翻訳|
+|38def93ac4954d81|Code.gs:2329|エラー validateConfigDraft_|項目の形式が不正です。|—|—|—|—|未|未|未翻訳|
+|d0a4f6f792150bcd|Code.gs:2331|エラー validateConfigDraft_|項目は文字列で入力してください:|key|—|—|—|未|未|未翻訳|
+|40250cee9a308965|Code.gs:2335|エラー validateConfigDraft_|項目キーが不正です:|key|—|—|—|未|未|未翻訳|
+|79ac5abd63a7704a|Code.gs:2336|エラー validateConfigDraft_|項目キーが重複または予約済みです:|key|—|—|—|未|未|未翻訳|
+|8b7a14272d722835|Code.gs:2340|エラー validateConfigDraft_|「管理」はシステム専用列です。本文の項目には指定できません。|—|—|—|—|未|未|未翻訳|
+|12d635fd744207ff|Code.gs:2342|エラー validateConfigDraft_|項目の列名が重複しています:|key|—|—|—|未|未|未翻訳|
+|cf0cf588278badae|Code.gs:2358|エラー extractSpreadsheetId_|スプレッドシートURLまたはIDが空です。|—|—|—|—|未|未|未翻訳|
+|6b7bafe4d7a1f1df|Code.gs:2368|エラー extractSpreadsheetId_|スプレッドシートURLまたはIDの形式が不正です:|trunc_|—|—|—|未|未|未翻訳|
+|25e15b508535e9bd|Code.gs:2391|エラー migrateConfigStorageUnlocked_|内部設定の保存確認ができないため、旧設定シートを保持しています。|—|—|—|—|未|未|未翻訳|
+|f14b0d18334a742f|Code.gs:2419|エラー readConfigSheet_|旧Configの設定を読み取れません。旧シートを保持して復旧してください。|e|—|—|—|未|未|未翻訳|
+|ade1bc13b139f0ad|Code.gs:2482|エラー loadConfig_|内部設定を読み取れません。設定JSONまたは内部バックアップから復旧してください。|—|—|—|—|未|未|未翻訳|
+|502905eabce2e98a|Code.gs:2486|エラー loadConfig_|保存済み設定を読み取れません。旧設定を保持して復旧してください。|—|—|—|—|未|未|未翻訳|
+|43bb48e619e23b5a|Code.gs:2524|エラー validateGradeScaleDraft_|評価変換表は配列で入力してください。|—|—|—|—|未|未|未翻訳|
+|a364aab8e515512f|Code.gs:2529|エラー validateGradeScaleDraft_|評価変換表の変換前・変換後は空でない文字列を入力してください。|—|—|—|—|未|未|未翻訳|
+|bb2e95d69b44e792|Code.gs:2532|エラー validateGradeScaleDraft_|評価変換表の変換前が重複しています:|from|—|—|—|未|未|未翻訳|
+|db48af9c513ab195|Code.gs:2540|エラー saveConfig_|設定データが大きすぎます（|byteLength|—|—|—|未|未|未翻訳|
+|b10de91319b1c61f|Code.gs:2540|文字列 saveConfig_|バイト）。フォーム回答スプレッドシートの件数や取り込み項目の数を減らしてください。|byteLength|—|—|—|未|未|未翻訳|
+|91165149aa1f7cfe|Code.gs:2547|エラー saveConfig_|内部設定の保存を確認できません。|—|—|—|—|未|未|未翻訳|
+|f7d1a50fe1721340|Code.gs:2549|エラー saveConfig_|内部設定の移行を確認できません。|—|—|—|—|未|未|未翻訳|
+|9d1b820b98b02702|Code.gs:2558|エラー saveConfig_|復元値が一致しません|—|—|—|—|未|未|未翻訳|
+|f909f63d8e56b6c8|Code.gs:2563|エラー saveConfig_|設定保存に失敗し、復旧も完了していません。自動実行を停止し、内部設定と設定JSONを確認してください。|error|—|—|—|未|未|未翻訳|
+|fe65c23c547324ba|Code.gs:2597|エラー getConfig_|前回の設定保存からの復旧が未完了です。内部設定と設定JSONを確認してください。|saveError|—|—|—|未|未|未翻訳|
+|a52d8dfe807ebba5|Code.gs:2670|文字列 ensureConfiguredSheet_|」シートの構成が設定と一致しません。管理画面で必要なデータを退避・クリアしてから再実行してください。|name|—|—|—|未|未|未翻訳|
+|b84da6826b2c515b|Code.gs:2684|エラー studentRosterLayout_|「生徒一覧」の構成が一致しません。既存データを退避してから見出しを確認してください。|—|—|—|—|未|未|未翻訳|
+|3b57c2d22d35d9dc|Code.gs:2696|エラー migrateStudentAttendanceColumn_|出席番号列の移行と復旧に失敗しました。生徒一覧を確認してください。|error|—|—|—|未|未|未翻訳|
+|eb2693e7c38a6746|Code.gs:2722|エラー ensureStudentSheetForSync_|名簿の除外列移行からの復旧が未完了です。列構成を確認してください。|error|—|—|—|未|未|未翻訳|
+|2bc27959e026f462|Code.gs:2937|エラー updateFormStatus_|元回答シートが見つかりません:|sheetName|—|—|—|未|未|未翻訳|
+|7a6cee08806b39e7|Code.gs:2938|エラー updateFormStatus_|元回答シートの状態列が見つかりません:|formStatusHeader|—|—|—|未|未|未翻訳|
+|b81847692e3df57d|Code.gs:2943|エラー updateFormStatus_|元回答と送信シートのメールアドレスが一致しません。|—|—|—|—|未|未|未翻訳|
+|da240ff62d58941a|Code.gs:2958|文字列 updateFormStatus_|Form更新|—|—|—|—|未|未|未翻訳|
+|945627fe6e271494|Code.gs:2972|エラー getStudentSheet_|生徒一覧シートが見つかりません:|STUDENT_SHEET_NAME|—|—|—|未|未|未翻訳|
+|1a5852cfdc3c3370|Code.gs:2981|エラー getSelectedClassRecords_|クラス一覧が空です。設定の「クラスと生徒」で一覧を取得してください。|—|—|—|—|未|未|未翻訳|
+|d892d75c43e92065|Code.gs:2996|エラー getSelectedClassRecords_|クラス一覧で「同期対象(1)」が選択されていません。先に対象クラスへ 1 を入れてください。|—|—|—|—|未|未|未翻訳|
+|f42447255d1fbc00|Code.gs:3006|エラー collectFormTargetSheets_|管理画面の「フォームを準備」で回答先スプレッドシートを接続してください。|—|—|—|—|未|未|未翻訳|
+|7ed974a9f27dfc6b|Code.gs:3036|エラー collectFormTargetSheets_|FORM_SS に対象シートがありません。|—|—|—|—|未|未|未翻訳|
+|f887729679c38f80|Code.gs:3038|文字列 collectFormTargetSheets_|接頭辞「|join|—|—|—|未|未|未翻訳|
+|55df2ee828775f4d|Code.gs:3038|文字列 collectFormTargetSheets_|」を確認してください。|—|—|—|—|未|未|未翻訳|
+|cb650d6d757ab70e|Code.gs:3060|エラー readMappingEntries_|対応表シートのヘッダが不正です。設定の「フォームを準備」で対応表を確認してください。|—|—|—|—|未|未|未翻訳|
+|e2436f6ae640a50d|Code.gs:3074|エラー readMappingEntries_|対応表の割り当てが重複しています。|sheetName|—|—|—|未|未|未翻訳|
+|5a8b3fa59f9ccff3|Code.gs:3074|文字列 readMappingEntries_|を1行に整理してください。|sheetName|—|—|—|未|未|未翻訳|
+|27f339114ce3cb3a|Code.gs:3095|文字列 createMappingSheetUnlocked_|対応表を更新しました（|count|—|—|—|未|未|未翻訳|
+|7b8d7f80611b4573|Code.gs:3095|文字列 createMappingSheetUnlocked_|件）。既存の割り当てとメモは保持しています。|count|—|—|—|未|未|未翻訳|
+|9e35186f935962f9|Code.gs:3102|エラー updateMappingSheet_|対応表の見出しを確認してください。設定の「フォームを準備」から対応表シートを開けます。|—|—|—|—|未|未|未翻訳|
+|bfe7481f45573377|Code.gs:3110|エラー updateMappingSheet_|対応表が重複しています。同じ回答シートの行を1行に整理してください。|—|—|—|—|未|未|未翻訳|
+|e0f0e86aa519b695|Code.gs:3121|エラー updateMappingSheet_|クラス一覧の名前の空欄・コースIDの重複を確認してください。|—|—|—|—|未|未|未翻訳|
+|c1ddaba3bd2c2d96|Code.gs:3147|エラー updateMappingSheet_|対応表の|—|—|—|—|未|未|未翻訳|
+|00edd7e0254f53df|Code.gs:3147|文字列 updateMappingSheet_|行目のクラスを特定できません。同名クラスはコースIDを確認してください。|—|—|—|—|未|未|未翻訳|
+|a67922be1faccb05|Code.gs:3175|エラー updateMappingSheet_|対応表の更新と復旧に失敗しました。対応表を確認してください。|error|—|—|—|未|未|未翻訳|
+|86fa5468ed86040c|Code.gs:3202|エラー classroomdataUnlocked_|クラス一覧の構成が一致しません。見出しを確認してください。|—|—|—|—|未|未|未翻訳|
+|fd644a615fa1396e|Code.gs:3209|エラー classroomdataUnlocked_|クラス一覧の取得結果が不正です。|—|—|—|—|未|未|未翻訳|
+|385e6e6a30e37e4a|Code.gs:3214|エラー classroomdataUnlocked_|取得したクラス一覧に空欄または重複があります。既存一覧は保持しています。|—|—|—|—|未|未|未翻訳|
+|450cf07996b97f6e|Code.gs:3220|文字列 classroomdataUnlocked_|クラス一覧を更新しました（|length|—|—|—|未|未|未翻訳|
+|fc1d735cd8132f1d|Code.gs:3220|文字列 classroomdataUnlocked_|件）。同期対象は保持しています。|length|—|—|—|未|未|未翻訳|
+|27858e1c75f0fbe2|Code.gs:3238|エラー replaceRosterRows_|名簿更新と復旧に失敗しました。シートを確認してください。|error|—|—|—|未|未|未翻訳|
+|cc2087436dc0c10e|Code.gs:3251|文字列 studentdataMultiUnlocked_|クラス一覧が空です。既存の生徒一覧は保持しています。|—|—|—|—|未|未|未翻訳|
+|0c88c64d43381523|Code.gs:3256|文字列 studentdataMultiUnlocked_|同期対象クラスがありません。クラス一覧の同期対象に1を入力してください。既存の生徒一覧は保持しています。|—|—|—|—|未|未|未翻訳|
+|d30e0a23f0ad5b16|Code.gs:3269|エラー studentdataMultiUnlocked_|取得した生徒一覧に空欄または重複があります。既存名簿は保持しています。|—|—|—|—|未|未|未翻訳|
+|83a32da218a7f85f|Code.gs:3285|エラー studentdataMultiUnlocked_|名簿更新後の列構成を復旧できませんでした。生徒一覧を確認してください。|error|—|—|—|未|未|未翻訳|
+|9ae7f4f5f8af7d42|Code.gs:3290|文字列 studentdataMultiUnlocked_|生徒一覧を更新しました（対象|filter|—|—|—|未|未|未翻訳|
+|6f371d0e69ddbde9|Code.gs:3290|文字列 studentdataMultiUnlocked_|名、除外|length, filter|—|—|—|未|未|未翻訳|
+|769e7603b35d9909|Code.gs:3290|文字列 studentdataMultiUnlocked_|名）。|length|—|—|—|未|未|未翻訳|
+|d593ff6b56d0bc4b|Code.gs:3299|エラー getStudentListMax|生徒一覧の取得結果が不正です。|—|—|—|—|未|未|未翻訳|
+|d2a6ef48f9887bfb|Code.gs:3326|エラー validateLegacyEvaluationFields_|旧評価データの項目列が重複しています:|header|—|—|—|未|未|未翻訳|
+|f5cceeabb16afcf8|Code.gs:3326|文字列 validateLegacyEvaluationFields_|。移行を完了するか、旧列の対応を確認してください。|header|—|—|—|未|未|未翻訳|
+|ca212ef8cab0fa3e|Code.gs:3347|エラー readLegacyEvaluation_|旧評価データの列名が重複または空欄です。移行前に列を確認してください。|—|—|—|—|未|未|未翻訳|
+|128d72197261df78|Code.gs:3353|エラー readLegacyEvaluation_|旧評価データの移行に必要な列がありません:|join|—|—|—|未|未|未翻訳|
+|6d989403a0cfa74e|Code.gs:3353|文字列 readLegacyEvaluation_|。旧設定・列を確認してください。|—|—|—|—|未|未|未翻訳|
+|49edac62ff97be7c|Code.gs:3360|文字列 preparationMarker_|turret:準備未完了|stringify|—|—|—|未|未|未翻訳|
+|a8d13d50140e5dbb|Code.gs:3365,3553|文字列 canPrepareResponse_|準備×|—|—|—|—|未|未|未翻訳|
+|d4cada801eac0047|Code.gs:3384|エラー collectSendPreparationCandidates_|scoreSourceHeader に対応する項目が見つかりません。|—|—|—|—|未|未|未翻訳|
+|5bc1893a6388b510|Code.gs:3403|文字列 collectSendPreparationCandidates_|重複ヘッダ:|join|—|—|—|未|未|未翻訳|
+|90105002179b8c48|Code.gs:3406|文字列 collectSendPreparationCandidates_|不足ヘッダ:|join|—|—|—|未|未|未翻訳|
+|57e58fa8cf1d6fff|Code.gs:3480|文字列 writePreparationStatuses_|回答表示を修復|—|—|—|—|未|未|未翻訳|
+|f38b73d44dcf6d4f|Code.gs:3500|エラー prepareSendDataUnlocked_|生徒一覧にデータがありません。|—|—|—|—|未|未|未翻訳|
+|dd52873d683605cb|Code.gs:3507|エラー prepareSendDataUnlocked_|生徒一覧のヘッダに「|header|—|—|—|未|未|未翻訳|
+|6833b5721cc56acc|Code.gs:3507,3902|文字列 prepareSendDataUnlocked_|」が必要です。|header|—|—|—|未|未|未翻訳|
+|34820518d6b24503|Code.gs:3541|エラー prepareSendDataUnlocked_|旧評価データの元回答情報が不正です。行|legacyRow|—|—|—|未|未|未翻訳|
+|29668769d5fd461d|Code.gs:3541|文字列 prepareSendDataUnlocked_|の元SS_ID・元シート名・元行番号を確認してください。|legacyRow|—|—|—|未|未|未翻訳|
+|686fa80b75a59e59|Code.gs:3555|文字列 prepareSendDataUnlocked_|メールアドレスが空のため本文を準備できません。元回答または旧評価データを確認してください。|—|—|—|—|未|未|未翻訳|
+|24778a2deecf3e38|Code.gs:3561|文字列 prepareSendDataUnlocked_|同じメールアドレスが複数クラスに存在するため送信先クラスを特定できません。対応表シートで元シート名にクラスを割り当ててください|—|—|—|—|未|未|未翻訳|
+|4caca2b040c39b54|Code.gs:3563|文字列 prepareSendDataUnlocked_|対応表の courseId と生徒一覧が一致しません:|srcSheetName|—|—|—|未|未|未翻訳|
+|079261614f85117b|Code.gs:3564|文字列 prepareSendDataUnlocked_|生徒一覧にメールアドレスが存在しません|—|—|—|—|未|未|未翻訳|
+|d2ee49036e79a08d|Code.gs:3567|文字列 prepareSendDataUnlocked_|このクラスの生徒は名簿で除外されています。別クラスへの振り替えは行いません。|—|—|—|—|未|未|未翻訳|
+|cf9f1a9b163123ef|Code.gs:3568|文字列 prepareSendDataUnlocked_|生徒一覧に studentId がありません。生徒一覧取得をやり直してください|—|—|—|—|未|未|未翻訳|
+|76c76cabe5c9393d|Code.gs:3583|文字列 prepareSendDataUnlocked_|返信テンプレートの結果が空になりました|—|—|—|—|未|未|未翻訳|
+|5a18e34979c11721|Code.gs:3630|文字列 postAnnouncementIndividual_|さんへ(個別メッセージ)\n\n|name, text|—|—|—|未|未|未翻訳|
+|9080e445a0ac51ee|Code.gs:3696|文字列 readCurrentReturn_|送信行が変更されました。|—|—|—|—|未|未|未翻訳|
+|64cdec1dd4fd17e8|Code.gs:3699|文字列 readCurrentReturn_|投稿の試行が変わりました。|—|—|—|—|未|未|未翻訳|
+|0540c9e564270c9b|Code.gs:3702|文字列 readCurrentReturn_|クラスの対応が変更されました。|—|—|—|—|未|未|未翻訳|
+|f3b3b14eaec0b4be|Code.gs:3704|文字列 readCurrentReturn_|元回答タブ・行を確認してください。|—|—|—|—|未|未|未翻訳|
+|855bc17254fa5a64|Code.gs:3708|文字列 readCurrentReturn_|元回答タブが変更されました。|—|—|—|—|未|未|未翻訳|
+|52715e68b32efb8a|Code.gs:3710|文字列 readCurrentReturn_|元回答の見出しを確認してください。|—|—|—|—|未|未|未翻訳|
+|8714a684b37f8fd0|Code.gs:3717|文字列 readCurrentReturn_|元回答または状態・メール列を確認してください。|—|—|—|—|未|未|未翻訳|
+|9b8fb0134310258d|Code.gs:3722|文字列 readCurrentReturn_|元回答が投稿時から変わりました。|—|—|—|—|未|未|未翻訳|
+|57aa7d312ae6eaf5|Code.gs:3730|文字列 readCurrentReturn_|Turret返却確認|—|—|—|—|未|未|未翻訳|
+|bc4908ffd7479a89|Code.gs:3779|エラー returnIssues_|送信シートに「送信状態」列が必要です。|—|—|—|—|未|未|未翻訳|
+|e088cfe0a7914cdc|Code.gs:3826|文字列 returnIssues_|行|—|—|—|—|未|未|未翻訳|
+|a7a1f69e1db872de|Code.gs:3850|エラー recoverReturn|確認対象を選び直してください。|—|—|—|—|未|未|未翻訳|
+|8b0d5ec9ec3b9ff0|Code.gs:3860|通知 alertReturnOwner_|【Turret】個別返却の確認が必要です|—|—|—|—|未|未|未翻訳|
+|f3f95f51aa8d505d|Code.gs:3860|通知 alertReturnOwner_|\n管理画面の「管理」で実行履歴と送信記録を確認してください。|detail|—|—|—|未|未|未翻訳|
+|9572d682de97bab7|Code.gs:3875|通知 remainingDeliveryText_|再処理対象|remaining|—|—|—|未|未|未翻訳|
+|f5e9f8e82e2fb217|Code.gs:3875|通知 remainingDeliveryText_|件（利用制限で未投稿 1件、未着手|remaining|—|—|—|未|未|未翻訳|
+|d9f1620e9bfd38c8|Code.gs:3875|通知 remainingDeliveryText_|件）。|—|—|—|—|未|未|未翻訳|
+|e632284d3b4fd771|Code.gs:3875|通知 remainingDeliveryText_|未着手|remaining|—|—|—|未|未|未翻訳|
+|2d304ce95890f90a|Code.gs:3875|通知 remainingDeliveryText_|件。|remaining|—|—|—|未|未|未翻訳|
+|5ea557eaa28abf92|Code.gs:3890|エラー sendMessagesUnlocked_|送信シートが変更されました。情報を更新してください。|—|—|—|—|未|未|未翻訳|
+|8b6c94cc6452ce26|Code.gs:3891|画面 sendMessagesUnlocked_|照合する送信行はありません。|—|—|—|—|未|未|未翻訳|
+|2872763ccf38f59b|Code.gs:3892|文字列 sendMessagesUnlocked_|送信シートにデータがありません。|—|—|—|—|未|未|未翻訳|
+|249c41c8bd011a87|Code.gs:3902|エラー sendMessagesUnlocked_|送信シートのヘッダに「|header|—|—|—|未|未|未翻訳|
+|d9870d458401e131|Code.gs:3916|エラー sendMessagesUnlocked_|確認対象が変更されました。情報を更新してください。|—|—|—|—|未|未|未翻訳|
+|8d270ce340edbe48|Code.gs:3919|文字列 sendMessagesUnlocked_|投稿IDや送信記録に不整合があります。該当行の送信を停止しました。|—|—|—|—|未|未|未翻訳|
+|306a01a1844645bc|Code.gs:3948|文字列 sendMessagesUnlocked_|未着手の回答・試行または送信内容が変更されました。|—|—|—|—|未|未|未翻訳|
+|c1493ec2cbdc1369|Code.gs:3997|文字列 sendMessagesUnlocked_|投稿IDと公開状態・宛先の照合に失敗しました。|—|—|—|—|未|未|未翻訳|
+|1353bc8400e617cf|Code.gs:3998|エラー sendMessagesUnlocked_|投稿先との矛盾があるため、記録を変更できません。|—|—|—|—|未|未|未翻訳|
+|d67cfe7ec5b88f5c|Code.gs:4013|文字列 sendMessagesUnlocked_|自動修復|—|—|—|—|未|未|未翻訳|
+|c8b45ead578d017b|Code.gs:4018|文字列 sendMessagesUnlocked_|有効な元SS_ID・元シート名・元行番号（2以上の整数）|—|—|—|—|未|未|未翻訳|
+|32ea8a237a16332c|Code.gs:4034|文字列 sendMessagesUnlocked_|送信に必要な値が不足しています:|join|—|—|—|未|未|未翻訳|
+|b3f0b5ae166df9d8|Code.gs:4049|文字列 sendMessagesUnlocked_|同じ元回答の送信行が複数あります。Classroomの投稿と各行を確認してください。|—|—|—|—|未|未|未翻訳|
+|8a9afd0e79198ad9|Code.gs:4059|エラー sendMessagesUnlocked_|元回答とクラスの対応を確認してください。|—|—|—|—|未|未|未翻訳|
+|77d9f231ad1fcbc8|Code.gs:4063|エラー sendMessagesUnlocked_|元回答を更新できませんでした。回答シートを確認してください。|—|—|—|—|未|未|未翻訳|
+|610f0c1d62f1f66f|Code.gs:4065|エラー sendMessagesUnlocked_|送信行が変更されました。|—|—|—|—|未|未|未翻訳|
+|ecb90e8eb461660b|Code.gs:4068|文字列 sendMessagesUnlocked_|記録修正|—|—|—|—|未|未|未翻訳|
+|93cf5fed5e88d759|Code.gs:4069|画面 sendMessagesUnlocked_|送信済みに修正しました。再送はしていません。|—|—|—|—|未|未|未翻訳|
+|805b2d410f1d7b76|Code.gs:4078|文字列 sendMessagesUnlocked_|回答の返却状況と送信先クラスを照合してください。|—|—|—|—|未|未|未翻訳|
+|1ac7f3c98396172f|Code.gs:4103|文字列 sendMessagesUnlocked_|生徒が名簿から削除・除外されたか、studentIdが変更されています。宛先を確認してください。|—|—|—|—|未|未|未翻訳|
+|362c54512505eda6|Code.gs:4126|文字列 sendMessagesUnlocked_|名簿の重複・変更を確認してください。|—|—|—|—|未|未|未翻訳|
+|b8d35f1512fb6bc8|Code.gs:4141|エラー sendMessagesUnlocked_|投稿IDが返されず、結果を確認できません。|—|—|—|—|未|未|未翻訳|
+|f138768271b7a32b|Code.gs:4170|文字列 sendMessagesUnlocked_|Classroomの利用制限が続いています。時間をおいて再実行してください。|—|—|—|—|未|未|未翻訳|
+|2d55f2aaaf5ffd74|Code.gs:4196|文字列 sendMessagesUnlocked_|Classroom投稿は成功。投稿ID:|String|—|—|—|未|未|未翻訳|
+|ab742a5033212348|Code.gs:4196|文字列 sendMessagesUnlocked_|不明|—|—|—|—|未|未|未翻訳|
+|b2a2546abd5be8d2|Code.gs:4197|文字列 sendMessagesUnlocked_|。送信状態の保存を確認してください。|String|—|—|—|未|未|未翻訳|
+|df0b170e82c82968|Code.gs:4202|文字列 sendMessagesUnlocked_|再送完了|—|—|—|—|未|未|未翻訳|
+|5aa685ec5df9d353|Code.gs:4212|文字列 sendMessagesUnlocked_|時間の上限に達しました。|remaining|—|—|—|未|未|未翻訳|
+|24a799223a07ea5b|Code.gs:4212|文字列 sendMessagesUnlocked_|情報更新して続きを確認してください。|remaining|—|—|—|未|未|未翻訳|
+|2c6bfd0569fdd83c|Code.gs:4213|画面 sendMessagesUnlocked_|照合結果　修復|repaired|—|—|—|未|未|未翻訳|
+|d3723234b584ed74|Code.gs:4213|文字列 sendMessagesUnlocked_|件、保留|repaired, reviewCount|—|—|—|未|未|未翻訳|
+|467738e6403f8b87|Code.gs:4213|文字列 sendMessagesUnlocked_|件。|reviewCount|—|—|—|未|未|未翻訳|
+|9f6af28924af269b|Code.gs:4214|画面 sendMessagesUnlocked_|対象の1件を再送しました。|—|—|—|—|未|未|未翻訳|
+|7a49238e090850ea|Code.gs:4215|画面 sendMessagesUnlocked_|再送に失敗しました。権限・宛先とエラーを確認してください。|—|—|—|—|未|未|未翻訳|
+|a1393dc2206b7a5c|Code.gs:4216|画面 sendMessagesUnlocked_|再送を保留しました。投稿と送信記録を確認してください。|—|—|—|—|未|未|未翻訳|
+|64891d0a3b46a5a5|Code.gs:4217|文字列 sendMessagesUnlocked_|送信処理が終了しました。\n|—|—|—|—|未|未|未翻訳|
+|d39b5c34264489c5|Code.gs:4218|文字列 sendMessagesUnlocked_|送信成功：|sentCount|—|—|—|未|未|未翻訳|
+|23e2f580a79713c4|Code.gs:4218|文字列 sendMessagesUnlocked_|件\n|sentCount|—|—|—|未|未|未翻訳|
+|776161cea8943b23|Code.gs:4219|文字列 sendMessagesUnlocked_|エラー　：|errorCount|—|—|—|未|未|未翻訳|
+|501cfe2dedf5cff6|Code.gs:4219|文字列 sendMessagesUnlocked_|件（エラーシート参照）\n|errorCount|—|—|—|未|未|未翻訳|
+|91ae1d846f80fe06|Code.gs:4220|文字列 sendMessagesUnlocked_|要確認　：|reviewCount|—|—|—|未|未|未翻訳|
+|e10767e7cc55b89b|Code.gs:4220|文字列 sendMessagesUnlocked_|件（送信確認待ち・エラーシート参照）|reviewCount, remaining|—|—|—|未|未|未翻訳|
+|73145a6866055cba|Code.gs:4225|通知 remindUngradedAndErrors|未採点・送信待ち・要確認は「管理」で確認してください。|—|—|—|—|未|未|未翻訳|
+|a28d1a3854a01287|Code.gs:4251|通知 remindUngradedAndErrorsUnlocked_|返却記録の矛盾|—|—|—|—|未|未|未翻訳|
+|2b01ed83d0c00b39|Code.gs:4251|通知 remindUngradedAndErrorsUnlocked_|再送せず管理で記録を確認|—|—|—|—|未|未|未翻訳|
+|c5c1741ac9456e72|Code.gs:4252|通知 remindUngradedAndErrorsUnlocked_|投稿IDの照合待ち|—|—|—|—|未|未|未翻訳|
+|e68f0f5883de5668|Code.gs:4252|通知 remindUngradedAndErrorsUnlocked_|管理で投稿IDを再照合|—|—|—|—|未|未|未翻訳|
+|6223b957541b4da1|Code.gs:4253|通知 remindUngradedAndErrorsUnlocked_|投稿結果不明|—|—|—|—|未|未|未翻訳|
+|4b397b1e01e5ccbd|Code.gs:4253|通知 remindUngradedAndErrorsUnlocked_|Classroomで確認し、管理で記録だけ直すか再送を選択。判断できなければ保留|—|—|—|—|未|未|未翻訳|
+|51574ae9f5b2c9b9|Code.gs:4254|通知 remindUngradedAndErrorsUnlocked_|投稿エラー|—|—|—|—|未|未|未翻訳|
+|d19c516611498874|Code.gs:4254|通知 remindUngradedAndErrorsUnlocked_|Classroomの権限と宛先を確認|—|—|—|—|未|未|未翻訳|
+|d113e8bb16e47191|Code.gs:4255|通知 remindUngradedAndErrorsUnlocked_|保存途中|—|—|—|—|未|未|未翻訳|
+|6de857309495716f|Code.gs:4255|通知 remindUngradedAndErrorsUnlocked_|採点画面で該当行を再保存|—|—|—|—|未|未|未翻訳|
+|cfd464148c5bdb2b|Code.gs:4256|通知 remindUngradedAndErrorsUnlocked_|重複|—|—|—|—|未|未|未翻訳|
+|fd5a9b6a60cbed71|Code.gs:4256|通知 remindUngradedAndErrorsUnlocked_|採点画面で採用する回答を選択|—|—|—|—|未|未|未翻訳|
+|cdd95cbcb6c63aa9|Code.gs:4257|通知 remindUngradedAndErrorsUnlocked_|授業日不明|—|—|—|—|未|未|未翻訳|
+|6db618944f6906f5|Code.gs:4257|通知 remindUngradedAndErrorsUnlocked_|回答シートで日付を確認|—|—|—|—|未|未|未翻訳|
+|3f6be00cf660a243|Code.gs:4258|通知 remindUngradedAndErrorsUnlocked_|対応先不明|—|—|—|—|未|未|未翻訳|
+|8128a43244a3ffbd|Code.gs:4258|通知 remindUngradedAndErrorsUnlocked_|回答先とクラスの割り当てを確認|—|—|—|—|未|未|未翻訳|
+|3e7ad7f9529e9c22|Code.gs:4259|通知 remindUngradedAndErrorsUnlocked_|宛先不備|—|—|—|—|未|未|未翻訳|
+|3095c4f8d3fc99d3|Code.gs:4259|通知 remindUngradedAndErrorsUnlocked_|名簿とクラスを確認|—|—|—|—|未|未|未翻訳|
+|85367941e81f8ee2|Code.gs:4260|通知 remindUngradedAndErrorsUnlocked_|返信本文なし|—|—|—|—|未|未|未翻訳|
+|81f10156ddab5afa|Code.gs:4260|通知 remindUngradedAndErrorsUnlocked_|本文設定を確認|—|—|—|—|未|未|未翻訳|
+|3893c573840114c1|Code.gs:4261|通知 remindUngradedAndErrorsUnlocked_|必要列不足|—|—|—|—|未|未|未翻訳|
+|0d7f5c805af3ab71|Code.gs:4261|通知 remindUngradedAndErrorsUnlocked_|回答タブの見出しを確認|—|—|—|—|未|未|未翻訳|
+|6311b99687f26b04|Code.gs:4262,4270|通知 remindUngradedAndErrorsUnlocked_|要確認|—|—|—|—|未|未|未翻訳|
+|b2466addf66342c8|Code.gs:4262|通知 remindUngradedAndErrorsUnlocked_|原因を特定できません。管理で確認|—|—|—|—|未|未|未翻訳|
+|4c34693609dd3064|Code.gs:4270,4281|通知 reminderMessage_|未採点|—|—|—|—|未|未|未翻訳|
+|c17301cec686ca48|Code.gs:4270,4282|通知 reminderMessage_|送信待ち|—|—|—|—|未|未|未翻訳|
+|65128da0d31b503f|Code.gs:4271,4273|通知 reminderMessage_|件|count|—|—|—|未|未|未翻訳|
+|3d2660a4e1ee0fb3|Code.gs:4278|通知 reminderMessage_|回答クラス|—|—|—|—|未|未|未翻訳|
+|b4fb2b9667426eaf|Code.gs:4281|通知 reminderMessage_|採点する|—|—|—|—|未|未|未翻訳|
+|852f357e0b58e428|Code.gs:4282|通知 reminderMessage_|次回の自動返却を待つ（操作不要）|—|—|—|—|未|未|未翻訳|
+|cb765ac4f5996809|Code.gs:4282|通知 reminderMessage_|利用制限の解除後に再実行|—|—|—|—|未|未|未翻訳|
+|5f1d8d7267913550|Code.gs:4282,4285|通知 reminderMessage_|自動実行の設定を確認|—|—|—|—|未|未|未翻訳|
+|b0dce3478337336e|Code.gs:4285|通知 reminderMessage_|次回の自動照合を待つ（操作不要）|—|—|—|—|未|未|未翻訳|
+|e65c0b386a1f5f5d|Code.gs:4290|通知 reminderMessage_|前回の自動返却停止時|remainingDeliveryText_|—|—|—|未|未|未翻訳|
+|302c688c21597909|Code.gs:4291|通知 reminderMessage_|資料の予約確認|—|—|—|—|未|未|未翻訳|
+|039a838a3c944469|Code.gs:4291|通知 reminderMessage_|管理で再確認の予定と通信状況を確認|—|—|—|—|未|未|未翻訳|
+|0cfe8834e07d2967|Code.gs:4292|通知 reminderMessage_|元回答のない問題|—|—|—|—|未|未|未翻訳|
+|763717b9343cd28e|Code.gs:4292|通知 reminderMessage_|管理で送信記録を確認|—|—|—|—|未|未|未翻訳|
+|353cc4bdca472fd1|Code.gs:4295|通知 reminderMessage_|自動実行の問題|—|—|—|—|未|未|未翻訳|
+|6e2e76d65dbae1b4|Code.gs:4295|通知 reminderMessage_|管理で直近の実行結果と停止理由を確認|—|—|—|—|未|未|未翻訳|
+|c66fee270fc25c94|Code.gs:4297|通知 reminderMessage_|運用の確認が必要です|—|—|—|—|未|未|未翻訳|
+|a6639969d9ab0f11|Code.gs:4322|エラー returnOverview_|採点済み判定列を確認してください。|—|—|—|—|未|未|未翻訳|
+|91f287fbc608bff8|Code.gs:4388|文字列 clearEvaluationData|「評価データ」シートが存在しません。|—|—|—|—|未|未|未翻訳|
+|60b62551e03d769b|Code.gs:4395|文字列 clearEvaluationData|「評価データ」にはクリアする行がありません。|—|—|—|—|未|未|未翻訳|
+|ece86e40f0443967|Code.gs:4401,4452,4475|エラー clearEvaluationData|確認|—|—|—|—|未|未|未翻訳|
+|01ad9f643d8a5123|Code.gs:4402|文字列 clearEvaluationData|「評価データ」シートの 2 行目以降をすべて削除します。\nこの操作は取り消しできません。\n実行しますか？|—|—|—|—|未|未|未翻訳|
+|d531a4aa424d4c12|Code.gs:4413|文字列 clearEvaluationData|「評価データ」シートをクリアしました。|—|—|—|—|未|未|未翻訳|
+|ae90524a6ca628cc|Code.gs:4420|エラー clearResolvedSendRows_|送信シートの|—|—|—|—|未|未|未翻訳|
+|afd30c3edfd2e43a|Code.gs:4420|文字列 clearResolvedSendRows_|行目などに未解決の返却があります。管理画面で投稿と記録を確認し、解消してからクリアしてください。|—|—|—|—|未|未|未翻訳|
+|a7d609d4ad555146|Code.gs:4439|文字列 clearSendSheet|「送信シート」が存在しません。|—|—|—|—|未|未|未翻訳|
+|455e90bb10ae4f67|Code.gs:4446|文字列 clearSendSheet|「送信シート」にはクリアする行がありません。|—|—|—|—|未|未|未翻訳|
+|258980b9f1e3576d|Code.gs:4453|文字列 clearSendSheet|「送信シート」の 2 行目以降をすべて削除します。\nこの操作は取り消せません。\nよろしいですか？|—|—|—|—|未|未|未翻訳|
+|46e6026600c4e914|Code.gs:4462|文字列 clearSendSheet|「送信シート」をクリアしました。|—|—|—|—|未|未|未翻訳|
+|6ddfd46b1ede8bcf|Code.gs:4469|文字列 clearErrorLog|「エラー」シートは存在しません。|—|—|—|—|未|未|未翻訳|
+|73286d5600a73b49|Code.gs:4476|文字列 clearErrorLog|「エラー」シートを削除します。\nこの操作は取り消せません。\n実行しますか？|—|—|—|—|未|未|未翻訳|
+|498b01083c13b9e3|Code.gs:4485|文字列 clearErrorLog|「エラー」シートを削除しました。|—|—|—|—|未|未|未翻訳|
+|5156fd9729f30a76|Code.gs:4574|エラー scoringLegacyColA1ToIndex_|列記号が空です|—|—|—|—|未|未|未翻訳|
+|7a87a6e1ddd8ba2f|Code.gs:4578|エラー scoringLegacyColA1ToIndex_|不正な列記号:|col|—|—|—|未|未|未翻訳|
+|c08617d33a993af8|Code.gs:4587|エラー scoringLegacyIndexToColA1_|列番号が不正です:|index|—|—|—|未|未|未翻訳|
+|120f94c2a2275ae7|Code.gs:4778|エラー scoringLegacyAssertUniqueScoreCols_|採点値入力列が重複しています:|join|—|—|—|未|未|未翻訳|
+|844624171f99c6eb|Code.gs:4796|エラー scoringLegacyAssertNoDeprecatedKeys_|旧設定キーが検出されました。再設定が必要です。検出されたキー:|join|—|—|—|未|未|未翻訳|
+|543d7ba80987ea1b|Code.gs:4834|エラー scoringLegacyApiGetConfig_|保存済みの採点設定を読み取れません。設定JSONを確認・復元してください。|—|—|—|—|未|未|未翻訳|
+|d4318937a01cc63b|Code.gs:4840|エラー scoringLegacyApiSetConfig_|config が空です|—|—|—|—|未|未|未翻訳|
+|4e52d556039d3f4f|Code.gs:5257|エラー scoringLegacyNormalizeRowPayload_|row payload が空です|—|—|—|—|未|未|未翻訳|
+|824780fddb2d323f|Code.gs:5260|エラー scoringLegacyNormalizeRowPayload_|rowNumber が不正です:|rowNumber|—|—|—|未|未|未翻訳|
+|70fcf1ace7f170d2|Code.gs:5265|エラー scoringLegacyNormalizeRowPayload_|scores の配列長が SCORE_COLS と一致しません|—|—|—|—|未|未|未翻訳|
+|efee15cf26b9729a|Code.gs:5338,5344,5350,5356,5359,5363,5372|エラー scoringLegacyEnsureString_|インポートデータが不正です:|key|—|—|—|未|未|未翻訳|
+|451c45e557c72fdc|Code.gs:5338|文字列 scoringLegacyEnsureString_|は文字列で指定してください|key|—|—|—|未|未|未翻訳|
+|ecd2c7032e914935|Code.gs:5344|文字列 scoringLegacyEnsureBool_|は true/false で指定してください|key|—|—|—|未|未|未翻訳|
+|c0605cc3c57ee636|Code.gs:5350|文字列 scoringLegacyEnsureNumberMin_|は|key, minValue|—|—|—|未|未|未翻訳|
+|161f3381a98ef6dd|Code.gs:5350|文字列 scoringLegacyEnsureNumberMin_|以上の数値で指定してください|minValue|—|—|—|未|未|未翻訳|
+|5c1739742d96a347|Code.gs:5356|文字列 scoringLegacyEnsureStringArray_|は配列で指定してください|key|—|—|—|未|未|未翻訳|
+|dd0cbce1d8f52c93|Code.gs:5359|文字列 scoringLegacyEnsureStringArray_|は長さ|key, len|—|—|—|未|未|未翻訳|
+|ec95c9fc3b6f24d6|Code.gs:5359|文字列 scoringLegacyEnsureStringArray_|で指定してください|len|—|—|—|未|未|未翻訳|
+|f3e8949b07844278|Code.gs:5363|文字列 scoringLegacyEnsureStringArray_|] は文字列で指定してください|i|—|—|—|未|未|未翻訳|
+|c40a40ba4d7e5847|Code.gs:5372|文字列 scoringLegacyEnsureColArray_|] は列記号（A, AA など）で指定してください|i|—|—|—|未|未|未翻訳|
+|3e7d350c081afdd3|Code.gs:5379|エラー scoringLegacyValidateMergeRulesStrict_|インポートデータが不正です: mergeRules はオブジェクトで指定してください|—|—|—|—|未|未|未翻訳|
+|dddacf4e1c46049b|Code.gs:5384|エラー scoringLegacyValidateMergeRulesStrict_|インポートデータが不正です: mergeRules のキーは列記号で指定してください|—|—|—|—|未|未|未翻訳|
+|c06ad9372d62d2e8|Code.gs:5387|動的HTML scoringLegacyValidateMergeRulesStrict_|インポートデータが不正です: mergeRules[|col|—|—|—|未|未|未翻訳|
+|93fa3bf811ab4dec|Code.gs:5387|文字列 scoringLegacyValidateMergeRulesStrict_|"] は空でない文字列で指定してください|col|—|—|—|未|未|未翻訳|
+|d2e0485e45fa4726|Code.gs:5394|エラー scoringLegacyValidateRuleOutputSlotsStrict_|インポートデータが不正です: ruleOutputSlots は配列で指定してください|—|—|—|—|未|未|未翻訳|
+|3a92017a4a4da937|Code.gs:5397|エラー scoringLegacyValidateRuleOutputSlotsStrict_|インポートデータが不正です: ruleOutputSlots は最大3件です|—|—|—|—|未|未|未翻訳|
+|ef6b5036467bd75c|Code.gs:5402,5407,5415|エラー scoringLegacyValidateRuleOutputSlotsStrict_|インポートデータが不正です: ruleOutputSlots[|i|—|—|—|未|未|未翻訳|
+|2ded30f36ac5efc1|Code.gs:5402|文字列 scoringLegacyValidateRuleOutputSlotsStrict_|] はオブジェクトで指定してください|i|—|—|—|未|未|未翻訳|
+|491d0c4006be0b61|Code.gs:5407,5427,5449|文字列 scoringLegacyValidateRuleOutputSlotsStrict_|は許可されていません|key|—|—|—|未|未|未翻訳|
+|0387dfdaae6c6c1f|Code.gs:5415|文字列 scoringLegacyValidateRuleOutputSlotsStrict_|].col は列記号（A, AA など）で指定してください|i|—|—|—|未|未|未翻訳|
+|f61d476579e85d5a|Code.gs:5422|エラー scoringLegacyValidateCommentTemplateStrict_|インポートデータが不正です: commentTemplate はオブジェクトで指定してください|—|—|—|—|未|未|未翻訳|
+|711fdc4bae6251f7|Code.gs:5427|エラー scoringLegacyValidateCommentTemplateStrict_|インポートデータが不正です: commentTemplate.|key|—|—|—|未|未|未翻訳|
+|414c0becac261096|Code.gs:5437|エラー scoringLegacyValidateImportedConfigStrict_|インポートデータが不正です: config はオブジェクトで指定してください|—|—|—|—|未|未|未翻訳|
+|d57a88ee3d3d72ac|Code.gs:5449|エラー scoringLegacyValidateImportedConfigStrict_|インポートデータが不正です: config.|key|—|—|—|未|未|未翻訳|
+|8ab2c8eee52209f9|Code.gs:5454|エラー scoringLegacyValidateImportedConfigStrict_|インポートデータが不正です: config.|req|—|—|—|未|未|未翻訳|
+|3e819c973f9f4b6a|Code.gs:5454|文字列 scoringLegacyValidateImportedConfigStrict_|がありません|req|—|—|—|未|未|未翻訳|
+|b2beb8d6c6a84ae5|Code.gs:5472|エラー scoringLegacyValidateImportedConfigStrict_|インポートデータが不正です: config.colChecks は長さ5の配列で指定してください|—|—|—|—|未|未|未翻訳|
+|3ea53c07375707b4|Code.gs:5482|エラー scoringLegacyValidateImportedConfigStrict_|インポートデータが不正です: config.nameCol は列記号（A, AA など）で指定してください|—|—|—|—|未|未|未翻訳|
+|172861645d93e8d8|Code.gs:5485|エラー scoringLegacyValidateImportedConfigStrict_|インポートデータが不正です: config.commentCol は列記号（A, AA など）で指定してください|—|—|—|—|未|未|未翻訳|
+|4778b9b9f159ab18|Code.gs:5516|エラー scoringParseImportedConfig_|インポートデータが不正です|—|—|—|—|未|未|未翻訳|
+|9e482dfc3b6040fc|Code.gs:5522|エラー scoringParseImportedConfig_|インポートデータが不正です: meta はオブジェクトで指定してください|—|—|—|—|未|未|未翻訳|
+|dcdfb63a26575b2f|Code.gs:5527|エラー scoringParseImportedConfig_|インポートデータが不正です: top-level の|topKey|—|—|—|未|未|未翻訳|
+|5201e255506bf71c|Code.gs:5527|文字列 scoringParseImportedConfig_|は許可されていません|topKey|—|—|—|未|未|未翻訳|
+|76f4b47d8169fc4b|Code.gs:5536|エラー scoringParseImportedConfig_|config が見つかりません|—|—|—|—|未|未|未翻訳|
+|8fd946151867e3b8|Code.gs:5540|エラー scoringParseImportedConfig_|採点設定はUTF-8で8,000バイト以内にしてください。|—|—|—|—|未|未|未翻訳|
+|b778daf0fc67b21e|Code.gs:5552|エラー scoringLegacyApiRestoreLatestConfigBackup_|復元可能なバックアップがありません|—|—|—|—|未|未|未翻訳|
+|bc5029e206af005b|Code.gs:5558|エラー scoringLegacyApiRestoreLatestConfigBackup_|バックアップが破損しています|—|—|—|—|未|未|未翻訳|
 
 ## Administration.gs の移行候補（782件）
 
@@ -665,11 +690,11 @@
 |eecc5ff2ea9085e7|Administration.gs:4|画面|対応表|—|—|—|—|未|未|未翻訳|
 |9754e2099ae2c37e|Administration.gs:5|画面|評価データ|—|—|—|—|未|未|未翻訳|
 |1ae5cb6f0263bf47|Administration.gs:5|画面|送信シート|—|—|—|—|未|未|未翻訳|
-|edcd626fc8202b88|Administration.gs:5,3366|画面|エラー|—|—|—|—|未|未|未翻訳|
+|edcd626fc8202b88|Administration.gs:5,3374|画面|エラー|—|—|—|—|未|未|未翻訳|
 |d1fade7f40f90353|Administration.gs:10|文字列|システム管理|—|—|—|—|未|未|未翻訳|
 |ae769bd287306959|Administration.gs:11|文字列|種別|—|—|—|—|未|未|未翻訳|
 |f5919af3f5de229e|Administration.gs:11|文字列|内容(JSON)|—|—|—|—|未|未|未翻訳|
-|f6aef0f09a9e16c9|Administration.gs:16,835|文字列 gradeDefault_|授業の日付を入力してください|—|—|—|—|未|未|未翻訳|
+|f6aef0f09a9e16c9|Administration.gs:16,838|文字列 gradeDefault_|授業の日付を入力してください|—|—|—|—|未|未|未翻訳|
 |fa53ceb3d97f4b69|Administration.gs:30|エラー gradeParseIcs_|ICSは2MB以内で指定してください。|—|—|—|—|未|未|未翻訳|
 |49e0bc07a5beb886|Administration.gs:32|エラー gradeParseIcs_|iCalendar形式ではありません。|—|—|—|—|未|未|未翻訳|
 |1486a5f0be2bde7c|Administration.gs:35,37|エラー gradeParseIcs_|ICSの予定が不正です。|—|—|—|—|未|未|未翻訳|
@@ -694,9 +719,9 @@
 |f9e7fd241e6fa880|Administration.gs:164|文字列 gradeBuild_|は保存途中です。採点画面で再保存し、情報更新してください。|source|—|—|—|未|未|未翻訳|
 |5f19c5fab8782d88|Administration.gs:178|文字列 gradeBuild_|回目）|—|—|—|—|未|未|未翻訳|
 |cd08f3ad13b48139|Administration.gs:178|文字列 gradeBuild_|（予定外）|—|—|—|—|未|未|未翻訳|
-|80c8b22c25d9d227|Administration.gs:182,335,1220,1223,2067,2100,3280,3443,3449,3544|文字列 gradeBuild_|名前|—|—|—|—|未|未|未翻訳|
+|80c8b22c25d9d227|Administration.gs:182,335,1223,1226,2070,2103,3288,3451,3457,3552|文字列 gradeBuild_|名前|—|—|—|—|未|未|未翻訳|
 |3c29bec2acbb18b5|Administration.gs:182|文字列 gradeBuild_|出席番号|—|—|—|—|未|未|未翻訳|
-|dcf61ad60c92a65f|Administration.gs:182,335,1220,1223,2063,2100,3280,3285,3443,3446,3544|文字列 gradeBuild_|メールアドレス|—|—|—|—|未|未|未翻訳|
+|dcf61ad60c92a65f|Administration.gs:182,335,1223,1226,2066,2103,3288,3293,3451,3454,3552|文字列 gradeBuild_|メールアドレス|—|—|—|—|未|未|未翻訳|
 |31f562d26c548af8|Administration.gs:190|画面 gradeBuild_|先頭列「|header|—|—|—|未|未|未翻訳|
 |7c000bca39cdc2d6|Administration.gs:190|文字列 gradeBuild_|」の値が回答ごとに異なります。出力値を選んでください。|header|—|—|—|未|未|未翻訳|
 |45beb5463e6821c8|Administration.gs:196|画面 gradeBuild_|生徒一覧に対象クラスがありません。生徒一覧を取得してください。|—|—|—|—|未|未|未翻訳|
@@ -738,12 +763,12 @@
 |ed7118a8de0957e9|Administration.gs:282|エラー gradeWriteStore_|管理記録が移動または変更されました。再読み込みしてください。|—|—|—|—|未|未|未翻訳|
 |b8e88172458b7c4e|Administration.gs:286|エラー gradeWriteStore_|管理記録の行数が変更されました。再読み込みしてください。|—|—|—|—|未|未|未翻訳|
 |e29075fbdc915488|Administration.gs:293|エラー gradeWriteStore_|成績出力設定の保存を確認できません。再読み込みしてください。|—|—|—|—|未|未|未翻訳|
-|5494b232434c90d4|Administration.gs:335,1220,1222,2067,2100,3170,3276,3280,3286,3443,3450,3554|文字列 gradeReadData_|コースID|—|—|—|—|未|未|未翻訳|
+|5494b232434c90d4|Administration.gs:335,1223,1225,2070,2103,3178,3284,3288,3294,3451,3458,3562|文字列 gradeReadData_|コースID|—|—|—|—|未|未|未翻訳|
 |f31ca211bc2ba394|Administration.gs:335|エラー gradeReadData_|生徒一覧に必要な列がありません:|k|—|—|—|未|未|未翻訳|
 |b8c75e77d72993ad|Administration.gs:363|文字列 gradeReadData_|のクラス対応を設定の「対応表」で指定してください。|label|—|—|—|未|未|未翻訳|
 |6c2da6ec49e25234|Administration.gs:364|文字列 gradeReadData_|のクラスが生徒一覧にありません。|label|—|—|—|未|未|未翻訳|
 |af2f1a0143fdf889|Administration.gs:369|文字列 gradeReadData_|に選択した列がないか、列名が重複しています。|label|—|—|—|未|未|未翻訳|
-|49ec2fa39084d73c|Administration.gs:371,1840,1962|文字列 gradeReadData_|タイムスタンプ|—|—|—|—|未|未|未翻訳|
+|49ec2fa39084d73c|Administration.gs:371,1843,1965|文字列 gradeReadData_|タイムスタンプ|—|—|—|—|未|未|未翻訳|
 |1acdddad917f0c51|Administration.gs:388|文字列 gradeReadData_|行|—|—|—|—|未|未|未翻訳|
 |a49620e9d97cf8cb|Administration.gs:406|エラー gradeSave|補正する対象クラスを確認してください。|—|—|—|—|未|未|未翻訳|
 |44e9d13315f5b9de|Administration.gs:417|エラー gradeSave|設定が変更されました。読み込み直してください。|—|—|—|—|未|未|未翻訳|
@@ -790,658 +815,658 @@
 |9e2ee7982df1c201|Administration.gs:656|画面 gradeApplyConfiguration_|成績出力設定を読み込みました。成績出力タブで対応を確認してください。|—|—|—|—|未|未|未翻訳|
 |eabb3b0cf00ed602|Administration.gs:682|エラー normalizeTemplateFormUrl_|ひな形フォームのURLが不正です。|—|—|—|—|未|未|未翻訳|
 |e35281d64cc4d0da|Administration.gs:684|エラー normalizeTemplateFormUrl_|ひな形フォームの編集URLを指定してください。|—|—|—|—|未|未|未翻訳|
-|bc5f21e2e7418f19|Administration.gs:700|文字列 managedSheet_|フォーム管理|—|—|—|—|未|未|未翻訳|
-|9d2f01745bfdf4cb|Administration.gs:701|エラー managedSheet_|システム管理とフォーム管理が両方あります。自動統合はできません。内容を確認してください。|—|—|—|—|未|未|未翻訳|
-|671b541bcb243aad|Administration.gs:703|エラー managedSheet_|フォーム管理シートの構成が異なります。|—|—|—|—|未|未|未翻訳|
-|fe3fdb7918a0bd08|Administration.gs:713|エラー managedSheet_|システム管理シートの構成が異なります。既存データは変更していません。|—|—|—|—|未|未|未翻訳|
-|70fb33a8df4a320b|Administration.gs:728,744|エラー getManagedRecords_|システム管理の記録形式・IDが不正です。|—|—|—|—|未|未|未翻訳|
-|64dfd905f29d7045|Administration.gs:742|エラー getManagedRecords_|システム管理の記録を読み取れません。|—|—|—|—|未|未|未翻訳|
-|f2bad1dfe7ef1a13|Administration.gs:748|文字列 getManagedRecords_|資料が削除されたため予約確認を停止しました。|—|—|—|—|未|未|未翻訳|
-|4078afb40585b6c7|Administration.gs:749|文字列 getManagedRecords_|資料の予約が解除されたため予約確認を停止しました。|—|—|—|—|未|未|未翻訳|
-|fe890841a4c22659|Administration.gs:760|エラー assertManagedOwner_|別の運用の記録です。複製元のフォーム・投稿は操作できません。|—|—|—|—|未|未|未翻訳|
-|256e0ce713a1c76c|Administration.gs:766,1649,2675|エラー loadManagedRecord_|管理対象の記録がありません。|—|—|—|—|未|未|未翻訳|
-|14babedec5524d2e|Administration.gs:768,2676|エラー loadManagedRecord_|記録が更新されました。状態を更新してください。|—|—|—|—|未|未|未翻訳|
-|2a07e091c944f5c2|Administration.gs:781|エラー saveManagedRecord_|管理情報が大きすぎます。説明文・対象を短くしてください。|—|—|—|—|未|未|未翻訳|
-|3389429ab66f7e85|Administration.gs:788|エラー saveManagedRecord_|システム管理の記録位置が変更されました。|—|—|—|—|未|未|未翻訳|
-|6acfe897930433c2|Administration.gs:800|エラー createTemplateForm|ひな形作成の識別情報が不正です。画面を開き直してください。|—|—|—|—|未|未|未翻訳|
-|71c6cd5976d6dd7b|Administration.gs:816|エラー createTemplateForm|ひな形の作成結果を確認できません。二重作成を防ぐため停止しました。マイドライブの「turret ひな形」を確認し、作成済みなら編集URLを入力してください。|—|—|—|—|未|未|未翻訳|
-|b7d590bf7dc4a5ae|Administration.gs:819|エラー createTemplateForm|turretスプレッドシートの保存先フォルダを取得できません。Driveの配置とアクセス権を確認してください。|—|—|—|—|未|未|未翻訳|
-|b65fad5a7fb82ba4|Administration.gs:823|文字列 createTemplateForm|turret ひな形|—|—|—|—|未|未|未翻訳|
-|c484e9b6632af76d|Administration.gs:828|エラー createTemplateForm|ひな形は作成済みですが履歴を保存できませんでした。次の編集URLを入力してください：|editUrl|—|—|—|未|未|未翻訳|
-|7190dc93ac02c696|Administration.gs:848|エラー initializeTemplateForm_|ひな形の設問が変更されています。編集画面で授業日の項目を確認してください。|—|—|—|—|未|未|未翻訳|
-|1dc9e292324891af|Administration.gs:853|ヘルプ initializeTemplateForm_|回答する日ではなく、振り返りの対象となる授業の日付を入力してください。|—|—|—|—|未|未|未翻訳|
-|1be13c45d5f0425e|Administration.gs:858|エラー initializeTemplateForm_|ひな形は作成済みですが初期設定が完了していません。同じ画面から再試行してください。編集URL：https://docs.google.com/forms/d/|formId|—|—|—|未|未|未翻訳|
-|1749a33e2ce04447|Administration.gs:876|エラー placeTemplateForm_|ひな形は作成済みですが、同じフォルダへの配置完了を確認できません。フォルダのアクセス権を確認し、同じ画面で再試行してください。編集URL：|editUrl|—|—|—|未|未|未翻訳|
-|1fb52b223bc995b2|Administration.gs:883|エラー getReturnCourseLink|対象クラスを確認してください。|—|—|—|—|未|未|未翻訳|
-|b480ab12d0dbfb83|Administration.gs:903|エラー formConsoleDataUnlocked_|履歴のページ番号が不正です。|—|—|—|—|未|未|未翻訳|
-|b499522c119d6a9b|Administration.gs:932|エラー getManagedPublicationStatus|確認する資料の指定が不正です。|—|—|—|—|未|未|未翻訳|
-|145c4a097ea463ac|Administration.gs:947|画面 getFormSetupProgress_|フォームを準備|—|—|—|—|未|未|未翻訳|
-|5b4e58b72f0a23fc|Administration.gs:948|画面 getFormSetupProgress_|資料を投稿|—|—|—|—|未|未|未翻訳|
-|86bc5fd693db376e|Administration.gs:950|文字列 getFormSetupProgress_|既存の回答先を登録済み|—|—|—|—|未|未|未翻訳|
-|5e2e7aac70fb6151|Administration.gs:950|文字列 getFormSetupProgress_|ひな形から作成、または既存のフォームを登録します|—|—|—|—|未|未|未翻訳|
-|46734afb0066fda8|Administration.gs:951|文字列 getFormSetupProgress_|既存フォームの共有はClassroom側で確認してください|—|—|—|—|未|未|未翻訳|
-|3cbfe71155bb9512|Administration.gs:951|文字列 getFormSetupProgress_|フォームの準備後に投稿します|—|—|—|—|未|未|未翻訳|
-|5c838567fa36433c|Administration.gs:953|文字列 getFormSetupProgress_|件のフォームが更新途中です|updating|—|—|—|未|未|未翻訳|
-|1be1e1b3b488f2a6|Administration.gs:953|文字列 getFormSetupProgress_|一覧の更新再開ボタンでフォーム・設定の更新を完了してください|—|—|—|—|未|未|未翻訳|
-|51001ed7fa47f5ea|Administration.gs:958|文字列 getFormSetupProgress_|件のフォームが準備途中です|unfinished|—|—|—|未|未|未翻訳|
-|c6453ccc074414cc|Administration.gs:958|文字列 getFormSetupProgress_|フォームと回答先を準備済み|—|—|—|—|未|未|未翻訳|
-|874f56bd48601004|Administration.gs:958|文字列 getFormSetupProgress_|回答先の登録を確認してください|—|—|—|—|未|未|未翻訳|
-|033533deb17fff21|Administration.gs:959|文字列 getFormSetupProgress_|件の資料を投稿済み|length|—|—|—|未|未|未翻訳|
-|ff62a9a6b1adeeca|Administration.gs:959|文字列 getFormSetupProgress_|件を予約済み|scheduled|—|—|—|未|未|未翻訳|
-|506b1e73ee97e8f1|Administration.gs:959|文字列 getFormSetupProgress_|・結果の照合が必要です|—|—|—|—|未|未|未翻訳|
-|6505a4b74ebc56ab|Administration.gs:966|エラー managedId_|フォーム・フォルダのURLまたはIDを確認してください。|—|—|—|—|未|未|未翻訳|
-|03f994d2726f524c|Administration.gs:971|エラー normalizeFormSetup_|作成設定がありません。|—|—|—|—|未|未|未翻訳|
-|4f433cce21dd40fe|Administration.gs:973|エラー normalizeFormSetup_|ひな形の設定画面でメールアドレスの収集が「確認済み」であることを確認し、確認欄にチェックしてください。|—|—|—|—|未|未|未翻訳|
-|e214f5fafd234ad1|Administration.gs:983|エラー normalizeFormSetup_|入力を確認してください:|key|—|—|—|未|未|未翻訳|
-|2c1594413db113b2|Administration.gs:985,1564|エラー normalizeFormSetup_|フォーム名に {class_label} を含めてください。|class_label|—|—|—|未|未|未翻訳|
-|acd03ec2a104be15|Administration.gs:989|エラー normalizeFormSetup_|列名が重複しています。|—|—|—|—|未|未|未翻訳|
-|b46f646ef66c441c|Administration.gs:992|エラー normalizeFormSetup_|学校ドメインまたは回答を許可するメールを入力してください。|—|—|—|—|未|未|未翻訳|
-|c5b3ccdacc0adf41|Administration.gs:994|エラー normalizeFormSetup_|回答者の指定が不正です。個人アカウントはメールで指定してください。|—|—|—|—|未|未|未翻訳|
-|f3b2f3193946bf36|Administration.gs:1002|エラー normalizeManagedChoices_|入力用プルダウンの選択肢は文字列または配列で指定してください。|—|—|—|—|未|未|未翻訳|
-|555522ac3beed05e|Administration.gs:1004|エラー normalizeManagedChoices_|選択肢は文字列で入力してください。|—|—|—|—|未|未|未翻訳|
-|b05111251a17d73d|Administration.gs:1006|エラー normalizeManagedChoices_|選択肢は30個以内・各150文字以内にしてください。|—|—|—|—|未|未|未翻訳|
-|23755a06cb7438a3|Administration.gs:1013|エラー publicationJob_|記録の版を確認できません。|—|—|—|—|未|未|未翻訳|
-|6b459af91a2bdc13|Administration.gs:1017|エラー publicationJob_|新規投稿できません。投稿状態を確認してください。|—|—|—|—|未|未|未翻訳|
-|d5045d95c66c38da|Administration.gs:1020|エラー publicationJob_|日時の項目が不正です。|—|—|—|—|未|未|未翻訳|
-|5a3736f12c7c271c|Administration.gs:1023|エラー publicationJob_|公開済みの日時変更はできません。予約取消は個別操作で実行してください。|—|—|—|—|未|未|未翻訳|
-|c44722b1f46ae303|Administration.gs:1045|エラー publicationBatch_|対象クラスの件数・重複を確認してください。|—|—|—|—|未|未|未翻訳|
-|415bd0bc686ca1a1|Administration.gs:1077|エラー runPublicationEdits|確認内容が変わりました。再確認してください。|—|—|—|—|未|未|未翻訳|
-|e69927183c9f5031|Administration.gs:1078|エラー runPublicationEdits|フォームのメール収集が「確認済み」であることを確認してください。|—|—|—|—|未|未|未翻訳|
-|ffefc2d1cdbf48a0|Administration.gs:1096|エラー normalizeManagedColumns_|追加列は50列以内の配列で指定してください。|—|—|—|—|未|未|未翻訳|
-|1b098cbf9db0466d|Administration.gs:1098|エラー normalizeManagedColumns_|追加列の名前を1〜150文字で入力してください。|—|—|—|—|未|未|未翻訳|
-|035e111f7d52f7b4|Administration.gs:1115|エラー managedSourceConfig_|既存の列設定と一致しません:|pair|—|—|—|未|未|未翻訳|
-|780c33950afb63fe|Administration.gs:1115|文字列 managedSourceConfig_|。「列と項目」で確認してください。|—|—|—|—|未|未|未翻訳|
-|c5cd765be198e4e5|Administration.gs:1118|文字列 managedSourceConfig_|返信本文|—|—|—|—|未|未|未翻訳|
-|87b4f15e7f4be9d5|Administration.gs:1204,1621,1753|エラー validateResponderAccess_|フォームのメール収集を有効にしてください。|—|—|—|—|未|未|未翻訳|
-|1a78cd7e3912d989|Administration.gs:1209|エラー validateResponderAccess_|指定外または確認できない回答者権限があります。回答範囲を確認してください。|—|—|—|—|未|未|未翻訳|
-|713f59fe2e2703fa|Administration.gs:1212|エラー validateResponderAccess_|対象クラスの生徒全員に回答権限がありません。生徒一覧と回答範囲を確認してください。|—|—|—|—|未|未|未翻訳|
-|f817e6c67d6d7b12|Administration.gs:1220|エラー managedRoster_|生徒一覧を取得してください。|—|—|—|—|未|未|未翻訳|
-|e98637a88050d211|Administration.gs:1222,2065,2065,2100,2100,3275,3450|文字列 managedRoster_|除外(1)|—|—|—|—|未|未|未翻訳|
-|3c8e16a7607f1734|Administration.gs:1233,1972|エラー previewFormSetupUnlocked_|設定が更新されました。状態を更新してください。|—|—|—|—|未|未|未翻訳|
-|d58279e89a72fb73|Administration.gs:1238|エラー previewFormSetupUnlocked_|列の設定が途中です。列の設定を再開してください。|—|—|—|—|未|未|未翻訳|
-|54373fc3bec92ec0|Administration.gs:1246|エラー previewFormSetupUnlocked_|ひな形を新しい公開方式のフォームへ更新してください。|—|—|—|—|未|未|未翻訳|
-|e41c15fc4ac64d13|Administration.gs:1247|エラー previewFormSetupUnlocked_|ひな形のメール収集を有効にしてください。|—|—|—|—|未|未|未翻訳|
-|17d151b2b241eb20|Administration.gs:1253|エラー previewFormSetupUnlocked_|回答タブ名が重複または不正です:|sheetName|—|—|—|未|未|未翻訳|
-|d8aec3344017359a|Administration.gs:1258|エラー previewFormSetupUnlocked_|回答タブ名が別の作成記録と重複しています:|sheetName|—|—|—|未|未|未翻訳|
-|a83ac941ee26c62a|Administration.gs:1263|エラー previewFormSetupUnlocked_|回答タブ名が重複または作成記録と一致しません:|sheetName|—|—|—|未|未|未翻訳|
-|9c29775c57c565e8|Administration.gs:1271|文字列 previewFormSetupUnlocked_|の作成・投稿結果を一覧から照合してください。|className|—|—|—|未|未|未翻訳|
-|3e6b9f088266bcfd|Administration.gs:1276|文字列 previewFormSetupUnlocked_|の生徒一覧を取得してください。|className|—|—|—|未|未|未翻訳|
-|0249b237dbbb8e76|Administration.gs:1279|文字列 previewFormSetupUnlocked_|の生徒を回答許可の範囲に含めてください。|className|—|—|—|未|未|未翻訳|
-|7e23b1d6ce00fbaf|Administration.gs:1297|エラー beginFormSetup|プレビュー後に設定が更新されました。再確認してください。|—|—|—|—|未|未|未翻訳|
-|56a633bfadc3f20b|Administration.gs:1305|エラー beginFormSetup|管理対象の記録がありません。作成内容を再確認してください。|—|—|—|—|未|未|未翻訳|
-|922dfcb8206251f5|Administration.gs:1338|エラー managedAnswerSheet_|登録済み回答タブが見つかりません。|—|—|—|—|未|未|未翻訳|
-|227b7bf123ef69d1|Administration.gs:1366|エラー prepareFormTarget|フォーム作成結果が未確認です。Driveを確認し、作成済みフォームIDを照合してください。|—|—|—|—|未|未|未翻訳|
-|f01b38f98ed4b943|Administration.gs:1371|エラー prepareFormTarget|作成したフォームIDを確認できません。作成結果の照合が必要です。|—|—|—|—|未|未|未翻訳|
-|ce584d60f61c257b|Administration.gs:1375|エラー prepareFormTarget|フォームの公開方式を確認してください。|—|—|—|—|未|未|未翻訳|
-|856441b8c840057b|Administration.gs:1385|エラー prepareFormTarget|回答先が別のスプシです。フォームの設定を確認してください。|—|—|—|—|未|未|未翻訳|
-|f06c5bb860044514|Administration.gs:1393|文字列 prepareFormTarget|回答タブの生成待ちです。「準備を続ける」で再確認してください。|—|—|—|—|未|未|未翻訳|
-|f5ff76bb5d7a7a54|Administration.gs:1396|エラー prepareFormTarget|同名の回答タブがあります。|—|—|—|—|未|未|未翻訳|
-|ed2ffc03a4801d08|Administration.gs:1399|エラー prepareFormTarget|回答タブにメール列「|emailHeader|—|—|—|未|未|未翻訳|
-|ec9d75d061860fc5|Administration.gs:1399|文字列 prepareFormTarget|」がありません。列名を確認してください。|emailHeader|—|—|—|未|未|未翻訳|
-|7faa9fea38b8fcf4|Administration.gs:1400|エラー prepareFormTarget|フォームの質問見出しが重複しています。|—|—|—|—|未|未|未翻訳|
-|df0db2c1c85614f2|Administration.gs:1406|エラー prepareFormTarget|追加列と質問名が重複しています。|—|—|—|—|未|未|未翻訳|
-|ec830c0f4ebf2cad|Administration.gs:1409|エラー prepareFormTarget|準備中にフォームの質問列が変更されました。回答タブを確認してください。|—|—|—|—|未|未|未翻訳|
-|01180ad60529da70|Administration.gs:1412|エラー prepareFormTarget|追加列の配置が変わっています。|—|—|—|—|未|未|未翻訳|
-|ecfdb34de92f2b92|Administration.gs:1438|エラー managedFormCopyMatches_|作成結果の検索が未完了、または複数のフォームが見つかりました。一意に確認できないため再作成しません。Driveを確認してから再度照合してください。|—|—|—|—|未|未|未翻訳|
-|8ad987681db1ff3f|Administration.gs:1439|エラー managedFormCopyMatches_|保存済みのフォームIDがあります。再作成せず、Driveのフォームを確認してください。|—|—|—|—|未|未|未翻訳|
-|3c734a405d1a19bd|Administration.gs:1446|エラー reconcileManagedForm|フォームの作成記録ではありません。|—|—|—|—|未|未|未翻訳|
-|ba254be3a48be282|Administration.gs:1448|エラー reconcileManagedForm|先に作成結果を照合し、最新の状態で再作成を確認してください。|—|—|—|—|未|未|未翻訳|
-|4dc68d846244136e|Administration.gs:1456|文字列 reconcileManagedForm|作成済みフォームが見つかりません。少し待って再度照合してください。保存先フォルダにもフォームがなく、前回の実行が終了している場合は「このフォームだけ再作成」を選んでください。|—|—|—|—|未|未|未翻訳|
-|f9b4f05fd2bb316e|Administration.gs:1470|文字列 registerManagedSource_|turret作成|—|—|—|—|未|未|未翻訳|
-|5aaf0bdfd741bc02|Administration.gs:1477,1559|エラー managedTopicName_|トピックの入力を確認してください。|—|—|—|—|未|未|未翻訳|
-|9528be3ca0538f6f|Administration.gs:1479|エラー managedTopicName_|トピック名は100文字以内で指定してください。|—|—|—|—|未|未|未翻訳|
-|4ca6ecdbbac45b8e|Administration.gs:1492|エラー managedMaterialTopics_|トピック一覧を確認できません。再読み込みしてください。|—|—|—|—|未|未|未翻訳|
-|7c69594b17a5f5e0|Administration.gs:1494|エラー managedMaterialTopics_|トピック一覧の形式を確認できません。|—|—|—|—|未|未|未翻訳|
-|a42604dbcff6b478|Administration.gs:1496|エラー managedMaterialTopics_|トピック名またはIDが重複しています。Classroomで一意にしてから再確認してください。|—|—|—|—|未|未|未翻訳|
-|d574067d60ee2e2d|Administration.gs:1500|エラー managedMaterialTopics_|トピック一覧の続きが不正です。再読み込みしてください。|—|—|—|—|未|未|未翻訳|
-|fe751d6801e58767|Administration.gs:1509,3143,3167,3169,3169,3654|文字列 getManagedMaterialTopics|クラス一覧|—|—|—|—|未|未|未翻訳|
-|0344e25ef10cc635|Administration.gs:1510,1513|エラー getManagedMaterialTopics|先に対象クラスを選択してください。|—|—|—|—|未|未|未翻訳|
-|b752147bb8a5cb95|Administration.gs:1537|エラー resolveManagedSettingsTopic_|トピックが更新されています。Classroomのトピックを確認してください。|—|—|—|—|未|未|未翻訳|
-|54d5f9618908455f|Administration.gs:1542|エラー resolveManagedSettingsTopic_|選択したトピックが見つかりません。Classroomのトピックを確認してください。|—|—|—|—|未|未|未翻訳|
-|ff0df1655f2196da|Administration.gs:1543|エラー resolveManagedSettingsTopic_|トピック作成の確認が必要です。|—|—|—|—|未|未|未翻訳|
-|4dc6490415ee392c|Administration.gs:1544|エラー resolveManagedSettingsTopic_|トピックの作成結果が未確認です。Classroomで同名トピックを確認し、設定の更新を再開してください。自動では再作成しません。|—|—|—|—|未|未|未翻訳|
-|c48348dcc0c15581|Administration.gs:1547|エラー resolveManagedSettingsTopic_|作成したトピックを確認できません。設定の更新を再開して結果を照合してください。|—|—|—|—|未|未|未翻訳|
-|48be64d750dc486c|Administration.gs:1554|エラー managedSettingsPlan_|変更する設定がありません。|—|—|—|—|未|未|未翻訳|
-|d497949b65b9d58b|Administration.gs:1556|エラー managedSettingsPlan_|変更できない設定が含まれています。|—|—|—|—|未|未|未翻訳|
-|be964f38f2050029|Administration.gs:1557|エラー managedSettingsPlan_|トピックの変更指定を確認してください。|—|—|—|—|未|未|未翻訳|
-|e260d1f0191dff8e|Administration.gs:1561,1561,1634,1634|文字列 managedSettingsPlan_|（空欄）|—|—|—|—|未|未|未翻訳|
-|c2a890baeec9807c|Administration.gs:1563|エラー managedSettingsPlan_|入力を確認してください：|k|—|—|—|未|未|未翻訳|
-|f1bb6482bf01ac81|Administration.gs:1569|文字列 managedSettingsPlan_|フォーム名|—|—|—|—|未|未|未翻訳|
-|21c4d21ca4cd9124|Administration.gs:1569|文字列 managedSettingsPlan_|資料タイトル|—|—|—|—|未|未|未翻訳|
-|21917938b4c0b5bc|Administration.gs:1569|文字列 managedSettingsPlan_|資料の本文|—|—|—|—|未|未|未翻訳|
-|9bf205399c8c6509|Administration.gs:1569|文字列 managedSettingsPlan_|トピック|—|—|—|—|未|未|未翻訳|
-|47fd2fff67d1dcd8|Administration.gs:1573|エラー managedSettingsPlan_|クラスの表記を確認してください。|—|—|—|—|未|未|未翻訳|
-|e5c5f01326da12e7|Administration.gs:1575|文字列 managedSettingsPlan_|クラスの表記|—|—|—|—|未|未|未翻訳|
-|10c86e8eae5df00d|Administration.gs:1581|エラー managedSettingsPlan_|展開後のタイトルを確認してください。|—|—|—|—|未|未|未翻訳|
-|522df89bafcc8cff|Administration.gs:1585|エラー managedSettingsPlan_|回答者の指定が不正です。学校ドメインまたは個別メールを指定してください。|—|—|—|—|未|未|未翻訳|
-|0346506b938d562f|Administration.gs:1586|文字列 managedSettingsPlan_|回答許可ドメイン|—|—|—|—|未|未|未翻訳|
-|3b604621d619be3e|Administration.gs:1586|文字列 managedSettingsPlan_|回答許可メール|—|—|—|—|未|未|未翻訳|
-|ad570077e6455a4a|Administration.gs:1601|エラー assertManagedSettingsEditable_|フォームの準備と投稿結果の照合を完了してください。|—|—|—|—|未|未|未翻訳|
-|4f0ea8dab48ee9af|Administration.gs:1602|エラー assertManagedSettingsEditable_|更新が途中です。フォーム・列・設定の更新を再開して完了してください。|—|—|—|—|未|未|未翻訳|
-|c1c8e85149e702b5|Administration.gs:1607|エラー managedSettingsAccess_|対象クラスの生徒全員を回答許可の範囲に含めてください。|—|—|—|—|未|未|未翻訳|
-|1bd815fc4a85d36c|Administration.gs:1624|エラー managedSettingsSnapshot_|回答者権限を安全に変更できません。フォーム画面で権限を確認してください。|—|—|—|—|未|未|未翻訳|
-|37201ef4f06e37dd|Administration.gs:1629,1764|エラー managedSettingsSnapshot_|資料の投稿状態を確認してください。|—|—|—|—|未|未|未翻訳|
-|00a3deacdf9bec37|Administration.gs:1634|文字列 managedSettingsSnapshot_|Classroom の資料タイトル|—|—|—|—|未|未|未翻訳|
-|0b7ec073ee382137|Administration.gs:1634|文字列 managedSettingsSnapshot_|Classroom の資料本文|—|—|—|—|未|未|未翻訳|
-|9939fcaabcbaeb86|Administration.gs:1639|文字列 managedSettingsSnapshot_|トピック：Classroom トピックID|topicId|—|—|—|未|未|未翻訳|
-|3aab14fd2e7035f3|Administration.gs:1639|文字列 managedSettingsSnapshot_|→ （空欄）|topicId|—|—|—|未|未|未翻訳|
-|5824f440038d7188|Administration.gs:1646|エラー previewManagedFormSettings|対象フォームを1〜100件選択してください。|—|—|—|—|未|未|未翻訳|
-|7ba6ad7d32eee258|Administration.gs:1650|エラー previewManagedFormSettings|記録が更新されました。編集を開き直してください。|—|—|—|—|未|未|未翻訳|
-|e08551745c9b5c2f|Administration.gs:1654,1688|エラー previewManagedFormSettings|共通文面は投稿設定の保存と同時に登録してください。|—|—|—|—|未|未|未翻訳|
-|cc0e93025311e9c9|Administration.gs:1665|エラー assertManagedMaterialSettingsPatch_|投稿設定では投稿タイトル・投稿文・トピックだけを保存してください。|—|—|—|—|未|未|未翻訳|
-|3b3ae256c49b0fd1|Administration.gs:1669|エラー runManagedMaterialSettingsBatch|一括登録の対象を1〜10件指定してください。|—|—|—|—|未|未|未翻訳|
-|1153084a5031128f|Administration.gs:1672|エラー runManagedMaterialSettingsBatch|一括登録の対象または確認内容が不正です。|—|—|—|—|未|未|未翻訳|
-|b9ce081548374e65|Administration.gs:1699|エラー runManagedFormSettings|確認後に設定・フォーム・資料・トピックが更新されました。再確認してください。|—|—|—|—|未|未|未翻訳|
-|e416c2f962d5ed87|Administration.gs:1700|エラー runManagedFormSettings|不足するトピックを作成する確認が必要です。|—|—|—|—|未|未|未翻訳|
-|23e726984cbd002e|Administration.gs:1745|エラー resumeManagedFormSettingsUnlocked_|更新途中に手動変更されています。元の値または確認した値へ戻してから設定の更新を再開してください。|—|—|—|—|未|未|未翻訳|
-|3d11d2d43ea2167a|Administration.gs:1757|エラー resumeManagedFormSettingsUnlocked_|更新途中に回答者権限が変更されています。フォーム画面で確認してください。|—|—|—|—|未|未|未翻訳|
-|9a72cf250b806a74|Administration.gs:1802|エラー assertNoPendingColumns_|列の設定が途中です。「列の設定」で再開してください。|—|—|—|—|未|未|未翻訳|
-|c11e76c31b44525c|Administration.gs:1826|エラー saveCommonColumns_|設定が変更されました。再読み込みしてください。|—|—|—|—|未|未|未翻訳|
-|888c3e3f85899398|Administration.gs:1830|エラー saveCommonColumns_|turretで作成した回答タブがありません。手動接続の回答シートにはスプレッドシートで列を追加してください。|—|—|—|—|未|未|未翻訳|
-|eccbf2fd2d6b369a|Administration.gs:1831|エラー saveCommonColumns_|回答列が変更されました。列名候補を再取得してください。|—|—|—|—|未|未|未翻訳|
-|f4226d74cf5b780c|Administration.gs:1833|エラー saveCommonColumns_|新しい列名が不正です。|—|—|—|—|未|未|未翻訳|
-|290e6a28f4a9f629|Administration.gs:1835|エラー saveCommonColumns_|回答シートの列名が重複しています。|—|—|—|—|未|未|未翻訳|
-|cabadf94e137958c|Administration.gs:1836|エラー saveCommonColumns_|採点済み判定に使う列を取り込み項目にも登録してください。|—|—|—|—|未|未|未翻訳|
-|e9f30570649a0171|Administration.gs:1837|エラー saveCommonColumns_|評価変換表を設定してください。|—|—|—|—|未|未|未翻訳|
-|d6264f271c975d9d|Administration.gs:1839|エラー saveCommonColumns_|作成候補の列を登録してください：|h|—|—|—|未|未|未翻訳|
-|91321a980140ab3e|Administration.gs:1841|エラー saveCommonColumns_|既存列・質問列・システム列と重複しています：|h|—|—|—|未|未|未翻訳|
-|ca6e83ddfc202112|Administration.gs:1856|エラー resumeCommonColumns|列設定の記録が更新されました。状態を更新してください。|—|—|—|—|未|未|未翻訳|
-|4956e7c9cea095cf|Administration.gs:1866|エラー finishCommonColumns_|列設定の途中で管理設定が変更されました。以前の設定を確認してください。|—|—|—|—|未|未|未翻訳|
-|23816f5de6ba9f38|Administration.gs:1868|エラー finishCommonColumns_|設定データが大きすぎます。取り込み項目を減らしてください。|—|—|—|—|未|未|未翻訳|
-|aa7984de441c6f39|Administration.gs:1877|エラー finishCommonColumns_|送信履歴がある列は削除・改名できません。既存の送信シートの列名を確認してください。|—|—|—|—|未|未|未翻訳|
-|00982a05dba4bb70|Administration.gs:1882|エラー finishCommonColumns_|準備または投稿確認が途中の回答タブがあります。「フォームを準備」「資料を投稿」で状態を確認してください。|—|—|—|—|未|未|未翻訳|
-|c3c11551671c2581|Administration.gs:1886|文字列 finishCommonColumns_|の更新を再開してください。|sheetName|—|—|—|未|未|未翻訳|
-|55ba5f9e2a0b61a2|Administration.gs:1887|エラー finishCommonColumns_|回答タブが重複しています。|—|—|—|—|未|未|未翻訳|
-|afe5f0305920731f|Administration.gs:1889|エラー finishCommonColumns_|送信状態列が設定と一致しません。|—|—|—|—|未|未|未翻訳|
-|2a5075404ad03ca0|Administration.gs:1893|文字列 finishCommonColumns_|の列がありません：|sheetName, join|—|—|—|未|未|未翻訳|
-|5e91cb5f3c638ba5|Administration.gs:1893|文字列 finishCommonColumns_|。既存の質問を選ぶか「新規作成」で追加してください。|—|—|—|—|未|未|未翻訳|
-|e060eacac8ce11ad|Administration.gs:1894|文字列 finishCommonColumns_|の質問列が変更されました。|sheetName|—|—|—|未|未|未翻訳|
-|226aa1d311e719af|Administration.gs:1899|文字列 finishCommonColumns_|の管理情報が大きすぎます。追加列を減らしてください。|sheetName|—|—|—|未|未|未翻訳|
-|cb14a177b1c13921|Administration.gs:1908|エラー finishCommonColumns_|対象フォームまたは質問列が変更されました。元の構成を確認してください。|—|—|—|—|未|未|未翻訳|
-|3b7674a9885adc86|Administration.gs:1917|エラー finishCommonColumns_|保存中に回答列が変更されました。|—|—|—|—|未|未|未翻訳|
-|1d5b6590a91c6246|Administration.gs:1933|エラー finishCommonColumns_|列の設定が途中です。「列の設定を再開」で続けてください。|String|—|—|—|未|未|未翻訳|
-|658c5d788b40fe17|Administration.gs:1955,2422|エラー responseColumnsContext_|設定の更新を再開して完了してください。|—|—|—|—|未|未|未翻訳|
-|e329855924a1bcc3|Administration.gs:1956|エラー responseColumnsContext_|フォーム更新を完了してから列を設定してください。|—|—|—|—|未|未|未翻訳|
-|42a08dff9cf30d1e|Administration.gs:1963|エラー validateResponseColumns_|名前・送信状態などの必要な列を確認してください。|—|—|—|—|未|未|未翻訳|
-|f6acadd9b5b0495b|Administration.gs:1965|エラー validateResponseColumns_|追加する列名が重複しています。|—|—|—|—|未|未|未翻訳|
-|1f00ad4f6e7de94f|Administration.gs:1966|エラー validateResponseColumns_|システム列やフォームの質問列は追加列に指定できません。|—|—|—|—|未|未|未翻訳|
-|2eda93eefc897ae3|Administration.gs:1973|エラー previewResponseColumnsUnlocked_|対象の回答タブを1〜100件選択してください。|—|—|—|—|未|未|未翻訳|
-|2376e89d024cd278|Administration.gs:1975|エラー previewResponseColumnsUnlocked_|列名のみの設定は真偽値で指定してください。|—|—|—|—|未|未|未翻訳|
-|ad336f793f346e0b|Administration.gs:1976|エラー previewResponseColumnsUnlocked_|列名のみの設定では入力用の選択肢は指定できません。|—|—|—|—|未|未|未翻訳|
-|45b9df7ccf482c66|Administration.gs:1977|エラー previewResponseColumnsUnlocked_|追加する列を入力してください。|—|—|—|—|未|未|未翻訳|
-|6c5984a0fe94a5e1|Administration.gs:1980|エラー previewResponseColumnsUnlocked_|列の設定が途中です。「列の設定を再開」を実行してください。|—|—|—|—|未|未|未翻訳|
-|7087e61e2fa35822|Administration.gs:1995|エラー applyResponseColumns|確認後に回答列や設定が変更されました。再確認してください。|—|—|—|—|未|未|未翻訳|
-|c2976d8f58c63a05|Administration.gs:2025|エラー finishResponseColumns_|列の設定中に回答列が変更されました。見出しを確認してください。|—|—|—|—|未|未|未翻訳|
-|74be7adacffa22d4|Administration.gs:2053|エラー finishResponseColumns_|追加列の保存結果を確認できません。列の設定を再開してください。|—|—|—|—|未|未|未翻訳|
-|5d88325caa33569f|Administration.gs:2079|エラー managedNameColumns_|名前の自動表示に必要な列が不足または重複しています:|header|—|—|—|未|未|未翻訳|
-|4babf2f7a85f7abb|Administration.gs:2081|エラー managedNameColumns_|メール列と名前列は別の列を指定してください。|—|—|—|—|未|未|未翻訳|
-|1c86be27b708431d|Administration.gs:2101|エラー installManagedNameFormula_|生徒一覧の列が不足または重複しています:|header|—|—|—|未|未|未翻訳|
-|e6a88f72618761a1|Administration.gs:2124|エラー installManagedNameFormula_|名前列の|slice|—|—|—|未|未|未翻訳|
-|7ac47c46cc390666|Administration.gs:2124|文字列 installManagedNameFormula_|行に、独自の数式または名簿と異なる名前があります。既存の内容は変更していません。必要な名前を生徒一覧へ反映し、独自数式は別の場所へ保管してから再実行してください。|—|—|—|—|未|未|未翻訳|
-|4754d7fbae82b719|Administration.gs:2133|エラー installManagedNameFormula_|名前の自動表示の設定と復旧を確認できません。回答タブの名前列を確認してください。|—|—|—|—|未|未|未翻訳|
-|b33f7ba403808c97|Administration.gs:2135|エラー installManagedNameFormula_|名前の自動表示を設定できませんでした。名前列の数式・テーブル設定を確認してください。|—|—|—|—|未|未|未翻訳|
-|0f1090661621848a|Administration.gs:2142|エラー refreshManagedNames|フォーム・列・設定の更新を完了してから名前の自動表示を設定してください。|—|—|—|—|未|未|未翻訳|
-|3e8aa7b89e624048|Administration.gs:2164|エラー captureManagedFormSync_|複製中にひな形が変更されました。質問の対応を確認してください。|—|—|—|—|未|未|未翻訳|
-|24013d424436bb63|Administration.gs:2167,2170|エラー captureManagedFormSync_|複製した質問の対応を確認できません。|—|—|—|—|未|未|未翻訳|
-|fdd43fe03608790a|Administration.gs:2174|エラー captureManagedFormSync_|回答列の反映待ちです。「準備を続ける」で再確認してください:|header|—|—|—|未|未|未翻訳|
-|b00610128219c7ea|Administration.gs:2194|エラー managedItemKind_|未対応のフォーム項目です。|—|—|—|—|未|未|未翻訳|
-|b2b732554b4df8a1|Administration.gs:2239|エラー managedUniqueHeaders_|回答列の見出しが空欄または重複しています。列名を確認してください。|—|—|—|—|未|未|未翻訳|
-|a13b338325b88c72|Administration.gs:2251|エラー buildManagedFormUpdate_|既存の回答列を確認できません:|header|—|—|—|未|未|未翻訳|
-|bb3f9fe9acd97e4d|Administration.gs:2256|エラー buildManagedFormUpdate_|管理用の回答列がありません:|h|—|—|—|未|未|未翻訳|
-|aa1e9790622081fe|Administration.gs:2259|エラー buildManagedFormUpdate_|ひな形の質問IDを取得できません。|—|—|—|—|未|未|未翻訳|
-|fa3d085dcfcb2043|Administration.gs:2260|エラー buildManagedFormUpdate_|未対応の質問種類があります。動画・ファイルアップロードなどを含むフォームはフォーム画面で編集してください。|—|—|—|—|未|未|未翻訳|
-|ddd2bdbc6b2dbcb9|Administration.gs:2266|エラー buildManagedFormUpdate_|ひな形と配付先の質問の対応が重複しています。|—|—|—|—|未|未|未翻訳|
-|a8485fc738e343a4|Administration.gs:2269|エラー buildManagedFormUpdate_|質問の対応が重複しています。|—|—|—|—|未|未|未翻訳|
-|2207d30aacaef29e|Administration.gs:2270|エラー buildManagedFormUpdate_|質問の種類を変更する場合は、ひな形で別の質問として追加してください:|title|—|—|—|未|未|未翻訳|
-|0540ff5f3dad9a24|Administration.gs:2271|エラー buildManagedFormUpdate_|画像の追加・差し替えは自動更新の対象外です。各フォームの画面で設定してください。初回複製では画像も引き継ぎます。|—|—|—|—|未|未|未翻訳|
-|51bfb8def4ab669e|Administration.gs:2275,2287|エラー buildManagedFormUpdate_|追加する質問のIDが配付先と衝突しています。|—|—|—|—|未|未|未翻訳|
-|82e1a1779fd8e495|Administration.gs:2290|文字列 buildManagedFormUpdate_|追加:|—|—|—|—|未|未|未翻訳|
-|932c78bdd7d282c4|Administration.gs:2290,2291,2331|文字列 buildManagedFormUpdate_|説明・セクション|—|—|—|—|未|未|未翻訳|
-|dda07eb1ff1ddea1|Administration.gs:2291|文字列 buildManagedFormUpdate_|変更:|—|—|—|—|未|未|未翻訳|
-|9035931952a7a526|Administration.gs:2298,2304|エラー buildManagedFormUpdate_|分岐先のセクションがありません。|—|—|—|—|未|未|未翻訳|
-|94db6e4a4dcc671a|Administration.gs:2311|エラー buildManagedFormUpdate_|質問IDが重複しています。|—|—|—|—|未|未|未翻訳|
-|8369eaf977fd8f3e|Administration.gs:2316|エラー buildManagedFormUpdate_|質問名が既存の回答列・管理列と衝突しています:|header|—|—|—|未|未|未翻訳|
-|c87e2f57ce48e06e|Administration.gs:2331|文字列 buildManagedFormUpdate_|削除:|—|—|—|—|未|未|未翻訳|
-|2674880986921173|Administration.gs:2344|文字列 buildManagedFormUpdate_|フォームの説明文を変更|—|—|—|—|未|未|未翻訳|
-|aceb152fa4e7fcfb|Administration.gs:2369|エラー arrangeManagedFormColumns_|回答列の反映待ちです。「更新を再開」で再確認してください。|—|—|—|—|未|未|未翻訳|
-|e83b4b8cdac559a5|Administration.gs:2370|エラー arrangeManagedFormColumns_|更新中に回答列が変更されました。列名を確認してください。|—|—|—|—|未|未|未翻訳|
-|5f6b66489f1564cb|Administration.gs:2390|エラー arrangeManagedFormColumns_|並べ替え対象の回答列がありません:|header|—|—|—|未|未|未翻訳|
-|7e604f343b5cdd54|Administration.gs:2397|エラー arrangeManagedFormColumns_|回答列の並べ替え結果を確認できません。「更新を再開」で再確認してください。|—|—|—|—|未|未|未翻訳|
-|6723383ef9e3f88b|Administration.gs:2404|エラー assertNoManagedFormUpdate_|回答列の設定が途中です。「列の設定」の「列の設定を再開」を完了してから処理してください。|—|—|—|—|未|未|未翻訳|
-|bd4447c1d0c56483|Administration.gs:2405|エラー assertNoManagedFormUpdate_|フォームの更新が途中です。「資料を投稿」の「更新を再開」を完了してから処理してください。|—|—|—|—|未|未|未翻訳|
-|c53a018e78445123|Administration.gs:2410|エラー managedUpdateContext_|フォームの準備・投稿結果の確認を完了してください。|—|—|—|—|未|未|未翻訳|
-|68d58d3b82c3d58c|Administration.gs:2412|エラー managedUpdateContext_|フォームと回答先の対応が変更されています。|—|—|—|—|未|未|未翻訳|
-|74dc02fc2f0b878a|Administration.gs:2424|エラー previewManagedFormUpdateUnlocked_|回答列の設定を再開し、完了してからフォームを更新してください。|—|—|—|—|未|未|未翻訳|
-|51ebef37966fe719|Administration.gs:2425|エラー previewManagedFormUpdateUnlocked_|フォームの更新が途中です。「更新を再開」を実行してください。|—|—|—|—|未|未|未翻訳|
-|3fdf8ccc049c6a30|Administration.gs:2427|エラー previewManagedFormUpdateUnlocked_|フォームの更新版を確認できません。|—|—|—|—|未|未|未翻訳|
-|621937faa15b161c|Administration.gs:2428|エラー previewManagedFormUpdateUnlocked_|配付済みフォームのメール収集を有効にしてください。|—|—|—|—|未|未|未翻訳|
-|f3ab85511623d8fa|Administration.gs:2429|エラー previewManagedFormUpdateUnlocked_|ひな形と配付先のテスト設定が異なります。採点履歴を保護するため更新を停止しました。|—|—|—|—|未|未|未翻訳|
-|488566678d6224b5|Administration.gs:2430|エラー previewManagedFormUpdateUnlocked_|テスト形式のフォームは正解・採点設定を完全に取得できないため、自動更新の対象外です。複製・配付は利用できます。|—|—|—|—|未|未|未翻訳|
-|e505cd6cb36ba47a|Administration.gs:2431|エラー previewManagedFormUpdateUnlocked_|配付先に未対応の質問種類があります。動画・ファイルアップロードなどを含むフォームはフォーム画面で編集してください。|—|—|—|—|未|未|未翻訳|
-|648559f454c4e5cd|Administration.gs:2439|文字列 previewManagedFormUpdateUnlocked_|回答の検証ルール・質問内の画像・選択肢の画像・シャッフル設定は同期対象外です。既存の設定は保持します。追加した質問では必要に応じて各フォームで設定してください。|—|—|—|—|未|未|未翻訳|
-|b73f254bef9eca0e|Administration.gs:2439|文字列 previewManagedFormUpdateUnlocked_|更新中はひな形・配付先フォーム・回答シートを手動編集しないでください。|—|—|—|—|未|未|未翻訳|
-|4c3c44ae07b419b1|Administration.gs:2465|エラー nativeNextChange_|更新対象の質問がなくなりました。フォームの外部変更を確認してください。|—|—|—|—|未|未|未翻訳|
-|8c0a04a472c952f2|Administration.gs:2498|エラー nativeApplyChange_|ひな形の画像が変更されました。元の画像に戻してから再開してください。|—|—|—|—|未|未|未翻訳|
-|acd25082b81d0121|Administration.gs:2501|エラー nativeApplyChange_|未対応の更新項目です:|key|—|—|—|未|未|未翻訳|
-|25676127425b0536|Administration.gs:2518|エラー applyNativeFormUpdate_|旧方式の更新が途中です。保存済みの更新計画を確認してください。|—|—|—|—|未|未|未翻訳|
-|193040ecb052ce0d|Administration.gs:2524,2576|エラー applyNativeFormUpdate_|フォームが更新計画と一致しません。外部での変更を確認してください。|—|—|—|—|未|未|未翻訳|
-|cdda00e9c36191b0|Administration.gs:2534|エラー applyNativeFormUpdate_|追加した質問の結果を一意に確認できません。フォームの外部変更を確認してください。|—|—|—|—|未|未|未翻訳|
-|160fd3b2aad5d90b|Administration.gs:2538|エラー applyNativeFormUpdate_|フォームの更新結果が計画と一致しません。外部での変更を確認してください。|—|—|—|—|未|未|未翻訳|
-|e9ccbd0b021358c4|Administration.gs:2542|エラー applyNativeFormUpdate_|更新を分割して保存しました。「更新を再開」で続きを反映してください。|—|—|—|—|未|未|未翻訳|
-|cd7c18c61353f306|Administration.gs:2548|エラー runManagedFormUpdate|確認後にフォーム・回答列が更新されました。変更内容を再確認してください。|—|—|—|—|未|未|未翻訳|
-|cd9e863aa20f8cfa|Administration.gs:2573|エラー resumeManagedFormUpdateUnlocked_|フォームの更新結果を確認できません。「更新を再開」で照合してください。|—|—|—|—|未|未|未翻訳|
-|bc8bcdcd88d1bc34|Administration.gs:2610|エラー managedFutureTime_|日時はタイムゾーンを含む正しい形式で指定してください。|—|—|—|—|未|未|未翻訳|
-|3b5ef8a7f633e7f7|Administration.gs:2613,2615|エラー managedFutureTime_|日時が不正です。|—|—|—|—|未|未|未翻訳|
-|2e708139833ff21c|Administration.gs:2616|エラー managedFutureTime_|未来の日時を指定してください。|—|—|—|—|未|未|未翻訳|
-|f0e69859d472a2ac|Administration.gs:2626|エラー validateIntakeWindow_|受付終了日時は資料の公開予定より後にしてください。|—|—|—|—|未|未|未翻訳|
-|525fa4fe3e9d466f|Administration.gs:2627|エラー validateIntakeWindow_|受付終了日時は受付開始より後にしてください。|—|—|—|—|未|未|未翻訳|
-|b3d8e80ded780b5c|Administration.gs:2639|エラー openManagedIntake_|フォームの受付を開始できませんでした。|—|—|—|—|未|未|未翻訳|
-|fbff36353eb60c65|Administration.gs:2655|エラー setIntakeWindow_|フォームの受付を停止できませんでした。|—|—|—|—|未|未|未翻訳|
-|840aa322f925415e|Administration.gs:2669|エラー saveManagedPublishingSettings|対象を1〜100件指定してください。|—|—|—|—|未|未|未翻訳|
-|6ecaacd96d8c3d4b|Administration.gs:2670|エラー saveManagedPublishingSettings|登録する日時の形式が不正です。|—|—|—|—|未|未|未翻訳|
-|ac0a89cd871dfcdf|Administration.gs:2673|エラー saveManagedPublishingSettings|対象の更新情報がありません。状態を更新してください。|—|—|—|—|未|未|未翻訳|
-|e7a167db845a32a0|Administration.gs:2677|エラー saveManagedPublishingSettings|フォームの準備・更新・投稿結果の確認を完了してください。|—|—|—|—|未|未|未翻訳|
-|e85745f78b05d034|Administration.gs:2683|エラー saveManagedPublishingSettings|管理情報が大きすぎます。|—|—|—|—|未|未|未翻訳|
-|1b9ea9b1afe5736d|Administration.gs:2687|エラー saveManagedPublishingSettings|日時の保存結果を確認できません。状態を更新してください。|—|—|—|—|未|未|未翻訳|
-|872000358ba14085|Administration.gs:2693|エラー applyManagedMaterialState_|資料の状態を確認できません。投稿結果を照合してください。|—|—|—|—|未|未|未翻訳|
-|2bc99f998245112b|Administration.gs:2694|エラー applyManagedMaterialState_|資料IDが一致しません。|—|—|—|—|未|未|未翻訳|
-|0d7bf15975293d4f|Administration.gs:2719|エラー previewManagedFormActionUnlocked_|記録が更新されました。最新の状態を確認してください。|—|—|—|—|未|未|未翻訳|
-|6f3399e1b27c9e73|Administration.gs:2720|エラー previewManagedFormActionUnlocked_|一括投稿できる状態ではありません。フォームの準備と投稿状態を確認してください。|—|—|—|—|未|未|未翻訳|
-|90741eb3726b9106|Administration.gs:2721|エラー previewManagedFormActionUnlocked_|設定の更新が途中です。「設定の更新を再開」を完了してください。|—|—|—|—|未|未|未翻訳|
-|dc730e14c7b3028f|Administration.gs:2722|エラー previewManagedFormActionUnlocked_|フォームの更新が途中です。「更新を再開」を完了してください。|—|—|—|—|未|未|未翻訳|
-|6ebe0fa7894f50be|Administration.gs:2724|エラー previewManagedFormActionUnlocked_|投稿状態を確認してください。|—|—|—|—|未|未|未翻訳|
-|4365dd124aaa5c64|Administration.gs:2734|エラー previewManagedFormActionUnlocked_|受付終了日時を過ぎています。終了予約を変更・取消してください。|—|—|—|—|未|未|未翻訳|
-|2fdc49727b1bae2b|Administration.gs:2737|エラー previewManagedFormActionUnlocked_|フォームの準備を完了してください。|—|—|—|—|未|未|未翻訳|
-|d7283c2fb2b7fd32|Administration.gs:2744|エラー previewManagedFormActionUnlocked_|受付終了の予約がありません。|—|—|—|—|未|未|未翻訳|
-|9fe74cd969d47465|Administration.gs:2747|エラー previewManagedFormActionUnlocked_|削除対象の投稿がありません。|—|—|—|—|未|未|未翻訳|
-|129e449e79e5d0ef|Administration.gs:2750|エラー previewManagedFormActionUnlocked_|投稿タイトルと投稿文の「設定を保存」を押してから投稿・予約してください。|—|—|—|—|未|未|未翻訳|
-|4dd218e9fa100f62|Administration.gs:2751|エラー previewManagedFormActionUnlocked_|フォームの準備が完了していません。|—|—|—|—|未|未|未翻訳|
-|9712c7c4a7e45c18|Administration.gs:2752|エラー previewManagedFormActionUnlocked_|投稿済み・予約済み、または投稿結果の確認待ちです。投稿結果を照合してください。|—|—|—|—|未|未|未翻訳|
-|efbae71bd4033b23|Administration.gs:2753|エラー previewManagedFormActionUnlocked_|予約を変更できません。公開状態・投稿結果を照合してください。|—|—|—|—|未|未|未翻訳|
-|e723b401c5d81280|Administration.gs:2754|エラー previewManagedFormActionUnlocked_|資料の予約がありません。|—|—|—|—|未|未|未翻訳|
-|e084fbb40e3cac2d|Administration.gs:2755|エラー previewManagedFormActionUnlocked_|受付終了日時を過ぎています。終了予約を変更・取消してから受付を開始してください。|—|—|—|—|未|未|未翻訳|
-|0081965d8204d265|Administration.gs:2760|エラー previewManagedFormActionUnlocked_|資料はすでに公開または削除されています。投稿結果を照合してください。|—|—|—|—|未|未|未翻訳|
-|c5f2f963329859a7|Administration.gs:2764|エラー previewManagedFormActionUnlocked_|公開予約が変わりました。投稿状態を確認してください。|—|—|—|—|未|未|未翻訳|
-|e82a6d567e4740fc|Administration.gs:2771|エラー previewManagedFormActionUnlocked_|操作が不正です。|—|—|—|—|未|未|未翻訳|
-|92b0251971e21343|Administration.gs:2775|文字列 previewManagedFormActionUnlocked_|各フォームの「設定 → 回答 → メールアドレスを収集する」が「確認済み」になっていることを確認してください。収集方式の自動判定はできません。|—|—|—|—|未|未|未翻訳|
-|4025e85aae863441|Administration.gs:2788|エラー runManagedFormAction_|確認後に内容が更新されました。再確認してください。|—|—|—|—|未|未|未翻訳|
-|9d4c7361c73c7072|Administration.gs:2789,2886|エラー runManagedFormAction_|フォームのメール収集が「確認済み」であることを確認してから実行してください。|—|—|—|—|未|未|未翻訳|
-|130211245ed53dd2|Administration.gs:2799|エラー runManagedFormAction_|記録が更新されました。状態を更新して投稿結果を照合してください。|—|—|—|—|未|未|未翻訳|
-|38392c2f9c767e23|Administration.gs:2848|エラー runManagedFormAction_|投稿IDを確認できません。Classroomの投稿結果を照合してください。|—|—|—|—|未|未|未翻訳|
-|7598325fcd2a068b|Administration.gs:2863|エラー validateManagedPostingBatch_|対象を1〜|limit|—|—|—|未|未|未翻訳|
-|dbfc277eec899015|Administration.gs:2863|文字列 validateManagedPostingBatch_|件指定してください。|limit|—|—|—|未|未|未翻訳|
-|bc2bdcc5bfa291a2|Administration.gs:2867|エラー validateManagedPostingBatch_|一括投稿の対象または操作が不正です。|—|—|—|—|未|未|未翻訳|
-|328572be0662b3ff|Administration.gs:2868|エラー validateManagedPostingBatch_|一括投稿の対象が重複しています。|—|—|—|—|未|未|未翻訳|
-|d2e7d47f1c06f610|Administration.gs:2922|エラー reconcileManagedPost|投稿結果を一意に照合できません。Classroomで確認してください。自動では再投稿しません。|—|—|—|—|未|未|未翻訳|
-|a0e47e68377a620c|Administration.gs:2928|エラー reconcileManagedPost|投稿が残っています。対象を確認して削除を再実行できます。|—|—|—|—|未|未|未翻訳|
-|4e55ca24f05861c2|Administration.gs:2940|エラー recordManagedAnnouncement_|投稿IDを取得できませんでした。|—|—|—|—|未|未|未翻訳|
-|b7c6ab32bd713fa3|Administration.gs:2942|文字列 recordManagedAnnouncement_|さんへの返却|name|—|—|—|未|未|未翻訳|
-|bb00d85e11bc1ff8|Administration.gs:2949|エラー assertWebOperator_|この管理画面はデプロイした管理者本人として開いてください。|—|—|—|—|未|未|未翻訳|
-|bf92c790bdbcd734|Administration.gs:2989|エラー createAppHtmlOutput_|採点テンプレ作成画面が見つかりません。Scoring.html を更新してください。|—|—|—|—|未|未|未翻訳|
-|322880a57d2e6e09|Administration.gs:2991|動的HTML createAppHtmlOutput_|管理画面|escapeWebLink_|—|—|—|未|未|未翻訳|
-|6a32d63cf4292a42|Administration.gs:2991|動的HTML createAppHtmlOutput_|採点画面|—|—|—|—|未|未|未翻訳|
-|40b22a42dfc68c62|Administration.gs:2997|エラー createAppHtmlOutput_|共通スタイルが見つかりません。Setting.html を更新してください。|—|—|—|—|未|未|未翻訳|
-|41f779df425cdb39|Administration.gs:3036|文字列 connectWebScreen_|採点画面|—|—|—|—|未|未|未翻訳|
-|3d673981cf6e5470|Administration.gs:3036|文字列 connectWebScreen_|採点テンプレ作成画面|—|—|—|—|未|未|未翻訳|
-|5b5077a4ff7873d7|Administration.gs:3036|文字列 connectWebScreen_|管理画面|—|—|—|—|未|未|未翻訳|
-|b07e31172bb9d515|Administration.gs:3039|エラー connectWebScreen_|接続するスプシのメニューから実行してください。|—|—|—|—|未|未|未翻訳|
-|85a81aeb990fbd4c|Administration.gs:3046|動的HTML connectWebScreen_|を別のタブで開いています。開かない場合は下のリンクを押してください。|label|—|—|—|未|未|未翻訳|
-|0748f4d1b67f2647|Administration.gs:3047|動的HTML connectWebScreen_|を開く|label|—|—|—|未|未|未翻訳|
-|4ee4072ef627752c|Administration.gs:3048|動的HTML connectWebScreen_|WebアプリのURL|escapeWebLink_|—|—|—|未|未|未翻訳|
-|5e6a69177ebd6af5|Administration.gs:3049|動的HTML connectWebScreen_|URLをコピー|—|—|—|—|未|未|未翻訳|
-|f1e81ccd4f76545f|Administration.gs:3052|動的HTML connectWebScreen_|コピーしました|—|—|—|—|未|未|未翻訳|
-|f63429de5da112cf|Administration.gs:3052|動的HTML connectWebScreen_|選択したURLを Ctrl+C / ⌘C でコピーしてください|—|—|—|—|未|未|未翻訳|
-|6b09726991f1bd25|Administration.gs:3054|動的HTML connectWebScreen_|自動で開けませんでした。下のリンクから|label|—|—|—|未|未|未翻訳|
-|0eac72eb961f130b|Administration.gs:3054,3055|動的HTML connectWebScreen_|を開いてください。|label|—|—|—|未|未|未翻訳|
-|540221545345517a|Administration.gs:3055|動的HTML connectWebScreen_|下のリンクから|label|—|—|—|未|未|未翻訳|
-|a67f0b70e59f7a96|Administration.gs:3056|動的HTML connectWebScreen_|このスプシを接続しました。公開したWeb管理画面を一度開くと、ここに正しいURLが登録されます。|—|—|—|—|未|未|未翻訳|
-|ad27b184812cdf30|Administration.gs:3057|動的HTML connectWebScreen_|Apps Scriptの「デプロイ → デプロイを管理」でWebアプリのURLを開いてください。未公開なら「新しいデプロイ → ウェブアプリ」で作成します。|—|—|—|—|未|未|未翻訳|
-|b3feab5b2b64af80|Administration.gs:3058|動的HTML connectWebScreen_|実行ユーザー：自分 ／ アクセスできるユーザー：自分のみ|—|—|—|—|未|未|未翻訳|
-|306196c4e920784d|Administration.gs:3118|エラー createWebOperation|既存の運用に接続済みです。別の運用は別のGASプロジェクトで作成してください。|—|—|—|—|未|未|未翻訳|
-|6759685da9e6215a|Administration.gs:3122|エラー createWebOperation|運用名を1〜100文字で入力してください。|—|—|—|—|未|未|未翻訳|
-|62cda4dfe9fb0ae3|Administration.gs:3124|エラー createWebOperation|前回の作成結果を確認してください。Driveに作成されたスプシを確認し、重複作成を避けてください。|—|—|—|—|未|未|未翻訳|
-|aa336ebf5ac11fe9|Administration.gs:3139|エラー previewNextOperationUnlocked_|この運用は独立GASから作成されています。次期間用には別GASへ5ファイルを配置し、設定JSONを再利用してください。|—|—|—|—|未|未|未翻訳|
-|518ae040c4f85a2c|Administration.gs:3140|エラー previewNextOperationUnlocked_|新しい運用名を1〜100文字で入力してください。|—|—|—|—|未|未|未翻訳|
-|a821ab2b743c20b0|Administration.gs:3148|エラー createNextOperation|確認後に設定が更新されました。|—|—|—|—|未|未|未翻訳|
-|525845952d3e950b|Administration.gs:3151|エラー createNextOperation|複製先の初期化結果を確認してください。新しい回答を消さないよう、初期化を自動で繰り返しません。複製先: https://docs.google.com/spreadsheets/d/|copyId|—|—|—|未|未|未翻訳|
-|5f50b5aacb9ec518|Administration.gs:3152|エラー createNextOperation|複製結果をDriveで確認してください。自動では再複製しません。|—|—|—|—|未|未|未翻訳|
-|d747f2d590c01746|Administration.gs:3156|エラー createNextOperation|複製したスプシIDを確認できません。Driveで作成結果を確認してください。|—|—|—|—|未|未|未翻訳|
-|e2f63fd5b8520238|Administration.gs:3159|エラー createNextOperation|複製元は変更できません。複製先IDを確認してください。|—|—|—|—|未|未|未翻訳|
-|b43cb9df2732cc08|Administration.gs:3161|エラー createNextOperation|複製先のIDが一致しません。Driveで確認してください。|—|—|—|—|未|未|未翻訳|
-|cf1e95fd3be0d5d7|Administration.gs:3163|文字列 createNextOperation|名簿の確認|—|—|—|—|未|未|未翻訳|
-|389968f6d012bdec|Administration.gs:3170,3443,3449,3456,3555|文字列 createNextOperation|クラス名|—|—|—|—|未|未|未翻訳|
-|ff2b220279f1ab56|Administration.gs:3170|文字列 createNextOperation|同期対象(1)|—|—|—|—|未|未|未翻訳|
-|27dcbf7a32262a9b|Administration.gs:3175|文字列 createNextOperation|タブ「|name|—|—|—|未|未|未翻訳|
-|1a0bf5eb518d7a80|Administration.gs:3175|文字列 createNextOperation|」の削除|name|—|—|—|未|未|未翻訳|
-|7271ccb5d39484a4|Administration.gs:3177|エラー createNextOperation|複製先の対象タブが変更されました。|—|—|—|—|未|未|未翻訳|
-|0148c0beddf8b72d|Administration.gs:3180|文字列 createNextOperation|削除結果の確認|—|—|—|—|未|未|未翻訳|
-|b4d1f60a7c6b23e5|Administration.gs:3182|文字列 createNextOperation|完了記録の保存|—|—|—|—|未|未|未翻訳|
-|b895839ac5e7f650|Administration.gs:3187|エラー createNextOperation|次期コピーの初期化を停止しました。|stage|—|—|—|未|未|未翻訳|
-|eb82f89d00642145|Administration.gs:3187|文字列 createNextOperation|で失敗しました。複製先の名簿・残ったタブ・新回答を確認してください。|stage, url|—|—|—|未|未|未翻訳|
-|bdae1650e45e3f5a|Administration.gs:3254|文字列 getAdminConsoleDataUnlocked_|設定の復旧が必要です。自動実行を停止し、内部設定と設定JSONを確認してください。|String|—|—|—|未|未|未翻訳|
-|ad42a63341ace44b|Administration.gs:3258|文字列 getAdminConsoleDataUnlocked_|現在の設定を表示できないため、入力欄は空です。空欄を保存済み設定とみなさないでください。|—|—|—|—|未|未|未翻訳|
-|045f7110dbd7f1cb|Administration.gs:3303|文字列 getAdminConsoleDataUnlocked_|確認用|—|—|—|—|未|未|未翻訳|
-|2b122699b383f61c|Administration.gs:3313|文字列 getAdminConsoleDataUnlocked_|自動実行の情報を読み取れません。Apps Scriptのトリガー画面で状態を確認してください。|—|—|—|—|未|未|未翻訳|
-|ad32924540fa0ee5|Administration.gs:3320,3368,3563|文字列 getAdminConsoleDataUnlocked_|処理状態|—|—|—|—|未|未|未翻訳|
-|2155aa64e5888e90|Administration.gs:3320|文字列 getAdminConsoleDataUnlocked_|準備〇|—|—|—|—|未|未|未翻訳|
-|e738fa74977bf137|Administration.gs:3321,3550|文字列 getAdminConsoleDataUnlocked_|未|—|—|—|—|未|未|未翻訳|
-|c8a238dd5403ff1e|Administration.gs:3321,3322,3363,3548|文字列 getAdminConsoleDataUnlocked_|送信状態|—|—|—|—|未|未|未翻訳|
-|4ee12536b04ab6ce|Administration.gs:3326|画面 getAdminConsoleDataUnlocked_|シートの準備|—|—|—|—|未|未|未翻訳|
-|7e0d8a8963eeaf49|Administration.gs:3326|文字列 getAdminConsoleDataUnlocked_|必要なシートを作成済み|—|—|—|—|未|未|未翻訳|
-|b08b4f21053dbba5|Administration.gs:3326|文字列 getAdminConsoleDataUnlocked_|最初に管理用シートを準備します|—|—|—|—|未|未|未翻訳|
-|b8c8173a0ba3c4a6|Administration.gs:3327|画面 getAdminConsoleDataUnlocked_|クラスの選択|—|—|—|—|未|未|未翻訳|
-|6a43c38612c0366f|Administration.gs:3327|文字列 getAdminConsoleDataUnlocked_|クラスを選択中|length|—|—|—|未|未|未翻訳|
-|e8bae553aca41cbc|Administration.gs:3327|文字列 getAdminConsoleDataUnlocked_|一覧を取得し、同期対象に1を入力します|—|—|—|—|未|未|未翻訳|
-|c0181288eaa79801|Administration.gs:3328|画面 getAdminConsoleDataUnlocked_|生徒の取得|—|—|—|—|未|未|未翻訳|
-|aa2b6354c5107d98|Administration.gs:3328|文字列 getAdminConsoleDataUnlocked_|名の名簿を取得済み|length|—|—|—|未|未|未翻訳|
-|f2ac23f8ddfb61d4|Administration.gs:3328|文字列 getAdminConsoleDataUnlocked_|対象クラスの生徒一覧を取得・確認してください|—|—|—|—|未|未|未翻訳|
-|fac56ce4d598cdd3|Administration.gs:3329|画面 getAdminConsoleDataUnlocked_|回答先|—|—|—|—|未|未|未翻訳|
-|0b6aed2beeeb2690|Administration.gs:3329|文字列 getAdminConsoleDataUnlocked_|回答先を登録済みです。|—|—|—|—|未|未|未翻訳|
-|dbe409764a54dcb9|Administration.gs:3329|文字列 getAdminConsoleDataUnlocked_|「フォームを準備」で回答先を自動接続します|—|—|—|—|未|未|未翻訳|
-|57f8b1220a713bf9|Administration.gs:3330|画面 getAdminConsoleDataUnlocked_|クラスとの対応|—|—|—|—|未|未|未翻訳|
-|8f5d72017ef792f7|Administration.gs:3330|文字列 getAdminConsoleDataUnlocked_|生徒一覧を取得すると、対応表が必要か確認できます|—|—|—|—|未|未|未翻訳|
-|2e55b31425d6db12|Administration.gs:3330|文字列 getAdminConsoleDataUnlocked_|任意。同じ生徒が複数クラスにいなければ省略できます|—|—|—|—|未|未|未翻訳|
-|28203fddd083dc4c|Administration.gs:3330|文字列 getAdminConsoleDataUnlocked_|件を割り当て済み|length|—|—|—|未|未|未翻訳|
-|23419af4c2277718|Administration.gs:3330|文字列 getAdminConsoleDataUnlocked_|対応表で各フォームの送信先クラスを選んでください|—|—|—|—|未|未|未翻訳|
-|b56cb4626d7d5a90|Administration.gs:3331|画面 getAdminConsoleDataUnlocked_|列と取り込み項目|—|—|—|—|未|未|未翻訳|
-|0919f7ed6cfa8307|Administration.gs:3331|文字列 getAdminConsoleDataUnlocked_|項目を登録済み|length|—|—|—|未|未|未翻訳|
-|1d2b7869e6dff6e8|Administration.gs:3331|文字列 getAdminConsoleDataUnlocked_|フォームの列と、その用途を指定します|—|—|—|—|未|未|未翻訳|
-|26c6a42a2b6fbac2|Administration.gs:3332|画面 getAdminConsoleDataUnlocked_|返信本文|—|—|—|—|未|未|未翻訳|
-|2630ed31c521819c|Administration.gs:3332|文字列 getAdminConsoleDataUnlocked_|本文を登録済み。プレビューで内容を確認できます|—|—|—|—|未|未|未翻訳|
-|6970fa0034e15db0|Administration.gs:3332|文字列 getAdminConsoleDataUnlocked_|送る文面を作成します|—|—|—|—|未|未|未翻訳|
-|c2f1808f3973b657|Administration.gs:3333|画面 getAdminConsoleDataUnlocked_|自動実行|—|—|—|—|未|未|未翻訳|
-|6dbc11eca1e38f87|Administration.gs:3333|文字列 getAdminConsoleDataUnlocked_|管理トリガーを設定済み。自動実行画面で稼働状態を確認してください|—|—|—|—|未|未|未翻訳|
-|5390c2ba3780a693|Administration.gs:3333|文字列 getAdminConsoleDataUnlocked_|希望の時間帯を選び、確認して開始します|—|—|—|—|未|未|未翻訳|
-|0f6e8d7c66c3b4b3|Administration.gs:3338|文字列 getAdminConsoleDataUnlocked_|列の設定が途中です。列の設定を再開してください。|—|—|—|—|未|未|未翻訳|
-|949db127a43a3eab|Administration.gs:3343|文字列 getAdminConsoleDataUnlocked_|フォームを準備|—|—|—|—|未|未|未翻訳|
-|2de1bcd2d8b7616b|Administration.gs:3343|文字列 getAdminConsoleDataUnlocked_|資料を投稿|—|—|—|—|未|未|未翻訳|
-|b6ded5666ffe3130|Administration.gs:3343|文字列 getAdminConsoleDataUnlocked_|フォームの履歴を確認できません。該当手順で再取得してください。|—|—|—|—|未|未|未翻訳|
-|0a1fca098e2b247b|Administration.gs:3348|文字列 getAdminConsoleDataUnlocked_|保存済み設定の読み込みに失敗しました。内部バックアップから表示した設定と設定JSONを確認してから保存してください。|—|—|—|—|未|未|未翻訳|
-|a0e38a1de51431f9|Administration.gs:3364|文字列 buildAdminHealth_|設定の復旧が必要|—|—|—|—|未|未|未翻訳|
-|e45b272571b0a0b5|Administration.gs:3364|文字列 buildAdminHealth_|保存または読み取りに問題があります。|—|—|—|—|未|未|未翻訳|
-|29fffa265eea7198|Administration.gs:3364|文字列 buildAdminHealth_|自動実行を停止し、バックアップと設定を照合してください。READMEの設定保存の復旧手順を参照してください。|—|—|—|—|未|未|未翻訳|
-|9bb42a9ab3ab38be|Administration.gs:3365|文字列 buildAdminHealth_|投稿結果を確認する|—|—|—|—|未|未|未翻訳|
-|4a4ab7653ddb41d5|Administration.gs:3365|文字列 buildAdminHealth_|自動再送を止めている行です。|—|—|—|—|未|未|未翻訳|
-|de38a425c5e730f5|Administration.gs:3365|文字列 buildAdminHealth_|「管理」の送信記録から投稿を確認します。投稿済みなら記録だけ修正し、未投稿と確認できた場合だけ再送してください。|—|—|—|—|未|未|未翻訳|
-|4468db6a2567c678|Administration.gs:3366|文字列 buildAdminHealth_|送信できなかった行|—|—|—|—|未|未|未翻訳|
-|b11372b00b5b4bdb|Administration.gs:3366|文字列 buildAdminHealth_|宛先や権限などの確認が必要です。|—|—|—|—|未|未|未翻訳|
-|36980f1fa009d43b|Administration.gs:3366|文字列 buildAdminHealth_|エラーシートの原因を解消し、宛先・本文と未投稿を確認してから対象の送信状態を「未」に戻します。|—|—|—|—|未|未|未翻訳|
-|39246d968c2569de|Administration.gs:3368|文字列 buildAdminHealth_|旧評価データの移行で準備できなかった行|—|—|—|—|未|未|未翻訳|
-|2fa3cb44231ef996|Administration.gs:3368|文字列 buildAdminHealth_|準備×|—|—|—|—|未|未|未翻訳|
-|61a8e8d9e16ab171|Administration.gs:3369|文字列 buildAdminHealth_|生徒・対応表・本文を確認してください。|—|—|—|—|未|未|未翻訳|
-|316215acce62654a|Administration.gs:3369|文字列 buildAdminHealth_|設定診断で原因を確認し、修正後に対象の評価データの処理状態を空欄にして本文を再生成します。既存の送信行がある場合は先に照合してください。|—|—|—|—|未|未|未翻訳|
-|ee671edcdf2a8aa6|Administration.gs:3372|文字列 buildAdminHealth_|元フォームへの書き戻しの記録|—|—|—|—|未|未|未翻訳|
-|f295891f808df539|Administration.gs:3373|文字列 buildAdminHealth_|過去の失敗ログです。すでに復旧済みの場合も残ります。|—|—|—|—|未|未|未翻訳|
-|fc4d3d41d741db8d|Administration.gs:3373|文字列 buildAdminHealth_|元フォームのシート名・状態列・アクセス権を確認し、「送信データを準備」を実行すると、照合できた送信行の状態を回答タブに反映します。|—|—|—|—|未|未|未翻訳|
-|b154820153b50895|Administration.gs:3374|文字列 buildAdminHealth_|エラー履歴|—|—|—|—|未|未|未翻訳|
-|4a2c0e574d3ac04f|Administration.gs:3374|文字列 buildAdminHealth_|過去のログ件数です。現在の未解決件数とは異なります。|—|—|—|—|未|未|未翻訳|
-|629de0cd7cc43e0d|Administration.gs:3374|文字列 buildAdminHealth_|日時と対象行を照合してください。ログのクリアだけでは原因や送信状態は修復されません。|—|—|—|—|未|未|未翻訳|
-|dd976d430f238ee3|Administration.gs:3379|エラー buildAdminHealth_|履歴の形式|—|—|—|—|未|未|未翻訳|
-|45f02c7a754e0e09|Administration.gs:3388|文字列 buildAdminHealth_|定期メールは要確認|—|—|—|—|未|未|未翻訳|
-|8b0a823052831330|Administration.gs:3388|文字列 buildAdminHealth_|自動実行で宛先・時間帯と直近の結果を確認してください。|—|—|—|—|未|未|未翻訳|
-|4fe2338f29e9f7c9|Administration.gs:3390|文字列 buildAdminHealth_|直近の自動実行を確認|—|—|—|—|未|未|未翻訳|
-|14398ccf7ea736ea|Administration.gs:3391|文字列 buildAdminHealth_|処理ごとの直近の実行に失敗・要確認の記録があります。|—|—|—|—|未|未|未翻訳|
-|a506c883beaee62a|Administration.gs:3391|文字列 buildAdminHealth_|自動実行画面の実行結果とApps Scriptの実行履歴を確認し、対象行とエラーを照合してください。|—|—|—|—|未|未|未翻訳|
-|6687bbd0288c71a3|Administration.gs:3393|文字列 buildAdminHealth_|実行履歴を読み取れません|—|—|—|—|未|未|未翻訳|
-|8676061bee69c3ba|Administration.gs:3393|文字列 buildAdminHealth_|履歴の保存内容を確認できません。|—|—|—|—|未|未|未翻訳|
-|1817a61c533e940f|Administration.gs:3393|文字列 buildAdminHealth_|Apps Scriptの実行履歴から直近の処理結果を確認してください。|—|—|—|—|未|未|未翻訳|
-|c06fae919f9ecac2|Administration.gs:3402|エラー diagnoseSetup|設定が変更されました。再読込してから診断してください。|—|—|—|—|未|未|未翻訳|
-|7bbfa50c03577d09|Administration.gs:3425,3427|文字列 diagnoseSetup|の列|name|—|—|—|未|未|未翻訳|
-|3ba7c544eeec7a1e|Administration.gs:3425|文字列 diagnoseSetup|不足している列:|join|—|—|—|未|未|未翻訳|
-|0cb2a35e05744858|Administration.gs:3425|文字列 diagnoseSetup|列の設定、またはシートの見出しを確認してください。|—|—|—|—|未|未|未翻訳|
-|375243ffadd87b8b|Administration.gs:3427|文字列 diagnoseSetup|重複した列名:|join|—|—|—|未|未|未翻訳|
-|48fae7e4d5a06e07|Administration.gs:3427|文字列 diagnoseSetup|同じ名前の列を整理してください。|—|—|—|—|未|未|未翻訳|
-|1cc8063e050f2482|Administration.gs:3429|文字列 diagnoseSetup|の列順|name|—|—|—|未|未|未翻訳|
-|40427f60a5b817ba|Administration.gs:3429|文字列 diagnoseSetup|保存された設定と列の順序・数が一致しません。|—|—|—|—|未|未|未翻訳|
-|5edaa62381d6a8b0|Administration.gs:3429|文字列 diagnoseSetup|データを退避し、設定とシートの見出しを照合してください。|—|—|—|—|未|未|未翻訳|
-|10511873c68bacfc|Administration.gs:3434|文字列 diagnoseSetup|保存済み設定の読み取り|—|—|—|—|未|未|未翻訳|
-|d88bd48e9b6f19d9|Administration.gs:3434|文字列 diagnoseSetup|設定の読み取りに失敗した記録があります。|—|—|—|—|未|未|未翻訳|
-|c8ad781398e82c3c|Administration.gs:3434|文字列 diagnoseSetup|設定とバックアップを確認してから設定を保存してください。|—|—|—|—|未|未|未翻訳|
-|fb3f16d9a9391b07|Administration.gs:3437|文字列 diagnoseSetup|設定の入力|—|—|—|—|未|未|未翻訳|
-|a3268361944a4cc4|Administration.gs:3437|文字列 diagnoseSetup|設定の各手順を保存してください。|—|—|—|—|未|未|未翻訳|
-|01318c18edd77d18|Administration.gs:3440|文字列 diagnoseSetup|本文の差し込み|—|—|—|—|未|未|未翻訳|
-|5155412a32672cd4|Administration.gs:3440|文字列 diagnoseSetup|本文の候補から差し込み名を選び直してください。|—|—|—|—|未|未|未翻訳|
-|f62ac543d373b14c|Administration.gs:3443,3453|文字列 diagnoseSetup|生徒一覧|—|—|—|—|未|未|未翻訳|
-|710500a566fac569|Administration.gs:3453|文字列 diagnoseSetup|照合できる生徒がいません。|—|—|—|—|未|未|未翻訳|
-|71d55d4fe1130379|Administration.gs:3453|文字列 diagnoseSetup|クラスを選択して生徒一覧を取得してください。|—|—|—|—|未|未|未翻訳|
-|b81b6de7b2757c1e|Administration.gs:3456,3460,3543,3549|文字列 diagnoseSetup|元SS_ID|—|—|—|—|未|未|未翻訳|
-|df8a14b766013b9d|Administration.gs:3456,3460,3543,3549|文字列 diagnoseSetup|元シート名|—|—|—|—|未|未|未翻訳|
-|8fdfaea636b65138|Administration.gs:3456|文字列 diagnoseSetup|メモ|—|—|—|—|未|未|未翻訳|
-|3a2193913538ce54|Administration.gs:3456,3461|文字列 diagnoseSetup|対応表|—|—|—|—|未|未|未翻訳|
-|51b3f5cbf978d6ef|Administration.gs:3461|文字列 diagnoseSetup|同じ元シートの割り当てが重複しています。|—|—|—|—|未|未|未翻訳|
-|74acb10b481535b6|Administration.gs:3461|文字列 diagnoseSetup|対応表を1シートにつき1行に整理してください。|—|—|—|—|未|未|未翻訳|
-|7416173bd54f8a76|Administration.gs:3470|文字列 diagnoseSetup|旧評価データ|—|—|—|—|未|未|未翻訳|
-|66198f22fee3700b|Administration.gs:3474|文字列 diagnoseSetup|旧評価データの項目列|—|—|—|—|未|未|未翻訳|
-|5170a4bd6f87c25d|Administration.gs:3474|文字列 diagnoseSetup|旧項目の列対応を確認し、移行を完了してから項目を変更してください。|—|—|—|—|未|未|未翻訳|
-|0ac2fc15782572ee|Administration.gs:3480,3550,3553,3556|文字列 diagnoseSetup|送信シート|—|—|—|—|未|未|未翻訳|
-|8e49d095c3416619|Administration.gs:3482|文字列 diagnoseSetup|送信シートの列|—|—|—|—|未|未|未翻訳|
-|b7a6f192b21b8773|Administration.gs:3482|文字列 diagnoseSetup|データ行はありません。送信データを準備すると、現在の設定に合わせて見出しを更新します。|—|—|—|—|未|未|未翻訳|
-|63c627f869f7752d|Administration.gs:3496|文字列 diagnoseSetup|フォームの接続・返却条件|—|—|—|—|未|未|未翻訳|
-|930d1f2fb9a64b13|Administration.gs:3496|文字列 diagnoseSetup|回答タブ・管理列・対応表とアクセス権を確認してください。|—|—|—|—|未|未|未翻訳|
-|5e810b9270fda181|Administration.gs:3507|文字列 diagnoseSetup|行|sourceRow|—|—|—|未|未|未翻訳|
-|9c6fe50da97d7644|Administration.gs:3507|文字列 diagnoseSetup|生徒一覧・対応表と対象行を確認してください。|—|—|—|—|未|未|未翻訳|
-|8db73a2d60577414|Administration.gs:3510|文字列 diagnoseSetup|元回答の情報が不正です。|—|—|—|—|未|未|未翻訳|
-|aa9509c9f7b3f1fe|Administration.gs:3514|文字列 diagnoseSetup|元回答を確認できません。|—|—|—|—|未|未|未翻訳|
-|aacac0e4754c8b7a|Administration.gs:3514|文字列 diagnoseSetup|採点画面で回答と保存状態を確認してください。|—|—|—|—|未|未|未翻訳|
-|5d70b9fa97850220|Administration.gs:3520|文字列 diagnoseSetup|返却済み、または保存済みの宛先と元回答が一致しません。|—|—|—|—|未|未|未翻訳|
-|2c6dabcc2911c5d6|Administration.gs:3520|文字列 diagnoseSetup|送信シートと投稿を照合してください。|—|—|—|—|未|未|未翻訳|
-|762940e749a82d03|Administration.gs:3524|文字列 diagnoseSetup|送信先の生徒・クラスを一意に特定できません。|—|—|—|—|未|未|未翻訳|
-|2b9f6205320806b1|Administration.gs:3524|文字列 diagnoseSetup|生徒一覧と宛先が一致しません。|—|—|—|—|未|未|未翻訳|
-|0e6037c58394bd76|Administration.gs:3526|文字列 diagnoseSetup|このクラスの生徒は名簿で除外されています。|—|—|—|—|未|未|未翻訳|
-|a029dbb2518e38c3|Administration.gs:3527|文字列 diagnoseSetup|studentIdまたはコースIDを確認してください。|—|—|—|—|未|未|未翻訳|
-|5bc3b71470373be5|Administration.gs:3535|文字列 diagnoseSetup|名前または生成される本文が空です。|—|—|—|—|未|未|未翻訳|
-|61ff53532eef24a1|Administration.gs:3535|文字列 diagnoseSetup|本文・差し込み項目と生徒名を確認してください。|—|—|—|—|未|未|未翻訳|
-|175cd728d56acfbc|Administration.gs:3539|文字列 diagnoseSetup|さんへ(個別メッセージ)\n\n|name, String|—|—|—|未|未|未翻訳|
-|3553577eae9b8804|Administration.gs:3539|文字列 diagnoseSetup|\n（表示を省略）|—|—|—|—|未|未|未翻訳|
-|d64a28c155659649|Administration.gs:3543,3549|文字列 diagnoseSetup|元行番号|—|—|—|—|未|未|未翻訳|
-|2c5632f24f4d666b|Administration.gs:3549,3590|文字列 diagnoseSetup|済|—|—|—|—|未|未|未翻訳|
-|d435d7a941d39572|Administration.gs:3550|文字列 diagnoseSetup|投稿結果の確認が必要です。|—|—|—|—|未|未|未翻訳|
-|f190e89d132e0ea9|Administration.gs:3550|文字列 diagnoseSetup|Classroomの投稿と送信先を照合してください。|—|—|—|—|未|未|未翻訳|
-|d812f14b0fb0eeb3|Administration.gs:3551|文字列 diagnoseSetup|送信待ち|—|—|—|—|未|未|未翻訳|
-|fe7e3297a9f6e287|Administration.gs:3553|文字列 diagnoseSetup|同じ元回答の送信行が重複しています。|—|—|—|—|未|未|未翻訳|
-|b05a89038d177826|Administration.gs:3553|文字列 diagnoseSetup|投稿の有無を確認し、重複行を整理してください。|—|—|—|—|未|未|未翻訳|
-|fb39dda72c869c4d|Administration.gs:3556|文字列 diagnoseSetup|保存済みの宛先が不完全です。|—|—|—|—|未|未|未翻訳|
-|320fb25e83c19d63|Administration.gs:3556|文字列 diagnoseSetup|送信シートのコースIDとstudentIdを確認してください。|—|—|—|—|未|未|未翻訳|
-|319367a9358d0411|Administration.gs:3561|文字列 diagnoseSetup|旧評価データの移行待ち|—|—|—|—|未|未|未翻訳|
-|824beb2f56c9712e|Administration.gs:3577|文字列 diagnoseSetup|フォームの対象シート|—|—|—|—|未|未|未翻訳|
-|fb481dcb35cfcdaf|Administration.gs:3577|文字列 diagnoseSetup|設定した先頭文字に一致するシートがありません。|—|—|—|—|未|未|未翻訳|
-|ff6d4c10d2a370de|Administration.gs:3577|文字列 diagnoseSetup|対象シート名の先頭文字を確認してください。|—|—|—|—|未|未|未翻訳|
-|fb85811d5115ccf1|Administration.gs:3585|文字列 diagnoseSetup|の接続と列|—|—|—|—|未|未|未翻訳|
-|697f51a195f37274|Administration.gs:3585|文字列 diagnoseSetup|参照でき、必要な列が揃っています。|—|—|—|—|未|未|未翻訳|
-|df2dac3283670ecb|Administration.gs:3593|文字列 diagnoseSetup|行|rowNo|—|—|—|未|未|未翻訳|
-|346c4545c15f2999|Administration.gs:3593|文字列 diagnoseSetup|送信行を確認できません。|—|—|—|—|未|未|未翻訳|
-|4fe705993c8450c7|Administration.gs:3593|文字列 diagnoseSetup|Classroomの投稿履歴と照合してください。|—|—|—|—|未|未|未翻訳|
-|6d061726aa49599d|Administration.gs:3597|文字列 diagnoseSetup|送信データ準備待ち|—|—|—|—|未|未|未翻訳|
-|95db5454741dc178|Administration.gs:3606|文字列 diagnoseSetup|フォームの接続・読み取り|—|—|—|—|未|未|未翻訳|
-|a0bc6a7886a12a75|Administration.gs:3606|文字列 diagnoseSetup|参照元URL・アクセス権・列の設定を確認してください。|—|—|—|—|未|未|未翻訳|
-|f5672dd24fefd914|Administration.gs:3608|文字列 diagnoseSetup|評価変換 /|header|—|—|—|未|未|未翻訳|
-|763c5055af06b018|Administration.gs:3608|文字列 diagnoseSetup|件は変換表にないため、そのまま本文に使います。|count|—|—|—|未|未|未翻訳|
-|e82772e7710bf596|Administration.gs:3608|文字列 diagnoseSetup|元の値を使うか、評価変換表に追加するか確認してください。|—|—|—|—|未|未|未翻訳|
-|1155fa84b53e8e2f|Administration.gs:3609|文字列 diagnoseSetup|診断範囲の上限|—|—|—|—|未|未|未翻訳|
-|916a088852dd3214|Administration.gs:3609|文字列 diagnoseSetup|対象候補500件・読取データ行5000行までを確認しました。未確認の行があります。|—|—|—|—|未|未|未翻訳|
-|cf6a910345c290ed|Administration.gs:3609|文字列 diagnoseSetup|対象や過去データを整理し、分けて確認してください。|—|—|—|—|未|未|未翻訳|
-|02bef0271b55a135|Administration.gs:3610|文字列 diagnoseSetup|今回の処理対象|—|—|—|—|未|未|未翻訳|
-|e75626a3e4db1bc2|Administration.gs:3610|文字列 diagnoseSetup|確認できる未処理の採点済み回答・送信待ち行がありません。|—|—|—|—|未|未|未翻訳|
-|6bea5020c0b33aad|Administration.gs:3610|文字列 diagnoseSetup|回答・採点済み判定列・処理状態を確認してください。|—|—|—|—|未|未|未翻訳|
-|7f7773f1b01aa78f|Administration.gs:3620|エラー assertAdminReadyForAutomation_|自動実行を開始する準備ができていません。|—|—|—|—|未|未|未翻訳|
-|d2c7437cf9eff745|Administration.gs:3621|文字列 assertAdminReadyForAutomation_|設定の復旧と確認が必要です。|—|—|—|—|未|未|未翻訳|
-|a2f343c679c5dbea|Administration.gs:3621|文字列 assertAdminReadyForAutomation_|を確認してください。|—|—|—|—|未|未|未翻訳|
-|3fab6fa8ef0f751e|Administration.gs:3627|エラー openAdminSheet|対象のシート操作が不正です。|—|—|—|—|未|未|未翻訳|
-|6b8785c0d7e4d824|Administration.gs:3629|文字列 openAdminSheet|」がありません。先に該当手順で作成してください。|label|—|—|—|未|未|未翻訳|
-|2f388779186ecfdd|Administration.gs:3632|文字列 openAdminSheet|」を開きました。シートを編集後、管理画面で再読込してください。|label|—|—|—|未|未|未翻訳|
-|31e36a2b1619062b|Administration.gs:3641|エラー runAdminAction|未対応の操作です。|—|—|—|—|未|未|未翻訳|
-|b7a84a7726a732f8|Administration.gs:3644|エラー runAdminAction|画面を開いた後に設定が変更されました。再読込して確認してください。|—|—|—|—|未|未|未翻訳|
-|ac62a7b56258574d|Administration.gs:3646|エラー runAdminAction|操作内容の確認が必要です。|—|—|—|—|未|未|未翻訳|
-|5e703c8abbb505f2|Administration.gs:3647|エラー runAdminAction|確認対象のデータが変更されました。再読込して件数と内容を確認してください。|—|—|—|—|未|未|未翻訳|
-|3eee321e8753ef6e|Administration.gs:3651|文字列 runAdminAction|必要なシートを準備しました（クラス一覧・生徒一覧・採点テンプレ・対応表・送信シート・エラー・システム管理）。|—|—|—|—|未|未|未翻訳|
-|2c29dcdcc2f5aeeb|Administration.gs:3652|文字列 runAdminAction|クラス一覧を更新しました。シートで同期対象に1を入力してください。|—|—|—|—|未|未|未翻訳|
-|39848a29e86508f2|Administration.gs:3654|文字列 runAdminAction|クラス一覧を整列しました。|—|—|—|—|未|未|未翻訳|
-|e117d10494f7f529|Administration.gs:3655|文字列 runAdminAction|生徒一覧を整列しました。転退学者は除外(1)に1を入力すると再取得後も除外します。|—|—|—|—|未|未|未翻訳|
-|b9e138c21b9520c5|Administration.gs:3658|文字列 runAdminAction|送信データの準備が終了しました。送信シートとエラーを確認してください。|—|—|—|—|未|未|未翻訳|
-|13613737ab4b3cb0|Administration.gs:3666|文字列 runAdminAction|」のデータ行をクリアしました。|—|—|—|—|未|未|未翻訳|
-|b422dfd877233695|Administration.gs:3680|文字列 adminUnknownTokens_|差し込み「|key|—|—|—|未|未|未翻訳|
-|12b11aefaf2ed767|Administration.gs:3680|文字列 adminUnknownTokens_|」に対応する項目がありません。|key|—|—|—|未|未|未翻訳|
-|7d78bae91d743a79|Administration.gs:3687|画面 previewReplyTemplate|生徒の名前|—|—|—|—|未|未|未翻訳|
-|be0b292b9b6d5d41|Administration.gs:3687|文字列 previewReplyTemplate|生徒一覧の名前|—|—|—|—|未|未|未翻訳|
-|c04fcd160c68d36c|Administration.gs:3687|文字列 previewReplyTemplate|山田 太郎（例）|—|—|—|—|未|未|未翻訳|
-|bed0e629e81ba4fb|Administration.gs:3688|画面 previewReplyTemplate|クラス名|—|—|—|—|未|未|未翻訳|
-|e711b5f5f97fd04d|Administration.gs:3688|文字列 previewReplyTemplate|送信先のクラス|—|—|—|—|未|未|未翻訳|
-|dd7290dc1988cb76|Administration.gs:3688|文字列 previewReplyTemplate|サンプル授業|—|—|—|—|未|未|未翻訳|
-|124bc41d5c2362fa|Administration.gs:3689|画面 previewReplyTemplate|ClassroomのコースID|—|—|—|—|未|未|未翻訳|
-|89af4ef9513cca75|Administration.gs:3689|文字列 previewReplyTemplate|クラス一覧のコースID|—|—|—|—|未|未|未翻訳|
-|5b07e5433fe49031|Administration.gs:3690|画面 previewReplyTemplate|送信データの番号|—|—|—|—|未|未|未翻訳|
-|794a05d5d59dd43f|Administration.gs:3690|文字列 previewReplyTemplate|送信シートのNo|—|—|—|—|未|未|未翻訳|
-|d7e53e7e85888cfb|Administration.gs:3695|文字列 previewReplyTemplate|フォームの「|sourceHeader|—|—|—|未|未|未翻訳|
-|1cf37031075cb19d|Administration.gs:3695|文字列 previewReplyTemplate|」列|sourceHeader|—|—|—|未|未|未翻訳|
-|929d7c729a9101e6|Administration.gs:3696|文字列 previewReplyTemplate|（変換先未設定）|—|—|—|—|未|未|未翻訳|
-|005673a5de3d52b4|Administration.gs:3696|文字列 previewReplyTemplate|」の回答例|sourceHeader|—|—|—|未|未|未翻訳|
-|a103ecd44770edf8|Administration.gs:3701|文字列 previewReplyTemplate|さんへ(個別メッセージ)\n\n|student_name, body|—|—|—|未|未|未翻訳|
-|797e182b6abaa2d3|Administration.gs:3718|エラー buildSettingsProfile_|保存済みのひな形フォームURLがありません。「フォームを準備」でひな形からフォームを作成してください。|—|—|—|—|未|未|未翻訳|
-|ffb6b670572da857|Administration.gs:3727,3728,3728|文字列 configurationFilename_|運用|—|—|—|—|未|未|未翻訳|
-|b34555898f1e818b|Administration.gs:3735|エラー requireConfigurationKind_|設定ファイルの種類を選んでください。|—|—|—|—|未|未|未翻訳|
-|3da42e222d6bc697|Administration.gs:3740|エラー detectConfigurationKind_|設定JSONは1MiB以内にしてください。|—|—|—|—|未|未|未翻訳|
-|6f62fe1f0cee3c7d|Administration.gs:3742,3811|エラー detectConfigurationKind_|JSONを読み取れません。書き出したファイルを選んでください。|—|—|—|—|未|未|未翻訳|
-|af554169f6ed5cd3|Administration.gs:3743,3812,3963,3964|文字列 detectConfigurationKind_|設定JSON|—|—|—|—|未|未|未翻訳|
-|f8193279768d23dc|Administration.gs:3744|文字列 detectConfigurationKind_|設定JSONの種類を判定できません。turretから書き出したファイルを選んでください。|—|—|—|—|未|未|未翻訳|
-|5e23d971e2e39b26|Administration.gs:3779|エラー exportConfigurationFile|設定ファイルが大きすぎます。個別の出力、または内容の整理を行ってください。|—|—|—|—|未|未|未翻訳|
-|23a570ad812bd750|Administration.gs:3787,3790|文字列 parseConfigurationScoring_|採点設定|—|—|—|—|未|未|未翻訳|
-|ae8ed274ca2abc31|Administration.gs:3798,3799|文字列 parseConfigurationTemplates_|採点テンプレパック|—|—|—|—|未|未|未翻訳|
-|40d570aa16ab41ee|Administration.gs:3809|文字列 parseConfigurationFile_|管理設定JSONは128KiB以内にしてください。|—|—|—|—|未|未|未翻訳|
-|5db021c584f71b82|Administration.gs:3809|文字列 parseConfigurationFile_|設定JSONは1MiB以内にしてください。|—|—|—|—|未|未|未翻訳|
-|9dfc81290a352972|Administration.gs:3815|文字列 parseConfigurationFile_|一括設定JSON|—|—|—|—|未|未|未翻訳|
-|cae80611fe1dad10|Administration.gs:3816|エラー parseConfigurationFile_|未対応の一括設定JSONの形式またはバージョンです。|—|—|—|—|未|未|未翻訳|
-|bf21d858acc57497|Administration.gs:3821|エラー parseConfigurationFile_|採点設定で選択したテンプレートがパッケージにありません:|ruleTemplateId|—|—|—|未|未|未翻訳|
-|038c373f3d2b3b18|Administration.gs:3844|エラー configurationIncomingTemplates_|同名のテンプレートがあります:|name|—|—|—|未|未|未翻訳|
-|b170924697dad73d|Administration.gs:3859,4000|文字列 inspectConfigurationFile|フォーム回答スプレッドシートのURL|—|—|—|—|未|未|未翻訳|
-|7b8840a2a57105cd|Administration.gs:3860,4001|文字列 inspectConfigurationFile|ひな形フォームのURL|—|—|—|—|未|未|未翻訳|
-|d203795bd138adb5|Administration.gs:3861,4002|文字列 inspectConfigurationFile|通知先メール|—|—|—|—|未|未|未翻訳|
-|578d660295c99c7f|Administration.gs:3862|文字列 inspectConfigurationFile|管理設定を置き換えます。取り込み項目|length|—|—|—|未|未|未翻訳|
-|0385e0a155d0602b|Administration.gs:3862,4003|文字列 inspectConfigurationFile|件／本文|length, length|—|—|—|未|未|未翻訳|
-|be18541364516312|Administration.gs:3862,4003|文字列 inspectConfigurationFile|文字／|length|—|—|—|未|未|未翻訳|
-|e82d52981d2792ff|Administration.gs:3862|文字列 inspectConfigurationFile|も置き換えます。|—|—|—|—|未|未|未翻訳|
-|40db2a10fd456f75|Administration.gs:3862|文字列 inspectConfigurationFile|フォームのURL・通知先メールは保持します。|—|—|—|—|未|未|未翻訳|
-|a22f63f324a2b911|Administration.gs:3863|文字列 inspectConfigurationFile|自動実行を停止してから適用してください。適用しても自動実行は開始しません。|—|—|—|—|未|未|未翻訳|
-|1d1409878747ed29|Administration.gs:3866|文字列 inspectConfigurationFile|採点設定を置き換えます。テンプレート：|—|—|—|—|未|未|未翻訳|
-|37398acc45e88805|Administration.gs:3866|文字列 inspectConfigurationFile|未選択|—|—|—|—|未|未|未翻訳|
-|b2b055a100f321ff|Administration.gs:3867|文字列 inspectConfigurationFile|採点画面の未保存の設定を先に保存してください。適用後は採点画面を開き直し、列設定を確認してください。|—|—|—|—|未|未|未翻訳|
-|642f180a9b9b65a0|Administration.gs:3868|文字列 inspectConfigurationFile|選択したテンプレートは読み込み先にありません。テンプレパックも読み込んでください。|—|—|—|—|未|未|未翻訳|
-|c89a03adb811f00d|Administration.gs:3872|文字列 inspectConfigurationFile|採点テンプレート|length|—|—|—|未|未|未翻訳|
-|4110191cbfa99ddb|Administration.gs:3872|文字列 inspectConfigurationFile|件を|length|—|—|—|未|未|未翻訳|
-|4285118d9b125c0a|Administration.gs:3872|文字列 inspectConfigurationFile|適用し、既存のテンプレートをすべて置き換えます。|—|—|—|—|未|未|未翻訳|
-|e0164e31440c3c10|Administration.gs:3872|文字列 inspectConfigurationFile|追加します。同名のテンプレートは追加できません。|—|—|—|—|未|未|未翻訳|
-|0a47b014fab94c16|Administration.gs:3873|文字列 inspectConfigurationFile|テンプレ編集画面の未保存の内容を先に保存してください。適用後はシートから再読込してください。|—|—|—|—|未|未|未翻訳|
-|e8cb23c8f6ec4f37|Administration.gs:3889|エラー applyConfigurationFile|確認後にファイルまたは設定が変更されました。再読み込みしてから適用してください。|—|—|—|—|未|未|未翻訳|
-|d027c796ef5dbe53|Administration.gs:3895,4016|エラー applyConfigurationFile|別の管理者が自動実行を管理しています。同じ管理者アカウントで設定を適用してください。|—|—|—|—|未|未|未翻訳|
-|5528bcf6635815e5|Administration.gs:3896,4018|エラー applyConfigurationFile|設定JSONを適用する前に、自動実行を停止してください。|—|—|—|—|未|未|未翻訳|
-|9b56a9fe20820033|Administration.gs:3899|エラー applyConfigurationFile|管理設定はUTF-8で8,000バイト以内にしてください。|—|—|—|—|未|未|未翻訳|
-|cb885c83ad3f9d7d|Administration.gs:3905|エラー applyConfigurationFile|採点テンプレートに不正な条件があります。|—|—|—|—|未|未|未翻訳|
-|3501f60351e4f1ac|Administration.gs:3922,4031|エラー applyConfigurationFile|ひな形フォームURLの保存を確認できません。|—|—|—|—|未|未|未翻訳|
-|7756281f0acdecba|Administration.gs:3928|エラー applyConfigurationFile|採点設定の保存を確認できません。|—|—|—|—|未|未|未翻訳|
-|73509132ac62e55c|Administration.gs:3936|エラー applyConfigurationFile|復元値が一致しません|—|—|—|—|未|未|未翻訳|
-|d7767259025c413c|Administration.gs:3941|エラー applyConfigurationFile|設定JSONの適用に失敗し、復旧も完了していません。自動実行を停止し、設定JSONと内部設定を確認してください。|error|—|—|—|未|未|未翻訳|
-|88d939790ed70903|Administration.gs:3945|画面 applyConfigurationFile|設定JSONを適用しました。|—|—|—|—|未|未|未翻訳|
-|3c0e421bfdc52d08|Administration.gs:3945|文字列 applyConfigurationFile|自動実行は開始していません。|—|—|—|—|未|未|未翻訳|
-|90981a31a67cf32f|Administration.gs:3945|文字列 applyConfigurationFile|各画面で設定を再読み込みしてください。|—|—|—|—|未|未|未翻訳|
-|b813d4a7bcbb60ed|Administration.gs:3950|文字列 requireProfileObject_|はオブジェクトで指定してください。|label|—|—|—|未|未|未翻訳|
-|1e1f333fb771d4c2|Administration.gs:3955|文字列 profileKeys_|に未対応の項目があります:|label, key|—|—|—|未|未|未翻訳|
-|34848f939b974f62|Administration.gs:3960|エラー parseSettingsProfile_|設定JSONは128KB以内のテキストで指定してください。|—|—|—|—|未|未|未翻訳|
-|0d3a30de682a6e6d|Administration.gs:3962|エラー parseSettingsProfile_|JSONを読み取れません。設定書き出しで作成したファイルを選んでください。|—|—|—|—|未|未|未翻訳|
-|fbc9544c72475ae4|Administration.gs:3965|エラー parseSettingsProfile_|未対応の設定ファイル、またはバージョンです。|—|—|—|—|未|未|未翻訳|
-|246c206e26524fd0|Administration.gs:3966|エラー parseSettingsProfile_|接続先を含む設定か指定されていません。|—|—|—|—|未|未|未翻訳|
-|55abd7f015caf2b2|Administration.gs:3967|エラー parseSettingsProfile_|新しい設定JSONでは接続先を個別に選んでください。|—|—|—|—|未|未|未翻訳|
-|1a12b72db0eb4cd1|Administration.gs:3969,3973|文字列 parseSettingsProfile_|設定|—|—|—|—|未|未|未翻訳|
-|a50fffaa978d5fa7|Administration.gs:3975|エラー parseSettingsProfile_|設定の項目がありません:|key|—|—|—|未|未|未翻訳|
-|7235c8b3d30a8abf|Administration.gs:3977|エラー parseSettingsProfile_|取り込み項目fieldsは配列で指定してください。|—|—|—|—|未|未|未翻訳|
-|e7d68a3a247aa61e|Administration.gs:3979,3980|文字列 parseSettingsProfile_|取り込み項目|—|—|—|—|未|未|未翻訳|
-|548ecc95d648d7cd|Administration.gs:3983|エラー parseSettingsProfile_|フォームURLと通知先は配列で指定してください。|—|—|—|—|未|未|未翻訳|
-|344d1de0649944b9|Administration.gs:3986|エラー parseSettingsProfile_|通知先メールは配列で指定してください。|—|—|—|—|未|未|未翻訳|
-|8b07a5f536d65076|Administration.gs:3988,3989|文字列 parseSettingsProfile_|自動実行時間|—|—|—|—|未|未|未翻訳|
-|2fec3e3babe04d37|Administration.gs:4003|文字列 inspectSettingsProfile|取り込み項目|length|—|—|—|未|未|未翻訳|
-|5be164edd1178728|Administration.gs:4004|文字列 inspectSettingsProfile|も置き換えます|—|—|—|—|未|未|未翻訳|
-|74a71d17ed3fd30e|Administration.gs:4004|文字列 inspectSettingsProfile|フォームのURL・通知先メールは保持します|—|—|—|—|未|未|未翻訳|
-|478150f2e060ff34|Administration.gs:4006|文字列 inspectSettingsProfile|適用しても自動実行は開始しません。実行中の自動処理がある場合は、先に停止してください。|—|—|—|—|未|未|未翻訳|
-|08e5a7e7147e6fc2|Administration.gs:4013|エラー applySettingsProfile|設定が変更されました。再読込してから適用してください。|—|—|—|—|未|未|未翻訳|
-|5ba62b78509d0c8c|Administration.gs:4037|文字列 applySettingsProfile|。ひな形フォームURLの復元にも失敗しました。設定を確認してください。|—|—|—|—|未|未|未翻訳|
-|f746739850f3b599|Administration.gs:4040|文字列 applySettingsProfile|。希望時刻の復元にも失敗しました。再読込して自動実行設定を確認してください。|—|—|—|—|未|未|未翻訳|
-|4a2a60337790ea19|Administration.gs:4044|画面 applySettingsProfile|設定JSONを適用しました。自動実行は開始していません。各手順の設定を確認してください。|—|—|—|—|未|未|未翻訳|
-|cbdebd84de490a29|Administration.gs:4068|エラー readManagedFormSchedule_|受付終了タイマーの登録情報を読めません。|—|—|—|—|未|未|未翻訳|
-|dbe7dfcdd5c24357|Administration.gs:4069|エラー readManagedFormSchedule_|受付終了タイマーの登録情報が不正です。|—|—|—|—|未|未|未翻訳|
-|4cbdc328ecccdeba|Administration.gs:4075|エラー assertManagedFormScheduleOwner_|別の運用の受付終了タイマーです。|—|—|—|—|未|未|未翻訳|
-|8f6f606295cca51b|Administration.gs:4084|エラー ensureManagedFormScheduleTrigger_|受付終了タイマーの作成結果が未確認です。Apps Scriptの未登録トリガーを確認してから修復してください。|—|—|—|—|未|未|未翻訳|
-|78b4b3ee11056417|Administration.gs:4090|エラー ensureManagedFormScheduleTrigger_|受付終了タイマーの保存結果が未確認です。状態を更新してください。|—|—|—|—|未|未|未翻訳|
-|c76a07ebf61704bf|Administration.gs:4100|画面 ensureManagedPublicationTimer_|予約投稿の確認タイマーを起動できません。「タイマーを修復」を実行してください。|—|—|—|—|未|未|未翻訳|
-|0308db858776157b|Administration.gs:4106|画面 getManagedFormScheduleSummary_|予約投稿または受付終了の実行時に専用タイマーを登録します。|—|—|—|—|未|未|未翻訳|
-|cc4550122800dcf9|Administration.gs:4108|画面 getManagedFormScheduleSummary_|受付終了タイマーを設定した管理者・運用で確認してください。|—|—|—|—|未|未|未翻訳|
-|ea8577cbb99f9a52|Administration.gs:4110|文字列 getManagedFormScheduleSummary_|予約投稿の公開状態と受付開始・終了を約5分間隔で確認します。実行時刻は遅れる場合があります。|—|—|—|—|未|未|未翻訳|
-|ddb2a6bb44d379fd|Administration.gs:4110|文字列 getManagedFormScheduleSummary_|予約確認・受付終了タイマーが見つかりません。「タイマーを修復」を実行してください。|—|—|—|—|未|未|未翻訳|
-|4fcb296d751b775c|Administration.gs:4129|エラー managedFormScheduleTick_|フォームが受付中のままです。|—|—|—|—|未|未|未翻訳|
-|1de2214b758b47a3|Administration.gs:4150|文字列 managedFormScheduleTick_|資料の予約状態を確認できません。|minutes|—|—|—|未|未|未翻訳|
-|a08672bdc8b336b5|Administration.gs:4150|文字列 managedFormScheduleTick_|分後に再確認します。|minutes|—|—|—|未|未|未翻訳|
-|005a50667afbf401|Administration.gs:4174|エラー ensureManagedResponseTrigger_|別の運用の回答トリガーが登録されています。|—|—|—|—|未|未|未翻訳|
-|9a9cf76e5f418c6d|Administration.gs:4177|エラー ensureManagedResponseTrigger_|回答トリガーの作成結果を確認してください。Apps Scriptで残った未登録トリガーを確認・削除してから再実行してください。|—|—|—|—|未|未|未翻訳|
-|f7a8952ec6bc9906|Administration.gs:4212|エラー validateAutomationSchedule_|自動実行の時刻設定が不正です。|—|—|—|—|未|未|未翻訳|
-|867f4d6cc58b20db|Administration.gs:4215|エラー validateAutomationSchedule_|時刻は0〜23の整数で入力してください。|—|—|—|—|未|未|未翻訳|
-|bf5ea115cf5952e7|Administration.gs:4218|エラー validateAutomationSchedule_|リマインダーの有効・無効を選択してください。|—|—|—|—|未|未|未翻訳|
-|139e8cd6b7e66485|Administration.gs:4220|エラー validateAutomationSchedule_|時間帯は送信データ準備、送信、リマインダーの順に重ならないよう設定してください。|—|—|—|—|未|未|未翻訳|
-|1a76efc316eb1cce|Administration.gs:4222|エラー validateAutomationSchedule_|通知詳細の設定が不正です。|—|—|—|—|未|未|未翻訳|
-|ce6209e390cf877a|Administration.gs:4234|エラー readAutomationRecord_|自動実行の保存情報を読めません。管理者に確認してください。|—|—|—|—|未|未|未翻訳|
-|78f99b783e879809|Administration.gs:4236|エラー readAutomationRecord_|自動実行の保存情報が不正です。管理者に確認してください。|—|—|—|—|未|未|未翻訳|
-|de98bceab960cf6a|Administration.gs:4271|エラー writeAutomationRecord_|自動実行の保存結果を確認できません。画面を再読込して状態を確認してください。|—|—|—|—|未|未|未翻訳|
-|92714ea707624a79|Administration.gs:4275|エラー writeAutomationRecord_|自動実行の設定を保存できませんでした。画面を再読込して再実行してください。|—|—|—|—|未|未|未翻訳|
-|48935e6b42fce3e0|Administration.gs:4280|エラー assertAutomationRevision_|自動実行の設定が別の操作で変更されました。画面を再読込してください。|—|—|—|—|未|未|未翻訳|
-|cb7a5687d47e9b33|Administration.gs:4285|エラー assertAutomationOwner_|別の管理者が自動実行を管理しています。同じ管理者アカウントで操作してください。|—|—|—|—|未|未|未翻訳|
-|b2d1bd77e3c00023|Administration.gs:4309|エラー reminderRecipients_|通知先メールアドレスを確認してください。|—|—|—|—|未|未|未翻訳|
-|094b6b9abca5a07c|Administration.gs:4341|通知 reminderWarning_|通知先の再確認が必要です。「開始・変更」で反映してください。|—|—|—|—|未|未|未翻訳|
-|80977dd594b065c1|Administration.gs:4343|通知 reminderWarning_|通知トリガーが見つかりません。「開始・変更」で作り直してください。|—|—|—|—|未|未|未翻訳|
-|ee094c9b3f0c75da|Administration.gs:4346|通知 reminderWarning_|通知の送信記録を確認できないため、再送を停止しています。実行履歴と送信済みメールを確認してください。|—|—|—|—|未|未|未翻訳|
-|c3c0b5ce21931fe7|Administration.gs:4348,4349|通知 reminderWarning_|通知の送信結果不明です。同日中の再送を止めています。|—|—|—|—|未|未|未翻訳|
-|06ff94b8582f4bca|Administration.gs:4349|通知 reminderWarning_|通知の実行に失敗しました。|—|—|—|—|未|未|未翻訳|
-|ab36928f790e3e19|Administration.gs:4354|通知 reminderWarning_|直近の通知が未実行です。|—|—|—|—|未|未|未翻訳|
-|c216075a27019079|Administration.gs:4364|文字列 getAutomationStateUnlocked_|実行時刻はAsia/Tokyoの指定した時台です。分単位の定刻は保証されません。|—|—|—|—|未|未|未翻訳|
-|21295c51960537da|Administration.gs:4365|文字列 getAutomationStateUnlocked_|他のアカウントが作成したトリガーは確認できません。管理者を一人に決め、他のアカウントの旧トリガーは各作成者が停止してください。|—|—|—|—|未|未|未翻訳|
-|81dd8f0b32f0ac33|Administration.gs:4367|文字列 getAutomationStateUnlocked_|別の管理者の自動実行設定です。開始・変更・停止はその管理者アカウントで行ってください。|—|—|—|—|未|未|未翻訳|
-|70e64f4942cebfdd|Administration.gs:4369|文字列 getAutomationStateUnlocked_|保存した時間帯と稼働中の時間帯が異なります。「開始・変更」で反映してください。|—|—|—|—|未|未|未翻訳|
-|8c0e7da4ecd2aeac|Administration.gs:4375|文字列 getAutomationStateUnlocked_|旧処理のトリガーが|legacyCount|—|—|—|未|未|未翻訳|
-|d68d8e3ea0f9e035|Administration.gs:4375|文字列 getAutomationStateUnlocked_|件あります。切り替える場合は旧トリガーの置換を確認してください。|legacyCount|—|—|—|未|未|未翻訳|
-|cc9b26ab983e55a0|Administration.gs:4376|文字列 getAutomationStateUnlocked_|無効な管理用トリガーが残っています。実行は抑止されています。開始・変更または停止で削除を再試行できます。|—|—|—|—|未|未|未翻訳|
-|47bc4b798034f298|Administration.gs:4378|文字列 getAutomationStateUnlocked_|稼働予定のトリガーが見つかりません。「開始・変更」で作り直してください。|—|—|—|—|未|未|未翻訳|
-|2c2ccd855a08108b|Administration.gs:4381|文字列 getAutomationStateUnlocked_|最近の実行結果を読み取れませんでした。|—|—|—|—|未|未|未翻訳|
-|b7fc780743474352|Administration.gs:4403|エラー configureAutomation|画面を開いた後に送信設定が変更されました。再読込して内容を確認してください。|—|—|—|—|未|未|未翻訳|
-|4c2737f7b2bb28fe|Administration.gs:4412|エラー configureAutomation|通知の運用先を確認してください。|—|—|—|—|未|未|未翻訳|
-|30534be6aad2229e|Administration.gs:4415|エラー configureAutomation|旧トリガーの置換確認が必要です。対象を確認してから切り替えてください。|—|—|—|—|未|未|未翻訳|
-|0bf5d0d3d94be9f4|Administration.gs:4424|エラー configureAutomation|自動実行トリガーの作成に失敗しました。新しいトリガーは有効化していません。画面を再読込してください。|—|—|—|—|未|未|未翻訳|
-|9724e7713e831c8c|Administration.gs:4429|エラー configureAutomation|旧トリガーを一部削除できませんでした。新しい自動実行は有効化していません。削除済みの旧時間帯は復元できないため、残った旧トリガーを確認して切り替えを再実行してください。|—|—|—|—|未|未|未翻訳|
-|4446ff3a1f4ae5d8|Administration.gs:4440|文字列 configureAutomation|旧トリガーは削除済みで時間帯を復元できません。状態を確認して開始を再実行してください。|message|—|—|—|未|未|未翻訳|
-|6c1d79820d7fb68f|Administration.gs:4466|文字列 stopAutomation|旧トリガーを一部停止できませんでした。旧処理が動く可能性があります。残った旧トリガーを停止してください。|—|—|—|—|未|未|未翻訳|
-|e68139244af39d30|Administration.gs:4473|文字列 automationErrorRowCount_|エラー|—|—|—|—|未|未|未翻訳|
-|de36f97f39cdc0f2|Administration.gs:4484|文字列 recordAutomationRun_|処理が完了しました。処理対象の状態とエラーシートも確認してください。|—|—|—|—|未|未|未翻訳|
-|706bdc283f589702|Administration.gs:4484|文字列 recordAutomationRun_|処理に失敗しました。Apps Scriptの実行履歴とエラーシートを確認してください。|—|—|—|—|未|未|未翻訳|
-|3afc91603f964f1c|Administration.gs:4491|文字列 recordAutomationRun_|送信成功：|sent|—|—|—|未|未|未翻訳|
-|e282d2ca65929154|Administration.gs:4491|文字列 recordAutomationRun_|件、エラー：|errors|—|—|—|未|未|未翻訳|
-|f185d2427b14ca32|Administration.gs:4491|文字列 recordAutomationRun_|件、要確認：|reviews|—|—|—|未|未|未翻訳|
-|3d61117166f263c4|Administration.gs:4491|文字列 recordAutomationRun_|件。送信シートとエラーシートで確認してください。|—|—|—|—|未|未|未翻訳|
-|0ecb4a52135ff56e|Administration.gs:4496|文字列 recordAutomationRun_|定期メールを送信しました。|—|—|—|—|未|未|未翻訳|
-|a3dd893d36d97e45|Administration.gs:4496|文字列 recordAutomationRun_|通知対象なし（0件）。|—|—|—|—|未|未|未翻訳|
-|bf1675306a78a1e9|Administration.gs:4496|文字列 recordAutomationRun_|送信結果不明のため同日中の再送を止めています。|—|—|—|—|未|未|未翻訳|
-|a9a5fb92c4ac9322|Administration.gs:4496|文字列 recordAutomationRun_|通知先の再確認が必要です。自動実行で開始・変更を行ってください。|—|—|—|—|未|未|未翻訳|
-|d52ea9b751d2a041|Administration.gs:4499|文字列 recordAutomationRun_|ロック競合のため未実行です。|—|—|—|—|未|未|未翻訳|
-|6c63c13f1d6d2fca|Administration.gs:4501|文字列 recordAutomationRun_|完了|completed|—|—|—|未|未|未翻訳|
-|a7d7baba28feb181|Administration.gs:4501|文字列 recordAutomationRun_|件、保留|completed, pending|—|—|—|未|未|未翻訳|
-|409c7d456bb86ddb|Administration.gs:4501|文字列 recordAutomationRun_|件、|pending, remainingDeliveryText_|—|—|—|未|未|未翻訳|
-|16b6009d04ef2ffa|Administration.gs:4502|文字列 recordAutomationRun_|当日の準備が未実行です。|—|—|—|—|未|未|未翻訳|
-|1fe4f9fb9fe139cd|Administration.gs:4507|文字列 recordAutomationRun_|エラー記録を確認できませんでした。保守画面で状態を確認してください。|—|—|—|—|未|未|未翻訳|
-|8cc1b99b0fbd7b4b|Administration.gs:4507|文字列 recordAutomationRun_|新しいエラー記録が|errorDelta|—|—|—|未|未|未翻訳|
-|e46cb14cdf6b6c5e|Administration.gs:4507|文字列 recordAutomationRun_|件あります。保守画面で確認してください。|errorDelta|—|—|—|未|未|未翻訳|
-|785946a7432d945a|Administration.gs:4533|文字列 automationRuns_|日付が変わったため当日の再開を停止しました。未着手|—|—|—|—|未|未|未翻訳|
-|d50fbc7823a123de|Administration.gs:4533|文字列 automationRuns_|件。|—|—|—|—|未|未|未翻訳|
-|09154ce479dae542|Administration.gs:4548|エラー scheduleDailyTicket_|日付変更|—|—|—|—|未|未|未翻訳|
-|1f99c33186f0fa44|Administration.gs:4556|文字列 scheduleDailyTicket_|再試行の予約に失敗しました。|—|—|—|—|未|未|未翻訳|
-|52c0f2437f652aca|Administration.gs:4595|画面 runManagedAutomation_|ロック競合のため未実行です。|—|—|—|—|未|未|未翻訳|
-|e47d5b48038cc3cd|Administration.gs:4601|文字列 runManagedAutomation_|再試行の上限です。|—|—|—|—|未|未|未翻訳|
-|371f514eefd5ff61|Administration.gs:4642|文字列 runManagedAutomation_|進捗がないため停止しました。|—|—|—|—|未|未|未翻訳|
-|62040684f0cc1ead|Administration.gs:4643|文字列 runManagedAutomation_|同日の再開上限です。|—|—|—|—|未|未|未翻訳|
-|0fa42fc5ff013255|Administration.gs:4645|文字列 runManagedAutomation_|再開予約に失敗しました。|—|—|—|—|未|未|未翻訳|
-|ac925ce590755261|Administration.gs:4655|文字列 runManagedAutomation_|同じ自動処理が連続して失敗しています。|—|—|—|—|未|未|未翻訳|
+|bc5f21e2e7418f19|Administration.gs:703|文字列 managedSheet_|フォーム管理|—|—|—|—|未|未|未翻訳|
+|9d2f01745bfdf4cb|Administration.gs:704|エラー managedSheet_|システム管理とフォーム管理が両方あります。自動統合はできません。内容を確認してください。|—|—|—|—|未|未|未翻訳|
+|671b541bcb243aad|Administration.gs:706|エラー managedSheet_|フォーム管理シートの構成が異なります。|—|—|—|—|未|未|未翻訳|
+|fe3fdb7918a0bd08|Administration.gs:716|エラー managedSheet_|システム管理シートの構成が異なります。既存データは変更していません。|—|—|—|—|未|未|未翻訳|
+|70fb33a8df4a320b|Administration.gs:731,747|エラー getManagedRecords_|システム管理の記録形式・IDが不正です。|—|—|—|—|未|未|未翻訳|
+|64dfd905f29d7045|Administration.gs:745|エラー getManagedRecords_|システム管理の記録を読み取れません。|—|—|—|—|未|未|未翻訳|
+|f2bad1dfe7ef1a13|Administration.gs:751|文字列 getManagedRecords_|資料が削除されたため予約確認を停止しました。|—|—|—|—|未|未|未翻訳|
+|4078afb40585b6c7|Administration.gs:752|文字列 getManagedRecords_|資料の予約が解除されたため予約確認を停止しました。|—|—|—|—|未|未|未翻訳|
+|fe890841a4c22659|Administration.gs:763|エラー assertManagedOwner_|別の運用の記録です。複製元のフォーム・投稿は操作できません。|—|—|—|—|未|未|未翻訳|
+|256e0ce713a1c76c|Administration.gs:769,1652,2678|エラー loadManagedRecord_|管理対象の記録がありません。|—|—|—|—|未|未|未翻訳|
+|14babedec5524d2e|Administration.gs:771,2679|エラー loadManagedRecord_|記録が更新されました。状態を更新してください。|—|—|—|—|未|未|未翻訳|
+|2a07e091c944f5c2|Administration.gs:784|エラー saveManagedRecord_|管理情報が大きすぎます。説明文・対象を短くしてください。|—|—|—|—|未|未|未翻訳|
+|3389429ab66f7e85|Administration.gs:791|エラー saveManagedRecord_|システム管理の記録位置が変更されました。|—|—|—|—|未|未|未翻訳|
+|6acfe897930433c2|Administration.gs:803|エラー createTemplateForm|ひな形作成の識別情報が不正です。画面を開き直してください。|—|—|—|—|未|未|未翻訳|
+|71c6cd5976d6dd7b|Administration.gs:819|エラー createTemplateForm|ひな形の作成結果を確認できません。二重作成を防ぐため停止しました。マイドライブの「turret ひな形」を確認し、作成済みなら編集URLを入力してください。|—|—|—|—|未|未|未翻訳|
+|b7d590bf7dc4a5ae|Administration.gs:822|エラー createTemplateForm|turretスプレッドシートの保存先フォルダを取得できません。Driveの配置とアクセス権を確認してください。|—|—|—|—|未|未|未翻訳|
+|b65fad5a7fb82ba4|Administration.gs:826|文字列 createTemplateForm|turret ひな形|—|—|—|—|未|未|未翻訳|
+|c484e9b6632af76d|Administration.gs:831|エラー createTemplateForm|ひな形は作成済みですが履歴を保存できませんでした。次の編集URLを入力してください：|editUrl|—|—|—|未|未|未翻訳|
+|7190dc93ac02c696|Administration.gs:851|エラー initializeTemplateForm_|ひな形の設問が変更されています。編集画面で授業日の項目を確認してください。|—|—|—|—|未|未|未翻訳|
+|1dc9e292324891af|Administration.gs:856|ヘルプ initializeTemplateForm_|回答する日ではなく、振り返りの対象となる授業の日付を入力してください。|—|—|—|—|未|未|未翻訳|
+|1be13c45d5f0425e|Administration.gs:861|エラー initializeTemplateForm_|ひな形は作成済みですが初期設定が完了していません。同じ画面から再試行してください。編集URL：https://docs.google.com/forms/d/|formId|—|—|—|未|未|未翻訳|
+|1749a33e2ce04447|Administration.gs:879|エラー placeTemplateForm_|ひな形は作成済みですが、同じフォルダへの配置完了を確認できません。フォルダのアクセス権を確認し、同じ画面で再試行してください。編集URL：|editUrl|—|—|—|未|未|未翻訳|
+|1fb52b223bc995b2|Administration.gs:886|エラー getReturnCourseLink|対象クラスを確認してください。|—|—|—|—|未|未|未翻訳|
+|b480ab12d0dbfb83|Administration.gs:906|エラー formConsoleDataUnlocked_|履歴のページ番号が不正です。|—|—|—|—|未|未|未翻訳|
+|b499522c119d6a9b|Administration.gs:935|エラー getManagedPublicationStatus|確認する資料の指定が不正です。|—|—|—|—|未|未|未翻訳|
+|145c4a097ea463ac|Administration.gs:950|画面 getFormSetupProgress_|フォームを準備|—|—|—|—|未|未|未翻訳|
+|5b4e58b72f0a23fc|Administration.gs:951|画面 getFormSetupProgress_|資料を投稿|—|—|—|—|未|未|未翻訳|
+|86bc5fd693db376e|Administration.gs:953|文字列 getFormSetupProgress_|既存の回答先を登録済み|—|—|—|—|未|未|未翻訳|
+|5e2e7aac70fb6151|Administration.gs:953|文字列 getFormSetupProgress_|ひな形から作成、または既存のフォームを登録します|—|—|—|—|未|未|未翻訳|
+|46734afb0066fda8|Administration.gs:954|文字列 getFormSetupProgress_|既存フォームの共有はClassroom側で確認してください|—|—|—|—|未|未|未翻訳|
+|3cbfe71155bb9512|Administration.gs:954|文字列 getFormSetupProgress_|フォームの準備後に投稿します|—|—|—|—|未|未|未翻訳|
+|5c838567fa36433c|Administration.gs:956|文字列 getFormSetupProgress_|件のフォームが更新途中です|updating|—|—|—|未|未|未翻訳|
+|1be1e1b3b488f2a6|Administration.gs:956|文字列 getFormSetupProgress_|一覧の更新再開ボタンでフォーム・設定の更新を完了してください|—|—|—|—|未|未|未翻訳|
+|51001ed7fa47f5ea|Administration.gs:961|文字列 getFormSetupProgress_|件のフォームが準備途中です|unfinished|—|—|—|未|未|未翻訳|
+|c6453ccc074414cc|Administration.gs:961|文字列 getFormSetupProgress_|フォームと回答先を準備済み|—|—|—|—|未|未|未翻訳|
+|874f56bd48601004|Administration.gs:961|文字列 getFormSetupProgress_|回答先の登録を確認してください|—|—|—|—|未|未|未翻訳|
+|033533deb17fff21|Administration.gs:962|文字列 getFormSetupProgress_|件の資料を投稿済み|length|—|—|—|未|未|未翻訳|
+|ff62a9a6b1adeeca|Administration.gs:962|文字列 getFormSetupProgress_|件を予約済み|scheduled|—|—|—|未|未|未翻訳|
+|506b1e73ee97e8f1|Administration.gs:962|文字列 getFormSetupProgress_|・結果の照合が必要です|—|—|—|—|未|未|未翻訳|
+|6505a4b74ebc56ab|Administration.gs:969|エラー managedId_|フォーム・フォルダのURLまたはIDを確認してください。|—|—|—|—|未|未|未翻訳|
+|03f994d2726f524c|Administration.gs:974|エラー normalizeFormSetup_|作成設定がありません。|—|—|—|—|未|未|未翻訳|
+|4f433cce21dd40fe|Administration.gs:976|エラー normalizeFormSetup_|ひな形の設定画面でメールアドレスの収集が「確認済み」であることを確認し、確認欄にチェックしてください。|—|—|—|—|未|未|未翻訳|
+|e214f5fafd234ad1|Administration.gs:986|エラー normalizeFormSetup_|入力を確認してください:|key|—|—|—|未|未|未翻訳|
+|2c1594413db113b2|Administration.gs:988,1567|エラー normalizeFormSetup_|フォーム名に {class_label} を含めてください。|class_label|—|—|—|未|未|未翻訳|
+|acd03ec2a104be15|Administration.gs:992|エラー normalizeFormSetup_|列名が重複しています。|—|—|—|—|未|未|未翻訳|
+|b46f646ef66c441c|Administration.gs:995|エラー normalizeFormSetup_|学校ドメインまたは回答を許可するメールを入力してください。|—|—|—|—|未|未|未翻訳|
+|c5b3ccdacc0adf41|Administration.gs:997|エラー normalizeFormSetup_|回答者の指定が不正です。個人アカウントはメールで指定してください。|—|—|—|—|未|未|未翻訳|
+|f3b2f3193946bf36|Administration.gs:1005|エラー normalizeManagedChoices_|入力用プルダウンの選択肢は文字列または配列で指定してください。|—|—|—|—|未|未|未翻訳|
+|555522ac3beed05e|Administration.gs:1007|エラー normalizeManagedChoices_|選択肢は文字列で入力してください。|—|—|—|—|未|未|未翻訳|
+|b05111251a17d73d|Administration.gs:1009|エラー normalizeManagedChoices_|選択肢は30個以内・各150文字以内にしてください。|—|—|—|—|未|未|未翻訳|
+|23755a06cb7438a3|Administration.gs:1016|エラー publicationJob_|記録の版を確認できません。|—|—|—|—|未|未|未翻訳|
+|6b459af91a2bdc13|Administration.gs:1020|エラー publicationJob_|新規投稿できません。投稿状態を確認してください。|—|—|—|—|未|未|未翻訳|
+|d5045d95c66c38da|Administration.gs:1023|エラー publicationJob_|日時の項目が不正です。|—|—|—|—|未|未|未翻訳|
+|5a3736f12c7c271c|Administration.gs:1026|エラー publicationJob_|公開済みの日時変更はできません。予約取消は個別操作で実行してください。|—|—|—|—|未|未|未翻訳|
+|c44722b1f46ae303|Administration.gs:1048|エラー publicationBatch_|対象クラスの件数・重複を確認してください。|—|—|—|—|未|未|未翻訳|
+|415bd0bc686ca1a1|Administration.gs:1080|エラー runPublicationEdits|確認内容が変わりました。再確認してください。|—|—|—|—|未|未|未翻訳|
+|e69927183c9f5031|Administration.gs:1081|エラー runPublicationEdits|フォームのメール収集が「確認済み」であることを確認してください。|—|—|—|—|未|未|未翻訳|
+|ffefc2d1cdbf48a0|Administration.gs:1099|エラー normalizeManagedColumns_|追加列は50列以内の配列で指定してください。|—|—|—|—|未|未|未翻訳|
+|1b098cbf9db0466d|Administration.gs:1101|エラー normalizeManagedColumns_|追加列の名前を1〜150文字で入力してください。|—|—|—|—|未|未|未翻訳|
+|035e111f7d52f7b4|Administration.gs:1118|エラー managedSourceConfig_|既存の列設定と一致しません:|pair|—|—|—|未|未|未翻訳|
+|780c33950afb63fe|Administration.gs:1118|文字列 managedSourceConfig_|。「列と項目」で確認してください。|—|—|—|—|未|未|未翻訳|
+|c5cd765be198e4e5|Administration.gs:1121|文字列 managedSourceConfig_|返信本文|—|—|—|—|未|未|未翻訳|
+|87b4f15e7f4be9d5|Administration.gs:1207,1624,1756|エラー validateResponderAccess_|フォームのメール収集を有効にしてください。|—|—|—|—|未|未|未翻訳|
+|1a78cd7e3912d989|Administration.gs:1212|エラー validateResponderAccess_|指定外または確認できない回答者権限があります。回答範囲を確認してください。|—|—|—|—|未|未|未翻訳|
+|713f59fe2e2703fa|Administration.gs:1215|エラー validateResponderAccess_|対象クラスの生徒全員に回答権限がありません。生徒一覧と回答範囲を確認してください。|—|—|—|—|未|未|未翻訳|
+|f817e6c67d6d7b12|Administration.gs:1223|エラー managedRoster_|生徒一覧を取得してください。|—|—|—|—|未|未|未翻訳|
+|e98637a88050d211|Administration.gs:1225,2068,2068,2103,2103,3283,3458|文字列 managedRoster_|除外(1)|—|—|—|—|未|未|未翻訳|
+|3c8e16a7607f1734|Administration.gs:1236,1975|エラー previewFormSetupUnlocked_|設定が更新されました。状態を更新してください。|—|—|—|—|未|未|未翻訳|
+|d58279e89a72fb73|Administration.gs:1241|エラー previewFormSetupUnlocked_|列の設定が途中です。列の設定を再開してください。|—|—|—|—|未|未|未翻訳|
+|54373fc3bec92ec0|Administration.gs:1249|エラー previewFormSetupUnlocked_|ひな形を新しい公開方式のフォームへ更新してください。|—|—|—|—|未|未|未翻訳|
+|e41c15fc4ac64d13|Administration.gs:1250|エラー previewFormSetupUnlocked_|ひな形のメール収集を有効にしてください。|—|—|—|—|未|未|未翻訳|
+|17d151b2b241eb20|Administration.gs:1256|エラー previewFormSetupUnlocked_|回答タブ名が重複または不正です:|sheetName|—|—|—|未|未|未翻訳|
+|d8aec3344017359a|Administration.gs:1261|エラー previewFormSetupUnlocked_|回答タブ名が別の作成記録と重複しています:|sheetName|—|—|—|未|未|未翻訳|
+|a83ac941ee26c62a|Administration.gs:1266|エラー previewFormSetupUnlocked_|回答タブ名が重複または作成記録と一致しません:|sheetName|—|—|—|未|未|未翻訳|
+|9c29775c57c565e8|Administration.gs:1274|文字列 previewFormSetupUnlocked_|の作成・投稿結果を一覧から照合してください。|className|—|—|—|未|未|未翻訳|
+|3e6b9f088266bcfd|Administration.gs:1279|文字列 previewFormSetupUnlocked_|の生徒一覧を取得してください。|className|—|—|—|未|未|未翻訳|
+|0249b237dbbb8e76|Administration.gs:1282|文字列 previewFormSetupUnlocked_|の生徒を回答許可の範囲に含めてください。|className|—|—|—|未|未|未翻訳|
+|7e23b1d6ce00fbaf|Administration.gs:1300|エラー beginFormSetup|プレビュー後に設定が更新されました。再確認してください。|—|—|—|—|未|未|未翻訳|
+|56a633bfadc3f20b|Administration.gs:1308|エラー beginFormSetup|管理対象の記録がありません。作成内容を再確認してください。|—|—|—|—|未|未|未翻訳|
+|922dfcb8206251f5|Administration.gs:1341|エラー managedAnswerSheet_|登録済み回答タブが見つかりません。|—|—|—|—|未|未|未翻訳|
+|227b7bf123ef69d1|Administration.gs:1369|エラー prepareFormTarget|フォーム作成結果が未確認です。Driveを確認し、作成済みフォームIDを照合してください。|—|—|—|—|未|未|未翻訳|
+|f01b38f98ed4b943|Administration.gs:1374|エラー prepareFormTarget|作成したフォームIDを確認できません。作成結果の照合が必要です。|—|—|—|—|未|未|未翻訳|
+|ce584d60f61c257b|Administration.gs:1378|エラー prepareFormTarget|フォームの公開方式を確認してください。|—|—|—|—|未|未|未翻訳|
+|856441b8c840057b|Administration.gs:1388|エラー prepareFormTarget|回答先が別のスプシです。フォームの設定を確認してください。|—|—|—|—|未|未|未翻訳|
+|f06c5bb860044514|Administration.gs:1396|文字列 prepareFormTarget|回答タブの生成待ちです。「準備を続ける」で再確認してください。|—|—|—|—|未|未|未翻訳|
+|f5ff76bb5d7a7a54|Administration.gs:1399|エラー prepareFormTarget|同名の回答タブがあります。|—|—|—|—|未|未|未翻訳|
+|ed2ffc03a4801d08|Administration.gs:1402|エラー prepareFormTarget|回答タブにメール列「|emailHeader|—|—|—|未|未|未翻訳|
+|ec9d75d061860fc5|Administration.gs:1402|文字列 prepareFormTarget|」がありません。列名を確認してください。|emailHeader|—|—|—|未|未|未翻訳|
+|7faa9fea38b8fcf4|Administration.gs:1403|エラー prepareFormTarget|フォームの質問見出しが重複しています。|—|—|—|—|未|未|未翻訳|
+|df0db2c1c85614f2|Administration.gs:1409|エラー prepareFormTarget|追加列と質問名が重複しています。|—|—|—|—|未|未|未翻訳|
+|ec830c0f4ebf2cad|Administration.gs:1412|エラー prepareFormTarget|準備中にフォームの質問列が変更されました。回答タブを確認してください。|—|—|—|—|未|未|未翻訳|
+|01180ad60529da70|Administration.gs:1415|エラー prepareFormTarget|追加列の配置が変わっています。|—|—|—|—|未|未|未翻訳|
+|ecfdb34de92f2b92|Administration.gs:1441|エラー managedFormCopyMatches_|作成結果の検索が未完了、または複数のフォームが見つかりました。一意に確認できないため再作成しません。Driveを確認してから再度照合してください。|—|—|—|—|未|未|未翻訳|
+|8ad987681db1ff3f|Administration.gs:1442|エラー managedFormCopyMatches_|保存済みのフォームIDがあります。再作成せず、Driveのフォームを確認してください。|—|—|—|—|未|未|未翻訳|
+|3c734a405d1a19bd|Administration.gs:1449|エラー reconcileManagedForm|フォームの作成記録ではありません。|—|—|—|—|未|未|未翻訳|
+|ba254be3a48be282|Administration.gs:1451|エラー reconcileManagedForm|先に作成結果を照合し、最新の状態で再作成を確認してください。|—|—|—|—|未|未|未翻訳|
+|4dc68d846244136e|Administration.gs:1459|文字列 reconcileManagedForm|作成済みフォームが見つかりません。少し待って再度照合してください。保存先フォルダにもフォームがなく、前回の実行が終了している場合は「このフォームだけ再作成」を選んでください。|—|—|—|—|未|未|未翻訳|
+|f9b4f05fd2bb316e|Administration.gs:1473|文字列 registerManagedSource_|turret作成|—|—|—|—|未|未|未翻訳|
+|5aaf0bdfd741bc02|Administration.gs:1480,1562|エラー managedTopicName_|トピックの入力を確認してください。|—|—|—|—|未|未|未翻訳|
+|9528be3ca0538f6f|Administration.gs:1482|エラー managedTopicName_|トピック名は100文字以内で指定してください。|—|—|—|—|未|未|未翻訳|
+|4ca6ecdbbac45b8e|Administration.gs:1495|エラー managedMaterialTopics_|トピック一覧を確認できません。再読み込みしてください。|—|—|—|—|未|未|未翻訳|
+|7c69594b17a5f5e0|Administration.gs:1497|エラー managedMaterialTopics_|トピック一覧の形式を確認できません。|—|—|—|—|未|未|未翻訳|
+|a42604dbcff6b478|Administration.gs:1499|エラー managedMaterialTopics_|トピック名またはIDが重複しています。Classroomで一意にしてから再確認してください。|—|—|—|—|未|未|未翻訳|
+|d574067d60ee2e2d|Administration.gs:1503|エラー managedMaterialTopics_|トピック一覧の続きが不正です。再読み込みしてください。|—|—|—|—|未|未|未翻訳|
+|fe751d6801e58767|Administration.gs:1512,3151,3175,3177,3177,3662|文字列 getManagedMaterialTopics|クラス一覧|—|—|—|—|未|未|未翻訳|
+|0344e25ef10cc635|Administration.gs:1513,1516|エラー getManagedMaterialTopics|先に対象クラスを選択してください。|—|—|—|—|未|未|未翻訳|
+|b752147bb8a5cb95|Administration.gs:1540|エラー resolveManagedSettingsTopic_|トピックが更新されています。Classroomのトピックを確認してください。|—|—|—|—|未|未|未翻訳|
+|54d5f9618908455f|Administration.gs:1545|エラー resolveManagedSettingsTopic_|選択したトピックが見つかりません。Classroomのトピックを確認してください。|—|—|—|—|未|未|未翻訳|
+|ff0df1655f2196da|Administration.gs:1546|エラー resolveManagedSettingsTopic_|トピック作成の確認が必要です。|—|—|—|—|未|未|未翻訳|
+|4dc6490415ee392c|Administration.gs:1547|エラー resolveManagedSettingsTopic_|トピックの作成結果が未確認です。Classroomで同名トピックを確認し、設定の更新を再開してください。自動では再作成しません。|—|—|—|—|未|未|未翻訳|
+|c48348dcc0c15581|Administration.gs:1550|エラー resolveManagedSettingsTopic_|作成したトピックを確認できません。設定の更新を再開して結果を照合してください。|—|—|—|—|未|未|未翻訳|
+|48be64d750dc486c|Administration.gs:1557|エラー managedSettingsPlan_|変更する設定がありません。|—|—|—|—|未|未|未翻訳|
+|d497949b65b9d58b|Administration.gs:1559|エラー managedSettingsPlan_|変更できない設定が含まれています。|—|—|—|—|未|未|未翻訳|
+|be964f38f2050029|Administration.gs:1560|エラー managedSettingsPlan_|トピックの変更指定を確認してください。|—|—|—|—|未|未|未翻訳|
+|e260d1f0191dff8e|Administration.gs:1564,1564,1637,1637|文字列 managedSettingsPlan_|（空欄）|—|—|—|—|未|未|未翻訳|
+|c2a890baeec9807c|Administration.gs:1566|エラー managedSettingsPlan_|入力を確認してください：|k|—|—|—|未|未|未翻訳|
+|f1bb6482bf01ac81|Administration.gs:1572|文字列 managedSettingsPlan_|フォーム名|—|—|—|—|未|未|未翻訳|
+|21c4d21ca4cd9124|Administration.gs:1572|文字列 managedSettingsPlan_|資料タイトル|—|—|—|—|未|未|未翻訳|
+|21917938b4c0b5bc|Administration.gs:1572|文字列 managedSettingsPlan_|資料の本文|—|—|—|—|未|未|未翻訳|
+|9bf205399c8c6509|Administration.gs:1572|文字列 managedSettingsPlan_|トピック|—|—|—|—|未|未|未翻訳|
+|47fd2fff67d1dcd8|Administration.gs:1576|エラー managedSettingsPlan_|クラスの表記を確認してください。|—|—|—|—|未|未|未翻訳|
+|e5c5f01326da12e7|Administration.gs:1578|文字列 managedSettingsPlan_|クラスの表記|—|—|—|—|未|未|未翻訳|
+|10c86e8eae5df00d|Administration.gs:1584|エラー managedSettingsPlan_|展開後のタイトルを確認してください。|—|—|—|—|未|未|未翻訳|
+|522df89bafcc8cff|Administration.gs:1588|エラー managedSettingsPlan_|回答者の指定が不正です。学校ドメインまたは個別メールを指定してください。|—|—|—|—|未|未|未翻訳|
+|0346506b938d562f|Administration.gs:1589|文字列 managedSettingsPlan_|回答許可ドメイン|—|—|—|—|未|未|未翻訳|
+|3b604621d619be3e|Administration.gs:1589|文字列 managedSettingsPlan_|回答許可メール|—|—|—|—|未|未|未翻訳|
+|ad570077e6455a4a|Administration.gs:1604|エラー assertManagedSettingsEditable_|フォームの準備と投稿結果の照合を完了してください。|—|—|—|—|未|未|未翻訳|
+|4f0ea8dab48ee9af|Administration.gs:1605|エラー assertManagedSettingsEditable_|更新が途中です。フォーム・列・設定の更新を再開して完了してください。|—|—|—|—|未|未|未翻訳|
+|c1c8e85149e702b5|Administration.gs:1610|エラー managedSettingsAccess_|対象クラスの生徒全員を回答許可の範囲に含めてください。|—|—|—|—|未|未|未翻訳|
+|1bd815fc4a85d36c|Administration.gs:1627|エラー managedSettingsSnapshot_|回答者権限を安全に変更できません。フォーム画面で権限を確認してください。|—|—|—|—|未|未|未翻訳|
+|37201ef4f06e37dd|Administration.gs:1632,1767|エラー managedSettingsSnapshot_|資料の投稿状態を確認してください。|—|—|—|—|未|未|未翻訳|
+|00a3deacdf9bec37|Administration.gs:1637|文字列 managedSettingsSnapshot_|Classroom の資料タイトル|—|—|—|—|未|未|未翻訳|
+|0b7ec073ee382137|Administration.gs:1637|文字列 managedSettingsSnapshot_|Classroom の資料本文|—|—|—|—|未|未|未翻訳|
+|9939fcaabcbaeb86|Administration.gs:1642|文字列 managedSettingsSnapshot_|トピック：Classroom トピックID|topicId|—|—|—|未|未|未翻訳|
+|3aab14fd2e7035f3|Administration.gs:1642|文字列 managedSettingsSnapshot_|→ （空欄）|topicId|—|—|—|未|未|未翻訳|
+|5824f440038d7188|Administration.gs:1649|エラー previewManagedFormSettings|対象フォームを1〜100件選択してください。|—|—|—|—|未|未|未翻訳|
+|7ba6ad7d32eee258|Administration.gs:1653|エラー previewManagedFormSettings|記録が更新されました。編集を開き直してください。|—|—|—|—|未|未|未翻訳|
+|e08551745c9b5c2f|Administration.gs:1657,1691|エラー previewManagedFormSettings|共通文面は投稿設定の保存と同時に登録してください。|—|—|—|—|未|未|未翻訳|
+|cc0e93025311e9c9|Administration.gs:1668|エラー assertManagedMaterialSettingsPatch_|投稿設定では投稿タイトル・投稿文・トピックだけを保存してください。|—|—|—|—|未|未|未翻訳|
+|3b3ae256c49b0fd1|Administration.gs:1672|エラー runManagedMaterialSettingsBatch|一括登録の対象を1〜10件指定してください。|—|—|—|—|未|未|未翻訳|
+|1153084a5031128f|Administration.gs:1675|エラー runManagedMaterialSettingsBatch|一括登録の対象または確認内容が不正です。|—|—|—|—|未|未|未翻訳|
+|b9ce081548374e65|Administration.gs:1702|エラー runManagedFormSettings|確認後に設定・フォーム・資料・トピックが更新されました。再確認してください。|—|—|—|—|未|未|未翻訳|
+|e416c2f962d5ed87|Administration.gs:1703|エラー runManagedFormSettings|不足するトピックを作成する確認が必要です。|—|—|—|—|未|未|未翻訳|
+|23e726984cbd002e|Administration.gs:1748|エラー resumeManagedFormSettingsUnlocked_|更新途中に手動変更されています。元の値または確認した値へ戻してから設定の更新を再開してください。|—|—|—|—|未|未|未翻訳|
+|3d11d2d43ea2167a|Administration.gs:1760|エラー resumeManagedFormSettingsUnlocked_|更新途中に回答者権限が変更されています。フォーム画面で確認してください。|—|—|—|—|未|未|未翻訳|
+|9a72cf250b806a74|Administration.gs:1805|エラー assertNoPendingColumns_|列の設定が途中です。「列の設定」で再開してください。|—|—|—|—|未|未|未翻訳|
+|c11e76c31b44525c|Administration.gs:1829|エラー saveCommonColumns_|設定が変更されました。再読み込みしてください。|—|—|—|—|未|未|未翻訳|
+|888c3e3f85899398|Administration.gs:1833|エラー saveCommonColumns_|turretで作成した回答タブがありません。手動接続の回答シートにはスプレッドシートで列を追加してください。|—|—|—|—|未|未|未翻訳|
+|eccbf2fd2d6b369a|Administration.gs:1834|エラー saveCommonColumns_|回答列が変更されました。列名候補を再取得してください。|—|—|—|—|未|未|未翻訳|
+|f4226d74cf5b780c|Administration.gs:1836|エラー saveCommonColumns_|新しい列名が不正です。|—|—|—|—|未|未|未翻訳|
+|290e6a28f4a9f629|Administration.gs:1838|エラー saveCommonColumns_|回答シートの列名が重複しています。|—|—|—|—|未|未|未翻訳|
+|cabadf94e137958c|Administration.gs:1839|エラー saveCommonColumns_|採点済み判定に使う列を取り込み項目にも登録してください。|—|—|—|—|未|未|未翻訳|
+|e9f30570649a0171|Administration.gs:1840|エラー saveCommonColumns_|評価変換表を設定してください。|—|—|—|—|未|未|未翻訳|
+|d6264f271c975d9d|Administration.gs:1842|エラー saveCommonColumns_|作成候補の列を登録してください：|h|—|—|—|未|未|未翻訳|
+|91321a980140ab3e|Administration.gs:1844|エラー saveCommonColumns_|既存列・質問列・システム列と重複しています：|h|—|—|—|未|未|未翻訳|
+|ca6e83ddfc202112|Administration.gs:1859|エラー resumeCommonColumns|列設定の記録が更新されました。状態を更新してください。|—|—|—|—|未|未|未翻訳|
+|4956e7c9cea095cf|Administration.gs:1869|エラー finishCommonColumns_|列設定の途中で管理設定が変更されました。以前の設定を確認してください。|—|—|—|—|未|未|未翻訳|
+|23816f5de6ba9f38|Administration.gs:1871|エラー finishCommonColumns_|設定データが大きすぎます。取り込み項目を減らしてください。|—|—|—|—|未|未|未翻訳|
+|aa7984de441c6f39|Administration.gs:1880|エラー finishCommonColumns_|送信履歴がある列は削除・改名できません。既存の送信シートの列名を確認してください。|—|—|—|—|未|未|未翻訳|
+|00982a05dba4bb70|Administration.gs:1885|エラー finishCommonColumns_|準備または投稿確認が途中の回答タブがあります。「フォームを準備」「資料を投稿」で状態を確認してください。|—|—|—|—|未|未|未翻訳|
+|c3c11551671c2581|Administration.gs:1889|文字列 finishCommonColumns_|の更新を再開してください。|sheetName|—|—|—|未|未|未翻訳|
+|55ba5f9e2a0b61a2|Administration.gs:1890|エラー finishCommonColumns_|回答タブが重複しています。|—|—|—|—|未|未|未翻訳|
+|afe5f0305920731f|Administration.gs:1892|エラー finishCommonColumns_|送信状態列が設定と一致しません。|—|—|—|—|未|未|未翻訳|
+|2a5075404ad03ca0|Administration.gs:1896|文字列 finishCommonColumns_|の列がありません：|sheetName, join|—|—|—|未|未|未翻訳|
+|5e91cb5f3c638ba5|Administration.gs:1896|文字列 finishCommonColumns_|。既存の質問を選ぶか「新規作成」で追加してください。|—|—|—|—|未|未|未翻訳|
+|e060eacac8ce11ad|Administration.gs:1897|文字列 finishCommonColumns_|の質問列が変更されました。|sheetName|—|—|—|未|未|未翻訳|
+|226aa1d311e719af|Administration.gs:1902|文字列 finishCommonColumns_|の管理情報が大きすぎます。追加列を減らしてください。|sheetName|—|—|—|未|未|未翻訳|
+|cb14a177b1c13921|Administration.gs:1911|エラー finishCommonColumns_|対象フォームまたは質問列が変更されました。元の構成を確認してください。|—|—|—|—|未|未|未翻訳|
+|3b7674a9885adc86|Administration.gs:1920|エラー finishCommonColumns_|保存中に回答列が変更されました。|—|—|—|—|未|未|未翻訳|
+|1d5b6590a91c6246|Administration.gs:1936|エラー finishCommonColumns_|列の設定が途中です。「列の設定を再開」で続けてください。|String|—|—|—|未|未|未翻訳|
+|658c5d788b40fe17|Administration.gs:1958,2425|エラー responseColumnsContext_|設定の更新を再開して完了してください。|—|—|—|—|未|未|未翻訳|
+|e329855924a1bcc3|Administration.gs:1959|エラー responseColumnsContext_|フォーム更新を完了してから列を設定してください。|—|—|—|—|未|未|未翻訳|
+|42a08dff9cf30d1e|Administration.gs:1966|エラー validateResponseColumns_|名前・送信状態などの必要な列を確認してください。|—|—|—|—|未|未|未翻訳|
+|f6acadd9b5b0495b|Administration.gs:1968|エラー validateResponseColumns_|追加する列名が重複しています。|—|—|—|—|未|未|未翻訳|
+|1f00ad4f6e7de94f|Administration.gs:1969|エラー validateResponseColumns_|システム列やフォームの質問列は追加列に指定できません。|—|—|—|—|未|未|未翻訳|
+|2eda93eefc897ae3|Administration.gs:1976|エラー previewResponseColumnsUnlocked_|対象の回答タブを1〜100件選択してください。|—|—|—|—|未|未|未翻訳|
+|2376e89d024cd278|Administration.gs:1978|エラー previewResponseColumnsUnlocked_|列名のみの設定は真偽値で指定してください。|—|—|—|—|未|未|未翻訳|
+|ad336f793f346e0b|Administration.gs:1979|エラー previewResponseColumnsUnlocked_|列名のみの設定では入力用の選択肢は指定できません。|—|—|—|—|未|未|未翻訳|
+|45b9df7ccf482c66|Administration.gs:1980|エラー previewResponseColumnsUnlocked_|追加する列を入力してください。|—|—|—|—|未|未|未翻訳|
+|6c5984a0fe94a5e1|Administration.gs:1983|エラー previewResponseColumnsUnlocked_|列の設定が途中です。「列の設定を再開」を実行してください。|—|—|—|—|未|未|未翻訳|
+|7087e61e2fa35822|Administration.gs:1998|エラー applyResponseColumns|確認後に回答列や設定が変更されました。再確認してください。|—|—|—|—|未|未|未翻訳|
+|c2976d8f58c63a05|Administration.gs:2028|エラー finishResponseColumns_|列の設定中に回答列が変更されました。見出しを確認してください。|—|—|—|—|未|未|未翻訳|
+|74be7adacffa22d4|Administration.gs:2056|エラー finishResponseColumns_|追加列の保存結果を確認できません。列の設定を再開してください。|—|—|—|—|未|未|未翻訳|
+|5d88325caa33569f|Administration.gs:2082|エラー managedNameColumns_|名前の自動表示に必要な列が不足または重複しています:|header|—|—|—|未|未|未翻訳|
+|4babf2f7a85f7abb|Administration.gs:2084|エラー managedNameColumns_|メール列と名前列は別の列を指定してください。|—|—|—|—|未|未|未翻訳|
+|1c86be27b708431d|Administration.gs:2104|エラー installManagedNameFormula_|生徒一覧の列が不足または重複しています:|header|—|—|—|未|未|未翻訳|
+|e6a88f72618761a1|Administration.gs:2127|エラー installManagedNameFormula_|名前列の|slice|—|—|—|未|未|未翻訳|
+|7ac47c46cc390666|Administration.gs:2127|文字列 installManagedNameFormula_|行に、独自の数式または名簿と異なる名前があります。既存の内容は変更していません。必要な名前を生徒一覧へ反映し、独自数式は別の場所へ保管してから再実行してください。|—|—|—|—|未|未|未翻訳|
+|4754d7fbae82b719|Administration.gs:2136|エラー installManagedNameFormula_|名前の自動表示の設定と復旧を確認できません。回答タブの名前列を確認してください。|—|—|—|—|未|未|未翻訳|
+|b33f7ba403808c97|Administration.gs:2138|エラー installManagedNameFormula_|名前の自動表示を設定できませんでした。名前列の数式・テーブル設定を確認してください。|—|—|—|—|未|未|未翻訳|
+|0f1090661621848a|Administration.gs:2145|エラー refreshManagedNames|フォーム・列・設定の更新を完了してから名前の自動表示を設定してください。|—|—|—|—|未|未|未翻訳|
+|3e8aa7b89e624048|Administration.gs:2167|エラー captureManagedFormSync_|複製中にひな形が変更されました。質問の対応を確認してください。|—|—|—|—|未|未|未翻訳|
+|24013d424436bb63|Administration.gs:2170,2173|エラー captureManagedFormSync_|複製した質問の対応を確認できません。|—|—|—|—|未|未|未翻訳|
+|fdd43fe03608790a|Administration.gs:2177|エラー captureManagedFormSync_|回答列の反映待ちです。「準備を続ける」で再確認してください:|header|—|—|—|未|未|未翻訳|
+|b00610128219c7ea|Administration.gs:2197|エラー managedItemKind_|未対応のフォーム項目です。|—|—|—|—|未|未|未翻訳|
+|b2b732554b4df8a1|Administration.gs:2242|エラー managedUniqueHeaders_|回答列の見出しが空欄または重複しています。列名を確認してください。|—|—|—|—|未|未|未翻訳|
+|a13b338325b88c72|Administration.gs:2254|エラー buildManagedFormUpdate_|既存の回答列を確認できません:|header|—|—|—|未|未|未翻訳|
+|bb3f9fe9acd97e4d|Administration.gs:2259|エラー buildManagedFormUpdate_|管理用の回答列がありません:|h|—|—|—|未|未|未翻訳|
+|aa1e9790622081fe|Administration.gs:2262|エラー buildManagedFormUpdate_|ひな形の質問IDを取得できません。|—|—|—|—|未|未|未翻訳|
+|fa3d085dcfcb2043|Administration.gs:2263|エラー buildManagedFormUpdate_|未対応の質問種類があります。動画・ファイルアップロードなどを含むフォームはフォーム画面で編集してください。|—|—|—|—|未|未|未翻訳|
+|ddd2bdbc6b2dbcb9|Administration.gs:2269|エラー buildManagedFormUpdate_|ひな形と配付先の質問の対応が重複しています。|—|—|—|—|未|未|未翻訳|
+|a8485fc738e343a4|Administration.gs:2272|エラー buildManagedFormUpdate_|質問の対応が重複しています。|—|—|—|—|未|未|未翻訳|
+|2207d30aacaef29e|Administration.gs:2273|エラー buildManagedFormUpdate_|質問の種類を変更する場合は、ひな形で別の質問として追加してください:|title|—|—|—|未|未|未翻訳|
+|0540ff5f3dad9a24|Administration.gs:2274|エラー buildManagedFormUpdate_|画像の追加・差し替えは自動更新の対象外です。各フォームの画面で設定してください。初回複製では画像も引き継ぎます。|—|—|—|—|未|未|未翻訳|
+|51bfb8def4ab669e|Administration.gs:2278,2290|エラー buildManagedFormUpdate_|追加する質問のIDが配付先と衝突しています。|—|—|—|—|未|未|未翻訳|
+|82e1a1779fd8e495|Administration.gs:2293|文字列 buildManagedFormUpdate_|追加:|—|—|—|—|未|未|未翻訳|
+|932c78bdd7d282c4|Administration.gs:2293,2294,2334|文字列 buildManagedFormUpdate_|説明・セクション|—|—|—|—|未|未|未翻訳|
+|dda07eb1ff1ddea1|Administration.gs:2294|文字列 buildManagedFormUpdate_|変更:|—|—|—|—|未|未|未翻訳|
+|9035931952a7a526|Administration.gs:2301,2307|エラー buildManagedFormUpdate_|分岐先のセクションがありません。|—|—|—|—|未|未|未翻訳|
+|94db6e4a4dcc671a|Administration.gs:2314|エラー buildManagedFormUpdate_|質問IDが重複しています。|—|—|—|—|未|未|未翻訳|
+|8369eaf977fd8f3e|Administration.gs:2319|エラー buildManagedFormUpdate_|質問名が既存の回答列・管理列と衝突しています:|header|—|—|—|未|未|未翻訳|
+|c87e2f57ce48e06e|Administration.gs:2334|文字列 buildManagedFormUpdate_|削除:|—|—|—|—|未|未|未翻訳|
+|2674880986921173|Administration.gs:2347|文字列 buildManagedFormUpdate_|フォームの説明文を変更|—|—|—|—|未|未|未翻訳|
+|aceb152fa4e7fcfb|Administration.gs:2372|エラー arrangeManagedFormColumns_|回答列の反映待ちです。「更新を再開」で再確認してください。|—|—|—|—|未|未|未翻訳|
+|e83b4b8cdac559a5|Administration.gs:2373|エラー arrangeManagedFormColumns_|更新中に回答列が変更されました。列名を確認してください。|—|—|—|—|未|未|未翻訳|
+|5f6b66489f1564cb|Administration.gs:2393|エラー arrangeManagedFormColumns_|並べ替え対象の回答列がありません:|header|—|—|—|未|未|未翻訳|
+|7e604f343b5cdd54|Administration.gs:2400|エラー arrangeManagedFormColumns_|回答列の並べ替え結果を確認できません。「更新を再開」で再確認してください。|—|—|—|—|未|未|未翻訳|
+|6723383ef9e3f88b|Administration.gs:2407|エラー assertNoManagedFormUpdate_|回答列の設定が途中です。「列の設定」の「列の設定を再開」を完了してから処理してください。|—|—|—|—|未|未|未翻訳|
+|bd4447c1d0c56483|Administration.gs:2408|エラー assertNoManagedFormUpdate_|フォームの更新が途中です。「資料を投稿」の「更新を再開」を完了してから処理してください。|—|—|—|—|未|未|未翻訳|
+|c53a018e78445123|Administration.gs:2413|エラー managedUpdateContext_|フォームの準備・投稿結果の確認を完了してください。|—|—|—|—|未|未|未翻訳|
+|68d58d3b82c3d58c|Administration.gs:2415|エラー managedUpdateContext_|フォームと回答先の対応が変更されています。|—|—|—|—|未|未|未翻訳|
+|74dc02fc2f0b878a|Administration.gs:2427|エラー previewManagedFormUpdateUnlocked_|回答列の設定を再開し、完了してからフォームを更新してください。|—|—|—|—|未|未|未翻訳|
+|51ebef37966fe719|Administration.gs:2428|エラー previewManagedFormUpdateUnlocked_|フォームの更新が途中です。「更新を再開」を実行してください。|—|—|—|—|未|未|未翻訳|
+|3fdf8ccc049c6a30|Administration.gs:2430|エラー previewManagedFormUpdateUnlocked_|フォームの更新版を確認できません。|—|—|—|—|未|未|未翻訳|
+|621937faa15b161c|Administration.gs:2431|エラー previewManagedFormUpdateUnlocked_|配付済みフォームのメール収集を有効にしてください。|—|—|—|—|未|未|未翻訳|
+|f3ab85511623d8fa|Administration.gs:2432|エラー previewManagedFormUpdateUnlocked_|ひな形と配付先のテスト設定が異なります。採点履歴を保護するため更新を停止しました。|—|—|—|—|未|未|未翻訳|
+|488566678d6224b5|Administration.gs:2433|エラー previewManagedFormUpdateUnlocked_|テスト形式のフォームは正解・採点設定を完全に取得できないため、自動更新の対象外です。複製・配付は利用できます。|—|—|—|—|未|未|未翻訳|
+|e505cd6cb36ba47a|Administration.gs:2434|エラー previewManagedFormUpdateUnlocked_|配付先に未対応の質問種類があります。動画・ファイルアップロードなどを含むフォームはフォーム画面で編集してください。|—|—|—|—|未|未|未翻訳|
+|648559f454c4e5cd|Administration.gs:2442|文字列 previewManagedFormUpdateUnlocked_|回答の検証ルール・質問内の画像・選択肢の画像・シャッフル設定は同期対象外です。既存の設定は保持します。追加した質問では必要に応じて各フォームで設定してください。|—|—|—|—|未|未|未翻訳|
+|b73f254bef9eca0e|Administration.gs:2442|文字列 previewManagedFormUpdateUnlocked_|更新中はひな形・配付先フォーム・回答シートを手動編集しないでください。|—|—|—|—|未|未|未翻訳|
+|4c3c44ae07b419b1|Administration.gs:2468|エラー nativeNextChange_|更新対象の質問がなくなりました。フォームの外部変更を確認してください。|—|—|—|—|未|未|未翻訳|
+|8c0a04a472c952f2|Administration.gs:2501|エラー nativeApplyChange_|ひな形の画像が変更されました。元の画像に戻してから再開してください。|—|—|—|—|未|未|未翻訳|
+|acd25082b81d0121|Administration.gs:2504|エラー nativeApplyChange_|未対応の更新項目です:|key|—|—|—|未|未|未翻訳|
+|25676127425b0536|Administration.gs:2521|エラー applyNativeFormUpdate_|旧方式の更新が途中です。保存済みの更新計画を確認してください。|—|—|—|—|未|未|未翻訳|
+|193040ecb052ce0d|Administration.gs:2527,2579|エラー applyNativeFormUpdate_|フォームが更新計画と一致しません。外部での変更を確認してください。|—|—|—|—|未|未|未翻訳|
+|cdda00e9c36191b0|Administration.gs:2537|エラー applyNativeFormUpdate_|追加した質問の結果を一意に確認できません。フォームの外部変更を確認してください。|—|—|—|—|未|未|未翻訳|
+|160fd3b2aad5d90b|Administration.gs:2541|エラー applyNativeFormUpdate_|フォームの更新結果が計画と一致しません。外部での変更を確認してください。|—|—|—|—|未|未|未翻訳|
+|e9ccbd0b021358c4|Administration.gs:2545|エラー applyNativeFormUpdate_|更新を分割して保存しました。「更新を再開」で続きを反映してください。|—|—|—|—|未|未|未翻訳|
+|cd7c18c61353f306|Administration.gs:2551|エラー runManagedFormUpdate|確認後にフォーム・回答列が更新されました。変更内容を再確認してください。|—|—|—|—|未|未|未翻訳|
+|cd9e863aa20f8cfa|Administration.gs:2576|エラー resumeManagedFormUpdateUnlocked_|フォームの更新結果を確認できません。「更新を再開」で照合してください。|—|—|—|—|未|未|未翻訳|
+|bc8bcdcd88d1bc34|Administration.gs:2613|エラー managedFutureTime_|日時はタイムゾーンを含む正しい形式で指定してください。|—|—|—|—|未|未|未翻訳|
+|3b5ef8a7f633e7f7|Administration.gs:2616,2618|エラー managedFutureTime_|日時が不正です。|—|—|—|—|未|未|未翻訳|
+|2e708139833ff21c|Administration.gs:2619|エラー managedFutureTime_|未来の日時を指定してください。|—|—|—|—|未|未|未翻訳|
+|f0e69859d472a2ac|Administration.gs:2629|エラー validateIntakeWindow_|受付終了日時は資料の公開予定より後にしてください。|—|—|—|—|未|未|未翻訳|
+|525fa4fe3e9d466f|Administration.gs:2630|エラー validateIntakeWindow_|受付終了日時は受付開始より後にしてください。|—|—|—|—|未|未|未翻訳|
+|b3d8e80ded780b5c|Administration.gs:2642|エラー openManagedIntake_|フォームの受付を開始できませんでした。|—|—|—|—|未|未|未翻訳|
+|fbff36353eb60c65|Administration.gs:2658|エラー setIntakeWindow_|フォームの受付を停止できませんでした。|—|—|—|—|未|未|未翻訳|
+|840aa322f925415e|Administration.gs:2672|エラー saveManagedPublishingSettings|対象を1〜100件指定してください。|—|—|—|—|未|未|未翻訳|
+|6ecaacd96d8c3d4b|Administration.gs:2673|エラー saveManagedPublishingSettings|登録する日時の形式が不正です。|—|—|—|—|未|未|未翻訳|
+|ac0a89cd871dfcdf|Administration.gs:2676|エラー saveManagedPublishingSettings|対象の更新情報がありません。状態を更新してください。|—|—|—|—|未|未|未翻訳|
+|e7a167db845a32a0|Administration.gs:2680|エラー saveManagedPublishingSettings|フォームの準備・更新・投稿結果の確認を完了してください。|—|—|—|—|未|未|未翻訳|
+|e85745f78b05d034|Administration.gs:2686|エラー saveManagedPublishingSettings|管理情報が大きすぎます。|—|—|—|—|未|未|未翻訳|
+|1b9ea9b1afe5736d|Administration.gs:2690|エラー saveManagedPublishingSettings|日時の保存結果を確認できません。状態を更新してください。|—|—|—|—|未|未|未翻訳|
+|872000358ba14085|Administration.gs:2696|エラー applyManagedMaterialState_|資料の状態を確認できません。投稿結果を照合してください。|—|—|—|—|未|未|未翻訳|
+|2bc99f998245112b|Administration.gs:2697|エラー applyManagedMaterialState_|資料IDが一致しません。|—|—|—|—|未|未|未翻訳|
+|0d7bf15975293d4f|Administration.gs:2722|エラー previewManagedFormActionUnlocked_|記録が更新されました。最新の状態を確認してください。|—|—|—|—|未|未|未翻訳|
+|6f3399e1b27c9e73|Administration.gs:2723|エラー previewManagedFormActionUnlocked_|一括投稿できる状態ではありません。フォームの準備と投稿状態を確認してください。|—|—|—|—|未|未|未翻訳|
+|90741eb3726b9106|Administration.gs:2724|エラー previewManagedFormActionUnlocked_|設定の更新が途中です。「設定の更新を再開」を完了してください。|—|—|—|—|未|未|未翻訳|
+|dc730e14c7b3028f|Administration.gs:2725|エラー previewManagedFormActionUnlocked_|フォームの更新が途中です。「更新を再開」を完了してください。|—|—|—|—|未|未|未翻訳|
+|6ebe0fa7894f50be|Administration.gs:2727|エラー previewManagedFormActionUnlocked_|投稿状態を確認してください。|—|—|—|—|未|未|未翻訳|
+|4365dd124aaa5c64|Administration.gs:2737|エラー previewManagedFormActionUnlocked_|受付終了日時を過ぎています。終了予約を変更・取消してください。|—|—|—|—|未|未|未翻訳|
+|2fdc49727b1bae2b|Administration.gs:2740|エラー previewManagedFormActionUnlocked_|フォームの準備を完了してください。|—|—|—|—|未|未|未翻訳|
+|d7283c2fb2b7fd32|Administration.gs:2747|エラー previewManagedFormActionUnlocked_|受付終了の予約がありません。|—|—|—|—|未|未|未翻訳|
+|9fe74cd969d47465|Administration.gs:2750|エラー previewManagedFormActionUnlocked_|削除対象の投稿がありません。|—|—|—|—|未|未|未翻訳|
+|129e449e79e5d0ef|Administration.gs:2753|エラー previewManagedFormActionUnlocked_|投稿タイトルと投稿文の「設定を保存」を押してから投稿・予約してください。|—|—|—|—|未|未|未翻訳|
+|4dd218e9fa100f62|Administration.gs:2754|エラー previewManagedFormActionUnlocked_|フォームの準備が完了していません。|—|—|—|—|未|未|未翻訳|
+|9712c7c4a7e45c18|Administration.gs:2755|エラー previewManagedFormActionUnlocked_|投稿済み・予約済み、または投稿結果の確認待ちです。投稿結果を照合してください。|—|—|—|—|未|未|未翻訳|
+|efbae71bd4033b23|Administration.gs:2756|エラー previewManagedFormActionUnlocked_|予約を変更できません。公開状態・投稿結果を照合してください。|—|—|—|—|未|未|未翻訳|
+|e723b401c5d81280|Administration.gs:2757|エラー previewManagedFormActionUnlocked_|資料の予約がありません。|—|—|—|—|未|未|未翻訳|
+|e084fbb40e3cac2d|Administration.gs:2758|エラー previewManagedFormActionUnlocked_|受付終了日時を過ぎています。終了予約を変更・取消してから受付を開始してください。|—|—|—|—|未|未|未翻訳|
+|0081965d8204d265|Administration.gs:2763|エラー previewManagedFormActionUnlocked_|資料はすでに公開または削除されています。投稿結果を照合してください。|—|—|—|—|未|未|未翻訳|
+|c5f2f963329859a7|Administration.gs:2767|エラー previewManagedFormActionUnlocked_|公開予約が変わりました。投稿状態を確認してください。|—|—|—|—|未|未|未翻訳|
+|e82a6d567e4740fc|Administration.gs:2774|エラー previewManagedFormActionUnlocked_|操作が不正です。|—|—|—|—|未|未|未翻訳|
+|92b0251971e21343|Administration.gs:2778|文字列 previewManagedFormActionUnlocked_|各フォームの「設定 → 回答 → メールアドレスを収集する」が「確認済み」になっていることを確認してください。収集方式の自動判定はできません。|—|—|—|—|未|未|未翻訳|
+|4025e85aae863441|Administration.gs:2791|エラー runManagedFormAction_|確認後に内容が更新されました。再確認してください。|—|—|—|—|未|未|未翻訳|
+|9d4c7361c73c7072|Administration.gs:2792,2889|エラー runManagedFormAction_|フォームのメール収集が「確認済み」であることを確認してから実行してください。|—|—|—|—|未|未|未翻訳|
+|130211245ed53dd2|Administration.gs:2802|エラー runManagedFormAction_|記録が更新されました。状態を更新して投稿結果を照合してください。|—|—|—|—|未|未|未翻訳|
+|38392c2f9c767e23|Administration.gs:2851|エラー runManagedFormAction_|投稿IDを確認できません。Classroomの投稿結果を照合してください。|—|—|—|—|未|未|未翻訳|
+|7598325fcd2a068b|Administration.gs:2866|エラー validateManagedPostingBatch_|対象を1〜|limit|—|—|—|未|未|未翻訳|
+|dbfc277eec899015|Administration.gs:2866|文字列 validateManagedPostingBatch_|件指定してください。|limit|—|—|—|未|未|未翻訳|
+|bc2bdcc5bfa291a2|Administration.gs:2870|エラー validateManagedPostingBatch_|一括投稿の対象または操作が不正です。|—|—|—|—|未|未|未翻訳|
+|328572be0662b3ff|Administration.gs:2871|エラー validateManagedPostingBatch_|一括投稿の対象が重複しています。|—|—|—|—|未|未|未翻訳|
+|d2e7d47f1c06f610|Administration.gs:2925|エラー reconcileManagedPost|投稿結果を一意に照合できません。Classroomで確認してください。自動では再投稿しません。|—|—|—|—|未|未|未翻訳|
+|a0e47e68377a620c|Administration.gs:2931|エラー reconcileManagedPost|投稿が残っています。対象を確認して削除を再実行できます。|—|—|—|—|未|未|未翻訳|
+|4e55ca24f05861c2|Administration.gs:2943|エラー recordManagedAnnouncement_|投稿IDを取得できませんでした。|—|—|—|—|未|未|未翻訳|
+|b7c6ab32bd713fa3|Administration.gs:2945|文字列 recordManagedAnnouncement_|さんへの返却|name|—|—|—|未|未|未翻訳|
+|bb00d85e11bc1ff8|Administration.gs:2952|エラー assertWebOperator_|この管理画面はデプロイした管理者本人として開いてください。|—|—|—|—|未|未|未翻訳|
+|bf92c790bdbcd734|Administration.gs:2992|エラー createAppHtmlOutput_|採点テンプレ作成画面が見つかりません。Scoring.html を更新してください。|—|—|—|—|未|未|未翻訳|
+|322880a57d2e6e09|Administration.gs:2994|動的HTML createAppHtmlOutput_|管理画面|escapeWebLink_|—|—|—|未|未|未翻訳|
+|6a32d63cf4292a42|Administration.gs:2994|動的HTML createAppHtmlOutput_|採点画面|—|—|—|—|未|未|未翻訳|
+|40b22a42dfc68c62|Administration.gs:3000|エラー createAppHtmlOutput_|共通スタイルが見つかりません。Setting.html を更新してください。|—|—|—|—|未|未|未翻訳|
+|41f779df425cdb39|Administration.gs:3039|文字列 connectWebScreen_|採点画面|—|—|—|—|未|未|未翻訳|
+|3d673981cf6e5470|Administration.gs:3039|文字列 connectWebScreen_|採点テンプレ作成画面|—|—|—|—|未|未|未翻訳|
+|5b5077a4ff7873d7|Administration.gs:3039|文字列 connectWebScreen_|管理画面|—|—|—|—|未|未|未翻訳|
+|b07e31172bb9d515|Administration.gs:3042|エラー connectWebScreen_|接続するスプシのメニューから実行してください。|—|—|—|—|未|未|未翻訳|
+|85a81aeb990fbd4c|Administration.gs:3049|動的HTML connectWebScreen_|を別のタブで開いています。開かない場合は下のリンクを押してください。|label|—|—|—|未|未|未翻訳|
+|0748f4d1b67f2647|Administration.gs:3050|動的HTML connectWebScreen_|を開く|label|—|—|—|未|未|未翻訳|
+|4ee4072ef627752c|Administration.gs:3051|動的HTML connectWebScreen_|WebアプリのURL|escapeWebLink_|—|—|—|未|未|未翻訳|
+|5e6a69177ebd6af5|Administration.gs:3052|動的HTML connectWebScreen_|URLをコピー|—|—|—|—|未|未|未翻訳|
+|f1e81ccd4f76545f|Administration.gs:3055|動的HTML connectWebScreen_|コピーしました|—|—|—|—|未|未|未翻訳|
+|f63429de5da112cf|Administration.gs:3055|動的HTML connectWebScreen_|選択したURLを Ctrl+C / ⌘C でコピーしてください|—|—|—|—|未|未|未翻訳|
+|6b09726991f1bd25|Administration.gs:3057|動的HTML connectWebScreen_|自動で開けませんでした。下のリンクから|label|—|—|—|未|未|未翻訳|
+|0eac72eb961f130b|Administration.gs:3057,3058|動的HTML connectWebScreen_|を開いてください。|label|—|—|—|未|未|未翻訳|
+|540221545345517a|Administration.gs:3058|動的HTML connectWebScreen_|下のリンクから|label|—|—|—|未|未|未翻訳|
+|a67f0b70e59f7a96|Administration.gs:3059|動的HTML connectWebScreen_|このスプシを接続しました。公開したWeb管理画面を一度開くと、ここに正しいURLが登録されます。|—|—|—|—|未|未|未翻訳|
+|ad27b184812cdf30|Administration.gs:3060|動的HTML connectWebScreen_|Apps Scriptの「デプロイ → デプロイを管理」でWebアプリのURLを開いてください。未公開なら「新しいデプロイ → ウェブアプリ」で作成します。|—|—|—|—|未|未|未翻訳|
+|b3feab5b2b64af80|Administration.gs:3061|動的HTML connectWebScreen_|実行ユーザー：自分 ／ アクセスできるユーザー：自分のみ|—|—|—|—|未|未|未翻訳|
+|306196c4e920784d|Administration.gs:3126|エラー createWebOperation_|既存の運用に接続済みです。別の運用は別のGASプロジェクトで作成してください。|—|—|—|—|未|未|未翻訳|
+|6759685da9e6215a|Administration.gs:3130|エラー createWebOperation_|運用名を1〜100文字で入力してください。|—|—|—|—|未|未|未翻訳|
+|62cda4dfe9fb0ae3|Administration.gs:3132|エラー createWebOperation_|前回の作成結果を確認してください。Driveに作成されたスプシを確認し、重複作成を避けてください。|—|—|—|—|未|未|未翻訳|
+|aa336ebf5ac11fe9|Administration.gs:3147|エラー previewNextOperationUnlocked_|この運用は独立GASから作成されています。次期間用には別GASへ5ファイルを配置し、設定JSONを再利用してください。|—|—|—|—|未|未|未翻訳|
+|518ae040c4f85a2c|Administration.gs:3148|エラー previewNextOperationUnlocked_|新しい運用名を1〜100文字で入力してください。|—|—|—|—|未|未|未翻訳|
+|a821ab2b743c20b0|Administration.gs:3156|エラー createNextOperation|確認後に設定が更新されました。|—|—|—|—|未|未|未翻訳|
+|525845952d3e950b|Administration.gs:3159|エラー createNextOperation|複製先の初期化結果を確認してください。新しい回答を消さないよう、初期化を自動で繰り返しません。複製先: https://docs.google.com/spreadsheets/d/|copyId|—|—|—|未|未|未翻訳|
+|5f50b5aacb9ec518|Administration.gs:3160|エラー createNextOperation|複製結果をDriveで確認してください。自動では再複製しません。|—|—|—|—|未|未|未翻訳|
+|d747f2d590c01746|Administration.gs:3164|エラー createNextOperation|複製したスプシIDを確認できません。Driveで作成結果を確認してください。|—|—|—|—|未|未|未翻訳|
+|e2f63fd5b8520238|Administration.gs:3167|エラー createNextOperation|複製元は変更できません。複製先IDを確認してください。|—|—|—|—|未|未|未翻訳|
+|b43cb9df2732cc08|Administration.gs:3169|エラー createNextOperation|複製先のIDが一致しません。Driveで確認してください。|—|—|—|—|未|未|未翻訳|
+|cf1e95fd3be0d5d7|Administration.gs:3171|文字列 createNextOperation|名簿の確認|—|—|—|—|未|未|未翻訳|
+|389968f6d012bdec|Administration.gs:3178,3451,3457,3464,3563|文字列 createNextOperation|クラス名|—|—|—|—|未|未|未翻訳|
+|ff2b220279f1ab56|Administration.gs:3178|文字列 createNextOperation|同期対象(1)|—|—|—|—|未|未|未翻訳|
+|27dcbf7a32262a9b|Administration.gs:3183|文字列 createNextOperation|タブ「|name|—|—|—|未|未|未翻訳|
+|1a0bf5eb518d7a80|Administration.gs:3183|文字列 createNextOperation|」の削除|name|—|—|—|未|未|未翻訳|
+|7271ccb5d39484a4|Administration.gs:3185|エラー createNextOperation|複製先の対象タブが変更されました。|—|—|—|—|未|未|未翻訳|
+|0148c0beddf8b72d|Administration.gs:3188|文字列 createNextOperation|削除結果の確認|—|—|—|—|未|未|未翻訳|
+|b4d1f60a7c6b23e5|Administration.gs:3190|文字列 createNextOperation|完了記録の保存|—|—|—|—|未|未|未翻訳|
+|b895839ac5e7f650|Administration.gs:3195|エラー createNextOperation|次期コピーの初期化を停止しました。|stage|—|—|—|未|未|未翻訳|
+|eb82f89d00642145|Administration.gs:3195|文字列 createNextOperation|で失敗しました。複製先の名簿・残ったタブ・新回答を確認してください。|stage, url|—|—|—|未|未|未翻訳|
+|bdae1650e45e3f5a|Administration.gs:3262|文字列 getAdminConsoleDataUnlocked_|設定の復旧が必要です。自動実行を停止し、内部設定と設定JSONを確認してください。|String|—|—|—|未|未|未翻訳|
+|ad42a63341ace44b|Administration.gs:3266|文字列 getAdminConsoleDataUnlocked_|現在の設定を表示できないため、入力欄は空です。空欄を保存済み設定とみなさないでください。|—|—|—|—|未|未|未翻訳|
+|045f7110dbd7f1cb|Administration.gs:3311|文字列 getAdminConsoleDataUnlocked_|確認用|—|—|—|—|未|未|未翻訳|
+|2b122699b383f61c|Administration.gs:3321|文字列 getAdminConsoleDataUnlocked_|自動実行の情報を読み取れません。Apps Scriptのトリガー画面で状態を確認してください。|—|—|—|—|未|未|未翻訳|
+|ad32924540fa0ee5|Administration.gs:3328,3376,3571|文字列 getAdminConsoleDataUnlocked_|処理状態|—|—|—|—|未|未|未翻訳|
+|2155aa64e5888e90|Administration.gs:3328|文字列 getAdminConsoleDataUnlocked_|準備〇|—|—|—|—|未|未|未翻訳|
+|e738fa74977bf137|Administration.gs:3329,3558|文字列 getAdminConsoleDataUnlocked_|未|—|—|—|—|未|未|未翻訳|
+|c8a238dd5403ff1e|Administration.gs:3329,3330,3371,3556|文字列 getAdminConsoleDataUnlocked_|送信状態|—|—|—|—|未|未|未翻訳|
+|4ee12536b04ab6ce|Administration.gs:3334|画面 getAdminConsoleDataUnlocked_|シートの準備|—|—|—|—|未|未|未翻訳|
+|7e0d8a8963eeaf49|Administration.gs:3334|文字列 getAdminConsoleDataUnlocked_|必要なシートを作成済み|—|—|—|—|未|未|未翻訳|
+|b08b4f21053dbba5|Administration.gs:3334|文字列 getAdminConsoleDataUnlocked_|最初に管理用シートを準備します|—|—|—|—|未|未|未翻訳|
+|b8c8173a0ba3c4a6|Administration.gs:3335|画面 getAdminConsoleDataUnlocked_|クラスの選択|—|—|—|—|未|未|未翻訳|
+|6a43c38612c0366f|Administration.gs:3335|文字列 getAdminConsoleDataUnlocked_|クラスを選択中|length|—|—|—|未|未|未翻訳|
+|e8bae553aca41cbc|Administration.gs:3335|文字列 getAdminConsoleDataUnlocked_|一覧を取得し、同期対象に1を入力します|—|—|—|—|未|未|未翻訳|
+|c0181288eaa79801|Administration.gs:3336|画面 getAdminConsoleDataUnlocked_|生徒の取得|—|—|—|—|未|未|未翻訳|
+|aa2b6354c5107d98|Administration.gs:3336|文字列 getAdminConsoleDataUnlocked_|名の名簿を取得済み|length|—|—|—|未|未|未翻訳|
+|f2ac23f8ddfb61d4|Administration.gs:3336|文字列 getAdminConsoleDataUnlocked_|対象クラスの生徒一覧を取得・確認してください|—|—|—|—|未|未|未翻訳|
+|fac56ce4d598cdd3|Administration.gs:3337|画面 getAdminConsoleDataUnlocked_|回答先|—|—|—|—|未|未|未翻訳|
+|0b6aed2beeeb2690|Administration.gs:3337|文字列 getAdminConsoleDataUnlocked_|回答先を登録済みです。|—|—|—|—|未|未|未翻訳|
+|dbe409764a54dcb9|Administration.gs:3337|文字列 getAdminConsoleDataUnlocked_|「フォームを準備」で回答先を自動接続します|—|—|—|—|未|未|未翻訳|
+|57f8b1220a713bf9|Administration.gs:3338|画面 getAdminConsoleDataUnlocked_|クラスとの対応|—|—|—|—|未|未|未翻訳|
+|8f5d72017ef792f7|Administration.gs:3338|文字列 getAdminConsoleDataUnlocked_|生徒一覧を取得すると、対応表が必要か確認できます|—|—|—|—|未|未|未翻訳|
+|2e55b31425d6db12|Administration.gs:3338|文字列 getAdminConsoleDataUnlocked_|任意。同じ生徒が複数クラスにいなければ省略できます|—|—|—|—|未|未|未翻訳|
+|28203fddd083dc4c|Administration.gs:3338|文字列 getAdminConsoleDataUnlocked_|件を割り当て済み|length|—|—|—|未|未|未翻訳|
+|23419af4c2277718|Administration.gs:3338|文字列 getAdminConsoleDataUnlocked_|対応表で各フォームの送信先クラスを選んでください|—|—|—|—|未|未|未翻訳|
+|b56cb4626d7d5a90|Administration.gs:3339|画面 getAdminConsoleDataUnlocked_|列と取り込み項目|—|—|—|—|未|未|未翻訳|
+|0919f7ed6cfa8307|Administration.gs:3339|文字列 getAdminConsoleDataUnlocked_|項目を登録済み|length|—|—|—|未|未|未翻訳|
+|1d2b7869e6dff6e8|Administration.gs:3339|文字列 getAdminConsoleDataUnlocked_|フォームの列と、その用途を指定します|—|—|—|—|未|未|未翻訳|
+|26c6a42a2b6fbac2|Administration.gs:3340|画面 getAdminConsoleDataUnlocked_|返信本文|—|—|—|—|未|未|未翻訳|
+|2630ed31c521819c|Administration.gs:3340|文字列 getAdminConsoleDataUnlocked_|本文を登録済み。プレビューで内容を確認できます|—|—|—|—|未|未|未翻訳|
+|6970fa0034e15db0|Administration.gs:3340|文字列 getAdminConsoleDataUnlocked_|送る文面を作成します|—|—|—|—|未|未|未翻訳|
+|c2f1808f3973b657|Administration.gs:3341|画面 getAdminConsoleDataUnlocked_|自動実行|—|—|—|—|未|未|未翻訳|
+|6dbc11eca1e38f87|Administration.gs:3341|文字列 getAdminConsoleDataUnlocked_|管理トリガーを設定済み。自動実行画面で稼働状態を確認してください|—|—|—|—|未|未|未翻訳|
+|5390c2ba3780a693|Administration.gs:3341|文字列 getAdminConsoleDataUnlocked_|希望の時間帯を選び、確認して開始します|—|—|—|—|未|未|未翻訳|
+|0f6e8d7c66c3b4b3|Administration.gs:3346|文字列 getAdminConsoleDataUnlocked_|列の設定が途中です。列の設定を再開してください。|—|—|—|—|未|未|未翻訳|
+|949db127a43a3eab|Administration.gs:3351|文字列 getAdminConsoleDataUnlocked_|フォームを準備|—|—|—|—|未|未|未翻訳|
+|2de1bcd2d8b7616b|Administration.gs:3351|文字列 getAdminConsoleDataUnlocked_|資料を投稿|—|—|—|—|未|未|未翻訳|
+|b6ded5666ffe3130|Administration.gs:3351|文字列 getAdminConsoleDataUnlocked_|フォームの履歴を確認できません。該当手順で再取得してください。|—|—|—|—|未|未|未翻訳|
+|0a1fca098e2b247b|Administration.gs:3356|文字列 getAdminConsoleDataUnlocked_|保存済み設定の読み込みに失敗しました。内部バックアップから表示した設定と設定JSONを確認してから保存してください。|—|—|—|—|未|未|未翻訳|
+|a0e38a1de51431f9|Administration.gs:3372|文字列 buildAdminHealth_|設定の復旧が必要|—|—|—|—|未|未|未翻訳|
+|e45b272571b0a0b5|Administration.gs:3372|文字列 buildAdminHealth_|保存または読み取りに問題があります。|—|—|—|—|未|未|未翻訳|
+|29fffa265eea7198|Administration.gs:3372|文字列 buildAdminHealth_|自動実行を停止し、バックアップと設定を照合してください。READMEの設定保存の復旧手順を参照してください。|—|—|—|—|未|未|未翻訳|
+|9bb42a9ab3ab38be|Administration.gs:3373|文字列 buildAdminHealth_|投稿結果を確認する|—|—|—|—|未|未|未翻訳|
+|4a4ab7653ddb41d5|Administration.gs:3373|文字列 buildAdminHealth_|自動再送を止めている行です。|—|—|—|—|未|未|未翻訳|
+|de38a425c5e730f5|Administration.gs:3373|文字列 buildAdminHealth_|「管理」の送信記録から投稿を確認します。投稿済みなら記録だけ修正し、未投稿と確認できた場合だけ再送してください。|—|—|—|—|未|未|未翻訳|
+|4468db6a2567c678|Administration.gs:3374|文字列 buildAdminHealth_|送信できなかった行|—|—|—|—|未|未|未翻訳|
+|b11372b00b5b4bdb|Administration.gs:3374|文字列 buildAdminHealth_|宛先や権限などの確認が必要です。|—|—|—|—|未|未|未翻訳|
+|36980f1fa009d43b|Administration.gs:3374|文字列 buildAdminHealth_|エラーシートの原因を解消し、宛先・本文と未投稿を確認してから対象の送信状態を「未」に戻します。|—|—|—|—|未|未|未翻訳|
+|39246d968c2569de|Administration.gs:3376|文字列 buildAdminHealth_|旧評価データの移行で準備できなかった行|—|—|—|—|未|未|未翻訳|
+|2fa3cb44231ef996|Administration.gs:3376|文字列 buildAdminHealth_|準備×|—|—|—|—|未|未|未翻訳|
+|61a8e8d9e16ab171|Administration.gs:3377|文字列 buildAdminHealth_|生徒・対応表・本文を確認してください。|—|—|—|—|未|未|未翻訳|
+|316215acce62654a|Administration.gs:3377|文字列 buildAdminHealth_|設定診断で原因を確認し、修正後に対象の評価データの処理状態を空欄にして本文を再生成します。既存の送信行がある場合は先に照合してください。|—|—|—|—|未|未|未翻訳|
+|ee671edcdf2a8aa6|Administration.gs:3380|文字列 buildAdminHealth_|元フォームへの書き戻しの記録|—|—|—|—|未|未|未翻訳|
+|f295891f808df539|Administration.gs:3381|文字列 buildAdminHealth_|過去の失敗ログです。すでに復旧済みの場合も残ります。|—|—|—|—|未|未|未翻訳|
+|fc4d3d41d741db8d|Administration.gs:3381|文字列 buildAdminHealth_|元フォームのシート名・状態列・アクセス権を確認し、「送信データを準備」を実行すると、照合できた送信行の状態を回答タブに反映します。|—|—|—|—|未|未|未翻訳|
+|b154820153b50895|Administration.gs:3382|文字列 buildAdminHealth_|エラー履歴|—|—|—|—|未|未|未翻訳|
+|4a2c0e574d3ac04f|Administration.gs:3382|文字列 buildAdminHealth_|過去のログ件数です。現在の未解決件数とは異なります。|—|—|—|—|未|未|未翻訳|
+|629de0cd7cc43e0d|Administration.gs:3382|文字列 buildAdminHealth_|日時と対象行を照合してください。ログのクリアだけでは原因や送信状態は修復されません。|—|—|—|—|未|未|未翻訳|
+|dd976d430f238ee3|Administration.gs:3387|エラー buildAdminHealth_|履歴の形式|—|—|—|—|未|未|未翻訳|
+|45f02c7a754e0e09|Administration.gs:3396|文字列 buildAdminHealth_|定期メールは要確認|—|—|—|—|未|未|未翻訳|
+|8b0a823052831330|Administration.gs:3396|文字列 buildAdminHealth_|自動実行で宛先・時間帯と直近の結果を確認してください。|—|—|—|—|未|未|未翻訳|
+|4fe2338f29e9f7c9|Administration.gs:3398|文字列 buildAdminHealth_|直近の自動実行を確認|—|—|—|—|未|未|未翻訳|
+|14398ccf7ea736ea|Administration.gs:3399|文字列 buildAdminHealth_|処理ごとの直近の実行に失敗・要確認の記録があります。|—|—|—|—|未|未|未翻訳|
+|a506c883beaee62a|Administration.gs:3399|文字列 buildAdminHealth_|自動実行画面の実行結果とApps Scriptの実行履歴を確認し、対象行とエラーを照合してください。|—|—|—|—|未|未|未翻訳|
+|6687bbd0288c71a3|Administration.gs:3401|文字列 buildAdminHealth_|実行履歴を読み取れません|—|—|—|—|未|未|未翻訳|
+|8676061bee69c3ba|Administration.gs:3401|文字列 buildAdminHealth_|履歴の保存内容を確認できません。|—|—|—|—|未|未|未翻訳|
+|1817a61c533e940f|Administration.gs:3401|文字列 buildAdminHealth_|Apps Scriptの実行履歴から直近の処理結果を確認してください。|—|—|—|—|未|未|未翻訳|
+|c06fae919f9ecac2|Administration.gs:3410|エラー diagnoseSetup|設定が変更されました。再読込してから診断してください。|—|—|—|—|未|未|未翻訳|
+|7bbfa50c03577d09|Administration.gs:3433,3435|文字列 diagnoseSetup|の列|name|—|—|—|未|未|未翻訳|
+|3ba7c544eeec7a1e|Administration.gs:3433|文字列 diagnoseSetup|不足している列:|join|—|—|—|未|未|未翻訳|
+|0cb2a35e05744858|Administration.gs:3433|文字列 diagnoseSetup|列の設定、またはシートの見出しを確認してください。|—|—|—|—|未|未|未翻訳|
+|375243ffadd87b8b|Administration.gs:3435|文字列 diagnoseSetup|重複した列名:|join|—|—|—|未|未|未翻訳|
+|48fae7e4d5a06e07|Administration.gs:3435|文字列 diagnoseSetup|同じ名前の列を整理してください。|—|—|—|—|未|未|未翻訳|
+|1cc8063e050f2482|Administration.gs:3437|文字列 diagnoseSetup|の列順|name|—|—|—|未|未|未翻訳|
+|40427f60a5b817ba|Administration.gs:3437|文字列 diagnoseSetup|保存された設定と列の順序・数が一致しません。|—|—|—|—|未|未|未翻訳|
+|5edaa62381d6a8b0|Administration.gs:3437|文字列 diagnoseSetup|データを退避し、設定とシートの見出しを照合してください。|—|—|—|—|未|未|未翻訳|
+|10511873c68bacfc|Administration.gs:3442|文字列 diagnoseSetup|保存済み設定の読み取り|—|—|—|—|未|未|未翻訳|
+|d88bd48e9b6f19d9|Administration.gs:3442|文字列 diagnoseSetup|設定の読み取りに失敗した記録があります。|—|—|—|—|未|未|未翻訳|
+|c8ad781398e82c3c|Administration.gs:3442|文字列 diagnoseSetup|設定とバックアップを確認してから設定を保存してください。|—|—|—|—|未|未|未翻訳|
+|fb3f16d9a9391b07|Administration.gs:3445|文字列 diagnoseSetup|設定の入力|—|—|—|—|未|未|未翻訳|
+|a3268361944a4cc4|Administration.gs:3445|文字列 diagnoseSetup|設定の各手順を保存してください。|—|—|—|—|未|未|未翻訳|
+|01318c18edd77d18|Administration.gs:3448|文字列 diagnoseSetup|本文の差し込み|—|—|—|—|未|未|未翻訳|
+|5155412a32672cd4|Administration.gs:3448|文字列 diagnoseSetup|本文の候補から差し込み名を選び直してください。|—|—|—|—|未|未|未翻訳|
+|f62ac543d373b14c|Administration.gs:3451,3461|文字列 diagnoseSetup|生徒一覧|—|—|—|—|未|未|未翻訳|
+|710500a566fac569|Administration.gs:3461|文字列 diagnoseSetup|照合できる生徒がいません。|—|—|—|—|未|未|未翻訳|
+|71d55d4fe1130379|Administration.gs:3461|文字列 diagnoseSetup|クラスを選択して生徒一覧を取得してください。|—|—|—|—|未|未|未翻訳|
+|b81b6de7b2757c1e|Administration.gs:3464,3468,3551,3557|文字列 diagnoseSetup|元SS_ID|—|—|—|—|未|未|未翻訳|
+|df8a14b766013b9d|Administration.gs:3464,3468,3551,3557|文字列 diagnoseSetup|元シート名|—|—|—|—|未|未|未翻訳|
+|8fdfaea636b65138|Administration.gs:3464|文字列 diagnoseSetup|メモ|—|—|—|—|未|未|未翻訳|
+|3a2193913538ce54|Administration.gs:3464,3469|文字列 diagnoseSetup|対応表|—|—|—|—|未|未|未翻訳|
+|51b3f5cbf978d6ef|Administration.gs:3469|文字列 diagnoseSetup|同じ元シートの割り当てが重複しています。|—|—|—|—|未|未|未翻訳|
+|74acb10b481535b6|Administration.gs:3469|文字列 diagnoseSetup|対応表を1シートにつき1行に整理してください。|—|—|—|—|未|未|未翻訳|
+|7416173bd54f8a76|Administration.gs:3478|文字列 diagnoseSetup|旧評価データ|—|—|—|—|未|未|未翻訳|
+|66198f22fee3700b|Administration.gs:3482|文字列 diagnoseSetup|旧評価データの項目列|—|—|—|—|未|未|未翻訳|
+|5170a4bd6f87c25d|Administration.gs:3482|文字列 diagnoseSetup|旧項目の列対応を確認し、移行を完了してから項目を変更してください。|—|—|—|—|未|未|未翻訳|
+|0ac2fc15782572ee|Administration.gs:3488,3558,3561,3564|文字列 diagnoseSetup|送信シート|—|—|—|—|未|未|未翻訳|
+|8e49d095c3416619|Administration.gs:3490|文字列 diagnoseSetup|送信シートの列|—|—|—|—|未|未|未翻訳|
+|b7a6f192b21b8773|Administration.gs:3490|文字列 diagnoseSetup|データ行はありません。送信データを準備すると、現在の設定に合わせて見出しを更新します。|—|—|—|—|未|未|未翻訳|
+|63c627f869f7752d|Administration.gs:3504|文字列 diagnoseSetup|フォームの接続・返却条件|—|—|—|—|未|未|未翻訳|
+|930d1f2fb9a64b13|Administration.gs:3504|文字列 diagnoseSetup|回答タブ・管理列・対応表とアクセス権を確認してください。|—|—|—|—|未|未|未翻訳|
+|5e810b9270fda181|Administration.gs:3515|文字列 diagnoseSetup|行|sourceRow|—|—|—|未|未|未翻訳|
+|9c6fe50da97d7644|Administration.gs:3515|文字列 diagnoseSetup|生徒一覧・対応表と対象行を確認してください。|—|—|—|—|未|未|未翻訳|
+|8db73a2d60577414|Administration.gs:3518|文字列 diagnoseSetup|元回答の情報が不正です。|—|—|—|—|未|未|未翻訳|
+|aa9509c9f7b3f1fe|Administration.gs:3522|文字列 diagnoseSetup|元回答を確認できません。|—|—|—|—|未|未|未翻訳|
+|aacac0e4754c8b7a|Administration.gs:3522|文字列 diagnoseSetup|採点画面で回答と保存状態を確認してください。|—|—|—|—|未|未|未翻訳|
+|5d70b9fa97850220|Administration.gs:3528|文字列 diagnoseSetup|返却済み、または保存済みの宛先と元回答が一致しません。|—|—|—|—|未|未|未翻訳|
+|2c6dabcc2911c5d6|Administration.gs:3528|文字列 diagnoseSetup|送信シートと投稿を照合してください。|—|—|—|—|未|未|未翻訳|
+|762940e749a82d03|Administration.gs:3532|文字列 diagnoseSetup|送信先の生徒・クラスを一意に特定できません。|—|—|—|—|未|未|未翻訳|
+|2b9f6205320806b1|Administration.gs:3532|文字列 diagnoseSetup|生徒一覧と宛先が一致しません。|—|—|—|—|未|未|未翻訳|
+|0e6037c58394bd76|Administration.gs:3534|文字列 diagnoseSetup|このクラスの生徒は名簿で除外されています。|—|—|—|—|未|未|未翻訳|
+|a029dbb2518e38c3|Administration.gs:3535|文字列 diagnoseSetup|studentIdまたはコースIDを確認してください。|—|—|—|—|未|未|未翻訳|
+|5bc3b71470373be5|Administration.gs:3543|文字列 diagnoseSetup|名前または生成される本文が空です。|—|—|—|—|未|未|未翻訳|
+|61ff53532eef24a1|Administration.gs:3543|文字列 diagnoseSetup|本文・差し込み項目と生徒名を確認してください。|—|—|—|—|未|未|未翻訳|
+|175cd728d56acfbc|Administration.gs:3547|文字列 diagnoseSetup|さんへ(個別メッセージ)\n\n|name, String|—|—|—|未|未|未翻訳|
+|3553577eae9b8804|Administration.gs:3547|文字列 diagnoseSetup|\n（表示を省略）|—|—|—|—|未|未|未翻訳|
+|d64a28c155659649|Administration.gs:3551,3557|文字列 diagnoseSetup|元行番号|—|—|—|—|未|未|未翻訳|
+|2c5632f24f4d666b|Administration.gs:3557,3598|文字列 diagnoseSetup|済|—|—|—|—|未|未|未翻訳|
+|d435d7a941d39572|Administration.gs:3558|文字列 diagnoseSetup|投稿結果の確認が必要です。|—|—|—|—|未|未|未翻訳|
+|f190e89d132e0ea9|Administration.gs:3558|文字列 diagnoseSetup|Classroomの投稿と送信先を照合してください。|—|—|—|—|未|未|未翻訳|
+|d812f14b0fb0eeb3|Administration.gs:3559|文字列 diagnoseSetup|送信待ち|—|—|—|—|未|未|未翻訳|
+|fe7e3297a9f6e287|Administration.gs:3561|文字列 diagnoseSetup|同じ元回答の送信行が重複しています。|—|—|—|—|未|未|未翻訳|
+|b05a89038d177826|Administration.gs:3561|文字列 diagnoseSetup|投稿の有無を確認し、重複行を整理してください。|—|—|—|—|未|未|未翻訳|
+|fb39dda72c869c4d|Administration.gs:3564|文字列 diagnoseSetup|保存済みの宛先が不完全です。|—|—|—|—|未|未|未翻訳|
+|320fb25e83c19d63|Administration.gs:3564|文字列 diagnoseSetup|送信シートのコースIDとstudentIdを確認してください。|—|—|—|—|未|未|未翻訳|
+|319367a9358d0411|Administration.gs:3569|文字列 diagnoseSetup|旧評価データの移行待ち|—|—|—|—|未|未|未翻訳|
+|824beb2f56c9712e|Administration.gs:3585|文字列 diagnoseSetup|フォームの対象シート|—|—|—|—|未|未|未翻訳|
+|fb481dcb35cfcdaf|Administration.gs:3585|文字列 diagnoseSetup|設定した先頭文字に一致するシートがありません。|—|—|—|—|未|未|未翻訳|
+|ff6d4c10d2a370de|Administration.gs:3585|文字列 diagnoseSetup|対象シート名の先頭文字を確認してください。|—|—|—|—|未|未|未翻訳|
+|fb85811d5115ccf1|Administration.gs:3593|文字列 diagnoseSetup|の接続と列|—|—|—|—|未|未|未翻訳|
+|697f51a195f37274|Administration.gs:3593|文字列 diagnoseSetup|参照でき、必要な列が揃っています。|—|—|—|—|未|未|未翻訳|
+|df2dac3283670ecb|Administration.gs:3601|文字列 diagnoseSetup|行|rowNo|—|—|—|未|未|未翻訳|
+|346c4545c15f2999|Administration.gs:3601|文字列 diagnoseSetup|送信行を確認できません。|—|—|—|—|未|未|未翻訳|
+|4fe705993c8450c7|Administration.gs:3601|文字列 diagnoseSetup|Classroomの投稿履歴と照合してください。|—|—|—|—|未|未|未翻訳|
+|6d061726aa49599d|Administration.gs:3605|文字列 diagnoseSetup|送信データ準備待ち|—|—|—|—|未|未|未翻訳|
+|95db5454741dc178|Administration.gs:3614|文字列 diagnoseSetup|フォームの接続・読み取り|—|—|—|—|未|未|未翻訳|
+|a0bc6a7886a12a75|Administration.gs:3614|文字列 diagnoseSetup|参照元URL・アクセス権・列の設定を確認してください。|—|—|—|—|未|未|未翻訳|
+|f5672dd24fefd914|Administration.gs:3616|文字列 diagnoseSetup|評価変換 /|header|—|—|—|未|未|未翻訳|
+|763c5055af06b018|Administration.gs:3616|文字列 diagnoseSetup|件は変換表にないため、そのまま本文に使います。|count|—|—|—|未|未|未翻訳|
+|e82772e7710bf596|Administration.gs:3616|文字列 diagnoseSetup|元の値を使うか、評価変換表に追加するか確認してください。|—|—|—|—|未|未|未翻訳|
+|1155fa84b53e8e2f|Administration.gs:3617|文字列 diagnoseSetup|診断範囲の上限|—|—|—|—|未|未|未翻訳|
+|916a088852dd3214|Administration.gs:3617|文字列 diagnoseSetup|対象候補500件・読取データ行5000行までを確認しました。未確認の行があります。|—|—|—|—|未|未|未翻訳|
+|cf6a910345c290ed|Administration.gs:3617|文字列 diagnoseSetup|対象や過去データを整理し、分けて確認してください。|—|—|—|—|未|未|未翻訳|
+|02bef0271b55a135|Administration.gs:3618|文字列 diagnoseSetup|今回の処理対象|—|—|—|—|未|未|未翻訳|
+|e75626a3e4db1bc2|Administration.gs:3618|文字列 diagnoseSetup|確認できる未処理の採点済み回答・送信待ち行がありません。|—|—|—|—|未|未|未翻訳|
+|6bea5020c0b33aad|Administration.gs:3618|文字列 diagnoseSetup|回答・採点済み判定列・処理状態を確認してください。|—|—|—|—|未|未|未翻訳|
+|7f7773f1b01aa78f|Administration.gs:3628|エラー assertAdminReadyForAutomation_|自動実行を開始する準備ができていません。|—|—|—|—|未|未|未翻訳|
+|d2c7437cf9eff745|Administration.gs:3629|文字列 assertAdminReadyForAutomation_|設定の復旧と確認が必要です。|—|—|—|—|未|未|未翻訳|
+|a2f343c679c5dbea|Administration.gs:3629|文字列 assertAdminReadyForAutomation_|を確認してください。|—|—|—|—|未|未|未翻訳|
+|3fab6fa8ef0f751e|Administration.gs:3635|エラー openAdminSheet|対象のシート操作が不正です。|—|—|—|—|未|未|未翻訳|
+|6b8785c0d7e4d824|Administration.gs:3637|文字列 openAdminSheet|」がありません。先に該当手順で作成してください。|label|—|—|—|未|未|未翻訳|
+|2f388779186ecfdd|Administration.gs:3640|文字列 openAdminSheet|」を開きました。シートを編集後、管理画面で再読込してください。|label|—|—|—|未|未|未翻訳|
+|31e36a2b1619062b|Administration.gs:3649|エラー runAdminAction|未対応の操作です。|—|—|—|—|未|未|未翻訳|
+|b7a84a7726a732f8|Administration.gs:3652|エラー runAdminAction|画面を開いた後に設定が変更されました。再読込して確認してください。|—|—|—|—|未|未|未翻訳|
+|ac62a7b56258574d|Administration.gs:3654|エラー runAdminAction|操作内容の確認が必要です。|—|—|—|—|未|未|未翻訳|
+|5e703c8abbb505f2|Administration.gs:3655|エラー runAdminAction|確認対象のデータが変更されました。再読込して件数と内容を確認してください。|—|—|—|—|未|未|未翻訳|
+|3eee321e8753ef6e|Administration.gs:3659|文字列 runAdminAction|必要なシートを準備しました（クラス一覧・生徒一覧・採点テンプレ・対応表・送信シート・エラー・システム管理）。|—|—|—|—|未|未|未翻訳|
+|2c29dcdcc2f5aeeb|Administration.gs:3660|文字列 runAdminAction|クラス一覧を更新しました。シートで同期対象に1を入力してください。|—|—|—|—|未|未|未翻訳|
+|39848a29e86508f2|Administration.gs:3662|文字列 runAdminAction|クラス一覧を整列しました。|—|—|—|—|未|未|未翻訳|
+|e117d10494f7f529|Administration.gs:3663|文字列 runAdminAction|生徒一覧を整列しました。転退学者は除外(1)に1を入力すると再取得後も除外します。|—|—|—|—|未|未|未翻訳|
+|b9e138c21b9520c5|Administration.gs:3666|文字列 runAdminAction|送信データの準備が終了しました。送信シートとエラーを確認してください。|—|—|—|—|未|未|未翻訳|
+|13613737ab4b3cb0|Administration.gs:3674|文字列 runAdminAction|」のデータ行をクリアしました。|—|—|—|—|未|未|未翻訳|
+|b422dfd877233695|Administration.gs:3688|文字列 adminUnknownTokens_|差し込み「|key|—|—|—|未|未|未翻訳|
+|12b11aefaf2ed767|Administration.gs:3688|文字列 adminUnknownTokens_|」に対応する項目がありません。|key|—|—|—|未|未|未翻訳|
+|7d78bae91d743a79|Administration.gs:3695|画面 previewReplyTemplate|生徒の名前|—|—|—|—|未|未|未翻訳|
+|be0b292b9b6d5d41|Administration.gs:3695|文字列 previewReplyTemplate|生徒一覧の名前|—|—|—|—|未|未|未翻訳|
+|c04fcd160c68d36c|Administration.gs:3695|文字列 previewReplyTemplate|山田 太郎（例）|—|—|—|—|未|未|未翻訳|
+|bed0e629e81ba4fb|Administration.gs:3696|画面 previewReplyTemplate|クラス名|—|—|—|—|未|未|未翻訳|
+|e711b5f5f97fd04d|Administration.gs:3696|文字列 previewReplyTemplate|送信先のクラス|—|—|—|—|未|未|未翻訳|
+|dd7290dc1988cb76|Administration.gs:3696|文字列 previewReplyTemplate|サンプル授業|—|—|—|—|未|未|未翻訳|
+|124bc41d5c2362fa|Administration.gs:3697|画面 previewReplyTemplate|ClassroomのコースID|—|—|—|—|未|未|未翻訳|
+|89af4ef9513cca75|Administration.gs:3697|文字列 previewReplyTemplate|クラス一覧のコースID|—|—|—|—|未|未|未翻訳|
+|5b07e5433fe49031|Administration.gs:3698|画面 previewReplyTemplate|送信データの番号|—|—|—|—|未|未|未翻訳|
+|794a05d5d59dd43f|Administration.gs:3698|文字列 previewReplyTemplate|送信シートのNo|—|—|—|—|未|未|未翻訳|
+|d7e53e7e85888cfb|Administration.gs:3703|文字列 previewReplyTemplate|フォームの「|sourceHeader|—|—|—|未|未|未翻訳|
+|1cf37031075cb19d|Administration.gs:3703|文字列 previewReplyTemplate|」列|sourceHeader|—|—|—|未|未|未翻訳|
+|929d7c729a9101e6|Administration.gs:3704|文字列 previewReplyTemplate|（変換先未設定）|—|—|—|—|未|未|未翻訳|
+|005673a5de3d52b4|Administration.gs:3704|文字列 previewReplyTemplate|」の回答例|sourceHeader|—|—|—|未|未|未翻訳|
+|a103ecd44770edf8|Administration.gs:3709|文字列 previewReplyTemplate|さんへ(個別メッセージ)\n\n|student_name, body|—|—|—|未|未|未翻訳|
+|797e182b6abaa2d3|Administration.gs:3726|エラー buildSettingsProfile_|保存済みのひな形フォームURLがありません。「フォームを準備」でひな形からフォームを作成してください。|—|—|—|—|未|未|未翻訳|
+|ffb6b670572da857|Administration.gs:3735,3736,3736|文字列 configurationFilename_|運用|—|—|—|—|未|未|未翻訳|
+|b34555898f1e818b|Administration.gs:3743|エラー requireConfigurationKind_|設定ファイルの種類を選んでください。|—|—|—|—|未|未|未翻訳|
+|3da42e222d6bc697|Administration.gs:3748|エラー detectConfigurationKind_|設定JSONは1MiB以内にしてください。|—|—|—|—|未|未|未翻訳|
+|6f62fe1f0cee3c7d|Administration.gs:3750,3819|エラー detectConfigurationKind_|JSONを読み取れません。書き出したファイルを選んでください。|—|—|—|—|未|未|未翻訳|
+|af554169f6ed5cd3|Administration.gs:3751,3820,3971,3972|文字列 detectConfigurationKind_|設定JSON|—|—|—|—|未|未|未翻訳|
+|f8193279768d23dc|Administration.gs:3752|文字列 detectConfigurationKind_|設定JSONの種類を判定できません。turretから書き出したファイルを選んでください。|—|—|—|—|未|未|未翻訳|
+|5e23d971e2e39b26|Administration.gs:3787|エラー exportConfigurationFile|設定ファイルが大きすぎます。個別の出力、または内容の整理を行ってください。|—|—|—|—|未|未|未翻訳|
+|23a570ad812bd750|Administration.gs:3795,3798|文字列 parseConfigurationScoring_|採点設定|—|—|—|—|未|未|未翻訳|
+|ae8ed274ca2abc31|Administration.gs:3806,3807|文字列 parseConfigurationTemplates_|採点テンプレパック|—|—|—|—|未|未|未翻訳|
+|40d570aa16ab41ee|Administration.gs:3817|文字列 parseConfigurationFile_|管理設定JSONは128KiB以内にしてください。|—|—|—|—|未|未|未翻訳|
+|5db021c584f71b82|Administration.gs:3817|文字列 parseConfigurationFile_|設定JSONは1MiB以内にしてください。|—|—|—|—|未|未|未翻訳|
+|9dfc81290a352972|Administration.gs:3823|文字列 parseConfigurationFile_|一括設定JSON|—|—|—|—|未|未|未翻訳|
+|cae80611fe1dad10|Administration.gs:3824|エラー parseConfigurationFile_|未対応の一括設定JSONの形式またはバージョンです。|—|—|—|—|未|未|未翻訳|
+|bf21d858acc57497|Administration.gs:3829|エラー parseConfigurationFile_|採点設定で選択したテンプレートがパッケージにありません:|ruleTemplateId|—|—|—|未|未|未翻訳|
+|038c373f3d2b3b18|Administration.gs:3852|エラー configurationIncomingTemplates_|同名のテンプレートがあります:|name|—|—|—|未|未|未翻訳|
+|b170924697dad73d|Administration.gs:3867,4008|文字列 inspectConfigurationFile|フォーム回答スプレッドシートのURL|—|—|—|—|未|未|未翻訳|
+|7b8840a2a57105cd|Administration.gs:3868,4009|文字列 inspectConfigurationFile|ひな形フォームのURL|—|—|—|—|未|未|未翻訳|
+|d203795bd138adb5|Administration.gs:3869,4010|文字列 inspectConfigurationFile|通知先メール|—|—|—|—|未|未|未翻訳|
+|578d660295c99c7f|Administration.gs:3870|文字列 inspectConfigurationFile|管理設定を置き換えます。取り込み項目|length|—|—|—|未|未|未翻訳|
+|0385e0a155d0602b|Administration.gs:3870,4011|文字列 inspectConfigurationFile|件／本文|length, length|—|—|—|未|未|未翻訳|
+|be18541364516312|Administration.gs:3870,4011|文字列 inspectConfigurationFile|文字／|length|—|—|—|未|未|未翻訳|
+|e82d52981d2792ff|Administration.gs:3870|文字列 inspectConfigurationFile|も置き換えます。|—|—|—|—|未|未|未翻訳|
+|40db2a10fd456f75|Administration.gs:3870|文字列 inspectConfigurationFile|フォームのURL・通知先メールは保持します。|—|—|—|—|未|未|未翻訳|
+|a22f63f324a2b911|Administration.gs:3871|文字列 inspectConfigurationFile|自動実行を停止してから適用してください。適用しても自動実行は開始しません。|—|—|—|—|未|未|未翻訳|
+|1d1409878747ed29|Administration.gs:3874|文字列 inspectConfigurationFile|採点設定を置き換えます。テンプレート：|—|—|—|—|未|未|未翻訳|
+|37398acc45e88805|Administration.gs:3874|文字列 inspectConfigurationFile|未選択|—|—|—|—|未|未|未翻訳|
+|b2b055a100f321ff|Administration.gs:3875|文字列 inspectConfigurationFile|採点画面の未保存の設定を先に保存してください。適用後は採点画面を開き直し、列設定を確認してください。|—|—|—|—|未|未|未翻訳|
+|642f180a9b9b65a0|Administration.gs:3876|文字列 inspectConfigurationFile|選択したテンプレートは読み込み先にありません。テンプレパックも読み込んでください。|—|—|—|—|未|未|未翻訳|
+|c89a03adb811f00d|Administration.gs:3880|文字列 inspectConfigurationFile|採点テンプレート|length|—|—|—|未|未|未翻訳|
+|4110191cbfa99ddb|Administration.gs:3880|文字列 inspectConfigurationFile|件を|length|—|—|—|未|未|未翻訳|
+|4285118d9b125c0a|Administration.gs:3880|文字列 inspectConfigurationFile|適用し、既存のテンプレートをすべて置き換えます。|—|—|—|—|未|未|未翻訳|
+|e0164e31440c3c10|Administration.gs:3880|文字列 inspectConfigurationFile|追加します。同名のテンプレートは追加できません。|—|—|—|—|未|未|未翻訳|
+|0a47b014fab94c16|Administration.gs:3881|文字列 inspectConfigurationFile|テンプレ編集画面の未保存の内容を先に保存してください。適用後はシートから再読込してください。|—|—|—|—|未|未|未翻訳|
+|e8cb23c8f6ec4f37|Administration.gs:3897|エラー applyConfigurationFile|確認後にファイルまたは設定が変更されました。再読み込みしてから適用してください。|—|—|—|—|未|未|未翻訳|
+|d027c796ef5dbe53|Administration.gs:3903,4024|エラー applyConfigurationFile|別の管理者が自動実行を管理しています。同じ管理者アカウントで設定を適用してください。|—|—|—|—|未|未|未翻訳|
+|5528bcf6635815e5|Administration.gs:3904,4026|エラー applyConfigurationFile|設定JSONを適用する前に、自動実行を停止してください。|—|—|—|—|未|未|未翻訳|
+|9b56a9fe20820033|Administration.gs:3907|エラー applyConfigurationFile|管理設定はUTF-8で8,000バイト以内にしてください。|—|—|—|—|未|未|未翻訳|
+|cb885c83ad3f9d7d|Administration.gs:3913|エラー applyConfigurationFile|採点テンプレートに不正な条件があります。|—|—|—|—|未|未|未翻訳|
+|3501f60351e4f1ac|Administration.gs:3930,4039|エラー applyConfigurationFile|ひな形フォームURLの保存を確認できません。|—|—|—|—|未|未|未翻訳|
+|7756281f0acdecba|Administration.gs:3936|エラー applyConfigurationFile|採点設定の保存を確認できません。|—|—|—|—|未|未|未翻訳|
+|73509132ac62e55c|Administration.gs:3944|エラー applyConfigurationFile|復元値が一致しません|—|—|—|—|未|未|未翻訳|
+|d7767259025c413c|Administration.gs:3949|エラー applyConfigurationFile|設定JSONの適用に失敗し、復旧も完了していません。自動実行を停止し、設定JSONと内部設定を確認してください。|error|—|—|—|未|未|未翻訳|
+|88d939790ed70903|Administration.gs:3953|画面 applyConfigurationFile|設定JSONを適用しました。|—|—|—|—|未|未|未翻訳|
+|3c0e421bfdc52d08|Administration.gs:3953|文字列 applyConfigurationFile|自動実行は開始していません。|—|—|—|—|未|未|未翻訳|
+|90981a31a67cf32f|Administration.gs:3953|文字列 applyConfigurationFile|各画面で設定を再読み込みしてください。|—|—|—|—|未|未|未翻訳|
+|b813d4a7bcbb60ed|Administration.gs:3958|文字列 requireProfileObject_|はオブジェクトで指定してください。|label|—|—|—|未|未|未翻訳|
+|1e1f333fb771d4c2|Administration.gs:3963|文字列 profileKeys_|に未対応の項目があります:|label, key|—|—|—|未|未|未翻訳|
+|34848f939b974f62|Administration.gs:3968|エラー parseSettingsProfile_|設定JSONは128KB以内のテキストで指定してください。|—|—|—|—|未|未|未翻訳|
+|0d3a30de682a6e6d|Administration.gs:3970|エラー parseSettingsProfile_|JSONを読み取れません。設定書き出しで作成したファイルを選んでください。|—|—|—|—|未|未|未翻訳|
+|fbc9544c72475ae4|Administration.gs:3973|エラー parseSettingsProfile_|未対応の設定ファイル、またはバージョンです。|—|—|—|—|未|未|未翻訳|
+|246c206e26524fd0|Administration.gs:3974|エラー parseSettingsProfile_|接続先を含む設定か指定されていません。|—|—|—|—|未|未|未翻訳|
+|55abd7f015caf2b2|Administration.gs:3975|エラー parseSettingsProfile_|新しい設定JSONでは接続先を個別に選んでください。|—|—|—|—|未|未|未翻訳|
+|1a12b72db0eb4cd1|Administration.gs:3977,3981|文字列 parseSettingsProfile_|設定|—|—|—|—|未|未|未翻訳|
+|a50fffaa978d5fa7|Administration.gs:3983|エラー parseSettingsProfile_|設定の項目がありません:|key|—|—|—|未|未|未翻訳|
+|7235c8b3d30a8abf|Administration.gs:3985|エラー parseSettingsProfile_|取り込み項目fieldsは配列で指定してください。|—|—|—|—|未|未|未翻訳|
+|e7d68a3a247aa61e|Administration.gs:3987,3988|文字列 parseSettingsProfile_|取り込み項目|—|—|—|—|未|未|未翻訳|
+|548ecc95d648d7cd|Administration.gs:3991|エラー parseSettingsProfile_|フォームURLと通知先は配列で指定してください。|—|—|—|—|未|未|未翻訳|
+|344d1de0649944b9|Administration.gs:3994|エラー parseSettingsProfile_|通知先メールは配列で指定してください。|—|—|—|—|未|未|未翻訳|
+|8b07a5f536d65076|Administration.gs:3996,3997|文字列 parseSettingsProfile_|自動実行時間|—|—|—|—|未|未|未翻訳|
+|2fec3e3babe04d37|Administration.gs:4011|文字列 inspectSettingsProfile|取り込み項目|length|—|—|—|未|未|未翻訳|
+|5be164edd1178728|Administration.gs:4012|文字列 inspectSettingsProfile|も置き換えます|—|—|—|—|未|未|未翻訳|
+|74a71d17ed3fd30e|Administration.gs:4012|文字列 inspectSettingsProfile|フォームのURL・通知先メールは保持します|—|—|—|—|未|未|未翻訳|
+|478150f2e060ff34|Administration.gs:4014|文字列 inspectSettingsProfile|適用しても自動実行は開始しません。実行中の自動処理がある場合は、先に停止してください。|—|—|—|—|未|未|未翻訳|
+|08e5a7e7147e6fc2|Administration.gs:4021|エラー applySettingsProfile|設定が変更されました。再読込してから適用してください。|—|—|—|—|未|未|未翻訳|
+|5ba62b78509d0c8c|Administration.gs:4045|文字列 applySettingsProfile|。ひな形フォームURLの復元にも失敗しました。設定を確認してください。|—|—|—|—|未|未|未翻訳|
+|f746739850f3b599|Administration.gs:4048|文字列 applySettingsProfile|。希望時刻の復元にも失敗しました。再読込して自動実行設定を確認してください。|—|—|—|—|未|未|未翻訳|
+|4a2a60337790ea19|Administration.gs:4052|画面 applySettingsProfile|設定JSONを適用しました。自動実行は開始していません。各手順の設定を確認してください。|—|—|—|—|未|未|未翻訳|
+|cbdebd84de490a29|Administration.gs:4076|エラー readManagedFormSchedule_|受付終了タイマーの登録情報を読めません。|—|—|—|—|未|未|未翻訳|
+|dbe7dfcdd5c24357|Administration.gs:4077|エラー readManagedFormSchedule_|受付終了タイマーの登録情報が不正です。|—|—|—|—|未|未|未翻訳|
+|4cbdc328ecccdeba|Administration.gs:4083|エラー assertManagedFormScheduleOwner_|別の運用の受付終了タイマーです。|—|—|—|—|未|未|未翻訳|
+|8f6f606295cca51b|Administration.gs:4092|エラー ensureManagedFormScheduleTrigger_|受付終了タイマーの作成結果が未確認です。Apps Scriptの未登録トリガーを確認してから修復してください。|—|—|—|—|未|未|未翻訳|
+|78b4b3ee11056417|Administration.gs:4098|エラー ensureManagedFormScheduleTrigger_|受付終了タイマーの保存結果が未確認です。状態を更新してください。|—|—|—|—|未|未|未翻訳|
+|c76a07ebf61704bf|Administration.gs:4108|画面 ensureManagedPublicationTimer_|予約投稿の確認タイマーを起動できません。「タイマーを修復」を実行してください。|—|—|—|—|未|未|未翻訳|
+|0308db858776157b|Administration.gs:4114|画面 getManagedFormScheduleSummary_|予約投稿または受付終了の実行時に専用タイマーを登録します。|—|—|—|—|未|未|未翻訳|
+|cc4550122800dcf9|Administration.gs:4116|画面 getManagedFormScheduleSummary_|受付終了タイマーを設定した管理者・運用で確認してください。|—|—|—|—|未|未|未翻訳|
+|ea8577cbb99f9a52|Administration.gs:4118|文字列 getManagedFormScheduleSummary_|予約投稿の公開状態と受付開始・終了を約5分間隔で確認します。実行時刻は遅れる場合があります。|—|—|—|—|未|未|未翻訳|
+|ddb2a6bb44d379fd|Administration.gs:4118|文字列 getManagedFormScheduleSummary_|予約確認・受付終了タイマーが見つかりません。「タイマーを修復」を実行してください。|—|—|—|—|未|未|未翻訳|
+|4fcb296d751b775c|Administration.gs:4137|エラー managedFormScheduleTick_|フォームが受付中のままです。|—|—|—|—|未|未|未翻訳|
+|1de2214b758b47a3|Administration.gs:4158|文字列 managedFormScheduleTick_|資料の予約状態を確認できません。|minutes|—|—|—|未|未|未翻訳|
+|a08672bdc8b336b5|Administration.gs:4158|文字列 managedFormScheduleTick_|分後に再確認します。|minutes|—|—|—|未|未|未翻訳|
+|005a50667afbf401|Administration.gs:4182|エラー ensureManagedResponseTrigger_|別の運用の回答トリガーが登録されています。|—|—|—|—|未|未|未翻訳|
+|9a9cf76e5f418c6d|Administration.gs:4185|エラー ensureManagedResponseTrigger_|回答トリガーの作成結果を確認してください。Apps Scriptで残った未登録トリガーを確認・削除してから再実行してください。|—|—|—|—|未|未|未翻訳|
+|f7a8952ec6bc9906|Administration.gs:4220|エラー validateAutomationSchedule_|自動実行の時刻設定が不正です。|—|—|—|—|未|未|未翻訳|
+|867f4d6cc58b20db|Administration.gs:4223|エラー validateAutomationSchedule_|時刻は0〜23の整数で入力してください。|—|—|—|—|未|未|未翻訳|
+|bf5ea115cf5952e7|Administration.gs:4226|エラー validateAutomationSchedule_|リマインダーの有効・無効を選択してください。|—|—|—|—|未|未|未翻訳|
+|139e8cd6b7e66485|Administration.gs:4228|エラー validateAutomationSchedule_|時間帯は送信データ準備、送信、リマインダーの順に重ならないよう設定してください。|—|—|—|—|未|未|未翻訳|
+|1a76efc316eb1cce|Administration.gs:4230|エラー validateAutomationSchedule_|通知詳細の設定が不正です。|—|—|—|—|未|未|未翻訳|
+|ce6209e390cf877a|Administration.gs:4242|エラー readAutomationRecord_|自動実行の保存情報を読めません。管理者に確認してください。|—|—|—|—|未|未|未翻訳|
+|78f99b783e879809|Administration.gs:4244|エラー readAutomationRecord_|自動実行の保存情報が不正です。管理者に確認してください。|—|—|—|—|未|未|未翻訳|
+|de98bceab960cf6a|Administration.gs:4279|エラー writeAutomationRecord_|自動実行の保存結果を確認できません。画面を再読込して状態を確認してください。|—|—|—|—|未|未|未翻訳|
+|92714ea707624a79|Administration.gs:4283|エラー writeAutomationRecord_|自動実行の設定を保存できませんでした。画面を再読込して再実行してください。|—|—|—|—|未|未|未翻訳|
+|48935e6b42fce3e0|Administration.gs:4288|エラー assertAutomationRevision_|自動実行の設定が別の操作で変更されました。画面を再読込してください。|—|—|—|—|未|未|未翻訳|
+|cb7a5687d47e9b33|Administration.gs:4293|エラー assertAutomationOwner_|別の管理者が自動実行を管理しています。同じ管理者アカウントで操作してください。|—|—|—|—|未|未|未翻訳|
+|b2d1bd77e3c00023|Administration.gs:4317|エラー reminderRecipients_|通知先メールアドレスを確認してください。|—|—|—|—|未|未|未翻訳|
+|094b6b9abca5a07c|Administration.gs:4349|通知 reminderWarning_|通知先の再確認が必要です。「開始・変更」で反映してください。|—|—|—|—|未|未|未翻訳|
+|80977dd594b065c1|Administration.gs:4351|通知 reminderWarning_|通知トリガーが見つかりません。「開始・変更」で作り直してください。|—|—|—|—|未|未|未翻訳|
+|ee094c9b3f0c75da|Administration.gs:4354|通知 reminderWarning_|通知の送信記録を確認できないため、再送を停止しています。実行履歴と送信済みメールを確認してください。|—|—|—|—|未|未|未翻訳|
+|c3c0b5ce21931fe7|Administration.gs:4356,4357|通知 reminderWarning_|通知の送信結果不明です。同日中の再送を止めています。|—|—|—|—|未|未|未翻訳|
+|06ff94b8582f4bca|Administration.gs:4357|通知 reminderWarning_|通知の実行に失敗しました。|—|—|—|—|未|未|未翻訳|
+|ab36928f790e3e19|Administration.gs:4362|通知 reminderWarning_|直近の通知が未実行です。|—|—|—|—|未|未|未翻訳|
+|c216075a27019079|Administration.gs:4372|文字列 getAutomationStateUnlocked_|実行時刻はAsia/Tokyoの指定した時台です。分単位の定刻は保証されません。|—|—|—|—|未|未|未翻訳|
+|21295c51960537da|Administration.gs:4373|文字列 getAutomationStateUnlocked_|他のアカウントが作成したトリガーは確認できません。管理者を一人に決め、他のアカウントの旧トリガーは各作成者が停止してください。|—|—|—|—|未|未|未翻訳|
+|81dd8f0b32f0ac33|Administration.gs:4375|文字列 getAutomationStateUnlocked_|別の管理者の自動実行設定です。開始・変更・停止はその管理者アカウントで行ってください。|—|—|—|—|未|未|未翻訳|
+|70e64f4942cebfdd|Administration.gs:4377|文字列 getAutomationStateUnlocked_|保存した時間帯と稼働中の時間帯が異なります。「開始・変更」で反映してください。|—|—|—|—|未|未|未翻訳|
+|8c0e7da4ecd2aeac|Administration.gs:4383|文字列 getAutomationStateUnlocked_|旧処理のトリガーが|legacyCount|—|—|—|未|未|未翻訳|
+|d68d8e3ea0f9e035|Administration.gs:4383|文字列 getAutomationStateUnlocked_|件あります。切り替える場合は旧トリガーの置換を確認してください。|legacyCount|—|—|—|未|未|未翻訳|
+|cc9b26ab983e55a0|Administration.gs:4384|文字列 getAutomationStateUnlocked_|無効な管理用トリガーが残っています。実行は抑止されています。開始・変更または停止で削除を再試行できます。|—|—|—|—|未|未|未翻訳|
+|47bc4b798034f298|Administration.gs:4386|文字列 getAutomationStateUnlocked_|稼働予定のトリガーが見つかりません。「開始・変更」で作り直してください。|—|—|—|—|未|未|未翻訳|
+|2c2ccd855a08108b|Administration.gs:4389|文字列 getAutomationStateUnlocked_|最近の実行結果を読み取れませんでした。|—|—|—|—|未|未|未翻訳|
+|b7fc780743474352|Administration.gs:4411|エラー configureAutomation|画面を開いた後に送信設定が変更されました。再読込して内容を確認してください。|—|—|—|—|未|未|未翻訳|
+|4c2737f7b2bb28fe|Administration.gs:4420|エラー configureAutomation|通知の運用先を確認してください。|—|—|—|—|未|未|未翻訳|
+|30534be6aad2229e|Administration.gs:4423|エラー configureAutomation|旧トリガーの置換確認が必要です。対象を確認してから切り替えてください。|—|—|—|—|未|未|未翻訳|
+|0bf5d0d3d94be9f4|Administration.gs:4432|エラー configureAutomation|自動実行トリガーの作成に失敗しました。新しいトリガーは有効化していません。画面を再読込してください。|—|—|—|—|未|未|未翻訳|
+|9724e7713e831c8c|Administration.gs:4437|エラー configureAutomation|旧トリガーを一部削除できませんでした。新しい自動実行は有効化していません。削除済みの旧時間帯は復元できないため、残った旧トリガーを確認して切り替えを再実行してください。|—|—|—|—|未|未|未翻訳|
+|4446ff3a1f4ae5d8|Administration.gs:4448|文字列 configureAutomation|旧トリガーは削除済みで時間帯を復元できません。状態を確認して開始を再実行してください。|message|—|—|—|未|未|未翻訳|
+|6c1d79820d7fb68f|Administration.gs:4474|文字列 stopAutomation|旧トリガーを一部停止できませんでした。旧処理が動く可能性があります。残った旧トリガーを停止してください。|—|—|—|—|未|未|未翻訳|
+|e68139244af39d30|Administration.gs:4481|文字列 automationErrorRowCount_|エラー|—|—|—|—|未|未|未翻訳|
+|de36f97f39cdc0f2|Administration.gs:4492|文字列 recordAutomationRun_|処理が完了しました。処理対象の状態とエラーシートも確認してください。|—|—|—|—|未|未|未翻訳|
+|706bdc283f589702|Administration.gs:4492|文字列 recordAutomationRun_|処理に失敗しました。Apps Scriptの実行履歴とエラーシートを確認してください。|—|—|—|—|未|未|未翻訳|
+|3afc91603f964f1c|Administration.gs:4499|文字列 recordAutomationRun_|送信成功：|sent|—|—|—|未|未|未翻訳|
+|e282d2ca65929154|Administration.gs:4499|文字列 recordAutomationRun_|件、エラー：|errors|—|—|—|未|未|未翻訳|
+|f185d2427b14ca32|Administration.gs:4499|文字列 recordAutomationRun_|件、要確認：|reviews|—|—|—|未|未|未翻訳|
+|3d61117166f263c4|Administration.gs:4499|文字列 recordAutomationRun_|件。送信シートとエラーシートで確認してください。|—|—|—|—|未|未|未翻訳|
+|0ecb4a52135ff56e|Administration.gs:4504|文字列 recordAutomationRun_|定期メールを送信しました。|—|—|—|—|未|未|未翻訳|
+|a3dd893d36d97e45|Administration.gs:4504|文字列 recordAutomationRun_|通知対象なし（0件）。|—|—|—|—|未|未|未翻訳|
+|bf1675306a78a1e9|Administration.gs:4504|文字列 recordAutomationRun_|送信結果不明のため同日中の再送を止めています。|—|—|—|—|未|未|未翻訳|
+|a9a5fb92c4ac9322|Administration.gs:4504|文字列 recordAutomationRun_|通知先の再確認が必要です。自動実行で開始・変更を行ってください。|—|—|—|—|未|未|未翻訳|
+|d52ea9b751d2a041|Administration.gs:4507|文字列 recordAutomationRun_|ロック競合のため未実行です。|—|—|—|—|未|未|未翻訳|
+|6c63c13f1d6d2fca|Administration.gs:4509|文字列 recordAutomationRun_|完了|completed|—|—|—|未|未|未翻訳|
+|a7d7baba28feb181|Administration.gs:4509|文字列 recordAutomationRun_|件、保留|completed, pending|—|—|—|未|未|未翻訳|
+|409c7d456bb86ddb|Administration.gs:4509|文字列 recordAutomationRun_|件、|pending, remainingDeliveryText_|—|—|—|未|未|未翻訳|
+|16b6009d04ef2ffa|Administration.gs:4510|文字列 recordAutomationRun_|当日の準備が未実行です。|—|—|—|—|未|未|未翻訳|
+|1fe4f9fb9fe139cd|Administration.gs:4515|文字列 recordAutomationRun_|エラー記録を確認できませんでした。保守画面で状態を確認してください。|—|—|—|—|未|未|未翻訳|
+|8cc1b99b0fbd7b4b|Administration.gs:4515|文字列 recordAutomationRun_|新しいエラー記録が|errorDelta|—|—|—|未|未|未翻訳|
+|e46cb14cdf6b6c5e|Administration.gs:4515|文字列 recordAutomationRun_|件あります。保守画面で確認してください。|errorDelta|—|—|—|未|未|未翻訳|
+|785946a7432d945a|Administration.gs:4541|文字列 automationRuns_|日付が変わったため当日の再開を停止しました。未着手|—|—|—|—|未|未|未翻訳|
+|d50fbc7823a123de|Administration.gs:4541|文字列 automationRuns_|件。|—|—|—|—|未|未|未翻訳|
+|09154ce479dae542|Administration.gs:4556|エラー scheduleDailyTicket_|日付変更|—|—|—|—|未|未|未翻訳|
+|1f99c33186f0fa44|Administration.gs:4564|文字列 scheduleDailyTicket_|再試行の予約に失敗しました。|—|—|—|—|未|未|未翻訳|
+|52c0f2437f652aca|Administration.gs:4603|画面 runManagedAutomation_|ロック競合のため未実行です。|—|—|—|—|未|未|未翻訳|
+|e47d5b48038cc3cd|Administration.gs:4609|文字列 runManagedAutomation_|再試行の上限です。|—|—|—|—|未|未|未翻訳|
+|371f514eefd5ff61|Administration.gs:4650|文字列 runManagedAutomation_|進捗がないため停止しました。|—|—|—|—|未|未|未翻訳|
+|62040684f0cc1ead|Administration.gs:4651|文字列 runManagedAutomation_|同日の再開上限です。|—|—|—|—|未|未|未翻訳|
+|0fa42fc5ff013255|Administration.gs:4653|文字列 runManagedAutomation_|再開予約に失敗しました。|—|—|—|—|未|未|未翻訳|
+|ac925ce590755261|Administration.gs:4663|文字列 runManagedAutomation_|同じ自動処理が連続して失敗しています。|—|—|—|—|未|未|未翻訳|
 
 ## Setting.html の移行候補（1122件）
 
