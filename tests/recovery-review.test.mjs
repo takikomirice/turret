@@ -109,7 +109,17 @@ for(const lang of ['ja','en']){
  });
  test(lang+' 未接続時の幅、列設定の案内と1クラスの投稿',()=>{
   const {c:server}=adminEnvironment(),{c,node,run}=display(lang,server);
-  c.renderWebWelcome();assert.equal(node('content').classList['full-width'],true);
+  c.renderWebWelcome();assert.equal(node('rail').hidden,false);
+  assert.equal(node('workspace').classList['setup-layout'],true);
+  assert.equal((node('stepNav').innerHTML.match(/data-step=/g)||[]).length,8);
+  assert.equal((node('stepNav').innerHTML.match(/ disabled/g)||[]).length,7);
+  assert.match(node('content').innerHTML,/data-copy="setting.step.prepare"/);
+  assert.match(node('content').innerHTML,/data-form-command="reuse-operation"/);
+  run('state.data={sheetLanguage:"en",spreadsheetName:"A & B"}');
+  const linked=c.renderStep('prepare');
+  assert.doesNotMatch(linked,/id="sheetLanguage"/);
+  assert.match(linked,/A &amp; B/);
+  assert.match(linked,/common.english/);
   assert.match(node('content').innerHTML,/id="sheetLanguage"/);
   run('state.data={canChooseSheetLanguage:true,config:'+JSON.stringify(validConfig())+'}');
   const fields=c.renderFields();

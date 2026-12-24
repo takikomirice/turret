@@ -77,7 +77,7 @@ export function adminEnvironment({config = validConfig(), includeAdmin = true, a
   const propertyApi = map => ({ getProperty:key=>map.get(key)??null, setProperty:(key,value)=>{map.set(key,String(value));}, deleteProperty:key=>map.delete(key), getProperties:()=>Object.fromEntries(map) });
   let locked = false, activeSheet = null, uuid = 0;
   const triggers = [];
-  const ss = { getSheetByName:name=>sheets.get(name)||null, getSheets:()=>[...sheets.values()],
+  const ss = { getName:()=> 'Test workbook', getSheetByName:name=>sheets.get(name)||null, getSheets:()=>[...sheets.values()],
     insertSheet:name=>{const sheet=new AdminSheet(name);sheets.set(name,sheet);return sheet;},
     deleteSheet:sheet=>sheets.delete(sheet.name), setActiveSheet:sheet=>{activeSheet=sheet.name;}, getId:()=> 'test-admin-sheet', getSpreadsheetTimeZone:()=> 'Asia/Tokyo' };
   const insert=ss.insertSheet;ss.insertSheet=name=>{const s=insert(name);s.setName=next=>{sheets.delete(s.name);s.name=next;sheets.set(next,s);return s;};return s;};

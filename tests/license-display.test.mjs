@@ -31,7 +31,7 @@ test('5ファイルにMITの著作権表示、許諾条件、免責を全文保�
 });
 
 for(const language of ['ja','en']){
- test(language+' フッターと表示設定は同じ版・同じ英語原文を表示し、ナビを増やさない',()=>{
+ test(language+' タブ右端の情報ボタンから版と英語の原文を確認できる',()=>{
   const html=serve(language);
   const initial=JSON.parse(html.match(/id="turret-initial">([\s\S]*?)<\/script>/)[1]);
   const messages=JSON.parse(html.match(/id="turret-messages">([\s\S]*?)<\/script>/)[1])[language];
@@ -40,20 +40,18 @@ for(const language of ['ja','en']){
   assert.equal(messages['common.close'],language==='ja'?'閉じる':'Close');
   const nav=html.match(/<nav class="top-nav"[^>]*>([\s\S]*?)<\/nav>/)[1];
   assert.deepEqual([...nav.matchAll(/data-panel="(\w+)"/g)].map(m=>m[1]),['setup','maintenance','grades']);
-  for(const section of ['footer class="global-footer"','details class="display-settings"']){
-   const body=html.split('<'+section+'>')[1].split('</'+section.split(' ')[0]+'>')[0];
-   assert.match(body,/data-product-version/);
-   assert.match(body,/<button type="button"[^>]*data-license[^>]*data-copy="setting.license"/);
-  }
+  assert.match(nav,/data-cycle="language"[\s\S]*data-cycle="theme"[\s\S]*data-license/);
+  assert.equal((html.match(/<button[^>]*data-license/g)||[]).length,1);
   assert.equal((html.match(/<dialog id="licenseDialog"/g)||[]).length,1);
   const dialog=html.match(/<dialog id="licenseDialog" aria-labelledby="licenseTitle">([\s\S]*?)<\/dialog>/)[1];
+  assert.match(dialog,/data-product-version/);
   const title=dialog.match(/<h2 id="licenseTitle"[^>]*>([^<]+)<\/h2>/)[1];
   const body=dialog.match(/<pre id="licenseText"[^>]*lang="en"[^>]*tabindex="0"[^>]*>([^<]+)<\/pre>/)[1];
   assert.equal(title+'\n\n'+body,license);
   assert.match(dialog,/<form method="dialog"[^>]*>[\s\S]*data-copy="common.close"/);
   assert.doesNotMatch(dialog,/(?:src|href|action)=|https?:|<script|@/);
  });
- test(language+' どちらから開いても閉じたら操作元へ戻り、内容は先頭からスクロールできる',async()=>{
+ test(language+' 情報を閉じたら操作元へ戻り、内容は先頭からスクロールできる',async()=>{
   const html=serve(language);
   const script=html.match(/<script>([\s\S]*?)<\/script>/)[1].replace(/boot\(\);\s*$/,'');
   let focused,close;
@@ -64,7 +62,7 @@ for(const language of ['ja','en']){
   const document={getElementById:id=>({licenseDialog:dialog,licenseText:body})[id]};
   const c=vm.createContext({document,structuredClone});
   vm.runInContext(script,c);
-  for(const trigger of ['footer','settings']){
+  for(const trigger of ['info']){
    const button={dataset:{license:''},isConnected:true,focus(){focused=this;},closest(){return this;}};
    document.activeElement=button;
    await c.handleClick({target:button});

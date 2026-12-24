@@ -1,6 +1,6 @@
 # Turret 日英の文言台帳
 
-原稿一致 18/18場面・用語 22/22、辞書 2298キー・2319対訳、出典照合済み 874件・1082箇所、未翻訳候補 0件、辞書の未監査 2274件
+原稿一致 18/18場面・用語 22/22、辞書 2310キー・2331対訳、出典照合済み 873件・1079箇所、未翻訳候補 0件、辞書の未監査 2286件
 
 ## 読み方
 
@@ -555,6 +555,7 @@
 |scoring.copy.waitForTheCurrentOperationTo|Code.gs f17be3d96ec13e53|scoring.copy.waitForTheCurrentOperationTo|処理中です。完了後にもう一度操作してください。|—|処理中です。完了後にもう一度操作してください。|Wait for the current operation to finish, then try again.|—|未|未|未監査|
 |scoring.copy.unsavedDraftsRemainSelectTheSheet|Code.gs 091ecdd9e40abcb3|scoring.copy.unsavedDraftsRemainSelectTheSheet|未反映の下書きがあります。シートを選び直してください。|—|未反映の下書きがあります。シートを選び直してください。|Unsaved drafts remain. Select the sheet again.|—|未|未|未監査|
 |scoring.copy.turretGrading|Code.gs 6665f463aa517247|scoring.copy.turretGrading|Turret 採点|—|Turret 採点|Turret Grading|—|未|未|未監査|
+|scoring.displayHint|Code.gs 95ee1544d754b507|scoring.displayHint|管理・採点・テンプレートに共通です。変更はすぐに反映されます。|—|管理・採点・テンプレートに共通です。変更はすぐに反映されます。|Changes apply immediately to Manage, Grading and Templates.|—|未|未|未監査|
 |scoring.copy.couldntSaveTheLabel|Code.gs b4c62521faa79414|scoring.copy.couldntSaveTheLabel|ラベル保存エラー: |—|ラベル保存エラー: |Couldn’t save the label. |—|未|未|未監査|
 |scoring.copy.discardThisDraftFirstCopyAny|Code.gs d468b1c6d8cec222|scoring.copy.discardThisDraftFirstCopyAny|{row}行目の下書きを破棄します。必要な入力を控え、シートの回答と採点を確認しましたか？|row|{row}行目の下書きを破棄します。必要な入力を控え、シートの回答と採点を確認しましたか？|Discard the draft for row {row}? First copy any changes you need and check the response and grades on the sheet.|—|未|未|未監査|
 |scoring.copy.status|Code.gs 360c99e15b85561b|scoring.copy.status|状態: |—|状態: |Status • |—|未|未|未監査|
@@ -984,6 +985,14 @@
 |templates.reload|Code.gs 3fa5133a3e9aef14|templates.reload|シートから再読込|—|シートから再読込|Reload from sheet|—|未|未|未監査|
 |templates.sheet|Code.gs 6d37d5d6ca304915|templates.sheet|スプシを開く|—|スプシを開く|Open spreadsheet|—|未|未|未監査|
 |templates.select|Code.gs 03ee4f4d7defe77a|templates.select|編集するテンプレート|—|編集するテンプレート|Template to edit|—|未|未|未監査|
+|templates.heading|Code.gs 91da2c960bf62a32|templates.heading|採点テンプレート|—|採点テンプレート|Grading templates|—|未|未|未監査|
+|templates.helpButton|Code.gs 985066cac58df605|templates.helpButton|ヘルプ|—|ヘルプ|Help|—|未|未|未監査|
+|templates.rename|Code.gs 494cad4be5dc6a90|templates.rename|名前を変更|—|名前を変更|Rename template|—|未|未|未監査|
+|templates.applyName|Code.gs d95d315d00f80cd9|templates.applyName|名前を確定|—|名前を確定|Apply name|—|未|未|未監査|
+|templates.cancelName|Code.gs 822a22c8293b955f|templates.cancelName|名前の変更をキャンセル|—|名前の変更をキャンセル|Cancel rename|—|未|未|未監査|
+|templates.more|Code.gs 2736a043f1621be5|templates.more|その他の操作|—|その他の操作|More actions|—|未|未|未監査|
+|templates.duplicateRule|Code.gs 5fdca23df389826d|templates.duplicateRule|ルール{n}を複製|n|ルール{n}を複製|Duplicate rule {n}|—|未|未|未監査|
+|templates.deleteRule|Code.gs 0b546c769229166d|templates.deleteRule|ルール{n}を削除|n|ルール{n}を削除|Delete rule {n}|—|未|未|未監査|
 |setting.step.prepare|Code.gs 8e43397605e281e8|setting.step.prepare|シートを準備|—|シートを準備|Prepare sheets|—|未|未|未監査|
 |setting.hint.prepare|Code.gs 17aea5423d17474d|setting.hint.prepare|新規作成・JSONの再利用|—|新規作成・JSONの再利用|Create sheets or reuse JSON|—|未|未|未監査|
 |setting.step.classes|Code.gs 6f9f158d20323bf2|setting.step.classes|クラスと生徒|—|クラスと生徒|Classes and students|—|未|未|未監査|
@@ -1822,6 +1831,9 @@
 |setting.confirmScope|Code.gs 2543755924411e9d|setting.confirmScope|対象と影響を確認しました|—|対象と影響を確認しました|I checked the targets and what will change|—|未|未|未監査|
 |setting.loading|Code.gs 948a5c306c08e68a|setting.loading|設定とシートの状態を読み込んでいます…|—|設定とシートの状態を読み込んでいます…|Loading settings and sheets…|—|未|未|未監査|
 |setting.checking|Code.gs 1e9df9e68489c47b|setting.checking|保存済みの設定を確認しています|—|保存済みの設定を確認しています|Checking saved settings|—|未|未|未監査|
+|setting.switchLanguage|Code.gs f03c5bcd43c01a51|setting.switchLanguage|Switch to English|—|Switch to English|Switch to Japanese|—|未|未|未監査|
+|setting.about|Code.gs a8bddf6225e71f78|setting.about|Turret について・ライセンス|—|Turret について・ライセンス|About Turret and license|—|未|未|未監査|
+|setting.reuseIntro|Code.gs 89cf79f0cc9e6bc4|setting.reuseIntro|運用名と言語を指定して新しいファイルを作成した後、設定JSONを選択します。|—|運用名と言語を指定して新しいファイルを作成した後、設定JSONを選択します。|Enter a name and choose a sheet language. Create the spreadsheet first, then select your settings JSON file.|—|未|未|未監査|
 |setting.license|Code.gs edf267c34103d0d1|setting.license|MIT License|—|MIT License|MIT License|—|未|未|未監査|
 |setting.footer|Code.gs dd2e91e00d473594|setting.footer|Classroom 自動送信|—|Classroom 自動送信|Classroom automation|—|未|未|未監査|
 |setting.weekdays|Code.gs 9f70aa6763169c69|setting.weekdays|日 月 火 水 木 金 土|—|日 月 火 水 木 金 土|Sun Mon Tue Wed Thu Fri Sat|—|未|未|未監査|
@@ -3172,56 +3184,55 @@
 |1f99c33186f0fa44|Administration.gs:4700|再試行の予約に失敗しました。|
 |52c0f2437f652aca|Administration.gs:4739|ロック競合のため未実行です。|
 |e47d5b48038cc3cd|Administration.gs:4745|再試行の上限です。|
-|ae688e698ef2e8b1|Setting.html:4,623|自動送信の設定と管理|
-|109eedce84479c2c|Setting.html:623|管理メニュー|
-|bb710d142533955a|Setting.html:624|設定の手順|
-|bd59fed4c8b6f93c|Setting.html:623|採点画面|
-|97c6f76da6139ed4|Setting.html:623|運用スプレッドシート|
-|eb01ce50cc5e7f37|Setting.html:623|設定を保存・出力|
-|ef0fd13e9febbea3|Setting.html:623|状態を更新|
-|d877170afe2ed7b0|Setting.html:623,657|閉じる|
-|94ce03a76a42502a|Setting.html:623|設定|
-|e825b1e8bf4f9cb0|Setting.html:623|管理|
-|29ce302d5ded9bd8|Setting.html:623|成績出力|
-|7942e7d5f0ab8cf0|Setting.html:624|セットアップガイド|
-|abbbaccd430d2c1d|Setting.html:628,634,637|MIT License|
-|45a44a97b0267f10|Setting.html:630|途中まででも保存できます。|
-|bc448723894df06f|Setting.html:630|毎日の操作は必要ありません。|
-|9698cce069ffba92|Setting.html:630|設定とシートの状態を読み込んでいます…|
-|99c5e181bf314fc4|Setting.html:633|保存済みの設定を確認しています|
-|acc4244a276f854f|Setting.html:634|Classroom 自動送信|
-|ab61888e2947d9a4|Setting.html:647|The above copyright notice and this permission notice shall be included in all|
-|707713f571bab8b6|Setting.html:650|THE SOFTWARE IS PROVIDED|
-|770367c2693d0d3d|Setting.html:655|OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE|
-|c495f0cbd7f91da3|Setting.html:659|対象と影響を確認しました|
-|3e5d3a2e05e82412|Setting.html:659|キャンセル|
-|2666097d471d80da|Setting.html:659|実行する|
-|ea51e254519fde46|Setting.html:673|件|
-|87231cffee496a9f|Setting.html:780|回答表示を修復|
-|d9c4c7a8c74d4f61|Setting.html:780|自動修復|
-|960729f2fc7d4221|Setting.html:780|記録修正|
-|1569009e26b00719|Setting.html:780|再送完了|
-|10f9d97d1d0a1c54|Setting.html:1049|送信状態|
-|0652387c9092fd32|Setting.html:1053|返信本文|
-|18868e560caa358f|Setting.html:1056|管理|
-|7dd9d69176577dbb|Setting.html:2305|Classroom|
-|3713e51325227102|Setting.html:2452|年|
-|277b2bbd65a358db|Setting.html:2452|月|
-|778bc4aca5b4b82a|Setting.html:3165|日付不明|
+|ae688e698ef2e8b1|Setting.html:4,644|自動送信の設定と管理|
+|109eedce84479c2c|Setting.html:644|管理メニュー|
+|bb710d142533955a|Setting.html:654|設定の手順|
+|bd59fed4c8b6f93c|Setting.html:644|採点画面|
+|97c6f76da6139ed4|Setting.html:644|運用スプレッドシート|
+|eb01ce50cc5e7f37|Setting.html:644|設定を保存・出力|
+|ef0fd13e9febbea3|Setting.html:644|状態を更新|
+|d877170afe2ed7b0|Setting.html:644,682|閉じる|
+|94ce03a76a42502a|Setting.html:644|設定|
+|e825b1e8bf4f9cb0|Setting.html:644|管理|
+|29ce302d5ded9bd8|Setting.html:644|成績出力|
+|7942e7d5f0ab8cf0|Setting.html:654|セットアップガイド|
+|45a44a97b0267f10|Setting.html:655|途中まででも保存できます。|
+|bc448723894df06f|Setting.html:655|毎日の操作は必要ありません。|
+|9698cce069ffba92|Setting.html:655|設定とシートの状態を読み込んでいます…|
+|99c5e181bf314fc4|Setting.html:658|保存済みの設定を確認しています|
+|abbbaccd430d2c1d|Setting.html:662|MIT License|
+|ab61888e2947d9a4|Setting.html:672|The above copyright notice and this permission notice shall be included in all|
+|707713f571bab8b6|Setting.html:675|THE SOFTWARE IS PROVIDED|
+|770367c2693d0d3d|Setting.html:680|OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE|
+|c495f0cbd7f91da3|Setting.html:684|対象と影響を確認しました|
+|3e5d3a2e05e82412|Setting.html:684|キャンセル|
+|2666097d471d80da|Setting.html:684|実行する|
+|ea51e254519fde46|Setting.html:698|件|
+|87231cffee496a9f|Setting.html:805|回答表示を修復|
+|d9c4c7a8c74d4f61|Setting.html:805|自動修復|
+|960729f2fc7d4221|Setting.html:805|記録修正|
+|1569009e26b00719|Setting.html:805|再送完了|
+|10f9d97d1d0a1c54|Setting.html:1074|送信状態|
+|0652387c9092fd32|Setting.html:1078|返信本文|
+|18868e560caa358f|Setting.html:1081|管理|
+|7dd9d69176577dbb|Setting.html:2354|Classroom|
+|3713e51325227102|Setting.html:2501|年|
+|277b2bbd65a358db|Setting.html:2501|月|
+|778bc4aca5b4b82a|Setting.html:3223|日付不明|
 |40f6b1492564f1df|Scoring.html:6|採点くん|
-|fb441611fc99c53f|Scoring.html:475|講評・改善点|
-|ec6fb211a4351d2f|Scoring.html:1960,3322|出力|
-|44dc3f8930e28c7c|Scoring.html:2052|合計|
-|153e538a43f81ff0|Scoring.html:3515|数値、&amp;gt;1、&amp;gt;=2、&amp;lt;3、&amp;lt;=2 を指定できます。空欄は条件なし。同じ行の条件はすべて満たす必要があります。点数未入力と0は区別します。|
-|cca771cb2c2e6c55|Scoring.html:3515|条件に一致したときの文言です。空欄なら次の行を調べます。一致する文言がなければ空欄にします。{枠1}〜{枠5} と {合計} で点数を差し込めます。|
-|86e915ca51546d6e|Scoring.html:3571|枠1|
-|e7fbfec751c9699e|Scoring.html:3571|枠2|
-|1f2273588e977cdf|Scoring.html:3571|枠3|
-|4f22179dc42cfacb|Scoring.html:3571|枠4|
-|34f4b3866f7ef834|Scoring.html:3571|枠5|
-|c3b664bf1560753a|Scoring.html:3571|出力1|
-|d36dece939204f76|Scoring.html:3571|出力2|
-|c24e68d3d5ca79dd|Scoring.html:3571|出力3|
+|fb441611fc99c53f|Scoring.html:483|講評・改善点|
+|ec6fb211a4351d2f|Scoring.html:1968,3330|出力|
+|44dc3f8930e28c7c|Scoring.html:2060|合計|
+|153e538a43f81ff0|Scoring.html:3566|数値、&amp;gt;1、&amp;gt;=2、&amp;lt;3、&amp;lt;=2 を指定できます。空欄は条件なし。同じ行の条件はすべて満たす必要があります。点数未入力と0は区別します。|
+|cca771cb2c2e6c55|Scoring.html:3566|条件に一致したときの文言です。空欄なら次の行を調べます。一致する文言がなければ空欄にします。{枠1}〜{枠5} と {合計} で点数を差し込めます。|
+|86e915ca51546d6e|Scoring.html:3622|枠1|
+|e7fbfec751c9699e|Scoring.html:3622|枠2|
+|1f2273588e977cdf|Scoring.html:3622|枠3|
+|4f22179dc42cfacb|Scoring.html:3622|枠4|
+|34f4b3866f7ef834|Scoring.html:3622|枠5|
+|c3b664bf1560753a|Scoring.html:3622|出力1|
+|d36dece939204f76|Scoring.html:3622|出力2|
+|c24e68d3d5ca79dd|Scoring.html:3622|出力3|
 
 ## 追加の監査記録
 

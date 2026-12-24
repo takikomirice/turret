@@ -823,24 +823,23 @@ d50fbc7823a123de	Administration.gs	文字列	automationRuns_	1	51c78474ef41921a	
 1f99c33186f0fa44	Administration.gs	文字列	scheduleDailyTicket_	1	4503dada85ab2565	訳済	scheduleDailyTicket_ runManagedAutomation_ の busy と scheduleDailyTicket_ が ticket.missed.message を再試行用プロパティに保存。automationRuns_ から renderLastRuns に渡り、英語 runMessage は数値の残件で runCounts を表示。
 52c0f2437f652aca	Administration.gs	画面	busy	1	b92455de3a9c9089	訳済	runManagedAutomation_ runManagedAutomation_ の busy と scheduleDailyTicket_ が ticket.missed.message を再試行用プロパティに保存。automationRuns_ から renderLastRuns に渡り、英語 runMessage は数値の残件で runCounts を表示。
 e47d5b48038cc3cd	Administration.gs	文字列	busy	1	6b2f2f211d48c792	訳済	runManagedAutomation_ runManagedAutomation_ の busy と scheduleDailyTicket_ が ticket.missed.message を再試行用プロパティに保存。automationRuns_ から renderLastRuns に渡り、英語 runMessage は数値の残件で runCounts を表示。
-ae688e698ef2e8b1	Setting.html	画面	markup×2	2	8cbfb71a6d32ee12	訳済	paint が setting.title で初期表示を更新。初回描画もD1で確認。
-109eedce84479c2c	Setting.html	aria-label	markup	1	502835368f09a7af	訳済	paint が setting.nav で読み上げ名を更新。初回描画もD1で確認。
+ae688e698ef2e8b1	Setting.html	画面	markup×2	2	2bbd26162272ba70	訳済	paint が setting.title で初期表示を更新。初回描画もD1で確認。
+109eedce84479c2c	Setting.html	aria-label	markup	1	b0afdc4151f94484	訳済	paint が setting.nav で読み上げ名を更新。初回描画もD1で確認。
 bb710d142533955a	Setting.html	aria-label	markup	1	a5e60bb22ae34c9c	訳済	paint が setting.steps で読み上げ名を更新。初回描画もD1で確認。
-bd59fed4c8b6f93c	Setting.html	画面	markup	1	3bf6fb27405e06d5	訳済	paint が common.gradingLink で初期表示を更新。初回描画もD1で確認。
-97c6f76da6139ed4	Setting.html	画面	markup	1	e342dc10e0dba90f	訳済	paint が common.workbook で初期表示を更新。初回描画もD1で確認。
-eb01ce50cc5e7f37	Setting.html	画面	markup	1	30a2ff3c34c17eee	訳済	paint が setting.profile で初期表示を更新。ヘッダー初期化で data-copy を設定。初回描画もD1で確認。
-ef0fd13e9febbea3	Setting.html	画面	markup	1	43ca151ac57b58d3	訳済	paint が setting.refresh で初期表示を更新。初回描画もD1で確認。
-d877170afe2ed7b0	Setting.html	画面	markup×2	2	d964e049a97e7bbc	訳済	管理ヘッダーとMITダイアログの閉じる操作。paint で common.close を適用し、日英のキーボード操作を確認。
-94ce03a76a42502a	Setting.html	画面	markup	1	bf2e765178d24417	訳済	paint が common.settings で初期表示を更新。初回描画もD1で確認。
-e825b1e8bf4f9cb0	Setting.html	画面	markup	1	c90f8ed983e25cb0	訳済	paint が common.manage で初期表示を更新。初回描画もD1で確認。
-29ce302d5ded9bd8	Setting.html	画面	markup	1	1c894c8c1232c6e2	訳済	paint が common.gradeExport で初期表示を更新。初回描画もD1で確認。
+bd59fed4c8b6f93c	Setting.html	画面	markup	1	58c0b0031c1dac22	訳済	paint が common.gradingLink で初期表示を更新。初回描画もD1で確認。
+97c6f76da6139ed4	Setting.html	画面	markup	1	fac25b9985829713	訳済	paint が common.workbook で初期表示を更新。初回描画もD1で確認。
+eb01ce50cc5e7f37	Setting.html	画面	markup	1	4d5bc8e1f874c3ad	訳済	paint が setting.profile で初期表示を更新。ヘッダー初期化で data-copy を設定。初回描画もD1で確認。
+ef0fd13e9febbea3	Setting.html	画面	markup	1	323b6d3ede06c276	訳済	paint が setting.refresh で初期表示を更新。初回描画もD1で確認。
+d877170afe2ed7b0	Setting.html	画面	markup×2	2	8318ba4675a7a15e	訳済	管理ヘッダーとMITダイアログの閉じる操作。paint で common.close を適用し、日英のキーボード操作を確認。
+94ce03a76a42502a	Setting.html	画面	markup	1	0a27b6ae0861d35a	訳済	paint が common.settings で初期表示を更新。初回描画もD1で確認。
+e825b1e8bf4f9cb0	Setting.html	画面	markup	1	0fb35c80cc7141f5	訳済	paint が common.manage で初期表示を更新。初回描画もD1で確認。
+29ce302d5ded9bd8	Setting.html	画面	markup	1	1c525b10ae8a01b7	訳済	paint が common.gradeExport で初期表示を更新。初回描画もD1で確認。
 7942e7d5f0ab8cf0	Setting.html	画面	markup	1	5e61a3a39468206d	訳済	paint が setting.guide で初期表示を更新。初回描画もD1で確認。
-abbbaccd430d2c1d	Setting.html	画面	markup×3	3	73d0642ff80310d8	訳済	フッターと表示設定の setting.license、および共通ダイアログの原題。日英とも LICENSE の正式名を表示。
+abbbaccd430d2c1d	Setting.html	画面	markup	1	0e5905f860e27322	訳済	タブ右端の情報ボタンから開くダイアログの原題。日英とも LICENSE の正式名を表示。
 45a44a97b0267f10	Setting.html	画面	markup	1	6843e16a0910554f	訳済	paint が setting.note で初期表示を更新。初回描画もD1で確認。
 bc448723894df06f	Setting.html	画面	markup	1	a883b62f12240573	訳済	paint が setting.note で初期表示を更新。初回描画もD1で確認。
 9698cce069ffba92	Setting.html	画面	markup	1	49fb502ae89cd214	訳済	paint が setting.loading で初期表示を更新。初回描画もD1で確認。
 99c5e181bf314fc4	Setting.html	画面	markup	1	e0eb4bc67527edf5	訳済	paint が setting.checking で初期表示を更新。初回描画もD1で確認。
-acc4244a276f854f	Setting.html	画面	markup	1	fb18102f4cc58a7e	訳済	paint が setting.footer で初期表示を更新。初回描画もD1で確認。
 ab61888e2947d9a4	Setting.html	画面	markup	1	960cdf8b41286279	訳済	MIT の著作権表示と許諾表示の保持条件。日英とも licenseText で英語原文を保持。tests/license-display.test.mjs で LICENSE 全文と照合。
 707713f571bab8b6	Setting.html	画面	markup	1	1e25c7f3f8b89da8	訳済	MIT の無保証条項の冒頭。日英とも licenseText で英語原文を保持。tests/license-display.test.mjs で LICENSE 全文と照合。
 770367c2693d0d3d	Setting.html	画面	markup	1	184a57e6863661ea	訳済	MIT の免責条項の末尾。日英とも licenseText で英語原文を保持。tests/license-display.test.mjs で LICENSE 全文と照合。

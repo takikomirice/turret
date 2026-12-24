@@ -26,7 +26,7 @@ export function client(locale,page='Setting',parent,options={}) {
   const messages=[...html.matchAll(/<script type="application\/json" id="turret-messages">([\s\S]*?)<\/script>/g)][index][1];
   const initial=[...html.matchAll(/<script type="application\/json" id="turret-initial">([\s\S]*?)<\/script>/g)][index][1];
   const calls=[],events={},controls=[{dataset:{display:'language'}},{dataset:{display:'theme'}}];
-  const title=[...html.matchAll(/data-display-controls data-display-title="([^"]+)"/g)][index][1];
+  const title=[...html.matchAll(/ data-display-title="([^"]+)"/g)][index][1];
   assert.equal(title,parent?'templates.title':page==='Scoring'?'scoring.title':page==='Templates'?'templates.title':'setting.title');
   const heading={dataset:{copy:title}},status={dataset:{}},input={value:'未保存',selectionStart:2};
   const doc={

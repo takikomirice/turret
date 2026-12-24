@@ -3428,7 +3428,7 @@ function getAdminConsoleDataUnlocked_(shared={}) {
   const canChooseSheetLanguage=!prepared&&!recoveryRequired&&!configParseError&&
     !PropertiesService.getScriptProperties().getProperty('TURRET_SHEET_LANG_'+ss.getId())&&
     ss.getSheets().every(sheet=>!SHEET_DEFINITIONS_.has(sheet.getName())&&!sheet.getLastRow()&&!sheet.getFormUrl?.());
-  return { placeholderConfig,replyBodyHeader:schema.replyBody,canChooseSheetLanguage,sheetLanguage:schema.language,spreadsheetId:ss.getId(),
+  return { placeholderConfig,replyBodyHeader:schema.replyBody,canChooseSheetLanguage,sheetLanguage:schema.language,spreadsheetId:ss.getId(),spreadsheetName:ss.getName(),
     managementHeader:schema.management,managementHeaders:Object.values(SHEET_SCHEMAS_).map(s=>s.management),
     statusHeader:schema.headers.send[9],sendName:schema.names.send,notPosted:schema.status.notPosted,config: config, revision: getConfigRevision_(config), progress: progress, counts: counts, sheets: sheets,
     health: buildAdminHealth_(values, recoveryRequired || configParseError),

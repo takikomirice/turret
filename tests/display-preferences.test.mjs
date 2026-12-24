@@ -65,8 +65,8 @@ test('各文書にある固定の表示キーを配信辞書だけで日英表�
       for(const key of keys)for(const lang of ['ja','en'])assert.ok(data[lang][key],page+' '+lang+' '+key);
       assert.ok(keys.includes('common.language')&&keys.includes('common.theme'));
       if(page==='Setting') {
-        assert.equal((doc.match(/<span data-display-controls/g)||[]).length,2);
-        assert.ok(keys.includes('common.gradeExport')&&keys.includes('common.display'));
+        assert.equal((doc.match(/<span data-display-controls/g)||[]).length,1);
+        assert.ok(keys.includes('common.gradeExport')&&keys.includes('setting.license'));
       }
     }
   }
