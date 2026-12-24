@@ -110,7 +110,7 @@
 
 <body>
   <header class="screen-header">
-    <nav data-copy-aria="common.navigation" aria-label="画面の移動" class="wrap scoring-navigation"><h1 id="screenTitle"><span data-copy="scoring.copy.turretGrading">turret 採点</span></h1> <span data-display-controls data-display-title="scoring.title"></span> <a id="scoringSettingsLink" data-copy="common.adminLink" class="navigation-link" hidden target="_blank" rel="noopener">管理画面</a> <a id="scoringOperationLink" data-copy="common.workbook" class="navigation-link" hidden target="_blank" rel="noopener">運用スプレッドシート</a> <button id="openRuleBuilder" data-copy="scoring.templates" type="button">採点テンプレ</button> <button id="refreshNamesBtn" data-copy="scoring.names" data-copy-title="scoring.namesHint" type="button" class="btn--xs" disabled title="名前の自動表示を設定・修復（初回・異常時のみ）">名前の自動表示</button><button type="button" class="context-help" data-copy-aria="scoring.copy.aboutAutomaticNames" aria-label="名前の自動表示の説明" data-copy-help-title="scoring.names" data-help-title="名前の自動表示" data-copy-help-body="scoring.copy.useThisWhenConnectingAnExisting" data-help-body="既存フォームへの初回設定や、名前の数式を消したときの修復に使います。設定後は回答のクラスとメールアドレスで生徒一覧を参照し、スプシを閉じていても名前を自動表示します。通常は押す必要はありません。名簿と異なる既存名や独自数式がある場合は、変更せず該当行を案内します。回答・採点・コメントは保持します。未照合の場合は生徒一覧を確認してください。">?</button><span id="nameRefreshStatus" class="student-meta" role="status"></span><button type="button" class="primary" id="btnFlush" data-copy="common.saveAll" data-copy-title="scoring.saveHint" data-copy-aria="common.saveAll" aria-label="まとめて保存" title="下書きをシートに保存します。Classroomには投稿しません。">まとめて保存</button> <div class="hint">
+    <nav data-copy-aria="common.navigation" aria-label="画面の移動" class="wrap scoring-navigation"><h1 id="screenTitle"><span data-copy="scoring.copy.turretGrading">Turret 採点</span></h1> <span data-display-controls data-display-title="scoring.title"></span> <a id="scoringSettingsLink" data-copy="common.adminLink" class="navigation-link" hidden target="_blank" rel="noopener">管理画面</a> <a id="scoringOperationLink" data-copy="common.workbook" class="navigation-link" hidden target="_blank" rel="noopener">運用スプレッドシート</a> <button id="openRuleBuilder" data-copy="scoring.templates" type="button">採点テンプレ</button> <button id="refreshNamesBtn" data-copy="scoring.names" data-copy-title="scoring.namesHint" type="button" class="btn--xs" disabled title="名前の自動表示を設定・修復（初回・異常時のみ）">名前の自動表示</button><button type="button" class="context-help" data-copy-aria="scoring.copy.aboutAutomaticNames" aria-label="名前の自動表示の説明" data-copy-help-title="scoring.names" data-help-title="名前の自動表示" data-copy-help-body="scoring.copy.useThisWhenConnectingAnExisting" data-help-body="既存フォームへの初回設定や、名前の数式を消したときの修復に使います。設定後は回答のクラスとメールアドレスで生徒一覧を参照し、スプシを閉じていても名前を自動表示します。通常は押す必要はありません。名簿と異なる既存名や独自数式がある場合は、変更せず該当行を案内します。回答・採点・コメントは保持します。未照合の場合は生徒一覧を確認してください。">?</button><span id="nameRefreshStatus" class="student-meta" role="status"></span><button type="button" class="primary" id="btnFlush" data-copy="common.saveAll" data-copy-title="scoring.saveHint" data-copy-aria="common.saveAll" aria-label="まとめて保存" title="下書きをシートに保存します。Classroomには投稿しません。">まとめて保存</button> <div class="hint">
           <span data-copy="scoring.keys">キー操作</span>
           <span class="popover-container">
             <button type="button" class="help-icon" data-copy-aria="scoring.copy.keyboardShortcuts" aria-label="ショートカットの説明" aria-expanded="false" aria-controls="help-keys">?</button>
@@ -141,7 +141,7 @@
         <div class="student-controls" data-copy-aria="scoring.copy.actions" aria-label="操作">
           <button type="button" id="btnOpenTargetSpreadsheet" class="navigation-link" data-copy-aria="scoring.copy.openResponseSpreadsheet" aria-label="採点対象スプレッドシートを開く" data-copy-title="scoring.copy.openResponseSpreadsheet" title="採点対象スプレッドシートを開く"><span data-copy="scoring.copy.sheet">シート</span></button>
           <select id="sheetSelect" class="ctrl--sm" data-copy-title="scoring.copy.chooseAResponseSheet2" title="採点対象のシートを選択" data-copy-aria="scoring.copy.sheet" aria-label="シート"></select>
-          <input id="startRowInput" class="ctrl--xs" type="number" min="1" value="2" placeholder="2" data-copy-title="scoring.copy.firstRowToGrade" title="最初に採点する行番号" data-copy-aria="scoring.copy.startRow" aria-label="開始行 (START_ROW)" />
+          <input id="startRowInput" class="ctrl--xs" type="number" min="1" value="2" placeholder="2" data-copy-title="scoring.copy.firstRowToGrade" title="最初に採点する行番号" data-copy-aria="scoring.copy.startRow" aria-label="開始行" />
           <label class="field field--inline">
             <input id="startFromLastRowCheckbox" class="start-last-checkbox" type="checkbox" data-copy-aria="scoring.copy.startAtLastRow" aria-label="末行から開始" data-copy-title="scoring.copy.startGradingAtTheLastRow" title="シート末行から採点" /><span data-copy="scoring.startLast">末行から開始</span>
           </label>
@@ -184,12 +184,12 @@
             </div>
           </div>
 
-          <div class="skip-grid" data-copy-aria="scoring.copy.lockScoreEntry" aria-label="列チェック（5列）">
-            <label class="skip-cell"><input id="colCheck0" class="skip-checkbox" type="checkbox" data-copy-aria="scoring.copy.lockOverallScore" aria-label="総合 列チェック" data-copy-title="scoring.copy.lockTheScoreAbove" title="上のscore入力をロック" data-score-index="0" /><span data-copy="scoring.lock">入力をロック</span></label>
-            <label class="skip-cell"><input id="colCheck1" class="skip-checkbox" type="checkbox" data-copy-aria="scoring.copy.lockContentScore" aria-label="内容 列チェック" data-copy-title="scoring.copy.lockTheScoreAbove" title="上のscore入力をロック" data-score-index="1" /><span data-copy="scoring.lock">入力をロック</span></label>
-            <label class="skip-cell"><input id="colCheck2" class="skip-checkbox" type="checkbox" data-copy-aria="scoring.copy.lockTerminologyScore" aria-label="用語 列チェック" data-copy-title="scoring.copy.lockTheScoreAbove" title="上のscore入力をロック" data-score-index="2" /><span data-copy="scoring.lock">入力をロック</span></label>
-            <label class="skip-cell"><input id="colCheck3" class="skip-checkbox" type="checkbox" data-copy-aria="scoring.copy.lockReasoningScore" aria-label="因果 列チェック" data-copy-title="scoring.copy.lockTheScoreAbove" title="上のscore入力をロック" data-score-index="3" /><span data-copy="scoring.lock">入力をロック</span></label>
-            <label class="skip-cell"><input id="colCheck4" class="skip-checkbox" type="checkbox" data-copy-aria="scoring.copy.lockEvidenceScore" aria-label="根拠 列チェック" data-copy-title="scoring.copy.lockTheScoreAbove" title="上のscore入力をロック" data-score-index="4" /><span data-copy="scoring.lock">入力をロック</span></label>
+          <div class="skip-grid" data-copy-aria="scoring.copy.lockScoreEntry" aria-label="得点入力をロック（5列）">
+            <label class="skip-cell"><input id="colCheck0" class="skip-checkbox" type="checkbox" data-copy-aria="scoring.copy.lockSlot1" aria-label="枠1の入力をロック" data-copy-title="scoring.copy.lockTheScoreAbove" title="上の得点入力をロック" data-score-index="0" /><span data-copy="scoring.lock">入力をロック</span></label>
+            <label class="skip-cell"><input id="colCheck1" class="skip-checkbox" type="checkbox" data-copy-aria="scoring.copy.lockSlot2" aria-label="枠2の入力をロック" data-copy-title="scoring.copy.lockTheScoreAbove" title="上の得点入力をロック" data-score-index="1" /><span data-copy="scoring.lock">入力をロック</span></label>
+            <label class="skip-cell"><input id="colCheck2" class="skip-checkbox" type="checkbox" data-copy-aria="scoring.copy.lockSlot3" aria-label="枠3の入力をロック" data-copy-title="scoring.copy.lockTheScoreAbove" title="上の得点入力をロック" data-score-index="2" /><span data-copy="scoring.lock">入力をロック</span></label>
+            <label class="skip-cell"><input id="colCheck3" class="skip-checkbox" type="checkbox" data-copy-aria="scoring.copy.lockSlot4" aria-label="枠4の入力をロック" data-copy-title="scoring.copy.lockTheScoreAbove" title="上の得点入力をロック" data-score-index="3" /><span data-copy="scoring.lock">入力をロック</span></label>
+            <label class="skip-cell"><input id="colCheck4" class="skip-checkbox" type="checkbox" data-copy-aria="scoring.copy.lockSlot5" aria-label="枠5の入力をロック" data-copy-title="scoring.copy.lockTheScoreAbove" title="上の得点入力をロック" data-score-index="4" /><span data-copy="scoring.lock">入力をロック</span></label>
           </div>
         </div>
 
@@ -221,7 +221,7 @@
           <div id="otherDrafts" role="status"></div>
           <div id="draftConflict" hidden><p id="draftComparison"></p><button type="button" id="discardConflict"><span data-copy="scoring.copy.discardThisRowsDraftAndReload">この行の下書きを破棄して読み直す</span></button></div>
           <div id="statusText" class="status-inline" aria-live="polite"><span data-copy="scoring.copy.starting">状態: 初期化中...</span></div>
-          <button type="button" class="context-help" data-copy-aria="scoring.copy.aboutSavingGrades" aria-label="採点入力の保存の説明" data-copy-help-title="scoring.copy.savingGrades" data-help-title="採点入力の保存" data-copy-help-body="scoring.copy.turretKeepsDraftsInThisBrowser" data-help-body="約60秒入力が止まると下書きをシートに自動保存します。「まとめて保存」でもシートに反映できます。Classroomへの投稿は別の操作です。得点を空欄にすると既存値を保持し、講評を空欄にすると削除します。「入力をロック」で点数の編集を防ぎます。">?</button>
+          <button type="button" class="context-help" data-copy-aria="scoring.copy.aboutSavingGrades" aria-label="採点入力の保存の説明" data-copy-help-title="scoring.copy.savingGrades" data-help-title="採点入力の保存" data-copy-help-body="scoring.copy.turretKeepsDraftsInThisBrowser" data-help-body="下書きはこのブラウザに残ります。約60秒入力が止まると下書きをシートに自動保存します。「まとめて保存」でもシートに反映できます。Classroomへの投稿は別の操作です。得点を空欄にすると既存値を保持し、講評を空欄にすると削除します。「入力をロック」で点数の編集を防ぎます。">?</button>
         </div>
       </div>
 
@@ -232,7 +232,7 @@
       <div class="modal-backdrop" data-close="1" aria-hidden="true"></div>
       <section id="settingsPanel" class="modal-content" data-copy-aria="common.settings" aria-label="設定" role="dialog" aria-modal="true" aria-describedby="settingsDesc">
         <div class="modal-top">
-          <h2><span data-copy="common.settings">設定</span><button type="button" class="context-help" data-copy-aria="scoring.copy.aboutGradingSettings" aria-label="採点設定の適用範囲の説明" data-copy-help-title="scoring.copy.gradingSettings" data-help-title="採点設定の適用範囲" data-copy-help-body="scoring.copy.responseSheetsComeFromManageDisplay" data-help-body="回答先は管理画面で登録します。ここで指定する表示列と入力列は全クラス共通です。生徒に返す列と本文は管理画面の「設定 → 列の設定」で選びます。">?</button></h2>
+          <h2><span data-copy="common.settings">設定</span><button type="button" class="context-help" data-copy-aria="scoring.copy.aboutGradingSettings" aria-label="採点設定の適用範囲の説明" data-copy-help-title="scoring.copy.gradingSettings" data-help-title="採点設定の適用範囲" data-copy-help-body="scoring.copy.responseSheetsComeFromManageDisplay" data-help-body="回答先は管理画面の「設定 → フォームを準備」で登録します。ここで指定する表示列と入力列は全クラス共通です。生徒に返す列は「設定 → 列の設定」、本文は「設定 → メッセージ」で選びます。">?</button></h2>
           <button id="closeSettingsBtn" type="button" class="modal-close" data-copy-aria="scoring.copy.closeSettings" aria-label="設定を閉じる" data-copy-title="common.close" title="閉じる">×</button>
         </div>
         <p id="settingsDesc" class="muted">
@@ -360,7 +360,7 @@
                   <div id="help-commentCol" class="popover-content" role="tooltip">
                     <h4><span data-copy="scoring.copy.commentColumnsUpTo3">講評/改善点入力列（最大3）</span></h4>
                     <p><span data-copy="scoring.copy.chooseDestinationHeadersForOutputs1">出力1〜3の書き込み先をヘッダ名で指定します（列移動に追従）。</span></p>
-                    <p><span data-copy="scoring.copy.onlyAssignedSlotsAreUsedLeave">未使用の枠は空欄のままでOKです（指定した枠だけ駆動します）。</span></p>
+                    <p><span data-copy="scoring.copy.onlyAssignedSlotsAreUsedLeave">指定した枠だけ使います。未使用の枠は空欄にできます。</span></p>
                   </div>
                 </span>
               </label>
@@ -548,7 +548,7 @@
           var row=state.rows[state.currentIndex],key=state.currentSheet;
           if(!row||state.saving||state.loading)return;
           var draft=loadPendingEditFromLocalStorage(key,row.rowNumber);
-          if(!draft||!window.confirm(row.rowNumber+ui("scoring.copy.discardThisDraftFirstCopyAny","行の下書きを破棄します。必要な入力を控え、シートの回答と採点を確認しましたか？")))return;
+          if(!draft||!window.confirm(ui("scoring.copy.discardThisDraftFirstCopyAny","{row}行目の下書きを破棄します。必要な入力を控え、シートの回答と採点を確認しましたか？",{row:row.rowNumber})))return;
           removePendingEditFromLocalStorage(key,row.rowNumber,draft.revision);
           state.dirty=false;cancelPendingFeedback_();loadInitData(row.rowNumber);
         };
@@ -648,7 +648,7 @@
         state.uiPrefs = loadUiPrefs_();
         const display=window.turretDisplay;
         function paintTitle(){
-          const title=state.uiPrefs.screenTitle || display?.text('scoring.title') || ui("scoring.copy.turretGrading","turret 採点");
+          const title=state.uiPrefs.screenTitle || display?.text('scoring.title') || ui("scoring.copy.turretGrading","Turret 採点");
           if(document.activeElement!==$('screenTitleInput'))$('screenTitleInput').value=title;
           $('screenTitle').textContent=title;
         }
@@ -819,7 +819,7 @@
       function bindEvents() {
         $('screenTitleInput').addEventListener('change', function () {
           var custom = this.value.trim();
-          var title = custom || window.turretDisplay?.text('scoring.title') || ui("scoring.copy.turretGrading","turret 採点");
+          var title = custom || window.turretDisplay?.text('scoring.title') || ui("scoring.copy.turretGrading","Turret 採点");
           this.value = title;
           $('screenTitle').textContent = title;
           saveUiPrefs_({screenTitle:custom});
@@ -1190,7 +1190,7 @@ function initHelpPopovers_() {
             if (requestId === state.setupRequestId && saved) state.config.colChecks = saved.colChecks;
           })
           .withFailureHandler(function (err) {
-            console.warn(ui("scoring.copy.couldntSaveLocks","colChecks 保存エラー:"), err);
+            console.warn(ui("scoring.copy.couldntSaveLocks","入力ロックの設定保存エラー:"), err);
           })
           .scoringSetConfig(cfg);
       }
@@ -1211,7 +1211,7 @@ function initHelpPopovers_() {
             if (requestId === state.setupRequestId && saved) state.config.startFromLastRow = saved.startFromLastRow;
           })
           .withFailureHandler(function (err) {
-            console.warn(ui("scoring.copy.couldntSaveTheStartOption","startFromLastRow 保存エラー:"), err);
+            console.warn(ui("scoring.copy.couldntSaveTheStartOption","末行から開始の設定保存エラー:"), err);
           })
           .scoringSetConfig(cfg);
       }
@@ -1807,10 +1807,8 @@ function initHelpPopovers_() {
             }
           }
         }
-        if (!label) {
-          label = templateId;
-        }
-        els.rulesPanelTitle.textContent = ui("scoring.copy.currentRules","現在のテンプレ条件（") + templateId + ' / ' + label + (english()?')':'）');
+        const title = label && label !== templateId ? templateId + ' / ' + label : templateId;
+        els.rulesPanelTitle.textContent = ui("scoring.copy.currentRules","現在のテンプレ条件（") + title + (english()?')':'）');
       }
 
       // enabled判定（1/0 または '1'/'0'）
@@ -1832,7 +1830,7 @@ function initHelpPopovers_() {
           var row=rows.get(rule._rowNumber);
           if(!row){
             var when=rule._tableConditions.map(function(c,i){
-              return c.op==='any'?'':'①②③④⑤'[i]+':'+(c.op==='='?'':c.op)+String(c.value);
+              return c.op==='any'?'':(english()?ui("scoring.copy.slot","枠")+(i+1)+': ':'①②③④⑤'[i]+':')+(c.op==='='?'':c.op)+String(c.value);
             }).filter(Boolean).join(english()?' / ':'・');
             row={rowNumber:rule._rowNumber,when:when || ui("scoring.copy.noCondition","条件なし"),outputs:[]};
             rows.set(rule._rowNumber,row);
@@ -2440,11 +2438,15 @@ function initHelpPopovers_() {
       function scoringError_(error){
         const legacy=String(error?.message||error||'').replace(/^(Error|Exception): /,'');
         const code=error?.code||error?.errorCode||legacy.match(/^\[TURRET:([A-Z_]+)\]/)?.[1];
+        if(code==='DUPLICATE_TEMPLATE'){
+          const index=legacy.match(/^\[TURRET:DUPLICATE_TEMPLATE\] ([1-9]\d{0,5})\b/)?.[1];
+          if(index)return ui("common.duplicateTemplate","ファイル内の{index}番目のテンプレートと同名のものがあります。何も読み込まれていません。名前を変更してから、もう一度読み込んでください。",{index});
+        }
         if(code==='WRITE_FAILED'||!code&&/^書き込みに失敗/.test(legacy))return ui("scoring.write","書き込みに失敗");
-        if(code==='PERMISSION_DENIED'||!code&&/^permission denied$/i.test(legacy))return ui("scoring.permission","permission denied — アクセス権を確認してください。");
+        if(code==='PERMISSION_DENIED'||!code&&/^permission denied$/i.test(legacy))return ui("scoring.permission","スプレッドシートへのアクセス権を確認してください。");
         if(code==='COLUMNS'||!code&&/^(設定したヘッダがありません|列設定)/.test(legacy))return ui("scoring.missingHeader","設定したヘッダがありません。列設定を確認してください。");
         if(code==='CONFIG'||!code&&/^保存済みの採点設定を読み取れません/.test(legacy))return ui("scoring.config","保存済みの採点設定を読み取れません。設定JSONを確認・復元してください。");
-        if(!code&&/^名簿がありません/.test(legacy))return ui("scoring.roster","名簿がありません。管理画面で生徒一覧を取得してください。");
+        if(!code&&/^名簿がありません/.test(legacy))return ui("scoring.roster","名簿がありません。管理画面の「設定 → クラスと生徒」で「生徒を取得・更新」を押してください。");
         if(!code&&/^ルール用シートを開けません/.test(legacy))return ui("scoring.rules","ルール用シートを開けません。接続先を確認してください。");
         if(!code&&/^一覧を取得できません/.test(legacy))return ui("scoring.list","一覧を取得できません。再読み込みしてください。");
         if(!code&&/^回答取得の一時エラー/.test(legacy))return ui("scoring.read","回答取得の一時エラーです。「適用」で再試行してください。");
@@ -2556,7 +2558,7 @@ function initHelpPopovers_() {
           current.displays.forEach(function(value,i){
             var text=value==null?'':String(value);
             if(bodies[i])bodies[i].textContent=text;
-            if(counts[i])counts[i].textContent='('+countCharsNoWhitespace_(text)+ui("scoring.copy.characters","字)");
+            if(counts[i])counts[i].textContent=characterCount_(text);
           });
         }
         return true;
@@ -2579,7 +2581,7 @@ function initHelpPopovers_() {
           state.nameRefreshMessage=ui("scoring.copy.automaticNamesSetUpUnmatched","自動表示を設定済み・未照合 ")+result.unmatched+ui("scoring.copy.total","件");
           if(state.currentSheet===key) {
             // 名前だけを差し替え、入力中の採点欄と下書き・重複判定を再読み込みしない。
-            if(result.configRevision && result.configRevision!==state.configRevision || result.nameColumn!==undefined && result.nameColumn!==state.config.nameCol)state.nameRefreshMessage+=ui("scoring.copy.displaySettingsChangedSelectLoadTo","。表示設定が変わりました。「適用」で読み直してください。");
+            if(result.configRevision && result.configRevision!==state.configRevision || result.nameColumn!==undefined && result.nameColumn!==state.config.nameCol)state.nameRefreshMessage+=ui("scoring.copy.displaySettingsChangedSelectLoadTo","。列の設定が変わりました。「適用」で読み直してください。");
             else {
               var names=new Map((result.names||[]).map(function(item){return [item.rowNumber,item.name];}));
               state.rows.forEach(function(row){if(names.has(row.rowNumber))row.name=names.get(row.rowNumber);});
@@ -2944,7 +2946,7 @@ function initHelpPopovers_() {
         // 保存時警告（不足していても保存は継続）
         if (els.ruleOutSaveWarn) {
           if (enabledCount > colCount) {
-            els.ruleOutSaveWarn.textContent = ui("scoring.copy.someEnabledCommentsHaveNoColumn","⚠ 編集有効化の数に対して、講評/改善点入力列の指定が不足しています（指定済みの枠だけ駆動します）");
+            els.ruleOutSaveWarn.textContent = ui("scoring.copy.someEnabledCommentsHaveNoColumn","⚠ 編集できる講評欄の一部に列が指定されていません（指定済みの枠だけ使います）。");
             els.ruleOutSaveWarn.style.display = 'block';
           } else {
             els.ruleOutSaveWarn.style.display = 'none';
@@ -3196,7 +3198,7 @@ function initHelpPopovers_() {
             var info = setup.bootstrap;
             if (!info.connected) {
               receiveTargets([]);
-              setStatus(ui("scoring.copy.connectTheTurretSpreadsheetInManage","管理画面で運用スプレッドシートを接続してください"), 'error');
+              setStatus(ui("scoring.copy.connectTheTurretSpreadsheetInManage","運用スプレッドシートの「操作画面 → 管理画面を開く」から接続してください。"), 'error');
               return;
             }
             state.operationId = info.spreadsheetId;
@@ -3274,7 +3276,7 @@ function initHelpPopovers_() {
       }
       function characterCount_(value){
         const n=countCharsNoWhitespace_(String(value??''));
-        return '('+n+(english()&&n===1?ui("scoring.oneCharacter","字)"):ui("scoring.copy.characters","字)"));
+        return (english()?' (':'(')+n+(english()&&n===1?ui("scoring.oneCharacter","字)"):ui("scoring.copy.characters","字)"));
       }
       function refreshScoringCopy_(){
         state.repaintStatus?.();
@@ -3350,7 +3352,7 @@ function initHelpPopovers_() {
         if(item){var status=document.createElement('span');status.textContent=ui("scoring.copy.postingStatus","返却状態: ")+postingLabel_(item);details.appendChild(status);}
         if(item && item.saveFailed){var failed=document.createElement('span');failed.textContent=ui("scoring.copy.partiallySavedCheckScoresAndComments","採点が保存途中です。点数と講評を確認し、下書きがなければ入力し直して「まとめて保存」を押してください。");details.appendChild(failed);}
         var target=state.targets && state.targets[state.currentSheet];
-        if(target && target.warning){var warning=document.createElement('span');warning.textContent=ui("scoring.targetWarning","返却対象の登録または接頭辞が一致していません。管理画面で確認してください。");details.appendChild(warning);}
+        if(target && target.warning){var warning=document.createElement('span');warning.textContent=ui("scoring.targetWarning","返却対象と一致しません。投稿前に管理画面の「設定 → フォームを準備」で回答先を確認してください。");details.appendChild(warning);}
         if(item && item.groupId){
           var button=document.createElement('button'),group=state.review.groups.find(function(g){return g.id===item.groupId;});
           button.type='button';button.textContent=ui("scoring.copy.compare","重複 ")+(item.duplicateCount || (group?group.responses.length:0))+ui("scoring.copy.submissions","件を比較");button.addEventListener('click',function(){openComparison_(item.groupId,item.key);});details.appendChild(button);
@@ -3562,6 +3564,8 @@ function initHelpPopovers_() {
   var data={templates:[],revision:''},selected=-1,dirty=false,generation=0;
   // 読み込みでは両言語の見出しを許容し、セルの原文はそのまま扱う。
   const csvHeaders={ja:['枠1','枠2','枠3','枠4','枠5','出力1','出力2','出力3'],en:['Slot 1','Slot 2','Slot 3','Slot 4','Slot 5','Output 1','Output 2','Output 3']};
+  // 従来の英語シートからコピーした8列も見出しとして認識する。
+  const pasteHeaders=[csvHeaders.ja,csvHeaders.en,[...Array.from({length:5},(_,i)=>'Score '+(i+1)),...csvHeaders.en.slice(5)]];
   var tableHeader=english()?csvHeaders.en:csvHeaders.ja,pasteDraft=null,fileGeneration=0;
   var selection={row:0,col:0,anchorRow:0,anchorCol:0},editing=null,composing=false,cellElements=[],histories=new WeakMap(),policyDrafts=new WeakMap();
   function $(id){return document.getElementById(id);}
@@ -3585,9 +3589,9 @@ function initHelpPopovers_() {
         });
         const tr=$('rules').children[i];
         tr.children[0].textContent=ruleNumber(i,current().rules[i]);
-        tr.querySelectorAll?.('.flag input').forEach((input,k)=>input.setAttribute('aria-label',name+(k===3?ui("templates.copy.enabled","を使用"):tableHeader[5+k]+ui("templates.copy.showConditions","の条件を表示"))));
+        tr.querySelectorAll?.('.flag input').forEach((input,k)=>input.setAttribute('aria-label',ruleFlagLabel(i+1,k)));
         const actions=[ui("templates.copy.up","上"),ui("templates.copy.down","下"),ui("templates.duplicate","複製"),ui("templates.copy.delete","削除")];
-        tr.querySelectorAll?.('.actions button').forEach((button,k)=>{button.textContent=actions[k];button.setAttribute('aria-label',name+actions[k]);});
+        tr.querySelectorAll?.('.actions button').forEach((button,k)=>{button.textContent=actions[k];button.setAttribute('aria-label',k<2?moveRuleLabel(i+1,k===0):name+actions[k]);});
       });
       $('scorePolicies').querySelectorAll?.('.policy').forEach((box,i)=>{
         const input=box.querySelector('input'),mode=box.querySelector('select');
@@ -3633,7 +3637,7 @@ function initHelpPopovers_() {
   function paintSelection(focus){var b=bounds();cellElements.forEach(function(row,r){row.forEach(function(el,c){var active=r===selection.row&&c===selection.col,inRange=r>=b.top&&r<=b.bottom&&c>=b.left&&c<=b.right,isEditing=editing&&editing.row===r&&editing.col===c;
     el.parentNode.className='grid-cell'+(inRange?' is-selected':'')+(active?' is-active':'')+(isEditing?' is-editing':'');el.parentNode.setAttribute('aria-selected',String(inRange));el.tabIndex=active?0:-1;
   });});var el=cellElements[selection.row]&&cellElements[selection.row][selection.col];if(focus&&el){el.focus();if(!editing)el.select();}
-    $('gridPosition').textContent=current()&&current().rules.length?(selection.row+1)+ui("templates.copy.detail4","行 ")+tableHeader[selection.col]+(b.top!==b.bottom||b.left!==b.right?(english()?' (':'（')+(b.bottom-b.top+1)+ui("templates.copy.detail3","行×")+(b.right-b.left+1)+ui("templates.copy.selected","列を選択）"):''):'';
+    $('gridPosition').textContent=current()&&current().rules.length?ui("templates.copy.position","{row}行 {column}",{row:selection.row+1,column:tableHeader[selection.col]})+(b.top!==b.bottom||b.left!==b.right?(english()?' (':'（')+(b.bottom-b.top+1)+ui("templates.copy.detail3","行×")+(b.right-b.left+1)+ui("templates.copy.selected","列を選択）"):''):'';
   }
   function selectCell(row,col,extend,focus){if(!current()||!current().rules.length)return;commitEdit();row=Math.max(0,Math.min(row,current().rules.length-1));col=Math.max(0,Math.min(col,7));selection.row=row;selection.col=col;if(!extend){selection.anchorRow=row;selection.anchorCol=col;}paintSelection(focus!==false);}
   function startEdit(replace){if(editing||!current()||!current().rules.length)return;var el=cellElements[selection.row][selection.col];editing={row:selection.row,col:selection.col,original:getCell(selection.row,selection.col),before:snapshot()};selection.anchorRow=selection.row;selection.anchorCol=selection.col;paintSelection(false);if(replace)el.select();else el.setSelectionRange(el.value.length,el.value.length);}
@@ -3665,7 +3669,7 @@ function initHelpPopovers_() {
     if(width>8)throw Error(ui("templates.copy.pasteUpTo8Columns","貼り付けは最大8列です。"));if(rows.some(function(r){return r.length!==width;}))throw Error(ui("templates.copy.copyARectangleWithTheSame","貼り付けの列数が揃っていません。矩形でコピーしてください。"));return rows;
   }
   function validCell(value,col){if(col>=5){if(value.length>10000)throw Error(ui("templates.copy.limitEachOutputTo10000","出力は10000文字以内で入力してください。"));return;}var text=value.trim().replace(/^=</,'<=').replace(/^=>/,'>=');if(!text)return;var m=text.match(/^(>=|<=|>|<|=)?\s*(-?(?:\d+(?:\.\d*)?|\.\d+))$/);if(!m||!Number.isFinite(Number(m[2])))throw Error(ui("templates.copy.useANumber123","条件は数値、>1、>=2、<3、<=2 の形式で入力してください。"));}
-  function pasteCells(text){if(!current()||!current().rules.length)return;var rows=readRectangle(text),b=bounds(),row=b.top,col=b.left;if(col+rows[0].length>8)throw Error(ui("templates.copy.thePastedCellsExceed8Columns","貼り付けが8列の右端を超えます。"));if(row+rows.length>500)throw Error(ui("templates.copy.enterUpTo500Rules","ルールは500行以内で入力してください。"));rows.forEach(function(values,r){values.forEach(function(value,c){try{validCell(value,col+c);}catch(e){throw Error((row+r+1)+ui("templates.copy.detail4","行 ")+tableHeader[col+c]+': '+e.message);}});});
+  function pasteCells(text){if(!current()||!current().rules.length)return;var rows=readRectangle(text),b=bounds(),row=b.top,col=b.left;if(col+rows[0].length>8)throw Error(ui("templates.copy.thePastedCellsExceed8Columns","貼り付けが8列の右端を超えます。"));if(row+rows.length>500)throw Error(ui("templates.copy.enterUpTo500Rules","ルールは500行以内で入力してください。"));rows.forEach(function(values,r){values.forEach(function(value,c){try{validCell(value,col+c);}catch(e){throw Error(ui("templates.copy.position","{row}行 {column}",{row:row+r+1,column:tableHeader[col+c]})+': '+e.message);}});});
     transaction(function(){while(current().rules.length<row+rows.length)current().rules.push(newRule());rows.forEach(function(values,r){values.forEach(function(value,c){setCell(row+r,col+c,value);});});selection={row:row,col:col,anchorRow:row+rows.length-1,anchorCol:col+rows[0].length-1};});message(rows.length+ui("templates.copy.detail3","行×")+rows[0].length+ui("templates.copy.cellsPastedUnsaved","列を貼り付けました（未保存）。"));
   }
   function copyCells(){if(!current()||!current().rules.length)return '';var b=bounds(),rows=[];for(var r=b.top;r<=b.bottom;r++){var values=[];for(var c=b.left;c<=b.right;c++){var value=String(getCell(r,c));values.push(/[\t\r\n"]/.test(value)||(value===''&&b.left===b.right)?'"'+value.replace(/"/g,'""')+'"':value);}rows.push(values.join('\t'));}return rows.join('\n');}
@@ -3683,6 +3687,12 @@ function initHelpPopovers_() {
       var p=document.createElement('label');p.textContent=ui("templates.copy.slot","枠")+(k+1);var s=document.createElement('input');s.id='previewScore'+k;s.type='number';s.step='any';s.setAttribute('aria-label',ui("templates.copy.testScoreForSlot","試す点数 枠")+(k+1));p.appendChild(s);$('previewScores').appendChild(p);
     })(i);renderRules();
   }
+  function ruleFlagLabel(n,k){
+    return k===3?ui("templates.copy.useRule","ルール{n}を使用",{n}):ui("templates.copy.showRuleConditions","ルール{n}の出力{k}の条件を表示",{n,k:k+1});
+  }
+  function moveRuleLabel(n,up){
+    return up?ui("templates.copy.moveRuleUp","ルール{n}を上へ",{n}):ui("templates.copy.moveRuleDown","ルール{n}を下へ",{n});
+  }
   function ruleNumber(i,r){return String(i+1)+(r.sheetRow?"\n"+ui("templates.sourceRow","({n}行)",{n:r.sheetRow}):"");}
   function renderRules(focus){var t=current();editing=null;composing=false;cellElements=[];$('rules').replaceChildren();if(!t)return;selection.row=Math.max(0,Math.min(selection.row,t.rules.length-1));selection.anchorRow=Math.max(0,Math.min(selection.anchorRow,t.rules.length-1));t.rules.forEach(function(r,index){var tr=document.createElement('tr');tr.className=r.enabled?'':'disabled-rule';tr.setAttribute('role','row');function cell(){var td=document.createElement('td');tr.appendChild(td);return td;}var n=cell();n.className='number';n.textContent=ruleNumber(index,r);cellElements[index]=[];
     r.conditions.concat(r.outputs).forEach(function(v,col){var td=cell(),el=document.createElement('textarea');td.setAttribute('role','gridcell');td.setAttribute('aria-colindex',String(col+2));el.value=v;el.rows=2;el.spellcheck=false;el.setAttribute('aria-label',ui("templates.copy.rule","ルール")+(index+1)+' '+tableHeader[col]);el.setAttribute('aria-keyshortcuts','Enter F2 Escape');el.dataset.row=String(index);el.dataset.col=String(col);el.placeholder=col<5?ui("templates.copy.noCondition","条件なし"):ui("templates.copy.noOutput","出力なし");el.onkeydown=gridKey;
@@ -3691,9 +3701,9 @@ function initHelpPopovers_() {
       el.oncopy=function(e){if(editing||!e.clipboardData)return;e.clipboardData.setData('text/plain',copyCells());e.preventDefault();};el.onpaste=function(e){if(editing||!e.clipboardData)return;e.preventDefault();try{pasteCells(e.clipboardData.getData('text/plain'));}catch(error){message(error.message,true);}};
       td.appendChild(el);cellElements[index][col]=el;
     });
-    function flag(label,value,update){var td=cell(),el=document.createElement('input');td.className='flag';el.type='checkbox';el.checked=value;el.setAttribute('aria-label',ui("templates.copy.rule","ルール")+(index+1)+' '+label);el.onchange=function(){commitEdit();var before=snapshot();update(el.checked);remember(before);tr.className=r.enabled?'':'disabled-rule';};td.appendChild(el);}
-    r.outputVisible.forEach(function(value,col){flag(ui("templates.copy.output","出力")+(col+1)+ui("templates.copy.showConditions","の条件を表示"),value,function(checked){r.outputVisible[col]=checked;});});flag(ui("templates.copy.enabled","を使用"),r.enabled,function(checked){r.enabled=checked;});
-    var actions=cell();actions.className='actions';[[ui("templates.copy.up","上"),-1],[ui("templates.copy.down","下"),1]].forEach(function(pair){var b=action(pair[0],function(){var to=index+pair[1];if(to<0||to>=t.rules.length)return;transaction(function(){t.rules.splice(index,1);t.rules.splice(to,0,r);var row=selection.row;if(row===index)row=to;else if(row===to)row=index;selection.row=selection.anchorRow=row;selection.anchorCol=selection.col;});});b.setAttribute('aria-label',ui("templates.copy.rule","ルール")+(index+1)+ui("templates.copy.detail2","を")+pair[0]+ui("templates.copy.action","へ"));b.disabled=index+pair[1]<0||index+pair[1]>=t.rules.length;actions.appendChild(b);});
+    function flag(label,value,update){var td=cell(),el=document.createElement('input');td.className='flag';el.type='checkbox';el.checked=value;el.setAttribute('aria-label',label);el.onchange=function(){commitEdit();var before=snapshot();update(el.checked);remember(before);tr.className=r.enabled?'':'disabled-rule';};td.appendChild(el);}
+    r.outputVisible.forEach(function(value,col){flag(ruleFlagLabel(index+1,col),value,function(checked){r.outputVisible[col]=checked;});});flag(ruleFlagLabel(index+1,3),r.enabled,function(checked){r.enabled=checked;});
+    var actions=cell();actions.className='actions';[[ui("templates.copy.up","上"),-1],[ui("templates.copy.down","下"),1]].forEach(function(pair){var b=action(pair[0],function(){var to=index+pair[1];if(to<0||to>=t.rules.length)return;transaction(function(){t.rules.splice(index,1);t.rules.splice(to,0,r);var row=selection.row;if(row===index)row=to;else if(row===to)row=index;selection.row=selection.anchorRow=row;selection.anchorCol=selection.col;});});b.setAttribute('aria-label',moveRuleLabel(index+1,pair[1]===-1));b.disabled=index+pair[1]<0||index+pair[1]>=t.rules.length;actions.appendChild(b);});
     actions.appendChild(action(ui("templates.duplicate","複製"),function(){if(t.rules.length>=500){message(ui("templates.copy.limitTemplatesTo500Rules","ルールは500行以内です。"),true);return;}transaction(function(){var copy=clone(r);delete copy.sheetRow;t.rules.splice(index+1,0,copy);selection.row=selection.anchorRow=index+1;selection.anchorCol=selection.col;});}));actions.appendChild(action(ui("templates.copy.delete","削除"),function(){transaction(function(){t.rules.splice(index,1);if(!t.rules.length)t.rules.push(newRule());var row=selection.row>index?selection.row-1:selection.row;selection.row=selection.anchorRow=Math.min(row,t.rules.length-1);selection.anchorCol=selection.col;});}));$('rules').appendChild(tr);
   });$('ruleGrid').setAttribute('aria-rowcount',String(t.rules.length+1));paintSelection(focus);updateHistory();}
   function receive(result){var name=current()&&current().name;data=result;selected=Math.max(0,data.templates.findIndex(function(t){return t.name===name;}));if(!data.templates.length)selected=-1;dirty=false;generation++;histories=new WeakMap();policyDrafts=new WeakMap();$('sheetLink').href=result.url;render();validationResult=trialResult=null;$('issues').replaceChildren();$('previewResult').textContent='';}
@@ -3701,20 +3711,20 @@ function initHelpPopovers_() {
   function tableText(t){return [tableHeader].concat(t.rules.map(function(r){return r.conditions.concat(r.outputs);})).map(function(row){return row.map(function(v){v=String(v);return /[,\t\r\n"]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(',');}).join('\r\n');}
   // 先頭のガイドを除いてから形式を判定するため、ガイドの下へのスプシ貼り付けも可能。
   function readTable(text){text=String(text).replace(/^\uFEFF/,'');var offset=0,headers=0,first;
-    while(text && (first=text.match(/^([^\r\n]*)(\r\n|\r|\n|$)/)) && (!first[1].trim() || Object.values(csvHeaders).some(h=>first[1]===h.join(',')||first[1]===h.join('\t')))){if(first[1].trim())headers++;text=text.slice(first[0].length);offset++;}
+    while(text && (first=text.match(/^([^\r\n]*)(\r\n|\r|\n|$)/)) && (!first[1].trim() || pasteHeaders.some(h=>first[1]===h.join(',')||first[1]===h.join('\t')))){if(first[1].trim())headers++;text=text.slice(first[0].length);offset++;}
     function read(delimiter){var rows=[],row=[],cell='',quoted=false,closed=false,line=offset+1,start=line,seenData=false,headerCount=headers;
       function finish(){row.push(cell);if(row.some(function(v){return v!=='';})){
-        if(row.length!==8)throw Error(start+ui("templates.copy.has","行目は")+row.length+ui("templates.copy.columnsEnter8ColumnsForSlots","列です。枠1〜5と出力1〜3の8列で入力してください。"));
-        if(Object.values(csvHeaders).some(h=>row.every((v,i)=>v.trim()===h[i]))){if(seenData)throw Error(start+ui("templates.copy.containsHeadersPlaceThemAtThe","行目に見出しがあります。見出しは先頭だけに置いてください。"));headerCount++;}
+        if(row.length!==8)throw Error(ui("templates.copy.columnCount","{line}行目は{count}列です。枠1〜5と出力1〜3の8列で入力してください。",{line:start,count:row.length}));
+        if(pasteHeaders.some(h=>row.every((v,i)=>v.trim()===h[i]))){if(seenData)throw Error(ui("templates.copy.containsHeadersPlaceThemAtThe","{line}行目に見出しがあります。見出しは先頭だけに置いてください。",{line:start}));headerCount++;}
         else {seenData=true;rows.push({conditions:row.slice(0,5),outputs:row.slice(5),outputVisible:[true,true,true],enabled:true});}
       }row=[];cell='';closed=false;}
       for(var i=0;i<text.length;i++){var c=text[i];if(quoted){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++;}else{quoted=false;closed=true;}}else {cell+=c;if(c==='\r' || (c==='\n' && text[i-1]!=='\r'))line++;}continue;}
-        if(c==='"'){if(cell || closed)throw Error(line+ui("templates.copy.hasInvalidQuotesQuoteTheWhole","行目の引用符が不正です。セル全体を引用符で囲み、文中の引用符は二重にしてください。"));quoted=true;continue;}
+        if(c==='"'){if(cell || closed)throw Error(ui("templates.copy.hasInvalidQuotesQuoteTheWhole","{line}行目の引用符が不正です。セル全体を引用符で囲み、文中の引用符は二重にしてください。",{line}));quoted=true;continue;}
         if(c===delimiter){row.push(cell);cell='';closed=false;continue;}
         if(c==='\r' || c==='\n'){finish();if(c==='\r' && text[i+1]==='\n')i++;line++;start=line;continue;}
-        if(closed)throw Error(line+ui("templates.copy.unexpectedCharactersAfterAClosingQuote","行目: 引用符の後に余分な文字があります。"));cell+=c;
+        if(closed)throw Error(ui("templates.copy.unexpectedCharactersAfterAClosingQuote","{line}行目: 引用符の後に余分な文字があります。",{line}));cell+=c;
       }
-      if(quoted)throw Error(start+ui("templates.copy.missingClosingQuote","行目: 引用符が閉じていません。"));if(cell || row.length || closed)finish();
+      if(quoted)throw Error(ui("templates.copy.missingClosingQuote","{line}行目: 引用符が閉じていません。",{line:start}));if(cell || row.length || closed)finish();
       return {rows:rows,format:delimiter===','?'CSV':ui("templates.copy.spreadsheetTabSeparated","スプシのコピー（タブ区切り）"),headers:headerCount};
     }
     var csv,tsv,csvError;try{csv=read(',');}catch(e){csvError=e;}try{tsv=read('\t');}catch(e){}
@@ -3732,7 +3742,7 @@ function initHelpPopovers_() {
   }catch(e){pasteError=true;message(e.message,true);}}
   function paintPasteSummary(result){
     const format=result.csv?'CSV':ui("templates.copy.spreadsheetTabSeparated","スプシのコピー（タブ区切り）");
-    $('pasteSummary').textContent=format+(english()?' • ':'：')+ui("templates.copy.rowsHeadersSkipped","{count}行（見出し",{count:result.rows.length})+result.headers+ui("templates.copy.reviewTheDataAndSelectAppend","行を除外）。確認後「末尾に追加」を押してください。");
+    $('pasteSummary').textContent=format+(english()?' • ':'：')+ui("templates.copy.rowsHeadersSkipped","{count}行（見出し{headers}行を除外）。確認後「末尾に追加」を押してください。",{count:result.rows.length,headers:result.headers});
   }
   async function readCsvFile(){invalidatePaste();var file=$('csvFile').files[0];if(!file)return;var ticket=fileGeneration,target=current(),encoding=$('csvEncoding').value || 'utf-8';try{
     if(file.size>5*1024*1024)throw Error(ui("templates.copy.chooseACSVFileUpTo","CSVファイルは5MB以内で指定してください。"));

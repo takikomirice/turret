@@ -8,13 +8,13 @@ import {scoringEnvironment} from './helpers/scoring-environment.mjs';
 test('screen title is editable and persists only in browser preferences',()=>{
  const p=page();p.events.DOMContentLoaded();
  const input=p.elements.get('screenTitleInput'),title=p.elements.get('screenTitle');
- assert.equal(input.value,'turret 採点');assert.equal(title.textContent,'turret 採点');
+ assert.equal(input.value,'Turret 採点');assert.equal(title.textContent,'Turret 採点');
  input.value='化学の採点';input.onchange();
  assert.equal(title.textContent,'化学の採点');assert.equal(JSON.parse(p.storage.get('gradingUiPrefs')).screenTitle,'化学の採点');
  const again=page();again.storage.set('gradingUiPrefs',p.storage.get('gradingUiPrefs'));again.events.DOMContentLoaded();
  assert.equal(again.elements.get('screenTitle').textContent,'化学の採点');
  again.elements.get('screenTitleInput').value='';again.elements.get('screenTitleInput').onchange();
- assert.equal(again.elements.get('screenTitle').textContent,'turret 採点');
+ assert.equal(again.elements.get('screenTitle').textContent,'Turret 採点');
 });
 
 test('scoring settings and template packs download the shared JSON files with server filenames',async()=>{
@@ -144,7 +144,7 @@ test('name refresh does not overlay names after another window changes only the 
  p.h.els.scoreInputs[0].value='6';p.h.markDirty();
  p.calls.at(-1).success({formulaEnabled:true,unmatched:0,configRevision:p.h.state.configRevision,nameColumn:'C',names:[{rowNumber:2,name:'別列の内容'}]});
  assert.equal(p.h.state.rows[0].name,'生徒');assert.equal(p.h.els.scoreInputs[0].value,'6');
- assert.match(p.elements.get('nameRefreshStatus').textContent,/表示設定が変わりました/);
+ assert.match(p.elements.get('nameRefreshStatus').textContent,/列の設定が変わりました。「適用」で読み直してください。/);
 });
 
 test('a name enrichment response for the previous target cannot reload a newly selected sheet',()=>{
@@ -319,7 +319,7 @@ test('an inaccessible registered target clears earlier answers and keeps setting
  server.c.SpreadsheetApp.openById=()=>{throw Error('permission denied');};
  const templates=receiveScoringSetup(p,setup,server);
  const targetError=p.elements.get('targetListError');
- assert.equal(targetError.hidden,false);assert.match(targetError.textContent,/シート一覧取得エラー: permission denied/);
+ assert.equal(targetError.hidden,false);assert.match(targetError.textContent,/シート一覧取得エラー: スプレッドシートへのアクセス権を確認してください。/);
  templates.success(setupTemplate);assert.equal(p.calls.at(-1).method,'scoringGetRules');
  p.calls.at(-1).success({ok:true,rules:[],headers:[]});
  assert.equal(p.h.els.headerRowInput.value,'2');assert.equal(p.h.els.ruleTemplateSelect.value,'講評');
@@ -327,9 +327,9 @@ test('an inaccessible registered target clears earlier answers and keeps setting
  assert.equal(p.h.state.rows.length,0);assert.equal(p.h.state.currentSheet,'');
  for(const id of ['sheetSelect','applyStartBtn','btnFlush','btnOpenTargetSpreadsheet'])assert.equal(p.elements.get(id)?.disabled,true,id);
  assert.ok(p.h.els.scoreInputs.every(input=>input.disabled));assert.ok(p.h.els.ruleOutInputs.every(input=>input.disabled));
- assert.match(targetError.textContent,/シート一覧取得エラー: permission denied/);
+ assert.match(targetError.textContent,/シート一覧取得エラー: スプレッドシートへのアクセス権を確認してください。/);
  p.h.els.reloadTemplatesBtn.onclick();p.calls.at(-1).success({ok:true,headers:[],templates:[]});
- assert.match(targetError.textContent,/シート一覧取得エラー: permission denied/);
+ assert.match(targetError.textContent,/シート一覧取得エラー: スプレッドシートへのアクセス権を確認してください。/);
 });
 
 test('a target lookup error leaves explicit action results visible',()=>{
@@ -337,7 +337,7 @@ test('a target lookup error leaves explicit action results visible',()=>{
  server.c.SpreadsheetApp.openById=()=>{throw Error('permission denied');};
  const templates=receiveScoringSetup(p,beginScoringSetup(p),server);
  const targetError=p.elements.get('targetListError');
- assert.equal(targetError.hidden,false);assert.match(targetError.textContent,/シート一覧取得エラー: permission denied/);
+ assert.equal(targetError.hidden,false);assert.match(targetError.textContent,/シート一覧取得エラー: スプレッドシートへのアクセス権を確認してください。/);
  templates.success(setupTemplate);
 
  p.elements.get('saveConfigBtn').onclick();assert.equal(p.calls.at(-1).method,'scoringSetConfig');
@@ -350,7 +350,7 @@ test('a target lookup error leaves explicit action results visible',()=>{
  p.window.open=()=>null;p.elements.get('openRulesBtn').onclick();assert.equal(p.calls.at(-1).method,'scoringGetRulesEditUrl');
  p.calls.at(-1).failure(Error('ルール用シートを開けません'));
  assert.match(p.h.els.settingsStatus.textContent,/URL取得エラー: ルール用シートを開けません/);
- assert.match(targetError.textContent,/シート一覧取得エラー: permission denied/);
+ assert.match(targetError.textContent,/シート一覧取得エラー: スプレッドシートへのアクセス権を確認してください。/);
 
  server.c.SpreadsheetApp.openById=openById;
  receiveScoringSetup(p,restoreScoringSetup(p),server);
@@ -362,7 +362,7 @@ test('unconnected scoring startup stops after the bootstrap',()=>{
  server.c.SpreadsheetApp.getActiveSpreadsheet=()=>null;
  beginScoringSetup(p).success(server.c.scoringGetBootstrap());
  assert.equal(p.calls.length,1);
- assert.match(p.h.els.statusText.textContent,/運用スプレッドシートを接続/);
+ assert.match(p.h.els.statusText.textContent,/運用スプレッドシートの「操作画面 → 管理画面を開く」から接続してください。/);
  assert.equal(p.h.els.saveConfigBtn.disabled,true);
 });
 
@@ -482,7 +482,7 @@ test('a delayed save cannot reopen target operations after access fails and rema
  let warned=false;p.events['window:beforeunload']({preventDefault(){warned=true;}});
  assert.equal(warned,true);
  assert.equal(p.h.els.navFlush.disabled,true);
- assert.match(p.elements.get('targetListError').textContent,/permission denied/);
+ assert.match(p.elements.get('targetListError').textContent,/スプレッドシートへのアクセス権を確認してください。/);
 });
 
 test('a template retry begun during restore cannot supply feedback for the previous configuration',()=>{

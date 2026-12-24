@@ -3580,7 +3580,7 @@ function diagnoseSetup(expectedRevision, displayLanguage) {
       if (result.counts.eligible >= 500) { result.truncated = true; return; }
       result.counts.eligible++;
       const fail = function(detail, action) {
-        result.counts.blocked++; check('error', item.stage + ' / ' + item.sourceSheet + ' ' + item.sourceRow + text_(language,'setting.diagnose.row'), detail, action || text_(language,'setting.diagnose.checkStudentsMappingsAndThe'));
+        result.counts.blocked++; check('error', item.stage + ' / ' + item.sourceSheet + ' ' + text_(language,'setting.diagnose.row',{row:item.sourceRow}), detail, action || text_(language,'setting.diagnose.checkStudentsMappingsAndThe'));
       };
       const key=makeResponseKey_(item.sourceId,item.sourceSheet,item.sourceRow);
       if (!key) { fail(text_(language,'setting.diagnose.invalidSourceResponse')); return; }
@@ -3666,7 +3666,7 @@ function diagnoseSetup(expectedRevision, displayLanguage) {
             if (!email || sourceState==='posted' || posted.has(key) || evalKeys.has(key) || sendRecords.has(key)) { result.counts.skipped++;return; }
             if (!canPrepareResponse_(sourceState,sheet,rowNo,h[config.formStatusHeader]+1,key,email)) {
               result.counts.blocked++;
-              check('error',sheet.getName()+' '+rowNo+text_(language,'setting.diagnose.row'),text_(language,'setting.diagnose.couldnTVerifyThePosting'),text_(language,'setting.diagnose.compareWithClassroomPostingHistory'));
+              check('error',sheet.getName()+' '+text_(language,'setting.diagnose.row',{row:rowNo}),text_(language,'setting.diagnose.couldnTVerifyThePosting'),text_(language,'setting.diagnose.compareWithClassroomPostingHistory'));
               return;
             }
             if (!reviewReason_(guard && guard.bySource.get(key)) && String(row[h[config.scoreSourceHeader]] == null ? '' : row[h[config.scoreSourceHeader]]).trim()==='') { result.counts.skipped++;return; }
@@ -3944,8 +3944,7 @@ function configurationFileRevision_(kind, json) {
 
 function configurationIncomingTemplates_(parsed, current) {
   if (parsed.kind === 'bundle') return parsed.templates;
-  const names = new Set(current.templates.map(function(t) { return t.name; }));
-  parsed.templates.forEach(function(t) { if (names.has(t.name)) throw new Error('同名のテンプレートがあります: ' + t.name); });
+  checkTemplateNamesForImport_(parsed.templates,current.templates);
   const combined = scoringNormalizeTemplates_(current.templates.concat(parsed.templates));
   return combined;
 }

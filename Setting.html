@@ -680,6 +680,10 @@ function adminFailure(error,method){
  // GAS からの自由文を画面に渡さない。既知の識別子だけを採用する。
  const legacy=String(error?.message||error||'').replace(/^(Error|Exception): /,'');
  const code=error?.code||legacy.match(/^\[TURRET:([A-Z_]+)\]/)?.[1]||legacyFailureCode(legacy);
+ if(code==='DUPLICATE_TEMPLATE'){
+   const index=legacy.match(/^\[TURRET:DUPLICATE_TEMPLATE\] ([1-9]\d{0,5})\b/)?.[1];
+   if(index)return Object.assign(new Error(ui("common.duplicateTemplate","ファイル内の{index}番目のテンプレートと同名のものがあります。何も読み込まれていません。名前を変更してから、もう一度読み込んでください。",{index})),{safe:true,code});
+ }
  if(method?.startsWith('grade')){
    const reason=method==='gradeParseIcs'?ui("setting.grades.icsFailure","ICSファイルの形式と個別の授業予定を確認してください。"):
      method==='gradeSave'?ui("setting.grades.saveFailure","設定を保存できませんでした。入力を控え、最新の設定を再読み込みしてから内容を確認してください。"):
@@ -710,7 +714,7 @@ function adminFailure(error,method){
 }
 function inputError(message){return Object.assign(new Error(message),{safe:true});}
 function failureText(error){return error?.safe?error.message:adminFailure(error).message;}
-function returnSource(x){return english()&&x.sourceSheet?x.sourceSheet+" / "+x.sourceRow:x.source;}
+function returnSource(x){return english()&&x.sourceSheet?x.sourceSheet+" / "+ui("setting.rowSuffix","{row}行",{row:x.sourceRow}):x.source;}
 function historyLabel(x){
  // 旧履歴は原文を残す。新しい履歴は操作コードを使う。
  return ({response:ui("setting.responseRepair","回答表示を修復"),repair:ui("setting.repair","自動修復"),sent:ui("setting.record","記録修正"),resend:ui("setting.resent","再送完了")})[x.code]||x.action;
@@ -731,6 +735,10 @@ function reasonText(r){
  other:ui("setting.other","原因を特定できません。管理で確認")
  };
  return reasons[r.code]||r.action;
+}
+function reasonWithCount(r){
+ const count=Number(r.count);
+ return reasonText(r)+(english()?' ('+count+')':' '+count+unitCount());
 }
 function runMessage(r){
  if(r.rateLimited&&r.remaining>0)return ui('setting.rateLimit',r.message||'',{remaining:r.remaining,limited:1,pending:r.remaining-1});
@@ -1219,7 +1227,7 @@ function renderDiagnostics(){
   result+=(d.checks||[]).map(check=>'<div class="diagnostic-check"><span class="tag '+(check.severity==='ok'?'complete':'attention')+'">'+esc(({ok:ui("setting.diagnostics.checked","確認済み"),warning:ui("setting.pageStatus.needsReview","要確認"),error:ui("setting.diagnostics.issues","問題あり")}[check.severity]||ui("setting.diagnostics.review","確認")))+'</span><div><h3>'+esc(check.title)+'</h3><p class="help">'+esc(check.detail||'')+'</p>'+(check.action?("<p class=\"help\"><strong>"+ui("setting.diagnostics.next","次にすること：")+"</strong>")+esc(check.action)+'</p>':'')+'</div></div>').join('');
   if(d.truncated)result+=("<p class=\"notice\">"+ui("setting.diagnostics.theCheckReachedItsLimit","確認件数が上限に達しました。結果は一部のデータに限られます。未確認のデータが残っています。")+"</p>");
   const samples=(d.samples||[]).slice(0,10);
-  result+=("<h3 style=\"margin-top:20px\">"+ui("setting.diagnostics.sampleRecipientsAndMessages","宛先と本文の確認例")+" <span class=\"tag\">"+ui("setting.diagnostics.actualDataUpToExamples","実データ・最大10件")+"</span></h3>")+(samples.length?samples.map((sample,i)=>'<details class="sample"><summary>'+esc((i+1)+'. '+(sample.name||ui("setting.diagnostics.nameMissing","名前未設定"))+(english()?' / ':' ／ ')+(sample.className||ui("setting.diagnostics.classMissing","クラス未設定")))+' <span class="tag">'+esc(sample.saved==null?sample.stage:sample.saved?ui("setting.diagnostics.readyToPost","送信待ち"):(ui("setting.diagnostics.messagesChecked","本文確認")))+("</span></summary><dl class=\"sample-meta\"><dt>"+ui("setting.diagnostics.recipient","宛先")+"</dt><dd>")+esc(sample.email||ui("setting.diagnostics.notSet","未設定"))+("</dd><dt>"+ui("setting.diagnostics.courseID","コースID")+"</dt><dd>")+esc(sample.courseId||ui("setting.diagnostics.notSet","未設定"))+("</dd><dt>"+ui("setting.diagnostics.sources","参照元")+"</dt><dd>")+esc(sample.sourceSheet||'')+' · '+esc(sample.sourceRow||'')+(ui("setting.diagnostics.row","行目")+"</dd></dl><p class=\"help\">")+(sample.saved?ui("setting.diagnostics.savedMessageFromTheFeedback","送信シートに保存されている本文です。"):ui("setting.diagnostics.previewGeneratedFromYourCurrent","現在の設定で確認用に生成した本文です。"))+'</p><pre class="preview">'+esc(sample.body||ui("setting.diagnostics.emptyMessage","（本文なし）"))+'</pre></details>').join(''):("<p class=\"help\">"+ui("setting.diagnostics.noMessagesToShowCheck","表示できる本文はありません。上の確認結果をご覧ください。")+"</p>"));
+  result+=("<h3 style=\"margin-top:20px\">"+ui("setting.diagnostics.sampleRecipientsAndMessages","宛先と本文の確認例")+" <span class=\"tag\">"+ui("setting.diagnostics.actualDataUpToExamples","実データ・最大10件")+"</span></h3>")+(samples.length?samples.map((sample,i)=>'<details class="sample"><summary>'+esc((i+1)+'. '+(sample.name||ui("setting.diagnostics.nameMissing","名前未設定"))+(english()?' / ':' ／ ')+(sample.className||ui("setting.diagnostics.classMissing","クラス未設定")))+' <span class="tag">'+esc(sample.saved==null?sample.stage:sample.saved?ui("setting.diagnostics.readyToPost","送信待ち"):(ui("setting.diagnostics.messagesChecked","本文確認")))+("</span></summary><dl class=\"sample-meta\"><dt>"+ui("setting.diagnostics.recipient","宛先")+"</dt><dd>")+esc(sample.email||ui("setting.diagnostics.notSet","未設定"))+("</dd><dt>"+ui("setting.diagnostics.courseID","コースID")+"</dt><dd>")+esc(sample.courseId||ui("setting.diagnostics.notSet","未設定"))+("</dd><dt>"+ui("setting.diagnostics.sources","参照元")+"</dt><dd>")+esc(sample.sourceSheet||'')+' · '+esc(ui("setting.diagnostics.row","{row}行目",{row:sample.sourceRow||''}))+("</dd></dl><p class=\"help\">")+(sample.saved?ui("setting.diagnostics.savedMessageFromTheFeedback","送信シートに保存されている本文です。"):ui("setting.diagnostics.previewGeneratedFromYourCurrent","現在の設定で確認用に生成した本文です。"))+'</p><pre class="preview">'+esc(sample.body||ui("setting.diagnostics.emptyMessage","（本文なし）"))+'</pre></details>').join(''):("<p class=\"help\">"+ui("setting.diagnostics.noMessagesToShowCheck","表示できる本文はありません。上の確認結果をご覧ください。")+"</p>"));
  }
  return ("<section class=\"card\" aria-labelledby=\"diagnosticTitle\"><div class=\"compact-heading\"><div class=\"help-heading\"><h3 id=\"diagnosticTitle\">"+ui("setting.diagnostics.preflightCheck","送信前の診断")+"</h3>")+helpButton(ui("setting.diagnostics.preflightCheck","送信前の診断"),(ui("setting.diagnostics.readsActualDataWithoutChanging","実データを読み取り専用で確認します。")+"\n"+ui("setting.diagnostics.thisChecksCurrentDataOnly","診断時点のデータを確認する機能です。Google Classroomへの投稿権限や、今後の送信成功を保証するものではありません。設定やデータを変更したら、再度診断してください。")))+'</div><div class="actions">'+button(ui("setting.diagnostics.checkSavedSettings","保存済み設定で診断する"),'data-command="diagnose"')+'</div></div>'+(result?("<details class=\"diagnostic-results\"><summary>"+ui("setting.diagnostics.showResults","診断結果を表示")+"</summary>")+result+'</details>':'')+'</section>';
 }
@@ -1283,14 +1291,14 @@ function renderReturnOverview(){
  }).join('');
  const keys=['ungraded','waiting','returned','review'];
  const cells=t=>keys.map(k=>`<td><span class="${!t[k]?'muted':k==='review'?'tag attention':''}">${Number(t[k]||0)}</span></td>`).join('');
- const rows=summary.tabs.map((t,i)=>`<tr><th title="${esc(t.label)}">${esc(t.className)}${(t.reasons||[]).filter(r=>!r.detailsOnly).map(r=>`<br><small>${esc(reasonText(r))} ${Number(r.count)}${unitCount()}</small>`).join('')}</th>${cells(t)}<td>${recoveryButton(ui("setting.returnOverview.viewBreakdown","内訳を見る"),'class',i)}</td></tr>`).join('');
+ const rows=summary.tabs.map((t,i)=>`<tr><th title="${esc(t.label)}">${esc(t.className)}${(t.reasons||[]).filter(r=>!r.detailsOnly).map(r=>`<br><small>${esc(reasonWithCount(r))}</small>`).join('')}</th>${cells(t)}<td>${recoveryButton(ui("setting.returnOverview.viewBreakdown","内訳を見る"),'class',i)}</td></tr>`).join('');
  const orphans=summary.orphan?("<p class=\"notice\">"+ui("setting.returnOverview.issuesWithoutASourceResponse","元回答のない問題")+gap())+Number(summary.orphan)+(ui("setting.returnOverview.checkThePostingRecords","件。送信記録を確認してください。")+"</p>"):'';
  return top+banner+orphans+(list?`<section class="card return-cases"><h3>${ui("setting.returnOverview.postingRecordsToReview","確認が必要な送信記録")}${gap()}${issues.length}${unitCount()}</h3>${list}</section>`:'')+
  `<section class="card return-table"><h3>${ui("setting.returnOverview.feedbackByClass","クラス別の返却状況")}</h3>
  <table><thead><tr><th>${ui("setting.returnOverview.classAndResponseTab","クラス・回答タブ")}</th><th>${ui("setting.returnOverview.ungraded","未採点")}</th><th>${ui("setting.diagnostics.readyToPost","送信待ち")}</th><th>${ui("setting.returnOverview.returned","返却済み")}</th><th>${ui("setting.pageStatus.needsReview","要確認")}</th><th></th></tr></thead>
  <tbody>${rows}</tbody><tfoot><tr><th>${ui("setting.returnOverview.total","合計")}</th>${cells(summary)}<td></td></tr></tfoot></table></section>
  <details class="card" id="returnLog"><summary>${ui("setting.returnOverview.manualAndAutomaticRepairs","対応・自動修復の履歴")}</summary>${(data.recovery?.history||[]).map(x=>
- `<p class="return-log">${esc(returnTime(x.at))}${gap()}${esc(historyLabel(x))}${gap()}${ui("setting.returnOverview.feedbackPosts","送信シート")} ${Number(x.row)}${ui("setting.returnOverview.rows","行")}</p>`).join('')||("<p>"+ui("setting.returnOverview.noRecoveryHistoryYet","まだ復旧履歴はありません。")+"</p>")}</details>`;
+ `<p class="return-log">${esc(returnTime(x.at))}${gap()}${esc(historyLabel(x))}${gap()}${ui("setting.returnOverview.feedbackPosts","送信シート")} ${ui("setting.returnOverview.rows","{row}行",{row:Number(x.row)})}</p>`).join('')||("<p>"+ui("setting.returnOverview.noRecoveryHistoryYet","まだ復旧履歴はありません。")+"</p>")}</details>`;
 }
 function renderMaintenance(){
  return '<section class="return-dash">'+renderReturnOverview()+
@@ -1317,7 +1325,7 @@ async function recoveryAction(action,index){
  if(action==='class'){
    const tab=data.overview.tabs[index];
    showReturnDialog(tab.className,`<p class="help">${esc(tab.label)}</p><div class="stats">${stat(ui("setting.returnOverview.ungraded","未採点"),tab.ungraded)+stat(ui("setting.diagnostics.readyToPost","送信待ち"),tab.waiting)+stat(ui("setting.returnOverview.returned","返却済み"),tab.returned)+stat(ui("setting.pageStatus.needsReview","要確認"),tab.review)}</div>`+
-     (tab.reasons.map(r=>`<p class="return-log">${esc(reasonText(r))}${gap()}${Number(r.count)}${unitCount()}</p>`).join('')||("<p>"+ui("setting.recoveryAction.noResponsesNeedReview","確認が必要な回答はありません。")+"</p>")),
+     (tab.reasons.map(r=>`<p class="return-log">${esc(reasonWithCount(r))}</p>`).join('')||("<p>"+ui("setting.recoveryAction.noResponsesNeedReview","確認が必要な回答はありません。")+"</p>")),
      sheetButton('send',ui("setting.returnOverview.feedbackPosts","送信シート"))+sheetButton('errors',ui("setting.maintenance.errorHistory","エラー履歴")));
    return;
  }
@@ -1363,8 +1371,8 @@ function renderSettings(){
  const choices=[...gradeKinds,
   {kind:'bundle',title:ui("setting.settings.everythingForMigration","全部まとめて（引っ越し用）"),description:ui("setting.settings.oneFileWithManagementSettings","管理設定・採点設定・採点テンプレパックを1ファイルにまとめます。読み込みでは3種類とも置き換えます。")},
   {kind:'settings',title:ui("setting.settings.managementSettings","管理設定"),description:ui("setting.settings.includesFeedbackFieldsMessageGraded","取り込み項目・返信本文・採点済みの判定列・自動実行の希望時刻を保存します。読み込みでは管理設定を置き換えます。")},
-  {kind:'scoring',title:ui("setting.settings.gradingSettings","採点設定"),description:ui("setting.settings.includesDisplayedColumnsScoresComments","表示列・得点列・講評列・テンプレートの選択を保存します。読み込みでは採点設定を置き換えます。テンプレート本体は含みません。")},
-  {kind:'templates',title:ui("setting.settings.gradingTemplatePack","採点テンプレパック"),description:ui("setting.settings.includesConditionsCommentsOutputVisibility","テンプレートの条件・講評文・出力ごとの表示・各枠の入力制限を保存します。読み込みでは追加し、同名のテンプレートがある場合は取り込みません。")}
+  {kind:'scoring',title:ui("setting.settings.gradingSettings","採点設定"),description:ui("setting.settings.includesDisplayedColumnsScoresComments","表示列・得点列・講評列とテンプレートの選択を保存します。点数や講評の中身、テンプレート本体は含みません。読み込みでは採点設定を置き換えます。")},
+  {kind:'templates',title:ui("setting.settings.gradingTemplatePack","採点テンプレパック"),description:ui("setting.settings.includesConditionsCommentsOutputVisibility","テンプレートの条件・講評文・出力ごとの表示・各枠の入力制限を保存します。読み込みでは追加します。同名のテンプレートが1つでもあると、全体を読み込みません。")}
  ];
  const selected=choices.find(choice=>choice.kind===state.exportKind)||choices[0];
  const detected=state.profile&&choices.find(choice=>choice.kind===state.profile.kind);
@@ -1501,7 +1509,7 @@ async function configureSchedule(stop){
  if(!stop&&(schedule.importHour>=schedule.deliveryHour||schedule.reminderEnabled&&schedule.deliveryHour>=schedule.reminderHour)){status(ui("setting.configureSchedule.schedulePreparationFirstThenPosting","準備、送信、通知の順に時間帯を設定してください。"),'error');return;}
  const summary=stop?(ui("setting.configureSchedule.thisStopsManagedAutomationCreated","このアカウントが作成した管理対象の自動実行を停止します。")+"\n")+(a.legacyCount?(ui("setting.configureSchedule.legacyTriggers","以前の処理のトリガー")+" ")+a.legacyCount+(" "+ui("setting.configureSchedule.willAlsoBeRemoved","件も削除します。")+"\n"):'')+ui("setting.configureSchedule.otherTriggersAndAccountsAre","他の用途や別アカウントのトリガーは対象外です。"): (ui("setting.configureSchedule.dailyJST","毎日・日本時間")+"\n"+ui("setting.configureSchedule.prepareFeedback","送信データの準備："))+schedule.importHour+(ui("setting.automation.jstWithinTheHour","時台")+"\n"+ui("setting.configureSchedule.postToStudents","生徒への送信："))+schedule.deliveryHour+(ui("setting.automation.jstWithinTheHour","時台")+"\n")+(schedule.reminderEnabled?ui("setting.configureSchedule.emailReminders","定期メール：")+schedule.reminderHour+(ui("setting.automation.jstWithinTheHour","時台")+gap())+recipients.join(english()?', ':'、')+'\n':(ui("setting.configureSchedule.emailRemindersOff","定期メール：オフ")+"\n"))+(a.legacyCount?(ui("setting.configureSchedule.legacyTriggers","以前の処理のトリガー")+" ")+a.legacyCount+(" "+ui("setting.configureSchedule.willBeRemovedWhenSwitching","件を削除して切り替えます。")+"\n"):'')+ui("setting.configureSchedule.onceStartedFeedbackIsPosted","開始後は生徒へ自動的に送信されます。");
  const impact=stop?"":"\n"+ui("setting.automationImpact","定期メールだけの利用はできません。毎日、生徒への返却準備と送信も行います。");
- if(!await confirmAction(stop?ui("setting.configureSchedule.stopAutomation","自動実行を停止する"):a.enabled?ui("setting.configureSchedule.updateAutomation","自動実行の時間帯を変更する"):ui("setting.configureSchedule.startAutomation","自動実行を開始する"),summary+impact,stop?ui("setting.configureSchedule.stop","停止する"):a.enabled?ui("setting.automation.updateAutomation","自動実行を更新"):ui("setting.automation.startAutomation","自動実行を開始")))return;
+ if(!await confirmAction(stop?ui("setting.configureSchedule.stopAutomation","自動実行を停止する"):a.enabled?ui("setting.configureSchedule.updateAutomation","自動実行の設定を更新する"):ui("setting.configureSchedule.startAutomation","自動実行を開始する"),summary+impact,stop?ui("setting.configureSchedule.stop","停止する"):a.enabled?ui("setting.automation.updateAutomation","自動実行を更新"):ui("setting.automation.startAutomation","自動実行を開始")))return;
  await task(async()=>{
   const result=stop?await rpc('stopAutomation',revision,!!a.legacyCount):await rpc('configureAutomation',schedule,revision,!!a.legacyCount,configRevision);
   if(!stop)delete state.drafts.automation;
@@ -1926,7 +1934,7 @@ function managedActionSummary(preview,action){
  if(action==='delete')summary+=("\n"+ui("setting.managedActionSummary.postID","投稿ID："))+preview.postId+("\n"+ui("setting.managedActionSummary.postedAt","投稿日時："))+(preview.postedAt?scheduleDisplay(preview.postedAt):ui("setting.managedActionSummary.unavailable","未取得"))+("\n"+ui("setting.managedActionSummary.permanentlyDeletesThePostOnly","投稿だけを削除します。回答・採点・送信済み状態は保持されます。削除した投稿は元に戻せません。"));
  return summary;
 }
-function managedStage(stage){return {pending:ui("setting.managedStage.waitingForSetup","準備待ち"),creating:ui("setting.managedStage.checkingCreation","作成結果の確認待ち"),created:ui("setting.managedStage.formCreated","フォーム作成済み"),linking:ui("setting.managedStage.connectingResponses","回答先を設定中"),linked:ui("setting.managedStage.preparingColumns","列を準備中"),registered:ui("setting.managedStage.readyToShare","配布準備完了"),publish_review:ui("setting.managedStage.checkingPost","投稿結果の確認待ち"),schedule_review:ui("setting.managedStage.checkingScheduleChange","予約変更結果の確認待ち"),scheduled:ui("setting.managedStage.scheduled","予約済み"),draft:ui("setting.managedStage.draftMaterial","資料は下書き"),published:ui("setting.managedStage.posted","投稿済み"),delete_review:ui("setting.managedStage.checkingDeletion","削除結果の確認待ち"),deleted:ui("setting.managedStage.postDeleted","投稿を削除済み")}[stage]||stage;}
+function managedStage(stage){return {pending:ui("setting.managedStage.waitingForSetup","準備待ち"),creating:ui("setting.managedStage.checkingCreation","作成結果が未確認"),created:ui("setting.managedStage.formCreated","フォーム作成済み"),linking:ui("setting.managedStage.connectingResponses","回答先を設定中"),linked:ui("setting.managedStage.preparingColumns","列を準備中"),registered:ui("setting.managedStage.readyToShare","配布準備完了"),publish_review:ui("setting.managedStage.checkingPost","投稿結果が未確認"),schedule_review:ui("setting.managedStage.checkingScheduleChange","予約変更の結果が未確認"),scheduled:ui("setting.managedStage.scheduled","予約済み"),draft:ui("setting.managedStage.draftMaterial","資料は下書き"),published:ui("setting.managedStage.posted","投稿済み"),delete_review:ui("setting.managedStage.checkingDeletion","削除結果が未確認"),deleted:ui("setting.managedStage.postDeleted","投稿を削除済み")}[stage]||stage;}
 // 「選択行に適用」は画面内の操作。保存し終えた行と個別に編集した項目は履歴から除外する。
 const publicationLabels={get title(){return ui("setting.page.title","タイトル")},get body(){return ui("setting.page.postText","投稿文")},get topic(){return ui("setting.page.topic","トピック")},get pub(){return ui("setting.page.publicationTime","公開日時")},get start(){return ui("setting.page.open","受付開始")},get end(){return ui("setting.page.close","受付終了")}};
 function publicationValues(record) {
@@ -2137,7 +2145,7 @@ dialog{width:min(585px,calc(100vw - var(--space-4) * 2));padding:0}
 </style>
 <p class="modal-note">${ui("setting.jst","公開と受付の日時は、入力も表示も日本時間です。")+" "+ui("setting.mountPublicationBoard.selectMultipleClassesToEdit","複数選択で表の先頭に共通の入力欄が開きます。色付きの編集箇所は未保存です。")}</p>
 <section class="card">
-<div class="row toolbar"><div class="flex"><b id="num"></b><button class="link" id="only">${ui("setting.mountPublicationBoard.selectUnposted","未投稿だけ選択")}</button><button class="plain" id="clear">${ui("setting.mountPublicationBoard.clearSelection","選択解除")}</button></div><div class="flex commands"><div id="summary" aria-live="polite"></div><button id="undo" disabled><i data-icon="undo"></i>${ui("setting.mountPublicationBoard.undoApplication","適用を取り消す")}</button><button id="save"><i data-icon="save"></i>${ui("setting.mountPublicationBoard.saveSettings","設定を保存")}</button><button class="primary" id="next"><i data-icon="send"></i>${ui("setting.mountPublicationBoard.postToClasses","クラスに投稿")}</button></div></div>
+<div class="row toolbar"><div class="flex"><b id="num"></b><button class="link" id="only">${ui("setting.mountPublicationBoard.selectUnposted","未投稿だけ選択")}</button><button class="plain" id="clear">${ui("setting.mountPublicationBoard.clearSelection","選択解除")}</button></div><div class="flex commands"><div id="summary" aria-live="polite"></div><button id="undo" disabled><i data-icon="undo"></i>${ui("setting.mountPublicationBoard.undoLastEdit","適用を取り消す")}</button><button id="save"><i data-icon="save"></i>${ui("setting.mountPublicationBoard.saveSettings","設定を保存")}</button><button class="primary" id="next"><i data-icon="send"></i>${ui("setting.mountPublicationBoard.postToClasses","クラスに投稿")}</button></div></div>
 <div class="table-scroll" role="region" aria-label="${ui("setting.mountPublicationBoard.postsByClass","クラス別の投稿一覧")}" tabindex="0"><table aria-label="${ui("setting.mountPublicationBoard.classPostsAndFormAvailability","クラス別の投稿とフォーム受付")}">
 <thead><tr><th><input type="checkbox" id="all" aria-label="${ui("setting.mountPublicationBoard.selectAllClasses","全クラスを選択")}"></th><th>${ui("setting.step.classes2","クラス")}</th><th>${ui("setting.mountPublicationBoard.content","投稿内容")}</th><th>${ui("setting.mountPublicationBoard.classroomPost","Classroom投稿")}</th><th>${ui("setting.mountPublicationBoard.responses","フォーム受付")}</th><th>${ui("setting.mountPublicationBoard.status","状態")}</th></tr></thead>
 <tbody id="batch" hidden></tbody>
@@ -2161,7 +2169,7 @@ Object.assign(paths,{undo:'M9 5 3 11l6 6M3 11h12a6 6 0 0 1 6 6v2',doc:'M5 3h10l4
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path style="stroke-width:'+(k==='dots'?3.7:1.8)+'" d="'+paths[k]+'"/></svg>';
 root.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
 const time=()=>scheduleIsoToInput(new Date().toISOString());
-const fmt=v=>v?Number(v.slice(5,7))+'/'+Number(v.slice(8,10))+(english()?' (':'（')+weekdays()[new Date(v.slice(0,10)).getUTCDay()]+(english()?')':'）')+v.slice(11):'';
+const fmt=v=>v?Number(v.slice(5,7))+'/'+Number(v.slice(8,10))+(english()?' (':'（')+weekdays()[new Date(v.slice(0,10)).getUTCDay()]+(english()?') ':'）')+v.slice(11):'';
 const stamp=(s,stage)=>'<span class="pill '+s+'">'+icon(({wait:'wait',later:'clock',done:'done'})[s])+({wait:stage==='deleted'?ui("setting.mountPublicationBoard.deleted","削除済み"):stage==='draft'?ui("setting.mountPublicationBoard.scheduleCanceled","予約解除"):ui("setting.mountPublicationBoard.notPosted","未投稿"),later:ui("setting.managedStage.scheduled","予約済み"),done:ui("setting.managedStage.posted","投稿済み")})[s]+'</span>';
 let t;
 function notify(msg){clearTimeout(t);$('toast').textContent=msg;$('toast').hidden=false;t=setTimeout(()=>$('toast').hidden=true,3300)}
@@ -2244,7 +2252,7 @@ function sync(typing=false){
  $('save').disabled=pending||!updates.length;$('next').disabled=pending||!n;
  $('save').title=ui("setting.sync.saveChangesToSelectedClasses","選択したクラスの変更を保存します。新しい投稿は行いません。");
  $('next').title=ui("setting.sync.saveSelectedChangesAndPost","選択したクラスの変更を保存し、未投稿のクラスに投稿・予約します。");
- $('summary').innerHTML=pending?(ui("setting.sync.bulkEditsPending","まとめて変更を編集中")+"<small>"+ui("setting.sync.chooseApplyToSelectedRows","選択行に適用してください")+"</small>"):n?(ui("setting.mountPublicationBoard.postNow","今すぐ投稿")+" ")+now+(ui("setting.sync.scheduled","件　予約")+" ")+(n-now)+(unitCount()+"<small>")+(existing?ui("setting.sync.alsoUpdatingExistingPostsOr","既存の投稿・予約も")+existing+ui("setting.sync.toUpdate","件更新"):ui("setting.sync.postingAlsoSavesSettings","投稿時に設定も保存します"))+'</small>':a.length?(updates.length?(ui("setting.sync.settingsChanges","設定の変更")+" ")+updates.length+unitCount():ui("setting.sync.noNewPosts","新規投稿なし"))+("<small>"+ui("setting.sync.existingMaterialsWonTBe","既存の資料は再投稿しません")+"</small>"):ui("setting.sync.selectClasses","クラスを選択してください");
+ $('summary').innerHTML=pending?(ui("setting.sync.bulkEditsPending","まとめて変更を編集中")+"<small>"+ui("setting.sync.chooseApplyToSelectedRows","選択行に適用してください")+"</small>"):n?ui("setting.sync.postCounts","今すぐ投稿 {now}件　予約 {scheduled}件",{now,scheduled:n-now})+"<small>"+(existing?ui("setting.sync.updateCount","既存の投稿・予約も{count}件更新",{count:existing}):ui("setting.sync.postingAlsoSavesSettings","投稿時に設定も保存します"))+'</small>':a.length?(updates.length?(ui("setting.sync.settingsChanges","設定の変更")+" ")+updates.length+unitCount():ui("setting.sync.noNewPosts","新規投稿なし"))+("<small>"+ui("setting.sync.existingMaterialsWonTBe","既存の資料は再投稿しません")+"</small>"):ui("setting.sync.selectClasses","クラスを選択してください");
 }
 function select(test){rows.forEach(r=>r.pick=!r.locked&&test(r));render()}
 $('all').onchange=e=>select(()=>e.target.checked);
@@ -2510,16 +2518,16 @@ function renderFormRecords(mode){
    }
   }
   if(r.kind==='form'&&r.settingsUpdate){
-   actions+=formRecordButton(ui("setting.individualOperations.resumeSettingsUpdate","設定の更新を再開"),'resume-settings',r)+formRecordButton(ui("setting.managedActionSummary.closed","受付停止"),'close',r);
+   actions+=formRecordButton(ui("setting.individualOperations.resumeSettingsUpdate","設定の更新を再開"),'resume-settings',r)+formRecordButton(ui("setting.individualOperations.closeForm","回答受付を停止"),'close',r);
   } else if(r.kind==='form'&&r.formUpdate){
-   actions+=formRecordButton(ui("setting.individualOperations.resumeUpdate","更新を再開"),'resume-update',r)+formRecordButton(ui("setting.managedActionSummary.closed","受付停止"),'close',r);
+   actions+=formRecordButton(ui("setting.individualOperations.resumeUpdate","更新を再開"),'resume-update',r)+formRecordButton(ui("setting.individualOperations.closeForm","回答受付を停止"),'close',r);
   }
   if(mode!=='prepare'&&['publish_review','schedule_review','delete_review'].includes(r.stage))actions+=formRecordButton(ui("setting.individualOperations.verifyPost","投稿結果を照合"),'reconcile-post',r);
   if(mode!=='prepare'&&(r.materialId||r.postId)&&r.stage!=='deleted'&&!r.formUpdate&&!r.settingsUpdate)actions+=formRecordButton(ui("setting.individualOperations.deletePost","投稿を削除"),'delete',r);
   const links=(r.formEditUrl?'<a target="_blank" rel="noopener" href="'+esc(r.formEditUrl)+("\">"+ui("setting.badges.form","フォーム")+"</a>"):'')+(r.responseSheetId!=null?'<a target="_blank" rel="noopener" href="'+esc(state.forms.spreadsheetUrl+'#gid='+r.responseSheetId)+("\">"+ui("setting.individual.responsesAndGrades","回答・採点")+"</a>"):'')+(r.postUrl?'<a target="_blank" rel="noopener" href="'+esc(r.postUrl)+("\">"+ui("setting.formRecords.post","投稿")+"</a>"):'');
   if(mode==='prepare'&&editableFormSettingsRecord(r))actions=formRecordButton(ui("setting.formRecords.editSettings","設定を編集"),'edit-settings',r)+actions;
   const timing=(r.scheduledTime?("<small>"+ui("setting.formRecords.publicationScheduledFor","資料公開予定："))+esc(scheduleDisplay(r.scheduledTime))+'</small>':'')+(r.closesAt?("<small>"+ui("setting.managedActionSummary.responsesClose","受付終了："))+esc(scheduleDisplay(r.closesAt))+' / '+esc({scheduled:ui("setting.managedStage.scheduled","予約済み"),closed:ui("setting.formRecords.closed","停止確認済み"),error:ui("setting.formRecords.closingFailedAwaitingRetry","停止失敗・再試行待ち")}[r.closeState]||ui("setting.formRecords.awaitingConfirmation","確認待ち"))+'</small>':'')+(r.closeError?'<small class="notice">'+esc(formProblem(r))+'</small>':'');
-  return '<tr><td><strong>'+esc(r.kind==='form'?r.label:r.title)+'</strong><small>'+esc(r.kind==='form'?r.materialTitle:(ui("setting.returnOverview.individualFeedback","個別返却")+" ")+(r.postedAt?new Date(r.postedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}):''))+'</small>'+links+'</td><td><span class="form-status">'+esc(r.settingsUpdate?ui("setting.formRecords.settingsUpdateIncomplete","設定の更新途中"):r.formUpdate?ui("setting.formRecords.updateIncomplete","更新途中"):managedStage(r.stage))+'</span><small>'+esc(r.lastError?formProblem(r):'')+'</small>'+timing+(typeof r.accepting==='boolean'?("<small>"+ui("setting.formRecords.atLastCheck","最終確認時：回答受付"))+(r.accepting?ui("setting.formRecords.open","中"):ui("setting.formRecords.closed2","停止"))+'</small>':'')+'</td>'+'<td><div class="actions">'+actions+'</div></td></tr>';
+  return '<tr><td><strong>'+esc(r.kind==='form'?r.label:r.title)+'</strong><small>'+esc(r.kind==='form'?r.materialTitle:(ui("setting.returnOverview.individualFeedback","個別返却")+" ")+(r.postedAt?new Date(r.postedAt).toLocaleString(english()?'en-US':'ja-JP',{timeZone:'Asia/Tokyo'})+' JST':''))+'</small>'+links+'</td><td><span class="form-status">'+esc(r.settingsUpdate?ui("setting.formRecords.settingsUpdateIncomplete","設定の更新途中"):r.formUpdate?ui("setting.formRecords.updateIncomplete","更新途中"):managedStage(r.stage))+'</span><small>'+esc(r.lastError?formProblem(r):'')+'</small>'+timing+(typeof r.accepting==='boolean'?("<small>"+ui("setting.formRecords.atLastCheck","最終確認時：回答受付"))+(r.accepting?ui("setting.formRecords.open","中"):ui("setting.formRecords.closed2","停止"))+'</small>':'')+'</td>'+'<td><div class="actions">'+actions+'</div></td></tr>';
  }).join('');
  const title=mode==='prepare'?ui("setting.formRecords.preparedForms","準備したフォーム"):ui("setting.formRecords.individualFeedbackHistory","個別返却の履歴");
  return '<section class="card"><div class="section-head"><h3>'+title+'</h3><span>'+records.length+(unitCount()+"</span></div><div class=\"form-entries\"><table class=\"form-table\"><thead><tr><th>"+ui("setting.mountPublicationBoard.target","対象")+"</th><th>"+ui("setting.mountPublicationBoard.status","状態")+"</th><th>"+ui("setting.formRecords.actions","操作")+"</th></tr></thead><tbody>")+rows+'</tbody></table></div>'+(mode==='returns'&&total>50?'<div class="actions">'+button(ui("setting.formRecords.previous","前の50件"),'data-form-command="previous-page"'+(!state.formPage?' disabled':''))+("<span>"+ui("setting.formRecords.feedback","返却")+" ")+(state.formPage*50+1)+(english()?'–':'〜')+Math.min(total,state.formPage*50+50)+' / '+total+(unitCount()+"</span>")+button(ui("setting.formRecords.next","次の50件"),'data-form-command="next-page"'+((state.formPage+1)*50>=total?' disabled':''))+'</div>':'')+(!rows?("<p class=\"muted\">"+ui("setting.formRecords.noFormsCreatedYet","まだ作成履歴がありません。")+"</p>"):'')+'</section>';
@@ -2795,7 +2803,7 @@ async function formCommand(action,id,registration){
  }
  if(action==='resume-settings'){
   readCurrent();if(!requireSaved())return;const r=state.forms.records.find(r=>r.id===id);if(!r)return;
-  if(r.settingsUpdate?.plan?.topic&&r.settingsUpdate.plan.topicChange!==true&&!await confirmAction(ui("setting.formCommand.resumeEarlierSettingsUpdate","旧バージョンの設定更新を再開"),ui("setting.formCommand.keepTheCurrentClassroomTopic","トピックは変更せず、現在のClassroomの設定を保持して他の変更を再開します。トピックを変更する場合は、再開完了後に「トピックを変更する」をチェックして保存してください。"),ui("setting.formCommand.resume","再開する")))return;
+  if(r.settingsUpdate?.plan?.topic&&r.settingsUpdate.plan.topicChange!==true&&!await confirmAction(ui("setting.formCommand.resumeEarlierSettingsUpdate","旧バージョンの設定更新を再開"),ui("setting.formCommand.keepTheCurrentClassroomTopic","トピックは変更せず、現在のClassroomの設定を保持して他の変更を再開します。トピックを変更する場合は、再開の完了後に「資料を投稿」でトピックを選び直して保存してください。"),ui("setting.formCommand.resume","再開する")))return;
   await task(async()=>{try{await rpc('resumeManagedFormSettings',r.id,r.revision);status(ui("setting.formCommand.settingsUpdateComplete","設定の更新が完了しました。"),'success');}finally{await reloadForms();}});return;
  }
  if(action==='resume-columns'){
@@ -3075,7 +3083,7 @@ function renderGradeCorrection(action,item,index){
    const slots=item.maxSlot??Math.max(item.slots,item.responses.length);
    const options=[{value:'',label:ui("setting.export.chooseAnAction","扱いを選択")}];
    if(item.type==='duplicate')options.push({value:'0',label:ui("setting.export.excludeThisResponse","この回答を除外")});
-   for(let n=1;n<=slots;n++)options.push({value:String(n),label:n+ui("setting.export.useForThisSession","回目の授業に使う")});
+   for(let n=1;n<=slots;n++)options.push({value:String(n),label:ui("setting.export.useForThisSession","{n}回目の授業に使う",{n})});
    if(item.responses.length>1 && item.responses.length<=slots)body+=gradeButton(ui("setting.export.assignSessionsInDisplayOrder","表示順に授業回を入れる"),'assign-all','data-index="'+index+'"');
    body+=item.responses.map((r,j)=>'<div class="grade-response">'+renderGradeResponse(r)+gradeSelect('gradeAssignment'+index+'_'+j,options,draft.assignments?.[r.id]||'',('aria-label="'+ui("setting.export.response2","回答 "))+(j+1)+(ui("setting.export.action2"," の扱い")+'"'))+'</div>').join('');
  }else{
@@ -3134,8 +3142,8 @@ function gradeTargets(g,b,classes,scope){
  const count=c=>(c.sheets||[]).reduce((n,s)=>n+s.count,0);
  const all=classes.length===g.data.classes.length;
  return `<div class="grade-grid">
- <div class="card"><div class="grade-bar"><h3>${ui("setting.export.classes","クラス")} <small>${classes.length} / ${g.data.classes.length} ${ui("setting.export.selected","選択中")}</small></h3>${gradeButton(all?ui("setting.export.clearSelection","選択を解除"):ui("setting.export.selectAll","すべて選択"),'toggle-all')}</div>
- <table><thead><tr><th>${ui("setting.export.classes","クラス")}</th><th>${ui("setting.export.responseSheets","回答シート")}</th><th>${ui("setting.export.students2","対象生徒")}</th><th>${ui("setting.export.responsesAllDates","回答行数（全期間）")}</th></tr></thead>
+ <div class="card"><div class="grade-bar"><h3>${ui("setting.export.classesHeading","クラス")} <small>${classes.length} / ${g.data.classes.length} ${ui("setting.export.selected","選択中")}</small></h3>${gradeButton(all?ui("setting.export.clearSelection","選択を解除"):ui("setting.export.selectAll","すべて選択"),'toggle-all')}</div>
+ <table><thead><tr><th>${ui("setting.export.classHeading","クラス")}</th><th>${ui("setting.export.responseSheets","回答シート")}</th><th>${ui("setting.export.students2","対象生徒")}</th><th>${ui("setting.export.responsesAllDates","回答行数（全期間）")}</th></tr></thead>
  <tbody>${g.data.classes.map(c=>`<tr class="${classes.includes(c)?'chosen':''}"><td><label><input type="checkbox" data-grade-class="${esc(c.id)}"${classes.includes(c)?' checked':''}> ${esc(c.name)}</label></td>
  <td>${(c.sheets||[]).map(s=>esc(s.name)).join('<br>')||'—'}</td><td>${c.students.length}${gradeStudentUnit(c.students.length)}</td><td>${count(c)}${ui("setting.export.total","件")}</td></tr>`).join('')}</tbody></table>
  <div class="grade-total"><b>${classes.length}</b> ${classes.length===1?ui("setting.grades.classUnit","クラス"):ui("setting.export.classes","クラス")}  <b>${classes.reduce((n,c)=>n+c.students.length,0)}</b> ${gradeStudentUnit(classes.reduce((n,c)=>n+c.students.length,0))}  <b>${classes.reduce((n,c)=>n+count(c),0)}</b> ${classes.reduce((n,c)=>n+count(c),0)===1?ui("setting.grades.oneRow","行"):ui("setting.grades.manyRows","行")}</div></div>
@@ -3164,10 +3172,10 @@ function gradeColumns(b){
  return `<div class="card"><div class="grade-columns">${fields}</div>
  <div class="grade-bar"><h3>${ui("setting.export.sampleExport","出力イメージ")}</h3><span class="muted">${esc(b.valueHeader)} ${ui("setting.export.exampleWithFictionalData","／ 表示例（架空データ）")}</span></div>
  ${gradeMatrix([example,...samples],b.leading.length)}
- ${gradeFooter(ui("setting.export.blankCellsRepresentMissingValuesThe","未回答は空欄です。チェック時に回答シートの授業日セルを色付けします。"),ui("setting.export.runPreExportCheck","出力前チェックを実行"),!b.dateHeader||!b.valueHeader)}</div>`;
+ ${gradeFooter(ui("setting.export.blankCellsRepresentMissingValuesThe","未回答の場合と、選んだ評価列に値がない場合は空欄です。チェック時に回答シートの授業日セルを色付けします。"),ui("setting.export.runPreExportCheck","出力前チェックを実行"),!b.dateHeader||!b.valueHeader)}</div>`;
 }
 function gradeCalendar(p,b,classes){
- const titles=[...new Set(p.calendar.map(e=>e.title))].sort();const html=("<h3>"+ui("setting.export.matchICSEventsToClasses","ICSとクラスの対応")+"</h3><p>"+ui("setting.export.iCSIsOptionalSavedEvents","ICSは任意です。読み込まなくても出力できます。現在の保存日程："))+p.calendar.length+(ui("setting.export.total","件")+"</p><label>"+ui("setting.export.iCSFile","ICSファイル")+'<input id="gradeIcs" type="file" accept=".ics,text/calendar"></label><p class="help">'+ui("setting.export.useIndividualEventsInJapanTime","個別予定の日本時間・UTCに対応。繰り返し指定は個別予定に展開して書き出してください。")+"</p><table><thead><tr><th>"+ui("setting.export.classes","クラス")+"</th><th>"+ui("setting.export.matchingEventTitle","対応する授業名")+"</th></tr></thead><tbody>")+classes.map((c,i)=>'<tr><td>'+esc(c.name)+'</td><td>'+gradeSelect('gradeMap'+i,[{value:'',label:ui("setting.export.skipICS","ICSを使わない")}].concat(titles.map(t=>({value:t,label:t}))),b.mapping[c.id]||'','data-grade-mapping="'+esc(c.id)+'"')+'</td></tr>').join('')+'</tbody></table>';
+ const titles=[...new Set(p.calendar.map(e=>e.title))].sort();const html=("<h3>"+ui("setting.export.matchICSEventsToClasses","ICSとクラスの対応")+"</h3><p>"+ui("setting.export.iCSIsOptionalSavedEvents","ICSは任意です。読み込まなくても出力できます。現在の保存日程："))+p.calendar.length+(ui("setting.export.total","件")+"</p><label>"+ui("setting.export.iCSFile","ICSファイル")+'<input id="gradeIcs" type="file" accept=".ics,text/calendar"></label><p class="help">'+ui("setting.export.useIndividualEventsInJapanTime","個別予定の日本時間・UTCに対応。繰り返し指定は個別予定に展開して書き出してください。")+"</p><table><thead><tr><th>"+ui("setting.export.classHeading","クラス")+"</th><th>"+ui("setting.export.matchingEventTitle","対応する授業名")+"</th></tr></thead><tbody>")+classes.map((c,i)=>'<tr><td>'+esc(c.name)+'</td><td>'+gradeSelect('gradeMap'+i,[{value:'',label:ui("setting.export.skipICS","ICSを使わない")}].concat(titles.map(t=>({value:t,label:t}))),b.mapping[c.id]||'','data-grade-mapping="'+esc(c.id)+'"')+'</td></tr>').join('')+'</tbody></table>';
  return '<div class="card grade-calendar">'+html+'</div>';
 }
 
@@ -3249,7 +3257,7 @@ function renderGradeReview(){
  const days=[...new Set(g.profile.calendar.filter(e=>classes.some(c=>g.profile.base.mapping[c.id]===e.title)).map(e=>e.date))].sort();
  return `<div class="grade-counts">${counters}</div>${alerts}${issues.some(x=>x.type==="date")?`<p class="help">${ui("setting.dates","回答シートで色の付いた日付を確認し、誤記だけ直します。予定外の授業や重複にも色が付きます。運用ブック内なら「操作画面 → このシートを再チェック」を選びます。別ファイルならこの操作は不要です。成績出力で「情報更新」を押し、要確認がなくなったら出力プレビューに進みます。")}</p>`:""}
  <div class="card"><div class="grade-bar"><h3>${ui("setting.export.responsesToReview","確認が必要な回答")} ${total}${ui("setting.export.total","件")}</h3><span class="muted">${ui("setting.export.schedule","授業予定")} ${days.length?days.slice(0,6).map(d=>esc(d.slice(5))).join(' / ')+(days.length>6?ui("setting.export.more"," ほか"):''):ui("setting.diagnostics.notSet","未設定")}</span></div>
- ${rows?`<table class="grade-check"><thead><tr>${[ui("setting.export.reason","確認理由"),ui("setting.export.classes","クラス"),ui("setting.export.student","生徒名"),ui("setting.export.submitted","提出日時"),ui("setting.export.classDate","授業日"),ui("setting.export.response","回答の内容"),ui("setting.export.grade","評価"),ui("setting.export.action","対応"),ui("setting.export.sheet","対象シート")].map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`:''}
+ ${rows?`<table class="grade-check"><thead><tr>${[ui("setting.export.reason","確認理由"),ui("setting.export.classHeading","クラス"),ui("setting.export.student","生徒名"),ui("setting.export.submitted","提出日時"),ui("setting.export.classDate","授業日"),ui("setting.export.response","回答の内容"),ui("setting.export.grade","評価"),ui("setting.export.action","対応"),ui("setting.export.sheet","対象シート")].map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`:''}
  ${gradeFooter(hint,ui("setting.export.exportPreview","出力プレビューへ"),pending||issues.length>0||gradeLanguageChanged())}</div>
  ${gradeDecisions(g,courses,name)}${gradeAdvanced(g,classes,issues)}`;
 }
@@ -3289,7 +3297,7 @@ function gradeDecisions(g,courses,name){
    if(r)add(r.courseId,rule.to,name(r)+(rule.mode==='extra'?ui("setting.export.keepAsExtra","　予定外として残す"):ui("setting.export.dateCorrected","　日付を補正")),'answers',i);
  });
  rules.dates.forEach((r,i)=>add(r.courseId,r.to,(r.from||ui("setting.export.unknownDate","日付不明"))+ui("setting.export.detail"," を")+(r.mode==='extra'?ui("setting.export.markedAsExtra","予定外に設定"):ui("setting.export.markedAsScheduled","予定内に設定")),'dates',i));
- (rules.lessons||[]).forEach((r,i)=>add(r.courseId,r.date,ui("setting.export.sessions3","授業回数 ")+r.count+ui("setting.export.sessions2","回"),'lessons',i));
+ (rules.lessons||[]).forEach((r,i)=>add(r.courseId,r.date,ui("setting.export.sessionCount","授業回数 {count}回",{count:r.count}),'lessons',i));
  rules.fields.forEach((rule,i)=>{
    const [courseId,email,header]=gradeRuleParts(rule);
    add(courseId,'',name({courseId,email})+' '+header+' '+rule.value,'fields',i);
@@ -3319,8 +3327,8 @@ function gradeOutput(result){
  const tables=classes.map(c=>`<div class="card"><div class="grade-bar"><h3>${esc(c.name)} <small>${c.rows.length-1}${gradeStudentUnit(c.rows.length-1)}</small></h3>${esc(gradeUI.profile.base.valueHeader)}</div>${gradeMatrix(c.rows,gradeUI.profile.base.leading.length)}</div>`).join('');
  const files=classes.map((c,i)=>`<p><b>CSV</b> ${esc(result.filenames?.[i]||c.name)} ${c.rows.length-1}${gradeStudentUnit(c.rows.length-1)}</p>`).join('');
  return `<div class="grade-grid"><div>${tables}<p class="help"> ${ui("setting.blankGrades","未回答の場合と、選んだ評価列に値がない場合は空欄になります。0点は0で出力します。")} ${ui("setting.export.eachClassSessionHasItsOwn","授業が複数回ある日は回ごとに列を分けます。")}</p></div>
- <div class="card grade-files"><h3>${ui("setting.export.exportFiles","出力ファイル")}</h3>${files}<p>${format==='ZIP'?classes.length+ui("setting.export.cSVFilesWillBeCombinedInto","つのCSVをZIPにまとめます。"):''}${ui("setting.export.uTF8WithBOM","文字コード　UTF-8（BOM付き）")}</p>
- <p>${blocked?ui("setting.export.reviewThePreExportCheck","出力前チェックで再確認してください。"):ui("setting.export.checkedNoErrors","✓ 確認済み・エラー 0件")}</p>${gradeButton(format+ui("setting.export.reviewExport","出力の確認へ →"),'download',blocked?'disabled':'')}<div id="gradeDownloadLink"></div></div></div>`;
+ <div class="card grade-files"><h3>${ui("setting.export.exportFiles","出力ファイル")}</h3>${files}<p>${format==='ZIP'?classes.length+ui("setting.export.cSVFilesWillBeCombinedInto","つのCSVをZIPにまとめます。")+gap():''}${ui("setting.export.uTF8WithBOM","文字コード　UTF-8（BOM付き）")}</p>
+ <p>${blocked?ui("setting.export.reviewThePreExportCheck","出力前チェックで再確認してください。"):ui("setting.export.checkedNoErrors","✓ 確認済み・エラー 0件")}</p>${gradeButton(ui("setting.export.reviewExport","{format}出力の確認へ →",{format}),'download',blocked?'disabled':'')}<div id="gradeDownloadLink"></div></div></div>`;
 }
 
 function updateGradeReview(){
@@ -3532,11 +3540,11 @@ async function gradeAction(action,element){
    if(g.step!==4||!g.result?.revision||g.result.issues.length||gradeHasCorrections())return;
    const format=g.result.classes.length>1?'ZIP':'CSV',preview=g.result,language=gradeLanguage(),version=g.version;
    const stale=()=>preview!==g.result||language!==gradeLanguage()||gradeLanguageChanged()||version!==g.version||g.step!==4;
-   if(!await confirmAction(format+ui("setting.export.confirmExport","出力の確認"),g.result.classes.map(c=>c.name+' '+(c.rows.length-1)+gradeStudentUnit(c.rows.length-1)).join('\n')+ui("setting.export.theGradesWillBeSavedTo","\n成績ファイルをこのPCに保存します。"),format+ui("setting.export.download","をダウンロード")))return;
+   if(!await confirmAction(ui("setting.export.confirmExport","{format}出力の確認",{format}),g.result.classes.map(c=>c.name+' '+(c.rows.length-1)+gradeStudentUnit(c.rows.length-1)).join('\n')+ui("setting.export.theGradesWillBeSavedTo","\n成績ファイルをこのPCに保存します。"),ui("setting.export.download","{format}をダウンロード",{format})))return;
    if(stale())return;
    const file=await rpc('gradeDownload',g.profile,preview.revision,g.store.revision,language);
    if(stale())return;
-   const bytes=Uint8Array.from(atob(file.base64),c=>c.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:file.mime}));const target=$('gradeDownloadLink');target.innerHTML='<a download="'+esc(file.filename)+'" href="'+url+'">'+esc(file.filename)+(" "+ui("setting.export.save","を保存")+"</a>");target.firstElementChild.click();setTimeout(()=>URL.revokeObjectURL(url),600000);return;
+   const bytes=Uint8Array.from(atob(file.base64),c=>c.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:file.mime}));const target=$('gradeDownloadLink');target.innerHTML='<a download="'+esc(file.filename)+'" href="'+url+'">'+esc(ui("setting.export.save","{filename}を保存",{filename:file.filename}))+"</a>";target.firstElementChild.click();setTimeout(()=>URL.revokeObjectURL(url),600000);return;
  }
  if(action==='undo-split'){
    const rules=g.profile.rules,selected=rules.duplicates[Number(element.dataset.index)];
