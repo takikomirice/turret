@@ -2,22 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-import {adminEnvironment,plain} from './helpers/admin-environment.mjs';
+import {client,owner} from './helpers/display-client.mjs';
+import {plain} from './helpers/admin-environment.mjs';
 
 const key='TURRET_DISPLAY_V1';
 const en={language:'en',theme:'system'},ja={language:'ja',theme:'dark'};
 const turn=()=>new Promise(resolve=>setImmediate(resolve));
-
-function owner() {
-  const e=adminEnvironment();
-  e.c.Session.getEffectiveUser=e.c.Session.getActiveUser=()=>({getEmail:()=> 'teacher@example.invalid'});
-  e.c.ScriptApp.getScriptId=()=> 'demo';
-  e.c.HtmlService={createHtmlOutputFromFile:name=>({
-    content:readFileSync(name+'.html','utf8'),getContent(){return this.content;},setContent(value){this.content=value;return this;},
-    setTitle(value){this.title=value;return this;},addMetaTag(){return this;}
-  })};
-  return e;
-}
 
 test('本人だけが表示設定を読み書きでき、未設定・壊れた値・不正な選択を区別する',()=>{
   const {c,userProps}=owner();
@@ -64,36 +54,6 @@ test('表示設定の保存はシート・投稿・トリガーと無関係で�
   assert.deepEqual(JSON.parse(userProps.get(key)),ja);
   assert.equal(triggers.length,0);
 });
-
-// 実際の配信HTMLを使い、表示設定の通信だけ任意の順番で完了させる。
-function client(locale,page='Setting',parent) {
-  const {c}=owner(),html=c.createAppHtmlOutput_(page).getContent();
-  const scripts=[...html.matchAll(/<script id="turret-display">([\s\S]*?)<\/script>/g)];
-  assert.equal(scripts.length,page==='Scoring'?2:1);
-  const index=parent?1:0;
-  const messages=[...html.matchAll(/<script type="application\/json" id="turret-messages">([\s\S]*?)<\/script>/g)][index][1];
-  const calls=[],events={},controls=[{dataset:{display:'language'}},{dataset:{display:'theme'}}];
-  const title=[...html.matchAll(/data-display-controls data-display-title="([^"]+)"/g)][index][1];
-  assert.equal(title,parent?'templates.title':page==='Scoring'?'scoring.title':page==='Templates'?'templates.title':'setting.title');
-  const heading={dataset:{copy:title}},status={dataset:{}},input={value:'未保存',selectionStart:2};
-  const doc={
-    documentElement:{dataset:{}},activeElement:input,
-    getElementById:id=>id==='turret-messages'?{textContent:messages}:null,
-    querySelector:sel=>sel==='[data-display-title]'?{dataset:{displayTitle:title}}:null,
-    querySelectorAll:sel=>({'[data-display]':controls,'[data-copy]':[heading],'[data-display-status]':[status]}[sel]||[]),
-    addEventListener:(type,fn)=>{events[type]=fn;}
-  };
-  const run={withSuccessHandler(ok){return {withFailureHandler(fail){return new Proxy({},{
-    get:(_,method)=>(...args)=>calls.push({method,args:plain(args),ok,fail})
-  });}};}};
-  const context={document:doc,navigator:{language:locale},google:{script:{run}},
-    frameElement:parent?{id:'ruleBuilderFrame'}:null,parent:parent?.context,addEventListener:(type,fn)=>{events[type]=fn;}};
-  context.window=context;
-  vm.runInNewContext(scripts[index][1],context);
-  events.DOMContentLoaded();
-  return {calls,events,controls,heading,status,input,doc,context,
-    choose(name,value){events.change({target:{dataset:{display:name},value},stopPropagation(){}});}};
-}
 
 test('各文書にある固定の表示キーを配信辞書だけで日英表示できる',()=>{
   const {c}=owner();

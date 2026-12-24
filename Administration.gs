@@ -3019,16 +3019,23 @@ function saveDisplayPreferences(value) {
 }
 
 /** スクリプトの終了タグやHTMLとして解釈される文字をJSONのまま退避する。 */
-function appMessagesJson_(section) {
-  const json = JSON.stringify({ja:messages_('ja',section), en:messages_('en',section)});
+function appDataScript_(id,value) {
+  const json = JSON.stringify(value);
   const safe = json.replace(/[<>&\u2028\u2029]/g, ch => '\\u' + ch.charCodeAt(0).toString(16).padStart(4,'0'));
-  return '<script type="application/json" id="turret-messages">' + safe + '</script>';
+  return '<script type="application/json" id="' + id + '">' + safe + '</script>';
+}
+
+function appMessagesJson_(section) {
+  return appDataScript_('turret-messages',{ja:messages_('ja',section), en:messages_('en',section)});
 }
 
 /** 管理・採点・採点テンプレで同じ部品スタイルを配信する。 */
-function createAppHtmlOutput_(name) {
+function createAppHtmlOutput_(name, preferences) {
+  const prefs=displayPreferences_(preferences);
   const html = HtmlService.createHtmlOutputFromFile(name === 'Templates' ? 'Scoring' : name);
-  let displayScript = '';
+  const setting = name === 'Setting' ? html.getContent() : HtmlService.createHtmlOutputFromFile('Setting').getContent();
+  const displayScript = setting.match(/<script id="turret-display">[\s\S]*?<\/script>/)?.[0] || '';
+  if(name === 'Setting')html.setContent(setting.replace(displayScript,''));
   if (name === 'Templates') {
     const editor=html.getContent().match(/<template id="ruleBuilderTemplate">([\s\S]*?)<\/template>/);
     if(!editor)throw new Error('採点テンプレ作成画面が見つかりません。Scoring.html を更新してください。');
@@ -3037,18 +3044,21 @@ function createAppHtmlOutput_(name) {
     html.setContent(editor[1].replace('<!-- template-links -->',()=>navigation));
   }
   if (name === 'Scoring' || name === 'Templates') {
-    const setting = HtmlService.createHtmlOutputFromFile('Setting').getContent();
     const theme = setting.match(/<style id="app-theme">[\s\S]*?<\/style>/);
     if (!theme) throw new Error('共通スタイルが見つかりません。Setting.html を更新してください。');
-    displayScript = setting.match(/<script id="turret-display">[\s\S]*?<\/script>/)?.[0] || '';
     html.setContent(html.getContent().replace(/<head>/g, () => '<head>\n' + theme[0]));
   }
   // 採点画面の2番目の文書は、別のウィンドウとして開く埋め込みテンプレート。
   let section = name.toLowerCase();
-  html.setContent(html.getContent().replace(/<\/head>/g, () => {
+  // 本文の解析前に表示設定を適用する。保存値がなければブラウザの言語を画面側で選ぶ。
+  const content = html.getContent().replace(/<title>[^<]*<\/title>/,'');
+  html.setContent(content.replace(/<\/head>/g, () => {
+    const initial = appDataScript_('turret-initial',{
+      language:prefs?.language, theme:prefs?.theme||'system', title:section+'.title'
+    });
     const messages = appMessagesJson_(section);
     section = 'templates';
-    return messages + displayScript + '</head>';
+    return initial + messages + displayScript + '</head>';
   }));
   return html;
 }
@@ -3058,11 +3068,11 @@ function doGet(e) {
   rememberWebConsoleUrl_();
   const page=e && e.parameter && e.parameter.page;
   const name=page==='scoring'?'Scoring':page==='templates'?'Templates':'Setting';
-  const html=createAppHtmlOutput_(name);
   // プロパティの一時障害時も画面を開き、読込失敗と再試行は画面側で扱う。
-  let language='en';
-  try { language=getDisplayPreferences()?.language || 'en'; } catch (error) {}
-  return html.setTitle(text_(language,name.toLowerCase()+'.title')).addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  let prefs;
+  try { prefs=getDisplayPreferences(); } catch (error) {}
+  const html=createAppHtmlOutput_(name,prefs);
+  return html.setTitle(text_(prefs?.language||'en',name.toLowerCase()+'.title')).addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
 function connectWebConsole() {
@@ -3101,9 +3111,12 @@ function connectWebScreen_(page) {
     'else{document.getElementById("openStatus").textContent='+JSON.stringify(t('blocked',screen))+';}}' +
     'catch(e){document.getElementById("openStatus").textContent='+JSON.stringify(t('blocked',screen))+';}</script>' :
     ['connected','deploy','access'].map(key=>'<p>'+t(key)+'</p>').join('');
+  let theme;
+  try { theme=getDisplayPreferences()?.theme; } catch (error) {}
+  const scheme=theme==='light'||theme==='dark'?theme:'light dark';
   const html = HtmlService.createHtmlOutput('<!doctype html><html lang="' + language + '"><head><meta charset="utf-8"><style>' +
-    'body{font:14px sans-serif;padding:12px;color:#183536}input{display:block;box-sizing:border-box;width:100%;padding:10px;margin:8px 0 12px}' +
-    'a{color:#126d63}button{padding:8px 14px;cursor:pointer}#copyStatus{display:block;margin-top:10px}</style></head><body>' + body + '</body></html>').setWidth(620).setHeight(280);
+    'html{color-scheme:'+scheme+'}body{font:14px sans-serif;padding:12px;background:Canvas;color:CanvasText}input{display:block;box-sizing:border-box;width:100%;padding:10px;margin:8px 0 12px}' +
+    'a{color:LinkText}button{padding:8px 14px;cursor:pointer}#copyStatus{display:block;margin-top:10px}</style></head><body>' + body + '</body></html>').setWidth(620).setHeight(280);
   SpreadsheetApp.getUi().showModelessDialog(html, label);
 }
 
