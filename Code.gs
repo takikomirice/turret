@@ -5399,3 +5399,111 @@ function scoringLegacyApiRestoreLatestConfigBackup_() {
   props.setProperty('TURRET_SCORING_CONFIG', JSON.stringify(parsed));
   return scoringLegacyApiGetConfig_();
 }
+
+// 検査時に重複を検出できるよう、キー・日本語・英語の順で1項目ずつ登録する。
+// 英語の単複は by の順に判定する。判定や保存には訳文を使わない。
+const MESSAGE_ROWS_ = [
+  ["common.error", "メッセージを表示できません。", "Unable to display this message."],
+  ["templates.title", "採点テンプレ作成", "Create grading templates"],
+  ["guide.intro", "Google フォームの回答を採点し、評価や講評を生徒ごとに Google Classroom で返却できます。クラス別の成績は CSV で出力できます。", "Grade Google Forms responses, send individual grades and feedback in Google Classroom, and export class grades as CSV files."],
+  ["guide.deploy", "ウェブアプリのデプロイでは、「次のユーザーとして実行」を「自分」、「アクセスできるユーザー」を「自分のみ」に設定してください。", "When you deploy the web app, set “Execute as” to “Me” and “Who has access” to “Only myself.”"],
+  ["setting.sheetLanguage", "新しく作るシートの言語を選んでください。作成後は変更できません。画面の言語はいつでも変更できます。既存のシート名や列名は変わりません。", "Choose a language for your new sheets. You can’t change it after the sheets are created. You can change the display language at any time without renaming sheets or column headers."],
+  ["common.display", "表示設定", "Display settings"],
+  ["common.system", "システムに従う", "Use system setting"],
+  ["common.light", "ライト", "Light"],
+  ["common.dark", "ダーク", "Dark"],
+  ["setting.verified", "クラス別フォームを作る前に、ひな形を Google フォームで開き、「設定 → 回答」でメールアドレスの収集を「確認済み」にしてください。", "Before you create the class forms, open the form template in Google Forms. Under Settings → Responses, set “Collect email addresses” to “Verified.”"],
+  ["setting.requiredGrade", "採点時に必ず入力する列を選んでください。0点も採点済みとして扱います。", "Choose a column you always fill in when grading. A score of 0 counts as graded."],
+  ["scoring.duplicates", "同じ生徒が同じ授業日に複数回回答しています。比較して、採用する回答を選んでください。授業が複数回あった日は複数選べます。選ぶまで返却は保留され、選ばなかった回答もシートに残ります。", "This student submitted several responses for the same class date. Compare them and choose which to use. You can choose more than one if the class met more than once that day. Feedback stays on hold until you decide. Other responses stay in the sheet."],
+  ["setting.partialSave", "採用した回答の採点が保存途中です。採点画面で該当行の点数と講評を確認し、下書きがなければ入力し直して「まとめて保存」を押します。成績出力に戻り「情報更新」を押してください。", "Grading changes for a response in this export were only partially saved. In Grading, check the scores and comment for that row. If there’s no draft, re-enter your changes. Select Save all, then go back to Grade export and select Refresh."],
+  ["setting.dates", "回答シートで色の付いた日付を確認し、誤記だけ直します。予定外の授業や重複にも色が付きます。運用ブック内なら「操作画面 → このシートを再チェック」を選びます。別ファイルならこの操作は不要です。成績出力で「情報更新」を押し、要確認がなくなったら出力プレビューに進みます。", "Check highlighted dates in the response sheet. Correct only mistakes. Unscheduled classes and repeat submissions are highlighted too. In the Turret spreadsheet, choose Turret → Recheck this sheet. Skip that step for a separate file. In Grade export, select Refresh. Once all issues are resolved, preview the export."],
+  ["setting.checkPost", "Classroom に投稿されたか確認してください。自動では再送しません。今は確認できない場合は「保留にする」を選び、後で「管理 → 投稿を確認」から再開します。", "Turret couldn’t confirm whether this was posted. Check Classroom. Turret won’t resend it automatically. If you can’t check now, select Decide later. Return to Manage → Check post when you’re ready."],
+  ["setting.markPosted", "投稿済みとして記録する", "Mark as posted"],
+  ["setting.markPostedHint", "Classroom に投稿がある場合だけ選んでください。生徒には再送しません。", "Choose this only if you found the post in Classroom. Nothing will be sent to the student."],
+  ["setting.resend", "この1件だけ再送", "Resend this post only"],
+  ["setting.resendHint", "Classroom に投稿がないと確認した場合のみ実行してください。", "Continue only if you’ve confirmed the post isn’t in Classroom."],
+  ["setting.rateLimit", "Classroom の利用制限で返却が止まりました。残り{remaining}件のうち{limited}件は制限で投稿できず、{pending}件は未着手です。送信シートは消さず、時間をおいてシートで宛先と本文を確認し、「管理 → メンテナンス → 一括操作・旧データの移行 → 送信内容を確認」から未送信分を送信してください。自動実行がオンなら次回の定時送信を待てます。", {
+    "by": [
+      "remaining",
+      "pending"
+    ],
+    "forms": {
+      "one_one": "Classroom’s rate limit stopped posting. {remaining} post is left. {limited} hit the limit and {pending} wasn’t attempted. Keep the Feedback posts sheet intact. Wait a while, check the recipients and messages in that sheet, then send the remaining “Not posted” items under Manage → Maintenance → Bulk actions and migration → Review posts. If automation is on, you can wait for the next scheduled run.",
+      "one_other": "Classroom’s rate limit stopped posting. {remaining} post is left. {limited} hit the limit and {pending} weren’t attempted. Keep the Feedback posts sheet intact. Wait a while, check the recipients and messages in that sheet, then send the remaining “Not posted” items under Manage → Maintenance → Bulk actions and migration → Review posts. If automation is on, you can wait for the next scheduled run.",
+      "other_one": "Classroom’s rate limit stopped posting. Of the {remaining} posts left, {limited} hit the limit and {pending} wasn’t attempted. Keep the Feedback posts sheet intact. Wait a while, check the recipients and messages in that sheet, then send the remaining “Not posted” items under Manage → Maintenance → Bulk actions and migration → Review posts. If automation is on, you can wait for the next scheduled run.",
+      "other_other": "Classroom’s rate limit stopped posting. Of the {remaining} posts left, {limited} hit the limit and {pending} weren’t attempted. Keep the Feedback posts sheet intact. Wait a while, check the recipients and messages in that sheet, then send the remaining “Not posted” items under Manage → Maintenance → Bulk actions and migration → Review posts. If automation is on, you can wait for the next scheduled run."
+    }
+  }],
+  ["setting.reminderSetup", "宛先を保存しただけでは通知は始まりません。「設定 → 自動実行」で「定期メールを送る」を選び、宛先と時間帯を確認します。停止中なら「自動実行を開始」、稼働中なら「自動実行を更新」を押します。開始すると毎日、生徒への返却準備と送信も行います。定期メールだけの利用はできません。", "Saving an email address alone won’t start reminders. In Settings → Automation, select Send email reminders. Check the address and schedule. Choose Start automation if it’s off or Update automation if it’s on. Automation also prepares and posts student feedback daily. Reminders can’t run on their own."],
+  ["notification.repeats", "{className}　未採点{ungraded}件。ほかに、同じ授業日の重複回答が{sets}組あります。採点画面で採用する回答を選び、未採点の回答を採点してください。", {
+    "by": [
+      "ungraded",
+      "sets"
+    ],
+    "forms": {
+      "one_one": "{className} has {ungraded} ungraded response and {sets} additional set of repeat submissions to review. In Grading, choose which responses to use, then grade the ungraded responses.",
+      "one_other": "{className} has {ungraded} ungraded response and {sets} additional sets of repeat submissions to review. In Grading, choose which responses to use, then grade the ungraded responses.",
+      "other_one": "{className} has {ungraded} ungraded responses and {sets} additional set of repeat submissions to review. In Grading, choose which responses to use, then grade the ungraded responses.",
+      "other_other": "{className} has {ungraded} ungraded responses and {sets} additional sets of repeat submissions to review. In Grading, choose which responses to use, then grade the ungraded responses."
+    }
+  }],
+  ["setting.jst", "公開と受付の日時は、入力も表示も日本時間です。", "Enter all posting and form times in Japan Standard Time (JST). They’re also shown in JST."],
+  ["scoring.draftConflict", "回答が変わったため、この行の採点は保存できませんでした。下書きはこのブラウザに残っています。「適用」で読み直し、最新の回答と見比べてください。", "This row wasn’t saved because the response changed. Your draft is still in this browser. Select Load to reload the sheet and compare your draft with the latest response."],
+  ["setting.blankGrades", "未回答の場合と、選んだ評価列に値がない場合は空欄になります。0点は0で出力します。", "Cells are blank if there’s no response or the selected grade column is empty. A score of 0 is exported as 0."],
+  ["common.settings", "設定", "Settings"],
+  ["common.manage", "管理", "Manage"],
+  ["common.gradeExport", "成績出力", "Grade export"],
+  ["common.grading", "採点", "Grading"],
+  ["common.templates", "採点テンプレート", "Grading templates"],
+  ["scoring.useResponse", "この回答を採用", "Use this response"],
+  ["scoring.selected", "採用済み", "Selected"],
+  ["setting.postMaterials", "資料を投稿", "Post materials"],
+  ["setting.feedbackStatus", "返却状況", "Feedback status"],
+  ["common.postingUnconfirmed", "送信確認待ち", "Posting unconfirmed"],
+  ["sheet.students", "生徒一覧", "Students"],
+  ["sheet.feedbackPosts", "送信シート", "Feedback posts"],
+  ["sheet.postingStatus", "送信状態", "Posting status"],
+  ["sheet.email", "メールアドレス", "Email address"],
+  ["sheet.classDate", "授業日", "Class date"],
+  ["sheet.notPosted", "未", "Not posted"],
+  ["sheet.posted", "済", "Posted"],
+  ["common.menu", "操作画面", "Turret"],
+  ["common.automation", "自動実行", "Automation"],
+  ["common.load", "適用", "Load"],
+  ["common.saveAll", "まとめて保存", "Save all"],
+  ["common.refresh", "情報更新", "Refresh"]
+];
+const MESSAGE_INDEX_ = new Map(MESSAGE_ROWS_.map(row => [row[0], row]));
+
+function messages_(lang, section) {
+  const result = Object.create(null);
+  for (const [key, ja, en] of MESSAGE_ROWS_) {
+    if (key.startsWith('common.') || key.startsWith(section + '.')) {
+      result[key] = (lang === 'ja' && ja) || en;
+    }
+  }
+  return result;
+}
+
+/** プレーンテキストを返す。HTMLや属性に入れる場合は表示側でエスケープする。 */
+function text_(lang, key, args = {}) {
+  const error = MESSAGE_INDEX_.get('common.error');
+  const fallback = (lang === 'ja' && error?.[1]) || error?.[2] || 'Unable to display this message.';
+  const row = MESSAGE_INDEX_.get(key);
+  let message = (lang === 'ja' && row?.[1]) || row?.[2];
+  if (!message || !args) return fallback;
+  if (typeof message !== 'string') {
+    const form = message.by.map(name => args[name] === 1 ? 'one' : 'other').join('_');
+    message = message.forms[form];
+    if (!message) return fallback;
+  }
+  let missing = false;
+  const value = message.replace(/\{([A-Za-z_]\w*)\}/g, (_, name) => {
+    if (!Object.prototype.hasOwnProperty.call(args, name) || args[name] == null) {
+      missing = true;
+      return '';
+    }
+    return String(args[name]);
+  });
+  return missing ? fallback : value;
+}

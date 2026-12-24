@@ -2950,6 +2950,13 @@ function assertWebOperator_() {
   }
 }
 
+/** スクリプトの終了タグやHTMLとして解釈される文字をJSONのまま退避する。 */
+function appMessagesJson_(section) {
+  const json = JSON.stringify({ja:messages_('ja',section), en:messages_('en',section)});
+  const safe = json.replace(/[<>&\u2028\u2029]/g, ch => '\\u' + ch.charCodeAt(0).toString(16).padStart(4,'0'));
+  return '<script type="application/json" id="turret-messages">' + safe + '</script>';
+}
+
 /** 管理・採点・採点テンプレで同じ部品スタイルを配信する。 */
 function createAppHtmlOutput_(name) {
   const html = HtmlService.createHtmlOutputFromFile(name === 'Templates' ? 'Scoring' : name);
@@ -2967,6 +2974,13 @@ function createAppHtmlOutput_(name) {
     if (!theme) throw new Error('共通スタイルが見つかりません。Setting.html を更新してください。');
     html.setContent(html.getContent().replace(/<head>/g, '<head>\n' + theme[0]));
   }
+  // 採点画面の2番目の文書は、別のウィンドウとして開く埋め込みテンプレート。
+  let section = name.toLowerCase();
+  html.setContent(html.getContent().replace(/<\/head>/g, () => {
+    const messages = appMessagesJson_(section);
+    section = 'templates';
+    return messages + '</head>';
+  }));
   return html;
 }
 
