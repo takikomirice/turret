@@ -174,3 +174,28 @@ test('通常検査は初期台帳と一致し、厳格検査は未翻訳・未�
   assert.equal(strict.status,1);
   assert.match(strict.stderr,/未翻訳.*未監査/);
 });
+
+test('採点と単独テンプレートの明示キーだけを照合し、隣の日本語は残す',()=>{
+ const keys=new Set(audit.readRows(source['Code.gs']).map(([id])=>id));
+ const scan=html=>audit.extractCopy({...source,'Scoring.html':html},keys).filter(r=>r.file==='Scoring.html');
+ assert.throws(()=>scan('<script>ui("scoring.title","別のタイトル")</script>'),/不一致/);
+ assert.throws(()=>scan('<span data-copy="templates.missing">別のタイトル</span>'),/未登録/);
+ const rows=scan('<span data-copy="common.saveAll">まとめて保存</span><b>別の案内</b><input data-copy-title="common.saveAll" title="まとめて保存"><p>まとめて保存</p>');
+ assert.deepEqual(rows.map(r=>r.text).sort(),['まとめて保存','別の案内'].sort());
+ assert.ok(scan('<span data-copy="common.saveAll">意図しない別の案内</span>').some(r=>r.text==='意図しない別の案内'));
+});
+
+test('英語辞書の通常文と単複の全組合せで和文文字・和文記号を拒否する',()=>{
+ const rows=audit.readRows(source['Code.gs']);
+ for(const token of ['日本語','はい','シート','・','。','「','、','（','＋','　','〜','ｱ']){
+  const next=structuredClone(rows);
+  next.find(([id])=>id==='common.language')[2]+=token;
+  assert.throws(()=>audit.checkRows(next),/英語.*common.language/);
+ }
+ for(const name of ['one_one','one_other','other_one','other_other']){
+  const next=structuredClone(rows);
+  next.find(([id])=>id==='notification.repeats')[2].forms[name]+='。';
+  assert.throws(()=>audit.checkRows(next),/英語.*notification.repeats/);
+ }
+ assert.doesNotThrow(()=>audit.checkRows(rows));
+});

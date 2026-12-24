@@ -34,6 +34,9 @@ export function checkRows(rows) {
     for(const name of names) {
       const text=forms[name];
       if(typeof text!=='string'||!text.trim()) throw Error('英語・単複欠落 '+key+' '+name);
+      // 英語の全文形を検査する。利用者データが差し込まれる前の固定文だけが対象。
+      if(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\u3000-\u303f\u3099-\u309c\u30fb-\u30fc\uff01-\uffef]/u.test(text))
+        throw Error('英語に日本語または和文記号が混在 '+key+' '+name);
       if(variables(text)!==variables(ja)) throw Error('日英の変数不一致 '+key+' '+name);
       // 件数ごとに、他の件数を固定したまま両方の形が区別できることを確認する。
       const parts=name.split('_');
@@ -181,6 +184,23 @@ export function extractCopy(source,keys) {
       entries.get(id).lines.push(lineAt(pos));
     }
     function markup(html,base,kind,context='',args='',locate=n=>n) {
+      // 明示したキーと原文が一致する葉・属性だけを空白化する。隣の本文と行番号は残す。
+      if(keys&&kind==='画面'&&file==='Scoring.html'){
+        html=html.replace(/<[^<>]+>|[^<]+/g,(part,pos)=>{
+          if(!part.startsWith('<')){
+            const key=html.slice(0,pos).match(/<[^<>]*\bdata-copy="([\w.]+)"[^<>]*>$/)?.[1];
+            return key&&defaults.get(key)===part.trim()?part.replace(/[^\n]/g,' '):part;
+          }
+          for(const [,key] of part.matchAll(/\bdata-copy(?:-[\w-]+)?="([\w.]+)"/g)){
+            if(!keys.has(key))throw Error('未登録の辞書ID '+key+' '+file+':'+lineAt(base+pos));
+          }
+          return part.replace(attributes,(attr,name,quote,value)=>{
+            const suffix=name.replace('aria-label','aria').replace('data-help-','help-');
+            const key=part.match(new RegExp('\\bdata-copy-'+suffix+'="([\\w.]+)"'))?.[1];
+            return key&&defaults.get(key)===value?attr.replace(/[^\n]/g,' '):attr;
+          });
+        });
+      }
       for(const m of html.matchAll(attributes)) record(m[3],m[1],base+locate(m.index),context,args);
       // HTML の断片はタグを字数分の空白にして改行位置を維持する。
       const masked=html.replace(/<!--[\s\S]*?-->|<style\b[^>]*>[\s\S]*?<\/style>/gi,s=>s.replace(/[^\n]/g,' '))
@@ -198,7 +218,7 @@ export function extractCopy(source,keys) {
         if(!japanese.test(text)&&!/[A-Za-z]/.test(text)) return;
         while(index<functions.length && functions[index].index<start) context=functions[index++][1];
         const before=js.slice(Math.max(0,start-110),start);
-        if(keys&&file==='Setting.html'){
+        if(keys&&(file==='Setting.html'||file==='Scoring.html')){
           if(/\bui\(\s*$/.test(before)&&!keys.has(text))
             throw Error('未登録の辞書ID '+text+' '+file+':'+lineAt(base+start));
           const fallback=before.match(/\bui\(\s*["']([\w.]+)["'],\s*$/);

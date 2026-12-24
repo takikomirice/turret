@@ -1,14 +1,6 @@
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-function editor(){
- const elements=new Map(),calls=[],events={};
- function element(tag='div'){return {tagName:tag.toUpperCase(),value:'',children:[],style:{},dataset:{},attributes:{},selectionStart:0,selectionEnd:0,addEventListener(k,f){this['on'+k]=f;},setAttribute(k,v){this.attributes[k]=String(v);},getAttribute(k){return this.attributes[k];},removeAttribute(k){delete this.attributes[k];},replaceChildren(){this.children=[];},appendChild(e){e.parentNode=this;this.children.push(e);},get options(){return this.children;},focus(){document.activeElement=this;},select(){this.selectionStart=0;this.selectionEnd=this.value.length;},setSelectionRange(a,b){this.selectionStart=a;this.selectionEnd=b;},showModal(){this.open=true;},close(){this.open=false;}};}
- const document={getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id);},createElement:element,addEventListener(k,f){events['document:'+k]=f;}};
- const window={__TEMPLATE_EDITOR_TEST__:true,confirm:()=>true,addEventListener(k,f){events[k]=f;}};
- const c=vm.createContext({document,window,parent:{postMessage(){}},navigator:{},console,TextDecoder,google:{script:{get run(){const chain={withSuccessHandler(f){this.success=f;return this;},withFailureHandler(f){this.failure=f;return this;}};return new Proxy(chain,{get:(o,k)=>k in o?o[k]:p=>calls.push({method:k,payload:p,success:o.success,failure:o.failure})});}}}});
- const html=fs.readFileSync('Scoring.html','utf8').match(/<template id="ruleBuilderTemplate">([\s\S]*?)<\/template>/)[1];for(const m of html.matchAll(/id="([^"]+)"/g))document.getElementById(m[1]);vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1],c);
- calls[0].success({revision:'v1',templates:[],url:'https://docs.google.com/test'});
- return {h:window.templateEditor,e:elements,calls,events};
-}
+const test=require('node:test'),assert=require('node:assert/strict');
+const {editor}=require('./helpers/grading-pages.cjs');
+
 test('editor table round-trips multiline cells and zero, and rejects misaligned AI output',()=>{
  const p=editor(),rules=[{conditions:['>=2','<=3','','',''],outputs:['0','改行\nと"引用"','タブ\t文言']}];
  const result=p.h.parseTable(p.h.tableText({rules}));assert.deepEqual(Array.from(result[0].outputs),rules[0].outputs);
