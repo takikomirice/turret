@@ -40,10 +40,10 @@ test('opt-in header recovery exposes only current labels after validation reject
  e.c.scoringSetConfig({headerRow:1,scoreCols:['D'],scoreHeaders:['点数'],displayCols:['G'],commentCol:'E'});
  e.answer.rows[0][3]='評価点';
  const params={target:e.target,reviewMode:'summary'};
- assert.throws(()=>e.c.scoringGetInitData(params),/設定したヘッダがありません: 点数/);
+ assert.throws(()=>e.c.scoringGetInitData(params),/\[TURRET:SCORE_HEADER\] 設定したヘッダがありません。列設定を確認してください。$/);
  assert.throws(()=>e.c.scoringSaveRows({target:e.target,rows:[{rowNumber:2,scores:[3,'','','',''],comment:''}]}),/設定したヘッダがありません/);
  const recovery=e.c.scoringGetInitData({...params,includeHeaderSettingsOnError:true});
- assert.match(recovery.error,/設定したヘッダがありません: 点数/);
+ assert.match(recovery.error,/\[TURRET:SCORE_HEADER\] 設定したヘッダがありません。列設定を確認してください。$/);
  assert.deepEqual(Object.keys(recovery).sort(),['allHeaders','error','headerRow']);
  assert.equal(recovery.headerRow,1);
  assert.equal(recovery.allHeaders.find(h=>h.col==='D').label,'評価点');

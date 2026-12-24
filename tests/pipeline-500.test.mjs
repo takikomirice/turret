@@ -1,3 +1,4 @@
+import {assertRecovery} from './helpers/assert-recovery.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { harness, sheet, plain, completeConfig } from './backend-harness.mjs';
@@ -175,7 +176,7 @@ test('the next preparation repairs the source after interruption at the send che
     flush();
     if (e.calls.flushes === checkpoint) throw Error('stopped at send checkpoint');
   };
-  assert.throws(() => e.c.sendMessages(), /stopped at send checkpoint/);
+  assertRecovery(e.c,() => e.c.sendMessages(),/stopped at send checkpoint/,'RETURN_CHECK');
   assert.equal(e.calls.posts.length, 0);
   assert.deepEqual(e.source.rows.slice(1).map(row => row[2]), ['送信待ち', '送信待ち']);
   e.c.SpreadsheetApp.flush = flush;

@@ -473,7 +473,7 @@ test('a failed snapshot request still tries automation independently so initial 
  const c=interactiveModel();
  vm.runInContext(`const running={...state.automation,enabled:true,legacyCount:1};state.data=null;state.automation=null;
  rpc=async method=>{calls.push({method});if(method==='getAutomationState')return running;throw Error('管理データを読めません');};`,c);
- await assert.rejects(vm.runInContext('refresh(true)',c),/管理データを読めません/);
+ await assert.rejects(vm.runInContext('refresh(true)',c),/処理結果を確認できません/);
  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls.map(c=>c.method))',c)),['getAdminConsoleSnapshot','getAutomationState']);
  assert.equal(vm.runInContext('state.data.recoveryRequired',c),true);
  assert.equal(vm.runInContext('state.step',c),'automation');

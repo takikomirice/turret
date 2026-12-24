@@ -1,0 +1,912 @@
+ID	ファイル	種類	使用箇所	件数	照合値	区分	根拠
+b817d074c10dd1fa	Code.gs	文字列	global	1	d50ced6144f05761	内部	sheetDefinitions_ で旧表示タブを判別。initializeSheetSchema_ の復旧ガードと migrateConfigStorageUnlocked_ の移行対象。新規タブ名には使わない。
+4ca8bf43e60945fc	Code.gs	文字列	global	1	d2078ed579efb641	内部	sheetDefinitions_ と inspectSheetLanguage_ が旧入力タブを認識し readSettingsInputSheet_ と migrateConfigStorageUnlocked_ が旧設定を取得する。
+b9764eae5742f899	Code.gs	文字列	global	1	2be9732c752b9e64	内部	previousSendErrors_ が旧エラー履歴の送信元を英語タブ名と併せて照合。新規履歴は sendMessagesUnlocked_ が schema.names.send で書く。
+3990602661100d3b	Code.gs	文字列	global	1	00dbdcb557c7e695	内部	名簿の旧タブ識別定数。getStudentSheet_ の欠落は common.recovery.ROSTER_FETCH。
+86548aed866cdb9c	Code.gs	文字列	global×2, scoringBuildReviewIndex_, readStudentRosterRecords_×2, rosterCompareRows_×2, indexSendRowsByResponse_, buildLegacyDefaultConfig_, collectSendPreparationCandidates_, prepareSendDataUnlocked_×2, returnContent_, returnIssues_, sendMessagesUnlocked_×2, recipientMatches	17	7596552a39e7e8a4	内部	日本語の固定列キー。sheetHeaderMap_ で実列を選び、本文は buildTemplateLabelMap_ が物理ブックの見出しを使用。
+3f0552145d176458	Code.gs	文字列	global×2, readStudentRosterRecords_, rosterCompareRows_×2, buildLegacyDefaultConfig_, collectSendPreparationCandidates_, prepareSendDataUnlocked_×2, returnContent_, returnIssues_, sendMessagesUnlocked_×2	13	bc099f22a35f683b	内部	日本語の固定列キー。sheetHeaderMap_ で実列を選び、本文は buildTemplateLabelMap_ が物理ブックの見出しを使用。
+fc486ce7319b096e	Code.gs	文字列	global×3, readStudentRosterRecords_, rosterCompareRows_×4, readMappingEntries_×3, prepareSendDataUnlocked_×2, returnIssues_	14	6c02e728dc0a8b89	内部	日本語の固定列キー。sheetHeaderMap_ で実列を選び、本文は buildTemplateLabelMap_ が物理ブックの見出しを使用。
+92dc5317b45c9209	Code.gs	文字列	global×2, scoringBuildReviewIndex_, readStudentRosterRecords_×2, rosterCompareRows_×4, indexSendRowsByResponse_, prepareSendDataUnlocked_×2, returnContent_, returnIssues_, sendMessagesUnlocked_×2	16	f492c2cc0f418a4f	内部	日本語の固定列キー。sheetHeaderMap_ で実列を選び、本文は buildTemplateLabelMap_ が物理ブックの見出しを使用。
+9eae9c5d7f4abcd0	Code.gs	文字列	global, readStudentRosterRecords_, rosterCompareRows_×2	4	b28ce1ad77c7a430	内部	readStudentRosterRecords_・rosterCompareRows_ studentRosterLayout_ の旧見出し照合と行参照用。migrateStudentAttendanceColumn_ の列追加は旧日本語ヘッダーに合致する場合のみ。新規は initializeSheetsUnlocked_ の schema.headers.students。
+f3ba72963a349cea	Code.gs	文字列	global, readStudentRosterRecords_, rosterCompareRows_×2, ensureStudentSheetForSync_	5	ad99147b1a5bf694	内部	readStudentRosterRecords_・rosterCompareRows_・ensureStudentSheetForSync_ 名簿の内部列キー。ensureStudentSheetForSync_ が日本語を書き込むのは studentRosterLayout_ が旧日本語の legacy または numbered を検出した場合。新規英語は initializeSheetsUnlocked_ が別途作成。
+12889388c9c2ecac	Code.gs	文字列	global, collectResponseKeys_, indexSendRowsByResponse_, readMappingEntries_×3, collectSendPreparationCandidates_, prepareSendDataUnlocked_, returnContent_, returnIssues_, sendMessagesUnlocked_×2	12	f7d97db659a88b49	内部	collectResponseKeys_・indexSendRowsByResponse_・readMappingEntries_・collectSendPreparationCandidates_・prepareSendDataUnlocked_・returnContent_・returnIssues_・sendMessagesUnlocked_ MAPPING_SHEET_HEADERS は定義のみ。sheetHeaderMap_ と deliveryHeaderMap_ で対応表・旧評価・送信の物理列を参照し、返却照合には行の値を渡す。
+a0904968071741f0	Code.gs	文字列	global	1	b6f84ab805a10bb4	内部	MAPPING_SHEET_HEADERS に定義のみ。initializeSheetsUnlocked_ と updateMappingSheet_ はブックのスキーマから見出しを選ぶ。
+de1953c42f33979d	Code.gs	文字列	global, collectResponseKeys_, indexSendRowsByResponse_, readMappingEntries_×3, collectSendPreparationCandidates_, prepareSendDataUnlocked_, returnContent_, returnIssues_×3, sendMessagesUnlocked_×2	14	c16d453fc6c65863	内部	collectResponseKeys_・indexSendRowsByResponse_・readMappingEntries_・collectSendPreparationCandidates_・prepareSendDataUnlocked_・returnContent_・returnIssues_・sendMessagesUnlocked_ MAPPING_SHEET_HEADERS は定義のみ。sheetHeaderMap_ と deliveryHeaderMap_ で対応表・旧評価・送信の物理列を参照し、返却照合には行の値を渡す。
+3a8482a602a358ad	Code.gs	文字列	global, readMappingEntries_×3	4	85695d2a4de7db5a	内部	readMappingEntries_ MAPPING_SHEET_HEADERS の定義と readMappingEntries_ の列キー。sheetHeaderMap_ 経由で既存のメモ値を取り出す。
+0abc09b0920e1bac	Code.gs	文字列	global	1	561251c28b080310	内部	isManagementHeader_ と scoringValidateResolvedConfig_、saveCommonColumns_ 等が日英両方の管理列を保護。新規列名はスキーマ由来。
+690fa9380c8b612d	Code.gs	シート	templateHeadersMatch_	1	65f74e11472a8f03	互換	templateHeadersMatch_ は旧英語表の Score 1〜5 を全列一致だけで認識。新規表は sheet.slot。
+95dd3ebdae88482f	Code.gs	エラー	managementIndex_	1	126445ff54733c89	訳済	日本語の旧診断。復旧先 common.recovery.META_COLUMNS
+7972baa63efb01bd	Code.gs	エラー	scoringSnapshot_	1	9673af6fbdb8e23e	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_TARGET
+71244b613bcea566	Code.gs	エラー	managedResponseTabs_	1	210464461da69afa	訳済	日本語の旧診断。復旧先 common.recovery.TAB_NAME
+2af6989caa9c8800	Code.gs	エラー	isReturnSheet_	1	8c60f16a98395b8a	訳済	日本語の旧診断。復旧先 common.recovery.TAB_ID
+bff1390bc5b393fc	Code.gs	文字列	getScoringTargets_	1	57fd9c92ae6aada2	訳済	getScoringTargets_ scoringGetTargets などの warning。Scoring.html 3353 は有無だけを判定し ui の scoring.targetWarning を表示。
+41b09172652c3614	Code.gs	エラー	resolveScoringTarget_	1	74a669592e7ea806	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_TARGET
+dcbda4737f1af872	Code.gs	エラー	resolveScoringTarget_	1	bfa07762979df4f4	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_TARGET
+372f9c7f3c8e33cf	Code.gs	エラー	resolveScoringTarget_	1	27061af6fbef6dd2	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_TARGET
+576db7a532ae0389	Code.gs	エラー	scoringRefreshNames	1	4fa58510fd84281b	訳済	日本語の旧診断。復旧先 common.recovery.NAME_MANAGED
+b4b54689383c1267	Code.gs	エラー	scoringRefreshNames	1	bf72d3e0fb12da9b	訳済	日本語の旧診断。復旧先 common.recovery.UPDATE_GATE
+ea1e88cfba92f46c	Code.gs	文字列	scoringCheckEdit_	1	791b38748e851484	訳済	scoringCheckEdit_ scoringSaveRows の行別拒否。Scoring.html の saveProblem_ が UNVERIFIED・ANSWER_CHANGED・GRADE_CHANGED に対応する訳を表示し result.error 原文を使わない。
+04a44d0563f080df	Code.gs	文字列	scoringCheckEdit_	1	082619d8ccd9c537	訳済	scoringCheckEdit_ scoringSaveRows の行別拒否。Scoring.html の saveProblem_ が UNVERIFIED・ANSWER_CHANGED・GRADE_CHANGED に対応する訳を表示し result.error 原文を使わない。
+8660f3da12a91027	Code.gs	文字列	scoringCheckEdit_	1	8539d2372d2a2e86	訳済	scoringCheckEdit_ scoringSaveRows の行別拒否。Scoring.html の saveProblem_ が UNVERIFIED・ANSWER_CHANGED・GRADE_CHANGED に対応する訳を表示し result.error 原文を使わない。
+6850abc33e730083	Code.gs	エラー	scoringSaveRows	1	ed2529467c6244df	内部	scoringSaveRows。現行flushPendingEdits H2505–2507はrowsを配列化し100件ずつ送る。scoringSaveRowsへの直接不正引数用。仮に失敗するとH2536のscoring.saveUnknown。
+59f5321b77fdd9ee	Code.gs	エラー	scoringSaveRows	1	e41c7fd42f542b92	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_TEMPLATE
+36634e1789fd1601	Code.gs	エラー	scoringSaveRows	1	921323705f821f28	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_DRAFT
+6214aac769b89f22	Code.gs	エラー	scoringSaveRows	1	3074e74589a4ec1f	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_ROW
+e3d089716032f3a6	Code.gs	エラー	scoringSaveRows	1	66f13efa0360be18	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_TEMPLATE
+7dc0c2a8b8232230	Code.gs	エラー	scoringTemplateOldFormatError_	1	3f4024dcc109cfee	訳済	日本語の旧診断。復旧先 common.recovery.RULE_TABLE
+3eca8beca40df8c4	Code.gs	エラー	scoringAssertTemplatePackV2_	1	4c0e3a4670020f45	訳済	日本語の旧診断。復旧先 common.recovery.RULE_PACK
+d70c7be58389deee	Code.gs	エラー	scoringAssertTemplatePackV2_	1	22543af75f7dca8e	訳済	日本語の旧診断。復旧先 common.recovery.RULE_PACK
+f535c6e442988bbf	Code.gs	エラー	scoringAssertTemplatePackV2_	1	7ebc3b088c9fa4de	訳済	日本語の旧診断。復旧先 common.recovery.RULE_PACK
+6c75ea74679ed3a7	Code.gs	エラー	scoringAssertTemplatePackV2_	1	535d8f3f77309086	訳済	日本語の旧診断。復旧先 common.recovery.RULE_PACK
+f3789bd1440a451c	Code.gs	エラー	scoringParseCondition_	1	c409d0e3e2210911	訳済	日本語の旧診断。復旧先 common.recovery.RULE_SYNTAX
+f1e3b2e3eaa8eaac	Code.gs	文字列	scoringTemplateText_	1	fcbd4f72914ec05f	内部	scoringTemplateText_ scoringTemplateText_ の旧トークン判定。sum と同じ点数合計に置換しキー自体は返さない。
+434418ba1d008a8f	Code.gs	エラー	scoringNormalizeTemplates_	1	788499228fa73b41	訳済	日本語の旧診断。復旧先 common.recovery.RULE_COUNT
+c799605dc8c296cf	Code.gs	エラー	scoringNormalizeTemplates_	1	6d1d8788e9c1a893	訳済	日本語の旧診断。復旧先 common.recovery.RULE_NAME
+8ec15e898c00c3a9	Code.gs	エラー	scoringNormalizeTemplates_	1	b9ae24913f212fb3	訳済	日本語の旧診断。復旧先 common.recovery.RULE_NAME
+6d755179744b2e8e	Code.gs	エラー	scoringNormalizeTemplates_	1	1411d04acfad4304	訳済	日本語の旧診断。復旧先 common.recovery.RULE_COUNT
+2c9e9cafb74211d5	Code.gs	エラー	scoringNormalizeTemplates_	1	0fc28d579788bcbf	訳済	日本語の旧診断。復旧先 common.recovery.RULE_COUNT
+51abd04c1d460120	Code.gs	エラー	scoringNormalizeTemplates_	1	6244d800f437b32c	訳済	日本語の旧診断。復旧先 common.recovery.RULE_LENGTH
+00eebb06cf912416	Code.gs	エラー	scoringNormalizeTemplates_	1	b9e300b727858643	訳済	日本語の旧診断。復旧先 common.recovery.RULE_LENGTH
+59fc7213a2191691	Code.gs	エラー	scoringReadTemplatePolicies_	1	1ba6c99da8120384	訳済	日本語の旧診断。復旧先 common.recovery.RULE_POLICY
+5d62f24c33eef613	Code.gs	エラー	scoringReadTemplatePolicies_	1	8e735df925c219aa	訳済	日本語の旧診断。復旧先 common.recovery.RULE_POLICY
+e805394b25a934ca	Code.gs	エラー	scoringReadTemplatePolicies_	1	2e1c0526c3c21cd2	訳済	日本語の旧診断。復旧先 common.recovery.RULE_RENAME
+ef6cb45a8cc55751	Code.gs	エラー	scoringReadTemplateTable_	1	a8854faf331c103a	訳済	日本語の旧診断。復旧先 common.recovery.RULE_NAME
+4d2d800e16919569	Code.gs	文字列	scoringReadTemplateTable_	1	558113260150ab67	訳済	日本語の旧診断。復旧先 common.recovery.RULE_NAME
+0bb6588b2c4e1f69	Code.gs	エラー	scoringTemplatePolicyValues_	1	aa62fedf63aca5a6	訳済	日本語の旧診断。復旧先 common.recovery.RULE_SPACE
+fe1871e1c92d99a9	Code.gs	エラー	scoringReplaceTemplatePolicies_	1	fae27174fddf193f	訳済	日本語の旧診断。復旧先 common.recovery.RULE_RESTORE
+dd16029aa35b048e	Code.gs	エラー	scoringClearTemplateWriteMarker_	1	3d32c259632fa1c1	訳済	日本語の旧診断。復旧先 common.recovery.RULE_RESTORE
+589101dac32f8fba	Code.gs	エラー	scoringRestoreTemplateSnapshot_	1	f858d9910b5eb6a3	訳済	日本語の旧診断。復旧先 common.recovery.RULE_RESTORE
+46fdd3eadacbf808	Code.gs	エラー	scoringWriteTemplateTable_	1	b0d364d3520cbe10	訳済	日本語の旧診断。復旧先 common.recovery.RULE_CONFLICT
+6e4b8ac436fdffe7	Code.gs	エラー	scoringWriteTemplateTable_×2	2	30e1bde2df645651	訳済	日本語の旧診断。復旧先 common.recovery.RULE_CONFLICT
+983f468680d57733	Code.gs	エラー	scoringWriteTemplateTable_	1	4aeab4850d0fec51	訳済	日本語の旧診断。復旧先 common.recovery.RULE_RESTORE
+0cf685aa72077826	Code.gs	エラー	scoringWriteTemplateTable_	1	c7e68e4c0a0935c0	訳済	日本語の旧診断。復旧先 common.recovery.RULE_RESTORE
+5593752f2d4ccc55	Code.gs	エラー	scoringWriteTemplateTable_	1	9ea89a79cecd8c44	訳済	日本語の旧診断。復旧先 common.recovery.RULE_RESTORE
+d43cc9c7b2eae309	Code.gs	文字列	issue×5, visit	6	670cc1a4ea75063a	訳済	scoringValidateTemplateTable_ scoringValidateTemplateTable_ の複数の issues。編集画面は validationMessage、取込は configurationTemplateIssue_ でコードを訳す。scoringTableRules_ で構文例外になっても renderRulesSummary は scoringError_ に通す。
+668876f48b638846	Code.gs	文字列	issue, scoringTableRules_	2	ca3f13257640761b	訳済	scoringValidateTemplateTable_・scoringTableRules_ scoringValidateTemplateTable の issues は編集画面 validationMessage がコードで訳し、取込確認は configurationTemplateIssue_ が英語を再構成。保存・試算失敗は api が置換。scoringTableRules_ の whenLabel は buildRulesSummaryRows_ で使わず条件から再構成。
+41b92075ae91951d	Code.gs	文字列	issue	1	53dbf173e30829f2	訳済	scoringValidateTemplateTable_ scoringValidateTemplateTable の検査結果は paintValidation → validationMessage がコードで訳す。設定取込時は parseConfigurationTemplates_ → configurationTemplateIssue_ が確認用の英語警告を構成。
+e540d3345bdb150f	Code.gs	文字列	issue	1	1a9fc5b2af6528ef	訳済	scoringValidateTemplateTable_ scoringValidateTemplateTable の検査結果は paintValidation → validationMessage がコードで訳す。設定取込時は parseConfigurationTemplates_ → configurationTemplateIssue_ が確認用の英語警告を構成。
+505bdd4c6fa8b7fa	Code.gs	文字列	issue	1	257a6cf0dfeba9f3	訳済	scoringValidateTemplateTable_ scoringValidateTemplateTable の検査結果は paintValidation → validationMessage がコードで訳す。設定取込時は parseConfigurationTemplates_ → configurationTemplateIssue_ が確認用の英語警告を構成。
+d81a9b2db3b96ee6	Code.gs	文字列	issue×2, visit	3	1e6a92e13bf8b3ea	訳済	scoringValidateTemplateTable_ scoringValidateTemplateTable の検査結果は paintValidation → validationMessage がコードで訳す。設定取込時は parseConfigurationTemplates_ → configurationTemplateIssue_ が確認用の英語警告を構成。
+27404e8f793ffb19	Code.gs	文字列	issue	1	311223095e85c84f	訳済	scoringValidateTemplateTable_ scoringValidateTemplateTable の検査結果は paintValidation → validationMessage がコードで訳す。設定取込時は parseConfigurationTemplates_ → configurationTemplateIssue_ が確認用の英語警告を構成。
+6af012767b7ce6ed	Code.gs	文字列	issue	1	d49ce8e196d40011	訳済	scoringValidateTemplateTable_ scoringValidateTemplateTable の検査結果は paintValidation → validationMessage がコードで訳す。設定取込時は parseConfigurationTemplates_ → configurationTemplateIssue_ が確認用の英語警告を構成。
+06f7560ed5e6c529	Code.gs	文字列	issue	1	d0d0aec0095f933c	訳済	scoringValidateTemplateTable_ scoringValidateTemplateTable の検査結果は paintValidation → validationMessage がコードで訳す。設定取込時は parseConfigurationTemplates_ → configurationTemplateIssue_ が確認用の英語警告を構成。
+883e22a2196cd93d	Code.gs	文字列	issue	1	24ead144dcebd935	訳済	scoringValidateTemplateTable_ scoringValidateTemplateTable の検査結果は paintValidation → validationMessage がコードで訳す。設定取込時は parseConfigurationTemplates_ → configurationTemplateIssue_ が確認用の英語警告を構成。
+a5809a54f81301a5	Code.gs	文字列	issue	1	6a21c8f4b4ff1fae	訳済	scoringValidateTemplateTable_ scoringValidateTemplateTable の検査結果は paintValidation → validationMessage がコードで訳す。設定取込時は parseConfigurationTemplates_ → configurationTemplateIssue_ が確認用の英語警告を構成。
+03c018a072525250	Code.gs	文字列	issue	1	78d38525306f3ea6	訳済	scoringValidateTemplateTable_ scoringValidateTemplateTable の検査結果は paintValidation → validationMessage がコードで訳す。設定取込時は parseConfigurationTemplates_ → configurationTemplateIssue_ が確認用の英語警告を構成。
+73265a2a96cb8340	Code.gs	文字列	issue	1	2886975d7101dda2	訳済	scoringValidateTemplateTable_ scoringValidateTemplateTable の検査結果は paintValidation → validationMessage がコードで訳す。設定取込時は parseConfigurationTemplates_ → configurationTemplateIssue_ が確認用の英語警告を構成。
+3cb209c7b1d696fd	Code.gs	文字列	visit	1	bbbefb7a6ef8758c	訳済	scoringValidateTemplateTable_ scoringValidateTemplateTable の検査結果は paintValidation → validationMessage がコードで訳す。設定取込時は parseConfigurationTemplates_ → configurationTemplateIssue_ が確認用の英語警告を構成。
+ebfc862ca343c91d	Code.gs	文字列	visit, scoringTableRules_	2	169556bcfe411671	互換	scoringTableRules_ が使う出力キー。outputLabel_ と validationMessage が表示を訳し、フラグ不正は common.recovery.RULE_FLAG。
+b60231a879daa513	Code.gs	文字列	visit	1	2d23dc57844a1667	訳済	scoringValidateTemplateTable_ scoringValidateTemplateTable の検査結果は paintValidation → validationMessage がコードで訳す。設定取込時は parseConfigurationTemplates_ → configurationTemplateIssue_ が確認用の英語警告を構成。
+dd17e3582be9d6ed	Code.gs	エラー	scoringValidateScores_×2	2	c810d5f6fc32a652	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_POINTS
+79dad288c3c53553	Code.gs	文字列	scoringValidateScores_	1	2aa01b7844cdfb86	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_POINTS
+35615b088b441b3b	Code.gs	文字列	scoringValidateScores_	1	8d1daf2eed81819c	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_POINTS
+4fe1cbddd0926b0e	Code.gs	エラー	scoringPreviewTemplate	1	4a0803c88ddd52d8	内部	scoringPreviewTemplate。テンプレ試算はH3782で必ず枠1〜5の配列を生成。異形式のscoringPreviewTemplate直接呼出だけの防御、失敗時はテンプレ編集api H3618→templates.requestFailed。
+c0cf5baaa840e9db	Code.gs	エラー	scoringTableRules_	1	a324c1c8e9e3c61d	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_TEMPLATE
+4b27e672f235a994	Code.gs	文字列	scoringTableRules_	1	ec7ae9916417e104	訳済	scoringTableRules_ scoringGetRules の whenLabel は要約表示に使わず buildRulesSummaryRows_ が _tableConditions と ui で条件なしを再構成。
+fc1d4de6e0dc790f	Code.gs	エラー	scoringValidateConfigInput_	1	c83d4c97c6f44a70	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_RESTORE
+2ac1ba8b7d156327	Code.gs	文字列	scoringValidateConfigInput_	1	f02f699baa2bf506	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_ROW
+e520da376c645523	Code.gs	エラー	scoringValidateConfigInput_	1	71177c9e3a5267b5	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_HEADER
+138c1c0e17019740	Code.gs	エラー	scoringValidateConfigInput_	1	0b336b395d607a6a	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_LETTER
+abaf50d3b6fa6041	Code.gs	エラー	scoringValidateResolvedConfig_	1	f9daf8545d605bcc	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_HEADER
+5c01eeb28877843e	Code.gs	文字列	scoringValidateResolvedConfig_, scoringBuildReviewIndex_, scoringReviewForTarget_, scoringGetComparison	4	c8a38511d72137da	内部	scoringValidateResolvedConfig_・scoringBuildReviewIndex_・scoringReviewForTarget_・scoringGetComparison scoringValidateResolvedConfig_ が保護し、回答突合と scoringGetComparison が Timestamp と併せて列を検索。表示は列名定数ではなく日時値。
+822414a7516cd0f6	Code.gs	エラー	scoringValidateResolvedConfig_	1	0422ef844620dbf7	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_HEADER
+e95d84b77f930d43	Code.gs	エラー	scoringValidateResolvedConfig_	1	178197fd86bbe099	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_PROTECTED
+0dc4ddb3df124d29	Code.gs	エラー	scoringValidateResolvedConfig_	1	4565026ce6d34ae9	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_OVERLAP
+649054512d5c23f6	Code.gs	エラー	scoringValidateResolvedConfig_	1	3a1ef58342c8e4a1	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_OVERLAP
+70d64b8f5f4a7a7f	Code.gs	文字列	scoringReadRecords_	1	d640c27cf68d7ad2	訳済	日本語の旧診断。復旧先 common.recovery.META_DATA
+f9cb9d1f2565ce06	Code.gs	文字列	scoringReadRecords_	1	69836647e8938e9b	訳済	日本語の旧診断。復旧先 common.recovery.META_DATA
+01973bd79f45c042	Code.gs	エラー	scoringParseManagement_	1	e25f0cc0cb0a5cb4	訳済	日本語の旧診断。復旧先 common.recovery.META_DATA
+ee0686f9dcc5466a	Code.gs	エラー	scoringParseManagement_	1	a0130933989da235	訳済	日本語の旧診断。復旧先 common.recovery.META_DATA
+cf9ecba5ffe64fb5	Code.gs	エラー	scoringManagementLayout_	1	26decac5c6f76e91	訳済	日本語の旧診断。復旧先 common.recovery.META_NOTE
+a64fc233c45d1591	Code.gs	エラー	scoringManagementLayout_	1	bdbe14625838ad97	訳済	日本語の旧診断。復旧先 common.recovery.META_NOTE
+0c30c348196c5922	Code.gs	エラー	scoringRememberLayout_	1	45657bb85c132ce5	訳済	日本語の旧診断。復旧先 common.recovery.META_NOTE
+28ccad8e58947a38	Code.gs	エラー	scoringArrangeManagement_	1	1c0b45f3e1c64c6b	訳済	日本語の旧診断。復旧先 common.recovery.META_COLUMNS
+0a7e1e98ea3459dc	Code.gs	エラー	scoringArrangeManagement_	1	0472c5d368402449	訳済	日本語の旧診断。復旧先 common.recovery.META_COLUMNS
+37ae633c612a2660	Code.gs	エラー	scoringPatchManagement_	1	2352a56f122aebee	訳済	日本語の旧診断。復旧先 common.recovery.META_SAVE
+e54c776a05e2e498	Code.gs	エラー	scoringMigrateLegacyRecords_	1	95f7df29f44b07ad	訳済	日本語の旧診断。復旧先 common.recovery.OLD_SCORES
+f96ea5c82bdff227	Code.gs	エラー	scoringMigrateLegacyRecords_	1	40b72aea6c257c5e	訳済	日本語の旧診断。復旧先 common.recovery.OLD_SCORES
+e726ce6a646901df	Code.gs	エラー	scoringMigrateLegacyRecords_	1	73d4e1bc0da3c3a5	訳済	日本語の旧診断。復旧先 common.recovery.OLD_CHOICES
+2fd3d795e1faea70	Code.gs	エラー	scoringMigrateLegacyRecords_	1	a85608a1131c04e1	訳済	日本語の旧診断。復旧先 common.recovery.OLD_CHOICES
+4b16b555f3f3e692	Code.gs	エラー	scoringBuildReviewIndex_	1	1712caa69ec3afa4	訳済	日本語の旧診断。復旧先 common.recovery.MAP_CLASS
+c0520ce112b9b3fe	Code.gs	エラー	scoringGetComparison	1	564825e9326f29ae	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_COMPARE
+13e1ff03a377ae4a	Code.gs	エラー	scoringChooseResponses	1	ae8f1ce5e2962911	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_COMPARE
+fa1017eb4a37f30d	Code.gs	エラー	scoringChooseResponses	1	2cd5f64bc4bc09e0	訳済	scoringChooseResponses。採点adoptComparison_ H3396が空選択をscoring.copy.chooseWhichResponsesToUseで送信前に案内。選択肢はH3391のgroup.responsesから生成。改変・旧クライアントの重複や未知キーはH3406のscoringError_→scoring.check。
+bbd1326072fbebc3	Code.gs	エラー	scoringPasteToRuleCell	1	202b8857e7cfd090	内部	scoringPasteToRuleCell。旧scoringPasteToRuleCellの式作成サイドバー用例外。両HTMLからの呼出なし、現行テンプレはscoringSaveTemplateTable。直接実行のみ原文。
+a61832d58a18b36e	Code.gs	エラー	scoringPasteToRuleCell	1	3cacd33ddbc19b50	内部	scoringPasteToRuleCell。旧scoringPasteToRuleCellの式作成サイドバー用例外。両HTMLからの呼出なし、現行テンプレはscoringSaveTemplateTable。直接実行のみ原文。
+81e6f8956f9e0f15	Code.gs	エラー	scoringPasteToRuleCell	1	fead5cb716589139	内部	scoringPasteToRuleCell。旧scoringPasteToRuleCellの式作成サイドバー用例外。両HTMLからの呼出なし、現行テンプレはscoringSaveTemplateTable。直接実行のみ原文。
+bd93db1a9cc66510	Code.gs	エラー	getAppSpreadsheet_	1	893ff9505af75c90	訳済	日本語の旧診断。復旧先 common.recovery.CONNECT
+7b04bdb45d24d8df	Code.gs	エラー	withAppLock_	1	e6c2d7c646b64572	訳済	日本語の旧診断。復旧先 common.recovery.APP_BUSY
+f4d2c06f7e6e5aa5	Code.gs	文字列	getSettingsDialogDataUnlocked_	1	2b2db124d454765b	内部	getSettingsDialogDataUnlocked_ 旧 getSettingsDialogData の templateGuide 応答に日本語のまま残る。現行 openSettingsDialog は connectWebConsole を開き、両HTMLともこのAPIを呼ばない。
+322d1dea7b947479	Code.gs	文字列	getSettingsDialogDataUnlocked_	1	482e04e3b2292562	内部	getSettingsDialogDataUnlocked_ 旧 getSettingsDialogData の templateGuide 応答に日本語のまま残る。現行 openSettingsDialog は connectWebConsole を開き、両HTMLともこのAPIを呼ばない。
+e2db721e27872b21	Code.gs	文字列	getSettingsDialogDataUnlocked_	1	f900ca3c3fb000fc	内部	getSettingsDialogDataUnlocked_ 旧 getSettingsDialogData の templateGuide 応答に日本語のまま残る。現行 openSettingsDialog は connectWebConsole を開き、両HTMLともこのAPIを呼ばない。
+f32aeb676567746a	Code.gs	文字列	getSettingsDialogDataUnlocked_	1	7f2840eb7a165507	内部	getSettingsDialogDataUnlocked_ 旧 getSettingsDialogData の templateGuide 応答に日本語のまま残る。現行 openSettingsDialog は connectWebConsole を開き、両HTMLともこのAPIを呼ばない。
+6460ffa5ebb3bc27	Code.gs	エラー	saveSetupSections×2	2	19cec350c655eced	訳済	日本語の旧診断。復旧先 common.recovery.CONFIG_STEP
+c052cefe182b4402	Code.gs	エラー	saveSetupSections	1	73334bc6dc2db754	訳済	日本語の旧診断。復旧先 common.recovery.CONFIG_STEP
+7de1ae1befbd5d61	Code.gs	エラー	saveSetupSections	1	48214e5044e39d23	訳済	日本語の旧診断。復旧先 common.recovery.FIELD_FIXED
+af1c237f44d0f74a	Code.gs	エラー	saveSetupSections	1	115028107f35db22	訳済	日本語の旧診断。復旧先 common.recovery.FIELD_FIXED
+441b367f9ef01b03	Code.gs	エラー	applyConfigDraft_	1	fbcd8f9587410c2e	訳済	applyConfigDraft_。管理saveSetupSections・prepareFormTarget→registerManagedSource_・finishCommonColumns_→applyConfigDraft_。旧saveSettingsFromDialog・applySettingsProfileも使用。直接の競合はadminFailure→legacyFailureCode推定STALE→setting.stale。列作業中の再包装はA1971参照。
+ad265b17840692b0	Code.gs	エラー	validateConfigSheetLayouts_	1	b2d89db062c7aaab	訳済	日本語の旧診断。復旧先 common.recovery.RETURN_HEADER
+615a06e24460d2d2	Code.gs	シート	collectAvailableSourceHeaders_	1	bad349e93dfcfcbe	訳済	collectAvailableSourceHeaders_ fetchHeadersFromSourcesUnlocked_ の warnings は commonColumnHeaders_ 経由でも fetchHeadersFromSources の応答。Setting.html の adminResponse が英語では setting.checkHeaders に置換してから refreshHeadersInBackground に渡す。
+cd1a1d97ac441bb3	Code.gs	シート	collectAvailableSourceHeaders_	1	dc65e964c7dc2769	訳済	collectAvailableSourceHeaders_ fetchHeadersFromSourcesUnlocked_ の warnings は commonColumnHeaders_ 経由でも fetchHeadersFromSources の応答。Setting.html の adminResponse が英語では setting.checkHeaders に置換してから refreshHeadersInBackground に渡す。
+37c04d5247aff7f6	Code.gs	シート	collectAvailableSourceHeaders_	1	f3a6664594113bbd	訳済	collectAvailableSourceHeaders_ fetchHeadersFromSourcesUnlocked_ の warnings は commonColumnHeaders_ 経由でも fetchHeadersFromSources の応答。Setting.html の adminResponse が英語では setting.checkHeaders に置換してから refreshHeadersInBackground に渡す。
+3834cea57e5cbf56	Code.gs	シート	collectAvailableSourceHeaders_	1	9dfea360f59d94b2	訳済	collectAvailableSourceHeaders_ fetchHeadersFromSourcesUnlocked_ の warnings は commonColumnHeaders_ 経由でも fetchHeadersFromSources の応答。Setting.html の adminResponse が英語では setting.checkHeaders に置換してから refreshHeadersInBackground に渡す。
+fde43b7800cf4e0b	Code.gs	シート	collectAvailableSourceHeaders_	1	f80caefe4079cf0a	訳済	collectAvailableSourceHeaders_ fetchHeadersFromSourcesUnlocked_ の warnings は commonColumnHeaders_ 経由でも fetchHeadersFromSources の応答。Setting.html の adminResponse が英語では setting.checkHeaders に置換してから refreshHeadersInBackground に渡す。
+7804ac550ff62f7f	Code.gs	シート	collectAvailableSourceHeaders_	1	e0d745a82d71f4ec	訳済	collectAvailableSourceHeaders_ fetchHeadersFromSourcesUnlocked_ の warnings は commonColumnHeaders_ 経由でも fetchHeadersFromSources の応答。Setting.html の adminResponse が英語では setting.checkHeaders に置換してから refreshHeadersInBackground に渡す。
+15e8c70ba90fbca3	Code.gs	シート	collectAvailableSourceHeaders_	1	37015552ed0169b1	訳済	collectAvailableSourceHeaders_ fetchHeadersFromSourcesUnlocked_ の warnings は commonColumnHeaders_ 経由でも fetchHeadersFromSources の応答。Setting.html の adminResponse が英語では setting.checkHeaders に置換してから refreshHeadersInBackground に渡す。
+5e87a7aaa24e93bd	Code.gs	シート	collectAvailableSourceHeaders_	1	ff984fb051c20163	訳済	collectAvailableSourceHeaders_ fetchHeadersFromSourcesUnlocked_ の warnings は commonColumnHeaders_ 経由でも fetchHeadersFromSources の応答。Setting.html の adminResponse が英語では setting.checkHeaders に置換してから refreshHeadersInBackground に渡す。
+b5a717f8cf596283	Code.gs	シート	collectAvailableSourceHeaders_	1	2b2f90d7a9531af3	訳済	collectAvailableSourceHeaders_ fetchHeadersFromSourcesUnlocked_ の warnings は commonColumnHeaders_ 経由でも fetchHeadersFromSources の応答。Setting.html の adminResponse が英語では setting.checkHeaders に置換してから refreshHeadersInBackground に渡す。
+9b283585fb229eb1	Code.gs	エラー	ensureSheet_	1	1aa4a26ce3af8b92	訳済	日本語の旧診断。復旧先 common.recovery.RETURN_HEADER
+7e257e0835b8f466	Code.gs	エラー	readStudentRosterRecords_	1	4a60e38f69e92cfc	訳済	日本語の旧診断。復旧先 common.recovery.ROSTER_HEADERS
+5942d90b9ad764af	Code.gs	エラー	readStudentRosterRecords_	1	98717b4baa89a807	訳済	日本語の旧診断。復旧先 common.recovery.ROSTER_KEY
+ef7d4ee830583a19	Code.gs	エラー	readStudentRosterRecords_	1	ce44b8a1ba0eae65	訳済	日本語の旧診断。復旧先 common.recovery.ROSTER_DUP
+8c49984005b39418	Code.gs	エラー	readStudentRosterRecords_	1	45bc32fe1c98abe4	訳済	日本語の旧診断。復旧先 common.recovery.ROSTER_EXCLUDE
+48f2af928af8d553	Code.gs	文字列	sortRosterSheet_	1	5de7a44ab5098f17	内部	sortRosterSheet_ runAdminAction の sortClasses が渡す内部識別子。sortRosterSheet_ は SHEET_DEFINITIONS_ で実タブ名を解決、完了表示は setting.classesSorted。
+026ec8b17f026138	Code.gs	エラー	sortRosterSheet_	1	a05b345c4eb83096	内部	sortRosterSheet_。sortRosterSheet_はrunAdminAction A3722–3723が許可された2定数のみを渡す。直接の不正引数用。
+e6584b18d4401f7f	Code.gs	エラー	sortRosterSheet_	1	947dcd25e7ff7e19	訳済	日本語の旧診断。復旧先 common.recovery.CLASS_FETCH
+c4a28b88ec7d3d4a	Code.gs	エラー	sortRosterSheet_, studentdataMultiUnlocked_	2	3617a70471b009c4	訳済	日本語の旧診断。復旧先 common.recovery.CLASS_HEADERS
+2522a3f6be6f01f3	Code.gs	エラー	sortRosterSheet_	1	d3f0876834627974	訳済	日本語の旧診断。復旧先 common.recovery.SORT_CLEAN
+3e7e6855559e1439	Code.gs	文字列	collectResponseKeys_, indexSendRowsByResponse_, collectSendPreparationCandidates_, prepareSendDataUnlocked_, returnContent_, returnIssues_×2, sendMessagesUnlocked_×2	9	d44eb34c35f0770d	内部	collectResponseKeys_・indexSendRowsByResponse_・collectSendPreparationCandidates_・prepareSendDataUnlocked_・returnContent_・returnIssues_・sendMessagesUnlocked_ deliveryHeaderMap_ が日英の固定列を日本語キーに対応付ける。collectSendPreparationCandidates_ などは行番号・状態の値を読み、見出し文字列は出力しない。
+f71e0940aaca2a95	Code.gs	文字列	indexSendRowsByResponse_×2, buildLegacyDefaultConfig_, prepareSendDataUnlocked_, returnIssues_×2, sendMessagesUnlocked_×4, clearResolvedSendRows_	11	437ae4e66a46eb2e	内部	indexSendRowsByResponse_・buildLegacyDefaultConfig_・prepareSendDataUnlocked_・returnIssues_・sendMessagesUnlocked_・clearResolvedSendRows_ deliveryHeaderMap_ の送信状態キーと buildLegacyDefaultConfig_ の旧フォーム列の補完用。sendMessagesUnlocked_ は schema.status を書き、旧設定は既存列の参照名を維持。
+b6434aa054a976f0	Code.gs	文字列	reviewReason_	1	969cbe85ed69410d	訳済	reviewReason_ applyReviewedStatus_ と diagnoseSetup の集計は有無だけを利用。diagnoseSetup の個別失敗は language が ja のときだけ理由を採用、英語は setting.diagnose.couldnTVerifyTheSource。
+b461aeca3de9832e	Code.gs	文字列	reviewReason_	1	1ba882bec16bbfe3	訳済	reviewReason_ applyReviewedStatus_ と diagnoseSetup の集計は有無だけを利用。diagnoseSetup の個別失敗は language が ja のときだけ理由を採用、英語は setting.diagnose.couldnTVerifyTheSource。
+a1cb01158adb608e	Code.gs	文字列	reviewReason_	1	5b72105385104286	訳済	reviewReason_ applyReviewedStatus_ と diagnoseSetup の集計は有無だけを利用。diagnoseSetup の個別失敗は language が ja のときだけ理由を採用、英語は setting.diagnose.couldnTVerifyTheSource。
+8bb38989f52170b2	Code.gs	文字列	reviewReason_	1	af52f668bd372f59	訳済	reviewReason_ applyReviewedStatus_ と diagnoseSetup の集計は有無だけを利用。diagnoseSetup の個別失敗は language が ja のときだけ理由を採用、英語は setting.diagnose.couldnTVerifyTheSource。
+a1c05c81a9bcbb4f	Code.gs	文字列	buildLegacyDefaultConfig_	1	e911d152287309ea	内部	buildLegacyDefaultConfig_ loadConfig_ → normalizeSavedConfig_ の旧欠落項目補完用。旧ブックの接頭辞・列名は設定や取り込み値として維持。新規 buildDefaultConfig_ は空、parseSettingsProfile_ が参照する旧既定は gradeScale のみ。
+7904e3150c13bb10	Code.gs	文字列	buildLegacyDefaultConfig_×3	3	e360a7d008dcda0d	内部	buildLegacyDefaultConfig_ loadConfig_ → normalizeSavedConfig_ の旧欠落項目補完用。旧ブックの接頭辞・列名は設定や取り込み値として維持。新規 buildDefaultConfig_ は空、parseSettingsProfile_ が参照する旧既定は gradeScale のみ。
+f69b5635af475ef3	Code.gs	文字列	buildLegacyDefaultConfig_	1	6c5674ab8439f79b	互換	旧設定の本文列を引き継ぐ buildLegacyDefaultConfig_ 専用。新規・復旧時は sheet.body。
+28a7feee9306fb99	Code.gs	文字列	buildLegacyDefaultConfig_	1	3e5608d7347dd862	内部	buildLegacyDefaultConfig_ loadConfig_ → normalizeSavedConfig_ の旧欠落項目補完用。旧ブックの接頭辞・列名は設定や取り込み値として維持。新規 buildDefaultConfig_ は空、parseSettingsProfile_ が参照する旧既定は gradeScale のみ。
+45e4434c4c0a50ff	Code.gs	文字列	buildLegacyDefaultConfig_	1	b55352a09ba8b37a	内部	buildLegacyDefaultConfig_ loadConfig_ → normalizeSavedConfig_ の旧欠落項目補完用。旧ブックの接頭辞・列名は設定や取り込み値として維持。新規 buildDefaultConfig_ は空、parseSettingsProfile_ が参照する旧既定は gradeScale のみ。
+2efbada1deee104b	Code.gs	文字列	buildLegacyDefaultConfig_	1	31fb71c8cdc36bd1	内部	buildLegacyDefaultConfig_ loadConfig_ → normalizeSavedConfig_ の旧欠落項目補完用。旧ブックの接頭辞・列名は設定や取り込み値として維持。新規 buildDefaultConfig_ は空、parseSettingsProfile_ が参照する旧既定は gradeScale のみ。
+34a78ce9cda04242	Code.gs	文字列	buildLegacyDefaultConfig_	1	105e3ce820857bc5	内部	buildLegacyDefaultConfig_ loadConfig_ → normalizeSavedConfig_ の旧欠落項目補完用。旧ブックの接頭辞・列名は設定や取り込み値として維持。新規 buildDefaultConfig_ は空、parseSettingsProfile_ が参照する旧既定は gradeScale のみ。
+be05f70211ab9a78	Code.gs	文字列	buildLegacyDefaultConfig_×2	2	a0fbe9786babbc9f	内部	buildLegacyDefaultConfig_ loadConfig_ → normalizeSavedConfig_ の旧欠落項目補完用。旧ブックの接頭辞・列名は設定や取り込み値として維持。新規 buildDefaultConfig_ は空、parseSettingsProfile_ が参照する旧既定は gradeScale のみ。
+d940e449174e608d	Code.gs	文字列	buildLegacyDefaultConfig_×2	2	fbae899c82af1d0e	内部	buildLegacyDefaultConfig_ loadConfig_ → normalizeSavedConfig_ の旧欠落項目補完用。旧ブックの接頭辞・列名は設定や取り込み値として維持。新規 buildDefaultConfig_ は空、parseSettingsProfile_ が参照する旧既定は gradeScale のみ。
+fae1c9af03693c1f	Code.gs	文字列	buildLegacyDefaultConfig_	1	5420b20eb3211634	内部	buildLegacyDefaultConfig_ loadConfig_ → normalizeSavedConfig_ で messageTemplate 未保存の旧構成に限り補完。旧設定画面・返却本文に残る既定文。新規 buildDefaultConfig_ の本文は空、parseSettingsProfile_ は本文キー必須。
+444cb82140062641	Code.gs	文字列	buildLegacyDefaultConfig_	1	db11250903e98f98	内部	buildLegacyDefaultConfig_ loadConfig_ → normalizeSavedConfig_ で messageTemplate 未保存の旧構成に限り補完。旧設定画面・返却本文に残る既定文。新規 buildDefaultConfig_ の本文は空、parseSettingsProfile_ は本文キー必須。
+07752cfc333ff554	Code.gs	文字列	buildLegacyDefaultConfig_	1	5ff268a4fd839346	内部	buildLegacyDefaultConfig_ loadConfig_ → normalizeSavedConfig_ で messageTemplate 未保存の旧構成に限り補完。旧設定画面・返却本文に残る既定文。新規 buildDefaultConfig_ の本文は空、parseSettingsProfile_ は本文キー必須。
+320ade7080f591da	Code.gs	文字列	buildLegacyDefaultConfig_	1	0021ffde89bcacd6	内部	buildLegacyDefaultConfig_ loadConfig_ → normalizeSavedConfig_ で messageTemplate 未保存の旧構成に限り補完。旧設定画面・返却本文に残る既定文。新規 buildDefaultConfig_ の本文は空、parseSettingsProfile_ は本文キー必須。
+7dd05bc90b4cfb57	Code.gs	エラー	validateAppConfig_	1	2f2cec9d2a9c0427	訳済	日本語の旧診断。復旧先 common.recovery.SOURCE_CONNECT
+5ca41831840fc484	Code.gs	エラー	validateAppConfig_	1	d3111fb40f821c51	訳済	日本語の旧診断。復旧先 common.recovery.SOURCE_CONNECT
+0c6832ea6aa3c2f7	Code.gs	エラー	validateAppConfig_	1	de104d2daa81a0c8	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_NAME
+96e1d9eb5919bdd3	Code.gs	エラー	validateAppConfig_	1	215ebd55854ae5fa	訳済	日本語の旧診断。復旧先 common.recovery.FIELD_REQUIRED
+503cd9f3c7de8ba2	Code.gs	エラー	validateAppConfig_	1	29f722a736b19c11	訳済	日本語の旧診断。復旧先 common.recovery.REPLY_BODY
+aaf64a1de919b6ca	Code.gs	文字列	validateAppConfig_	1	64d5428bb7847e58	訳済	日本語の旧診断。復旧先 common.recovery.SCALE
+1e7eaf12db2b127b	Code.gs	エラー	validateAppConfig_	1	5ac36b1439eebcae	訳済	日本語の旧診断。復旧先 common.recovery.FIELD_REQUIRED
+8a8c6e16766907ed	Code.gs	エラー	validateAppConfig_	1	00d13bf7cb10335c	訳済	日本語の旧診断。復旧先 common.recovery.FIELD_KEY
+a0c040d91017f750	Code.gs	エラー	validateAppConfig_, validateConfigDraft_	2	d7b9598d6732a102	訳済	日本語の旧診断。復旧先 common.recovery.FIELD_REQUIRED
+cf9f73f3794ef369	Code.gs	エラー	validateAppConfig_	1	b23420c77a6242ae	訳済	日本語の旧診断。復旧先 common.recovery.FIELD_KEY
+cbc38972373aa9e9	Code.gs	エラー	validateAppConfig_, validateConfigDraft_	2	fb2a2d20160b669d	訳済	日本語の旧診断。復旧先 common.recovery.FIELD_REQUIRED
+15578535417a9a8e	Code.gs	エラー	validateAppConfig_	1	0a49dc2dc97f5e08	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_NAME
+8cc082a685da2141	Code.gs	エラー	validateAppConfig_	1	98e902f2c9ee4f75	訳済	日本語の旧診断。復旧先 common.recovery.FIELD_SCORE
+f6194ff82fb9bcf5	Code.gs	エラー	validateConfigDraft_, parseStoredConfig_	2	c424e7c0bd21e8b2	訳済	日本語の旧診断。復旧先 common.recovery.IMPORT_FILE
+ffaf02f04fd37f7a	Code.gs	エラー	validateConfigDraft_	1	f2c31355af5a8087	訳済	日本語の旧診断。復旧先 common.recovery.NOTIFY_OPT
+24ac95fdee164837	Code.gs	エラー	validateConfigDraft_	1	03f4a14a62ccf1a4	訳済	日本語の旧診断。復旧先 common.recovery.IMPORT_FILE
+bc3230ae142b0ee9	Code.gs	エラー	validateConfigDraft_	1	5d29155526d85696	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_RESERVED
+7373e59228c044a0	Code.gs	エラー	validateConfigDraft_	1	5c66de6853e71fa6	訳済	日本語の旧診断。復旧先 common.recovery.IMPORT_FILE
+3a818b22f90188a3	Code.gs	エラー	validateConfigDraft_	1	a66e551f48a2b1be	訳済	日本語の旧診断。復旧先 common.recovery.NOTIFY_ADDRESS
+6f96527057495a0c	Code.gs	エラー	validateConfigDraft_	1	a6d5dae566a3e4e0	訳済	日本語の旧診断。復旧先 common.recovery.SOURCE_PREFIX
+41b9437515e9fe78	Code.gs	エラー	validateConfigDraft_×2	2	f3dc117dfc004460	訳済	日本語の旧診断。復旧先 common.recovery.SOURCE_CONNECT
+7aae19839ff7e0f6	Code.gs	エラー	validateConfigDraft_	1	7972ea68b5e3b729	訳済	日本語の旧診断。復旧先 common.recovery.SOURCE_CONNECT
+fa3f24efc62c91a3	Code.gs	エラー	validateConfigDraft_	1	73dc3a2230e73927	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_NAME
+38def93ac4954d81	Code.gs	エラー	validateConfigDraft_	1	a3ec4befea4a9c00	訳済	日本語の旧診断。復旧先 common.recovery.FIELD_REQUIRED
+c49a471289152c13	Code.gs	エラー	validateConfigDraft_	1	e50a3c2ff089b974	訳済	日本語の旧診断。復旧先 common.recovery.FIELD_REQUIRED
+1840aab4e7d9ca1f	Code.gs	エラー	validateConfigDraft_	1	a3238b4ed65e96de	訳済	日本語の旧診断。復旧先 common.recovery.FIELD_KEY
+6b2205a1276183e2	Code.gs	エラー	validateConfigDraft_	1	d75015985f57422c	訳済	日本語の旧診断。復旧先 common.recovery.FIELD_KEY
+8b7a14272d722835	Code.gs	エラー	validateConfigDraft_	1	70a6db77b0867687	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_RESERVED
+febfee027cb53cb0	Code.gs	エラー	validateConfigDraft_	1	226b2ab3bc64f6fb	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_NAME
+cf0cf588278badae	Code.gs	エラー	extractSpreadsheetId_	1	81168693b38a7c35	内部	extractSpreadsheetId_。extractSpreadsheetId_の唯一の呼出normalizeFormSource_がC2274でtrim後の空値をnullにし、C2276の区切り抽出も先頭文字必須。空値はC2449へ。
+03f6ad67cf269c6d	Code.gs	エラー	extractSpreadsheetId_	1	0288ed08b9e81baa	訳済	日本語の旧診断。復旧先 common.recovery.SOURCE_CONNECT
+25e15b508535e9bd	Code.gs	エラー	migrateConfigStorageUnlocked_	1	3359aa1d37ccd4c5	訳済	日本語の旧診断。復旧先 common.recovery.CONFIG_MIGRATION
+f9db9300595548ed	Code.gs	エラー	readConfigSheet_	1	cf237916f6b99098	訳済	日本語の旧診断。復旧先 common.recovery.CONFIG_MIGRATION
+ade1bc13b139f0ad	Code.gs	エラー	loadConfig_	1	b38a45cbf5b7cf55	訳済	日本語の旧診断。復旧先 common.recovery.CONFIG_READ
+502905eabce2e98a	Code.gs	エラー	loadConfig_	1	b1cf7762a7234eb3	訳済	日本語の旧診断。復旧先 common.recovery.CONFIG_READ
+43bb48e619e23b5a	Code.gs	エラー	validateGradeScaleDraft_	1	a8efbb847e54c186	訳済	日本語の旧診断。復旧先 common.recovery.SCALE
+a364aab8e515512f	Code.gs	エラー	validateGradeScaleDraft_	1	19ac74a4dcaa53da	訳済	日本語の旧診断。復旧先 common.recovery.SCALE
+cf115f3eb727b017	Code.gs	エラー	validateGradeScaleDraft_	1	600b63520c6a62c6	訳済	日本語の旧診断。復旧先 common.recovery.SCALE
+db48af9c513ab195	Code.gs	エラー	saveConfig_	1	a11fa59954f940bf	訳済	日本語の旧診断。復旧先 common.recovery.CONFIG_SIZE
+b10de91319b1c61f	Code.gs	文字列	saveConfig_	1	3ee6232fe6734e00	訳済	日本語の旧診断。復旧先 common.recovery.CONFIG_SIZE
+91165149aa1f7cfe	Code.gs	エラー	saveConfig_	1	1a2e5bfa79102a6c	訳済	日本語の旧診断。復旧先 common.recovery.CONFIG_CHECK
+f7d1a50fe1721340	Code.gs	エラー	saveConfig_	1	6fd6e0adf35da9f3	訳済	日本語の旧診断。復旧先 common.recovery.CONFIG_MIGRATION
+9d1b820b98b02702	Code.gs	エラー	saveConfig_	1	e74a8c31287d05c2	訳済	日本語の旧診断。復旧先 common.recovery.CONFIG_RESTORE
+b419ebf32b0673ef	Code.gs	エラー	saveConfig_	1	ca545dd441200e9a	訳済	日本語の旧診断。復旧先 common.recovery.CONFIG_RESTORE
+34b3e9e5a67a05dc	Code.gs	エラー	ensureConfiguredSheet_	1	4a89659f9575b23d	訳済	日本語の旧診断。復旧先 common.recovery.RETURN_HEADER
+b84da6826b2c515b	Code.gs	エラー	studentRosterLayout_	1	a481367ee19a981d	訳済	日本語の旧診断。復旧先 common.recovery.ROSTER_HEADERS
+d07d40492c06d8cd	Code.gs	エラー	migrateStudentAttendanceColumn_	1	b8b401ae5f4e65e1	訳済	日本語の旧診断。復旧先 common.recovery.ROSTER_RESTORE
+2bc27959e026f462	Code.gs	エラー	updateFormStatus_	1	f2747ddd75cf1034	訳済	updateFormStatus_。返却準備writePreparationStatuses_・送信sendMessagesUnlocked_→updateFormStatus_ C3093で捕捉。エラーシートFORM_UPDATE_ERRORは日英ともsheet.failure.update。日次通知に本文なし。
+7a6cee08806b39e7	Code.gs	エラー	updateFormStatus_	1	3b0081127711618d	訳済	updateFormStatus_。返却準備writePreparationStatuses_・送信sendMessagesUnlocked_→updateFormStatus_ C3093で捕捉。エラーシートFORM_UPDATE_ERRORは日英ともsheet.failure.update。日次通知に本文なし。
+b81847692e3df57d	Code.gs	エラー	updateFormStatus_	1	d3e9be7e69096f1c	訳済	updateFormStatus_。返却準備writePreparationStatuses_・送信sendMessagesUnlocked_→updateFormStatus_ C3093で捕捉。エラーシートFORM_UPDATE_ERRORは日英ともsheet.failure.update。日次通知に本文なし。
+caedef7471761acb	Code.gs	エラー	getStudentSheet_	1	5b6611e28fda5f55	訳済	日本語の旧診断。復旧先 common.recovery.ROSTER_FETCH
+1a5852cfdc3c3370	Code.gs	エラー	getSelectedClassRecords_	1	06443ae1be9d924b	訳済	日本語の旧診断。復旧先 common.recovery.CLASS_FETCH
+d892d75c43e92065	Code.gs	エラー	getSelectedClassRecords_	1	5fbdf79c066032c5	訳済	日本語の旧診断。復旧先 common.recovery.CLASS_SELECT
+f42447255d1fbc00	Code.gs	エラー	collectFormTargetSheets_	1	b7c2b877ea359712	訳済	日本語の旧診断。復旧先 common.recovery.SOURCE_CONNECT
+45f6cffb88bb7f40	Code.gs	エラー	collectFormTargetSheets_	1	7dcecf0e8a9ddeeb	訳済	日本語の旧診断。復旧先 common.recovery.SOURCE_PREFIX
+cb650d6d757ab70e	Code.gs	エラー	readMappingEntries_	1	9f2bdaacf9afc74a	訳済	日本語の旧診断。復旧先 common.recovery.MAP_HEADERS
+63dc0d32853221ad	Code.gs	エラー	readMappingEntries_	1	13221b79fecc70d6	訳済	日本語の旧診断。復旧先 common.recovery.MAP_DUP
+9e35186f935962f9	Code.gs	エラー	updateMappingSheet_	1	4eb5be4a77e7e5da	訳済	日本語の旧診断。復旧先 common.recovery.MAP_HEADERS
+bfe7481f45573377	Code.gs	エラー	updateMappingSheet_	1	6875a4ef550918ab	訳済	日本語の旧診断。復旧先 common.recovery.MAP_DUP
+e0f0e86aa519b695	Code.gs	エラー	updateMappingSheet_	1	3a78ee6d7a6de40b	訳済	日本語の旧診断。復旧先 common.recovery.CLASS_KEYS
+c1ddaba3bd2c2d96	Code.gs	エラー	updateMappingSheet_	1	f86f72e5f161bcdf	訳済	日本語の旧診断。復旧先 common.recovery.CLASS_KEYS
+00edd7e0254f53df	Code.gs	文字列	updateMappingSheet_	1	3595b7c6c3d69a07	訳済	日本語の旧診断。復旧先 common.recovery.CLASS_KEYS
+f7429511d7ad032c	Code.gs	エラー	updateMappingSheet_	1	698968337b977a5a	訳済	日本語の旧診断。復旧先 common.recovery.MAP_RESTORE
+86fa5468ed86040c	Code.gs	エラー	classroomdataUnlocked_	1	61cb7c17e881a4e3	訳済	日本語の旧診断。復旧先 common.recovery.CLASS_HEADERS
+fd644a615fa1396e	Code.gs	エラー	classroomdataUnlocked_	1	84e4556bb003ac28	訳済	日本語の旧診断。復旧先 common.recovery.CLASS_RESPONSE
+385e6e6a30e37e4a	Code.gs	エラー	classroomdataUnlocked_	1	bbf1fa4d0231dc87	訳済	日本語の旧診断。復旧先 common.recovery.CLASS_RESPONSE
+450cf07996b97f6e	Code.gs	文字列	classroomdataUnlocked_	1	2b44c3190e9c585e	内部	classroomdataUnlocked_ 旧 classroomdata の戻り値のみ。手動実行でも safeAlert_ は呼ばず、管理画面 runAdminAction の classes は原文を捨て setting.classesUpdated を返す。
+fc1d735cd8132f1d	Code.gs	文字列	classroomdataUnlocked_	1	cfae37ae7f0588ee	内部	classroomdataUnlocked_ 旧 classroomdata の戻り値のみ。手動実行でも safeAlert_ は呼ばず、管理画面 runAdminAction の classes は原文を捨て setting.classesUpdated を返す。
+45e38120bf78cd11	Code.gs	エラー	replaceRosterRows_	1	ae11cc3d36f3738d	訳済	日本語の旧診断。復旧先 common.recovery.ROSTER_RESTORE
+d30e0a23f0ad5b16	Code.gs	エラー	studentdataMultiUnlocked_	1	4648a66d7a8634a8	訳済	日本語の旧診断。復旧先 common.recovery.ROSTER_RESPONSE
+92d316282a421a88	Code.gs	エラー	studentdataMultiUnlocked_	1	a3c93702ed7b4027	訳済	日本語の旧診断。復旧先 common.recovery.ROSTER_RESTORE
+d593ff6b56d0bc4b	Code.gs	エラー	getStudentListMax	1	106bf0e053693ed5	訳済	日本語の旧診断。復旧先 common.recovery.ROSTER_RESPONSE
+6fb78bf9905c1cff	Code.gs	エラー	validateLegacyEvaluationFields_	1	2e69f736619390cd	訳済	日本語の旧診断。復旧先 common.recovery.LEGACY_EVAL
+ca212ef8cab0fa3e	Code.gs	エラー	readLegacyEvaluation_	1	10f8aca333ca4647	訳済	日本語の旧診断。復旧先 common.recovery.LEGACY_EVAL
+8e07d26654671ce4	Code.gs	エラー	readLegacyEvaluation_	1	715277193bc12b02	訳済	日本語の旧診断。復旧先 common.recovery.LEGACY_EVAL
+49edac62ff97be7c	Code.gs	文字列	preparationMarker_	1	14bb44e2f0c2e7b3	訳済	preparationMarker_ updateFormStatus_ は元回答のセルメモを schema.language で書き、英語は turret:unprepared。preparationCause_ は新旧両方を認識して再試行・除去する。
+b25821c0cfc4d7dd	Code.gs	文字列	collectSendPreparationCandidates_, prepareSendDataUnlocked_	2	461be62e601f19bf	内部	collectSendPreparationCandidates_・prepareSendDataUnlocked_ deliveryHeaderMap_ が日英の固定列を日本語キーに対応付ける。collectSendPreparationCandidates_ などは行番号・状態の値を読み、見出し文字列は出力しない。
+d4cada801eac0047	Code.gs	エラー	collectSendPreparationCandidates_	1	fdf4b3f4d1ccc131	内部	collectSendPreparationCandidates_。prepareSendDataUnlocked_ C3642→validateAppConfig_ C2420がresolveScoreField_ C2890と同一のgetFieldBySourceHeader_を先に要求。collectSendPreparationCandidates_の二重防御。
+57e58fa8cf1d6fff	Code.gs	文字列	writePreparationStatuses_	1	d80c01d344d67375	互換	旧履歴を保持し、historyLabel が操作コードと旧値を setting.responseRepair に対応付ける。
+f38b73d44dcf6d4f	Code.gs	エラー	prepareSendDataUnlocked_	1	6b92ea49d57a5fc5	訳済	日本語の旧診断。復旧先 common.recovery.ROSTER_FETCH
+d5ccc42181703ec6	Code.gs	エラー	prepareSendDataUnlocked_	1	d1ef2a1ef7704f59	訳済	日本語の旧診断。復旧先 common.recovery.ROSTER_HEADERS
+34820518d6b24503	Code.gs	エラー	prepareSendDataUnlocked_	1	bc691d53aa45aed4	訳済	日本語の旧診断。復旧先 common.recovery.LEGACY_SOURCE
+29668769d5fd461d	Code.gs	文字列	prepareSendDataUnlocked_	1	b29a3950478b4732	訳済	日本語の旧診断。復旧先 common.recovery.LEGACY_SOURCE
+9080e445a0ac51ee	Code.gs	文字列	readCurrentReturn_	1	b65c04be3290d30b	内部	readCurrentReturn_ readCurrentReturn_ の changed が reason を返すが、sendMessagesUnlocked_ は ok・sendChanged 等で分岐し文言を読まない。記録するのは SOURCE_CHANGED と sheet.failure.source 等、照合メモも別コード。
+64cdec1dd4fd17e8	Code.gs	文字列	readCurrentReturn_	1	fba65f7969cc80f0	内部	readCurrentReturn_ readCurrentReturn_ の changed が reason を返すが、sendMessagesUnlocked_ は ok・sendChanged 等で分岐し文言を読まない。記録するのは SOURCE_CHANGED と sheet.failure.source 等、照合メモも別コード。
+0540c9e564270c9b	Code.gs	文字列	readCurrentReturn_	1	e74cbacf7416d0b1	内部	readCurrentReturn_ readCurrentReturn_ の changed が reason を返すが、sendMessagesUnlocked_ は ok・sendChanged 等で分岐し文言を読まない。記録するのは SOURCE_CHANGED と sheet.failure.source 等、照合メモも別コード。
+f3b3b14eaec0b4be	Code.gs	文字列	readCurrentReturn_	1	5c343b98c57256c5	内部	readCurrentReturn_ readCurrentReturn_ の changed が reason を返すが、sendMessagesUnlocked_ は ok・sendChanged 等で分岐し文言を読まない。記録するのは SOURCE_CHANGED と sheet.failure.source 等、照合メモも別コード。
+855bc17254fa5a64	Code.gs	文字列	readCurrentReturn_	1	8c337d98c9b3e0ec	内部	readCurrentReturn_ readCurrentReturn_ の changed が reason を返すが、sendMessagesUnlocked_ は ok・sendChanged 等で分岐し文言を読まない。記録するのは SOURCE_CHANGED と sheet.failure.source 等、照合メモも別コード。
+52715e68b32efb8a	Code.gs	文字列	readCurrentReturn_	1	bc1c238f77db93fe	内部	readCurrentReturn_ readCurrentReturn_ の changed が reason を返すが、sendMessagesUnlocked_ は ok・sendChanged 等で分岐し文言を読まない。記録するのは SOURCE_CHANGED と sheet.failure.source 等、照合メモも別コード。
+8714a684b37f8fd0	Code.gs	文字列	readCurrentReturn_	1	52640db66208f1fa	内部	readCurrentReturn_ readCurrentReturn_ の changed が reason を返すが、sendMessagesUnlocked_ は ok・sendChanged 等で分岐し文言を読まない。記録するのは SOURCE_CHANGED と sheet.failure.source 等、照合メモも別コード。
+9b8fb0134310258d	Code.gs	文字列	readCurrentReturn_	1	59f027a6ca6a2b6b	内部	readCurrentReturn_ readCurrentReturn_ の changed が reason を返すが、sendMessagesUnlocked_ は ok・sendChanged 等で分岐し文言を読まない。記録するのは SOURCE_CHANGED と sheet.failure.source 等、照合メモも別コード。
+57aa7d312ae6eaf5	Code.gs	文字列	readCurrentReturn_	1	6729a88aa1f4d879	訳済	returnNote_ が送信状態のメモを schema.language で書き、英語は Turret:feedback。returnNotePrefix_ と returnEvidence_ は両形式に対応し削除時は追記なし。
+bc4908ffd7479a89	Code.gs	エラー	returnIssues_	1	541ff59023f419ee	訳済	日本語の旧診断。復旧先 common.recovery.RETURN_HEADER
+a7a1f69e1db872de	Code.gs	エラー	recoverReturn	1	7f38f1b6f602960b	訳済	日本語の旧診断。復旧先 common.recovery.RETURN_RESELECT
+9572d682de97bab7	Code.gs	通知	remainingDeliveryText_	1	faa5f3c201ffa044	訳済	remainingDeliveryText_ 手動 sendMessages・管理 runAdminAction・復旧 recoverReturn は setting.rateLimit か deliverySummary_ に置換。自動 recordAutomationRun_ は日本語の履歴を保存するが英語 runMessage は件数・制限の訳を表示。
+f5e9f8e82e2fb217	Code.gs	通知	remainingDeliveryText_	1	dd9bd79924a55fb7	訳済	remainingDeliveryText_ 手動 sendMessages・管理 runAdminAction・復旧 recoverReturn は setting.rateLimit か deliverySummary_ に置換。自動 recordAutomationRun_ は日本語の履歴を保存するが英語 runMessage は件数・制限の訳を表示。
+d9f1620e9bfd38c8	Code.gs	通知	remainingDeliveryText_	1	887a108734aa5dc5	訳済	remainingDeliveryText_ 手動 sendMessages・管理 runAdminAction・復旧 recoverReturn は setting.rateLimit か deliverySummary_ に置換。自動 recordAutomationRun_ は日本語の履歴を保存するが英語 runMessage は件数・制限の訳を表示。
+e632284d3b4fd771	Code.gs	通知	remainingDeliveryText_	1	9a03367d8e329f12	訳済	remainingDeliveryText_ 手動 sendMessages・管理 runAdminAction・復旧 recoverReturn は setting.rateLimit か deliverySummary_ に置換。自動 recordAutomationRun_ は日本語の履歴を保存するが英語 runMessage は件数・制限の訳を表示。
+2d304ce95890f90a	Code.gs	通知	remainingDeliveryText_	1	b09a5016e29cc5d1	訳済	remainingDeliveryText_ 手動 sendMessages・管理 runAdminAction・復旧 recoverReturn は setting.rateLimit か deliverySummary_ に置換。自動 recordAutomationRun_ は日本語の履歴を保存するが英語 runMessage は件数・制限の訳を表示。
+5ea557eaa28abf92	Code.gs	エラー	sendMessagesUnlocked_	1	f62fa5a4911ae56e	訳済	sendMessagesUnlocked_。管理recoveryAction→recoverReturnの対象指定・個別sendMessagesUnlocked_→rpc S811→S1286。管理RPCではadminFailure→legacyFailureCode推定STALE→setting.stale。競合の再確認または再送禁止と投稿照合を案内。
+8b6c94cc6452ce26	Code.gs	画面	sendMessagesUnlocked_	1	a83ab17320f80314	訳済	sendMessagesUnlocked_ 復旧要求時の応答。recoverReturn が英語なら rateLimit・deliverySummary_・repairSummary・marked・postedOne・checkAgain のいずれかで message を上書きし、管理画面に返す。
+2872763ccf38f59b	Code.gs	文字列	sendMessagesUnlocked_	1	685ea9b59870bf56	訳済	sendMessagesUnlocked_ 手動 sendMessages の safeAlert_ と runAdminAction は英語なら deliverySummary_ または setting.rateLimit。自動処理は recordAutomationRun_ が集計し、英語の runMessage は保存原文を使わない。
+aeb79965159e202d	Code.gs	エラー	sendMessagesUnlocked_	1	4bda127922fdceac	訳済	日本語の旧診断。復旧先 common.recovery.RETURN_HEADER
+d9870d458401e131	Code.gs	エラー	sendMessagesUnlocked_	1	1e09b62fdbea6583	訳済	日本語の旧診断。復旧先 common.recovery.RETURN_RESELECT
+1353bc8400e617cf	Code.gs	エラー	sendMessagesUnlocked_	1	f925db84507343d9	訳済	sendMessagesUnlocked_。管理recoveryAction→recoverReturnの対象指定・個別sendMessagesUnlocked_→rpc S811→S1286。管理RPCではadminFailure→legacyFailureCode推定REVIEW→setting.reviewBlocked。競合の再確認または再送禁止と投稿照合を案内。
+d67cfe7ec5b88f5c	Code.gs	文字列	sendMessagesUnlocked_	1	95704b35fcec7114	互換	旧履歴を保持し、historyLabel が操作コードと旧値を setting.repair に対応付ける。
+8a9afd0e79198ad9	Code.gs	エラー	sendMessagesUnlocked_	1	3aff823b6636e0ef	訳済	日本語の旧診断。復旧先 common.recovery.RETURN_MATCH
+77d9f231ad1fcbc8	Code.gs	エラー	sendMessagesUnlocked_	1	4dcbb9d45e07e9fa	訳済	日本語の旧診断。復旧先 common.recovery.RETURN_REPAIR
+610f0c1d62f1f66f	Code.gs	エラー	sendMessagesUnlocked_	1	12d1dd12d804bdf1	訳済	日本語の旧診断。復旧先 common.recovery.RETURN_REPAIR
+ecb90e8eb461660b	Code.gs	文字列	sendMessagesUnlocked_	1	454ea5520b6bffb9	互換	旧履歴を保持し、historyLabel が操作コードと旧値を setting.record に対応付ける。
+93cf5fed5e88d759	Code.gs	画面	sendMessagesUnlocked_	1	e39d502b0cf1343b	訳済	sendMessagesUnlocked_ 復旧要求時の応答。recoverReturn が英語なら rateLimit・deliverySummary_・repairSummary・marked・postedOne・checkAgain のいずれかで message を上書きし、管理画面に返す。
+b8d35f1512fb6bc8	Code.gs	エラー	recipientMatches	1	8eac5095a9387af3	訳済	sendMessagesUnlocked_。sendMessagesUnlocked_ C4341で捕捉→SEND_RESULT_UNKNOWN、未確認状態。エラーシートC4363は日英ともsheet.failure.unknown。管理はdeliverySummary_・reasonText、通知には本文なし。
+f138768271b7a32b	Code.gs	文字列	recipientMatches	1	cc77b6ae6e5e3547	訳済	sendMessagesUnlocked_ 手動 sendMessages・管理 runAdminAction・復旧 recoverReturn は setting.rateLimit か deliverySummary_ に置換。自動 recordAutomationRun_ は日本語の履歴を保存するが英語 runMessage は件数・制限の訳を表示。
+df0b170e82c82968	Code.gs	文字列	recipientMatches	1	44e61a4d5f284b87	互換	旧履歴を保持し、historyLabel が操作コードと旧値を setting.resent に対応付ける。
+5aa685ec5df9d353	Code.gs	文字列	recipientMatches	1	3fa0a4e5375f4fcb	訳済	sendMessagesUnlocked_ 復旧要求時の応答。recoverReturn が英語なら rateLimit・deliverySummary_・repairSummary・marked・postedOne・checkAgain のいずれかで message を上書きし、管理画面に返す。
+24a799223a07ea5b	Code.gs	文字列	recipientMatches	1	73d537e4d1751945	訳済	sendMessagesUnlocked_ 復旧要求時の応答。recoverReturn が英語なら rateLimit・deliverySummary_・repairSummary・marked・postedOne・checkAgain のいずれかで message を上書きし、管理画面に返す。
+2c6bfd0569fdd83c	Code.gs	画面	recipientMatches	1	fadc3072f098e00c	訳済	sendMessagesUnlocked_ 復旧要求時の応答。recoverReturn が英語なら rateLimit・deliverySummary_・repairSummary・marked・postedOne・checkAgain のいずれかで message を上書きし、管理画面に返す。
+d3723234b584ed74	Code.gs	文字列	recipientMatches	1	2fbc657a5d212c8c	訳済	sendMessagesUnlocked_ 復旧要求時の応答。recoverReturn が英語なら rateLimit・deliverySummary_・repairSummary・marked・postedOne・checkAgain のいずれかで message を上書きし、管理画面に返す。
+467738e6403f8b87	Code.gs	文字列	recipientMatches	1	ddfa4bdb7588c718	訳済	sendMessagesUnlocked_ 復旧要求時の応答。recoverReturn が英語なら rateLimit・deliverySummary_・repairSummary・marked・postedOne・checkAgain のいずれかで message を上書きし、管理画面に返す。
+9f6af28924af269b	Code.gs	画面	recipientMatches	1	92561c2475f49d30	訳済	sendMessagesUnlocked_ 復旧要求時の応答。recoverReturn が英語なら rateLimit・deliverySummary_・repairSummary・marked・postedOne・checkAgain のいずれかで message を上書きし、管理画面に返す。
+7a49238e090850ea	Code.gs	画面	recipientMatches	1	9d9faa4dda2de16a	訳済	sendMessagesUnlocked_ 復旧要求時の応答。recoverReturn が英語なら rateLimit・deliverySummary_・repairSummary・marked・postedOne・checkAgain のいずれかで message を上書きし、管理画面に返す。
+a1393dc2206b7a5c	Code.gs	画面	recipientMatches	1	da10a94b1704ab24	訳済	sendMessagesUnlocked_ 復旧要求時の応答。recoverReturn が英語なら rateLimit・deliverySummary_・repairSummary・marked・postedOne・checkAgain のいずれかで message を上書きし、管理画面に返す。
+64891d0a3b46a5a5	Code.gs	文字列	recipientMatches	1	994f0b11e204cba4	訳済	sendMessagesUnlocked_ 手動 sendMessages の safeAlert_ と runAdminAction は英語なら deliverySummary_ または setting.rateLimit。自動処理は recordAutomationRun_ が集計し、英語の runMessage は保存原文を使わない。
+d39b5c34264489c5	Code.gs	文字列	recipientMatches	1	e9e13cfa9b9d44c9	訳済	sendMessagesUnlocked_ 手動 sendMessages の safeAlert_ と runAdminAction は英語なら deliverySummary_ または setting.rateLimit。自動処理は recordAutomationRun_ が集計し、英語の runMessage は保存原文を使わない。
+23e2f580a79713c4	Code.gs	文字列	recipientMatches	1	524207067816dcef	訳済	sendMessagesUnlocked_ 手動 sendMessages の safeAlert_ と runAdminAction は英語なら deliverySummary_ または setting.rateLimit。自動処理は recordAutomationRun_ が集計し、英語の runMessage は保存原文を使わない。
+776161cea8943b23	Code.gs	文字列	recipientMatches	1	ec299dda9c3272d3	訳済	sendMessagesUnlocked_ 手動 sendMessages の safeAlert_ と runAdminAction は英語なら deliverySummary_ または setting.rateLimit。自動処理は recordAutomationRun_ が集計し、英語の runMessage は保存原文を使わない。
+501cfe2dedf5cff6	Code.gs	文字列	recipientMatches	1	2c21604950d026c3	訳済	sendMessagesUnlocked_ 手動 sendMessages の safeAlert_ と runAdminAction は英語なら deliverySummary_ または setting.rateLimit。自動処理は recordAutomationRun_ が集計し、英語の runMessage は保存原文を使わない。
+91ae1d846f80fe06	Code.gs	文字列	recipientMatches	1	59ba3d9385e746da	訳済	sendMessagesUnlocked_ 手動 sendMessages の safeAlert_ と runAdminAction は英語なら deliverySummary_ または setting.rateLimit。自動処理は recordAutomationRun_ が集計し、英語の runMessage は保存原文を使わない。
+e10767e7cc55b89b	Code.gs	文字列	recipientMatches	1	f0a99ce810b7a374	訳済	sendMessagesUnlocked_ 手動 sendMessages の safeAlert_ と runAdminAction は英語なら deliverySummary_ または setting.rateLimit。自動処理は recordAutomationRun_ が集計し、英語の runMessage は保存原文を使わない。
+a6639969d9ab0f11	Code.gs	エラー	returnOverview_	1	9bae569f9783b6e9	内部	returnOverview_。returnSnapshot_→returnOverview_の再検査。管理formConsoleDataUnlocked_ A918/948と日次runManagedAutomation_ A4730が必ず先にvalidateAppConfig_ C2420で同一ヘッダを検証。直接呼出用、通知生成前。旧手動remindUngradedAndErrorsはnotification.legacyのみで到達しない。
+5156fd9729f30a76	Code.gs	エラー	scoringLegacyColA1ToIndex_	1	44dbf4c38f8cff40	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_LETTER
+289cf242522baf4e	Code.gs	エラー	scoringLegacyColA1ToIndex_	1	8462de251449f42f	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_LETTER
+342b121d5e4d8bd9	Code.gs	エラー	scoringLegacyIndexToColA1_	1	450d186e50519812	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_LETTER
+5bc7f8f0c276b3b8	Code.gs	エラー	scoringLegacyAssertUniqueScoreCols_	1	15fe55f1ad617985	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_OVERLAP
+85576bb1cf5d3306	Code.gs	エラー	scoringLegacyAssertNoDeprecatedKeys_	1	ce04c63b39c9c7af	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_RESTORE
+543d7ba80987ea1b	Code.gs	エラー	scoringLegacyApiGetConfig_	1	01f3bdb4e4d3a80c	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_RESTORE
+d4318937a01cc63b	Code.gs	エラー	scoringLegacyApiSetConfig_	1	11dd2c93ba7dac44	内部	scoringLegacyApiSetConfig_。唯一の呼出scoringSetConfig C403が事前検証しObject.assignの結果を渡すため空configガードには入らない。
+4e52d556039d3f4f	Code.gs	エラー	scoringLegacyNormalizeRowPayload_	1	b970b88c7d33bd22	内部	scoringLegacyNormalizeRowPayload_。scoringSaveRows C522で行なし・不正行を先に拒否。C523からだけ呼ぶ旧正規化の防御。外側はINVALID→saveProblem_。
+a3d0246e467a8524	Code.gs	エラー	scoringLegacyNormalizeRowPayload_	1	1bd007eaa265a0c5	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_ROW
+70fcf1ace7f170d2	Code.gs	エラー	scoringLegacyNormalizeRowPayload_	1	9ac838733adc6cc9	訳済	scoringLegacyNormalizeRowPayload_。scoringSaveRowsの行検証C527でerrorに原文、errorCode=INVALID→採点flushPendingEdits H2530→saveProblem_のscoring.invalid。日英とも列・テンプレ・点数を確認する案内。scoringLegacyNormalizeRowPayload_の配列長検査はC523から呼ぶ。
+a8b7bf6f5b829afa	Code.gs	エラー	scoringLegacyEnsureBool_	1	234e5d3a749f50d0	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_FILE
+9602067b339efed6	Code.gs	エラー	scoringLegacyEnsureNumberMin_	1	7e6d0a36efeee72f	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_FILE
+714ba41a463bf5c5	Code.gs	エラー	scoringLegacyEnsureStringArray_	1	e2205135aebb8ba2	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_FILE
+6c8e486f504b3762	Code.gs	エラー	scoringLegacyEnsureStringArray_	1	446f4ec7ea83563d	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_FILE
+deab79f27d2a2e59	Code.gs	エラー	scoringLegacyEnsureStringArray_, scoringLegacyEnsureColArray_, scoringLegacyValidateRuleOutputSlotsStrict_	3	740348838f2bd379	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_FILE
+3e7d350c081afdd3	Code.gs	エラー	scoringLegacyValidateMergeRulesStrict_	1	fe76f479b54a92a2	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_FILE
+dddacf4e1c46049b	Code.gs	エラー	scoringLegacyValidateMergeRulesStrict_	1	f371066191e60e56	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_FILE
+d2e0485e45fa4726	Code.gs	エラー	scoringLegacyValidateRuleOutputSlotsStrict_	1	a41a05573bc7d5fc	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_FILE
+3a92017a4a4da937	Code.gs	エラー	scoringLegacyValidateRuleOutputSlotsStrict_	1	1d5a079f003f3996	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_FILE
+ef6b5036467bd75c	Code.gs	エラー	scoringLegacyValidateRuleOutputSlotsStrict_	1	838d11f0b09303d9	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_FILE
+2ded30f36ac5efc1	Code.gs	文字列	scoringLegacyValidateRuleOutputSlotsStrict_	1	d2227080abecc4bc	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_FILE
+f61d476579e85d5a	Code.gs	エラー	scoringLegacyValidateCommentTemplateStrict_	1	5fbd696e21155e9e	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_FILE
+414c0becac261096	Code.gs	エラー	scoringLegacyValidateImportedConfigStrict_	1	4b83e375ebad6b13	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_FILE
+b2beb8d6c6a84ae5	Code.gs	エラー	scoringLegacyValidateImportedConfigStrict_	1	d812dc8c66c9fa38	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_FILE
+3ea53c07375707b4	Code.gs	エラー	scoringLegacyValidateImportedConfigStrict_	1	c5030b7192fb7e28	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_LETTER
+172861645d93e8d8	Code.gs	エラー	scoringLegacyValidateImportedConfigStrict_	1	40c06cd4a9caf721	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_LETTER
+4778b9b9f159ab18	Code.gs	エラー	scoringParseImportedConfig_	1	cc51957e028576fb	内部	scoringParseImportedConfig_。現行parseConfigurationScoring_ A3867/3870でオブジェクト必須、旧scoringImportConfig C699でも検証。scoringParseImportedConfig_ C5734はconfigがオブジェクトの時だけ採用。直接異形式入力用。
+9e482dfc3b6040fc	Code.gs	エラー	scoringParseImportedConfig_	1	0fd3ce769e23b30c	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_FILE
+76f4b47d8169fc4b	Code.gs	エラー	scoringParseImportedConfig_	1	7599322a32c57787	内部	scoringParseImportedConfig_。現行parseConfigurationScoring_ A3867/3870でオブジェクト必須、旧scoringImportConfig C699でも検証。scoringParseImportedConfig_ C5734はconfigがオブジェクトの時だけ採用。直接異形式入力用。
+8fd946151867e3b8	Code.gs	エラー	scoringParseImportedConfig_	1	4221ddf987374d2a	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_SIZE
+b778daf0fc67b21e	Code.gs	エラー	scoringLegacyApiRestoreLatestConfigBackup_	1	e166cb92440288e9	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_BACKUP
+bc5029e206af005b	Code.gs	エラー	scoringLegacyApiRestoreLatestConfigBackup_	1	4f464211ec87e70a	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_BACKUP
+7101a73c91e6c116	Administration.gs	画面	global	1	e83d2d2d758bb4d0	内部	ADMIN_SHEETS の label は参照されない。getAdminConsoleDataUnlocked_ と openAdminSheet は key を使い schema.names から実タブ名を取得。
+1e0cdf67d9633af5	Administration.gs	画面	global	1	67b524c9672d3bc7	内部	ADMIN_SHEETS の label は参照されない。getAdminConsoleDataUnlocked_ と openAdminSheet は key を使い schema.names から実タブ名を取得。
+eecc5ff2ea9085e7	Administration.gs	画面	global	1	2af7f8ecf1c2dc19	内部	ADMIN_SHEETS の label は参照されない。getAdminConsoleDataUnlocked_ と openAdminSheet は key を使い schema.names から実タブ名を取得。
+9754e2099ae2c37e	Administration.gs	画面	global	1	4fa639c14a5bee08	内部	ADMIN_SHEETS の label は参照されない。getAdminConsoleDataUnlocked_ と openAdminSheet は key を使い schema.names から実タブ名を取得。
+1ae5cb6f0263bf47	Administration.gs	画面	global	1	fd5446bd7888506a	内部	ADMIN_SHEETS の label は参照されない。getAdminConsoleDataUnlocked_ と openAdminSheet は key を使い schema.names から実タブ名を取得。
+edcd626fc8202b88	Administration.gs	画面	global	1	97aaa2805382eeeb	内部	ADMIN_SHEETS の label は参照されない。getAdminConsoleDataUnlocked_ と openAdminSheet は key を使い schema.names から実タブ名を取得。
+d1fade7f40f90353	Administration.gs	文字列	global	1	cb81aad8dde4dfb5	内部	MANAGED_FORM_SHEET_ は定義のみ。managedSheet_ のタブ名はブックの schema.names に従う。
+ae769bd287306959	Administration.gs	文字列	global	1	085558e65de965f5	内部	managedSheet_ が日本語の旧フォーム管理タブを改名する前の見出し照合。新規は schema の headers で作成。
+f5919af3f5de229e	Administration.gs	文字列	global	1	45326c1ab98ef3de	内部	managedSheet_ が日本語の旧フォーム管理タブを改名する前の見出し照合。新規は schema の headers で作成。
+fa53ceb3d97f4b69	Administration.gs	エラー	gradeParseIcs_	1	71f0e6de04d82fb0	訳済	gradeParseIcs_。成績gradeChange S3488はfile.size>2000000を送信前に対訳で案内。手動gradeParseIcsの型・上限違反だけ原文。既定RPC失敗はadminFailureのsetting.grades.icsFailure。
+49e0bc07a5beb886	Administration.gs	エラー	gradeParseIcs_	1	00754791692f4988	訳済	gradeParseIcs_。成績gradeChange S3488→gradeParseIcs→adminFailure S614→setting.grades.icsFailure。形式と個別予定の確認を案内、S3510で表示。
+1486a5f0be2bde7c	Administration.gs	エラー	gradeParseIcs_×2	2	0fab0ddbe607a898	訳済	gradeParseIcs_。成績gradeChange S3488→gradeParseIcs→adminFailure S614→setting.grades.icsFailure。形式と個別予定の確認を案内、S3510で表示。
+ffcbe12e4e69bb92	Administration.gs	エラー	gradeParseIcs_	1	fe5aedae0b947044	訳済	日本語の旧診断。復旧先 common.recovery.ICS_EVENT
+fbf2fd3c5f34dc8b	Administration.gs	エラー	gradeParseIcs_	1	e72e66d016fbea39	訳済	日本語の旧診断。復旧先 common.recovery.ICS_EVENT
+b949e2f5def1eef1	Administration.gs	エラー	gradeParseIcs_	1	dccfe4778eca857a	訳済	gradeParseIcs_。成績gradeChange S3488→gradeParseIcs→adminFailure S614でsetting.grades.icsFailure。C5930の英語は繰り返しを個別予定に展開するよう案内し、日本語は形式・個別予定の確認を案内。
+28a8cb21a0187501	Administration.gs	エラー	gradeParseIcs_	1	8bfc1e6d54897d01	訳済	日本語の旧診断。復旧先 common.recovery.ICS_ZONE
+1bcbc702d95ce1ac	Administration.gs	エラー	gradeParseIcs_	1	e76623fa43a844c0	訳済	gradeParseIcs_。成績gradeChange S3488→gradeParseIcs→adminFailure S614→setting.grades.icsFailure。形式と個別予定の確認を案内、S3510で表示。
+75221b131a6dedec	Administration.gs	エラー	gradeParseIcs_	1	0bc2611a02b537d5	訳済	日本語の旧診断。復旧先 common.recovery.ICS_ID
+2d312a117c64b479	Administration.gs	文字列	gradeBuild_	1	c56d1a661f3e0b57	互換	重複判断・保存ルールの照合キーを保持。gradeDisplayDate が setting.export.unknownDate、列名は setting.grades.noDate。
+ce5f595303cb1d9e	Administration.gs	文字列	gradeValidate_	1	453ba77f7e4817b5	訳済	gradeValidate_ profileKeys_・requireProfileObject_ の不正設定例外を組み立てるラベル。成績画面の rpc は adminFailure、メニュー実行の gradeSheetMenu_ は menuMessage または sheet.menu.gradeUnknown。正常な出力には入らない。
+cd4d6e52e269d648	Administration.gs	文字列	gradeValidate_	1	4f58c46a74863c75	訳済	gradeValidate_ profileKeys_・requireProfileObject_ の不正設定例外を組み立てるラベル。成績画面の rpc は adminFailure、メニュー実行の gradeSheetMenu_ は menuMessage または sheet.menu.gradeUnknown。正常な出力には入らない。
+b081d28515318406	Administration.gs	エラー	gradeValidate_	1	8ec43b076c40f470	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_CLASS
+fe9fef7249b604d6	Administration.gs	エラー	gradeValidate_	1	559d1cb8d208b3cc	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_DATES
+1669912d2f76011c	Administration.gs	エラー	gradeValidate_	1	228aeed2f7d0692f	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_DATES
+04c3096e5f7a1b9f	Administration.gs	エラー	gradeValidate_	1	634854a59f283610	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_CLASS
+4009b00ffee8c7b2	Administration.gs	文字列	gradeValidate_	1	4989d53a2d219d12	訳済	gradeValidate_ profileKeys_・requireProfileObject_ の不正設定例外を組み立てるラベル。成績画面の rpc は adminFailure、メニュー実行の gradeSheetMenu_ は menuMessage または sheet.menu.gradeUnknown。正常な出力には入らない。
+4c2757af642bdff2	Administration.gs	エラー	gradeValidate_	1	443bca6d8a18d4fd	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_ADJUST
+bd64dc74abb59780	Administration.gs	エラー	gradeValidate_	1	061005715ed266ef	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_DATES
+a1d98e7a769b4c60	Administration.gs	文字列	gradeValidate_	1	98198f558ff0068e	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_DATES
+e906528d23c7b4d0	Administration.gs	エラー	gradeValidate_	1	9b55f973a018c6a9	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_DATES
+83c849772f06f310	Administration.gs	文字列	gradeValidate_	1	c4819a9941fee225	訳済	gradeValidate_ profileKeys_・requireProfileObject_ の不正設定例外を組み立てるラベル。成績画面の rpc は adminFailure、メニュー実行の gradeSheetMenu_ は menuMessage または sheet.menu.gradeUnknown。正常な出力には入らない。
+9f467c9ad6134ff2	Administration.gs	エラー	gradeValidate_	1	cc890b023b71bae0	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_DATES
+c0acc2bfdde1d8bb	Administration.gs	文字列	gradeValidate_	1	601f7a097e06b2d6	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_DATES
+b6b0e7febbca7cbb	Administration.gs	エラー	gradeValidate_	1	45e6ea705890e92e	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_DATES
+6be8cd6e3f489f77	Administration.gs	エラー	gradeValidate_	1	0230722da17c2f50	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_ADJUST
+315090ae0ac0e7e7	Administration.gs	エラー	gradeValidate_	1	b2f41ed8e3f5865e	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_ADJUST
+2c99fc8021a16a32	Administration.gs	エラー	gradeValidate_	1	a9c547973bbcba5e	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_ADJUST
+977312ba9c55724e	Administration.gs	文字列	gradeValidate_	1	3b5eeb85756ccd7d	訳済	gradeValidate_ profileKeys_・requireProfileObject_ の不正設定例外を組み立てるラベル。成績画面の rpc は adminFailure、メニュー実行の gradeSheetMenu_ は menuMessage または sheet.menu.gradeUnknown。正常な出力には入らない。
+5a696bbac2032b37	Administration.gs	エラー	gradeValidate_	1	660d2247e5086319	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_ADJUST
+95ac0dc5195148cf	Administration.gs	エラー	gradeValidate_	1	a009d90c2bb902f8	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_ADJUST
+c8eff422d72e862f	Administration.gs	エラー	gradeValidate_	1	660978cab3375d6c	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_ADJUST
+f6f5506fe3f67308	Administration.gs	文字列	gradeValidate_	1	fe00ea4bdb2e98ae	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_DUP / common.recovery.GRADE_ADJUST
+66b4f9bbbdc73a78	Administration.gs	エラー	gradeValidate_	1	1bedffed1bbdbf73	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_DUP / common.recovery.GRADE_ADJUST
+938d9253642bca73	Administration.gs	文字列	gradeValidate_	1	adebef0089866987	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_DUP / common.recovery.GRADE_ADJUST
+621690b0e5fdaee4	Administration.gs	エラー	gradeValidate_	1	83c6d0ef15171a26	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_DUP / common.recovery.GRADE_ADJUST
+e93fa4afbe6dcd96	Administration.gs	文字列	gradeValidate_	1	53d5147e3d080f4e	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_CLASS
+c451490b425d6130	Administration.gs	エラー	gradeValidate_	1	a6cf25f6e8a2dbca	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_CLASS
+d8154f4782350408	Administration.gs	エラー	gradeValidate_	1	e14d867b9abb57a7	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_CONFLICT
+ac0192a0e28d209a	Administration.gs	エラー	gradeValidate_	1	7850ad0afc2515d2	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_SPLIT
+dd449e03d9f3fa9b	Administration.gs	エラー	gradeReadStore_	1	bf17aab3201b0eb6	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_RESTORE
+3b43455c3a0add1c	Administration.gs	エラー	gradeReadStore_	1	0377d250a379b43b	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_RESTORE
+0cd570eca20c60b1	Administration.gs	エラー	gradeReadStore_	1	5c0d3440dfaab51e	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_RESTORE
+9f049e3f0aba75d2	Administration.gs	エラー	gradeWriteStore_	1	bb6d693f325e6e25	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_STALE
+fab3604ddd698d3f	Administration.gs	エラー	gradeWriteStore_	1	1a88347de54b5f14	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_SPACE
+ed7118a8de0957e9	Administration.gs	エラー	gradeWriteStore_	1	cd6a5ed3e7144e25	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_STALE
+b8e88172458b7c4e	Administration.gs	エラー	gradeWriteStore_	1	2282d46bd6aa0fd0	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_STALE
+e29075fbdc915488	Administration.gs	エラー	gradeWriteStore_	1	9ba9b4ba052fb8b0	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_VERIFY
+dcf61ad60c92a65f	Administration.gs	文字列	gradeReadData_, managedRoster_×2, getAdminConsoleDataUnlocked_×2, diagnoseSetup×2	7	d11776ec99796541	内部	gradeReadData_・managedRoster_・getAdminConsoleDataUnlocked_・diagnoseSetup sheetHeaderMap_・deliveryHeaderMap_ の名簿照合用キー。診断やフォーム・成績出力は実際の生徒値を使う。gradeReadData_ の列欠落例外は adminFailure または gradeSheetMenu_ で置換。
+80c8b22c25d9d227	Administration.gs	文字列	gradeReadData_, managedRoster_×2, getAdminConsoleDataUnlocked_, diagnoseSetup×2	6	577929baacfa7a44	内部	gradeReadData_・managedRoster_・getAdminConsoleDataUnlocked_・diagnoseSetup sheetHeaderMap_・deliveryHeaderMap_ の名簿照合用キー。診断やフォーム・成績出力は実際の生徒値を使う。gradeReadData_ の列欠落例外は adminFailure または gradeSheetMenu_ で置換。
+5494b232434c90d4	Administration.gs	文字列	gradeReadData_, managedRoster_×2, getAdminConsoleDataUnlocked_×3, diagnoseSetup×2	8	aa4502f786791a1c	内部	gradeReadData_・managedRoster_・getAdminConsoleDataUnlocked_・diagnoseSetup sheetHeaderMap_・deliveryHeaderMap_ の名簿照合用キー。診断やフォーム・成績出力は実際の生徒値を使う。gradeReadData_ の列欠落例外は adminFailure または gradeSheetMenu_ で置換。
+f31ca211bc2ba394	Administration.gs	エラー	gradeReadData_	1	b6a12a28a44e3af0	訳済	日本語の旧診断。復旧先 common.recovery.ROSTER_HEADERS
+49ec2fa39084d73c	Administration.gs	文字列	gradeReadData_, saveCommonColumns_, validateResponseColumns_	3	cb8306aa2451ef91	内部	gradeReadData_・saveCommonColumns_・validateResponseColumns_ gradeReadData_ が Timestamp と併せて送信日時列を検索。saveCommonColumns_・validateResponseColumns_ では上書き禁止列の判定に使う。
+a49620e9d97cf8cb	Administration.gs	エラー	gradeSave	1	e9bc796fc68b1895	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_CLASS
+44e9d13315f5b9de	Administration.gs	エラー	finish	1	e66eab9431bd76ef	訳済	gradeSave。成績gradeSave→adminFailure S615→setting.grades.saveFailure。gradePersistや補正・プリセット保存から呼出。操作対象や制約が失われる。競合後に入力を控えて最新設定を再読み込みする案内に合致。
+e773eb7e33ab68a7	Administration.gs	エラー	finish	1	1a7926ea50f8dccc	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_PRESET
+64e8dadb7ab5e6fa	Administration.gs	エラー	finish	1	dc1ea06cfdee67d7	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_STALE
+2987c105de6ddcb5	Administration.gs	エラー	gradePreparePreview_	1	844e3d2981af1597	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_ROSTER
+9f081bb757488d06	Administration.gs	エラー	gradePreview	1	11b506caf366ac05	訳済	gradePreview。成績gradeAnalyze→gradePreview→adminFailure S617のsetting.grades.readFailure。変更理由は省略するが成績出力での再読込を案内。
+587aa8a1d3376b8b	Administration.gs	エラー	gradePreview	1	cbaae59218e59a06	訳済	gradePreview。成績gradeAnalyze→gradePreview→adminFailure S617のsetting.grades.readFailure。変更理由は省略するが成績出力での再読込を案内。
+78fdab12bb0659cd	Administration.gs	エラー	gradeResponseDetails	1	88997b67c1f657b1	訳済	gradeResponseDetails。成績の回答詳細S3032→gradeResponseDetails→adminFailure S617のsetting.grades.readFailure→S3034。回答本文を連結せず再読込を促す。
+814b93fef5053160	Administration.gs	エラー	gradeResponseDetails×2	2	fc8c295b0725ce6a	訳済	gradeResponseDetails。成績の回答詳細S3032→gradeResponseDetails→adminFailure S617のsetting.grades.readFailure→S3034。回答本文を連結せず再読込を促す。
+177259c1b482b2d3	Administration.gs	エラー	gradeDownload	1	9987f8067e946a47	訳済	gradeDownload。成績出力S3467→gradeDownload→adminFailure S616のsetting.grades.downloadFailure。出力前チェックの情報更新と採否・保存の確認を日英で案内。
+6cbc0aabf94a2256	Administration.gs	エラー	gradeDownload	1	9ebf0eea7cddf08c	訳済	gradeDownload。成績出力S3467→gradeDownload→adminFailure S616のsetting.grades.downloadFailure。出力前チェックの情報更新と採否・保存の確認を日英で案内。
+b8e143aaadbb79e0	Administration.gs	エラー	gradeDownload	1	aca9261ff96ad7cc	訳済	gradeDownload。成績出力S3467→gradeDownload→adminFailure S616のsetting.grades.downloadFailure。出力前チェックの情報更新と採否・保存の確認を日英で案内。
+fb3aa94b045ec7ad	Administration.gs	文字列	gradeDownload	1	8902a575c8ef56c0	訳済	gradeDownload Setting.html が gradeLanguage() を gradeDownload に渡し gradeReadData_ が採用。複数クラスの英語ZIPは grades.zip、単一は gradeCsvName_ のCSV。
+f392604455413695	Administration.gs	エラー	gradeExportConfiguration_	1	0f57fb30bbbad8c8	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_SPLIT
+4ccb779583f6f156	Administration.gs	エラー	gradeParseConfiguration_	1	ab7b7cc4e38714b1	訳済	gradeParseConfiguration_。成績JSONのgradeInspectConfiguration_・gradeApplyConfiguration_→設定JSONのinspectConfigurationFile・applyConfigurationFile。grade系メソッド別処理外。管理RPCではadminFailure→legacyFailureCode推定IMPORT→setting.importFailed。S1449は読込前に1MiB上限を案内し、種類と内容の見直しを促す。
+b693e86f52f509db	Administration.gs	文字列	gradeParseConfiguration_	1	d0a5ede7a5faf831	訳済	gradeParseConfiguration_ profileKeys_・requireProfileObject_ の不正設定例外を組み立てるラベル。成績画面の rpc は adminFailure、メニュー実行の gradeSheetMenu_ は menuMessage または sheet.menu.gradeUnknown。正常な出力には入らない。
+6deefb355267817e	Administration.gs	エラー	gradeParseConfiguration_	1	2c6849dbdf0b7100	訳済	gradeParseConfiguration_。成績JSONのgradeInspectConfiguration_・gradeApplyConfiguration_→設定JSONのinspectConfigurationFile・applyConfigurationFile。grade系メソッド別処理外。管理RPCではadminFailure→legacyFailureCode推定IMPORT→setting.importFailed。S1449は読込前に1MiB上限を案内し、種類と内容の見直しを促す。
+887a59da7f2153cb	Administration.gs	文字列	merge	1	107c9bd6f96539fc	内部	gradeMergeRules_ gradeMergeRules_ の競合ID。renderGradeConflicts の data-grade-conflict と applyProfile の choices の参照用。画面上の見出しは gradeInspectConfiguration_ が訳す。
+e33a201e4d87c2d0	Administration.gs	画面	merge	1	13e96d07a1e46342	訳済	gradeMergeRules_ gradeInspectConfiguration_ が calendarTitle のある競合を sheet.classDate の表示言語で再構成して renderGradeConflicts に渡す。
+0b7ad86396e3c49c	Administration.gs	エラー	gradeApplyConfiguration_	1	d0ce0e1dc3b915db	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_STALE
+ca6e79224091c081	Administration.gs	エラー	gradeApplyConfiguration_	1	f8c637caf926dd9b	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_CONFLICT
+eabb3b0cf00ed602	Administration.gs	エラー	normalizeTemplateFormUrl_	1	317411ee138584be	訳済	日本語の旧診断。復旧先 common.recovery.TEMPLATE_URL
+e35281d64cc4d0da	Administration.gs	エラー	normalizeTemplateFormUrl_	1	91f237fc4d3744c5	訳済	日本語の旧診断。復旧先 common.recovery.TEMPLATE_URL
+bc5f21e2e7418f19	Administration.gs	文字列	managedSheet_	1	defb6cca1e193e93	内部	managedSheet_ managedSheet_ が schema.language が ja の場合だけ旧タブを検出・検査し、書込時に現行名へ改名する。
+9d2f01745bfdf4cb	Administration.gs	エラー	managedSheet_	1	ce676e01c0120a10	訳済	日本語の旧診断。復旧先 common.recovery.RECORD_READ
+671b541bcb243aad	Administration.gs	エラー	managedSheet_	1	a1591d9b27f6bd18	訳済	日本語の旧診断。復旧先 common.recovery.RECORD_READ
+fe3fdb7918a0bd08	Administration.gs	エラー	managedSheet_	1	1804444a6e2da699	訳済	日本語の旧診断。復旧先 common.recovery.RECORD_READ
+70fb33a8df4a320b	Administration.gs	エラー	getManagedRecords_×2	2	7ca13d0b7f0a06c0	訳済	日本語の旧診断。復旧先 common.recovery.RECORD_READ
+64dfd905f29d7045	Administration.gs	エラー	getManagedRecords_	1	ea705f4f29ce0c04	訳済	日本語の旧診断。復旧先 common.recovery.RECORD_READ
+f2bad1dfe7ef1a13	Administration.gs	文字列	getManagedRecords_	1	c9da3e95a9309e09	内部	getManagedRecords_ getManagedRecords_ が旧版で削除・予約解除の確定済み警告を照合して materialWarning を除去。残る警告も formProblem と renderReturnOverview が英語では publicationWarning を使用。
+4078afb40585b6c7	Administration.gs	文字列	getManagedRecords_	1	3468cd6578199d62	内部	getManagedRecords_ getManagedRecords_ が旧版で削除・予約解除の確定済み警告を照合して materialWarning を除去。残る警告も formProblem と renderReturnOverview が英語では publicationWarning を使用。
+fe890841a4c22659	Administration.gs	エラー	assertManagedOwner_	1	35169ca796e677d9	訳済	日本語の旧診断。復旧先 common.recovery.OWNER_SCOPE
+256e0ce713a1c76c	Administration.gs	エラー	loadManagedRecord_, previewManagedFormSettings, saveManagedPublishingSettings	3	4804092d3d228cee	訳済	日本語の旧診断。復旧先 common.recovery.RECORD_READ
+14babedec5524d2e	Administration.gs	エラー	loadManagedRecord_, saveManagedPublishingSettings	2	bc057abf3b558061	訳済	日本語の旧診断。復旧先 common.recovery.PREVIEW_STALE
+2a07e091c944f5c2	Administration.gs	エラー	saveManagedRecord_	1	9825838c920191c3	訳済	日本語の旧診断。復旧先 common.recovery.RECORD_SIZE
+3389429ab66f7e85	Administration.gs	エラー	saveManagedRecord_	1	dfc1d1e4d11b014a	訳済	日本語の旧診断。復旧先 common.recovery.PREVIEW_STALE
+6acfe897930433c2	Administration.gs	エラー	createTemplateForm	1	f6e70526c6f697d7	訳済	日本語の旧診断。復旧先 common.recovery.TEMPLATE_SESSION
+71c6cd5976d6dd7b	Administration.gs	エラー	createTemplateForm	1	faa506da53098f96	訳済	日本語の旧診断。復旧先 common.recovery.TEMPLATE_FIND
+b7d590bf7dc4a5ae	Administration.gs	エラー	createTemplateForm	1	d881634bec52824d	訳済	日本語の旧診断。復旧先 common.recovery.FOLDER_ACCESS
+9d541c517a1ed625	Administration.gs	エラー	createTemplateForm	1	fdcdf60d345de5b8	訳済	日本語の旧診断。復旧先 common.recovery.TEMPLATE_LINK
+7190dc93ac02c696	Administration.gs	エラー	initializeTemplateForm_	1	cbf7bd4442598d79	訳済	日本語の旧診断。復旧先 common.recovery.TEMPLATE_DATE
+73c0036e402cd3cf	Administration.gs	エラー	initializeTemplateForm_	1	679e88d6b40054bc	訳済	日本語の旧診断。復旧先 common.recovery.TEMPLATE_INIT
+9fd45ba69981354e	Administration.gs	エラー	placeTemplateForm_	1	c516e3d9e1800966	訳済	日本語の旧診断。復旧先 common.recovery.TEMPLATE_MOVE
+1fb52b223bc995b2	Administration.gs	エラー	getReturnCourseLink	1	50eac810dcb5355b	訳済	日本語の旧診断。復旧先 common.recovery.CLASS_SELECT
+b480ab12d0dbfb83	Administration.gs	エラー	formConsoleDataUnlocked_	1	80b42180ca7ee872	訳済	日本語の旧診断。復旧先 common.recovery.ACTION_SELECT
+b499522c119d6a9b	Administration.gs	エラー	getManagedPublicationStatus	1	ef0586931a4b729e	内部	getManagedPublicationStatus。投稿の定期再取得getManagedPublicationStatus→rpcでadminFailureを生成後、refreshDueMaterialPublications S2539が握り次周期で再取得。画面に本文なし。
+145c4a097ea463ac	Administration.gs	画面	getFormSetupProgress_	1	2a82f0055d7806d9	訳済	getFormSetupProgress_ getAdminConsoleDataUnlocked_ の進捗タイトル。管理画面 render は steps の訳を使用。assertAdminReadyForAutomation_ が未完了タイトルを連結した失敗も rpc の adminFailure で置換。
+5b4e58b72f0a23fc	Administration.gs	画面	getFormSetupProgress_	1	59242ee956037256	訳済	getFormSetupProgress_ getAdminConsoleDataUnlocked_ の進捗タイトル。管理画面 render は steps の訳を使用。assertAdminReadyForAutomation_ が未完了タイトルを連結した失敗も rpc の adminFailure で置換。
+86bc5fd693db376e	Administration.gs	文字列	getFormSetupProgress_	1	2ee221e2e87b4465	訳済	getFormSetupProgress_ formConsoleDataUnlocked_・getAdminConsoleDataUnlocked_ の forms 進捗。visibleProgress が状態を選び progressText は英語で checkForms・readyForms・newForms を使用。
+46734afb0066fda8	Administration.gs	文字列	getFormSetupProgress_	1	6db714ff40c59e75	訳済	getFormSetupProgress_ getFormSetupProgress_ の publish 詳細。getManagedPublicationStatus・runManagedFormAction_ も同じ進捗を返すが、管理画面は visibleProgress の状態と steps の訳を使い、投稿画面 render は進捗詳細を出さない。
+3cbfe71155bb9512	Administration.gs	文字列	getFormSetupProgress_	1	e945ae8e796656c9	訳済	getFormSetupProgress_ getFormSetupProgress_ の publish 詳細。getManagedPublicationStatus・runManagedFormAction_ も同じ進捗を返すが、管理画面は visibleProgress の状態と steps の訳を使い、投稿画面 render は進捗詳細を出さない。
+5c838567fa36433c	Administration.gs	文字列	getFormSetupProgress_	1	bcc457a1fd745220	訳済	getFormSetupProgress_ formConsoleDataUnlocked_・getAdminConsoleDataUnlocked_ の forms 進捗。visibleProgress が状態を選び progressText は英語で checkForms・readyForms・newForms を使用。
+1be1e1b3b488f2a6	Administration.gs	文字列	getFormSetupProgress_	1	39e617685c78529c	訳済	getFormSetupProgress_ getFormSetupProgress_ の publish 詳細。getManagedPublicationStatus・runManagedFormAction_ も同じ進捗を返すが、管理画面は visibleProgress の状態と steps の訳を使い、投稿画面 render は進捗詳細を出さない。
+51001ed7fa47f5ea	Administration.gs	文字列	getFormSetupProgress_	1	3b2aaa0c1db00617	訳済	getFormSetupProgress_ formConsoleDataUnlocked_・getAdminConsoleDataUnlocked_ の forms 進捗。visibleProgress が状態を選び progressText は英語で checkForms・readyForms・newForms を使用。
+c6453ccc074414cc	Administration.gs	文字列	getFormSetupProgress_	1	2b886cb6efa40d8c	訳済	getFormSetupProgress_ formConsoleDataUnlocked_・getAdminConsoleDataUnlocked_ の forms 進捗。visibleProgress が状態を選び progressText は英語で checkForms・readyForms・newForms を使用。
+874f56bd48601004	Administration.gs	文字列	getFormSetupProgress_	1	d7b2d207be93c247	訳済	getFormSetupProgress_ formConsoleDataUnlocked_・getAdminConsoleDataUnlocked_ の forms 進捗。visibleProgress が状態を選び progressText は英語で checkForms・readyForms・newForms を使用。
+033533deb17fff21	Administration.gs	文字列	getFormSetupProgress_	1	ed8a405708a05b85	訳済	getFormSetupProgress_ getFormSetupProgress_ の publish 詳細。getManagedPublicationStatus・runManagedFormAction_ も同じ進捗を返すが、管理画面は visibleProgress の状態と steps の訳を使い、投稿画面 render は進捗詳細を出さない。
+ff62a9a6b1adeeca	Administration.gs	文字列	getFormSetupProgress_	1	26cabbecc1620dc3	訳済	getFormSetupProgress_ getFormSetupProgress_ の publish 詳細。getManagedPublicationStatus・runManagedFormAction_ も同じ進捗を返すが、管理画面は visibleProgress の状態と steps の訳を使い、投稿画面 render は進捗詳細を出さない。
+506b1e73ee97e8f1	Administration.gs	文字列	getFormSetupProgress_	1	546f06b4358f3b48	訳済	getFormSetupProgress_ getFormSetupProgress_ の publish 詳細。getManagedPublicationStatus・runManagedFormAction_ も同じ進捗を返すが、管理画面は visibleProgress の状態と steps の訳を使い、投稿画面 render は進捗詳細を出さない。
+6505a4b74ebc56ab	Administration.gs	エラー	managedId_	1	9b23270156027193	訳済	日本語の旧診断。復旧先 common.recovery.FORM_DEST
+03f994d2726f524c	Administration.gs	エラー	normalizeFormSetup_	1	b12a3f8474937075	訳済	日本語の旧診断。復旧先 common.recovery.FORM_FIELDS
+4f433cce21dd40fe	Administration.gs	エラー	normalizeFormSetup_	1	eb17a67e9c9079e1	訳済	日本語の旧診断。復旧先 common.recovery.VERIFY_EMAIL
+e214f5fafd234ad1	Administration.gs	エラー	normalizeFormSetup_	1	72294efaf6f8c01a	訳済	日本語の旧診断。復旧先 common.recovery.FORM_FIELDS
+2c1594413db113b2	Administration.gs	エラー	normalizeFormSetup_, change	2	0b5f6512c8f25de7	訳済	日本語の旧診断。復旧先 common.recovery.FORM_PATTERN
+acd03ec2a104be15	Administration.gs	エラー	normalizeFormSetup_	1	37ec4fd2f6bdb2c0	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_NAME
+b46f646ef66c441c	Administration.gs	エラー	list	1	171a7c3e29661188	訳済	日本語の旧診断。復旧先 common.recovery.RESPONDERS
+c5b3ccdacc0adf41	Administration.gs	エラー	list	1	f1fd85a1abf746cd	訳済	日本語の旧診断。復旧先 common.recovery.RESPONDERS
+f3b2f3193946bf36	Administration.gs	エラー	normalizeManagedChoices_	1	0a156359f69aba04	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_CHOICES
+555522ac3beed05e	Administration.gs	エラー	normalizeManagedChoices_	1	7785e1f4bc394a5c	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_CHOICES
+b05111251a17d73d	Administration.gs	エラー	normalizeManagedChoices_	1	37d186eda0ec0c59	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_CHOICES
+23755a06cb7438a3	Administration.gs	エラー	publicationJob_	1	a8edf03e9abb8d50	訳済	日本語の旧診断。復旧先 common.recovery.PREVIEW_STALE
+6b459af91a2bdc13	Administration.gs	エラー	publicationJob_	1	82a064c61fafec05	訳済	日本語の旧診断。復旧先 common.recovery.POST_CHECK
+d5045d95c66c38da	Administration.gs	エラー	publicationJob_	1	9cb351d763e37c2e	訳済	日本語の旧診断。復旧先 common.recovery.TIME_FORMAT
+5a3736f12c7c271c	Administration.gs	エラー	publicationJob_	1	58cae4ecb36add9c	訳済	日本語の旧診断。復旧先 common.recovery.POST_CANCEL
+c44722b1f46ae303	Administration.gs	エラー	publicationBatch_	1	fd0b15a636eff104	訳済	日本語の旧診断。復旧先 common.recovery.POST_TARGETS
+415bd0bc686ca1a1	Administration.gs	エラー	runPublicationEdits	1	1017c4b4ff301701	訳済	日本語の旧診断。復旧先 common.recovery.PREVIEW_STALE
+e69927183c9f5031	Administration.gs	エラー	runPublicationEdits	1	e4360317d6727ab3	訳済	日本語の旧診断。復旧先 common.recovery.VERIFY_EMAIL
+ffefc2d1cdbf48a0	Administration.gs	エラー	normalizeManagedColumns_	1	d00cd635a5bc9eea	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_EXTRA
+1b098cbf9db0466d	Administration.gs	エラー	normalizeManagedColumns_	1	6ca79d46ebf0c3b3	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_EXTRA
+046259e8487527c5	Administration.gs	エラー	managedSourceConfig_	1	36cac4a04b543f1a	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_REQUIRED
+87b4f15e7f4be9d5	Administration.gs	エラー	validateResponderAccess_, managedSettingsSnapshot_, unchanged	3	1b3b8d8b50940cac	訳済	日本語の旧診断。復旧先 common.recovery.EMAIL_COLLECTION
+1a78cd7e3912d989	Administration.gs	エラー	validateResponderAccess_	1	d70bdf0854b26106	訳済	日本語の旧診断。復旧先 common.recovery.ACCESS_REVIEW
+713f59fe2e2703fa	Administration.gs	エラー	validateResponderAccess_	1	587d927b2b342254	訳済	日本語の旧診断。復旧先 common.recovery.ACCESS_ROSTER
+f817e6c67d6d7b12	Administration.gs	エラー	managedRoster_, previewFormSetupUnlocked_	2	43806250001ad545	訳済	日本語の旧診断。復旧先 common.recovery.ROSTER_FETCH
+e98637a88050d211	Administration.gs	文字列	managedRoster_, getAdminConsoleDataUnlocked_, diagnoseSetup	3	225ac169144dce99	内部	managedRoster_・getAdminConsoleDataUnlocked_・diagnoseSetup sheetHeaderMap_ が対応付けた名簿の除外列を参照。managedRoster_ と管理画面集計、diagnoseSetup は値が1かだけを判定。
+3c8e16a7607f1734	Administration.gs	エラー	previewFormSetupUnlocked_, previewResponseColumnsUnlocked_	2	89e17ff06bbb5ebb	訳済	日本語の旧診断。復旧先 common.recovery.PREVIEW_STALE
+d58279e89a72fb73	Administration.gs	エラー	previewFormSetupUnlocked_	1	b09d0fc77e26b27c	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_RESUME
+54373fc3bec92ec0	Administration.gs	エラー	previewFormSetupUnlocked_	1	f02a26854fb82dc2	訳済	日本語の旧診断。復旧先 common.recovery.ACCESS_PUBLISH
+e41c15fc4ac64d13	Administration.gs	エラー	previewFormSetupUnlocked_	1	dddcb8325f83b4ab	訳済	日本語の旧診断。復旧先 common.recovery.EMAIL_COLLECTION
+b0dad43fc25bbca8	Administration.gs	エラー	previewFormSetupUnlocked_	1	4ee6c90a41fdab16	訳済	日本語の旧診断。復旧先 common.recovery.TAB_NAME
+f9142ffc88992e81	Administration.gs	エラー	previewFormSetupUnlocked_	1	7aac4e6ddc10edd7	訳済	日本語の旧診断。復旧先 common.recovery.TAB_NAME
+df7ed30f283930f5	Administration.gs	エラー	previewFormSetupUnlocked_	1	e88ba8e1fa53f3a4	訳済	日本語の旧診断。復旧先 common.recovery.TAB_NAME
+f452a24cc428dfde	Administration.gs	エラー	previewFormSetupUnlocked_	1	2840af914d1926ec	訳済	日本語の旧診断。復旧先 common.recovery.FORM_GATE
+dc402e16f8e5b0e3	Administration.gs	エラー	previewFormSetupUnlocked_	1	ae1471d55382353d	訳済	日本語の旧診断。復旧先 common.recovery.ACCESS_ROSTER
+7e23b1d6ce00fbaf	Administration.gs	エラー	beginFormSetup	1	935a2f9c81e26937	訳済	日本語の旧診断。復旧先 common.recovery.PREVIEW_STALE
+56a633bfadc3f20b	Administration.gs	エラー	beginFormSetup	1	a5df2016ad31c798	訳済	日本語の旧診断。復旧先 common.recovery.FORM_RECORD
+922dfcb8206251f5	Administration.gs	エラー	managedAnswerSheet_	1	fd8b7bb13ac50bbb	訳済	日本語の旧診断。復旧先 common.recovery.TAB_ID
+227b7bf123ef69d1	Administration.gs	エラー	prepareFormTarget	1	57ffdf17abe78ba2	訳済	日本語の旧診断。復旧先 common.recovery.FORM_FIND
+f01b38f98ed4b943	Administration.gs	エラー	prepareFormTarget	1	1168453af100c149	訳済	日本語の旧診断。復旧先 common.recovery.FORM_FIND
+ce584d60f61c257b	Administration.gs	エラー	prepareFormTarget	1	e1f92c0f54f4b6f0	訳済	日本語の旧診断。復旧先 common.recovery.ACCESS_PUBLISH
+856441b8c840057b	Administration.gs	エラー	prepareFormTarget	1	a421ffe3b6a772cb	訳済	日本語の旧診断。復旧先 common.recovery.TAB_ID
+f5ff76bb5d7a7a54	Administration.gs	エラー	prepareFormTarget	1	67d32f2f011f8913	訳済	日本語の旧診断。復旧先 common.recovery.TAB_NAME
+8d6f5461f94afbc7	Administration.gs	エラー	prepareFormTarget	1	0039419f0601f6d0	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_REQUIRED
+7faa9fea38b8fcf4	Administration.gs	エラー	prepareFormTarget	1	18bdd4bdcc5d2065	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_NAME
+df0db2c1c85614f2	Administration.gs	エラー	prepareFormTarget	1	26b7f2004c57b612	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_NAME
+ec830c0f4ebf2cad	Administration.gs	エラー	prepareFormTarget	1	4ad10a3b16de12a1	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_REQUIRED
+01180ad60529da70	Administration.gs	エラー	prepareFormTarget	1	b6ac1892dccddef3	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_REQUIRED
+ecfdb34de92f2b92	Administration.gs	エラー	managedFormCopyMatches_	1	9cb894f0358482c2	訳済	日本語の旧診断。復旧先 common.recovery.FORM_FIND
+8ad987681db1ff3f	Administration.gs	エラー	managedFormCopyMatches_	1	c06d60eb4a8b97ac	訳済	日本語の旧診断。復旧先 common.recovery.FORM_FIND
+3c734a405d1a19bd	Administration.gs	エラー	reconcileManagedForm	1	60382cec0f9beb4a	訳済	日本語の旧診断。復旧先 common.recovery.FORM_RECORD
+ba254be3a48be282	Administration.gs	エラー	reconcileManagedForm	1	a462f99a1b2b09ee	訳済	日本語の旧診断。復旧先 common.recovery.FORM_FIND
+5aaf0bdfd741bc02	Administration.gs	エラー	managedTopicName_, managedSettingsPlan_	2	59c08fa2fc2dbf43	訳済	日本語の旧診断。復旧先 common.recovery.TOPIC_NAME
+9528be3ca0538f6f	Administration.gs	エラー	managedTopicName_	1	6a938a1335f75f35	訳済	日本語の旧診断。復旧先 common.recovery.TOPIC_NAME
+4ca6ecdbbac45b8e	Administration.gs	エラー	managedMaterialTopics_	1	7d183a13cf0934a8	訳済	日本語の旧診断。復旧先 common.recovery.TOPIC_NAME
+7c69594b17a5f5e0	Administration.gs	エラー	managedMaterialTopics_	1	e3163aee720ed9d9	訳済	日本語の旧診断。復旧先 common.recovery.TOPIC_NAME
+a42604dbcff6b478	Administration.gs	エラー	managedMaterialTopics_	1	51c63eb647d6e839	訳済	日本語の旧診断。復旧先 common.recovery.TOPIC_DUP
+d574067d60ee2e2d	Administration.gs	エラー	managedMaterialTopics_	1	416b8301afb68b09	訳済	日本語の旧診断。復旧先 common.recovery.TOPIC_NAME
+0344e25ef10cc635	Administration.gs	エラー	getManagedMaterialTopics×2	2	f90a33e0504600e9	訳済	日本語の旧診断。復旧先 common.recovery.CLASS_SELECT
+b752147bb8a5cb95	Administration.gs	エラー	resolveManagedSettingsTopic_	1	c00d81bc21cc6915	訳済	日本語の旧診断。復旧先 common.recovery.TOPIC_NAME
+54d5f9618908455f	Administration.gs	エラー	resolveManagedSettingsTopic_	1	636a33dfbbff2cb3	訳済	日本語の旧診断。復旧先 common.recovery.TOPIC_NAME
+ff0df1655f2196da	Administration.gs	エラー	resolveManagedSettingsTopic_	1	c024e7fdd5cf9d99	訳済	日本語の旧診断。復旧先 common.recovery.TOPIC_CONFIRM
+4dc6490415ee392c	Administration.gs	エラー	resolveManagedSettingsTopic_	1	b968c39337e40537	訳済	日本語の旧診断。復旧先 common.recovery.TOPIC_FIND
+c48348dcc0c15581	Administration.gs	エラー	resolveManagedSettingsTopic_	1	255f70cf43a947a2	訳済	日本語の旧診断。復旧先 common.recovery.TOPIC_FIND
+48be64d750dc486c	Administration.gs	エラー	managedSettingsPlan_	1	72ed151550547b74	訳済	日本語の旧診断。復旧先 common.recovery.POST_EDIT
+d497949b65b9d58b	Administration.gs	エラー	managedSettingsPlan_	1	7c8317664370848b	訳済	日本語の旧診断。復旧先 common.recovery.POST_EDIT
+be964f38f2050029	Administration.gs	エラー	managedSettingsPlan_	1	9c8256e7569bad7c	訳済	日本語の旧診断。復旧先 common.recovery.TOPIC_NAME
+e260d1f0191dff8e	Administration.gs	文字列	change, managedSettingsSnapshot_×2	3	757984628ab05a1a	訳済	変更前後を changeValues から settingChanges で表示（setting.empty）。日本語の changes は保存前に除去。
+e965f852303384d5	Administration.gs	エラー	change	1	408fe5c4c5dc1eee	訳済	日本語の旧診断。復旧先 common.recovery.FORM_FIELDS
+f1bb6482bf01ac81	Administration.gs	文字列	change	1	5b0efe719720c383	訳済	変更前後を changeValues から settingChanges で表示（setting.formName）。日本語の changes は保存前に除去。
+21c4d21ca4cd9124	Administration.gs	文字列	change	1	054c289f5ce19e08	訳済	変更前後を changeValues から settingChanges で表示（setting.materialName）。日本語の changes は保存前に除去。
+21917938b4c0b5bc	Administration.gs	文字列	change	1	4934a5e31e231950	訳済	変更前後を changeValues から settingChanges で表示（setting.materialText）。日本語の changes は保存前に除去。
+9bf205399c8c6509	Administration.gs	文字列	change	1	99e8a975ab3d273a	訳済	変更前後を changeValues から settingChanges で表示（setting.topicLabel）。日本語の changes は保存前に除去。
+47fd2fff67d1dcd8	Administration.gs	エラー	change	1	ab9089c25ea27784	訳済	日本語の旧診断。復旧先 common.recovery.POST_TITLE
+e5c5f01326da12e7	Administration.gs	文字列	change	1	edf728eb5ebc9991	訳済	変更前後を changeValues から settingChanges で表示（setting.shortLabel）。日本語の changes は保存前に除去。
+10c86e8eae5df00d	Administration.gs	エラー	title	1	ab98ee2ed6b1974d	訳済	日本語の旧診断。復旧先 common.recovery.POST_TITLE
+522df89bafcc8cff	Administration.gs	エラー	list	1	c41a4440977c0e47	訳済	日本語の旧診断。復旧先 common.recovery.RESPONDERS
+0346506b938d562f	Administration.gs	文字列	list	1	87dede8b68b9e055	訳済	変更前後を changeValues から settingChanges で表示（setting.domains）。日本語の changes は保存前に除去。
+3b604621d619be3e	Administration.gs	文字列	list	1	8fc371d000788b4c	訳済	変更前後を changeValues から settingChanges で表示（setting.emails）。日本語の changes は保存前に除去。
+ad570077e6455a4a	Administration.gs	エラー	assertManagedSettingsEditable_	1	aa36f93c55ef5688	訳済	日本語の旧診断。復旧先 common.recovery.FORM_GATE
+4f0ea8dab48ee9af	Administration.gs	エラー	assertManagedSettingsEditable_	1	d7abe7375e866247	訳済	日本語の旧診断。復旧先 common.recovery.UPDATE_GATE
+c1c8e85149e702b5	Administration.gs	エラー	managedSettingsAccess_	1	5c479a4519a3384b	訳済	日本語の旧診断。復旧先 common.recovery.ACCESS_ROSTER
+1bd815fc4a85d36c	Administration.gs	エラー	managedSettingsSnapshot_	1	8687e7d6f7e5db91	訳済	日本語の旧診断。復旧先 common.recovery.ACCESS_REVIEW
+37201ef4f06e37dd	Administration.gs	エラー	managedSettingsSnapshot_, identity	2	f3f863e2b06993c7	訳済	日本語の旧診断。復旧先 common.recovery.POST_CHECK
+00a3deacdf9bec37	Administration.gs	文字列	managedSettingsSnapshot_	1	03334c3cf0040ef0	訳済	変更前後を changeValues から settingChanges で表示（setting.remoteTitle）。日本語の changes は保存前に除去。
+0b7ec073ee382137	Administration.gs	文字列	managedSettingsSnapshot_	1	95364adea91f68ce	訳済	変更前後を changeValues から settingChanges で表示（setting.remoteBody）。日本語の changes は保存前に除去。
+9939fcaabcbaeb86	Administration.gs	文字列	managedSettingsSnapshot_	1	453f5e352db2f4e7	訳済	変更前後を changeValues から settingChanges で表示（setting.topicLabel）。日本語の changes は保存前に除去。
+3aab14fd2e7035f3	Administration.gs	文字列	managedSettingsSnapshot_	1	c586dcdb8f26177a	訳済	変更前後を changeValues から settingChanges で表示（setting.empty）。日本語の changes は保存前に除去。
+5824f440038d7188	Administration.gs	エラー	previewManagedFormSettings	1	2303b07a26483398	訳済	日本語の旧診断。復旧先 common.recovery.FORM_BATCH
+7ba6ad7d32eee258	Administration.gs	エラー	previewManagedFormSettings	1	7a8295e615c31a86	訳済	日本語の旧診断。復旧先 common.recovery.PREVIEW_STALE
+e08551745c9b5c2f	Administration.gs	エラー	previewManagedFormSettings, runManagedFormSettings	2	362d439a671dbb56	内部	previewManagedFormSettings。旧一括のpreviewManagedFormSettings S2613・runManagedMaterialSettingsBatch A1714は共通登録時に保存もtrue。投稿一覧runPublicationEdits A1110は登録false。登録だけtrueの矛盾は直接呼出用。Administration.gs:1725 runManagedFormSettings。旧一括のpreviewManagedFormSettings S2613・runManagedMaterialSettingsBatch A1714は共通登録時に保存もtrue。投稿一覧runPublicationEdits A1110は登録false。登録だけtrueの矛盾は直接呼出用。
+cc0e93025311e9c9	Administration.gs	エラー	assertManagedMaterialSettingsPatch_	1	9dffbb62ff3028f9	訳済	日本語の旧診断。復旧先 common.recovery.POST_EDIT
+3b3ae256c49b0fd1	Administration.gs	エラー	runManagedMaterialSettingsBatch	1	a00e7591c47168a4	内部	runManagedMaterialSettingsBatch。旧資料一括のrunManagedMaterialSettingsBatch S2633はregister-all→registerAllPublishingSettings→apply-batch-material-settings専用。現行publicationPanelに起動ボタンなし。旧呼出時は行処理前のrpc→adminFailureのsetting.failure。
+1153084a5031128f	Administration.gs	エラー	runManagedMaterialSettingsBatch	1	8bf8addd09272d76	内部	runManagedMaterialSettingsBatch。旧資料一括のrunManagedMaterialSettingsBatch S2633はregister-all→registerAllPublishingSettings→apply-batch-material-settings専用。現行publicationPanelに起動ボタンなし。旧呼出時は行処理前のrpc→adminFailureのsetting.failure。
+b9ce081548374e65	Administration.gs	エラー	runManagedFormSettings	1	6858d9c755c55952	訳済	日本語の旧診断。復旧先 common.recovery.PREVIEW_STALE
+e416c2f962d5ed87	Administration.gs	エラー	runManagedFormSettings	1	cf99bbcada445c40	訳済	日本語の旧診断。復旧先 common.recovery.TOPIC_CONFIRM
+23e726984cbd002e	Administration.gs	エラー	unchanged	1	edb5362582a5761c	訳済	日本語の旧診断。復旧先 common.recovery.SETTINGS_EXTERNAL
+3d11d2d43ea2167a	Administration.gs	エラー	identity	1	577b0e05bce187c2	訳済	日本語の旧診断。復旧先 common.recovery.ACCESS_REVIEW
+9a72cf250b806a74	Administration.gs	エラー	assertNoPendingColumns_	1	61fb3657e70b8589	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_RESUME
+c11e76c31b44525c	Administration.gs	エラー	saveCommonColumns_	1	55162aacfc743859	訳済	日本語の旧診断。復旧先 common.recovery.PREVIEW_STALE
+888c3e3f85899398	Administration.gs	エラー	saveCommonColumns_	1	95117bc50be7c728	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_MANUAL
+eccbf2fd2d6b369a	Administration.gs	エラー	saveCommonColumns_	1	489e9342e4a38c1a	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_REFRESH
+f4226d74cf5b780c	Administration.gs	エラー	saveCommonColumns_	1	7f256cba0f06b694	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_NAME
+290e6a28f4a9f629	Administration.gs	エラー	saveCommonColumns_	1	db35a99e9d0a06b2	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_NAME
+cabadf94e137958c	Administration.gs	エラー	saveCommonColumns_	1	3a3d812ae3d004d6	訳済	日本語の旧診断。復旧先 common.recovery.FIELD_SCORE
+e9f30570649a0171	Administration.gs	エラー	saveCommonColumns_	1	b770cf6390e0dfb9	訳済	日本語の旧診断。復旧先 common.recovery.SCALE
+0be1c6b76852b663	Administration.gs	エラー	saveCommonColumns_	1	0bb3ff342d9dfaa8	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_REQUIRED
+5651bd8b45339869	Administration.gs	エラー	saveCommonColumns_	1	ba9dcc4167a093c6	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_RESERVED
+ca6e83ddfc202112	Administration.gs	エラー	resumeCommonColumns	1	97a9035eff5ed2b3	訳済	日本語の旧診断。復旧先 common.recovery.PREVIEW_STALE
+4956e7c9cea095cf	Administration.gs	エラー	finishCommonColumns_	1	5920659f83373c1a	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_REQUIRED
+23816f5de6ba9f38	Administration.gs	エラー	finishCommonColumns_	1	b457f53653c619df	訳済	日本語の旧診断。復旧先 common.recovery.CONFIG_SIZE
+aa7984de441c6f39	Administration.gs	エラー	finishCommonColumns_	1	a36b9a9e3359a82c	訳済	日本語の旧診断。復旧先 common.recovery.RETURN_HISTORY
+00982a05dba4bb70	Administration.gs	エラー	finishCommonColumns_	1	ac9c7f95166319a4	訳済	日本語の旧診断。復旧先 common.recovery.FORM_GATE
+f3620d25969d8b85	Administration.gs	エラー	finishCommonColumns_	1	22f677bf5c1c52ad	訳済	日本語の旧診断。復旧先 common.recovery.UPDATE_GATE
+55ba5f9e2a0b61a2	Administration.gs	エラー	finishCommonColumns_	1	733be458ae15e507	訳済	日本語の旧診断。復旧先 common.recovery.TAB_NAME
+afe5f0305920731f	Administration.gs	エラー	finishCommonColumns_	1	266651c7e49d70b9	訳済	日本語の旧診断。復旧先 common.recovery.RETURN_HEADER
+5f84a1b23e89203d	Administration.gs	エラー	finishCommonColumns_	1	db30f55d95e32798	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_REQUIRED
+a99da88d48ee048e	Administration.gs	エラー	finishCommonColumns_	1	bb297e9b50be7adc	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_REFRESH
+094dd4d66fda8811	Administration.gs	エラー	finishCommonColumns_	1	eb888c26de755b04	訳済	日本語の旧診断。復旧先 common.recovery.RECORD_SIZE
+cb14a177b1c13921	Administration.gs	エラー	finishCommonColumns_	1	1aec0899516c4983	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_REQUIRED
+3b7674a9885adc86	Administration.gs	エラー	finishCommonColumns_	1	b01dfa5bfdc14a66	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_REQUIRED
+6bb8716955fe1486	Administration.gs	エラー	finishCommonColumns_	1	94362f93ff9aaaf2	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_RESUME
+658c5d788b40fe17	Administration.gs	エラー	responseColumnsContext_, previewManagedFormUpdateUnlocked_	2	bc54014c40fb3944	訳済	日本語の旧診断。復旧先 common.recovery.SETTINGS_RESUME
+e329855924a1bcc3	Administration.gs	エラー	responseColumnsContext_	1	bacde6ba9b7093b2	訳済	日本語の旧診断。復旧先 common.recovery.FORM_RESUME
+42a08dff9cf30d1e	Administration.gs	エラー	validateResponseColumns_	1	9dfca98be86e7937	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_REQUIRED
+f6acadd9b5b0495b	Administration.gs	エラー	validateResponseColumns_	1	fd7c28bd705b82b4	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_NAME
+1f00ad4f6e7de94f	Administration.gs	エラー	validateResponseColumns_	1	293380188632cbb3	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_RESERVED
+2eda93eefc897ae3	Administration.gs	エラー	previewResponseColumnsUnlocked_	1	089708cebaac7073	内部	previewResponseColumnsUnlocked_。旧previewResponseColumns・applyResponseColumnsのみ。両HTMLに呼出なし、現行はsaveSetupSections。旧途中データのresumeResponseColumnsはpreviewResponseColumnsUnlocked_を通らない。
+2376e89d024cd278	Administration.gs	エラー	previewResponseColumnsUnlocked_	1	187334c3bca07bc3	内部	previewResponseColumnsUnlocked_。旧previewResponseColumns・applyResponseColumnsのみ。両HTMLに呼出なし、現行はsaveSetupSections。旧途中データのresumeResponseColumnsはpreviewResponseColumnsUnlocked_を通らない。
+ad336f793f346e0b	Administration.gs	エラー	previewResponseColumnsUnlocked_	1	319b885a6a92ff68	内部	previewResponseColumnsUnlocked_。旧previewResponseColumns・applyResponseColumnsのみ。両HTMLに呼出なし、現行はsaveSetupSections。旧途中データのresumeResponseColumnsはpreviewResponseColumnsUnlocked_を通らない。
+45b9df7ccf482c66	Administration.gs	エラー	previewResponseColumnsUnlocked_	1	6e2bc0a367f50713	内部	previewResponseColumnsUnlocked_。旧previewResponseColumns・applyResponseColumnsのみ。両HTMLに呼出なし、現行はsaveSetupSections。旧途中データのresumeResponseColumnsはpreviewResponseColumnsUnlocked_を通らない。
+6c5984a0fe94a5e1	Administration.gs	エラー	previewResponseColumnsUnlocked_	1	294b25bf71432a68	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_RESUME
+7087e61e2fa35822	Administration.gs	エラー	applyResponseColumns	1	80d28fb72a1c2f3b	訳済	日本語の旧診断。復旧先 common.recovery.PREVIEW_STALE
+c2976d8f58c63a05	Administration.gs	エラー	finishResponseColumns_	1	0b9feebc2f0c46b9	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_REQUIRED
+74be7adacffa22d4	Administration.gs	エラー	finishResponseColumns_	1	7436726ff574e9ea	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_RESUME
+fac0200b7c1d8e67	Administration.gs	エラー	managedNameColumns_	1	de026562b029867a	訳済	日本語の旧診断。復旧先 common.recovery.NAME_COLUMNS
+4babf2f7a85f7abb	Administration.gs	エラー	managedNameColumns_	1	e2ae8201478b74be	訳済	日本語の旧診断。復旧先 common.recovery.NAME_COLUMNS
+fa4a4cae4e2b7c50	Administration.gs	エラー	installManagedNameFormula_	1	229cd070e809b5d6	訳済	日本語の旧診断。復旧先 common.recovery.ROSTER_HEADERS
+e6a88f72618761a1	Administration.gs	エラー	installManagedNameFormula_	1	62109711eefa1eb8	訳済	日本語の旧診断。復旧先 common.recovery.NAME_CONTENT
+7ac47c46cc390666	Administration.gs	文字列	installManagedNameFormula_	1	8d272776f5f1beb3	訳済	日本語の旧診断。復旧先 common.recovery.NAME_CONTENT
+4754d7fbae82b719	Administration.gs	エラー	installManagedNameFormula_	1	486c9abefd38f96f	訳済	日本語の旧診断。復旧先 common.recovery.NAME_RESTORE
+b33f7ba403808c97	Administration.gs	エラー	installManagedNameFormula_	1	d9d450378a0fa5be	訳済	日本語の旧診断。復旧先 common.recovery.NAME_FORMULA
+0f1090661621848a	Administration.gs	エラー	refreshManagedNames	1	bfe69facd290f6a4	訳済	日本語の旧診断。復旧先 common.recovery.UPDATE_GATE
+3e8aa7b89e624048	Administration.gs	エラー	captureManagedFormSync_	1	39747b39e62b939c	訳済	日本語の旧診断。復旧先 common.recovery.QUESTION_LINK
+24013d424436bb63	Administration.gs	エラー	captureManagedFormSync_×2	2	93597d1397b3a2e0	訳済	日本語の旧診断。復旧先 common.recovery.QUESTION_LINK
+72ab2b195c4bed74	Administration.gs	エラー	captureManagedFormSync_	1	228a28825d5b9552	訳済	日本語の旧診断。復旧先 common.recovery.PREP_WAIT
+b00610128219c7ea	Administration.gs	エラー	managedItemKind_	1	e36b6fb817e4c9cf	訳済	日本語の旧診断。復旧先 common.recovery.QUESTION_MANUAL
+b2b732554b4df8a1	Administration.gs	エラー	managedUniqueHeaders_	1	da22acb230c9ded7	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_NAME
+2c160dcfd3ece2c8	Administration.gs	エラー	buildManagedFormUpdate_	1	e5fa715ace8bf097	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_REQUIRED
+976562c004f35698	Administration.gs	エラー	buildManagedFormUpdate_	1	58c71fac80c0cb17	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_REQUIRED
+aa1e9790622081fe	Administration.gs	エラー	buildManagedFormUpdate_	1	357b5bfb1bc4e2a3	訳済	日本語の旧診断。復旧先 common.recovery.QUESTION_LINK
+fa3d085dcfcb2043	Administration.gs	エラー	buildManagedFormUpdate_	1	a3297b1d5fcd5389	訳済	日本語の旧診断。復旧先 common.recovery.QUESTION_MANUAL
+ddd2bdbc6b2dbcb9	Administration.gs	エラー	buildManagedFormUpdate_	1	d3ae68bcb6708a9d	訳済	日本語の旧診断。復旧先 common.recovery.QUESTION_LINK
+a8485fc738e343a4	Administration.gs	エラー	buildManagedFormUpdate_	1	618375a48f7a6e62	訳済	日本語の旧診断。復旧先 common.recovery.QUESTION_LINK
+afd96d09f481b9eb	Administration.gs	エラー	buildManagedFormUpdate_	1	dbb7acc72e667b4b	訳済	日本語の旧診断。復旧先 common.recovery.QUESTION_TYPE
+0540ff5f3dad9a24	Administration.gs	エラー	buildManagedFormUpdate_	1	0a0332f828797ab8	訳済	日本語の旧診断。復旧先 common.recovery.QUESTION_MANUAL
+51bfb8def4ab669e	Administration.gs	エラー	buildManagedFormUpdate_×2	2	23b54e68381f4605	訳済	日本語の旧診断。復旧先 common.recovery.QUESTION_LINK
+9035931952a7a526	Administration.gs	エラー	buildManagedFormUpdate_×2	2	26ee1c9771ec994f	訳済	日本語の旧診断。復旧先 common.recovery.QUESTION_BRANCH
+94db6e4a4dcc671a	Administration.gs	エラー	buildManagedFormUpdate_	1	7a3531e9670f706b	訳済	日本語の旧診断。復旧先 common.recovery.QUESTION_LINK
+7ad36a8c6de7621e	Administration.gs	エラー	buildManagedFormUpdate_	1	90b0d3e1d396c66b	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_NAME
+aceb152fa4e7fcfb	Administration.gs	エラー	arrangeManagedFormColumns_	1	d2b8a834eaeffdb9	訳済	日本語の旧診断。復旧先 common.recovery.FORM_RESUME
+e83b4b8cdac559a5	Administration.gs	エラー	arrangeManagedFormColumns_	1	7747a20bafd29a90	訳済	日本語の旧診断。復旧先 common.recovery.FORM_EXTERNAL
+7a43f2202463f5d6	Administration.gs	エラー	arrangeManagedFormColumns_	1	23c80352e38721c5	訳済	日本語の旧診断。復旧先 common.recovery.FORM_EXTERNAL
+7e604f343b5cdd54	Administration.gs	エラー	arrangeManagedFormColumns_	1	51ab5111d1ed2956	訳済	日本語の旧診断。復旧先 common.recovery.FORM_RESUME
+6723383ef9e3f88b	Administration.gs	エラー	assertNoManagedFormUpdate_	1	0d0ce0a3ce395542	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_RESUME
+bd4447c1d0c56483	Administration.gs	エラー	assertNoManagedFormUpdate_	1	f0f699cc77822bcb	訳済	日本語の旧診断。復旧先 common.recovery.FORM_RESUME
+c53a018e78445123	Administration.gs	エラー	managedUpdateContext_	1	f122701a71b44a0b	訳済	日本語の旧診断。復旧先 common.recovery.FORM_GATE
+68d58d3b82c3d58c	Administration.gs	エラー	managedUpdateContext_	1	ef26b5d3a5118f30	訳済	日本語の旧診断。復旧先 common.recovery.TAB_ID
+74dc02fc2f0b878a	Administration.gs	エラー	previewManagedFormUpdateUnlocked_	1	9ced23de1779e35b	訳済	日本語の旧診断。復旧先 common.recovery.COLUMN_RESUME
+51ebef37966fe719	Administration.gs	エラー	previewManagedFormUpdateUnlocked_	1	560372f588b5d332	訳済	日本語の旧診断。復旧先 common.recovery.FORM_RESUME
+3fdf8ccc049c6a30	Administration.gs	エラー	previewManagedFormUpdateUnlocked_	1	fc72b6c6ffc87e22	訳済	日本語の旧診断。復旧先 common.recovery.FORM_PLAN
+621937faa15b161c	Administration.gs	エラー	previewManagedFormUpdateUnlocked_	1	dce75c73f960a991	訳済	日本語の旧診断。復旧先 common.recovery.EMAIL_COLLECTION
+f3ab85511623d8fa	Administration.gs	エラー	previewManagedFormUpdateUnlocked_	1	9c3391522afabdfd	訳済	日本語の旧診断。復旧先 common.recovery.QUIZ_MODE
+488566678d6224b5	Administration.gs	エラー	previewManagedFormUpdateUnlocked_	1	f3927baeeaf038e2	訳済	日本語の旧診断。復旧先 common.recovery.QUIZ_MODE
+e505cd6cb36ba47a	Administration.gs	エラー	previewManagedFormUpdateUnlocked_	1	517491b0c524ae13	訳済	日本語の旧診断。復旧先 common.recovery.QUESTION_MANUAL
+4c3c44ae07b419b1	Administration.gs	エラー	nativeNextChange_	1	5de828eef4455df3	訳済	日本語の旧診断。復旧先 common.recovery.FORM_EXTERNAL
+8c0a04a472c952f2	Administration.gs	エラー	navigation	1	0dd8948124755f46	訳済	日本語の旧診断。復旧先 common.recovery.QUESTION_IMAGE
+3c23c39fc993b8ff	Administration.gs	エラー	navigation	1	8e380e8393fec59f	訳済	日本語の旧診断。復旧先 common.recovery.QUESTION_MANUAL
+25676127425b0536	Administration.gs	エラー	applyNativeFormUpdate_	1	2f9a70311a29a252	訳済	日本語の旧診断。復旧先 common.recovery.FORM_PLAN
+193040ecb052ce0d	Administration.gs	エラー	applyNativeFormUpdate_, resumeManagedFormUpdateUnlocked_	2	4e16378c75b18e0e	訳済	日本語の旧診断。復旧先 common.recovery.FORM_EXTERNAL
+cdda00e9c36191b0	Administration.gs	エラー	applyNativeFormUpdate_	1	e97c4d9ad8853bf3	訳済	日本語の旧診断。復旧先 common.recovery.FORM_EXTERNAL
+160fd3b2aad5d90b	Administration.gs	エラー	applyNativeFormUpdate_	1	93d049b5faca3812	訳済	日本語の旧診断。復旧先 common.recovery.FORM_EXTERNAL
+e9ccbd0b021358c4	Administration.gs	エラー	applyNativeFormUpdate_	1	1099f77fb9c5e31e	訳済	日本語の旧診断。復旧先 common.recovery.FORM_CHUNK
+cd7c18c61353f306	Administration.gs	エラー	runManagedFormUpdate	1	80c6905135d4aa09	訳済	日本語の旧診断。復旧先 common.recovery.PREVIEW_STALE
+cd9e863aa20f8cfa	Administration.gs	エラー	resumeManagedFormUpdateUnlocked_	1	35fdf8155677b441	訳済	日本語の旧診断。復旧先 common.recovery.FORM_RESUME
+bc8bcdcd88d1bc34	Administration.gs	エラー	managedFutureTime_	1	2f7dc1f1c704a405	訳済	日本語の旧診断。復旧先 common.recovery.TIME_FORMAT
+3b5ef8a7f633e7f7	Administration.gs	エラー	managedFutureTime_×2	2	f3dbdad346a17272	訳済	日本語の旧診断。復旧先 common.recovery.TIME_FORMAT
+2e708139833ff21c	Administration.gs	エラー	managedFutureTime_	1	6707cd722c296ecc	訳済	日本語の旧診断。復旧先 common.recovery.TIME_FUTURE
+f0e69859d472a2ac	Administration.gs	エラー	validateIntakeWindow_	1	68b7800cb6d62d95	訳済	日本語の旧診断。復旧先 common.recovery.TIME_ORDER
+525fa4fe3e9d466f	Administration.gs	エラー	validateIntakeWindow_	1	e8e3c0d4f98974ed	訳済	日本語の旧診断。復旧先 common.recovery.TIME_ORDER
+b3d8e80ded780b5c	Administration.gs	エラー	openManagedIntake_	1	2157ac29b70e603e	訳済	日本語の旧診断。復旧先 common.recovery.OPEN_VERIFY
+fbff36353eb60c65	Administration.gs	エラー	setIntakeWindow_	1	168fd2a15b627a1e	訳済	日本語の旧診断。復旧先 common.recovery.CLOSE_VERIFY
+840aa322f925415e	Administration.gs	エラー	saveManagedPublishingSettings	1	f5d61b53c08a5024	訳済	日本語の旧診断。復旧先 common.recovery.FORM_BATCH
+6ecaacd96d8c3d4b	Administration.gs	エラー	saveManagedPublishingSettings	1	74da1eb9f5022ae6	訳済	日本語の旧診断。復旧先 common.recovery.TIME_FORMAT
+ac0a89cd871dfcdf	Administration.gs	エラー	saveManagedPublishingSettings	1	373b7925a8661b0e	訳済	日本語の旧診断。復旧先 common.recovery.PREVIEW_STALE
+e7a167db845a32a0	Administration.gs	エラー	saveManagedPublishingSettings	1	705a8fd9bf18c717	訳済	日本語の旧診断。復旧先 common.recovery.FORM_GATE
+e85745f78b05d034	Administration.gs	エラー	saveManagedPublishingSettings	1	21bba1820e64f3f1	訳済	日本語の旧診断。復旧先 common.recovery.RECORD_SIZE
+1b9ea9b1afe5736d	Administration.gs	エラー	saveManagedPublishingSettings	1	64713919413fc314	訳済	日本語の旧診断。復旧先 common.recovery.AUTOMATION_SAVE
+872000358ba14085	Administration.gs	エラー	applyManagedMaterialState_	1	afa747056c17f23c	訳済	日本語の旧診断。復旧先 common.recovery.POST_CHECK
+2bc99f998245112b	Administration.gs	エラー	applyManagedMaterialState_	1	33164e764cc68b2e	訳済	日本語の旧診断。復旧先 common.recovery.POST_CHECK
+0d7bf15975293d4f	Administration.gs	エラー	previewManagedFormActionUnlocked_	1	d544b21e2324d505	訳済	日本語の旧診断。復旧先 common.recovery.PREVIEW_STALE
+6f3399e1b27c9e73	Administration.gs	エラー	previewManagedFormActionUnlocked_	1	e5d4c3679dc865d6	訳済	日本語の旧診断。復旧先 common.recovery.FORM_GATE
+90741eb3726b9106	Administration.gs	エラー	previewManagedFormActionUnlocked_	1	7e0fea596d792bda	訳済	日本語の旧診断。復旧先 common.recovery.SETTINGS_RESUME
+dc730e14c7b3028f	Administration.gs	エラー	previewManagedFormActionUnlocked_	1	3691fc5cf0f631e9	訳済	日本語の旧診断。復旧先 common.recovery.FORM_RESUME
+6ebe0fa7894f50be	Administration.gs	エラー	previewManagedFormActionUnlocked_	1	78c824c8c45fae81	訳済	日本語の旧診断。復旧先 common.recovery.POST_CHECK
+4365dd124aaa5c64	Administration.gs	エラー	previewManagedFormActionUnlocked_	1	023c41b5fa798d9e	訳済	日本語の旧診断。復旧先 common.recovery.PAST_CLOSE
+2fdc49727b1bae2b	Administration.gs	エラー	previewManagedFormActionUnlocked_	1	88e4b20aa32906bc	訳済	日本語の旧診断。復旧先 common.recovery.FORM_GATE
+d7283c2fb2b7fd32	Administration.gs	エラー	previewManagedFormActionUnlocked_	1	00f4af63d673e46f	訳済	日本語の旧診断。復旧先 common.recovery.ACTION_SELECT
+9fe74cd969d47465	Administration.gs	エラー	previewManagedFormActionUnlocked_	1	872f32161594ae8b	訳済	日本語の旧診断。復旧先 common.recovery.POST_GONE
+129e449e79e5d0ef	Administration.gs	エラー	previewManagedFormActionUnlocked_	1	f0a411307f293c9e	訳済	日本語の旧診断。復旧先 common.recovery.POST_SAVE
+4dd218e9fa100f62	Administration.gs	エラー	previewManagedFormActionUnlocked_	1	f0f84a6ed3ffe17a	訳済	日本語の旧診断。復旧先 common.recovery.FORM_GATE
+9712c7c4a7e45c18	Administration.gs	エラー	previewManagedFormActionUnlocked_	1	3bfdb15c340c4fc2	訳済	日本語の旧診断。復旧先 common.recovery.POST_CHECK
+efbae71bd4033b23	Administration.gs	エラー	previewManagedFormActionUnlocked_	1	653627e8302ab42b	訳済	日本語の旧診断。復旧先 common.recovery.POST_CHECK
+e723b401c5d81280	Administration.gs	エラー	previewManagedFormActionUnlocked_	1	caaef4fd4ee893e5	訳済	日本語の旧診断。復旧先 common.recovery.POST_GONE
+e084fbb40e3cac2d	Administration.gs	エラー	previewManagedFormActionUnlocked_	1	1e76178fdea24e4f	訳済	日本語の旧診断。復旧先 common.recovery.PAST_CLOSE
+0081965d8204d265	Administration.gs	エラー	previewManagedFormActionUnlocked_	1	65dce1be28e0247b	訳済	日本語の旧診断。復旧先 common.recovery.POST_CHECK
+c5f2f963329859a7	Administration.gs	エラー	previewManagedFormActionUnlocked_	1	044f6977910124de	訳済	日本語の旧診断。復旧先 common.recovery.POST_CHECK
+e82a6d567e4740fc	Administration.gs	エラー	previewManagedFormActionUnlocked_	1	6cd57c9e43d984d2	訳済	日本語の旧診断。復旧先 common.recovery.ACTION_SELECT
+4025e85aae863441	Administration.gs	エラー	runManagedFormAction_	1	9e3795d3d44ef0b5	訳済	日本語の旧診断。復旧先 common.recovery.PREVIEW_STALE
+9d4c7361c73c7072	Administration.gs	エラー	runManagedFormAction_, runManagedFormPostingBatch	2	e36bd3bbd8d1fd02	訳済	日本語の旧診断。復旧先 common.recovery.VERIFY_EMAIL
+130211245ed53dd2	Administration.gs	エラー	save	1	7c906f613c57753d	訳済	日本語の旧診断。復旧先 common.recovery.POST_CHECK
+38392c2f9c767e23	Administration.gs	エラー	save	1	2f79695465c9757e	訳済	日本語の旧診断。復旧先 common.recovery.POST_CHECK
+7598325fcd2a068b	Administration.gs	エラー	validateManagedPostingBatch_	1	5018cc6af26de624	内部	validateManagedPostingBatch_。旧previewManagedFormPostingBatch・runManagedFormPostingBatch専用。S2740のpublish-allは現行publicationPanelにボタンなし。旧RPCは行検証前失敗→adminFailure。現行一覧S2366/2398はpublicationBatch_。
+dbfc277eec899015	Administration.gs	文字列	validateManagedPostingBatch_	1	3e6d497ad04b1874	訳済	validateManagedPostingBatch_ previewManagedFormPostingBatch・runManagedFormPostingBatch の件数検査は行別結果を作る前に失敗し rpc の adminFailure が置換。行別失敗の処理は別途 adminResponse。
+bc2bdcc5bfa291a2	Administration.gs	エラー	validateManagedPostingBatch_	1	6ab53950cb058893	内部	validateManagedPostingBatch_。旧previewManagedFormPostingBatch・runManagedFormPostingBatch専用。S2740のpublish-allは現行publicationPanelにボタンなし。旧RPCは行検証前失敗→adminFailure。現行一覧S2366/2398はpublicationBatch_。
+328572be0662b3ff	Administration.gs	エラー	validateManagedPostingBatch_	1	74b1ffac596d46e9	内部	validateManagedPostingBatch_。旧previewManagedFormPostingBatch・runManagedFormPostingBatch専用。S2740のpublish-allは現行publicationPanelにボタンなし。旧RPCは行検証前失敗→adminFailure。現行一覧S2366/2398はpublicationBatch_。
+d2e7d47f1c06f610	Administration.gs	エラー	reconcileManagedPost	1	20e09ceeb853e620	訳済	日本語の旧診断。復旧先 common.recovery.POST_CHECK
+a0e47e68377a620c	Administration.gs	エラー	reconcileManagedPost	1	50a425b9afa8a933	訳済	日本語の旧診断。復旧先 common.recovery.POST_DELETE
+4e55ca24f05861c2	Administration.gs	エラー	recordManagedAnnouncement_	1	17c878f809b85267	訳済	日本語の旧診断。復旧先 common.recovery.POST_CHECK
+bf92c790bdbcd734	Administration.gs	エラー	createAppHtmlOutput_	1	059a6cf9cc96c9c6	訳済	日本語の旧診断。復旧先 common.recovery.APP_FILES
+322880a57d2e6e09	Administration.gs	動的HTML	createAppHtmlOutput_	1	02c4e3b544f438aa	訳済	createAppHtmlOutput_ doGet のテンプレート画面ナビ。createAppHtmlOutput_ が data-copy と辞書・表示スクリプトを注入、DOMContentLoaded の購読直後に paint が common.adminLink・gradingLink を反映。初回描画前の見え方は未実測。
+6a32d63cf4292a42	Administration.gs	動的HTML	createAppHtmlOutput_	1	69e389f86f619a87	訳済	createAppHtmlOutput_ doGet のテンプレート画面ナビ。createAppHtmlOutput_ が data-copy と辞書・表示スクリプトを注入、DOMContentLoaded の購読直後に paint が common.adminLink・gradingLink を反映。初回描画前の見え方は未実測。
+40b22a42dfc68c62	Administration.gs	エラー	createAppHtmlOutput_	1	947df0c87ca12fdc	訳済	日本語の旧診断。復旧先 common.recovery.APP_FILES
+306196c4e920784d	Administration.gs	エラー	createWebOperation_	1	199141a4bc301e2c	訳済	日本語の旧診断。復旧先 common.recovery.BOOK_SEPARATE
+6759685da9e6215a	Administration.gs	エラー	createWebOperation_	1	722a75d002af5003	訳済	日本語の旧診断。復旧先 common.recovery.BOOK_NAME
+62cda4dfe9fb0ae3	Administration.gs	エラー	createWebOperation_	1	f275cc1b34e8f819	訳済	日本語の旧診断。復旧先 common.recovery.BOOK_CREATE
+aa336ebf5ac11fe9	Administration.gs	エラー	previewNextOperationUnlocked_	1	ab25987119fb3765	訳済	日本語の旧診断。復旧先 common.recovery.BOOK_SEPARATE
+518ae040c4f85a2c	Administration.gs	エラー	previewNextOperationUnlocked_	1	da8cb8e2e342af99	訳済	日本語の旧診断。復旧先 common.recovery.BOOK_NAME
+a821ab2b743c20b0	Administration.gs	エラー	createNextOperation	1	4226840b2b98ef54	訳済	日本語の旧診断。復旧先 common.recovery.PREVIEW_STALE
+61f2d4ea8865248f	Administration.gs	エラー	createNextOperation	1	36a0e94d18ccca45	訳済	日本語の旧診断。復旧先 common.recovery.BOOK_COPY
+5f50b5aacb9ec518	Administration.gs	エラー	createNextOperation	1	bd99a3ac81f1ce07	訳済	日本語の旧診断。復旧先 common.recovery.BOOK_COPY
+d747f2d590c01746	Administration.gs	エラー	createNextOperation	1	016c6e4ced2ac300	訳済	日本語の旧診断。復旧先 common.recovery.BOOK_COPY
+e2f63fd5b8520238	Administration.gs	エラー	createNextOperation	1	d691cf891ba4098f	訳済	日本語の旧診断。復旧先 common.recovery.BOOK_COPY
+b43cb9df2732cc08	Administration.gs	エラー	createNextOperation	1	f9f752826c4d781e	訳済	日本語の旧診断。復旧先 common.recovery.BOOK_COPY
+7271ccb5d39484a4	Administration.gs	エラー	createNextOperation	1	0e70f8a988c9cb80	訳済	createNextOperation。次期複製createNextOperation→adminFailure S636で定型の先頭＋Googleスプレッドシート編集URLを抽出、setting.verifyCopyとURLのみ。S2840でリンク化。A3232はA3242で包む。正規ID・通常のGAS例外接頭辞で日英対応。抽出失敗は汎用案内。
+d0261dcb6fcdbb7d	Administration.gs	エラー	createNextOperation	1	299baeeffeb2d8c1	訳済	日本語の旧診断。復旧先 common.recovery.BOOK_COPY
+ad42a63341ace44b	Administration.gs	文字列	getAdminConsoleDataUnlocked_	1	a4a74c8b52ea2cf8	訳済	getAdminConsoleDataUnlocked_ getAdminConsoleDataUnlocked_ の復旧用 warnings。render は recoveryRequired または configParseError のとき英語で setting.recoveryWarning を使用、詳細の原文は日本語時のみ。
+045f7110dbd7f1cb	Administration.gs	文字列	getAdminConsoleDataUnlocked_	1	332ab82e7062580d	内部	getAdminConsoleDataUnlocked_ getAdminConsoleDataUnlocked_ が validateAppConfig_ 用の一時コピーに仮本文を設定し fieldsReady だけ取得。保存値・プレビュー・返却本文には使わない。
+2b122699b383f61c	Administration.gs	文字列	getAdminConsoleDataUnlocked_	1	088aadb0f8e59767	訳済	getAdminConsoleDataUnlocked_ getAdminConsoleDataUnlocked_ の復旧用 warnings。render は recoveryRequired または configParseError のとき英語で setting.recoveryWarning を使用、詳細の原文は日本語時のみ。
+ad32924540fa0ee5	Administration.gs	文字列	getAdminConsoleDataUnlocked_, buildAdminHealth_, diagnoseSetup	3	e3452f73f7394115	内部	getAdminConsoleDataUnlocked_・buildAdminHealth_・diagnoseSetup deliveryHeaderMap_ による旧評価・送信の状態列参照。管理画面の件数・buildAdminHealth_ のコード・diagnoseSetup の処理可否に用いる内部キー。
+c8a238dd5403ff1e	Administration.gs	文字列	getAdminConsoleDataUnlocked_×2, buildAdminHealth_, diagnoseSetup	4	89ba6be22dd2e80a	内部	getAdminConsoleDataUnlocked_・buildAdminHealth_・diagnoseSetup deliveryHeaderMap_ による旧評価・送信の状態列参照。管理画面の件数・buildAdminHealth_ のコード・diagnoseSetup の処理可否に用いる内部キー。
+4ee12536b04ab6ce	Administration.gs	画面	getAdminConsoleDataUnlocked_	1	849faca24ceeb528	訳済	getAdminConsoleDataUnlocked_ 管理画面 render と automationRequirements は steps の訳や getStudents・linkClasses を使用。assertAdminReadyForAutomation_ の未完了タイトルは configureAutomation 失敗時 adminFailure が置換、automation 自体は一覧の対象外。
+7e0d8a8963eeaf49	Administration.gs	文字列	getAdminConsoleDataUnlocked_	1	00e2951b9ef07b37	訳済	getAdminConsoleDataUnlocked_ prepare の状態から progressText が英語の sheetsReady・sheetsFirst を選ぶ。render は英語時にサーバーの detail を使わない。
+b08b4f21053dbba5	Administration.gs	文字列	getAdminConsoleDataUnlocked_	1	b15fd5cdb2956243	訳済	getAdminConsoleDataUnlocked_ prepare の状態から progressText が英語の sheetsReady・sheetsFirst を選ぶ。render は英語時にサーバーの detail を使わない。
+b8c8173a0ba3c4a6	Administration.gs	画面	getAdminConsoleDataUnlocked_	1	f9a530db9ba44879	訳済	getAdminConsoleDataUnlocked_ 管理画面 render と automationRequirements は steps の訳や getStudents・linkClasses を使用。assertAdminReadyForAutomation_ の未完了タイトルは configureAutomation 失敗時 adminFailure が置換、automation 自体は一覧の対象外。
+6a43c38612c0366f	Administration.gs	文字列	getAdminConsoleDataUnlocked_	1	7dc7747e49c25ae4	訳済	getAdminConsoleDataUnlocked_ visibleProgress は classes と students の状態をまとめて detail を空にする。renderStep がクラス数と同期対象の操作を ui で表示。
+e8bae553aca41cbc	Administration.gs	文字列	getAdminConsoleDataUnlocked_	1	29d0b9b632016751	訳済	getAdminConsoleDataUnlocked_ visibleProgress は classes と students の状態をまとめて detail を空にする。renderStep がクラス数と同期対象の操作を ui で表示。
+c0181288eaa79801	Administration.gs	画面	getAdminConsoleDataUnlocked_	1	3e7d1e468422d357	訳済	getAdminConsoleDataUnlocked_ 管理画面 render と automationRequirements は steps の訳や getStudents・linkClasses を使用。assertAdminReadyForAutomation_ の未完了タイトルは configureAutomation 失敗時 adminFailure が置換、automation 自体は一覧の対象外。
+aa2b6354c5107d98	Administration.gs	文字列	getAdminConsoleDataUnlocked_	1	ed9acc9a8ed9c107	訳済	getAdminConsoleDataUnlocked_ renderStep の名簿取得案内。progressText が students の状態と件数から rosterReady・rosterFirst を選ぶ。
+f2ac23f8ddfb61d4	Administration.gs	文字列	getAdminConsoleDataUnlocked_	1	388ed26308bd4d0a	訳済	getAdminConsoleDataUnlocked_ renderStep の名簿取得案内。progressText が students の状態と件数から rosterReady・rosterFirst を選ぶ。
+fac56ce4d598cdd3	Administration.gs	画面	getAdminConsoleDataUnlocked_	1	ee207de18aab2370	訳済	getAdminConsoleDataUnlocked_ 管理画面 render と automationRequirements は steps の訳や getStudents・linkClasses を使用。assertAdminReadyForAutomation_ の未完了タイトルは configureAutomation 失敗時 adminFailure が置換、automation 自体は一覧の対象外。
+0b6aed2beeeb2690	Administration.gs	文字列	getAdminConsoleDataUnlocked_	1	144e31247fa325e6	訳済	getAdminConsoleDataUnlocked_ renderStep の回答先案内。progressText が sources の状態から connected・connect を選ぶ。
+dbe409764a54dcb9	Administration.gs	文字列	getAdminConsoleDataUnlocked_	1	eabc97dccf31ae65	訳済	getAdminConsoleDataUnlocked_ renderStep の回答先案内。progressText が sources の状態から connected・connect を選ぶ。
+57f8b1220a713bf9	Administration.gs	画面	getAdminConsoleDataUnlocked_	1	f9edf75b360d34fa	訳済	getAdminConsoleDataUnlocked_ 管理画面 render と automationRequirements は steps の訳や getStudents・linkClasses を使用。assertAdminReadyForAutomation_ の未完了タイトルは configureAutomation 失敗時 adminFailure が置換、automation 自体は一覧の対象外。
+8f5d72017ef792f7	Administration.gs	文字列	getAdminConsoleDataUnlocked_	1	1eea1f388a53c743	訳済	getAdminConsoleDataUnlocked_ progressText は mapping の状態と件数から mapped・mapFirst を表示。visibleProgress がフォームに渡す注意詳細も英語では forms の checkForms になる。
+2e55b31425d6db12	Administration.gs	文字列	getAdminConsoleDataUnlocked_	1	27b6624ad12b0ad7	訳済	getAdminConsoleDataUnlocked_ progressText は mapping の状態と件数から mapped・mapFirst を表示。visibleProgress がフォームに渡す注意詳細も英語では forms の checkForms になる。
+28203fddd083dc4c	Administration.gs	文字列	getAdminConsoleDataUnlocked_	1	d31acac5c635e711	訳済	getAdminConsoleDataUnlocked_ progressText は mapping の状態と件数から mapped・mapFirst を表示。visibleProgress がフォームに渡す注意詳細も英語では forms の checkForms になる。
+23419af4c2277718	Administration.gs	文字列	getAdminConsoleDataUnlocked_	1	0ef09f59c3634ea4	訳済	getAdminConsoleDataUnlocked_ progressText は mapping の状態と件数から mapped・mapFirst を表示。visibleProgress がフォームに渡す注意詳細も英語では forms の checkForms になる。
+b56cb4626d7d5a90	Administration.gs	画面	getAdminConsoleDataUnlocked_	1	84a0cec58c6977b2	訳済	getAdminConsoleDataUnlocked_ 管理画面 render と automationRequirements は steps の訳や getStudents・linkClasses を使用。assertAdminReadyForAutomation_ の未完了タイトルは configureAutomation 失敗時 adminFailure が置換、automation 自体は一覧の対象外。
+0919f7ed6cfa8307	Administration.gs	文字列	getAdminConsoleDataUnlocked_	1	15a4df4d2c6527bc	訳済	getAdminConsoleDataUnlocked_ progressText は fields を columnsPurpose に置換。列設定が未完了のとき detail を返す分岐も、render が先に visibleProgress で resumeColumnSetup に差し替えている。
+1d2b7869e6dff6e8	Administration.gs	文字列	getAdminConsoleDataUnlocked_	1	fa7b34ffc00c9a0a	訳済	getAdminConsoleDataUnlocked_ progressText は fields を columnsPurpose に置換。列設定が未完了のとき detail を返す分岐も、render が先に visibleProgress で resumeColumnSetup に差し替えている。
+26c6a42a2b6fbac2	Administration.gs	画面	getAdminConsoleDataUnlocked_	1	f48222c4a9916c12	訳済	getAdminConsoleDataUnlocked_ 管理画面 render と automationRequirements は steps の訳や getStudents・linkClasses を使用。assertAdminReadyForAutomation_ の未完了タイトルは configureAutomation 失敗時 adminFailure が置換、automation 自体は一覧の対象外。
+2630ed31c521819c	Administration.gs	文字列	getAdminConsoleDataUnlocked_	1	b18dfd1d1f4f06b2	訳済	getAdminConsoleDataUnlocked_ progressText は template の状態から previewReady・unknownToken・write を選択し、英語の管理画面に detail 原文を出さない。
+6970fa0034e15db0	Administration.gs	文字列	getAdminConsoleDataUnlocked_	1	9944fb870ab96389	訳済	getAdminConsoleDataUnlocked_ progressText は template の状態から previewReady・unknownToken・write を選択し、英語の管理画面に detail 原文を出さない。
+c2f1808f3973b657	Administration.gs	画面	getAdminConsoleDataUnlocked_	1	943def9ece785001	訳済	getAdminConsoleDataUnlocked_ 管理画面 render と automationRequirements は steps の訳や getStudents・linkClasses を使用。assertAdminReadyForAutomation_ の未完了タイトルは configureAutomation 失敗時 adminFailure が置換、automation 自体は一覧の対象外。
+6dbc11eca1e38f87	Administration.gs	文字列	getAdminConsoleDataUnlocked_	1	a821452ef4652280	訳済	getAdminConsoleDataUnlocked_ progressText は automation の状態から running・start を表示。実際の稼働情報は renderAutomation が別に描画。
+5390c2ba3780a693	Administration.gs	文字列	getAdminConsoleDataUnlocked_	1	d8703895505feda1	訳済	getAdminConsoleDataUnlocked_ progressText は automation の状態から running・start を表示。実際の稼働情報は renderAutomation が別に描画。
+0f6e8d7c66c3b4b3	Administration.gs	文字列	getAdminConsoleDataUnlocked_	1	ff46eb762d196f38	訳済	getAdminConsoleDataUnlocked_ progressText は fields を columnsPurpose に置換。列設定が未完了のとき detail を返す分岐も、render が先に visibleProgress で resumeColumnSetup に差し替えている。
+949db127a43a3eab	Administration.gs	文字列	getAdminConsoleDataUnlocked_	1	7308f005dd8ab797	訳済	getAdminConsoleDataUnlocked_ getAdminConsoleDataUnlocked_ の進捗タイトル。管理画面 render は steps の訳を使用。assertAdminReadyForAutomation_ が未完了タイトルを連結した失敗も rpc の adminFailure で置換。
+2de1bcd2d8b7616b	Administration.gs	文字列	getAdminConsoleDataUnlocked_	1	c11123ceb353334c	訳済	getAdminConsoleDataUnlocked_ getAdminConsoleDataUnlocked_ の進捗タイトル。管理画面 render は steps の訳を使用。assertAdminReadyForAutomation_ が未完了タイトルを連結した失敗も rpc の adminFailure で置換。
+b6ded5666ffe3130	Administration.gs	文字列	getAdminConsoleDataUnlocked_	1	220166d7b9cd43c3	訳済	getAdminConsoleDataUnlocked_ 管理履歴の取得失敗時に設定される forms・publish の detail。visibleProgress と progressText がフォーム注意文を訳し、render は投稿画面で進捗文を非表示にする。
+0a1fca098e2b247b	Administration.gs	文字列	getAdminConsoleDataUnlocked_	1	32acf6ba05914cb9	訳済	getAdminConsoleDataUnlocked_ getAdminConsoleDataUnlocked_ の復旧用 warnings。render は recoveryRequired または configParseError のとき英語で setting.recoveryWarning を使用、詳細の原文は日本語時のみ。
+a0e38a1de51431f9	Administration.gs	文字列	buildAdminHealth_	1	2076cb79056d5675	訳済	buildAdminHealth_ renderHealth の CONFIG_RECOVERY は healthText が restore・compare を選び、対処は restoreGuide。復旧時の上部警告も render が英語で置換。
+e45b272571b0a0b5	Administration.gs	文字列	buildAdminHealth_	1	8c8f9c9b8d73936a	訳済	buildAdminHealth_ renderHealth の CONFIG_RECOVERY は healthText が restore・compare を選び、対処は restoreGuide。復旧時の上部警告も render が英語で置換。
+9bb42a9ab3ab38be	Administration.gs	文字列	buildAdminHealth_	1	d38d6f392165c276	訳済	buildAdminHealth_ renderHealth の SEND_REVIEW は healthText が reviewPosts・noRetry・reviewAction に置換。返却確認の手順は英語キーから表示。
+4a4ab7653ddb41d5	Administration.gs	文字列	buildAdminHealth_	1	71839f85185162c7	訳済	buildAdminHealth_ renderHealth の SEND_REVIEW は healthText が reviewPosts・noRetry・reviewAction に置換。返却確認の手順は英語キーから表示。
+de38a425c5e730f5	Administration.gs	文字列	buildAdminHealth_	1	61965f5563d22e77	訳済	buildAdminHealth_ renderHealth の SEND_REVIEW は healthText が reviewPosts・noRetry・reviewAction に置換。返却確認の手順は英語キーから表示。
+4468db6a2567c678	Administration.gs	文字列	buildAdminHealth_	1	4715cbe0648f9b69	訳済	buildAdminHealth_ renderHealth の SEND_ERROR は healthText が postingFailed・postingCause を選択。action は failureInstructions が訳文と実ブックのタブ名・列・状態値を組み合わせる。
+b11372b00b5b4bdb	Administration.gs	文字列	buildAdminHealth_	1	d3b242ebc2274ec1	訳済	buildAdminHealth_ renderHealth の SEND_ERROR は healthText が postingFailed・postingCause を選択。action は failureInstructions が訳文と実ブックのタブ名・列・状態値を組み合わせる。
+36980f1fa009d43b	Administration.gs	文字列	buildAdminHealth_	1	f2787faf27d88515	訳済	buildAdminHealth_ renderHealth の SEND_ERROR は healthText が postingFailed・postingCause を選択。action は failureInstructions が訳文と実ブックのタブ名・列・状態値を組み合わせる。
+39246d968c2569de	Administration.gs	文字列	buildAdminHealth_	1	8817bce06eee7c4a	訳済	buildAdminHealth_ renderHealth の PREPARE_ERROR は healthText が legacyError・checkLegacy・repairLegacy に置換。英語では旧評価移行の案内を短縮。
+61a8e8d9e16ab171	Administration.gs	文字列	buildAdminHealth_	1	0ce7c37b888f3cc0	訳済	buildAdminHealth_ renderHealth の PREPARE_ERROR は healthText が legacyError・checkLegacy・repairLegacy に置換。英語では旧評価移行の案内を短縮。
+316215acce62654a	Administration.gs	文字列	buildAdminHealth_	1	d28fccf1e51c6e72	訳済	buildAdminHealth_ renderHealth の PREPARE_ERROR は healthText が legacyError・checkLegacy・repairLegacy に置換。英語では旧評価移行の案内を短縮。
+ee671edcdf2a8aa6	Administration.gs	文字列	buildAdminHealth_	1	7ece594c20f77e9e	訳済	buildAdminHealth_ buildAdminHealth_ が FORM_UPDATE_ERROR を history に分離。renderHealth は healthText の writeback・repairWrite と件数を表示し、履歴詳細原文は使わない。
+f295891f808df539	Administration.gs	文字列	buildAdminHealth_	1	ae7047a992be2ccd	訳済	buildAdminHealth_ buildAdminHealth_ が FORM_UPDATE_ERROR を history に分離。renderHealth は healthText の writeback・repairWrite と件数を表示し、履歴詳細原文は使わない。
+fc4d3d41d741db8d	Administration.gs	文字列	buildAdminHealth_	1	230014f54ae3206b	訳済	buildAdminHealth_ buildAdminHealth_ が FORM_UPDATE_ERROR を history に分離。renderHealth は healthText の writeback・repairWrite と件数を表示し、履歴詳細原文は使わない。
+b154820153b50895	Administration.gs	文字列	buildAdminHealth_	1	b2919154d01aeb5a	訳済	buildAdminHealth_ ERROR_LOG は history に分離。renderHealth が healthText の pastErrors・compareRows と件数を表示。過去の件数に関する詳細原文は描画しない。
+4a2c0e574d3ac04f	Administration.gs	文字列	buildAdminHealth_	1	65d7fcb190e80af8	訳済	buildAdminHealth_ ERROR_LOG は history に分離。renderHealth が healthText の pastErrors・compareRows と件数を表示。過去の件数に関する詳細原文は描画しない。
+629de0cd7cc43e0d	Administration.gs	文字列	buildAdminHealth_	1	4ff8bb6d3867d6e2	訳済	buildAdminHealth_ ERROR_LOG は history に分離。renderHealth が healthText の pastErrors・compareRows と件数を表示。過去の件数に関する詳細原文は描画しない。
+dd976d430f238ee3	Administration.gs	エラー	buildAdminHealth_	1	a7358ac239d9b6c6	訳済	buildAdminHealth_。管理buildAdminHealth_内A3454で捕捉、AUTOMATION_HISTORY項目に変換。healthText S706はsetting.runMissing/checkApps。元の例外本文は返さない。
+45f02c7a754e0e09	Administration.gs	文字列	buildAdminHealth_	1	27ddded4bc549059	訳済	buildAdminHealth_ REMINDER は healthText が checkReminders・confirmReminder と reminderNotice を使用。renderReturnOverview でも英語は reminderNotice に置換。
+8b0a823052831330	Administration.gs	文字列	buildAdminHealth_	1	f12d4981ca0e4db4	訳済	buildAdminHealth_ REMINDER は healthText が checkReminders・confirmReminder と reminderNotice を使用。renderReturnOverview でも英語は reminderNotice に置換。
+4fe2338f29e9f7c9	Administration.gs	文字列	buildAdminHealth_	1	0b01f57d1d3c1753	訳済	buildAdminHealth_ AUTOMATION_RESULT は healthText で lastRun・runIssue・checkLogs に置換。実行ごとの説明は renderLastRuns → runMessage で別に処理する。
+14398ccf7ea736ea	Administration.gs	文字列	buildAdminHealth_	1	1a93ca0c7eb706b7	訳済	buildAdminHealth_ AUTOMATION_RESULT は healthText で lastRun・runIssue・checkLogs に置換。実行ごとの説明は renderLastRuns → runMessage で別に処理する。
+a506c883beaee62a	Administration.gs	文字列	buildAdminHealth_	1	89b902f513dc4da9	訳済	buildAdminHealth_ AUTOMATION_RESULT は healthText で lastRun・runIssue・checkLogs に置換。実行ごとの説明は renderLastRuns → runMessage で別に処理する。
+6687bbd0288c71a3	Administration.gs	文字列	buildAdminHealth_	1	303f81b2dd84caa8	訳済	buildAdminHealth_ 履歴読取不能の AUTOMATION_HISTORY は healthText が runMissing と checkApps を表示。英語の詳細は空で日本語を再利用しない。
+8676061bee69c3ba	Administration.gs	文字列	buildAdminHealth_	1	d40d39ca08529d7b	訳済	buildAdminHealth_ 履歴読取不能の AUTOMATION_HISTORY は healthText が runMissing と checkApps を表示。英語の詳細は空で日本語を再利用しない。
+1817a61c533e940f	Administration.gs	文字列	buildAdminHealth_	1	05a06b85957d83bb	訳済	buildAdminHealth_ 履歴読取不能の AUTOMATION_HISTORY は healthText が runMissing と checkApps を表示。英語の詳細は空で日本語を再利用しない。
+c06fae919f9ecac2	Administration.gs	エラー	diagnoseSetup	1	202e9842468179ab	訳済	diagnoseSetup。管理runDiagnostics→diagnoseSetupの設定版照合。rpc S811。管理RPCではadminFailure→legacyFailureCode推定STALE→setting.stale。状態の更新と再確認を案内。
+389968f6d012bdec	Administration.gs	文字列	diagnoseSetup×2	2	2f188a1e4da1bc00	内部	diagnoseSetup diagnoseSetup で名簿と送信行を sheetHeaderMap_・deliveryHeaderMap_ で参照する列キー。個別の診断や本文にはクラスの実値が渡る。
+b81b6de7b2757c1e	Administration.gs	文字列	diagnoseSetup×3	3	d91520e1bf5832f3	内部	diagnoseSetup diagnoseSetup 内で対応表の照合、rowItem の元回答情報取得、makeResponseKey_ による投稿済み判定に使う列キー。診断見出しは text_ から取得。
+df8a14b766013b9d	Administration.gs	文字列	diagnoseSetup×3	3	c43e59818d2447ec	内部	diagnoseSetup diagnoseSetup 内で対応表の照合、rowItem の元回答情報取得、makeResponseKey_ による投稿済み判定に使う列キー。診断見出しは text_ から取得。
+d64a28c155659649	Administration.gs	文字列	diagnoseSetup×2	2	1f9b6ac2dd272a3b	内部	diagnoseSetup diagnoseSetup 内で対応表の照合、rowItem の元回答情報取得、makeResponseKey_ による投稿済み判定に使う列キー。診断見出しは text_ から取得。
+7f7773f1b01aa78f	Administration.gs	エラー	assertAdminReadyForAutomation_	1	60ad5938023cb3f9	訳済	日本語の旧診断。復旧先 common.recovery.AUTOMATION_READY
+d2c7437cf9eff745	Administration.gs	文字列	assertAdminReadyForAutomation_	1	02ebc526d50b4ef7	訳済	assertAdminReadyForAutomation_ configureAutomation が開始前に復旧要否・未完了手順を検査。例外は configureSchedule の rpc → adminFailure で置換、通常の開始条件表示は automationRequirements。
+a2f343c679c5dbea	Administration.gs	文字列	assertAdminReadyForAutomation_	1	416381a42d927d08	訳済	assertAdminReadyForAutomation_ configureAutomation が開始前に復旧要否・未完了手順を検査。例外は configureSchedule の rpc → adminFailure で置換、通常の開始条件表示は automationRequirements。
+3fab6fa8ef0f751e	Administration.gs	エラー	openAdminSheet	1	da5b7d098e335adb	訳済	openAdminSheet。管理command S1492→openAdminSheet。旧openClassesSheet・openStudentsSheet・openMappingSheetは定数で呼出。管理RPCではadminFailure→setting.failure（既定）。未知の操作を拒否し状態更新を案内。
+fc0cb58ab5221e26	Administration.gs	エラー	openAdminSheet	1	b2e8f3b2c3aea8ce	訳済	日本語の旧診断。復旧先 common.recovery.SHEET_MISSING
+31e36a2b1619062b	Administration.gs	エラー	runAdminAction	1	2dc418a4c42606a2	訳済	日本語の旧診断。復旧先 common.recovery.ACTION_SELECT
+ac62a7b56258574d	Administration.gs	エラー	runAdminAction	1	e6b583457c4a521e	訳済	日本語の旧診断。復旧先 common.recovery.ACTION_CONFIRM
+fe751d6801e58767	Administration.gs	文字列	runAdminAction	1	2977fe9ce42bd65a	内部	runAdminAction runAdminAction の sortClasses が sortRosterSheet_ に渡す識別子。実タブは schema.names、メッセージは setting.classesSorted。
+797e182b6abaa2d3	Administration.gs	エラー	buildSettingsProfile_	1	40691be5068c7b05	訳済	日本語の旧診断。復旧先 common.recovery.TEMPLATE_URL
+b34555898f1e818b	Administration.gs	エラー	requireConfigurationKind_	1	2af5752d472d3015	内部	requireConfigurationKind_。現行exportConfigurationFile・inspectConfigurationFile・applyConfigurationFileの種別選択は許可リストまたはdetectConfigurationKind_経由。requireConfigurationKind_の未知種別は旧版や直接入力向け。管理の仮想失敗はadminFailureのIMPORT、採点はscoringError_。
+3da42e222d6bc697	Administration.gs	エラー	detectConfigurationKind_	1	04b68c4a828a729a	訳済	detectConfigurationKind_。管理inspectFile S1449で自動判定前に1MiBを案内。inspectConfigurationFile(auto)→detectConfigurationKind_のRPC失敗時はadminFailure→legacyFailureCode推定IMPORT→setting.importFailed。
+6f62fe1f0cee3c7d	Administration.gs	エラー	detectConfigurationKind_, parseConfigurationFile_	2	83b4f97af26971e5	訳済	日本語の旧診断。復旧先 common.recovery.IMPORT_FILE
+af554169f6ed5cd3	Administration.gs	文字列	detectConfigurationKind_, parseConfigurationFile_, parseSettingsProfile_×2	4	70a150a0ec105856	訳済	detectConfigurationKind_・parseConfigurationFile_・parseSettingsProfile_ inspectConfigurationFile・applyConfigurationFile で形式・容量・キーを検査する例外のラベル。管理画面 rpc は adminFailure、採点画面は scoringError_ が置換。旧 inspectSettingsProfile・applySettingsProfile の直接呼出しは別。
+f8193279768d23dc	Administration.gs	文字列	detectConfigurationKind_	1	aacb708dd1349a8d	訳済	detectConfigurationKind_ inspectConfigurationFile の auto 判定で未対応種別のときに throw。rpc の adminFailure・採点側 scoringError_ が検査失敗を置換し確認サマリーには入らない。
+5e23d971e2e39b26	Administration.gs	エラー	exportConfigurationFile	1	157f1bdb9f8b6025	訳済	日本語の旧診断。復旧先 common.recovery.EXPORT_SIZE
+23a570ad812bd750	Administration.gs	文字列	parseConfigurationScoring_×2	2	0deb64536efeb9cc	訳済	parseConfigurationScoring_ inspectConfigurationFile・applyConfigurationFile で形式・容量・キーを検査する例外のラベル。管理画面 rpc は adminFailure、採点画面は scoringError_ が置換。旧 inspectSettingsProfile・applySettingsProfile の直接呼出しは別。
+ae8ed274ca2abc31	Administration.gs	文字列	parseConfigurationTemplates_×2	2	d81f3ab5694fe25b	訳済	parseConfigurationTemplates_ inspectConfigurationFile・applyConfigurationFile で形式・容量・キーを検査する例外のラベル。管理画面 rpc は adminFailure、採点画面は scoringError_ が置換。旧 inspectSettingsProfile・applySettingsProfile の直接呼出しは別。
+40d570aa16ab41ee	Administration.gs	文字列	parseConfigurationFile_	1	6b994f21e7667efc	訳済	parseConfigurationFile_ inspectConfigurationFile・applyConfigurationFile で形式・容量・キーを検査する例外のラベル。管理画面 rpc は adminFailure、採点画面は scoringError_ が置換。旧 inspectSettingsProfile・applySettingsProfile の直接呼出しは別。
+5db021c584f71b82	Administration.gs	文字列	parseConfigurationFile_	1	3f7c24ba0571420e	訳済	parseConfigurationFile_ inspectConfigurationFile・applyConfigurationFile で形式・容量・キーを検査する例外のラベル。管理画面 rpc は adminFailure、採点画面は scoringError_ が置換。旧 inspectSettingsProfile・applySettingsProfile の直接呼出しは別。
+9dfc81290a352972	Administration.gs	文字列	parseConfigurationFile_	1	e042667912e17406	訳済	parseConfigurationFile_ inspectConfigurationFile・applyConfigurationFile で形式・容量・キーを検査する例外のラベル。管理画面 rpc は adminFailure、採点画面は scoringError_ が置換。旧 inspectSettingsProfile・applySettingsProfile の直接呼出しは別。
+cae80611fe1dad10	Administration.gs	エラー	parseConfigurationFile_	1	e5149e21e4b6565b	訳済	日本語の旧診断。復旧先 common.recovery.IMPORT_VERSION
+caec117fcd05c380	Administration.gs	エラー	parseConfigurationFile_	1	5c0a8decdda0f72e	訳済	日本語の旧診断。復旧先 common.recovery.IMPORT_TEMPLATE
+e8cb23c8f6ec4f37	Administration.gs	エラー	applyConfigurationFile	1	a9b9a65f3487d7d8	訳済	日本語の旧診断。復旧先 common.recovery.IMPORT_STALE
+d027c796ef5dbe53	Administration.gs	エラー	applyConfigurationFile, applySettingsProfile	2	8120e12566d7c4a1	訳済	日本語の旧診断。復旧先 common.recovery.OWNER
+5528bcf6635815e5	Administration.gs	エラー	applyConfigurationFile, applySettingsProfile	2	4852347e3876030d	訳済	日本語の旧診断。復旧先 common.recovery.IMPORT_STOP
+9b56a9fe20820033	Administration.gs	エラー	applyConfigurationFile	1	d24539f3eb3e60cb	訳済	日本語の旧診断。復旧先 common.recovery.CONFIG_SIZE
+cb885c83ad3f9d7d	Administration.gs	エラー	applyConfigurationFile	1	95c1e00e24344f78	訳済	日本語の旧診断。復旧先 common.recovery.RULE_SYNTAX
+3501f60351e4f1ac	Administration.gs	エラー	applyConfigurationFile, applySettingsProfile	2	8f747ac3eb2c3816	訳済	日本語の旧診断。復旧先 common.recovery.CONFIG_CHECK
+7756281f0acdecba	Administration.gs	エラー	applyConfigurationFile	1	eafefc19a7929ecd	訳済	日本語の旧診断。復旧先 common.recovery.CONFIG_CHECK
+73509132ac62e55c	Administration.gs	エラー	applyConfigurationFile	1	049e87a6931771dd	訳済	日本語の旧診断。復旧先 common.recovery.CONFIG_RESTORE
+791f27aa68c451c3	Administration.gs	エラー	applyConfigurationFile	1	edade784937e572e	訳済	日本語の旧診断。復旧先 common.recovery.CONFIG_RESTORE
+abc8e391dbe65710	Administration.gs	エラー	requireProfileObject_	1	c1f564c944accabd	訳済	日本語の旧診断。復旧先 common.recovery.IMPORT_FILE
+401075cb637834ed	Administration.gs	エラー	profileKeys_	1	56e582b831b8b49d	訳済	日本語の旧診断。復旧先 common.recovery.IMPORT_FILE
+34848f939b974f62	Administration.gs	エラー	parseSettingsProfile_	1	bfeba499cb123eda	訳済	日本語の旧診断。復旧先 common.recovery.IMPORT_SIZE
+0d3a30de682a6e6d	Administration.gs	エラー	parseSettingsProfile_	1	97bf10f16ea4f80d	訳済	日本語の旧診断。復旧先 common.recovery.IMPORT_FILE
+fbc9544c72475ae4	Administration.gs	エラー	parseSettingsProfile_	1	1cbd34a9e1e974bf	訳済	日本語の旧診断。復旧先 common.recovery.IMPORT_FILE
+246c206e26524fd0	Administration.gs	エラー	parseSettingsProfile_	1	981993e9f6373de0	訳済	日本語の旧診断。復旧先 common.recovery.IMPORT_FILE
+55abd7f015caf2b2	Administration.gs	エラー	parseSettingsProfile_	1	d3808aed96198adf	訳済	日本語の旧診断。復旧先 common.recovery.IMPORT_FILE
+1a12b72db0eb4cd1	Administration.gs	文字列	parseSettingsProfile_×2	2	02d208e5b4109d6e	訳済	parseSettingsProfile_ inspectConfigurationFile・applyConfigurationFile で形式・容量・キーを検査する例外のラベル。管理画面 rpc は adminFailure、採点画面は scoringError_ が置換。旧 inspectSettingsProfile・applySettingsProfile の直接呼出しは別。
+a50fffaa978d5fa7	Administration.gs	エラー	parseSettingsProfile_	1	9257e080c628ab58	訳済	日本語の旧診断。復旧先 common.recovery.IMPORT_FILE
+7235c8b3d30a8abf	Administration.gs	エラー	parseSettingsProfile_	1	9f615494e3c59df2	訳済	日本語の旧診断。復旧先 common.recovery.FIELD_REQUIRED
+e7d68a3a247aa61e	Administration.gs	文字列	parseSettingsProfile_×2	2	b61a7b813aefe96c	訳済	parseSettingsProfile_ inspectConfigurationFile・applyConfigurationFile で形式・容量・キーを検査する例外のラベル。管理画面 rpc は adminFailure、採点画面は scoringError_ が置換。旧 inspectSettingsProfile・applySettingsProfile の直接呼出しは別。
+548ecc95d648d7cd	Administration.gs	エラー	parseSettingsProfile_	1	1420afbd970bd67d	訳済	日本語の旧診断。復旧先 common.recovery.IMPORT_FILE
+344d1de0649944b9	Administration.gs	エラー	parseSettingsProfile_	1	64654f26533e85ad	訳済	日本語の旧診断。復旧先 common.recovery.IMPORT_FILE
+8b07a5f536d65076	Administration.gs	文字列	parseSettingsProfile_×2	2	2c983ae8ed460080	訳済	parseSettingsProfile_ inspectConfigurationFile・applyConfigurationFile で形式・容量・キーを検査する例外のラベル。管理画面 rpc は adminFailure、採点画面は scoringError_ が置換。旧 inspectSettingsProfile・applySettingsProfile の直接呼出しは別。
+b170924697dad73d	Administration.gs	文字列	inspectSettingsProfile	1	815b217bf59bc471	内部	inspectSettingsProfile 旧 inspectSettingsProfile の summary・warnings は日本語のまま。現行両HTMLに呼出しなし。inspectConfigurationFile は setting.import のキーと profileColumnWarning_ で別に構成。
+7b8840a2a57105cd	Administration.gs	文字列	inspectSettingsProfile	1	15182a016ffcfad5	内部	inspectSettingsProfile 旧 inspectSettingsProfile の summary・warnings は日本語のまま。現行両HTMLに呼出しなし。inspectConfigurationFile は setting.import のキーと profileColumnWarning_ で別に構成。
+d203795bd138adb5	Administration.gs	文字列	inspectSettingsProfile	1	84b854802c73c3b4	内部	inspectSettingsProfile 旧 inspectSettingsProfile の summary・warnings は日本語のまま。現行両HTMLに呼出しなし。inspectConfigurationFile は setting.import のキーと profileColumnWarning_ で別に構成。
+2fec3e3babe04d37	Administration.gs	文字列	inspectSettingsProfile	1	dc68e35f8b170ba4	内部	inspectSettingsProfile 旧 inspectSettingsProfile の summary・warnings は日本語のまま。現行両HTMLに呼出しなし。inspectConfigurationFile は setting.import のキーと profileColumnWarning_ で別に構成。
+0385e0a155d0602b	Administration.gs	文字列	inspectSettingsProfile	1	7e07bbdd2a4b9993	内部	inspectSettingsProfile 旧 inspectSettingsProfile の summary・warnings は日本語のまま。現行両HTMLに呼出しなし。inspectConfigurationFile は setting.import のキーと profileColumnWarning_ で別に構成。
+be18541364516312	Administration.gs	文字列	inspectSettingsProfile	1	e72ec992283ad2c5	内部	inspectSettingsProfile 旧 inspectSettingsProfile の summary・warnings は日本語のまま。現行両HTMLに呼出しなし。inspectConfigurationFile は setting.import のキーと profileColumnWarning_ で別に構成。
+5be164edd1178728	Administration.gs	文字列	inspectSettingsProfile	1	95ce39528781c5cb	内部	inspectSettingsProfile 旧 inspectSettingsProfile の summary・warnings は日本語のまま。現行両HTMLに呼出しなし。inspectConfigurationFile は setting.import のキーと profileColumnWarning_ で別に構成。
+74a71d17ed3fd30e	Administration.gs	文字列	inspectSettingsProfile	1	b8a812597f58595c	内部	inspectSettingsProfile 旧 inspectSettingsProfile の summary・warnings は日本語のまま。現行両HTMLに呼出しなし。inspectConfigurationFile は setting.import のキーと profileColumnWarning_ で別に構成。
+478150f2e060ff34	Administration.gs	文字列	inspectSettingsProfile	1	9e79f5ba47fa6998	内部	inspectSettingsProfile 旧 inspectSettingsProfile の summary・warnings は日本語のまま。現行両HTMLに呼出しなし。inspectConfigurationFile は setting.import のキーと profileColumnWarning_ で別に構成。
+08e5a7e7147e6fc2	Administration.gs	エラー	applySettingsProfile	1	f1c93ff50d717b5e	訳済	日本語の旧診断。復旧先 common.recovery.PREVIEW_STALE
+3dd9fc1e0a88ef22	Administration.gs	エラー	applySettingsProfile	1	18fb24dab6f665df	訳済	日本語の旧診断。復旧先 common.recovery.CONFIG_RESTORE
+b80c21d1e46e0f24	Administration.gs	エラー	applySettingsProfile	1	9ea5d23f81449e2a	訳済	日本語の旧診断。復旧先 common.recovery.CONFIG_RESTORE
+4a2a60337790ea19	Administration.gs	画面	applySettingsProfile	1	2c719c840ac614b9	内部	applySettingsProfile 旧 applySettingsProfile の成功応答。両HTMLに呼出しなし。現行は applyConfigurationFile を使い管理画面 applyProfile は英語で setting.jsonSaved を表示。
+cbdebd84de490a29	Administration.gs	エラー	readManagedFormSchedule_	1	1b30758060c1f0aa	訳済	日本語の旧診断。復旧先 common.recovery.TIMER_RECORD
+dbe7dfcdd5c24357	Administration.gs	エラー	readManagedFormSchedule_	1	ffd335aba2654b4d	訳済	日本語の旧診断。復旧先 common.recovery.TIMER_RECORD
+4cbdc328ecccdeba	Administration.gs	エラー	assertManagedFormScheduleOwner_	1	7f2a0dc575839015	訳済	日本語の旧診断。復旧先 common.recovery.TIMER_SCOPE
+8f6f606295cca51b	Administration.gs	エラー	ensureManagedFormScheduleTrigger_	1	c652442160667c10	訳済	日本語の旧診断。復旧先 common.recovery.TIMER_CREATE
+78b4b3ee11056417	Administration.gs	エラー	ensureManagedFormScheduleTrigger_	1	eedf26b48c440709	訳済	日本語の旧診断。復旧先 common.recovery.TIMER_CREATE
+4fcb296d751b775c	Administration.gs	エラー	managedFormScheduleTickWork_	1	867a54f6551aba41	訳済	日本語の旧診断。復旧先 common.recovery.CLOSE_VERIFY
+005a50667afbf401	Administration.gs	エラー	ensureManagedResponseTrigger_	1	9a665c20da7e7f18	訳済	日本語の旧診断。復旧先 common.recovery.SUBMIT_SCOPE
+9a9cf76e5f418c6d	Administration.gs	エラー	ensureManagedResponseTrigger_	1	ee1a06f1457a3509	訳済	日本語の旧診断。復旧先 common.recovery.SUBMIT_CREATE
+f7a8952ec6bc9906	Administration.gs	エラー	validateAutomationSchedule_	1	da2c9f63cc78b44a	訳済	日本語の旧診断。復旧先 common.recovery.TIME_HOURS
+867f4d6cc58b20db	Administration.gs	エラー	validateAutomationSchedule_	1	4cb1e3d0402067b5	訳済	日本語の旧診断。復旧先 common.recovery.TIME_HOURS
+bf5ea115cf5952e7	Administration.gs	エラー	validateAutomationSchedule_	1	7c02b739905cd32c	訳済	日本語の旧診断。復旧先 common.recovery.NOTIFY_OPT
+139e8cd6b7e66485	Administration.gs	エラー	validateAutomationSchedule_	1	b8f906b81584b072	訳済	日本語の旧診断。復旧先 common.recovery.TIME_OVERLAP
+1a76efc316eb1cce	Administration.gs	エラー	validateAutomationSchedule_	1	c944559ea6ca659e	訳済	日本語の旧診断。復旧先 common.recovery.NOTIFY_OPT
+ce6209e390cf877a	Administration.gs	エラー	readAutomationRecord_	1	39b78745b918d4cc	訳済	日本語の旧診断。復旧先 common.recovery.AUTOMATION_READ
+78f99b783e879809	Administration.gs	エラー	readAutomationRecord_	1	9b068d786ccb3bdf	訳済	日本語の旧診断。復旧先 common.recovery.AUTOMATION_READ
+de98bceab960cf6a	Administration.gs	エラー	writeAutomationRecord_	1	9ebd344798d51e5a	訳済	日本語の旧診断。復旧先 common.recovery.AUTOMATION_SAVE
+92714ea707624a79	Administration.gs	エラー	writeAutomationRecord_	1	96c02696dfa24717	訳済	日本語の旧診断。復旧先 common.recovery.AUTOMATION_SAVE
+48935e6b42fce3e0	Administration.gs	エラー	assertAutomationRevision_	1	ebbdc414194ab60d	訳済	日本語の旧診断。復旧先 common.recovery.PREVIEW_STALE
+cb7a5687d47e9b33	Administration.gs	エラー	assertAutomationOwner_	1	bb4a99947649d4e1	訳済	日本語の旧診断。復旧先 common.recovery.OWNER
+b2d1bd77e3c00023	Administration.gs	エラー	reminderRecipients_	1	b9b2da423e0cfae0	訳済	日本語の旧診断。復旧先 common.recovery.NOTIFY_ADDRESS
+b7fc780743474352	Administration.gs	エラー	configureAutomation	1	9a72dc6e8f479be7	訳済	日本語の旧診断。復旧先 common.recovery.PREVIEW_STALE
+4c2737f7b2bb28fe	Administration.gs	エラー	configureAutomation	1	3835dc1e35cfc709	訳済	日本語の旧診断。復旧先 common.recovery.CONNECT
+30534be6aad2229e	Administration.gs	エラー	configureAutomation	1	5952df6e3d2ab717	訳済	日本語の旧診断。復旧先 common.recovery.TRIGGER_CONSENT
+0bf5d0d3d94be9f4	Administration.gs	エラー	configureAutomation	1	028a5185e819ff87	訳済	日本語の旧診断。復旧先 common.recovery.TRIGGER_START
+9724e7713e831c8c	Administration.gs	エラー	configureAutomation	1	a39a5b3841b3401b	訳済	日本語の旧診断。復旧先 common.recovery.TRIGGER_PARTIAL
+97495c95dae84afb	Administration.gs	エラー	configureAutomation	1	59feed7a813581bf	訳済	日本語の旧診断。復旧先 common.recovery.TRIGGER_PARTIAL
+de36f97f39cdc0f2	Administration.gs	文字列	recordAutomationRun_	1	a0a9cb55e3476df3	訳済	recordAutomationRun_ recordAutomationRun_ が実行プロパティに保管。getAutomationStateUnlocked_ と buildAdminHealth_ の履歴を renderLastRuns が表示し runMessage は英語で成功時空欄または runAttention 等に置換。alertReturnOwner_ は独立した通知文。
+706bdc283f589702	Administration.gs	文字列	recordAutomationRun_	1	d9b43226527c1785	訳済	recordAutomationRun_ recordAutomationRun_ が実行プロパティに保管。getAutomationStateUnlocked_ と buildAdminHealth_ の履歴を renderLastRuns が表示し runMessage は英語で成功時空欄または runAttention 等に置換。alertReturnOwner_ は独立した通知文。
+3afc91603f964f1c	Administration.gs	文字列	recordAutomationRun_	1	ac50d6e12c7d03f2	訳済	recordAutomationRun_ 旧送信結果が文字列で remaining が無い場合に recordAutomationRun_ が集計文を保存。renderLastRuns の runMessage は英語なら成功時空欄または runAttention を使用。
+e282d2ca65929154	Administration.gs	文字列	recordAutomationRun_	1	90471441469c40f1	訳済	recordAutomationRun_ 旧送信結果が文字列で remaining が無い場合に recordAutomationRun_ が集計文を保存。renderLastRuns の runMessage は英語なら成功時空欄または runAttention を使用。
+f185d2427b14ca32	Administration.gs	文字列	recordAutomationRun_	1	4ff6cbe45509bfe2	訳済	recordAutomationRun_ 旧送信結果が文字列で remaining が無い場合に recordAutomationRun_ が集計文を保存。renderLastRuns の runMessage は英語なら成功時空欄または runAttention を使用。
+3d61117166f263c4	Administration.gs	文字列	recordAutomationRun_	1	6be7030c5aa72adc	訳済	recordAutomationRun_ 旧送信結果が文字列で remaining が無い場合に recordAutomationRun_ が集計文を保存。renderLastRuns の runMessage は英語なら成功時空欄または runAttention を使用。
+0ecb4a52135ff56e	Administration.gs	文字列	recordAutomationRun_	1	4c675bc9a58235b7	訳済	recordAutomationRun_ runManagedAutomation_ が定期メール処理の状態だけを recordAutomationRun_ に渡し履歴に保存。英語画面は renderLastRuns の状態訳と runMessage、メール本文は remindUngradedAndErrorsUnlocked_ で別途生成。
+a3dd893d36d97e45	Administration.gs	文字列	recordAutomationRun_	1	d99c71631e9ea910	訳済	recordAutomationRun_ runManagedAutomation_ が定期メール処理の状態だけを recordAutomationRun_ に渡し履歴に保存。英語画面は renderLastRuns の状態訳と runMessage、メール本文は remindUngradedAndErrorsUnlocked_ で別途生成。
+bf1675306a78a1e9	Administration.gs	文字列	recordAutomationRun_	1	1f097da10814baf8	訳済	recordAutomationRun_ runManagedAutomation_ が定期メール処理の状態だけを recordAutomationRun_ に渡し履歴に保存。英語画面は renderLastRuns の状態訳と runMessage、メール本文は remindUngradedAndErrorsUnlocked_ で別途生成。
+d52ea9b751d2a041	Administration.gs	文字列	recordAutomationRun_	1	22a6bb602b2858be	訳済	recordAutomationRun_ ロック競合後の再開で runManagedAutomation_ が missed を recordAutomationRun_ に記録。renderLastRuns は状態を訳し runMessage は英語なら runAttention を使用。
+6c63c13f1d6d2fca	Administration.gs	文字列	recordAutomationRun_	1	2a6952d115b8267c	訳済	recordAutomationRun_ 送信進捗を recordAutomationRun_ が message と数値項目に保存。renderLastRuns の runMessage は英語で rateLimit・runCounts を選び、準備未実行などの理由文は表示しない。
+a7d7baba28feb181	Administration.gs	文字列	recordAutomationRun_	1	c49d68c01ac88358	訳済	recordAutomationRun_ 送信進捗を recordAutomationRun_ が message と数値項目に保存。renderLastRuns の runMessage は英語で rateLimit・runCounts を選び、準備未実行などの理由文は表示しない。
+409c7d456bb86ddb	Administration.gs	文字列	recordAutomationRun_	1	a1537b27db78e8d3	訳済	recordAutomationRun_ 送信進捗を recordAutomationRun_ が message と数値項目に保存。renderLastRuns の runMessage は英語で rateLimit・runCounts を選び、準備未実行などの理由文は表示しない。
+16b6009d04ef2ffa	Administration.gs	文字列	recordAutomationRun_	1	1817c2bcce0e45de	訳済	recordAutomationRun_ 送信進捗を recordAutomationRun_ が message と数値項目に保存。renderLastRuns の runMessage は英語で rateLimit・runCounts を選び、準備未実行などの理由文は表示しない。
+785946a7432d945a	Administration.gs	文字列	automationRuns_	1	ec6bdf76f2541f6f	訳済	automationRuns_ automationRuns_ が前日分の再開待ち・未実行を stopped にして読込結果だけを書き換える。英語 renderLastRuns は状態訳と runMessage の件数または runAttention を表示。
+d50fbc7823a123de	Administration.gs	文字列	automationRuns_	1	51c78474ef41921a	訳済	automationRuns_ automationRuns_ が前日分の再開待ち・未実行を stopped にして読込結果だけを書き換える。英語 renderLastRuns は状態訳と runMessage の件数または runAttention を表示。
+09154ce479dae542	Administration.gs	エラー	scheduleDailyTicket_	1	5bcf8e4f7439b981	内部	scheduleDailyTicket_。日次runManagedAutomation_→scheduleDailyTicket_が日をまたいだ場合の内部中断。A4663で捕捉しfalse、本文は未保存。日次履歴の表示はrunMessage S666–669で別処理。
+1f99c33186f0fa44	Administration.gs	文字列	scheduleDailyTicket_	1	4503dada85ab2565	訳済	scheduleDailyTicket_ runManagedAutomation_ の busy と scheduleDailyTicket_ が ticket.missed.message を再試行用プロパティに保存。automationRuns_ から renderLastRuns に渡り、英語 runMessage は数値の残件で runCounts を表示。
+52c0f2437f652aca	Administration.gs	画面	busy	1	b92455de3a9c9089	訳済	runManagedAutomation_ runManagedAutomation_ の busy と scheduleDailyTicket_ が ticket.missed.message を再試行用プロパティに保存。automationRuns_ から renderLastRuns に渡り、英語 runMessage は数値の残件で runCounts を表示。
+e47d5b48038cc3cd	Administration.gs	文字列	busy	1	6b2f2f211d48c792	訳済	runManagedAutomation_ runManagedAutomation_ の busy と scheduleDailyTicket_ が ticket.missed.message を再試行用プロパティに保存。automationRuns_ から renderLastRuns に渡り、英語 runMessage は数値の残件で runCounts を表示。
+ae688e698ef2e8b1	Setting.html	画面	markup×2	2	8cbfb71a6d32ee12	訳済	paint が setting.title で初期表示を更新。初回描画もD1で確認。
+109eedce84479c2c	Setting.html	aria-label	markup	1	502835368f09a7af	訳済	paint が setting.nav で読み上げ名を更新。初回描画もD1で確認。
+bb710d142533955a	Setting.html	aria-label	markup	1	4267f975e6b1963b	訳済	paint が setting.steps で読み上げ名を更新。初回描画もD1で確認。
+bd59fed4c8b6f93c	Setting.html	画面	markup	1	3bf6fb27405e06d5	訳済	paint が common.gradingLink で初期表示を更新。初回描画もD1で確認。
+97c6f76da6139ed4	Setting.html	画面	markup	1	e342dc10e0dba90f	訳済	paint が common.workbook で初期表示を更新。初回描画もD1で確認。
+eb01ce50cc5e7f37	Setting.html	画面	markup	1	30a2ff3c34c17eee	訳済	paint が setting.profile で初期表示を更新。ヘッダー初期化で data-copy を設定。初回描画もD1で確認。
+ef0fd13e9febbea3	Setting.html	画面	markup	1	43ca151ac57b58d3	訳済	paint が setting.refresh で初期表示を更新。初回描画もD1で確認。
+d877170afe2ed7b0	Setting.html	画面	markup	1	5015c0ef3f5c85b6	訳済	paint が common.close で初期表示を更新。初回描画もD1で確認。
+94ce03a76a42502a	Setting.html	画面	markup	1	bf2e765178d24417	訳済	paint が common.settings で初期表示を更新。初回描画もD1で確認。
+e825b1e8bf4f9cb0	Setting.html	画面	markup	1	c90f8ed983e25cb0	訳済	paint が common.manage で初期表示を更新。初回描画もD1で確認。
+29ce302d5ded9bd8	Setting.html	画面	markup	1	1c894c8c1232c6e2	訳済	paint が common.gradeExport で初期表示を更新。初回描画もD1で確認。
+7942e7d5f0ab8cf0	Setting.html	画面	markup	1	32c9aa8163113d23	訳済	paint が setting.guide で初期表示を更新。初回描画もD1で確認。
+45a44a97b0267f10	Setting.html	画面	markup	1	111bb71a22c3cc73	訳済	paint が setting.note で初期表示を更新。初回描画もD1で確認。
+bc448723894df06f	Setting.html	画面	markup	1	b50676ed89aa4f3e	訳済	paint が setting.note で初期表示を更新。初回描画もD1で確認。
+9698cce069ffba92	Setting.html	画面	markup	1	657f2636245944a4	訳済	paint が setting.loading で初期表示を更新。初回描画もD1で確認。
+99c5e181bf314fc4	Setting.html	画面	markup	1	f92ccda5376f6575	訳済	paint が setting.checking で初期表示を更新。初回描画もD1で確認。
+acc4244a276f854f	Setting.html	画面	markup	1	e6e3e8c6d31d689e	訳済	paint が setting.footer で初期表示を更新。初回描画もD1で確認。
+c495f0cbd7f91da3	Setting.html	画面	markup	1	a67b7e2ba790be06	訳済	paint が setting.confirmScope で初期表示を更新。初回描画もD1で確認。
+3e5d3a2e05e82412	Setting.html	画面	markup	1	cd9421637d51fa7d	訳済	paint が setting.mountPublicationBoard.cancel で初期表示を更新。初回描画もD1で確認。
+2666097d471d80da	Setting.html	画面	markup	1	c8e5da316b936332	訳済	confirmAction が表示前に操作名または setting.confirmAction.continue を設定。
+ea51e254519fde46	Setting.html	文字列	unitCount	1	7b6774f8634fa257	訳済	unitCount は英語で空を返し、件を付けるのは日本語だけ。
+87231cffee496a9f	Setting.html	文字列	historyLabel	1	1b1ab894cf23e79a	互換	旧履歴を保持し、historyLabel が操作コードと旧値を setting.responseRepair に対応付ける。
+d9c4c7a8c74d4f61	Setting.html	文字列	historyLabel	1	81f77d2b57617acd	互換	旧履歴を保持し、historyLabel が操作コードと旧値を setting.repair に対応付ける。
+960729f2fc7d4221	Setting.html	文字列	historyLabel	1	cc1f46916c9f6948	互換	旧履歴を保持し、historyLabel が操作コードと旧値を setting.record に対応付ける。
+1569009e26b00719	Setting.html	文字列	historyLabel	1	af1d8d3ff7667c06	互換	旧履歴を保持し、historyLabel が操作コードと旧値を setting.resent に対応付ける。
+10f9d97d1d0a1c54	Setting.html	文字列	fixedStatusHeader	1	a5a73387ddbf5dbd	互換	fixedStatusHeader は保存済み列・ステータス列・英語スキーマを優先し、旧日本語ブックのみこの初期値。
+0652387c9092fd32	Setting.html	文字列	fixedBodyHeader	1	5c7511cfe7dd648b	互換	fixedBodyHeader は保存済み列・本文列・英語スキーマを優先し、旧日本語ブックのみこの初期値。
+18868e560caa358f	Setting.html	文字列	headerOptions	1	608d12b4dc85552a	内部	headerOptions の reserved で管理列を候補から除く旧列キー。
+7dd9d69176577dbb	Setting.html	aria-label	badges	1	6c66806ff95e2b8e	訳済	badges の aria-label は日英共通のサービス名 Classroom。
+3713e51325227102	Setting.html	文字列	draw	1	e83aadbede8f7cd4	訳済	draw のカレンダー見出し。english() のときは年月をスラッシュで区切る。
+277b2bbd65a358db	Setting.html	文字列	draw	1	1d51514f98cd9fa2	訳済	draw のカレンダー見出し。english() のときは年月をスラッシュで区切る。
+778bc4aca5b4b82a	Setting.html	文字列	gradeDisplayDate	1	b244569025ad0f97	互換	重複判断・保存ルールの照合キーを保持。gradeDisplayDate が setting.export.unknownDate、列名は setting.grades.noDate。
+40f6b1492564f1df	Scoring.html	画面	markup	1	b3ef003b47d32c9e	訳済	paint が data-display-title の辞書キーで document.title を指定。初回描画もD1で確認。
+fb441611fc99c53f	Scoring.html	文字列	english	1	fccdf9a48b7c2139	訳済	resolveRuleOutputSlots_ が扱う旧識別子。表示時に scoring.outputNumber / scoring.comments を使い分ける。
+ec6fb211a4351d2f	Scoring.html	文字列	resolveRuleOutputSlots_, outputLabel_	2	c08c9421eaf3bb98	訳済	resolveRuleOutputSlots_ が扱う旧識別子。表示時に scoring.outputNumber / scoring.comments を使い分ける。
+44dc3f8930e28c7c	Scoring.html	文字列	matches	1	7655614940902c31	内部	evaluateRulesLocallyMulti_ が解析する合計の旧記法。英語は {sum}。
+153e538a43f81ff0	Scoring.html	data-help-body	markup	1	d7077a7ae724abc8	訳済	テンプレートの条件または出力の説明。paint が data-copy-help-body で選択言語を設定。
+cca771cb2c2e6c55	Scoring.html	data-help-body	markup	1	f37d57852d838436	訳済	テンプレートの条件または出力の説明。paint が data-copy-help-body で選択言語を設定。
+86e915ca51546d6e	Scoring.html	文字列	delay	1	6f43ceee9164a036	訳済	csvHeaders.ja は日本語のCSV列名。英語では csvHeaders.en を表と取込の見出しに使う。
+e7fbfec751c9699e	Scoring.html	文字列	delay	1	fe8efb11f802a167	訳済	csvHeaders.ja は日本語のCSV列名。英語では csvHeaders.en を表と取込の見出しに使う。
+1f2273588e977cdf	Scoring.html	文字列	delay	1	b1488198b000483f	訳済	csvHeaders.ja は日本語のCSV列名。英語では csvHeaders.en を表と取込の見出しに使う。
+4f22179dc42cfacb	Scoring.html	文字列	delay	1	cc95eca61e449042	訳済	csvHeaders.ja は日本語のCSV列名。英語では csvHeaders.en を表と取込の見出しに使う。
+34f4b3866f7ef834	Scoring.html	文字列	delay	1	e54ba6f08155baab	訳済	csvHeaders.ja は日本語のCSV列名。英語では csvHeaders.en を表と取込の見出しに使う。
+c3b664bf1560753a	Scoring.html	文字列	delay	1	da54c6244097ba4f	訳済	csvHeaders.ja は日本語のCSV列名。英語では csvHeaders.en を表と取込の見出しに使う。
+d36dece939204f76	Scoring.html	文字列	delay	1	42abc877e744c8b8	訳済	csvHeaders.ja は日本語のCSV列名。英語では csvHeaders.en を表と取込の見出しに使う。
+c24e68d3d5ca79dd	Scoring.html	文字列	delay	1	f27556349f1326d6	訳済	csvHeaders.ja は日本語のCSV列名。英語では csvHeaders.en を表と取込の見出しに使う。

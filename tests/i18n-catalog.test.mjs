@@ -131,7 +131,9 @@ test('承認済み原稿の改変、両言語で揃った変数変更、場面�
   const baseline=audit.inspectCopy(source,report);
   assert.equal(baseline.approvedScenes,18);
   assert.equal(baseline.approvedTerms,22);
-  assert.ok(baseline.unreviewed>0 && baseline.untranslated>0);
+  assert.ok(baseline.unreviewed>0);
+  assert.equal(baseline.untranslated,0);
+  assert.ok(baseline.verifiedLocations>0);
   const rows=audit.readRows(source['Code.gs']);
   const mutate=fn=>{
     const changed=structuredClone(rows);

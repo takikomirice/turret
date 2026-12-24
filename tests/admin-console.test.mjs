@@ -132,7 +132,7 @@ test('management refresh uses one lock and retains the automation result when th
   send.getRange=()=>{throw Error('送信シート読込失敗');};
   e.sheets.set('送信シート',send);
   const second=e.c.getAdminConsoleSnapshot();
-  assert.deepEqual(plain(second.admin),{status:'rejected',reason:'送信シート読込失敗'});
+  assert.deepEqual(plain(second.admin),{status:'rejected',reason:'[TURRET:READ] '+e.c.text_('ja','setting.readFailed')});
   assert.equal(second.automation.value.legacyCount,1);
   assert.equal(flushes,2);
   assert.equal(e.isLocked(),false);
@@ -146,7 +146,7 @@ test('management refresh still returns the management display when the trigger l
   const result=e.c.getAdminConsoleSnapshot();
   assert.equal(result.admin.status,'fulfilled');
   assert.equal(result.admin.value.counts.pendingSend,0);
-  assert.deepEqual(plain(result.automation),{status:'rejected',reason:'トリガー読込失敗'});
+  assert.deepEqual(plain(result.automation),{status:'rejected',reason:'[TURRET:READ] '+e.c.text_('ja','setting.readFailed')});
   assert.equal(e.isLocked(),false);
 });
 

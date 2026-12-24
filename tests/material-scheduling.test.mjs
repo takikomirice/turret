@@ -122,7 +122,7 @@ test('bulk execution rechecks permissions and preserves other successes after a 
  c.Drive.Permissions.list=id=>id==='f1'?{permissions:[{type:'anyone',role:'reader',view:'published'}]}:permissions(id);
  const create=e.service.create;e.service.create=(body,course)=>{const post=create(body,course);if(body.title==='資料 f2')throw Error('応答消失');return post;};
  const result=c.runManagedFormPostingBatch(targets.map((t,i)=>({...t,fingerprint:preview.results[i].preview.fingerprint})),true);
- assert.match(result.results[0].error,/回答/);assert.match(result.results[1].error,/応答消失/);assert.equal(result.results[2].record.stage,'published');
+ assert.match(result.results[0].error,/回答/);assert.equal(result.results[1].error,'[TURRET:POST_CHECK] '+c.text_('ja','common.recovery.POST_CHECK'));assert.equal(result.results[2].record.stage,'published');
  assert.equal(c.loadManagedRecord_('f1').stage,'registered');const waiting=c.loadManagedRecord_('f2');assert.equal(waiting.stage,'publish_review');
  assert.equal(c.reconcileManagedPost('f2',waiting.revision).stage,'published');assert.equal(e.calls.filter(call=>call[0]==='create').length,2);
 });

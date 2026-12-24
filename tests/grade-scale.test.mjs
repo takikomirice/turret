@@ -112,7 +112,7 @@ test('runtime requires an effective scale per grade field but allows different m
   config.fields[1].gradeScale = [];
   config.gradeScale = [{ from: '1', to: 'shared' }];
   assert.doesNotThrow(() => c.validateConfigDraft_(config));
-  assert.throws(() => c.validateAppConfig_(config), /Second|second/);
+  assert.throws(() => c.validateAppConfig_(config), /\[TURRET:SCALE\] 2番目の項目に評価変換表/);
   delete config.fields[1].gradeScale;
   assert.doesNotThrow(() => c.validateAppConfig_(config));
 });

@@ -55,7 +55,7 @@ test('next-period copy keeps settings and roster but never changes the source or
  c.createNextOperation(p.name,p.folderId,p.fingerprint);assert.equal(copies,1);
  const second=c.previewNextOperation('さらに次の期間',p.folderId),save=c.saveManagedRecord_;
  c.saveManagedRecord_=r=>{if(r.kind==='copy'&&r.stage==='ready')throw Error('final write lost');return save(r);};
- assert.throws(()=>c.createNextOperation(second.name,second.folderId,second.fingerprint),/final write lost/);
+ assert.throws(()=>c.createNextOperation(second.name,second.folderId,second.fingerprint),{code:'COPY_SAVE',message:/^\[TURRET:COPY_SAVE\] https:\/\/docs.google.com\/spreadsheets\/d\/[\w-]+\/edit\n複製先の初期化後、完了記録の保存を確認できません。再複製せず、複製先と記録を確認してください。$/});
  c.saveManagedRecord_=save;
  copied.set('新しい回答',new AdminSheet('新しい回答',[['回答'],['新データ']]));
  assert.throws(()=>c.createNextOperation(second.name,second.folderId,second.fingerprint),/確認/);
@@ -237,7 +237,7 @@ for(const wrongBook of [false,true])test('次期コピーの対象と削除失�
  c.Drive={Files:{copy:()=>{copies++;return {id:'copy-x'};}}};
  c.SpreadsheetApp.openById=()=>({getId:()=>wrongBook?ss.getId():'copy-x',getSheetByName:n=>n==='クラス一覧'?classes:answer,getSheets:()=>[classes,answer],deleteSheet:()=>{deletes++;throw Error('denied');}});
  const p=c.previewNextOperation('次の期間','folder_12345678901234567890'),run=()=>c.createNextOperation(p.name,p.folderId,p.fingerprint);
- assert.throws(run,wrongBook?/複製先.*ID/:/初期化.*回答 1.*https:.*copy-x/);
+ assert.throws(run,wrongBook?/複製先.*ID/:{code:"BOOK_COPY",editUrl:"https://docs.google.com/spreadsheets/d/copy-x/edit",message:/^\[TURRET:BOOK_COPY\] https:.*copy-x\/edit\n次期コピーの初期化を停止しました。複製先の名簿・残ったタブ・新回答を確認してください。$/});
  answer.rows.push(['新回答']);assert.throws(run,/確認/);
  assert.equal(copies,1);assert.equal(deletes,wrongBook?0:1);assert.equal(answer.rows.at(-1)[0],'新回答');assert.equal(sheets.get('回答 1').rows[1][0],'元回答');
 });

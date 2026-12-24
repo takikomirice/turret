@@ -29,7 +29,7 @@ test('automatic opening rechecks responder access and retries only while the win
  const e=schedulingEnvironment(),permissions=e.c.Drive.Permissions;
  e.run('publish',{opensAt,closesAt});e.advance(2*hour);
  const list=permissions.list;permissions.list=()=>({permissions:[]});
- e.fire();assert.equal(e.form.accepting,false);assert.match(e.read().openError,/権限/);
+ e.fire();assert.equal(e.form.accepting,false);assert.equal(e.read().openError,"ACCESS_REVIEW");
  permissions.list=list;e.fire();assert.equal(e.form.accepting,true);
  assert.equal(e.read().openError,'');
 });
@@ -46,7 +46,7 @@ test('date-only edits update the live window, preserve the material ID, and retr
  e.run('window',{opensAt,closesAt});assert.equal(e.form.accepting,false);
  e.advance(2*hour);const set=e.form.setAcceptingResponses;
  e.form.setAcceptingResponses=()=>{throw Error('offline')};e.fire();
- assert.match(e.read().openError,/offline/);
+ assert.equal(e.read().openError,"OPEN_VERIFY");
  e.form.setAcceptingResponses=set;e.fire();assert.equal(e.form.accepting,true);
  assert.equal(e.read().materialId,r.materialId);assert.equal(e.calls.filter(c=>c[0]==='create').length,1);
 });
@@ -123,6 +123,6 @@ test('an invalid date or a failed material save cannot post that row',()=>{
  assert.match(e.c.previewPublicationEdits([job]).results[0].error,/終了/);
  assert.equal(e.read().input.description,'回答してください');
  e.c.runManagedFormSettings=()=>{throw Error('保存失敗')};
- assert.match(submit(e,{post:true,changes:{description:'更新'}}).error,/保存失敗/);
+ assert.equal(submit(e,{post:true,changes:{description:'更新'}}).error,'[TURRET:UNKNOWN_RESULT] '+e.c.text_('ja','setting.failure'));
  assert.equal(e.posts.size,0);
 });

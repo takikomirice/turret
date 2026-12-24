@@ -2435,13 +2435,17 @@ function initHelpPopovers_() {
       }
       function clearAutoFlushTimer() { if(state.autoFlushTimer)clearTimeout(state.autoFlushTimer);state.autoFlushTimer=null; }
       // 旧版の例外は既知の分類だけを認識し、氏名やアドレスを含み得る本文は表示しない。
-      function scoringError_(error){
+      function scoringError_(error,saving=false){
         const legacy=String(error?.message||error||'').replace(/^(Error|Exception): /,'');
         const code=error?.code||error?.errorCode||legacy.match(/^\[TURRET:([A-Z_]+)\]/)?.[1];
         if(code==='DUPLICATE_TEMPLATE'){
           const index=legacy.match(/^\[TURRET:DUPLICATE_TEMPLATE\] ([1-9]\d{0,5})\b/)?.[1];
           if(index)return ui("common.duplicateTemplate","ファイル内の{index}番目のテンプレートと同名のものがあります。何も読み込まれていません。名前を変更してから、もう一度読み込んでください。",{index});
         }
+        const recovery=code&&window.turretDisplay?.text('common.recovery.'+code);
+        if(recovery&&recovery!==window.turretDisplay.text('common.error'))return recovery;
+        if(code==='SCORE_RESTORE')return ui("scoring.config","保存済みの採点設定を読み取れません。設定JSONを確認・復元してください。");
+        if(code==='SCORE_HEADER')return ui("scoring.missingHeader","設定したヘッダがありません。列設定を確認してください。");
         if(code==='WRITE_FAILED'||!code&&/^書き込みに失敗/.test(legacy))return ui("scoring.write","書き込みに失敗");
         if(code==='PERMISSION_DENIED'||!code&&/^permission denied$/i.test(legacy))return ui("scoring.permission","スプレッドシートへのアクセス権を確認してください。");
         if(code==='COLUMNS'||!code&&/^(設定したヘッダがありません|列設定)/.test(legacy))return ui("scoring.missingHeader","設定したヘッダがありません。列設定を確認してください。");
@@ -2450,6 +2454,7 @@ function initHelpPopovers_() {
         if(!code&&/^ルール用シートを開けません/.test(legacy))return ui("scoring.rules","ルール用シートを開けません。接続先を確認してください。");
         if(!code&&/^一覧を取得できません/.test(legacy))return ui("scoring.list","一覧を取得できません。再読み込みしてください。");
         if(!code&&/^回答取得の一時エラー/.test(legacy))return ui("scoring.read","回答取得の一時エラーです。「適用」で再試行してください。");
+        if(saving)return saveProblem_();
         return ui("scoring.check","結果を確認できません。入力を控え、接続とシートの状態を確認してから再試行してください。");
       }
       function saveRowLabel_(n){return ui("scoring.rowNumber","{n}行 ",{n});}
@@ -2459,7 +2464,7 @@ function initHelpPopovers_() {
           case 'PARTIAL_SAVE':return ui("scoring.partial","保存が途中で止まった可能性があります。「適用」で点数と講評を確認し、下書きがなければ入力し直して「まとめて保存」を押してください。");
           case 'GRADE_CHANGED':return ui("scoring.gradeConflict","シートの採点が変わりました。下書きはこのブラウザに残っています。「適用」で読み直し、点数と講評を比較してください。");
           case 'UNVERIFIED':return ui("scoring.unverified","元回答を特定できません。下書きを控え、「適用」で生徒と回答を確認してください。");
-          case 'INVALID':return ui("scoring.invalid","列設定、テンプレートと点数を確認してください。");
+          case 'INVALID':return result.recoveryCode?scoringError_({code:result.recoveryCode}):ui("scoring.invalid","列設定、テンプレートと点数を確認してください。");
           default:return result?.error?scoringError_(result.error):ui("scoring.saveUnknown","保存結果を確認できません。「適用」でシートの内容と下書きを確認してください。");
         }
       }
@@ -2535,7 +2540,7 @@ function initHelpPopovers_() {
               if(!applySavedDisplays_(result.displayRefresh))displayRefreshFailed=true;
             }
             next();
-          }).withFailureHandler(function(error){failures+=chunk.length;reasons.push(()=>saveRowLabel_(chunk.join(', '))+saveProblem_());next();}).scoringSaveRows(payload);
+          }).withFailureHandler(function(error){failures+=chunk.length;reasons.push(()=>saveRowLabel_(chunk.join(', '))+scoringError_(error,true));next();}).scoringSaveRows(payload);
         }
         next();
       }
@@ -3619,7 +3624,11 @@ function initHelpPopovers_() {
 
   if(window.turretDisplay)bindDisplay();else document.addEventListener('DOMContentLoaded',bindDisplay);
   function changed(){dirty=true;generation++;validationResult=trialResult=null;$('issues').replaceChildren();$('previewResult').textContent='';message(ui("templates.copy.unsavedChanges","未保存の変更があります。"));}
-  function api(method,payload,done){$('work').disabled=true;google.script.run.withSuccessHandler(function(result){$('work').disabled=false;done(result);}).withFailureHandler(function(e){$('work').disabled=false;message(ui("templates.requestFailed","テンプレートの操作に失敗しました。編集内容を退避し、シートの変更と入力条件を確認してから再試行してください。"),true);})[method](payload);}
+  function api(method,payload,done){$('work').disabled=true;google.script.run.withSuccessHandler(function(result){$('work').disabled=false;done(result);}).withFailureHandler(function(e){
+    $('work').disabled=false;
+    const code=e?.code||String(e?.message||e).match(/^(?:(?:Error|Exception): )?\[TURRET:([A-Z_]+)\]/)?.[1];
+    const recovery=code&&window.turretDisplay?.text('common.recovery.'+code);
+    message(recovery&&recovery!==window.turretDisplay.text('common.error')?recovery:ui("templates.requestFailed","テンプレートの操作に失敗しました。編集内容を退避し、シートの変更と入力条件を確認してから再試行してください。"),true);})[method](payload);}
   function newRule(){return {conditions:['','','','',''],outputs:['','',''],outputVisible:[true,true,true],enabled:true};}
   function uniqueName(base){var n=base,i=2;while(data.templates.some(function(t){return t.name===n;}))n=base+' '+i++;return n;}
   function action(label,handler){var e=document.createElement('button');e.textContent=label;e.type='button';e.onclick=handler;return e;}

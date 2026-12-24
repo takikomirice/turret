@@ -1,3 +1,4 @@
+import {assertRecovery} from './helpers/assert-recovery.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { harness, sheet, plain, completeConfig } from './backend-harness.mjs';
@@ -103,7 +104,7 @@ test('failed source-state write and retry keep exactly one send row', () => {
 test('lost append response is recovered using the committed send key', () => {
   const e = setup(); const send = e.c.ensureSendSheet_(e.config), range = send.getRange.bind(send);
   send.getRange = (...args) => { const r = range(...args), write = r.setValues; if (args[0] > 1) r.setValues = values => { write(values); throw Error('lost append response'); }; return r; };
-  assert.throws(() => e.c.prepareSendData(), /lost append response/);
+  assertRecovery(e.c,() => e.c.prepareSendData(),/lost append response/,'PREPARE_CHECK');
   send.getRange = range; e.c.prepareSendData();
   assert.equal(send.rows.length, 2);
   assert.equal(e.source.rows[1][2], '送信待ち');
@@ -112,7 +113,7 @@ test('lost append response is recovered using the committed send key', () => {
 test('failed batch flush never advances source or legacy state', () => {
   const e = setup(), old = e.legacy();
   e.c.SpreadsheetApp.flush = () => { throw Error('flush failed'); };
-  assert.throws(() => e.c.prepareSendData(), /flush failed/);
+  assertRecovery(e.c,() => e.c.prepareSendData(),/flush failed/,'PREPARE_CHECK');
   assert.equal(e.source.rows[1][2], ''); assert.equal(old.rows[1][5], '');
 });
 

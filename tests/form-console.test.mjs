@@ -444,7 +444,7 @@ test('a delayed response tab resumes with the same form and ignores an unrelated
   };return result;
  };
  const waiting=c.prepareFormTarget(pending.id,pending.revision);
- assert.equal(waiting.stage,'linked');assert.match(waiting.lastError,/生成待ち/);assert.deepEqual(opened,['unrelated']);
+ assert.equal(waiting.stage,'linked');assert.equal(waiting.lastError,"WAIT_RESPONSE_TAB");assert.deepEqual(opened,['unrelated']);
  sheets.set(delayed.name,delayed);
  const ready=c.prepareFormTarget(waiting.id,waiting.revision);
  assert.equal(ready.stage,'registered');assert.equal(ready.formId,waiting.formId);assert.equal(ready.responseSheetId,delayed.getSheetId());
@@ -507,7 +507,7 @@ test('zero copy matches offers explicit recovery without automatically creating 
  const e=failedCopyEnv(),{c,record}=e;
  const missing=c.reconcileManagedForm(record.id,record.revision);
  assert.equal(missing.stage,'creating');assert.equal(missing.copyNotFound,true);
- assert.match(missing.lastError,/見つかりません/);
+ assert.equal(missing.lastError,"FORM_NOT_FOUND");
  assert.equal(c.loadManagedRecord_(record.id).copyNotFound,true);
  assert.throws(()=>c.prepareFormTarget(missing.id,missing.revision),/未確認/);
  assert.equal(e.calls.copies,0);assert.equal(e.isLocked(),false);

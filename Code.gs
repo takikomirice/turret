@@ -226,7 +226,7 @@ function scoringResponseColumns_(schema,headers,app) {
 
 function managementIndex_(headers) {
   const index=headers.findIndex(isManagementHeader_);
-  if(index>=0&&headers.slice(index+1).some(isManagementHeader_))throw new Error('管理列が重複しています。');
+  if(index>=0&&headers.slice(index+1).some(isManagementHeader_))throw recoveryError_('META_COLUMNS', '管理列が重複しています。');
   return index;
 }
 
@@ -295,7 +295,7 @@ function scoringSheets_(read,id) {
 function scoringSnapshot_(read,target) {
   if(!read.snapshots.has(target.key)) {
     const sheet=scoringSheets_(read,target.spreadsheetId).find(function(s){return String(s.getSheetId())===String(target.sheetId);});
-    if(!sheet)throw new Error('回答シートが変更されました。読み直してください。');
+    if(!sheet)throw recoveryError_('SCORE_TARGET', '回答シートが変更されました。読み直してください。');
     const lastRow=sheet.getLastRow(),lastCol=sheet.getLastColumn();
     if (read.boundedRead) {
       const data=read.boundedRead(sheet);
@@ -312,7 +312,7 @@ function managedResponseTabs_(read) {
   read.managed.forEach(function(r) {
     if (r.kind !== 'form' || r.responseSheetId == null || r.ownerSpreadsheetId !== read.operation.getId() || r.ownerScriptId !== ScriptApp.getScriptId()) return;
     const id = String(r.responseSheetId);
-    if (tabs.has(id)) throw new Error('回答タブの管理登録が重複しています。フォームの登録を確認してください。');
+    if (tabs.has(id)) throw recoveryError_('TAB_NAME', '回答タブの管理登録が重複しています。フォームの登録を確認してください。');
     tabs.set(id,r);
   });
   read.responseTabs = tabs;
@@ -326,7 +326,7 @@ function isReturnSheet_(read,id,sheet,prefixes) {
     const tabs=managedResponseTabs_(read);
     if (tabs.has(String(sheet.getSheetId()))) return true;
     for (const record of tabs.values()) {
-      if (record.sheetName===name) throw new Error('登録された回答タブとシートIDが違います。'+name);
+      if (record.sheetName===name) throw recoveryError_('TAB_ID', "登録された回答タブとシートIDが違います。");
     }
     // 管理フォームと手動登録を併用する場合、未登録の複製タブを拾わない。
     if (!read.mappings) read.mappings = readMappingEntries_(true,read.operation,null,read.schema);
@@ -368,12 +368,12 @@ function resolveScoringTarget_(target,read) {
   if (typeof target === 'string') {
     try { const pair=JSON.parse(target); target={spreadsheetId:pair[0],sheetId:pair[1]}; } catch(error) { target=null; }
   }
-  if (!target || !target.spreadsheetId || target.sheetId == null) throw new Error('採点対象の回答シートを選択してください。');
+  if (!target || !target.spreadsheetId || target.sheetId == null) throw recoveryError_('SCORE_TARGET', '採点対象の回答シートを選択してください。');
   const found=getScoringTargets_(null,read).find(function(t) {return t.spreadsheetId === target.spreadsheetId && String(t.sheetId) === String(target.sheetId);});
-  if (!found) throw new Error('登録された採点対象ではありません。対象一覧を読み直してください。');
+  if (!found) throw recoveryError_('SCORE_TARGET', '登録された採点対象ではありません。対象一覧を読み直してください。');
   const book=scoringBook_(read,found.spreadsheetId);
   const sheet=scoringSheets_(read,found.spreadsheetId).find(function(s) { return String(s.getSheetId()) === String(found.sheetId); });
-  if (!sheet || scoringIsInternalSheet_(sheet.getName(),sheet,read)) throw new Error('採点対象が変更されました。一覧を読み直してください。');
+  if (!sheet || scoringIsInternalSheet_(sheet.getName(),sheet,read)) throw recoveryError_('SCORE_TARGET', '採点対象が変更されました。一覧を読み直してください。');
   return {target:found,book:book,sheet:sheet};
 }
 
@@ -389,9 +389,9 @@ function scoringRefreshNames(target) {
         r.ownerSpreadsheetId===read.operation.getId() && r.ownerScriptId===ScriptApp.getScriptId() &&
         String(r.responseSheetId)===String(context.target.sheetId);
     });
-    if(!record)throw new Error('名前補完はturretで管理しているフォームの回答シートで利用できます。');
+    if(!record)throw recoveryError_('NAME_MANAGED', '名前補完はturretで管理しているフォームの回答シートで利用できます。');
     assertManagedOwner_(record);
-    if(record.formUpdate || record.settingsUpdate || record.columnSetup)throw new Error('フォーム・列・設定の更新を完了してから名前を補完してください。');
+    if(record.formUpdate || record.settingsUpdate || record.columnSetup)throw recoveryError_('UPDATE_GATE', 'フォーム・列・設定の更新を完了してから名前を補完してください。');
     const result=installManagedNameFormula_(record,context.sheet,read);
     if(record.nameFormulaVersion!==1){record.nameFormulaVersion=1;saveManagedRecord_(record);}
     const config=scoringLegacyApiGetConfig_(),headers=managedNameColumns_(record,context.sheet).headers;
@@ -510,7 +510,7 @@ function scoringSaveRows(payload) {
     const config=scoringLegacyApiGetConfig_();
     const templateId=String(config.ruleTemplateId||payload.templateId||'').trim();
     const template=templateId&&scoringReadTemplateTable_().templates.find(t=>t.name===templateId);
-    if(templateId&&!template)throw new Error('採点テンプレが変更されました。選択し直して設定を保存してください。');
+    if(templateId&&!template)throw recoveryError_('SCORE_TEMPLATE', '採点テンプレが変更されました。選択し直して設定を保存してください。');
     const policy=scoringNormalizeScorePolicy_(template?template.scorePolicy:undefined,templateId);
     const headers=sheet.getRange(config.headerRow||1,1,1,sheet.getLastColumn()).getValues()[0];
     const record=context.target.spreadsheetId===read.operation.getId()&&managedResponseTabs_(read).get(String(sheet.getSheetId()));
@@ -525,14 +525,14 @@ function scoringSaveRows(payload) {
       try {
         if(row && row.configRevision && row.configRevision!==revision) {
           if(previousRevision===undefined)previousRevision=scoringPreviousLayoutRevision_(sheet);
-          if(row.configRevision!==previousRevision)throw new Error('採点の列設定が変更されました。元の列設定に戻して保存するか、下書きの内容と保存先を確認してください。');
+          if(row.configRevision!==previousRevision)throw recoveryError_('SCORE_DRAFT', '採点の列設定が変更されました。元の列設定に戻して保存するか、下書きの内容と保存先を確認してください。');
         }
-        if (!row || !Number.isInteger(row.rowNumber) || row.rowNumber <= config.headerRow || row.rowNumber < config.startRow || row.rowNumber > lastRow) throw new Error('保存する回答行が不正です。');
+        if (!row || !Number.isInteger(row.rowNumber) || row.rowNumber <= config.headerRow || row.rowNumber < config.startRow || row.rowNumber > lastRow) throw recoveryError_('SCORE_ROW', '保存する回答行が不正です。');
         const normalized=scoringLegacyNormalizeRowPayload_(row,config);
-        if(row.templateId!==undefined&&row.templateId!==templateId)throw new Error('採点テンプレが変更されました。選択と設定を確認してください。');
+        if(row.templateId!==undefined&&row.templateId!==templateId)throw recoveryError_('SCORE_TEMPLATE','採点テンプレが変更されました。選択と設定を確認してください。');
         scoringValidateScores_(normalized.scores,policy,config.scoreCols);
         return {row,key:scoringResponseKey_(context.target,row.rowNumber),normalized:normalized,result:result};
-      } catch(error) { result.errorCode="INVALID";result.error=String(error.message || error);return {result:result}; }
+      } catch(error) { result.errorCode="INVALID";result.recoveryCode=recoveryCode_(error);result.error=String(error.message || error);return {result:result}; }
     });
     const candidates=entries.filter(entry=>!entry.result.error);
     if(candidates.length){
@@ -726,14 +726,14 @@ function scoringTemplateHeaderNotes_(schema=sheetSchema_('ja')) {
   return schema.templateNotes.slice();
 }
 function scoringTemplateOldFormatError_() {
-  return new Error('採点テンプレは旧形式、またはヘッダ構成が異なります。元のシートと設定JSONをバックアップした後、採点テンプレシートを別名で保管し、新しい13列の表を作り直してください。旧パックはバージョン2の形式で作り直してください。自動変換は行いません。');
+  return recoveryError_('RULE_TABLE', '採点テンプレは旧形式、またはヘッダ構成が異なります。元のシートと設定JSONをバックアップした後、採点テンプレシートを別名で保管し、新しい13列の表を作り直してください。旧パックはバージョン2の形式で作り直してください。自動変換は行いません。');
 }
 function scoringAssertTemplatePackV2_(payload) {
-  if(!payload || !payload.meta || payload.meta.type!=='turret-grading-template-pack' || payload.meta.version!==2)throw new Error('採点テンプレパックはバージョン2を指定してください。旧形式は取り込めません。元のJSONをバックアップし、入力制限と出力別表示を含むバージョン2で作り直してください。');
-  if(!Array.isArray(payload.templates))throw new Error('採点テンプレートを配列で指定してください。');
+  if(!payload || !payload.meta || payload.meta.type!=='turret-grading-template-pack' || payload.meta.version!==2)throw recoveryError_('RULE_PACK', '採点テンプレパックはバージョン2を指定してください。旧形式は取り込めません。元のJSONをバックアップし、入力制限と出力別表示を含むバージョン2で作り直してください。');
+  if(!Array.isArray(payload.templates))throw recoveryError_('RULE_PACK', '採点テンプレートを配列で指定してください。');
   payload.templates.forEach(function(t){
-    if(!t || !Array.isArray(t.scorePolicy))throw new Error('バージョン2の各テンプレートには枠1〜5の入力制限を含めてください。');
-    if(!Array.isArray(t.rules) || t.rules.some(function(r){return !r || !Array.isArray(r.outputVisible);}))throw new Error('バージョン2の各ルールには出力1〜3の表示設定を含めてください。');
+    if(!t || !Array.isArray(t.scorePolicy))throw recoveryError_('RULE_PACK', 'バージョン2の各テンプレートには枠1〜5の入力制限を含めてください。');
+    if(!Array.isArray(t.rules) || t.rules.some(function(r){return !r || !Array.isArray(r.outputVisible);}))throw recoveryError_('RULE_PACK', 'バージョン2の各ルールには出力1〜3の表示設定を含めてください。');
   });
   checkTemplateNamesForImport_(payload.templates);
 }
@@ -741,7 +741,7 @@ function scoringParseCondition_(value) {
   const text=String(value==null?'':value).trim().replace(/^=</,'<=').replace(/^=>/,'>=');
   if(!text)return {op:'any'};
   const match=text.match(/^(>=|<=|>|<|=)?\s*(-?(?:\d+(?:\.\d*)?|\.\d+))$/);
-  if(!match || !Number.isFinite(Number(match[2])))throw new Error('条件は数値、>1、>=2、<3、<=2 の形式で入力してください: '+text);
+  if(!match || !Number.isFinite(Number(match[2])))throw recoveryError_('RULE_SYNTAX', "条件は数値、>1、>=2、<3、<=2 の形式で入力してください。");
   return {op:match[1] || '=',value:Number(match[2])};
 }
 function scoringConditionMatches_(condition,value) {
@@ -756,45 +756,44 @@ function scoringTemplateText_(text,scores) {
     const value=scores[Number(key.slice(-1))-1];return value==null?'':String(value);
   });
 }
-function scoringTemplateFlag_(value,label) {
+function scoringTemplateFlag_(value) {
   if(value==null || String(value).trim()==='')return true;
   if(value===true || /^(1|true|はい)$/i.test(String(value).trim()))return true;
   if(value===false || /^(0|false|いいえ)$/i.test(String(value).trim()))return false;
-  throw new Error(label+' は 1（はい）または 0（いいえ）で入力してください。');
+  throw recoveryError_('RULE_FLAG');
 }
 function scoringNormalizeScorePolicy_(policy,name) {
   if(policy===undefined)return Array.from({length:5},function(){return {mode:'any'};});
-  if(!Array.isArray(policy) || policy.length!==5)throw new Error(name+': 枠1〜5の入力制限を5件で指定してください。');
+  if(!Array.isArray(policy) || policy.length!==5)throw recoveryError_('RULE_POLICY');
   return policy.map(function(p,i){
-    const label=name+': 枠'+(i+1)+'の入力制限';
-    if(!p || typeof p!=='object' || Array.isArray(p) || !['any','list'].includes(p.mode))throw new Error(label+'は任意の数値または数値一覧で指定してください。');
+    if(!p || typeof p!=='object' || Array.isArray(p) || !['any','list'].includes(p.mode))throw recoveryError_('RULE_POLICY');
     if(p.mode==='any')return {mode:'any'};
-    if(!Array.isArray(p.values) || !p.values.length || p.values.length>20)throw new Error(label+'の点数は1〜20種類で指定してください。');
-    const values=p.values.map(function(v){if(typeof v!=='number' || !Number.isFinite(v))throw new Error(label+'には有限の数値を指定してください。');return v;});
-    if(new Set(values).size!==values.length)throw new Error(label+'の点数が重複しています。');
+    if(!Array.isArray(p.values) || !p.values.length || p.values.length>20)throw recoveryError_('RULE_POLICY');
+    const values=p.values.map(function(v){if(typeof v!=='number' || !Number.isFinite(v))throw recoveryError_('RULE_POLICY');return v;});
+    if(new Set(values).size!==values.length)throw recoveryError_('RULE_POLICY');
     return {mode:'list',values:values.sort(function(a,b){return a-b;})};
   });
 }
 function scoringNormalizeTemplates_(templates) {
-  if(!Array.isArray(templates) || templates.length>100)throw new Error('テンプレートは100件以内で指定してください。');
+  if(!Array.isArray(templates) || templates.length>100)throw recoveryError_('RULE_COUNT', 'テンプレートは100件以内で指定してください。');
   const names=new Set();let totalRules=0;
   return templates.map(function(t){
-    if(!t || !String(t.name || '').trim())throw new Error('テンプレート名が空欄です。');
+    if(!t || !String(t.name || '').trim())throw recoveryError_('RULE_NAME', 'テンプレート名が空欄です。');
     if(Object.prototype.hasOwnProperty.call(t,'domains'))throw scoringTemplateOldFormatError_();
     const name=String(t.name).trim();
-    if(name.length>100 || names.has(name))throw new Error('テンプレート名が重複、または長すぎます: '+name);
+    if(name.length>100 || names.has(name))throw recoveryError_('RULE_NAME', "テンプレート名が重複、または長すぎます。");
     names.add(name);
     const scorePolicy=scoringNormalizeScorePolicy_(t.scorePolicy,name);
-    if(!Array.isArray(t.rules) || t.rules.length>500)throw new Error(name+': ルールは500行以内で指定してください。');
-    totalRules+=t.rules.length;if(totalRules>2000)throw new Error('表全体のルールは2000行以内で指定してください。');
+    if(!Array.isArray(t.rules) || t.rules.length>500)throw recoveryError_('RULE_COUNT', "ルールは500行以内で指定してください。");
+    totalRules+=t.rules.length;if(totalRules>2000)throw recoveryError_('RULE_COUNT', '表全体のルールは2000行以内で指定してください。');
     const rules=t.rules.map(function(r,i){
-      if(!r || !Array.isArray(r.conditions) || r.conditions.length!==5 || !Array.isArray(r.outputs) || r.outputs.length!==3)throw new Error(name+': ルール'+(i+1)+'は枠5列・出力3列で指定してください。');
+      if(!r || !Array.isArray(r.conditions) || r.conditions.length!==5 || !Array.isArray(r.outputs) || r.outputs.length!==3)throw recoveryError_('RULE_PACK');
       if(Object.prototype.hasOwnProperty.call(r,'visible'))throw scoringTemplateOldFormatError_();
-      const conditions=r.conditions.map(function(v){const text=String(v==null?'':v).trim();if(text.length>100)throw new Error('条件は100文字以内で入力してください。');return text;});
-      const outputs=r.outputs.map(function(v){const text=String(v==null?'':v);if(text.length>10000)throw new Error('出力は10000文字以内で入力してください。');return text;});
+      const conditions=r.conditions.map(function(v){const text=String(v==null?'':v).trim();if(text.length>100)throw recoveryError_('RULE_LENGTH', '条件は100文字以内で入力してください。');return text;});
+      const outputs=r.outputs.map(function(v){const text=String(v==null?'':v);if(text.length>10000)throw recoveryError_('RULE_LENGTH', '出力は10000文字以内で入力してください。');return text;});
       const flags=r.outputVisible===undefined?[true,true,true]:r.outputVisible;
-      if(!Array.isArray(flags) || flags.length!==3)throw new Error(name+': 出力1〜3の表示設定を3件で指定してください。');
-      return {conditions:conditions,outputs:outputs,outputVisible:flags.map(function(v,o){return scoringTemplateFlag_(v,'出力'+(o+1)+'を表示');}),enabled:scoringTemplateFlag_(r.enabled,'使用する'),sheetRow:Number.isInteger(r.sheetRow)&&r.sheetRow>=2?r.sheetRow:null};
+      if(!Array.isArray(flags) || flags.length!==3)throw recoveryError_('RULE_PACK');
+      return {conditions:conditions,outputs:outputs,outputVisible:flags.map(scoringTemplateFlag_),enabled:scoringTemplateFlag_(r.enabled),sheetRow:Number.isInteger(r.sheetRow)&&r.sheetRow>=2?r.sheetRow:null};
     }).filter(function(r){return r.conditions.some(Boolean) || r.outputs.some(function(v){return v!=='';});});
     return {name:name,scorePolicy:scorePolicy,rules:rules};
   });
@@ -811,10 +810,10 @@ function scoringTemplatePolicySnapshot_(prefix=scoringTemplatePolicyPrefix_()) {
 function scoringReadTemplatePolicies_(raw,names,prefix=scoringTemplatePolicyPrefix_()) {
   const policies=new Map();
   Object.keys(raw).forEach(function(key){
-    let record;try{record=JSON.parse(raw[key]);}catch(e){throw new Error('採点テンプレの入力制限を読み取れません。設定JSONと内部設定を確認してください。');}
-    if(!record || typeof record.name!=='string' || !Array.isArray(record.scorePolicy) || key!==scoringTemplatePolicyKey_(record.name,prefix))throw new Error('採点テンプレの入力制限と名前が一致しません。設定JSONと内部設定を確認してください。');
+    let record;try{record=JSON.parse(raw[key]);}catch(e){throw recoveryError_('RULE_POLICY', '採点テンプレの入力制限を読み取れません。設定JSONと内部設定を確認してください。');}
+    if(!record || typeof record.name!=='string' || !Array.isArray(record.scorePolicy) || key!==scoringTemplatePolicyKey_(record.name,prefix))throw recoveryError_('RULE_POLICY', '採点テンプレの入力制限と名前が一致しません。設定JSONと内部設定を確認してください。');
     const policy=scoringNormalizeScorePolicy_(record.scorePolicy,record.name);
-    if(!names.has(record.name) && policy.some(function(p){return p.mode==='list';}))throw new Error('入力制限があるテンプレート「'+record.name+'」がシートにありません。シートで改名・削除した場合は元の名前に戻し、編集画面で名前変更・削除してください。入力制限を別の名前へ自動で引き継ぐことはできません。');
+    if(!names.has(record.name) && policy.some(function(p){return p.mode==='list';}))throw recoveryError_('RULE_RENAME', "入力制限があるテンプレートがシートにありません。シートで改名・削除した場合は元の名前に戻し、編集画面で名前変更・削除してください。入力制限を別の名前へ自動で引き継ぐことはできません。");
     if(names.has(record.name))policies.set(record.name,policy);
   });
   return policies;
@@ -823,13 +822,13 @@ function scoringReadTemplateTable_(allowInProgress,schema,ss=getAppSpreadsheet_(
   schema=schema||operationSchema_(ss);
   const sheet=ss.getSheetByName(schema.names.templates),headers=schema.headers.templates;
   const recovery=PropertiesService.getScriptProperties().getProperty(scoringTemplateRecoveryKey_(ss));
-  if(recovery && allowInProgress!==true)throw new Error('採点テンプレの保存処理中、または保存からの復旧が未完了です。シートと入力制限を設定JSONから確認し、復旧してから再開してください。'+recovery);
+  if(recovery && allowInProgress!==true)throw recoveryError_('RULE_RESTORE');
   const rawValues=sheet && sheet.getLastRow()?sheet.getRange(1,1,sheet.getLastRow(),Math.max(headers.length,sheet.getLastColumn())).getDisplayValues():[];
   if(rawValues.length && (!templateHeadersMatch_(schema,rawValues[0]) || rawValues.some(function(r){return r.slice(13).some(function(v){return String(v).trim()!=='';});})))throw scoringTemplateOldFormatError_();
   const values=rawValues.map(function(row){return row.slice(0,13);}),templates=[],byName=new Map();
   values.slice(1).forEach(function(row,index){
     if(!row.some(function(v){return String(v).trim()!=='';}))return;
-    const name=String(row[0] || '').trim();if(!name)throw new Error('採点テンプレ '+(index+2)+'行: テンプレート名が空欄です。');
+    const name=String(row[0] || '').trim();if(!name)throw recoveryError_('RULE_NAME', '採点テンプレ '+(index+2)+'行: テンプレート名が空欄です。');
     if(!byName.has(name)){const t={name:name,rules:[]};byName.set(name,t);templates.push(t);}
     if(row.slice(1,9).some(function(v){return v!=='';}))byName.get(name).rules.push({conditions:row.slice(1,6),outputs:row.slice(6,9),outputVisible:row.slice(9,12),enabled:row[12],sheetRow:index+2});
   });
@@ -861,7 +860,7 @@ function scoringTemplatePolicyValues_(templates) {
   const values={},props=PropertiesService.getScriptProperties(),all=props.getProperties(),prefix=scoringTemplatePolicyPrefix_();
   templates.forEach(function(t){
     const key=scoringTemplatePolicyKey_(t.name,prefix),value=JSON.stringify({name:t.name,scorePolicy:t.scorePolicy});
-    if(utf8ByteLength_(value)>8000)throw new Error(t.name+': 入力制限は8,000バイト以内にしてください。');
+    if(utf8ByteLength_(value)>8000)throw recoveryError_('RULE_ITEM_SIZE');
     values[key]=value;
   });
   const bytes=Object.keys(all).filter(function(k){return k.indexOf(prefix)!==0;}).reduce(function(n,k){return n+utf8ByteLength_(k)+utf8ByteLength_(all[k]);},0)
@@ -869,7 +868,7 @@ function scoringTemplatePolicyValues_(templates) {
   // 改名時は新旧のキーが一時的に併存するため、その最大容量も確認する。
   const peak=Object.keys(all).reduce(function(n,k){return n+utf8ByteLength_(k)+utf8ByteLength_(all[k]);},0)
     +Object.keys(values).reduce(function(n,k){return n+(Object.prototype.hasOwnProperty.call(all,k)?Math.max(0,utf8ByteLength_(values[k])-utf8ByteLength_(all[k])):utf8ByteLength_(k)+utf8ByteLength_(values[k]));},0);
-  if(Math.max(bytes,peak)>450000)throw new Error('内部設定の容量が不足しています。不要なテンプレートや設定をバックアップして整理してください（450,000バイト以内）。');
+  if(Math.max(bytes,peak)>450000)throw recoveryError_('RULE_SPACE', '内部設定の容量が不足しています。不要なテンプレートや設定をバックアップして整理してください（450,000バイト以内）。');
   return values;
 }
 function scoringReplaceTemplatePolicies_(values) {
@@ -878,7 +877,7 @@ function scoringReplaceTemplatePolicies_(values) {
   Object.keys(current).forEach(function(k){if(!Object.prototype.hasOwnProperty.call(values,k))props.deleteProperty(k);});
   const stored=scoringTemplatePolicySnapshot_(),ordered={};
   Object.keys(values).sort().forEach(function(k){ordered[k]=values[k];});
-  if(scoringDigest_(stored)!==scoringDigest_(ordered))throw new Error('採点テンプレの入力制限の保存を確認できません。');
+  if(scoringDigest_(stored)!==scoringDigest_(ordered))throw recoveryError_('RULE_RESTORE', '採点テンプレの入力制限の保存を確認できません。');
 }
 function scoringTemplateSnapshot_(ss) {
   const name=operationSchema_(ss).names.templates,snapshot=snapshotSheetContents_(ss,name),sheet=ss.getSheetByName(name);
@@ -888,7 +887,7 @@ function scoringTemplateSnapshot_(ss) {
 function scoringClearTemplateWriteMarker_() {
   const props=PropertiesService.getScriptProperties(),key=scoringTemplateRecoveryKey_();
   props.deleteProperty(key);
-  if(props.getProperty(key)!==null)throw new Error('採点テンプレの保存中マーカーを解除できません。');
+  if(props.getProperty(key)!==null)throw recoveryError_('RULE_RESTORE', '採点テンプレの保存中マーカーを解除できません。');
 }
 function scoringRestoreTemplateSnapshot_(ss,snapshot,revision) {
   // 書込み前に失敗した場合は、変更されていない保存先へ復元を書き込まない。
@@ -910,7 +909,7 @@ function scoringRestoreTemplateSnapshot_(ss,snapshot,revision) {
   }catch(e){failures.push(String(e));}
   try{scoringReplaceTemplatePolicies_(snapshot.policies);}catch(e){failures.push(String(e));}
   if(failures.length)throw new Error(failures.join('\n'));
-  if(scoringReadTemplateTable_(true).revision!==revision)throw new Error('採点テンプレートの復元値が一致しません。');
+  if(scoringReadTemplateTable_(true).revision!==revision)throw recoveryError_('RULE_RESTORE', '採点テンプレートの復元値が一致しません。');
   scoringClearTemplateWriteMarker_();
 }
 function scoringTemplateComparable_(templates) {
@@ -921,7 +920,7 @@ function scoringWriteTemplateTable_(templates,revision,onBeforeWrite) {
   const errors=validation.issues.filter(function(i){return i.severity==='error';});
   if(errors.length)throw new Error(errors.slice(0,5).map(function(i){return i.message;}).join('\n'));
   const current=scoringReadTemplateTable_();
-  if(typeof revision!=='string' || revision!==current.revision)throw new Error('シートが変更されています。入力制限も含めて編集内容をコピーしてから再読込してください。');
+  if(typeof revision!=='string' || revision!==current.revision)throw recoveryError_('RULE_CONFLICT', 'シートが変更されています。入力制限も含めて編集内容をコピーしてから再読込してください。');
   const policyValues=scoringTemplatePolicyValues_(normalized),ss=getAppSpreadsheet_(),snapshot=scoringTemplateSnapshot_(ss);
   // 読み込みで検証済みの既存見出しを保持し、新規作成時だけ現行の見出しを使う。
   const header=snapshot.values?.[0];
@@ -931,14 +930,14 @@ function scoringWriteTemplateTable_(templates,revision,onBeforeWrite) {
     rules.forEach(function(r){rows.push([t.name].concat(r.conditions,r.outputs,r.outputVisible.map(function(v){return v?'1':'0';}),[r.enabled?'1':'0']));});
   });
   // 競合検査を通り、実際の変更に入る時点を一括読み込み側へ通知する。
-  if(scoringReadTemplateTable_().revision!==current.revision)throw new Error('シートが変更されています。編集内容をコピーしてから再読込してください。');
+  if(scoringReadTemplateTable_().revision!==current.revision)throw recoveryError_('RULE_CONFLICT', 'シートが変更されています。編集内容をコピーしてから再読込してください。');
   let writeAttempted=false;
   try{
     // 両保存先の変更中は別リクエストの採点を止め、中断時にも安全側で停止する。
-    const props=PropertiesService.getScriptProperties(),markerKey=scoringTemplateRecoveryKey_(),marker='保存処理中です。完了しない場合はシートと入力制限をバックアップから確認してください。';
+    const props=PropertiesService.getScriptProperties(),markerKey=scoringTemplateRecoveryKey_(),marker='RULE_RESTORE';
     props.setProperty(markerKey,marker);
-    if(props.getProperty(markerKey)!==marker)throw new Error('採点テンプレの保存中マーカーを確認できません。');
-    if(scoringReadTemplateTable_(true).revision!==current.revision)throw new Error('シートが変更されています。編集内容をコピーしてから再読込してください。');
+    if(props.getProperty(markerKey)!==marker)throw recoveryError_('RULE_RESTORE', '採点テンプレの保存中マーカーを確認できません。');
+    if(scoringReadTemplateTable_(true).revision!==current.revision)throw recoveryError_('RULE_CONFLICT', 'シートが変更されています。編集内容をコピーしてから再読込してください。');
     if(onBeforeWrite)onBeforeWrite();
     writeAttempted=true;
     const sheet=scoringEnsureTemplateTable_(true),oldRows=sheet.getLastRow();
@@ -948,7 +947,7 @@ function scoringWriteTemplateTable_(templates,revision,onBeforeWrite) {
     sheet.getRange(1,1,rows.length,13).setNumberFormat('@').setValues(rows.map(function(row){return row.map(scoringSheetLiteral_);}));
     sheet.setFrozenRows(1);scoringReplaceTemplatePolicies_(policyValues);SpreadsheetApp.flush();
     const saved=scoringReadTemplateTable_(true);
-    if(scoringDigest_(scoringTemplateComparable_(saved.templates))!==scoringDigest_(scoringTemplateComparable_(normalized)))throw new Error('採点テンプレの保存結果が一致しません。');
+    if(scoringDigest_(scoringTemplateComparable_(saved.templates))!==scoringDigest_(scoringTemplateComparable_(normalized)))throw recoveryError_('RULE_RESTORE', '採点テンプレの保存結果が一致しません。');
     scoringClearTemplateWriteMarker_();
     return saved;
   }catch(error){
@@ -956,7 +955,7 @@ function scoringWriteTemplateTable_(templates,revision,onBeforeWrite) {
     catch(restoreError){
       const detail=String(error)+'\n'+String(restoreError);
       try{PropertiesService.getScriptProperties().setProperty(scoringTemplateRecoveryKey_(),detail.slice(0,1000));}catch(markerError){Logger.log(markerError);}
-      throw new Error('採点テンプレの保存に失敗し、復旧も完了していません。シートと入力制限をバックアップから確認してください。'+detail);
+      throw recoveryError_('RULE_RESTORE', "採点テンプレの保存に失敗し、復旧も完了していません。シートと入力制限をバックアップから確認してください。");
     }
     throw error;
   }
@@ -1046,8 +1045,8 @@ function scoringValidateTemplateTable_(payload) {
 function scoringValidateScores_(scores,policy,columns){
   scores.forEach(function(v,i){
     if((columns&&!columns[i])||v==null||typeof v==='string'&&v.trim()==='')return;
-    if(!['number','string'].includes(typeof v)||!/^-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(String(v).trim())||!Number.isFinite(Number(v)))throw new Error('枠'+(i+1)+'には有限の数値を入力してください。');
-    if(policy[i].mode==='list'&&!policy[i].values.includes(Number(v)))throw new Error('枠'+(i+1)+'は設定した点数から選んでください。');
+    if(!['number','string'].includes(typeof v)||!/^-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(String(v).trim())||!Number.isFinite(Number(v)))throw recoveryError_('SCORE_POINTS', '枠'+(i+1)+'には有限の数値を入力してください。');
+    if(policy[i].mode==='list'&&!policy[i].values.includes(Number(v)))throw recoveryError_('SCORE_POINTS', '枠'+(i+1)+'は設定した点数から選んでください。');
   });
 }
 function scoringPreviewTemplate(payload) {
@@ -1066,7 +1065,7 @@ function scoringTableTemplateList_() {
 }
 function scoringTableRules_(params) {
   const name=String(params && params.templateId || ''),t=scoringReadTemplateTable_().templates.find(function(t){return t.name===name;});
-  if(!t)throw new Error('採点テンプレが見つかりません。');
+  if(!t)throw recoveryError_('SCORE_TEMPLATE', '採点テンプレが見つかりません。');
   const check=scoringValidateTemplateTable_({templates:[t]});if(!check.ok)throw new Error(check.issues.filter(function(i){return i.severity==='error';})[0].message);
   const rules=[];
   t.rules.forEach(function(r,index){if(!r.enabled)return;const conditions=r.conditions.map(scoringParseCondition_);
@@ -1077,11 +1076,11 @@ function scoringTableRules_(params) {
 }
 
 function scoringValidateConfigInput_(cfg) {
-  if(!cfg || typeof cfg!=='object' || Array.isArray(cfg))throw new Error('採点設定が不正です。');
-  ['headerRow','startRow'].forEach(function(key){if(cfg[key]!=null && (!Number.isInteger(cfg[key]) || cfg[key]<1))throw new Error(key+' は1以上の整数で指定してください。');});
-  if(cfg.lessonDateHeader!=null && typeof cfg.lessonDateHeader!=='string')throw new Error('授業日の列はヘッダ名で指定してください。');
+  if(!cfg || typeof cfg!=='object' || Array.isArray(cfg))throw recoveryError_('SCORE_RESTORE', '採点設定が不正です。');
+  ['headerRow','startRow'].forEach(function(key){if(cfg[key]!=null && (!Number.isInteger(cfg[key]) || cfg[key]<1))throw recoveryError_('SCORE_ROW', key+' は1以上の整数で指定してください。');});
+  if(cfg.lessonDateHeader!=null && typeof cfg.lessonDateHeader!=='string')throw recoveryError_('SCORE_HEADER', '授業日の列はヘッダ名で指定してください。');
   const cols=[cfg.nameCol,cfg.commentCol].concat(Array.isArray(cfg.scoreCols)?cfg.scoreCols:[],Array.isArray(cfg.displayCols)?cfg.displayCols:[],(Array.isArray(cfg.ruleOutputSlots)?cfg.ruleOutputSlots:[]).map(function(s){return s.col;}));
-  cols.forEach(function(col){if(col!=null && !scoringLegacyIsValidColA1OrEmpty_(col))throw new Error('列は A、AA のような列記号で指定してください。');});
+  cols.forEach(function(col){if(col!=null && !scoringLegacyIsValidColA1OrEmpty_(col))throw recoveryError_('SCORE_LETTER', '列は A、AA のような列記号で指定してください。');});
 }
 function scoringWriteRevision_(cfg) {return scoringDigest_([cfg.headerRow,cfg.startRow,cfg.scoreCols,cfg.commentCol,(cfg.ruleOutputSlots || []).map(function(s){return s.col;})]);}
 function scoringSheetLiteral_(value) {return typeof value==='string' && value.charAt(0)==='=' ? "'"+value : value;}
@@ -1097,7 +1096,7 @@ function scoringValidateResolvedConfig_(cfg,sheet,writing,headerValues,questions
       throw new Error(text_('ja','sheet.bindingConflict',{names:label}));
   }
   [cfg.nameHeader,cfg.commentHeader].concat(cfg.displayHeaders || [],cfg.scoreHeaders || [],(cfg.ruleOutputSlots || []).map(function(s){return s.header;})).filter(Boolean).forEach(function(header){
-    if(!scoringLegacyResolveColIndexByHeaderLabel_(header,meta.map))throw new Error('設定したヘッダがありません: '+header+'。列設定を確認してください。');
+    if(!scoringLegacyResolveColIndexByHeaderLabel_(header,meta.map))throw recoveryError_('SCORE_HEADER', "設定したヘッダがありません。列設定を確認してください。");
   });
   scoringLegacyApplyHeaderResolutionToConfig_(cfg,meta);
   scoringLegacyAssertUniqueScoreCols_(cfg.scoreCols);
@@ -1110,11 +1109,11 @@ function scoringValidateResolvedConfig_(cfg,sheet,writing,headerValues,questions
   const scoreCols=new Set(cfg.scoreCols.filter(Boolean)),outputCols=new Set();
   columns.forEach(function(col){
     const index=scoringLegacyColA1ToIndex_(col);
-    if(index>sheet.getMaxColumns())throw new Error('採点列がシートの範囲外です: '+col);
-    if(index===dateIndex || protectedHeaders.indexOf(headers[index-1])>=0)throw new Error('回答の識別・送信状態の列へ採点値は保存できません: '+headers[index-1]);
+    if(index>sheet.getMaxColumns())throw recoveryError_('SCORE_HEADER', "採点列がシートの範囲外です。");
+    if(index===dateIndex || protectedHeaders.indexOf(headers[index-1])>=0)throw recoveryError_('SCORE_PROTECTED', "回答の識別・送信状態の列へ採点値は保存できません。");
   });
-  (cfg.ruleOutputSlots || []).forEach(function(slot){if(!slot.col)return;if(scoreCols.has(slot.col) || outputCols.has(slot.col))throw new Error('講評の出力列が重複しています。');outputCols.add(slot.col);});
-  if(cfg.commentCol && scoreCols.has(cfg.commentCol))throw new Error('講評列と採点列が重複しています。');
+  (cfg.ruleOutputSlots || []).forEach(function(slot){if(!slot.col)return;if(scoreCols.has(slot.col) || outputCols.has(slot.col))throw recoveryError_('SCORE_OVERLAP', '講評の出力列が重複しています。');outputCols.add(slot.col);});
+  if(cfg.commentCol && scoreCols.has(cfg.commentCol))throw recoveryError_('SCORE_OVERLAP', '講評列と採点列が重複しています。');
   return layout;
 }
 
@@ -1123,11 +1122,11 @@ function scoringReadRecords_(name,operation=getAppSpreadsheet_()) {
   const sheet=operation.getSheetByName(name), records=new Map();
   if (!sheet) return {sheet:null,records:records};
   const values=sheet.getDataRange().getDisplayValues();
-  if (![JSON.stringify(['key','JSON']),JSON.stringify(['識別子','内容(JSON)'])].includes(JSON.stringify(values[0]))) throw new Error(name+' の構成が異なります。記録を確認してください。');
+  if (![JSON.stringify(['key','JSON']),JSON.stringify(['識別子','内容(JSON)'])].includes(JSON.stringify(values[0]))) throw recoveryError_('META_DATA');
   values.slice(1).forEach(function(row,i) {
-    if (!row[0] || records.has(row[0])) throw new Error(name+' の記録が重複または破損しています。');
-    let data;try{data=JSON.parse(row[1]);}catch(error){throw new Error(name+' の記録を読み取れません。');}
-    if (!data || typeof data!=='object') throw new Error(name+' の記録形式が不正です。');
+    if (!row[0] || records.has(row[0])) throw recoveryError_('META_DATA');
+    let data;try{data=JSON.parse(row[1]);}catch(error){throw recoveryError_('META_DATA');}
+    if (!data || typeof data!=='object') throw recoveryError_('META_DATA');
     records.set(row[0],{row:i+2,data:data});
   });
   return {sheet:sheet,records:records,legacyHeaders:values[0][0]==='key'};
@@ -1135,12 +1134,12 @@ function scoringReadRecords_(name,operation=getAppSpreadsheet_()) {
 /** 管理セルはシステム専用。壊れた記録を空欄扱いにして返却しない。 */
 function scoringParseManagement_(raw) {
   if(raw==='' || raw==null)return {v:1};
-  let data;try{data=JSON.parse(String(raw));}catch(error){throw new Error('管理列のJSONを読み取れません。既存データを確認してください。');}
+  let data;try{data=JSON.parse(String(raw));}catch(error){throw recoveryError_('META_DATA', '管理列のJSONを読み取れません。既存データを確認してください。');}
   if(!data || data.v!==1 || Array.isArray(data) || Object.keys(data).some(function(k){return !['v','save','duplicate'].includes(k);}) ||
     ('save' in data && (!data.save || typeof data.save!=='object' || Array.isArray(data.save) || !['pending','complete'].includes(data.save.state))) ||
     ('duplicate' in data && (!data.duplicate || typeof data.duplicate!=='object' || Array.isArray(data.duplicate) || typeof data.duplicate.group!=='string' || !data.duplicate.group || typeof data.duplicate.fingerprint!=='string' || !data.duplicate.fingerprint ||
       typeof data.duplicate.revision!=='string' || !data.duplicate.revision || !['adopted','excluded','pending'].includes(data.duplicate.choice)))) {
-    throw new Error('管理列の記録形式が不正です。既存データを確認してください。');
+    throw recoveryError_('META_DATA', '管理列の記録形式が不正です。既存データを確認してください。');
   }
   return data;
 }
@@ -1174,10 +1173,10 @@ function scoringManagementColumn_(sheet,create,statusHeader,rows) {
 function scoringManagementLayout_(sheet,headers) {
   const index=managementIndex_(headers);if(index<0)return null;
   const note=sheet.getRange(1,index+1).getNote();if(!note)return null;
-  let data;try{data=JSON.parse(note);}catch(error){throw new Error('管理列ヘッダのメモを確認してください。');}
+  let data;try{data=JSON.parse(note);}catch(error){throw recoveryError_('META_NOTE', '管理列ヘッダのメモを確認してください。');}
   if(!data || data.type!=='turret-management-layout' || data.v!==1 || !Array.isArray(data.headers) || data.headers.some(function(h){return typeof h!=='string';}) ||
     !data.bindings || typeof data.bindings!=='object' || Array.isArray(data.bindings) || Object.keys(data.bindings).some(function(k){return !['nameHeader','displayHeaders','scoreHeaders','commentHeader','ruleOutputSlots'].includes(k);}) ||
-    typeof data.configKey!=='string' || !data.configKey || typeof data.writeRevision!=='string' || !data.writeRevision)throw new Error('管理列ヘッダのメモの形式が不正です。');
+    typeof data.configKey!=='string' || !data.configKey || typeof data.writeRevision!=='string' || !data.writeRevision)throw recoveryError_('META_NOTE', '管理列ヘッダのメモの形式が不正です。');
   return data;
 }
 function scoringLayoutConfigKey_(cfg) {
@@ -1200,12 +1199,12 @@ function scoringRememberLayout_(sheet,column,headers) {
     const bindings={};['nameHeader','displayHeaders','scoreHeaders','commentHeader','ruleOutputSlots'].forEach(function(k){bindings[k]=cfg[k];});
     const note=JSON.stringify({type:'turret-management-layout',v:1,headers:layout ? layout.headers : headers.filter(function(h){return !isManagementHeader_(h);}),configKey:key,bindings:bindings,writeRevision:scoringWriteRevision_(cfg)});
     sheet.getRange(1,column).setNote(note);SpreadsheetApp.flush();
-    if(sheet.getRange(1,column).getNote()!==note)throw new Error('管理列の移行前情報を保存確認できません。');
+    if(sheet.getRange(1,column).getNote()!==note)throw recoveryError_('META_NOTE', '管理列の移行前情報を保存確認できません。');
   }
 }
 function scoringArrangeManagement_(sheet,column,statusHeader,headers) {
   const status=statusHeader || getConfig_().formStatusHeader,statusIndex=headers.indexOf(status);
-  if(!status || isManagementHeader_(status) || statusIndex<0 || headers.filter(function(h){return h===status;}).length!==1)throw new Error('送信状態列を一意に確認できません。管理列は送信状態と分けてください。');
+  if(!status || isManagementHeader_(status) || statusIndex<0 || headers.filter(function(h){return h===status;}).length!==1)throw recoveryError_('META_COLUMNS', '送信状態列を一意に確認できません。管理列は送信状態と分けてください。');
   if(isManagementHeader_(headers[headers.length-2]) && headers[headers.length-1]===status)return column;
   scoringRememberLayout_(sheet,column,headers);
   const width=headers.length;
@@ -1216,7 +1215,7 @@ function scoringArrangeManagement_(sheet,column,statusHeader,headers) {
   if(statusColumn!==width)sheet.moveColumns(sheet.getRange(1,statusColumn+1,sheet.getMaxRows(),width-statusColumn),statusColumn);
   SpreadsheetApp.flush();
   headers=sheet.getRange(1,1,1,width).getDisplayValues()[0];
-  if(!isManagementHeader_(headers[width-2]) || headers[width-1]!==status)throw new Error('管理列と送信状態の配置を確認できません。再実行してください。');
+  if(!isManagementHeader_(headers[width-2]) || headers[width-1]!==status)throw recoveryError_('META_COLUMNS', '管理列と送信状態の配置を確認できません。再実行してください。');
   return width-1;
 }
 function scoringFingerprintValues_(row,headers,ignored,layout) {
@@ -1250,7 +1249,7 @@ function scoringPatchManagement_(column,patches) {
   let first=blocks[0].row,last=first;
   blocks.forEach(function(block){first=Math.min(first,block.row);last=Math.max(last,block.row);});
   const values=column.sheet.getRange(first,column.column,last-first+1,1).getValues();
-  blocks.forEach(function(block){if(!values[block.row-first] || values[block.row-first][0]!==block.values[0])throw new Error('管理列の保存を確認できません。再実行してください。');});
+  blocks.forEach(function(block){if(!values[block.row-first] || values[block.row-first][0]!==block.values[0])throw recoveryError_('META_SAVE', '管理列の保存を確認できません。再実行してください。');});
   // 今回更新した範囲だけを読み戻す。同じリクエスト内の後続保存もこの確認済み状態を使う。
   values.forEach(function(row,i){column.values[first-column.firstRow+i]=row;});
 }
@@ -1271,15 +1270,15 @@ function scoringMigrateLegacyRecords_(ss=getAppSpreadsheet_()) {
   if(!saves.sheet && !decisions.sheet)return;
   const read=scoringReadContext_(),index=scoringBuildReviewIndex_(null,{read:read,summary:true}),byTarget=new Map();
   saves.records.forEach(function(record,key){
-    let tuple;try{tuple=JSON.parse(key);}catch(error){throw new Error('旧採点保存記録の回答を特定できません。旧シートを保持します。');}
+    let tuple;try{tuple=JSON.parse(key);}catch(error){throw recoveryError_('OLD_SCORES', '旧採点保存記録の回答を特定できません。旧シートを保持します。');}
     const target=index.targets.find(function(t){return t.spreadsheetId===tuple[0] && Number(t.sheetId)===tuple[1];});
     const snapshot=target && scoringSnapshot_(read,target),row=tuple[2];
-    if(!snapshot || !Number.isInteger(row) || row<2 || row>snapshot.lastRow || !['pending','complete'].includes(record.data.state))throw new Error('旧採点保存記録の移行先を確認できません。旧シートを保持します。');
+    if(!snapshot || !Number.isInteger(row) || row<2 || row>snapshot.lastRow || !['pending','complete'].includes(record.data.state))throw recoveryError_('OLD_SCORES', '旧採点保存記録の移行先を確認できません。旧シートを保持します。');
     if(!byTarget.has(target.key))byTarget.set(target.key,[]);
     byTarget.get(target.key).push({row:row,patch:{save:record.data}});
   });
   decisions.records.forEach(function(record,id){
-    if(!index.groups.has(id))throw new Error('旧重複判断の移行先を確認できません。旧シートを保持します。');
+    if(!index.groups.has(id))throw recoveryError_('OLD_CHOICES', '旧重複判断の移行先を確認できません。旧シートを保持します。');
   });
   byTarget.forEach(function(patches,key){
     const column=scoringManagementColumn_(read.snapshots.get(key).sheet,true);
@@ -1290,7 +1289,7 @@ function scoringMigrateLegacyRecords_(ss=getAppSpreadsheet_()) {
   const migratedColumns=new Map();
   decisions.records.forEach(function(record,id){
     const group=index.groups.get(id),decision=record.data,revision='legacy:'+scoringDigest_(decision);
-    if(!Array.isArray(decision.accepted) && decision.accepted!==null)throw new Error('旧重複判断の形式を確認してください。');
+    if(!Array.isArray(decision.accepted) && decision.accepted!==null)throw recoveryError_('OLD_CHOICES', '旧重複判断の形式を確認してください。');
     // 部分移行だけなら同じ世代で再開。新しい判断が始まっていれば古い判断は上書きしない。
     const columns=group.responses.map(function(item){
       if(!migratedColumns.has(item.target.key))migratedColumns.set(item.target.key,scoringManagementColumn_(read.snapshots.get(item.target.key).sheet,false));
@@ -1412,7 +1411,7 @@ function scoringBuildReviewIndex_(books,options) {
   const targetCourse=function(target){
     const mapping=mappings.get(makeMappingLookupKey_(target.spreadsheetId,target.sheetName));
     if (mapping && mapping.courseId && target.namesAvailable && target.courseId && target.courseId!==mapping.courseId)
-      throw new Error('対応表と登録済みフォームのクラスが一致しません。'+target.sheetName);
+      throw recoveryError_('MAP_CLASS', "対応表と登録済みフォームのクラスが一致しません。");
     return String(mapping && mapping.courseId || target.courseId || '');
   };
   const focusCourse=options.focusTarget ? targetCourse(options.focusTarget) : '';
@@ -1522,7 +1521,7 @@ function scoringGetReview(params) {
 function scoringGetComparison(params) {
   assertWebOperator_();const read=scoringReadContext_(),context=resolveScoringTarget_(params && params.target,read);
   const index=scoringBuildReviewIndex_(null,{read,summary:true,focusTarget:context.target}),group=index.groups.get(params.groupId);
-  if(!group || !group.responses.some(function(r){return r.target.key===context.target.key;}))throw new Error('重複回答が変更されました。採点画面を読み直してください。');
+  if(!group || !group.responses.some(function(r){return r.target.key===context.target.key;}))throw recoveryError_('SCORE_COMPARE', '重複回答が変更されました。採点画面を読み直してください。');
   const spans=new Map();
   group.responses.forEach(function(item){
     const span=spans.get(item.target.key) || {first:item.rowNumber,last:item.rowNumber};
@@ -1541,7 +1540,7 @@ function scoringChooseResponses(payload) {
   assertWebOperator_();
   return withAppLock_(function(){
     const read=scoringReadContext_(),context=resolveScoringTarget_(payload && payload.target,read),index=scoringBuildReviewIndex_(null,{read,summary:true,focusTarget:context.target}),group=index.groups.get(payload.groupId);
-    if(!group || !group.responses.some(function(r){return r.target.key===context.target.key;}) || group.fingerprint!==payload.fingerprint)throw new Error('回答が更新されました。比較画面を読み直してください。');
+    if(!group || !group.responses.some(function(r){return r.target.key===context.target.key;}) || group.fingerprint!==payload.fingerprint)throw recoveryError_('SCORE_COMPARE', '回答が更新されました。比較画面を読み直してください。');
     if(payload.accepted!==null && (!Array.isArray(payload.accepted) || !payload.accepted.length || new Set(payload.accepted).size!==payload.accepted.length || payload.accepted.some(function(key){return !group.responses.some(function(r){return r.key===key;});})))throw new Error('採用する回答を選択してください。');
     scoringWriteDecision_(group,payload.accepted,read,Utilities.getUuid());
     if(payload.reviewMode==='summary') {
@@ -1601,7 +1600,7 @@ function getAppSpreadsheet_() {
   const active = SpreadsheetApp.getActiveSpreadsheet();
   if (active) return active;
   const id = PropertiesService.getScriptProperties().getProperty('TURRET_WEB_TARGET');
-  if (!id) throw new Error('運用スプレッドシートが未接続です。Web画面で新規作成するか、スプシのメニューから接続してください。');
+  if (!id) throw recoveryError_('CONNECT', '運用スプレッドシートが未接続です。Web画面で新規作成するか、スプシのメニューから接続してください。');
   if(!operationBook_)return SpreadsheetApp.openById(id);
   if(operationBook_.id!==id)operationBook_={id,book:SpreadsheetApp.openById(id)};
   return operationBook_.book;
@@ -1612,7 +1611,7 @@ function withAppLock_(operation, waitMilliseconds, onBusy) {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(waitMilliseconds || 0)) {
     if(onBusy)return onBusy();
-    throw new Error('別の処理を実行中です。終了してからもう一度実行してください。');
+    throw recoveryError_('APP_BUSY', '別の処理を実行中です。終了してからもう一度実行してください。');
   }
   operationBook_={};
   try {
@@ -1625,6 +1624,53 @@ function withAppLock_(operation, waitMilliseconds, onBusy) {
       lock.releaseLock();
     }
   }
+}
+
+// 旧画面には固定の診断、新画面には復旧コードを返す。RPCで追加プロパティが消えてもコードを保持する。
+// URLは作成済みのフォーム・複製先の編集リンクに限定し、外部例外や入力値は渡さない。
+function failureLocale_(){
+  try {
+    const ss=SpreadsheetApp.getActiveSpreadsheet();
+    const props=PropertiesService.getScriptProperties();
+    const id=ss?.getId()||props.getProperty('TURRET_WEB_TARGET');
+    const language=id&&props.getProperty('TURRET_SHEET_LANG_'+id);
+    if(language==='ja'||language==='en')return language;
+    const locale=Session.getActiveUserLocale?.();
+    if(locale&&!/^ja(?:[-_]|$)/i.test(locale))return 'en';
+  }catch(error){/* 言語の取得失敗で元のエラーを置き換えない。 */}
+  return 'ja';
+}
+
+// Web以外の実行では例外がそのまま表示・通知される。未知の原因や外部サービスの原文は公開しない。
+function operationFailure_(error, fallback) {
+  return recoveryCode_(error)?error:recoveryError_(fallback);
+}
+
+function manualOperation_(fallback, work) {
+  try{return withAppLock_(work);}
+  catch(error){throw operationFailure_(error,fallback);}
+}
+
+function recoveryMessage_(error,fallback='READ') {
+  const code=recoveryCode_(error);
+  if(code)return error.message;
+  if(MESSAGE_INDEX_.has('common.recovery.'+fallback))return recoveryError_(fallback).message;
+  return '[TURRET:'+fallback+'] '+text_(adminLanguage_(),fallback==='READ'?'setting.readFailed':'setting.failure');
+}
+
+function recoveryCode_(error) {
+  const code=error?.code;
+  return error?.turretRecovery===true&&typeof code==='string'&&MESSAGE_INDEX_.has('common.recovery.'+code)?code:'';
+}
+function recoveryError_(code, japanese, link) {
+  const book=operationBook_;
+  const language=book?.failureLanguage||savedDisplayLanguage_()||book?.schema?.language||failureLocale_();
+  if(book)book.failureLanguage=language;
+  const key='common.recovery.'+code;
+  const message=language==='ja'&&japanese?japanese:text_(language,key);
+  const editUrl=/^https:\/\/docs\.google\.com\/(?:forms|spreadsheets)\/d\/[\w-]+\/edit$/.test(link||'')?link:'';
+  const prefix='[TURRET:'+code+'] '+(editUrl?editUrl+'\n':'');
+  return Object.assign(new Error(prefix+message),{code,editUrl,turretRecovery:true});
 }
 
 function adminLanguage_(language){
@@ -1661,7 +1707,7 @@ function onOpen() {
 }
 
 function initializeSheets() {
-  const schema=withAppLock_(initializeSheetsUnlocked_);
+  const schema=manualOperation_('INIT_CHECK',initializeSheetsUnlocked_);
   safeAlert_(text_(savedDisplayLanguage_()||schema.language,'sheet.ready'));
 }
 
@@ -1749,18 +1795,18 @@ function saveSetupSections(payload, expectedRevision, columnRequest) {
       template: ['messageTemplate']
     };
     if (!payload || typeof payload !== 'object' || Array.isArray(payload) || !Object.keys(payload).length) {
-      throw new Error('保存する設定項目の形式が不正です。');
+      throw recoveryError_('CONFIG_STEP', '保存する設定項目の形式が不正です。');
     }
     const config = getConfig_();
     Object.keys(payload).forEach(function(section) {
       const values = payload[section];
       if (!Object.prototype.hasOwnProperty.call(sections, section) || !values || typeof values !== 'object' || Array.isArray(values)) {
-        throw new Error('保存する設定項目の形式が不正です: ' + section);
+        throw recoveryError_('CONFIG_STEP', "保存する設定項目の形式が不正です。");
       }
       Object.keys(values).forEach(function(key) {
-        if (sections[section].indexOf(key) < 0) throw new Error('この手順では保存できない設定です: ' + key);
-        if (key==='formStatusHeader' && values[key]!==config.formStatusHeader) throw new Error('送信状態はシステム専用列です。列名は変更できません。');
-        if (key==='replyBodyHeader' && values[key] !== (config.replyBodyHeader || '返信本文')) throw new Error('送信シートの本文列名は固定です。変更できません。');
+        if (sections[section].indexOf(key) < 0) throw recoveryError_('CONFIG_STEP', "この手順では保存できない設定です。");
+        if (key==='formStatusHeader' && values[key]!==config.formStatusHeader) throw recoveryError_('FIELD_FIXED', '送信状態はシステム専用列です。列名は変更できません。');
+        if (key==='replyBodyHeader' && values[key] !== (config.replyBodyHeader || operationSchema_().replyBody)) throw recoveryError_('FIELD_FIXED', '送信シートの本文列名は固定です。変更できません。');
         config[key] = values[key];
       });
     });
@@ -1797,7 +1843,7 @@ function validateConfigSheetLayouts_(config, skipSend) {
       validateLegacyEvaluationFields_(config,schema);
     }
     if (sheet && sheet.getLastRow() > 1 && (sheet.getLastColumn() !== entry[1].length || !hasMatchingHeaders_(sheet, entry[1]))) {
-      throw new Error('「' + entry[0] + '」の既存データと列構成が一致しません。管理画面で必要なデータを退避・クリアしてから保存してください。');
+      throw recoveryError_('RETURN_HEADER', "既存データと列構成が一致しません。管理画面で必要なデータを退避・クリアしてから保存してください。");
     }
   });
 }
@@ -1927,7 +1973,7 @@ function ensureSheet_(name, headers, ss = getAppSpreadsheet_()) {
   });
 
   if (!hasHeader) {
-    if (sheet.getLastRow() > 1) throw new Error('「' + name + '」の見出しが空です。既存データを確認してください。');
+    if (sheet.getLastRow() > 1) throw recoveryError_('RETURN_HEADER', "見出しが空です。既存データを確認してください。");
     sheet.clear();
     sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
     sheet.setFrozenRows(1);
@@ -2008,13 +2054,13 @@ function readStudentRosterRecords_(sheet, values) {
   if(values===undefined)values=sheet && sheet.getLastRow()>0 ? sheet.getDataRange().getDisplayValues() : [];
   if(!values.length)return [];
   const h=sheetHeaderMap_('students',values[0]),seen=new Set();
-  ['メールアドレス','コースID'].forEach(function(key){if(h[key]==null)throw new Error('生徒一覧に必要な列がありません: '+key);});
+  ['メールアドレス','コースID'].forEach(function(key){if(h[key]==null)throw recoveryError_('ROSTER_HEADERS', "生徒一覧に必要な列がありません。");});
   return values.slice(1).filter(function(row){return row.some(function(v){return String(v).trim();});}).map(function(row){
     const email=String(row[h['メールアドレス']]||'').trim().toLowerCase(),courseId=String(row[h['コースID']]||'').trim();
-    if(!email || !courseId)throw new Error('生徒一覧のメールアドレス・コースIDが空欄です。');
+    if(!email || !courseId)throw recoveryError_('ROSTER_KEY', '生徒一覧のメールアドレス・コースIDが空欄です。');
     const key=makeStudentLookupKey_(courseId,email),flag=String(row[h['除外(1)']]||'').trim();
-    if(seen.has(key))throw new Error('同じ生徒・クラスの行が重複しています。出席番号が一致する場合も重複行を整理してください: '+email+' / '+courseId);
-    if(flag && flag!=='1')throw new Error('生徒一覧の除外(1)は、空欄または1にしてください: '+email);
+    if(seen.has(key))throw recoveryError_('ROSTER_DUP', "同じ生徒・クラスの行が重複しています。出席番号が一致する場合も重複行を整理してください。");
+    if(flag && flag!=='1')throw recoveryError_('ROSTER_EXCLUDE', "生徒一覧の除外(1)は、空欄または1にしてください。");
     seen.add(key);
     return {key:key,email:email,courseId:courseId,name:String(row[h['名前']]||'').trim(),className:String(row[h['クラス名']]||'').trim(),
       studentId:String(row[h.studentId]||'').trim(),number:String(row[h['出席番号（任意）']]||'').trim(),no:String(row[h.No]||''),excluded:flag==='1',row:row};
@@ -2044,10 +2090,10 @@ function sortRosterSheet_(name) {
   if(name!=='クラス一覧' && name!==STUDENT_SHEET_NAME)throw new Error('整列対象が不正です。');
   const ss=getAppSpreadsheet_(),schema=operationSchema_(ss),key=SHEET_DEFINITIONS_.get(name).key;
   const sheet=ss.getSheetByName(schema.names[key]);
-  if(!sheet)throw new Error('一覧を取得してから整列してください。');
+  if(!sheet)throw recoveryError_('CLASS_FETCH', '一覧を取得してから整列してください。');
   recoverRosterSortColumn_(sheet);
   if(name===STUDENT_SHEET_NAME){studentRosterLayout_(sheet);readStudentRosterRecords_(sheet);ensureStudentSheetForSync_();}
-  else if(!hasMatchingHeaders_(sheet,schema.headers.classes))throw new Error('クラス一覧の構成が一致しません。');
+  else if(!hasMatchingHeaders_(sheet,schema.headers.classes))throw recoveryError_('CLASS_HEADERS', 'クラス一覧の構成が一致しません。');
   const count=sheet.getLastRow()-1;if(count<2)return;
   const values=sheet.getDataRange().getDisplayValues(),headers=values[0];
   const order=values.slice(1).map(function(row,index){return {row:row,index:index};});
@@ -2065,7 +2111,7 @@ function sortRosterSheet_(name) {
   } catch(error){failure=error;throw error;}
   finally {
     try {sheet.deleteColumns(column,1);}
-    catch(error){throw new Error('整列の一時列を削除できませんでした。管理画面で一覧の整列を再実行してください。'+(failure ? failure+' / ' : '')+error);}
+    catch(error){throw recoveryError_('SORT_CLEAN', "整列の一時列を削除できませんでした。管理画面で一覧の整列を再実行してください。");}
   }
 }
 
@@ -2219,11 +2265,11 @@ function isManagedInternalSheet_(name, sourceId, operation, sheet, read) {
   return kind==='operation';
 }
 
-function buildDefaultConfig_() {
+function buildDefaultConfig_(schema=sheetSchema_('ja')) {
   return {
     reminderTo: [], reminderOptOutConfirmed: false, formSheetNamePrefix: [], formSources: [], fields: [], gradeScale: [],
     emailHeader: '', studentNameHeader: '', formStatusHeader: '', scoreSourceHeader: '',
-    replyBodyHeader: '返信本文', messageTemplate: ''
+    replyBodyHeader: schema.replyBody, messageTemplate: ''
   };
 }
 
@@ -2382,27 +2428,27 @@ function validateAppConfig_(config,schema=operationSchema_()) {
   validateConfigDraft_(config,schema);
   // 通知先が未登録でも準備と返却は行える。
   if (config.formSources.length === 0) {
-    throw new Error('回答先が未設定です。管理画面の「フォームを準備」で回答先を接続してください。');
+    throw recoveryError_('SOURCE_CONNECT', '回答先が未設定です。管理画面の「フォームを準備」で回答先を接続してください。');
   }
   if (config.formSheetNamePrefix.length === 0) {
-    throw new Error('対象シート名の接頭辞が未設定です。「フォームを準備」で回答先を接続してください。');
+    throw recoveryError_('SOURCE_CONNECT', '対象シート名の接頭辞が未設定です。「フォームを準備」で回答先を接続してください。');
   }
   if (schema.headers.send.indexOf(config.replyBodyHeader) >= 0) {
-    throw new Error('返信本文の列名が送信シートの固定列名と重複しています: ' + config.replyBodyHeader);
+    throw recoveryError_('COLUMN_NAME', "返信本文の列名が送信シートの固定列名と重複しています。");
   }
   if (config.fields.length === 0) {
-    throw new Error('取り込み項目を1件以上設定してください。');
+    throw recoveryError_('FIELD_REQUIRED', '取り込み項目を1件以上設定してください。');
   }
   if (!config.messageTemplate.trim()) {
-    throw new Error('返信テンプレートを入力してください。');
+    throw recoveryError_('REPLY_BODY', '返信テンプレートを入力してください。');
   }
   config.fields.forEach(function(field) {
     if (field.type === 'score_grade' && !getFieldGradeScale_(field, config).length) {
-      throw new Error('「' + field.sourceHeader + '」の評価変換表を1件以上設定してください。');
+      throw recoveryError_('SCALE', (config.fields.indexOf(field)+1)+'番目の項目に評価変換表を1件以上設定してください。');
     }
   });
   ['emailHeader', 'studentNameHeader', 'formStatusHeader', 'scoreSourceHeader', 'replyBodyHeader'].forEach(function(key) {
-    if (!config[key]) throw new Error('必要な列名が未設定です: ' + key);
+    if (!config[key]) throw recoveryError_('FIELD_REQUIRED', "必要な列名が未設定です。");
   });
 
   const allowedTypes = { text: true, date: true, score_grade: true };
@@ -2414,22 +2460,22 @@ function validateAppConfig_(config,schema=operationSchema_()) {
     const sendHeader = String(field.sourceHeader || '').trim();
 
     if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(field.key)) {
-      throw new Error('項目キーは半角英数字とアンダースコアで入力してください: ' + field.key);
+      throw recoveryError_('FIELD_KEY', "項目キーは半角英数字とアンダースコアで入力してください。");
     }
     if (!field.sourceHeader) {
-      throw new Error('フォーム側ヘッダを入力してください: ' + field.key);
+      throw recoveryError_('FIELD_REQUIRED', "フォーム側ヘッダを入力してください。");
     }
     if (fieldKeySet[field.key]) {
-      throw new Error('項目キーが重複しています: ' + field.key);
+      throw recoveryError_('FIELD_KEY', "項目キーが重複しています。");
     }
     if (!allowedTypes[field.type]) {
-      throw new Error('未対応の項目タイプです: ' + field.type);
+      throw recoveryError_('FIELD_REQUIRED', "未対応の項目タイプです。");
     }
     fieldKeySet[field.key] = true;
 
     if (sendHeader) {
       if (sendHeaderSet[sendHeader]) {
-        throw new Error('送信シートの列名が重複しています: ' + sendHeader);
+        throw recoveryError_('COLUMN_NAME', "送信シートの列名が重複しています。");
       }
       sendHeaderSet[sendHeader] = true;
     }
@@ -2437,57 +2483,57 @@ function validateAppConfig_(config,schema=operationSchema_()) {
 
   hasScoreField = !!getFieldBySourceHeader_(config, config.scoreSourceHeader);
   if (!hasScoreField) {
-    throw new Error('採点済み判定に使うフォーム側ヘッダが fields に存在しません: ' + config.scoreSourceHeader);
+    throw recoveryError_('FIELD_SCORE', "採点済み判定に使うフォーム側ヘッダが fields に存在しません。");
   }
 }
 
 /** 正規化前に入力を厳密に確認する。未完成の下書き項目は許容する。 */
 function validateConfigDraft_(config,schema=operationSchema_()) {
-  if (!config || typeof config !== 'object' || Array.isArray(config)) throw new Error('設定の形式が不正です。');
-  if (config.reminderOptOutConfirmed !== undefined && typeof config.reminderOptOutConfirmed !== 'boolean') throw new Error('メール通知を利用しない確認は真偽値で指定してください。');
+  if (!config || typeof config !== 'object' || Array.isArray(config)) throw recoveryError_('IMPORT_FILE', '設定の形式が不正です。');
+  if (config.reminderOptOutConfirmed !== undefined && typeof config.reminderOptOutConfirmed !== 'boolean') throw recoveryError_('NOTIFY_OPT', 'メール通知を利用しない確認は真偽値で指定してください。');
   ['emailHeader', 'studentNameHeader', 'formStatusHeader', 'scoreSourceHeader', 'scoreFieldKey', 'replyBodyHeader', 'messageTemplate'].forEach(function(key) {
-    if (config[key] !== undefined && typeof config[key] !== 'string') throw new Error('文字列で入力してください: ' + key);
+    if (config[key] !== undefined && typeof config[key] !== 'string') throw recoveryError_('IMPORT_FILE', "文字列で入力してください。");
   });
-  ['emailHeader','studentNameHeader','formStatusHeader','scoreSourceHeader'].forEach(function(key){if(isManagementHeader_(String(config[key] || '').trim()))throw new Error('「管理」はシステム専用列です。列の用途には指定できません。');});
+  ['emailHeader','studentNameHeader','formStatusHeader','scoreSourceHeader'].forEach(function(key){if(isManagementHeader_(String(config[key] || '').trim()))throw recoveryError_('COLUMN_RESERVED', '「管理」はシステム専用列です。列の用途には指定できません。');});
   ['reminderTo', 'formSheetNamePrefix', 'formSources', 'fields', 'gradeScale'].forEach(function(key) {
-    if (config[key] !== undefined && !Array.isArray(config[key])) throw new Error('配列で入力してください: ' + key);
+    if (config[key] !== undefined && !Array.isArray(config[key])) throw recoveryError_('IMPORT_FILE', "配列で入力してください。");
   });
   if (config.gradeScale !== undefined) validateGradeScaleDraft_(config.gradeScale);
   (config.reminderTo || []).forEach(function(value) {
-    if (typeof value !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())) throw new Error('通知先メールアドレスが不正です。');
+    if (typeof value !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())) throw recoveryError_('NOTIFY_ADDRESS', '通知先メールアドレスが不正です。');
   });
   (config.formSheetNamePrefix || []).forEach(function(value) {
-    if (typeof value !== 'string' || !value.trim()) throw new Error('対象シート名の接頭辞が不正です。');
+    if (typeof value !== 'string' || !value.trim()) throw recoveryError_('SOURCE_PREFIX', '対象シート名の接頭辞が不正です。');
   });
   (config.formSources || []).forEach(function(value) {
     if (typeof value !== 'string') {
-      if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('参照元URLの形式が不正です。');
+      if (!value || typeof value !== 'object' || Array.isArray(value)) throw recoveryError_('SOURCE_CONNECT', '参照元URLの形式が不正です。');
       ['url', 'id', 'value', 'raw', 'courseId'].forEach(function(key) {
-        if (value[key] !== undefined && typeof value[key] !== 'string') throw new Error('参照元URLの形式が不正です。');
+        if (value[key] !== undefined && typeof value[key] !== 'string') throw recoveryError_('SOURCE_CONNECT', '参照元URLの形式が不正です。');
       });
     }
-    if (!normalizeFormSource_(value)) throw new Error('参照元URLが空です。');
+    if (!normalizeFormSource_(value)) throw recoveryError_('SOURCE_CONNECT', '参照元URLが空です。');
   });
   const keys = new Set(['student_name', 'class_name', 'course_id', 'row_no', 'prototype'].concat(Object.getOwnPropertyNames(Object.prototype)));
   const sendHeaders = new Set(schema?.headers.send);
   const reply = String(config.replyBodyHeader || '').trim();
-  if (reply && sendHeaders.has(reply)) throw new Error('返信本文の列名が固定列名と重複しています: ' + reply);
+  if (reply && sendHeaders.has(reply)) throw recoveryError_('COLUMN_NAME', "返信本文の列名が固定列名と重複しています。");
   if (reply) sendHeaders.add(reply);
   (config.fields || []).forEach(function(field) {
-    if (!field || typeof field !== 'object' || Array.isArray(field)) throw new Error('項目の形式が不正です。');
+    if (!field || typeof field !== 'object' || Array.isArray(field)) throw recoveryError_('FIELD_REQUIRED', '項目の形式が不正です。');
     ['key', 'sourceHeader', 'evalHeader', 'sendHeader', 'type'].forEach(function(key) {
-      if (field[key] !== undefined && typeof field[key] !== 'string') throw new Error('項目は文字列で入力してください: ' + key);
+      if (field[key] !== undefined && typeof field[key] !== 'string') throw recoveryError_('FIELD_REQUIRED', "項目は文字列で入力してください。");
     });
     if (Object.prototype.hasOwnProperty.call(field, 'gradeScale')) validateGradeScaleDraft_(field.gradeScale);
     const key = String(field.key || '').trim();
-    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)) throw new Error('項目キーが不正です: ' + key);
-    if (keys.has(key)) throw new Error('項目キーが重複または予約済みです: ' + key);
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)) throw recoveryError_('FIELD_KEY', "項目キーが不正です。");
+    if (keys.has(key)) throw recoveryError_('FIELD_KEY', "項目キーが重複または予約済みです。");
     keys.add(key);
-    if (['text', 'date', 'score_grade'].indexOf(field.type || 'text') < 0) throw new Error('未対応の項目タイプです: ' + field.type);
-    if (!String(field.sourceHeader || '').trim()) throw new Error('フォーム側ヘッダを入力してください: ' + key);
-    if(isManagementHeader_(field.sourceHeader.trim()))throw new Error('「管理」はシステム専用列です。本文の項目には指定できません。');
+    if (['text', 'date', 'score_grade'].indexOf(field.type || 'text') < 0) throw recoveryError_('FIELD_REQUIRED', "未対応の項目タイプです。");
+    if (!String(field.sourceHeader || '').trim()) throw recoveryError_('FIELD_REQUIRED', "フォーム側ヘッダを入力してください。");
+    if(isManagementHeader_(field.sourceHeader.trim()))throw recoveryError_('COLUMN_RESERVED', '「管理」はシステム専用列です。本文の項目には指定できません。');
     const sendHeader = String(field.sourceHeader || '').trim();
-    if (sendHeaders.has(sendHeader)) throw new Error('項目の列名が重複しています: ' + key);
+    if (sendHeaders.has(sendHeader)) throw recoveryError_('COLUMN_NAME', "項目の列名が重複しています。");
     sendHeaders.add(sendHeader);
   });
 }
@@ -2513,7 +2559,7 @@ function extractSpreadsheetId_(value) {
     return text;
   }
 
-  throw new Error('スプレッドシートURLまたはIDの形式が不正です: ' + trunc_(text, 80));
+  throw recoveryError_('SOURCE_CONNECT', "スプレッドシートURLまたはIDの形式が不正です。");
 }
 
 /** アプリ共通ロック中にだけ呼ぶ。旧タブを削除する前に保存と読み戻し確認を行う。 */
@@ -2536,7 +2582,7 @@ function migrateConfigStorageUnlocked_(schema,ss=getAppSpreadsheet_()) {
   validateConfigDraft_(config);
   if (props.getProperty('APP_CONFIG_PARSE_ERROR') === '1' ||
       props.getProperty('APP_CONFIG') !== props.getProperty('APP_CONFIG_BACKUP')) {
-    throw new Error('内部設定の保存確認ができないため、旧設定シートを保持しています。');
+    throw recoveryError_('CONFIG_MIGRATION', '内部設定の保存確認ができないため、旧設定シートを保持しています。');
   }
   if (obsolete.length) {
     // スプレッドシートには表示可能なタブが最低1枚必要。無関係なデータはすべて残す。
@@ -2564,7 +2610,7 @@ function readConfigSheet_(ss = getAppSpreadsheet_()) {
   try {
     return parseStoredConfig_(json);
   } catch (e) {
-    throw new Error('旧Configの設定を読み取れません。旧シートを保持して復旧してください。' + e);
+    throw recoveryError_('CONFIG_MIGRATION', "旧Configの設定を読み取れません。旧シートを保持して復旧してください。");
   }
 }
 
@@ -2627,17 +2673,17 @@ function loadConfig_(operation) {
     props.setProperty('APP_CONFIG_PARSE_ERROR', '1');
     const backup = props.getProperty('APP_CONFIG_BACKUP');
     if (backup) return normalizeSavedConfig_(parseStoredConfig_(backup), {});
-    throw new Error('内部設定を読み取れません。設定JSONまたは内部バックアップから復旧してください。');
+    throw recoveryError_('CONFIG_READ', '内部設定を読み取れません。設定JSONまたは内部バックアップから復旧してください。');
   }
   const legacy = readConfigSheet_(operation);
   if (legacy) return normalizeSavedConfig_(legacy, overrides);
-  if (json) throw new Error('保存済み設定を読み取れません。旧設定を保持して復旧してください。');
-  return normalizeAppConfig_(Object.assign({}, buildDefaultConfig_(), overrides));
+  if (json) throw recoveryError_('CONFIG_READ', '保存済み設定を読み取れません。旧設定を保持して復旧してください。');
+  return normalizeAppConfig_(Object.assign({}, buildDefaultConfig_(operationSchema_(operation)), overrides));
 }
 
 function parseStoredConfig_(json) {
   const value = JSON.parse(json);
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('設定の形式が不正です。');
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw recoveryError_('IMPORT_FILE', '設定の形式が不正です。');
   // 旧JSONを読む時点ではブック言語が未確定。固定列との重複は対象ブックの初期化・保存・実行前に検証する。
   validateConfigDraft_(value,null);
   return value;
@@ -2670,15 +2716,15 @@ function utf8ByteLength_(text) {
 }
 
 function validateGradeScaleDraft_(gradeScale) {
-  if (!Array.isArray(gradeScale)) throw new Error('評価変換表は配列で入力してください。');
+  if (!Array.isArray(gradeScale)) throw recoveryError_('SCALE', '評価変換表は配列で入力してください。');
   const gradeKeys = new Set();
   gradeScale.forEach(function(entry) {
     if (!entry || typeof entry !== 'object' || Array.isArray(entry) ||
         typeof entry.from !== 'string' || typeof entry.to !== 'string' || !entry.from.trim() || !entry.to.trim()) {
-      throw new Error('評価変換表の変換前・変換後は空でない文字列を入力してください。');
+      throw recoveryError_('SCALE', '評価変換表の変換前・変換後は空でない文字列を入力してください。');
     }
     const key = normalizeGradeScaleKey_(entry.from);
-    if (gradeKeys.has(key)) throw new Error('評価変換表の変換前が重複しています: ' + entry.from);
+    if (gradeKeys.has(key)) throw recoveryError_('SCALE', "評価変換表の変換前が重複しています。");
     gradeKeys.add(key);
   });
 }
@@ -2686,16 +2732,16 @@ function validateGradeScaleDraft_(gradeScale) {
 /** 内部設定の本体と復旧用コピー。呼び出し元はアプリ共通ロックを保持する。 */
 function saveConfig_(config) {
   const json = JSON.stringify(config), byteLength = utf8ByteLength_(json);
-  if (byteLength > 8000) throw new Error('設定データが大きすぎます（' + byteLength + ' バイト）。フォーム回答スプレッドシートの件数や取り込み項目の数を減らしてください。');
+  if (byteLength > 8000) throw recoveryError_('CONFIG_SIZE', '設定データが大きすぎます（' + byteLength + ' バイト）。フォーム回答スプレッドシートの件数や取り込み項目の数を減らしてください。');
   const props = PropertiesService.getScriptProperties();
   const keys = ['APP_CONFIG', 'APP_CONFIG_BACKUP', 'APP_CONFIG_STORAGE', 'APP_CONFIG_PARSE_ERROR', 'APP_CONFIG_SAVE_ERROR'];
   const previous = keys.map(function(key) { return [key, props.getProperty(key)]; });
   try {
     props.setProperty('APP_CONFIG_BACKUP', json);
     props.setProperty('APP_CONFIG', json);
-    if (props.getProperty('APP_CONFIG') !== json || props.getProperty('APP_CONFIG_BACKUP') !== json) throw new Error('内部設定の保存を確認できません。');
+    if (props.getProperty('APP_CONFIG') !== json || props.getProperty('APP_CONFIG_BACKUP') !== json) throw recoveryError_('CONFIG_CHECK', '内部設定の保存を確認できません。');
     props.setProperty('APP_CONFIG_STORAGE', 'properties-v1');
-    if (props.getProperty('APP_CONFIG_STORAGE') !== 'properties-v1') throw new Error('内部設定の移行を確認できません。');
+    if (props.getProperty('APP_CONFIG_STORAGE') !== 'properties-v1') throw recoveryError_('CONFIG_MIGRATION', '内部設定の移行を確認できません。');
     props.deleteProperty('APP_CONFIG_PARSE_ERROR');
     props.deleteProperty('APP_CONFIG_SAVE_ERROR');
   } catch (error) {
@@ -2704,12 +2750,12 @@ function saveConfig_(config) {
       try {
         if (entry[1] === null) props.deleteProperty(entry[0]);
         else props.setProperty(entry[0], entry[1]);
-        if (props.getProperty(entry[0]) !== entry[1]) throw new Error('復元値が一致しません');
+        if (props.getProperty(entry[0]) !== entry[1]) throw recoveryError_('CONFIG_RESTORE', '復元値が一致しません');
       } catch (rollbackError) { failures.push(entry[0] + ': ' + rollbackError); }
     });
     if (failures.length) {
       try { props.setProperty('APP_CONFIG_SAVE_ERROR', failures.join('\n')); } catch (ignored) { Logger.log(ignored); }
-      throw new Error('設定保存に失敗し、復旧も完了していません。自動実行を停止し、内部設定と設定JSONを確認してください。' + error + '\n' + failures.join('\n'));
+      throw recoveryError_('CONFIG_RESTORE', "設定保存に失敗し、復旧も完了していません。自動実行を停止し、内部設定と設定JSONを確認してください。");
     }
     throw error;
   }
@@ -2743,7 +2789,7 @@ function restoreSheetContents_(ss, snapshot) {
 
 function getConfig_(operation) {
   const saveError = PropertiesService.getScriptProperties().getProperty('APP_CONFIG_SAVE_ERROR');
-  if (saveError) throw new Error('前回の設定保存からの復旧が未完了です。内部設定と設定JSONを確認してください。' + saveError);
+  if (saveError) throw recoveryError_('CONFIG_RESTORE');
   return loadConfig_(operation);
 }
 
@@ -2821,7 +2867,7 @@ function ensureConfiguredSheet_(name, headers, ss=getAppSpreadsheet_()) {
     return sheet;
   }
 
-  throw new Error('「' + name + '」シートの構成が設定と一致しません。管理画面で必要なデータを退避・クリアしてから再実行してください。');
+  throw recoveryError_('RETURN_HEADER', "送信シートなど既存シートの構成が設定と一致しません。先にデータを退避し、列を確認してください。");
 }
 
 function ensureSendSheet_(config,schema,ss=getAppSpreadsheet_()) {
@@ -2838,7 +2884,7 @@ function studentRosterLayout_(sheet) {
   if (sheet.getLastColumn() === schema.headers.students.length && hasMatchingHeaders_(sheet, schema.headers.students)) return 'current';
   if (sheet.getLastColumn() === NUMBERED_STUDENT_SHEET_HEADERS.length && hasMatchingHeaders_(sheet, NUMBERED_STUDENT_SHEET_HEADERS)) return 'numbered';
   if (sheet.getLastColumn() === LEGACY_STUDENT_SHEET_HEADERS.length && hasMatchingHeaders_(sheet, LEGACY_STUDENT_SHEET_HEADERS)) return 'legacy';
-  throw new Error('「生徒一覧」の構成が一致しません。既存データを退避してから見出しを確認してください。');
+  throw recoveryError_('ROSTER_HEADERS', '「生徒一覧」の構成が一致しません。既存データを退避してから見出しを確認してください。');
 }
 
 /** 列挿入で既存の数式・書式を保持し、移行途中の失敗は追加した列だけを戻す。 */
@@ -2850,7 +2896,7 @@ function migrateStudentAttendanceColumn_(sheet) {
     SpreadsheetApp.flush();
   } catch (error) {
     try { sheet.deleteColumn(3); SpreadsheetApp.flush(); }
-    catch (rollbackError) { throw new Error('出席番号列の移行と復旧に失敗しました。生徒一覧を確認してください。' + error + ' / ' + rollbackError); }
+    catch (rollbackError) { throw recoveryError_('ROSTER_RESTORE', "出席番号列の移行と復旧に失敗しました。生徒一覧を確認してください。"); }
     throw error;
   }
   return true;
@@ -2877,7 +2923,7 @@ function ensureStudentSheetForSync_(ss=getAppSpreadsheet_()) {
       if(added)try{sheet.deleteColumns(oldMax+1,8-oldMax);}catch(e){rollback.push(String(e));}
       if(layout==='legacy')try{sheet.deleteColumn(3);}catch(e){rollback.push(String(e));}
       try{SpreadsheetApp.flush();}catch(e){rollback.push(String(e));}
-      if(rollback.length)throw new Error('名簿の除外列移行からの復旧が未完了です。列構成を確認してください。'+error+' / '+rollback.join(' / '));
+      if(rollback.length)throw recoveryError_('ROSTER_RESTORE');
       throw error;
     }
   }
@@ -2940,11 +2986,11 @@ function processConfiguredFieldValue_(field, rawValue, displayValue, config) {
   return String(rawValue == null ? '' : rawValue).trim();
 }
 
-function buildTemplateLabelMap_(config) {
+function buildTemplateLabelMap_(config, schema) {
   const labels = {
-    student_name: '名前',
-    class_name: 'クラス名',
-    course_id: 'コースID',
+    student_name: schema.headers.students[3],
+    class_name: schema.headers.students[4],
+    course_id: schema.headers.students[5],
     row_no: 'No'
   };
 
@@ -2971,8 +3017,8 @@ function replaceFriendlyPlaceholdersOnly_(text) {
   });
 }
 
-function convertFriendlyTemplateToSections_(template, config) {
-  const labels = buildTemplateLabelMap_(config);
+function convertFriendlyTemplateToSections_(template, config, schema = sheetSchema_('ja')) {
+  const labels = buildTemplateLabelMap_(config, schema);
   const normalized = normalizeMultiline_(template || '').trim();
   if (!normalized) return '';
 
@@ -3020,7 +3066,7 @@ function convertFriendlyTemplateToSections_(template, config) {
           return '{{' + key + '}}';
         }
         const label = labels[key];
-        const content = label ? (label + '：{{' + key + '}}') : ('{{' + key + '}}');
+        const content = label ? (label + (schema.language==='en'?': {{':'：{{') + key + '}}') : ('{{' + key + '}}');
         return '{{#' + key + '}}' + content + '{{/' + key + '}}';
       }
 
@@ -3041,12 +3087,12 @@ function convertFriendlyTemplateToSections_(template, config) {
   }).join('\n\n');
 }
 
-function renderTemplateWithSections_(template, context, config) {
+function renderTemplateWithSections_(template, context, config, schema) {
   let result = normalizeMultiline_(template || '');
   if (result.indexOf('{{') >= 0) {
     result = replaceFriendlyPlaceholdersOnly_(result);
   } else {
-    result = convertFriendlyTemplateToSections_(result, config);
+    result = convertFriendlyTemplateToSections_(result, config, schema);
   }
   const sectionPattern = /{{#([A-Za-z_][A-Za-z0-9_]*)}}([\s\S]*?){{\/\1}}/g;
 
@@ -3118,7 +3164,7 @@ function updateFormStatus_(config, ssId, sheetName, rowIndex, status, invocation
       '',
       stored,
       'FORM_UPDATE_ERROR',
-      schema.language==='ja'?String(e):text_(schema.language,'sheet.failure.update')
+      text_(schema.language,'sheet.failure.update')
     ]);
   }
 }
@@ -3127,7 +3173,7 @@ function getStudentSheet_() {
   const ss = getAppSpreadsheet_();
   const sheet = ss.getSheetByName(operationSchema_(ss).names.students);
   if (!sheet) {
-    throw new Error('生徒一覧シートが見つかりません: ' + STUDENT_SHEET_NAME);
+    throw recoveryError_('ROSTER_FETCH', "生徒一覧シートが見つかりません。");
   }
   return sheet;
 }
@@ -3137,7 +3183,7 @@ function getSelectedClassRecords_(snapshot) {
   const classSheet = !snapshot&&getAppSpreadsheet_().getSheetByName(schema.names.classes);
   const lastRow = snapshot?snapshot.length:classSheet?.getLastRow()||0;
   if (lastRow < 2) {
-    throw new Error('クラス一覧が空です。設定の「クラスと生徒」で一覧を取得してください。');
+    throw recoveryError_('CLASS_FETCH', 'クラス一覧が空です。設定の「クラスと生徒」で一覧を取得してください。');
   }
 
   const values = snapshot?snapshot.slice(1):classSheet.getRange(2, 1, lastRow - 1, 3).getDisplayValues();
@@ -3152,7 +3198,7 @@ function getSelectedClassRecords_(snapshot) {
   });
 
   if (classes.length === 0) {
-    throw new Error('クラス一覧で「同期対象(1)」が選択されていません。先に対象クラスへ 1 を入れてください。');
+    throw recoveryError_('CLASS_SELECT', 'クラス一覧で「同期対象(1)」が選択されていません。先に対象クラスへ 1 を入れてください。');
   }
 
   return classes;
@@ -3162,7 +3208,7 @@ function collectFormTargetSheets_(config) {
   const prefixes = Array.isArray(config && config.formSheetNamePrefix) ? config.formSheetNamePrefix : [];
   const formSources = Array.isArray(config && config.formSources) ? config.formSources : [];
   if (formSources.length === 0) {
-    throw new Error('管理画面の「フォームを準備」で回答先スプレッドシートを接続してください。');
+    throw recoveryError_('SOURCE_CONNECT', '管理画面の「フォームを準備」で回答先スプレッドシートを接続してください。');
   }
 
   const seen = {};
@@ -3190,13 +3236,7 @@ function collectFormTargetSheets_(config) {
   });
 
   if (rows.length === 0) {
-    const activePrefixes = prefixes.filter(function(p) { return !!p; });
-    throw new Error(
-      'FORM_SS に対象シートがありません。' +
-      (activePrefixes.length > 0
-        ? ' 接頭辞「' + activePrefixes.join('」「') + '」を確認してください。'
-        : '')
-    );
+    throw recoveryError_('SOURCE_PREFIX', "FORM_SS に対象シートがありません。接頭辞を確認してください。");
   }
 
   return rows;
@@ -3216,7 +3256,7 @@ function readMappingEntries_(strict, operation, snapshot, schema) {
   ['元SS_ID', '元シート名', 'クラス名', 'courseId', 'メモ'].forEach(function(header) {
     if (!(header in headerMap)) {
       if (!strict) return;
-      throw new Error('対応表シートのヘッダが不正です。設定の「フォームを準備」で対応表を確認してください。');
+      throw recoveryError_('MAP_HEADERS', '対応表シートのヘッダが不正です。設定の「フォームを準備」で対応表を確認してください。');
     }
   });
   if (!('元SS_ID' in headerMap) || !('元シート名' in headerMap) || !('クラス名' in headerMap) || !('courseId' in headerMap) || !('メモ' in headerMap)) {
@@ -3230,7 +3270,7 @@ function readMappingEntries_(strict, operation, snapshot, schema) {
     if (!sourceId || !sheetName) continue;
 
     const key = makeMappingLookupKey_(sourceId, sheetName);
-    if (strict && map.has(key)) throw new Error('対応表の割り当てが重複しています。' + sheetName + ' を1行に整理してください。');
+    if (strict && map.has(key)) throw recoveryError_('MAP_DUP', "対応表の割り当てが重複しています。対象タブを1行に整理してください。");
     map.set(key, {
       className: String(row[headerMap['クラス名']] || '').trim(),
       courseId: String(row[headerMap['courseId']] || '').trim(),
@@ -3242,7 +3282,7 @@ function readMappingEntries_(strict, operation, snapshot, schema) {
 }
 
 function createMappingSheet() {
-  const message = withAppLock_(()=>createMappingSheetUnlocked_(savedDisplayLanguage_()||operationSchema_().language));
+  const message = manualOperation_('MAP_CHECK',()=>createMappingSheetUnlocked_(savedDisplayLanguage_()||operationSchema_().language));
   safeAlert_(message);
 }
 
@@ -3258,7 +3298,7 @@ function createMappingSheetUnlocked_(language='ja') {
 function updateMappingSheet_(additions) {
   const ss = getAppSpreadsheet_(), schema=operationSchema_(ss),existing = ss.getSheetByName(schema.names.mapping);
   if (existing && existing.getLastRow() && !hasMatchingHeaders_(existing, schema.headers.mapping)) {
-    throw new Error('対応表の見出しを確認してください。設定の「フォームを準備」から対応表シートを開けます。');
+    throw recoveryError_('MAP_HEADERS', '対応表の見出しを確認してください。設定の「フォームを準備」から対応表シートを開けます。');
   }
   const oldCount = existing ? Math.max(0, existing.getLastRow() - 1) : 0;
   const rows = oldCount ? existing.getRange(2, 1, oldCount, 6).getDisplayValues() : [];
@@ -3266,7 +3306,7 @@ function updateMappingSheet_(additions) {
   rows.forEach(function(row) {
     if (!row[0] || !row[2]) return;
     const key = makeMappingLookupKey_(row[0], row[2]);
-    if (keys.has(key)) throw new Error('対応表が重複しています。同じ回答シートの行を1行に整理してください。');
+    if (keys.has(key)) throw recoveryError_('MAP_DUP', '対応表が重複しています。同じ回答シートの行を1行に整理してください。');
     keys.add(key);
   });
   additions.forEach(function(row) {
@@ -3277,7 +3317,7 @@ function updateMappingSheet_(additions) {
   const classes = getSelectedClassRecords_().map(function(c) { return {className:c.className, courseId:c.courseId}; });
   const byId = new Map();
   classes.forEach(function(c) {
-    if (!c.className || byId.has(c.courseId)) throw new Error('クラス一覧の名前の空欄・コースIDの重複を確認してください。');
+    if (!c.className || byId.has(c.courseId)) throw recoveryError_('CLASS_KEYS', 'クラス一覧の名前の空欄・コースIDの重複を確認してください。');
     byId.set(c.courseId,c);
   });
   // 同期対象から外したクラスも、既存の割り当てがある間は選択肢と式に残す。
@@ -3303,7 +3343,7 @@ function updateMappingSheet_(additions) {
     const candidates = options.filter(function(c) { return c.className===name || c.name===name; });
     // 既存の送信先IDを優先する。改名後に別クラスが旧名を使っても送信先を変えない。
     const match = options.find(function(c) { return c.courseId===id; }) || (candidates.length===1 ? candidates[0] : null);
-    if (!match) throw new Error('対応表の'+(i+2)+'行目のクラスを特定できません。同名クラスはコースIDを確認してください。');
+    if (!match) throw recoveryError_('CLASS_KEYS', '対応表の'+(i+2)+'行目のクラスを特定できません。同名クラスはコースIDを確認してください。');
     return [mappingLiteral_(match.className),buildCourseIdFormulaForRow_(i+2,options)];
   });
   const validation = SpreadsheetApp.newDataValidation().requireValueInList(options.map(function(c) {return c.className;}),true).setAllowInvalid(false).build();
@@ -3331,7 +3371,7 @@ function updateMappingSheet_(additions) {
         if (oldRange) { oldRange.setDataValidations(oldRules); oldRange.setValues(restoreValues); }
         SpreadsheetApp.flush();
       }
-    } catch (rollbackError) { throw new Error('対応表の更新と復旧に失敗しました。対応表を確認してください。'+error+' / '+rollbackError); }
+    } catch (rollbackError) { throw recoveryError_('MAP_RESTORE', "対応表の更新と復旧に失敗しました。対応表を確認してください。"); }
     throw error;
   }
   return rows.length;
@@ -3349,7 +3389,7 @@ function appendRows_(sheet, rows) {
 }
 
 function classroomdata() {
-  return withAppLock_(classroomdataUnlocked_);
+  return manualOperation_('CLASS_RESPONSE',classroomdataUnlocked_);
 }
 
 function classroomdataUnlocked_() {
@@ -3358,19 +3398,19 @@ function classroomdataUnlocked_() {
   recoverRosterSortColumn_(existing);
   const flags = new Map();
   if (existing && existing.getLastRow() > 0) {
-    if (!hasMatchingHeaders_(existing, schema.headers.classes)) throw new Error('クラス一覧の構成が一致しません。見出しを確認してください。');
+    if (!hasMatchingHeaders_(existing, schema.headers.classes)) throw recoveryError_('CLASS_HEADERS', 'クラス一覧の構成が一致しません。見出しを確認してください。');
     existing.getDataRange().getValues().slice(1).forEach(function(row) { flags.set(String(row[1] || '').trim(), row[2]); });
   }
   const courses = [];
   let pageToken = '';
   do {
     const response = Classroom.Courses.list({ teacherId: Session.getActiveUser(), courseStates: 'ACTIVE', pageSize: 100, pageToken: pageToken });
-    if (!response || typeof response !== 'object' || (response.courses != null && !Array.isArray(response.courses))) throw new Error('クラス一覧の取得結果が不正です。');
+    if (!response || typeof response !== 'object' || (response.courses != null && !Array.isArray(response.courses))) throw recoveryError_('CLASS_RESPONSE', 'クラス一覧の取得結果が不正です。');
     Array.prototype.push.apply(courses, response.courses || []);
     pageToken = response.nextPageToken || '';
   } while (pageToken);
   const courseKeys=new Set();
-  courses.forEach(function(course){const id=String(course && course.id || '').trim(),name=String(course && course.name || '').trim();if(!id || !name || courseKeys.has(id))throw new Error('取得したクラス一覧に空欄または重複があります。既存一覧は保持しています。');courseKeys.add(id);});
+  courses.forEach(function(course){const id=String(course && course.id || '').trim(),name=String(course && course.name || '').trim();if(!id || !name || courseKeys.has(id))throw recoveryError_('CLASS_RESPONSE', '取得したクラス一覧に空欄または重複があります。既存一覧は保持しています。');courseKeys.add(id);});
   courses.sort(function(a,b){return rosterCompareText_(a.name,b.name)||rosterCompareText_(a.id,b.id);});
   replaceRosterRows_(schema.names.classes, schema.headers.classes, courses.map(function(course) {
     const id = String(course.id);
@@ -3394,13 +3434,13 @@ function replaceRosterRows_(name, headers, rows) {
     ensureRosterFilter_(sheet,headers.length);
   } catch (error) {
     try { restoreSheetContents_(ss, snapshot); if(expandedSheet)expandedSheet.deleteColumns(oldMax+1,headers.length-oldMax); SpreadsheetApp.flush(); }
-    catch (rollbackError) { throw new Error('名簿更新と復旧に失敗しました。シートを確認してください。' + error + ' / ' + rollbackError); }
+    catch (rollbackError) { throw recoveryError_('ROSTER_RESTORE', "名簿更新と復旧に失敗しました。シートを確認してください。"); }
     throw error;
   }
 }
 
 function studentdataMulti() {
-  const message = withAppLock_(()=>studentdataMultiUnlocked_(savedDisplayLanguage_()||operationSchema_().language));
+  const message = manualOperation_('ROSTER_CHECK',()=>studentdataMultiUnlocked_(savedDisplayLanguage_()||operationSchema_().language));
   safeAlert_(message);
 }
 
@@ -3408,7 +3448,7 @@ function studentdataMultiUnlocked_(language='ja') {
   const ss = getAppSpreadsheet_(),schema=operationSchema_(ss);
   const classSheet = ss.getSheetByName(schema.names.classes);
   if (!classSheet || classSheet.getLastRow() < 2) return text_(language,'setting.emptyClasses');
-  if (!hasMatchingHeaders_(classSheet, schema.headers.classes)) throw new Error('クラス一覧の構成が一致しません。');
+  if (!hasMatchingHeaders_(classSheet, schema.headers.classes)) throw recoveryError_('CLASS_HEADERS', 'クラス一覧の構成が一致しません。');
   const selected = classSheet.getRange(2, 1, classSheet.getLastRow() - 1, 3).getValues().filter(function(row) {
     return String(row[1] || '').trim() && String(row[2] || '').trim() === '1';
   });
@@ -3425,7 +3465,7 @@ function studentdataMultiUnlocked_(language='ja') {
     courseIds.push(courseId);
     getStudentListMax(courseId).forEach(function(student) {
       const key = makeStudentLookupKey_(courseId, student.email);
-      if(!student.email || !student.studentId || fetchedKeys.has(key))throw new Error('取得した生徒一覧に空欄または重複があります。既存名簿は保持しています。');
+      if(!student.email || !student.studentId || fetchedKeys.has(key))throw recoveryError_('ROSTER_RESPONSE', '取得した生徒一覧に空欄または重複があります。既存名簿は保持しています。');
       fetchedKeys.add(key);
       const previous=stored.get(key);
       rows.push([0, student.email, previous ? previous.number : '', student.name, item[0] || '', courseId, student.studentId,previous && previous.excluded ? '1' : '']);
@@ -3442,7 +3482,7 @@ function studentdataMultiUnlocked_(language='ja') {
   catch (error) {
     if (migrated) {
       try { studentSheet.deleteColumn(3); SpreadsheetApp.flush(); }
-      catch (rollbackError) { throw new Error('名簿更新後の列構成を復旧できませんでした。生徒一覧を確認してください。' + error + ' / ' + rollbackError); }
+      catch (rollbackError) { throw recoveryError_('ROSTER_RESTORE', "名簿更新後の列構成を復旧できませんでした。生徒一覧を確認してください。"); }
     }
     throw error;
   }
@@ -3456,7 +3496,7 @@ function getStudentListMax(classId) {
 
   do {
     const response = Classroom.Courses.Students.list(classId, { pageToken: pageToken });
-    if (!response || typeof response !== 'object' || (response.students != null && !Array.isArray(response.students))) throw new Error('生徒一覧の取得結果が不正です。');
+    if (!response || typeof response !== 'object' || (response.students != null && !Array.isArray(response.students))) throw recoveryError_('ROSTER_RESPONSE', '生徒一覧の取得結果が不正です。');
     const list = response.students || [];
     for (let i = 0; i < list.length; i++) {
       const student = list[i];
@@ -3476,14 +3516,14 @@ function getStudentListMax(classId) {
 function importFromFormsToEval() { return prepareSendData(); }
 function evalToSendSheet() { return prepareSendData(); }
 
-function prepareSendData() { return withAppLock_(prepareSendDataUnlocked_); }
+function prepareSendData() { return manualOperation_('PREPARE_CHECK',prepareSendDataUnlocked_); }
 
 /** 未移行データがある間だけ、旧保存列と項目の一対一の対応を保護する。 */
 function validateLegacyEvaluationFields_(config,schema=operationSchema_()) {
   const headers = new Set(schema.headers.evaluation);
   config.fields.forEach(function(field) {
     const header = getFieldEvalHeader_(field);
-    if (headers.has(header)) throw new Error('旧評価データの項目列が重複しています: ' + header + '。移行を完了するか、旧列の対応を確認してください。');
+    if (headers.has(header)) throw recoveryError_('LEGACY_EVAL', "旧評価データの項目列が重複しています。移行を完了するか、旧列の対応を確認してください。");
     headers.add(header);
   });
 }
@@ -3506,13 +3546,13 @@ function readLegacyEvaluation_(config) {
   if (pending) {
     const headers = values[0].map(function(value) { return String(value).trim(); });
     if (new Set(headers).size !== headers.length || headers.some(function(header) { return !header; })) {
-      throw new Error('旧評価データの列名が重複または空欄です。移行前に列を確認してください。');
+      throw recoveryError_('LEGACY_EVAL', '旧評価データの列名が重複または空欄です。移行前に列を確認してください。');
     }
     const required = schema.headers.evaluation.slice();
     validateLegacyEvaluationFields_(config,schema);
     config.fields.forEach(function(field) { required.push(getFieldEvalHeader_(field)); });
     const missing = required.filter(function(header) { return !(header in headerMap.fields); });
-    if (missing.length) throw new Error('旧評価データの移行に必要な列がありません: ' + missing.join(', ') + '。旧設定・列を確認してください。');
+    if (missing.length) throw recoveryError_('LEGACY_EVAL', "旧評価データの移行に必要な列がありません。旧設定・列を確認してください。");
   }
   // 移行後も元回答キーを保持し、処理済みの行を再生成しない。
   return { sheet: sheet, values: pending ? values : [], headerMap: headerMap, keys: collectResponseKeys_(values, headerMap) };
@@ -3669,14 +3709,14 @@ function prepareSendDataUnlocked_() {
   if (formStatusCache.read) formStatusCache.read.mappings=mappingEntries;
 
   if (studentValues.length <= 1) {
-    throw new Error('生徒一覧にデータがありません。');
+    throw recoveryError_('ROSTER_FETCH', '生徒一覧にデータがありません。');
   }
 
   const studentHeaders = studentValues[0].map(String);
   const studentHeaderMap = sheetHeaderMap_('students',studentHeaders);
   ['メールアドレス', '名前', 'クラス名', 'コースID', 'studentId'].forEach(function(header) {
     if (!(header in studentHeaderMap)) {
-      throw new Error('生徒一覧のヘッダに「' + header + '」が必要です。');
+      throw recoveryError_('ROSTER_HEADERS', "生徒一覧のヘッダに必要な列がありません。");
     }
   });
 
@@ -3711,7 +3751,7 @@ function prepareSendDataUnlocked_() {
     const email = item.email, sourceName = item.name;
     const responseKey = makeResponseKey_(srcSsId, srcSheetName, srcRow);
     if (!responseKey) {
-      throw new Error('旧評価データの元回答情報が不正です。行 ' + item.legacyRow + ' の元SS_ID・元シート名・元行番号を確認してください。');
+      throw recoveryError_('LEGACY_SOURCE', '旧評価データの元回答情報が不正です。行 ' + item.legacyRow + ' の元SS_ID・元シート名・元行番号を確認してください。');
     }
     if (!scoringMayReturn_(scoringGuard,responseKey)) continue;
     if (existingResponses.has(responseKey) || input.posted.has(responseKey)) {
@@ -3752,7 +3792,7 @@ function prepareSendDataUnlocked_() {
       context[field.key] = String(item.fields[field.key] == null ? '' : item.fields[field.key]).trim();
     });
 
-    const replyBody = renderTemplateWithSections_(config.messageTemplate, context, config);
+    const replyBody = renderTemplateWithSections_(config.messageTemplate, context, config, schema);
     if (!replyBody) { fail('CONFIG',text_(schema.language,'sheet.failure.blank'),'body');continue; }
     if (item.retryCell) {
       // 送信行を確定する前に再試行の印を外す。送信行消失を準備失敗と誤認しない。
@@ -3846,7 +3886,7 @@ function isClassroomRateLimitError_(error) {return classroomRejection_(error)===
 function isClassroomRejectedError_(error) {return classroomRejection_(error)==='rejected';}
 
 function sendMessages() {
-  const message=withAppLock_(()=>{
+  const message=manualOperation_('RETURN_CHECK',()=>{
     const budget={deadline:Date.now()+270000},summary=sendMessagesUnlocked_(null,false,budget);
     const language=savedDisplayLanguage_()||operationSchema_().language;
     if(budget.rateLimited&&budget.remaining>0)return text_(language,'setting.rateLimit',{remaining:budget.remaining,limited:1,pending:budget.remaining-1});
@@ -3963,7 +4003,7 @@ function returnIssues_(sheet,values,managed,config,records,schema=operationSchem
   const issues=new Map(),posts=new Map(),owners=new Map(),conflicts=new Set();
   if(values.length<2)return issues;
   const h=deliveryHeaderMap_('send',values[0],schema);
-  if(h['送信状態']==null)throw new Error('送信シートに「送信状態」列が必要です。');
+  if(h['送信状態']==null)throw recoveryError_('RETURN_HEADER', '送信シートに「送信状態」列が必要です。');
   records=records||indexSendRowsByResponse_(values,h);
   for(const post of managed){
     if(post.kind!=='announcement'||!post.postId||!post.sourceKey)continue;
@@ -4035,7 +4075,7 @@ function returnDashboard_(config,managed,ss,grids){
 function recoverReturn(request,displayLanguage){
   assertWebOperator_();
   if(!request||!['sent','resend','check'].includes(request.action)||
-    (request.action!=='check'&&(!Number.isInteger(request.row)||request.row<2||!request.revision)))throw new Error('確認対象を選び直してください。');
+    (request.action!=='check'&&(!Number.isInteger(request.row)||request.row<2||!request.revision)))throw recoveryError_('RETURN_RESELECT', '確認対象を選び直してください。');
   return withAppLock_(()=>{
     const budget={deadline:Date.now()+270000};
     const result=sendMessagesUnlocked_(request,false,budget),language=adminLanguage_(displayLanguage);
@@ -4117,7 +4157,7 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
 
   requiredHeaders.forEach(function(header) {
     if (!(header in headerMap.fields)) {
-      throw new Error('送信シートのヘッダに「' + header + '」が必要です。');
+      throw recoveryError_('RETURN_HEADER', "送信シートのヘッダに必要な列がありません。");
     }
   });
 
@@ -4131,7 +4171,7 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
   const target=single&&issues.get(request.row);
   if(single&&(!target||target.revision!==request.revision||
     !(target.kind==='unknown'||['record','verify'].includes(target.kind)&&request.action==='sent'))){
-    throw new Error('確認対象が変更されました。情報を更新してください。');
+    throw recoveryError_('RETURN_RESELECT', '確認対象が変更されました。情報を更新してください。');
   }
   if(scheduled&&Array.from(issues.values()).some(x=>x.kind==='conflict')){
     alertReturnOwner_('CONFLICT',schema.language);
@@ -4164,7 +4204,7 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
     if(!scoringGuard)for(const tab of formStatusCache.targets.values())tab.values=tab.sheet.getDataRange().getValues();
   }
   if(budget.expected&&budget.expected!==fingerprint()){
-    budget.reason='未着手の回答・試行または送信内容が変更されました。';
+    budget.reasonCode='runChanged';budget.reason=text_('ja','setting.runChanged');
     budget.remaining=todo.size;
     return budget.reason;
   }
@@ -4275,13 +4315,13 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
       const resolved=mapping?.courseId||review?.courseId;
       if((resolved&&resolved!==courseId)||(scoringGuard ? !review||review.email!==email.toLowerCase() :
         !legacy?.emailColumn||!legacy.statusColumn)){
-        throw new Error('元回答とクラスの対応を確認してください。');
+        throw recoveryError_('RETURN_MATCH', '元回答とクラスの対応を確認してください。');
       }
       if(request.action==='sent'){
         if(!finishSource('repair')){
-          throw new Error('元回答を更新できませんでした。回答シートを確認してください。');
+          throw recoveryError_('RETURN_REPAIR', '元回答を更新できませんでした。回答シートを確認してください。');
         }
-        if(!matches('send'))throw new Error('送信行が変更されました。');
+        if(!matches('send'))throw recoveryError_('RETURN_REPAIR', '送信行が変更されました。');
         statusCell.setValue(schema.status.posted);
         SpreadsheetApp.flush();
         logReturnFix_(r+1,'記録修正','sent');
@@ -4380,7 +4420,7 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
         email,
         newStatus,
         errType,
-        schema.language==='ja'?String(e):text_(schema.language,errType==='RETRYABLE'?'sheet.failure.retry':errType==='FATAL'?'sheet.failure.denied':'sheet.failure.unknown')
+        text_(schema.language,errType==='RETRYABLE'?'sheet.failure.retry':errType==='FATAL'?'sheet.failure.denied':'sheet.failure.unknown')
       ]);
       updateFormStatus_(config, srcSsId, srcSheetName, srcRow, formStatusForSendStatus_(schema,newStatus), formStatusCache, email);
       if(errType==='RETRYABLE'){
@@ -4411,7 +4451,7 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
       try{if(postRegistry&&matches('attempt'))mark('SEND_RECORD_ERROR',String(announcement?.id||''));}catch(noteError){Logger.log('送信記録の補足を保存できませんでした。');}
       errorSheet.appendRow([new Date(), schema.names.send, r + 1, email,
         schema.status.unconfirmed, 'SEND_RECORD_ERROR',
-        text_(schema.language,'sheet.failure.record',{id:announcement?.id||'-'})+(schema.language==='ja'?String(e):'')]);
+        text_(schema.language,'sheet.failure.record',{id:announcement?.id||'-'})]);
       if(matches('attempt'))updateFormStatus_(config, srcSsId, srcSheetName, srcRow, 'review', formStatusCache, email);
       reviewCount++;
       continue;
@@ -4805,11 +4845,11 @@ function scoringLegacyGetScriptProps_() {
 /** 列記号 "AA" → 1始まり列番号 */
 function scoringLegacyColA1ToIndex_(col) {
   col = String(col || '').toUpperCase().trim();
-  if (!col) throw new Error('列記号が空です');
+  if (!col) throw recoveryError_('SCORE_LETTER', '列記号が空です');
   var sum = 0;
   for (var i = 0; i < col.length; i++) {
     var c = col.charCodeAt(i);
-    if (c < 65 || c > 90) throw new Error('不正な列記号: ' + col);
+    if (c < 65 || c > 90) throw recoveryError_('SCORE_LETTER', "不正な列記号。");
     sum = sum * 26 + (c - 64);
   }
   return sum;
@@ -4818,7 +4858,7 @@ function scoringLegacyColA1ToIndex_(col) {
 /** 列番号 (1始まり) → 列記号 "AA" */
 function scoringLegacyIndexToColA1_(index) {
   var n = Number(index);
-  if (!isFinite(n) || n < 1) throw new Error('列番号が不正です: ' + index);
+  if (!isFinite(n) || n < 1) throw recoveryError_('SCORE_LETTER', "列番号が不正です。");
   var s = '';
   while (n > 0) {
     var mod = (n - 1) % 26;
@@ -5009,7 +5049,8 @@ function scoringLegacyAssertUniqueScoreCols_(scoreCols) {
     }
   }
   if (dups.length) {
-    throw new Error('採点値入力列が重複しています: ' + dups.join(', '));
+    const labels=dups.filter(col=>/^[A-Z]{1,3}$/.test(col));
+    throw recoveryError_('SCORE_OVERLAP', '採点値入力列が重複しています'+(labels.length?': '+labels.join(', '):'。'));
   }
 }
 
@@ -5027,7 +5068,7 @@ function scoringLegacyAssertNoDeprecatedKeys_(obj) {
     }
   }
   if (foundDeprecated.length > 0) {
-    throw new Error('旧設定キーが検出されました。再設定が必要です。検出されたキー: ' + foundDeprecated.join(', '));
+    throw recoveryError_('SCORE_RESTORE', "旧設定キーが検出されました。再設定が必要です。");
   }
 }
 
@@ -5065,7 +5106,7 @@ function scoringLegacyApiGetConfig_() {
 
     return base;
   } catch (e) {
-    throw new Error('保存済みの採点設定を読み取れません。設定JSONを確認・復元してください。');
+    throw recoveryError_('SCORE_RESTORE', '保存済みの採点設定を読み取れません。設定JSONを確認・復元してください。');
   }
 }
 
@@ -5491,7 +5532,7 @@ function scoringLegacyNormalizeRowPayload_(payload, cfg) {
   if (!payload) throw new Error('row payload が空です');
   var rowNumber = Number(payload.rowNumber);
   if (!rowNumber || rowNumber < 1) {
-    throw new Error('rowNumber が不正です: ' + payload.rowNumber);
+    throw recoveryError_('SCORE_ROW', "rowNumber が不正です。");
   }
 
   var scores = payload.scores || [];
@@ -5569,32 +5610,32 @@ function scoringLegacyIsValidColA1OrEmpty_(v) {
 
 function scoringLegacyEnsureString_(v, key) {
   if (typeof v !== 'string') {
-    throw new Error('インポートデータが不正です: ' + key + ' は文字列で指定してください');
+    throw recoveryError_('SCORE_FILE');
   }
 }
 
 function scoringLegacyEnsureBool_(v, key) {
   if (typeof v !== 'boolean') {
-    throw new Error('インポートデータが不正です: ' + key + ' は true/false で指定してください');
+    throw recoveryError_('SCORE_FILE', "インポートデータが不正です:  は true/false で指定してください");
   }
 }
 
 function scoringLegacyEnsureNumberMin_(v, key, minValue) {
   if (typeof v !== 'number' || !isFinite(v) || v < minValue) {
-    throw new Error('インポートデータが不正です: ' + key + ' は ' + minValue + ' 以上の数値で指定してください');
+    throw recoveryError_('SCORE_FILE', "インポートデータが不正です:  は  以上の数値で指定してください");
   }
 }
 
 function scoringLegacyEnsureStringArray_(arr, key, len) {
   if (!Array.isArray(arr)) {
-    throw new Error('インポートデータが不正です: ' + key + ' は配列で指定してください');
+    throw recoveryError_('SCORE_FILE', "インポートデータが不正です:  は配列で指定してください");
   }
   if (typeof len === 'number' && arr.length !== len) {
-    throw new Error('インポートデータが不正です: ' + key + ' は長さ ' + len + ' で指定してください');
+    throw recoveryError_('SCORE_FILE', "インポートデータが不正です:  は長さ  で指定してください");
   }
   for (var i = 0; i < arr.length; i++) {
     if (typeof arr[i] !== 'string') {
-      throw new Error('インポートデータが不正です: ' + key + '[' + i + '] は文字列で指定してください');
+      throw recoveryError_('SCORE_FILE', 'インポートデータが不正です。設定JSONの項目・形式を確認してください。');
     }
   }
 }
@@ -5603,42 +5644,42 @@ function scoringLegacyEnsureColArray_(arr, key, len) {
   scoringLegacyEnsureStringArray_(arr, key, len);
   for (var i = 0; i < arr.length; i++) {
     if (!scoringLegacyIsValidColA1OrEmpty_(arr[i])) {
-      throw new Error('インポートデータが不正です: ' + key + '[' + i + '] は列記号（A, AA など）で指定してください');
+      throw recoveryError_('SCORE_FILE', 'インポートデータが不正です。設定JSONの項目・形式を確認してください。');
     }
   }
 }
 
 function scoringLegacyValidateMergeRulesStrict_(mergeRules) {
   if (!scoringLegacyIsPlainObject_(mergeRules)) {
-    throw new Error('インポートデータが不正です: mergeRules はオブジェクトで指定してください');
+    throw recoveryError_('SCORE_FILE', 'インポートデータが不正です: mergeRules はオブジェクトで指定してください');
   }
   for (var col in mergeRules) {
     if (!mergeRules.hasOwnProperty(col)) continue;
     if (!scoringLegacyIsValidColA1OrEmpty_(col) || !String(col).trim()) {
-      throw new Error('インポートデータが不正です: mergeRules のキーは列記号で指定してください');
+      throw recoveryError_('SCORE_FILE', 'インポートデータが不正です: mergeRules のキーは列記号で指定してください');
     }
     if (typeof mergeRules[col] !== 'string' || !String(mergeRules[col]).trim()) {
-      throw new Error('インポートデータが不正です: mergeRules["' + col + '"] は空でない文字列で指定してください');
+      throw recoveryError_('SCORE_FILE');
     }
   }
 }
 
 function scoringLegacyValidateRuleOutputSlotsStrict_(slots) {
   if (!Array.isArray(slots)) {
-    throw new Error('インポートデータが不正です: ruleOutputSlots は配列で指定してください');
+    throw recoveryError_('SCORE_FILE', 'インポートデータが不正です: ruleOutputSlots は配列で指定してください');
   }
   if (slots.length > 3) {
-    throw new Error('インポートデータが不正です: ruleOutputSlots は最大3件です');
+    throw recoveryError_('SCORE_FILE', 'インポートデータが不正です: ruleOutputSlots は最大3件です');
   }
   for (var i = 0; i < slots.length; i++) {
     var s = slots[i];
     if (!scoringLegacyIsPlainObject_(s)) {
-      throw new Error('インポートデータが不正です: ruleOutputSlots[' + i + '] はオブジェクトで指定してください');
+      throw recoveryError_('SCORE_FILE', 'インポートデータが不正です: ruleOutputSlots[' + i + '] はオブジェクトで指定してください');
     }
     var allowed = { target: true, col: true, enabled: true, header: true };
     for (var key in s) {
       if (s.hasOwnProperty(key) && !allowed[key]) {
-        throw new Error('インポートデータが不正です: ruleOutputSlots[' + i + '].' + key + ' は許可されていません');
+        throw recoveryError_('SCORE_FILE');
       }
     }
     scoringLegacyEnsureString_(s.target, 'ruleOutputSlots[' + i + '].target');
@@ -5646,19 +5687,19 @@ function scoringLegacyValidateRuleOutputSlotsStrict_(slots) {
     scoringLegacyEnsureString_(s.header, 'ruleOutputSlots[' + i + '].header');
     scoringLegacyEnsureBool_(s.enabled, 'ruleOutputSlots[' + i + '].enabled');
     if (!scoringLegacyIsValidColA1OrEmpty_(s.col)) {
-      throw new Error('インポートデータが不正です: ruleOutputSlots[' + i + '].col は列記号（A, AA など）で指定してください');
+      throw recoveryError_('SCORE_FILE', 'インポートデータが不正です。設定JSONの項目・形式を確認してください。');
     }
   }
 }
 
 function scoringLegacyValidateCommentTemplateStrict_(commentTemplate) {
   if (!scoringLegacyIsPlainObject_(commentTemplate)) {
-    throw new Error('インポートデータが不正です: commentTemplate はオブジェクトで指定してください');
+    throw recoveryError_('SCORE_FILE', 'インポートデータが不正です: commentTemplate はオブジェクトで指定してください');
   }
   var allowed = { type: true, highThreshold: true, midThreshold: true };
   for (var key in commentTemplate) {
     if (commentTemplate.hasOwnProperty(key) && !allowed[key]) {
-      throw new Error('インポートデータが不正です: commentTemplate.' + key + ' は許可されていません');
+      throw recoveryError_('SCORE_FILE');
     }
   }
   scoringLegacyEnsureString_(commentTemplate.type, 'commentTemplate.type');
@@ -5668,7 +5709,7 @@ function scoringLegacyValidateCommentTemplateStrict_(commentTemplate) {
 
 function scoringLegacyValidateImportedConfigStrict_(cfg) {
   if (!scoringLegacyIsPlainObject_(cfg)) {
-    throw new Error('インポートデータが不正です: config はオブジェクトで指定してください');
+    throw recoveryError_('SCORE_FILE', 'インポートデータが不正です: config はオブジェクトで指定してください');
   }
   scoringLegacyAssertNoDeprecatedKeys_(cfg);
 
@@ -5680,12 +5721,12 @@ function scoringLegacyValidateImportedConfigStrict_(cfg) {
 
   for (var key in cfg) {
     if (cfg.hasOwnProperty(key) && !allowedKeys[key]) {
-      throw new Error('インポートデータが不正です: config.' + key + ' は許可されていません');
+      throw recoveryError_('SCORE_FILE');
     }
   }
   for (var req in allowedKeys) {
     if (req !== 'lessonDateHeader' && allowedKeys.hasOwnProperty(req) && !cfg.hasOwnProperty(req)) {
-      throw new Error('インポートデータが不正です: config.' + req + ' がありません');
+      throw recoveryError_('SCORE_FILE');
     }
   }
 
@@ -5703,7 +5744,7 @@ function scoringLegacyValidateImportedConfigStrict_(cfg) {
   scoringLegacyEnsureStringArray_(cfg.scoreHeaders, 'config.scoreHeaders', 5);
   scoringLegacyValidateMergeRulesStrict_(cfg.mergeRules);
   if (!Array.isArray(cfg.colChecks) || cfg.colChecks.length !== 5) {
-    throw new Error('インポートデータが不正です: config.colChecks は長さ5の配列で指定してください');
+    throw recoveryError_('SCORE_FILE', 'インポートデータが不正です: config.colChecks は長さ5の配列で指定してください');
   }
   for (var i = 0; i < cfg.colChecks.length; i++) {
     scoringLegacyEnsureBool_(cfg.colChecks[i], 'config.colChecks[' + i + ']');
@@ -5713,10 +5754,10 @@ function scoringLegacyValidateImportedConfigStrict_(cfg) {
   scoringLegacyEnsureString_(cfg.commentCol, 'config.commentCol');
   scoringLegacyEnsureString_(cfg.commentHeader, 'config.commentHeader');
   if (!scoringLegacyIsValidColA1OrEmpty_(cfg.nameCol)) {
-    throw new Error('インポートデータが不正です: config.nameCol は列記号（A, AA など）で指定してください');
+    throw recoveryError_('SCORE_LETTER', 'インポートデータが不正です: config.nameCol は列記号（A, AA など）で指定してください');
   }
   if (!scoringLegacyIsValidColA1OrEmpty_(cfg.commentCol)) {
-    throw new Error('インポートデータが不正です: config.commentCol は列記号（A, AA など）で指定してください');
+    throw recoveryError_('SCORE_LETTER', 'インポートデータが不正です: config.commentCol は列記号（A, AA など）で指定してください');
   }
   scoringLegacyValidateRuleOutputSlotsStrict_(cfg.ruleOutputSlots);
   scoringLegacyEnsureString_(cfg.flushShortcut, 'config.flushShortcut');
@@ -5753,12 +5794,12 @@ function scoringParseImportedConfig_(payload) {
   var imported = null;
   if (payload.config && typeof payload.config === 'object') {
     if (payload.meta !== undefined && !scoringLegacyIsPlainObject_(payload.meta)) {
-      throw new Error('インポートデータが不正です: meta はオブジェクトで指定してください');
+      throw recoveryError_('SCORE_FILE', 'インポートデータが不正です: meta はオブジェクトで指定してください');
     }
     for (var topKey in payload) {
       if (!payload.hasOwnProperty(topKey)) continue;
       if (topKey !== 'meta' && topKey !== 'config') {
-        throw new Error('インポートデータが不正です: top-level の ' + topKey + ' は許可されていません');
+        throw recoveryError_('SCORE_FILE');
       }
     }
     imported = payload.config;
@@ -5771,7 +5812,7 @@ function scoringParseImportedConfig_(payload) {
   }
 
   scoringLegacyValidateImportedConfigStrict_(imported);
-  if (utf8ByteLength_(JSON.stringify(imported)) > 8000) throw new Error('採点設定はUTF-8で8,000バイト以内にしてください。');
+  if (utf8ByteLength_(JSON.stringify(imported)) > 8000) throw recoveryError_('SCORE_SIZE', '採点設定はUTF-8で8,000バイト以内にしてください。');
   return imported;
 }
 
@@ -5783,13 +5824,13 @@ function scoringLegacyApiRestoreLatestConfigBackup_() {
   var props = scoringLegacyGetScriptProps_();
   var backup = props.getProperty(SCORING_CONFIG_BACKUP_KEY);
   if (!backup || !String(backup).trim()) {
-    throw new Error('復元可能なバックアップがありません');
+    throw recoveryError_('SCORE_BACKUP', '復元可能なバックアップがありません');
   }
   var parsed = null;
   try {
     parsed = JSON.parse(backup);
   } catch (e) {
-    throw new Error('バックアップが破損しています');
+    throw recoveryError_('SCORE_BACKUP', 'バックアップが破損しています');
   }
   scoringLegacyValidateImportedConfigStrict_(parsed);
   props.setProperty('TURRET_SCORING_CONFIG', JSON.stringify(parsed));
@@ -7891,7 +7932,215 @@ const MESSAGE_ROWS_ = [
   ["setting.sync.postCounts","今すぐ投稿 {now}件　予約 {scheduled}件","Post now: {now} · Schedule: {scheduled}"],
   ["setting.sync.updateCount","既存の投稿・予約も{count}件更新",{"by":["count"],"forms":{"one":"Also updating {count} existing post or schedule","other":"Also updating {count} existing posts or schedules"}}],
   ["common.duplicateTemplate","ファイル内の{index}番目のテンプレートと同名のものがあります。何も読み込まれていません。名前を変更してから、もう一度読み込んでください。","Template {index} in the file has a name that already exists. Nothing was imported. Rename it, then import the file again."],
-  ["setting.mountPublicationBoard.undoLastEdit","適用を取り消す","Undo last bulk edit"]
+  ["setting.mountPublicationBoard.undoLastEdit","適用を取り消す","Undo last bulk edit"],
+  ["common.recovery.ACCESS_PUBLISH","公開方式が合いません。フォームで新しい公開方式を確認してください。","Publishing mode incompatible. Check the new publishing controls in Forms."],
+  ["common.recovery.ACCESS_REVIEW","回答権限を確認できません。フォームで許可範囲と指定外の権限を照合してください。","Responder access unverified. Check the form for unexpected permissions and verify the intended audience."],
+  ["common.recovery.ACCESS_ROSTER","生徒全員の権限を確認できません。名簿と回答許可の範囲を照合してください。","Some students may lack access. Compare the roster with the allowed audience."],
+  ["common.recovery.ACTION_CONFIRM","操作が未確認です。対象と内容を確認して承認してください。","Confirmation pending. Check the target and confirm the action."],
+  ["common.recovery.ACTION_SELECT","操作が無効です。状態を更新し、利用できる操作を選んでください。","Action unavailable. Refresh and select an available action."],
+  ["common.recovery.APP_BUSY","別の処理が実行中です。終了を待ち、最新状態を確認してください。","Another operation is running. Wait, then check the latest status."],
+  ["common.recovery.APP_FILES","画面構成が不足しています。管理者がScoring.htmlとSetting.htmlを同じ版に更新してください。","Page components missing. Ask the administrator to update Scoring.html and Setting.html to the same release."],
+  ["common.recovery.AUTOMATION_READ","自動実行の保存情報が読めません。管理者と既存のトリガーを確認してください。","Turret couldn’t read the automation settings. Ask the administrator to check existing triggers."],
+  ["common.recovery.AUTOMATION_READY","開始条件が未完了です。設定の進捗と送信前の診断を確認してください。","Automation is not ready. Check setup progress and preflight results."],
+  ["common.recovery.AUTOMATION_SAVE","自動実行の保存を確認できません。再読込し、登録内容と有効状態を確認してください。","Automation save unverified. Reload and check saved settings and activation."],
+  ["common.recovery.COPY_SAVE","複製先の初期化後、完了記録の保存を確認できません。再複製せず、複製先と記録を確認してください。","The copy was initialized, but the completion record is unconfirmed. Check the copy and its record before copying again."],
+  ["common.recovery.BOOK_COPY","複製先を確認できません。元のブックを変更せず、再実行する前にDriveで複製先のID、名簿、新回答と残ったタブを確認してください。","Before copying again, check the copy in Drive. Verify its ID, roster, new responses and remaining tabs. Leave the original unchanged."],
+  ["common.recovery.BOOK_CREATE","作成結果が不明です。重複作成せずDriveで運用ブックを探してください。","Creation unverified. Check Drive for the spreadsheet before creating another."],
+  ["common.recovery.BOOK_NAME","運用名が不正です。1〜100文字で入力してください。","Invalid workspace name. Use 1–100 characters."],
+  ["common.recovery.BOOK_SEPARATE","現在の運用とは分けてください。別のApps Scriptに5ファイルを配置し、設定JSONを再利用してください。","A separate deployment is needed. Put the five files in another Apps Script project and reuse the settings JSON."],
+  ["common.recovery.CLASS_FETCH","一覧が未取得です。クラスと生徒で一覧を取得してください。","List not loaded. Fetch it under Classes and students."],
+  ["common.recovery.CLASS_HEADERS","クラス一覧の構成が違います。元の見出しを確認してください。","Class list structure changed. Check the original headers."],
+  ["common.recovery.CLASS_KEYS","クラスを特定できません。空欄・重複と同名クラスのコースIDを確認してください。","Class ambiguous. Check blanks, duplicates and course IDs for classes with the same name."],
+  ["common.recovery.CLASS_RESPONSE","クラス取得結果が不正です。既存一覧を残し、Classroomのクラス名とIDを確認してください。","Invalid class list. Keep existing records and check class names and IDs in Classroom."],
+  ["common.recovery.CLASS_SELECT","対象クラスが未選択です。一覧の同期対象に1を入れ、対象を選択してください。","No class selected. Mark classes for sync with 1 and select the target."],
+  ["common.recovery.CLOSE_VERIFY","受付停止に失敗しました。フォームで受付中か確認し、必要なら手動で停止してください。","Closing failed. Check the form and stop accepting responses manually if needed."],
+  ["common.recovery.COLUMN_CHOICES","選択肢が不正です。文字列で30個以内、各150文字以内にしてください。","Invalid choices. Use up to 30 text options of 150 characters each."],
+  ["common.recovery.COLUMN_EXTRA","追加列が不正です。50列以内、列名は1〜150文字にしてください。","Invalid extra columns. Use up to 50 columns with names of 1–150 characters."],
+  ["common.recovery.COLUMN_MANUAL","管理対象の回答タブがありません。手動接続先にはシートで列を追加してください。","No managed tab. Add columns directly to manually linked sheets."],
+  ["common.recovery.COLUMN_NAME","見出しが無効か重複しています。質問名と既存列の空欄・重複を確認してください。","Invalid or duplicate header. Check question names and existing headers for gaps or conflicts."],
+  ["common.recovery.COLUMN_REFRESH","回答列が変わりました。列名候補を再取得してください。","Response columns changed. Reload available headers."],
+  ["common.recovery.COLUMN_REQUIRED","質問列、メール、名前、送信状態などの必須列を現在の設定と照合してください。","Check the question, email, name and status columns against the current settings."],
+  ["common.recovery.COLUMN_RESERVED","予約列は使えません。システム列以外を選び、追加列には質問列も使わないでください。","Reserved column. Avoid system fields and keep extra columns separate from questions."],
+  ["common.recovery.COLUMN_RESUME","列設定の完了が未確認です。列の設定から再開し、反映を確認してください。","Column setup incomplete. Resume column setup and verify the result."],
+  ["common.recovery.CONFIG_CHECK","保存を確認できません。復旧状態と該当設定を再取得し、変更前後を照合してください。","Save unverified. Reload recovery status and compare the affected settings before retrying."],
+  ["common.recovery.CONFIG_MIGRATION","設定移行を確認できません。旧シートを残し、新旧の保存内容を照合してください。","Migration is unverified. Keep the old sheet and compare both versions."],
+  ["common.recovery.CONFIG_READ","保存設定を読めません。旧設定を残し、設定JSONか内部バックアップから復旧してください。","Saved settings are unreadable. Keep the old settings and restore from a settings file or internal backup."],
+  ["common.recovery.CONFIG_RESTORE","設定の復旧が未完了です。自動実行を停止し、バックアップと内部設定を照合してください。","Recovery is incomplete. Stop automation and compare stored settings with the backup."],
+  ["common.recovery.CONFIG_SIZE","管理設定が大きすぎます。回答先・取込項目を整理し、UTF-8で8,000バイト以内にしてください。","Settings too large. Reduce sources or import fields to fit 8,000 UTF-8 bytes."],
+  ["common.recovery.CONFIG_STEP","手順と保存項目が合いません。対象の手順を開き直し、該当項目だけを保存してください。","Fields do not match this step. Reopen the correct step and save only its fields."],
+  ["common.recovery.CONNECT","運用ブックが未接続です。既存のブックから接続し、まだない場合だけ新規作成してください。","Connect your existing workbook from its Turret menu. Create a workbook only if you don’t already have one."],
+  ["common.recovery.EMAIL_COLLECTION","メール収集が無効です。該当フォームで「確認済み」を手動で選び、設定を確認してください。","Email collection is off. Manually select Verified in the relevant form and check the setting."],
+  ["common.recovery.EXPORT_SIZE","一括出力には大きすぎます。個別に出力するか設定を整理してください。","Export too large. Export sections separately or reduce the content."],
+  ["common.recovery.FIELD_FIXED","固定列名が変更されています。送信状態・返信本文の元の列名を使ってください。","Fixed headers changed. Use the original status and reply body headers."],
+  ["common.recovery.FIELD_KEY","項目キーが無効です。英字か下線で始まる一意の英数字・下線にし、予約語を避けてください。","Invalid field key. Use a unique, nonreserved key starting with a letter or underscore, followed by letters, digits or underscores."],
+  ["common.recovery.FIELD_REQUIRED","必要な列名、取り込み項目の型とフォーム側ヘッダを確認してください。","Check the required column names, field types and response headers."],
+  ["common.recovery.FIELD_SCORE","採点済み判定列が未登録です。取り込み項目に追加してください。","Scoring status field missing. Add its column to the import fields."],
+  ["common.recovery.FOLDER_ACCESS","保存先が見つかりません。Driveの配置とフォルダ権限を確認してください。","Folder unavailable. Check its location and access in Drive."],
+  ["common.recovery.FORM_BATCH","対象件数が範囲外です。1〜100件を選択してください。","Invalid selection size. Select 1–100 items."],
+  ["common.recovery.FORM_CHUNK","更新は途中です。更新を再開し、完了後に回答受付の状態を確認してください。","The update is incomplete. Resume it, then check that the form accepts responses as intended."],
+  ["common.recovery.FORM_DEST","作成先の指定が不正です。フォームとフォルダのURLかIDを確認してください。","Invalid destination. Check the form and folder URLs or IDs."],
+  ["common.recovery.FORM_EXTERNAL","更新計画に合いません。外部変更と質問・列を照合し、受付状態を確認してください。","Update plan mismatch. Check external edits, questions, columns and response collection."],
+  ["common.recovery.FORM_FIELDS","作成・編集の入力が不正です。必須欄と文字数を確認してください。","Invalid form details. Check required fields and length limits."],
+  ["common.recovery.FORM_FIND","作成結果を確認できません。再作成せずDriveのフォームIDを作成記録と照合してください。","Creation unverified. Match the form ID in Drive to its record before considering recreation."],
+  ["common.recovery.FORM_GATE","フォームの準備・更新を完了し、投稿結果を確認してから続けてください。","Finish form setup and any pending updates, then check the post before continuing."],
+  ["common.recovery.FORM_PATTERN","フォーム名にクラスの差し込みを入れてください。","Include the class label placeholder in the form name."],
+  ["common.recovery.FORM_PLAN","更新版を特定できません。保存済みの更新計画と配付先を確認してください。","Update version uncertain. Check the saved plan against the distributed form."],
+  ["common.recovery.FORM_RECORD","フォームの作成記録を特定できません。最新の作成履歴から対象を選び直してください。","Creation record not found. Refresh creation history and reselect the form."],
+  ["common.recovery.FORM_RESUME","フォーム更新が途中です。「更新を再開」で完了してから次に進んでください。","Form update pending. Resume and complete it before proceeding."],
+  ["common.recovery.GRADE_ADJUST","補正元の回答、クラス、日付と授業回の割り当てを確認してください。","Check the original response, class, date and assigned session."],
+  ["common.recovery.GRADE_CLASS","対象クラス、並び順と先頭列の設定を確認してください。","Check the selected classes, class order and leading columns."],
+  ["common.recovery.GRADE_CONFLICT","補正ルールが競合しています。採用するルールを選択してください。","Adjustment rules conflict. Choose which rules to keep."],
+  ["common.recovery.GRADE_DATES","授業日の指定が不正です。日付列・期間・授業回数と各日付を照合してください。","Invalid lesson dates. Check the date column, period, lesson count and dates."],
+  ["common.recovery.GRADE_DUP","重複回答の判断が不正です。採用する回答を選び直してください。","Invalid duplicate decision. Reselect the response to use."],
+  ["common.recovery.GRADE_PRESET","プリセット名が不正です。1〜100文字で入力してください。","Invalid preset name. Use 1–100 characters."],
+  ["common.recovery.GRADE_RESTORE","成績設定の記録が不完全です。出力を止め、正常なJSONから復元してください。","Grade settings are incomplete. Pause exports and restore a valid backup."],
+  ["common.recovery.GRADE_ROSTER","補正対象が名簿にありません。対象クラスの名簿を取得してください。","Class missing from roster. Fetch its students before adjusting grades."],
+  ["common.recovery.GRADE_SPACE","保存容量不足です。不要なプリセットをJSONに退避してから削除してください。","Storage full. Export unused presets to JSON before deleting them."],
+  ["common.recovery.GRADE_SPLIT","成績設定が大きすぎます。期間別にプリセットを分けてください。","Grade settings too large. Split presets by period."],
+  ["common.recovery.GRADE_STALE","成績設定が変わりました。入力を控え、最新の記録を再読込して照合してください。","Grade settings changed. Copy your edits and compare them with reloaded records."],
+  ["common.recovery.GRADE_VERIFY","成績設定の保存が未確認です。再読込して保存内容を確認してください。","Grade save unverified. Reload and check what was saved."],
+  ["common.recovery.ICS_EVENT","予定情報が不正です。授業名と開始日時を確認し、ICSを書き出し直してください。","Invalid event. Check the class title and start time, then export the ICS again."],
+  ["common.recovery.ICS_ID","異なる予定が同一IDです。予定IDを一意にして再出力してください。","Different events share an ID. Give each a unique ID and export again."],
+  ["common.recovery.ICS_ZONE","未対応の時間帯です。日本時間かUTCで書き出してください。","Unsupported time zone. Export in JST or UTC."],
+  ["common.recovery.IMPORT_FILE","ファイルを読めません。書き出したJSONを選び、種類と内容を確認してください。","Cannot read the file. Select an exported JSON file and check its type and contents."],
+  ["common.recovery.IMPORT_SIZE","管理設定ファイルが不正です。128 KiB以内のJSONを選んでください。","Invalid management file. Choose JSON up to 128 KiB."],
+  ["common.recovery.IMPORT_STALE","確認後にファイルか設定が変わりました。再読込し、再確認してから適用してください。","File or settings changed. Reload and review again before applying."],
+  ["common.recovery.IMPORT_STOP","自動実行中です。停止を確認してから設定を適用してください。","Automation active. Confirm it has stopped before applying settings."],
+  ["common.recovery.IMPORT_TEMPLATE","選択中のテンプレートが含まれていません。対応するテンプレートを含む一括設定を用意してください。","Selected template missing. Use a bundle containing that template."],
+  ["common.recovery.IMPORT_VERSION","一括設定の版が合いません。対応するバージョン1の一括ファイルを選んでください。","Incompatible bundle. Select a version 1 configuration bundle."],
+  ["common.recovery.LEGACY_EVAL","旧評価表の列を移行できません。元表を退避し、必須列・空欄・重複を確認してください。","Legacy evaluation columns cannot migrate. Back up the table and check missing or duplicate headers."],
+  ["common.recovery.LEGACY_SOURCE","旧評価行の元回答が不明です。返却前に行と回答元を照合してください。","A legacy row has an invalid source. Match it to the original response before returning work."],
+  ["common.recovery.MAP_CLASS","対応表と登録フォームのクラスが違います。取込前に両者を照合してください。","Mapped and registered classes differ. Verify both before importing."],
+  ["common.recovery.MAP_DUP","同じ回答タブへの割当が重複しています。1タブ1行に整理してください。","A response tab is mapped twice. Keep one row per tab."],
+  ["common.recovery.MAP_HEADERS","対応表の見出しが違います。フォーム準備から対応表を開いて確認してください。","Mapping headers changed. Open the mapping sheet from form setup and check them."],
+  ["common.recovery.MAP_RESTORE","対応表の復旧が未完了です。取込・返却を止め、回答タブとクラスの対応を照合してください。","Mapping recovery is incomplete. Pause imports and returns. Verify each response tab against its class."],
+  ["common.recovery.META_COLUMNS","管理列と送信状態を特定できません。重複を除き、別々の列にしてください。","Management and status columns are ambiguous. Check duplicates and keep them separate."],
+  ["common.recovery.META_SAVE","管理列の保存結果が不明です。下書きを残し、点数・講評と管理記録を照合してください。","The tracking column may not have been saved. Keep your drafts and check scores, feedback and tracking records."],
+  ["common.recovery.VERIFY_EMAIL","該当フォームのメールアドレス収集で「確認済み」を手動で選び、確認後にチェックを入れてください。","Manually select Verified for email collection in the form, then check the confirmation box."],
+  ["common.recovery.OWNER","自動実行の所有者と同じアカウントで操作してください。","Use the account that manages automation."],
+  ["common.recovery.SETTINGS_CHECK","設定の保存結果が不明です。状態を更新し、保存内容と回答受付を確認してください。","Refresh status to verify the saved settings and check whether the form accepts responses."],
+  ["common.recovery.META_DATA","管理記録を読めません。採点・返却を止め、既存データを退避して記録を照合してください。","Management data unreadable. Pause scoring and returns. Back up and verify the records."],
+  ["common.recovery.META_NOTE","移行情報を確認できません。管理列見出しのメモと移行前の情報を照合してください。","Migration details unverified. Compare the management header note with the original records."],
+  ["common.recovery.NAME_COLUMNS","名前表示の列が不正です。メールと名前に別々の一意な列を指定してください。","Name lookup columns invalid. Assign separate, unique email and name columns."],
+  ["common.recovery.NAME_CONTENT","既存の名前・数式があります。必要な名前は名簿へ反映し、数式を退避してください。","Existing names or formulas found. Update the roster and back up custom formulas first."],
+  ["common.recovery.NAME_FORMULA","名前の表示を設定できません。名前列の数式とテーブル設定を確認してください。","Name lookup failed. Check formulas and table settings in the name column."],
+  ["common.recovery.NAME_MANAGED","名前補完の対象外です。Turret管理フォームの回答タブを選んでください。","Name completion unavailable. Select a response tab from a Turret-managed form."],
+  ["common.recovery.NAME_RESTORE","名前列の復旧を確認できません。再実行前に元の名前・数式と比較してください。","Name recovery unverified. Compare names and formulas with the originals before retrying."],
+  ["common.recovery.NOTIFY_ADDRESS","通知先が不正です。宛先メールを確認してください。","Invalid notification recipient. Check the email address."],
+  ["common.recovery.NOTIFY_OPT","通知の選択が不正です。メール通知を使うか選び直してください。","Invalid notification choice. Reselect whether to use email."],
+  ["common.recovery.OLD_CHOICES","旧採用記録を移せません。旧シートを残し、採否の形式と移行先を確認してください。","Selections cannot migrate. Keep the old sheet and verify decision format and destination."],
+  ["common.recovery.OLD_SCORES","旧採点記録を移せません。旧シートを残し、元回答と移行先を照合してください。","Scores cannot migrate. Keep the old sheet and match original responses to destinations."],
+  ["common.recovery.OPEN_VERIFY","受付開始に失敗しました。フォームの受付状態と開始条件を確認してください。","Opening failed. Check whether the form accepts responses and review its opening conditions."],
+  ["common.recovery.OWNER_SCOPE","別運用の記録です。複製元を操作せず、対象の運用先に戻ってください。","This record belongs to another workspace. Leave the source untouched and open the correct spreadsheet."],
+  ["common.recovery.PAST_CLOSE","終了期限を過ぎています。受付開始前に終了予約を変更または取消してください。","Closing time passed. Change or cancel it before opening."],
+  ["common.recovery.POST_CANCEL","公開後は日時を変えられません。予約の取消は個別操作で行ってください。","Published dates cannot change. Cancel pending schedules individually."],
+  ["common.recovery.POST_CHECK","投稿結果が未確認です。再投稿せず、状態を更新し、Classroomの投稿・予約とIDを照合してください。","Check the post or schedule and its ID in Classroom before posting again. Refresh status to verify the result."],
+  ["common.recovery.POST_DELETE","投稿が残っています。対象を照合し、削除する場合だけ再実行してください。","Post still present. Verify the target before retrying deletion."],
+  ["common.recovery.POST_EDIT","変更項目が無効です。投稿設定ではタイトル・本文・トピックから変更項目を選んでください。","Invalid changes. For post settings, edit the title, body or topic."],
+  ["common.recovery.POST_GONE","対象の投稿または予約がありません。状態を更新し、対象を選び直してください。","Post or schedule missing. Refresh status and select the target again."],
+  ["common.recovery.POST_SAVE","タイトルと本文が未保存です。投稿・予約前に設定を保存してください。","Title and body unsaved. Save settings before posting or scheduling."],
+  ["common.recovery.POST_TARGETS","対象クラスの件数か重複が不正です。重複を除き、確認は10件、実行は3件以内にしてください。","Invalid targets. Remove duplicates. Preview up to 10 classes or apply up to 3 at a time."],
+  ["common.recovery.POST_TITLE","展開後の表記が不正です。クラス表示と投稿タイトルをプレビューで確認してください。","Invalid expanded title. Preview the class label and post title."],
+  ["common.recovery.PREP_WAIT","回答列の反映待ちです。少し待って「準備を続ける」で確認してください。","Response columns pending. Wait, then continue setup to check again."],
+  ["common.recovery.PREVIEW_STALE","確認後に内容が変わりました。最新状態を取得して変更内容を再確認してください。","Details changed. Refresh and review changes again."],
+  ["common.recovery.QUESTION_BRANCH","分岐先がありません。フォームで対象セクションを確認してください。","Branch destination missing. Check the target section in Forms."],
+  ["common.recovery.QUESTION_IMAGE","元画像が変わりました。ひな形の画像を元に戻してから再開してください。","Image changed. Restore the original template image before resuming."],
+  ["common.recovery.QUESTION_LINK","設問を一意に対応付けられません。ひな形と配付先の質問ID・重複を照合してください。","Question mapping ambiguous. Check IDs and duplicates in the template and distributed form."],
+  ["common.recovery.QUESTION_MANUAL","自動更新の対象外です。対象項目や画像を各フォームで編集してください。","Automatic update unsupported. Edit the affected item or image in each form."],
+  ["common.recovery.QUESTION_TYPE","質問の種類が変わりました。ひな形で別の質問として追加してください。","Question type changed. Add it as a new question in the template."],
+  ["common.recovery.QUIZ_MODE","テスト設定を自動更新できません。採点履歴を保護し、各フォームで設定を確認してください。","Quiz settings cannot sync safely. Preserve grades and check each form directly."],
+  ["common.recovery.RECORD_READ","管理タブの見出し・記録を確認できません。既存タブを残し、重複やIDを照合してください。","Keep the existing management tabs. Compare headers and record IDs and check for duplicates."],
+  ["common.recovery.RECORD_SIZE","管理記録が大きすぎます。説明文や対象を減らしてください。","Management record too large. Shorten descriptions or reduce targets."],
+  ["common.recovery.REPLY_BODY","返信テンプレートがありません。本文を入力してください。","Reply template missing. Enter the message body."],
+  ["common.recovery.RESPONDERS","回答者の指定が不正です。学校ドメインか個別メールを指定してください。","Invalid audience. Enter a school domain or individual emails."],
+  ["common.recovery.RETURN_HEADER","既存の列構成と一致しません。元のデータを退避し、送信状態と必須列の見出しを照合するまで返却しないでください。","Back up existing data. Pause feedback posts until you verify the status and required column headers."],
+  ["common.recovery.RETURN_HISTORY","送信履歴がある列です。削除や改名をやめ、既存の列名を維持してください。","This column has return history. Keep its original name and data."],
+  ["common.recovery.RETURN_MATCH","元回答との対応が不明です。再送せずクラス・宛先・元回答を照合してください。","Source mismatch. Do not resend. Verify the class, recipient and original response."],
+  ["common.recovery.RETURN_REPAIR","投稿済み記録の修正を確認できません。再送せず投稿・回答・送信行を照合し、記録だけ直してください。","Record repair unverified. Do not resend. Check the post, response and return row, then repair only the record."],
+  ["common.recovery.RETURN_RESELECT","対象が不明か変更されました。管理で最新の送信記録と投稿を確認し、選び直してください。","Return target missing or changed. Refresh records in Manage and check the post before reselecting."],
+  ["common.recovery.ROSTER_DUP","同一生徒・クラスが重複しています。出席番号が同じでも1行に整理してください。","Duplicate student in a class. Keep one row even if attendance numbers match."],
+  ["common.recovery.ROSTER_EXCLUDE","名簿の除外指定が不正です。空欄か1にしてください。","Invalid roster exclusion. Leave it blank or enter 1."],
+  ["common.recovery.ROSTER_FETCH","名簿がありません。対象クラスを確認し、生徒一覧を取得してください。","Roster missing. Check selected classes and fetch students."],
+  ["common.recovery.ROSTER_HEADERS","名簿の列が不足または不一致です。既存データを退避し、列名と重複を確認してください。","Roster columns do not match. Back up the data and check for missing or duplicate headers."],
+  ["common.recovery.ROSTER_KEY","宛先を特定できません。生徒一覧でメールとコースIDの空欄を補ってください。","Recipient unknown. Fill in missing emails and course IDs in the roster."],
+  ["common.recovery.ROSTER_RESPONSE","生徒取得結果が不正です。現名簿を残し、Classroomの空欄・重複を確認して再取得してください。","Invalid student list. Keep the current roster, check Classroom for gaps or duplicates and fetch again."],
+  ["common.recovery.ROSTER_RESTORE","名簿の復旧が未完了です。返却を止め、元の名簿と出席番号・除外列を照合してください。","Roster recovery is incomplete. Pause returns and compare attendance numbers and exclusions with the original."],
+  ["common.recovery.RULE_CONFLICT","表が変更されました。入力制限を含め編集内容を控えて再読込してください。","Table changed. Copy edits including input limits before reloading."],
+  ["common.recovery.RULE_COUNT","テンプレートは100件、ルールは各500行、合計2,000行までです。","Use up to 100 templates, 500 rules per template and 2,000 rules in total."],
+  ["common.recovery.RULE_FLAG","表示と使用の指定は1、0、空欄のどれかにしてください。","For visibility and enabled flags, enter 1 or 0, or leave the cell blank."],
+  ["common.recovery.RULE_LENGTH","文字数超過です。条件は100文字、出力は10,000文字以内にしてください。","Text too long. Limit conditions to 100 characters and outputs to 10,000."],
+  ["common.recovery.RULE_NAME","名前が不正か重複しています。100文字以内の一意の名前を付けてください。","Template name invalid or duplicated. Use a unique name of up to 100 characters."],
+  ["common.recovery.RULE_PACK","パック形式が違います。原本を保管し、5枠の入力制限と3出力の表示設定を含むv2配列を用意してください。","Invalid pack. Keep the original and use a v2 array with five input limits and three output visibility settings."],
+  ["common.recovery.RULE_POLICY","各テンプレートの5枠の入力制限を確認してください。点数の一覧には重複しない数値を1〜20件指定します。","Check the input limits for all five slots. Each score list must contain 1 to 20 distinct numbers."],
+  ["common.recovery.RULE_RENAME","制限付きテンプレートがありません。表の名前を元に戻し、編集画面で改名・削除してください。","Template with limits missing. Restore its sheet name and use the editor to rename or delete it."],
+  ["common.recovery.RULE_RESTORE","採点テンプレートの保存または復旧が未確認です。自動実行を停止し、処理の終了後に表と入力制限をバックアップと照合してください。","Template changes or recovery are unconfirmed. Stop automation. Once the operation finishes, compare the table and input limits with your backup."],
+  ["common.recovery.RULE_ITEM_SIZE","テンプレート名と入力制限を合わせて1件8,000バイト以内にしてください。","Shorten the template name or simplify its input rules. Each template name and its rules must fit within 8,000 UTF-8 bytes."],
+  ["common.recovery.RULE_SPACE","内部容量不足です。バックアップを取り、設定とテンプレートを合計450,000バイト以内に整理してください。","Storage full. Back up templates and settings, then reduce the total to 450,000 bytes."],
+  ["common.recovery.RULE_SYNTAX","条件が不正です。数値か比較式（例 >=2）を確認してください。","Invalid condition. Use a number or a comparison such as >=2."],
+  ["common.recovery.RULE_TABLE","表と設定JSONを退避し、旧表を別名で残して13列の表を作り直してください。旧パックはバージョン2の形式にしてください。","Back up the template sheet and settings JSON. Rename the old sheet and create a new 13-column table. Use version 2 for template packs."],
+  ["common.recovery.SCALE","評価変換表が未設定か不正です。変換前後を埋め、変換元を一意にしてください。","Conversion table missing or invalid. Fill in both sides and keep source values unique."],
+  ["common.recovery.SCORE_BACKUP","内部バックアップがないか破損しています。正常な採点設定JSONを用意してください。","Internal backup missing or damaged. Use a known good scoring file."],
+  ["common.recovery.SCORE_COMPARE","比較対象が更新されました。回答を再読込し、採用する回答を確認してください。","Responses changed. Reload the comparison and review which responses to use."],
+  ["common.recovery.SCORE_DRAFT","列設定が変わりました。下書きを残し、保存先の列と元の設定を照合してください。","Column settings changed. Keep your drafts and compare the target columns with your original settings."],
+  ["common.recovery.SCORE_FILE","採点ファイルの構成が違います。現行の書き出し例と項目・型・必須キーを照合してください。","Scoring file structure invalid. Compare fields, types and required keys with a current export."],
+  ["common.recovery.SCORE_HEADER","設定したヘッダがありません。回答タブの見出しと範囲を確認してください。","Column not found. Check response headers and column range."],
+  ["common.recovery.SCORE_LETTER","列記号が不正です。A、AAなどの列記号を指定してください。","Invalid column letter. Use A or AA, for example."],
+  ["common.recovery.SCORE_OVERLAP","採点・講評の列が重複しています。出力と入力を別の列にしてください。","Score or feedback columns overlap. Assign distinct columns."],
+  ["common.recovery.SCORE_POINTS","点数が不正です。対象の枠に有効な数値を入れ、選択式なら候補から選んでください。","Invalid score. Enter a valid number or choose an allowed score for this slot."],
+  ["common.recovery.SCORE_PROTECTED","識別・送信列には保存できません。別の採点列を選んでください。","Identity and status columns are protected. Choose another scoring column."],
+  ["common.recovery.SCORE_RESTORE","保存済みの採点設定を読み取れません。下書きを控え、現在の設定画面で保存内容と採点設定JSONを確認してください。","Keep your drafts. Compare saved scoring settings with the scoring JSON in the current editor."],
+  ["common.recovery.SCORE_ROW","保存行が不正です。下書きを保ち、元回答と対象行を照合してください。","Invalid save row. Keep the draft and match the row to its response."],
+  ["common.recovery.SCORE_SIZE","採点設定が大きすぎます。UTF-8で8,000バイト以内にしてください。","Scoring settings too large. Reduce to 8,000 UTF-8 bytes."],
+  ["common.recovery.SCORE_TARGET","採点対象が未選択か変わりました。下書きを保ち、対象一覧を更新して選び直してください。","Scoring target missing or changed. Keep drafts and refresh the list before reselecting."],
+  ["common.recovery.SCORE_TEMPLATE","テンプレートが変更または削除されました。選び直して採点設定を保存してください。","Template changed or missing. Reselect it and save scoring settings."],
+  ["common.recovery.SETTINGS_EXTERNAL","更新中に外部変更がありました。以前の値か確認済みの値に戻して再開してください。","External edit detected. Restore the original or confirmed value before resuming."],
+  ["common.recovery.SETTINGS_RESUME","設定更新が途中です。「設定の更新を再開」で完了してください。","Settings update pending. Resume the settings update."],
+  ["common.recovery.SHEET_MISSING","対象シートがありません。設定の該当手順でシートを作成してください。","Sheet not found. Complete the corresponding step in Settings first."],
+  ["common.recovery.SORT_CLEAN","一時列が残りました。管理で一覧の整列を再実行してください。","A temporary column remains. Run list sorting again in Manage."],
+  ["common.recovery.SOURCE_CONNECT","回答先のURLまたはIDを確認し、回答スプレッドシートを接続してください。","Check the response spreadsheet URL or ID and connect the correct spreadsheet."],
+  ["common.recovery.SOURCE_PREFIX","対象タブを特定できません。接続先とタブ名の接頭辞を確認してください。","No matching tab. Check the spreadsheet and tab name prefix."],
+  ["common.recovery.SUBMIT_CREATE","回答トリガーの作成が未確認です。Apps Scriptで未登録の残存分だけを確認・削除して再試行してください。","Response trigger unverified. Identify and remove only leftover unregistered triggers in Apps Script before retrying."],
+  ["common.recovery.SUBMIT_SCOPE","別運用の回答トリガーです。運用先を確認し、対象外の登録を変更しないでください。","Response trigger belongs elsewhere. Verify the destination and leave unrelated triggers unchanged."],
+  ["common.recovery.TAB_ID","回答先が見つからないか登録と異なります。フォームの回答先ブックとタブIDを照合してください。","Response destination missing or changed. Verify the linked spreadsheet and tab ID."],
+  ["common.recovery.TAB_NAME","回答タブ名や登録が重複・不一致です。タブ名と作成記録を一対一で照合してください。","Tab names or records conflict. Match each response tab to one creation record."],
+  ["common.recovery.TEMPLATE_DATE","ひな形の設問が変わりました。フォーム編集画面で授業日の設問を確認してください。","Template changed. Check the lesson date question in Forms."],
+  ["common.recovery.TEMPLATE_FIND","作成結果が不明です。マイドライブでひな形を探し、あれば編集URLを入力してください。","Creation unverified. Look in My Drive and enter the existing template’s edit URL."],
+  ["common.recovery.TEMPLATE_INIT","ひな形は作成済みです。同じ画面で初期設定を再試行してください。","Template created. Retry setup from this screen."],
+  ["common.recovery.TEMPLATE_LINK","ひな形は作成済みです。履歴に残らなかったため編集URLを入力してください。","Template created but not recorded. Enter its edit URL."],
+  ["common.recovery.TEMPLATE_MOVE","ひな形の配置が未確認です。フォルダ権限を確認し、同じ画面で再試行してください。","Template location unverified. Check folder access and retry from this screen."],
+  ["common.recovery.TEMPLATE_SESSION","ひな形の作成情報が無効です。画面を開き直し、履歴を確認してください。","Template session invalid. Reopen the screen and check creation history."],
+  ["common.recovery.TEMPLATE_URL","ひな形の編集URLが未登録か不正です。フォーム準備で編集用URLを指定してください。","Template link missing or invalid. Enter its edit URL in form setup."],
+  ["common.recovery.TIMER_CREATE","タイマーの作成が未確認です。修復前にApps Scriptで未登録のトリガーを確認してください。","Timer creation unverified. Check for unregistered triggers in Apps Script before repair."],
+  ["common.recovery.TIMER_RECORD","受付タイマーの記録を読めません。フォームの受付と登録トリガーを確認してください。","Timer record unreadable. Check form availability and installed triggers."],
+  ["common.recovery.TIMER_SCOPE","別運用の受付タイマーです。対象ブックとスクリプトを照合してください。","Timer belongs elsewhere. Verify the spreadsheet and script."],
+  ["common.recovery.TIME_FORMAT","日時の形式が不正です。タイムゾーンを含めて指定してください。","Invalid date or time. Include a time zone."],
+  ["common.recovery.TIME_FUTURE","過去の日時です。未来の日時を指定してください。","Time has passed. Choose a future date and time."],
+  ["common.recovery.TIME_HOURS","自動実行の時刻は0〜23の整数で指定してください。","Use whole hours from 0 through 23 for automation."],
+  ["common.recovery.TIME_ORDER","終了が早すぎます。公開予定と受付開始の両方より後にしてください。","Closing is too early. Set it after publication and opening."],
+  ["common.recovery.TIME_OVERLAP","準備、送信、通知の順に別々の時間帯を選んでください。","Choose separate hours for preparation, posting and reminders, in that order."],
+  ["common.recovery.TOPIC_CONFIRM","トピックの作成が未承認です。不足分を確認して作成を承認してください。","Topic creation pending. Review missing topics and confirm creation."],
+  ["common.recovery.TOPIC_DUP","トピックが重複しています。Classroomで名前とIDを一意にしてください。","Duplicate topics. Check names and IDs in Classroom and resolve duplicates."],
+  ["common.recovery.TOPIC_FIND","トピックの作成結果が不明です。Classroomで同名を確認し、再作成せず設定更新を再開してください。","Topic creation unverified. Check Classroom for a match and resume settings without creating another."],
+  ["common.recovery.TOPIC_NAME","トピック一覧を更新し、対象を選び直してください。新しい名前は100文字以内です。","Reload topics and check your selection. Use up to 100 characters for a new name."],
+  ["common.recovery.TRIGGER_CONSENT","旧トリガーの置換が未確認です。対象を確認し、切替を承認してください。","Replacement not confirmed. Review the old triggers and confirm the switch."],
+  ["common.recovery.TRIGGER_PARTIAL","旧登録の削除が途中で、新規も無効です。削除済み枠は戻りません。残存分を確認して切り替えてください。","Some old triggers were removed and new ones are inactive. Removed slots cannot be restored. Check remaining triggers before switching."],
+  ["common.recovery.TRIGGER_START","新しい自動実行は無効です。状態を更新し、残存トリガーを確認してください。","New automation is inactive. Refresh and check remaining triggers."],
+  ["common.recovery.UPDATE_GATE","更新が途中です。対象のフォーム・列・設定の更新を再開し完了してください。","Pending update. Resume and finish the affected form, columns or settings."],
+  ["setting.warning.legacyStop","旧トリガーを一部停止できませんでした。旧処理が動く可能性があります。残った旧トリガーを停止してください。","Some legacy triggers may still run. Check Apps Script and stop the remaining legacy triggers."],
+  ["setting.unknownHistory","過去の復旧操作","Previous recovery action"],
+  ["setting.placeholderConfig","設定を読み取れません。表示中の仮の値は保存済みの設定ではありません。","Settings unavailable. These placeholders do not show your saved settings."],
+  ["setting.runNoPrep","当日の準備が未実行です。","Feedback wasn’t prepared today."],
+  ["setting.runNoProgress","進捗がないため停止しました。","Posting stopped because no progress was made."],
+  ["setting.runLimit","同日の再開上限です。","The daily limit for resuming posts was reached."],
+  ["setting.runTicket","再開予約に失敗しました。","Turret couldn’t schedule the next attempt."],
+  ["setting.runChanged","未着手の回答・試行または送信内容が変更されました。","A pending response, attempt or post changed. Check the remaining posts."],
+  ["setting.savedReload","自動実行を設定しました。画面を更新できません。「状態を更新」で稼働状況を確認してください。","Automation settings saved. Select Refresh status to check whether automation is running."],
+  ["common.recovery.INIT_CHECK","初期化を確認できません。既存タブを残し、見出し・設定・ブックの言語を照合してください。","Setup is unconfirmed. Keep the existing tabs and check their headers, saved settings and workbook language."],
+  ["common.recovery.PREPARE_CHECK","準備の結果を確認できません。送信前に元の回答と送信シートを照合してください。","Preparation is unconfirmed. Compare the original responses with Feedback posts before posting."],
+  ["common.recovery.RETURN_CHECK","送信の結果を確認できません。再送せず、Classroomの投稿・宛先・送信記録を照合してください。","Posting is unconfirmed. Do not resend. Check Classroom posts, recipients and posting records."],
+  ["common.recovery.ROSTER_CHECK","名簿の更新結果を確認できません。送信前に対象クラスと名簿を照合してください。","Roster update unconfirmed. Check the selected classes and roster before posting."],
+  ["common.recovery.MAP_CHECK","対応表の更新結果を確認できません。送信前に回答タブとクラスを照合してください。","Check the response mappings and verify each tab against its class before posting."],
+  ["common.recovery.DAILY_CHECK","自動実行の結果を確認できません。再実行せず、処理履歴・投稿・送信先を照合してください。","Automation results are unconfirmed. Check run history, posts and recipients before running again."]
 ];
 const MESSAGE_INDEX_ = new Map(MESSAGE_ROWS_.map(row => [row[0], row]));
 const SHEET_SCHEMAS_ = Object.freeze({ja:buildSheetSchema_('ja'),en:buildSheetSchema_('en')});

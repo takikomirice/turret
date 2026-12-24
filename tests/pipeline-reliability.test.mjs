@@ -1,3 +1,4 @@
+import {assertRecovery} from './helpers/assert-recovery.mjs';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { test } from 'node:test';
@@ -115,7 +116,7 @@ test('retry import after a source status failure does not append the response tw
 test('retry import after an append response is lost reads the committed row before appending', () => {
   const e = environment(), target = e.sheets.get('送信シート');
   target.afterBatch = () => { throw Error('append response lost'); };
-  assert.throws(() => e.c.importFromFormsToEval(), /append response lost/);
+  assertRecovery(e.c,() => e.c.importFromFormsToEval(),/append response lost/,'PREPARE_CHECK');
   target.afterBatch = null;
   e.c.importFromFormsToEval();
   assert.equal(target.rows.length, 2);
@@ -126,7 +127,7 @@ test('retry prepare after evaluation status failure does not duplicate the send 
   const e = environment(), evaluation = e.sheets.get('評価データ');
   evaluation.rows.push([...evalRow]);
   evaluation.beforeWrite = () => { throw Error('evaluation write failed'); };
-  assert.throws(() => e.c.evalToSendSheet(), /evaluation write failed/);
+  assertRecovery(e.c,() => e.c.evalToSendSheet(),/evaluation write failed/,'PREPARE_CHECK');
   evaluation.beforeWrite = null;
   e.c.evalToSendSheet();
   assert.equal(e.sheets.get('送信シート').rows.length, 2);
@@ -165,7 +166,7 @@ test('ambiguous Classroom failure is not automatically retried or resubmitted', 
 test('failed send checkpoint cannot call Classroom', () => {
   const e = environment(), send = e.sheets.get('送信シート'); send.rows.push([...sendRow]);
   send.beforeWrite = () => { throw Error('checkpoint failed'); };
-  assert.throws(() => e.c.sendMessages(), /checkpoint failed/);
+  assertRecovery(e.c,() => e.c.sendMessages(),/checkpoint failed/,'RETURN_CHECK');
   assert.equal(e.posts.length, 0);
   assert.equal(e.isLocked(), false);
 });
@@ -173,7 +174,7 @@ test('failed send checkpoint cannot call Classroom', () => {
 test('failed checkpoint flush cannot call Classroom and releases the lock', () => {
   const e = environment(); e.sheets.get('送信シート').rows.push([...sendRow]);
   e.c.SpreadsheetApp.flush = () => { throw Error('flush failed'); };
-  assert.throws(() => e.c.sendMessages(), /flush failed/);
+  assertRecovery(e.c,() => e.c.sendMessages(),/flush failed/,'RETURN_CHECK');
   assert.equal(e.posts.length, 0);
   assert.equal(e.isLocked(), false);
 });
@@ -225,7 +226,7 @@ for (const entrypoint of ['initializeSheets', 'saveSettingsFromDialog', 'classro
 test('prepare commits send rows before advancing source status', () => {
   const e = environment();
   e.c.SpreadsheetApp.flush = () => { throw Error('flush failed'); };
-  assert.throws(() => e.c.importFromFormsToEval(), /flush failed/);
+  assertRecovery(e.c,() => e.c.importFromFormsToEval(),/flush failed/,'PREPARE_CHECK');
   assert.equal(e.source.rows[1][2], '');
 });
 
@@ -233,7 +234,7 @@ test('prepare commits send rows before advancing evaluation or source status', (
   const e = environment(), evaluation = e.sheets.get('評価データ');
   evaluation.rows.push([...evalRow]);
   e.c.SpreadsheetApp.flush = () => { throw Error('flush failed'); };
-  assert.throws(() => e.c.evalToSendSheet(), /flush failed/);
+  assertRecovery(e.c,() => e.c.evalToSendSheet(),/flush failed/,'PREPARE_CHECK');
   assert.equal(evaluation.rows[1][5], '');
   assert.equal(e.source.rows[1][2], '');
 });
@@ -282,7 +283,7 @@ test('source update and even its logging failure cannot roll back a successful s
   const e = environment(); e.sheets.get('送信シート').rows.push([...sendRow]);
   e.source.beforeWrite = () => { throw Error('source failed'); };
   e.c.ensureErrorSheet_().appendRow = () => { throw Error('log failed'); };
-  assert.throws(() => e.c.sendMessages(), /log failed/);
+  assertRecovery(e.c,() => e.c.sendMessages(),/log failed/,'RETURN_CHECK');
   e.c.sendMessages();
   assert.equal(e.posts.length, 1);
   assert.equal(e.sheets.get('送信シート').rows[1][9], '済');
@@ -351,7 +352,7 @@ test('failed success flush and failed error log never permit another post', () =
   let flushes = 0;
   e.c.SpreadsheetApp.flush = () => { if (++flushes === 2) throw Error('success flush failed'); };
   e.c.ensureErrorSheet_().appendRow = () => { throw Error('log failed'); };
-  assert.throws(() => e.c.sendMessages(), /log failed/);
+  assertRecovery(e.c,() => e.c.sendMessages(),/log failed/,'RETURN_CHECK');
   e.c.sendMessages();
   assert.equal(e.posts.length, 1);
   assert.equal(e.isLocked(), false);

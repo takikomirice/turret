@@ -174,14 +174,28 @@ export function extractCopy(source,keys) {
       }
       return lo+1;
     }
+    const contexts=[...code.matchAll(/^[ \t]*(?:async\s+)?function\s+(\w+)\s*\(/gm)];
+    const lines=code.split('\n');
     function record(text,kind,pos,context='',args='') {
       text=text.trim();
       if(!japanese.test(text)&&!(kind!=='文字列'&&visibleEnglish.test(text))) return;
       if(file==='Scoring.html'&&kind==='画面'&&['Enter','Esc'].includes(text)) return;
       const vars=[variables(text),args].filter(Boolean).join(', ');
       const id=hash([file,kind,text,vars]);
-      if(!entries.has(id)) entries.set(id,{id,file,kind,text,vars,context,lines:[]});
-      entries.get(id).lines.push(lineAt(pos));
+      if(!entries.has(id)) entries.set(id,{id,file,kind,text,vars,context,lines:[],uses:[]});
+      const entry=entries.get(id),line=lineAt(pos);
+      entry.lines.push(line);
+      // 位置の移動は許す。同一行でも別の呼出し・表示先に変われば再照合する。
+      const fn=context?contexts.findLast(m=>m.index<pos)?.[1]||context:file.endsWith('.gs')?'global':'markup';
+
+      const body=lines[line-1].trim(),signature=[body,pos-starts[line-1]];
+      // 上位の定数を別の画面や返り値で直接使い始めた場合も再確認する。
+      const name=lines[line-1].match(/^const ([A-Z][A-Z0-9_]+)\s*=/)?.[1];
+      if(name){
+        const ref=new RegExp('\\b'+name+'\\b');
+        for(const file of files)signature.push(source[file].split('\n').filter(line=>ref.test(line)).map(line=>line.trim()));
+      }
+      entry.uses.push([fn,hash(signature)]);
     }
     function markup(html,base,kind,context='',args='',locate=n=>n) {
       // 明示したキーと原文が一致する葉・属性だけを空白化する。隣の本文と行番号は残す。
@@ -228,6 +242,8 @@ export function extractCopy(source,keys) {
             return;
           }
         }
+        if(keys&&/\brecoveryError_\(\s*$/.test(before)&&!keys.has('common.recovery.'+text))
+          throw Error('未登録の復旧コード '+text+' '+file+':'+lineAt(base+start));
         if(keys && /\btext_\(\s*[^,()]+,\s*$/.test(before) && !keys.has(text))
           throw Error('未登録の辞書ID '+text+' '+file+':'+lineAt(base+start));
         if(/(?:Logger\.log|console\.\w+)\(\s*$/.test(before)) return;
@@ -235,7 +251,7 @@ export function extractCopy(source,keys) {
         const next=js.slice(end,end+80).match(/^\s*\+\s*([\w.]+)/)?.[1];
         const args=[prev,next].filter(Boolean).map(x=>x.split('.').at(-1)).join(', ');
         let kind='文字列';
-        if(/(?:Error|alert|throw)\s*\(?\s*$/.test(before)) kind='エラー';
+        if(/(?:Error|alert|throw)\s*\(?\s*$|\brecoveryError_\('[A-Z_]+',\s*$/.test(before)) kind='エラー';
         else if(/setNotes?\s*\(\s*$/.test(before)||/HeaderNotes/.test(context)) kind='シートメモ';
         else if(/remind|alertReturn|remainingDelivery|notif/i.test(context)||/sendEmail\s*\([^)]*$/.test(before)) kind='通知';
         else if(/\.addItem\(\s*$|\.createMenu\(\s*$/.test(before)) kind='メニュー';
@@ -272,6 +288,36 @@ const table=[row(header),row(header.map(()=>'---'))];
 const registry='## 追加の監査記録';
 const emptyRegistry=registry+'\n\n|ID|照合値|版|Neon|Opus|採否|\n|---|---|---|---|---|---|\n';
 
+// 訳の承認とは独立した出典検査。書き出し時にも記録を自動で追加・更新しない。
+export function copyLocation(entry) {
+  const counts=new Map();
+  for(const [fn] of entry.uses)counts.set(fn,(counts.get(fn)||0)+1);
+  const places=[...counts].map(([fn,count])=>fn+(count>1?'×'+count:'')).join(', ');
+  return [entry.id,entry.file,entry.kind,places,String(entry.uses.length),hash(entry.uses)];
+}
+
+export function checkRoutes(entries,record=read('tools/copy-routes.tsv')){
+  const routes=new Map();
+  for(const line of record.trimEnd().split('\n').slice(1)){
+    const cells=line.split('\t'),[id,,,,,,kind,reason]=cells;
+    if(cells.length!==8||routes.has(id)||!['内部','互換','日本語','訳済'].includes(kind)||!reason?.trim())
+      throw Error('出典の重複・区分・根拠を確認 '+id);
+    routes.set(id,cells);
+  }
+  const unknown=entries.find(e=>!routes.has(e.id));
+  if(unknown)throw Error('未登録の文言 '+unknown.file+':'+unknown.lines[0]+' '+unknown.text);
+  const verified=new Set();
+  for(const entry of entries){
+    const record=routes.get(entry.id);
+    if(copyLocation(entry).some((v,i)=>v!==record[i]))
+      throw Error('使用箇所が変更されました '+entry.id+' '+entry.file+':'+entry.lines);
+    verified.add(entry.id);
+    routes.delete(entry.id);
+  }
+  if(routes.size)throw Error('古い出典記録 '+[...routes.keys()]);
+  return verified;
+}
+
 export function inspectCopy(source,previous='',rows=readRows(source['Code.gs']),write=false) {
   checkRows(rows);
   previous=previous.replace(/\r\n/g,'\n');
@@ -304,15 +350,18 @@ export function inspectCopy(source,previous='',rows=readRows(source['Code.gs']),
   if(reviews.size) throw Error('削除済みIDの監査記録 '+[...reviews.keys()]);
   const approvedTerms=[...approved].filter(k=>!approvals.get(k).scene).length;
   const approvedScenes=approvedKeys.slice(0,18).filter(group=>group.split(' ').every(k=>approved.has(k))).length;
-  const entries=extractCopy(source,keys),untranslated=entries.length;
+  const entries=extractCopy(source,keys);
+  const verified=checkRoutes(entries);
+  const untranslated=entries.filter(e=>!verified.has(e.id)).length;
+  const verifiedLocations=entries.reduce((sum,e)=>sum+(verified.has(e.id)?e.lines.length:0),0);
   const summary='原稿一致 '+approvedScenes+'/18場面・用語 '+approvedTerms+'/22、辞書 '+rows.length+'キー・'+catalogLines.length+
-    '対訳、未翻訳候補 '+untranslated+'件、辞書の未監査 '+unreviewed+'件';
+    '対訳、出典照合済み '+verified.size+'件・'+verifiedLocations+'箇所、未翻訳候補 '+untranslated+'件、辞書の未監査 '+unreviewed+'件';
   const out=['# Turret 日英の文言台帳','',summary,'',
     '## 読み方','',
     '- [原稿と用語表](../superpowers/specs/2026-12-24-turret-i18n.md)と[採否](2026-12-24-turret-copy-review.md)に対応する。判定は原稿の静的読解に限る。画面での利用と実機検証は別途確認する。',
     '- 04・11・12 と用語はラベル単位に分割。13 と 15 は例示のクラス名と数値だけを変数に置き換え、原稿と一致する単複だけに元の判定を適用する。# 以降は英語の件数順（13 は残件・未着手、15 は未採点・重複組）。',
     '- 通常検査は node tools/check-copy.mjs。更新は --write。末尾の追加監査記録に ID と照合値・版・両者の判定・採否を記入して再生成する。--strict は未翻訳・未監査も拒否する。',
-    '- 旧文言は同じファイル・種類・原文・変数の候補をまとめ、初出直前の関数名と現行の行番号を示す。場所ごとの辞書移行までは既訳と同文でも候補に残す。訳が必要な全文数とは異なる。',
+    '- [固定文の出典と判断根拠](../../tools/copy-routes.tsv) はID、ファイル、種類、直前の関数または画面、件数、使用箇所の照合値を照合する。行番号の移動は許し、同じ原文でも用途・個数に差があれば再確認する。訳の承認とは別に扱う。',
     '- 日本語を含む固定文字列と、画面本文・表示属性・代表的な出力先の英語を簡易走査する。HTML断片と連結は分割され、隣接する識別子は変数候補、複雑な式は value となる。正規表現、エスケープ、複数行、間接参照、英語だけの値、記号には漏れや誤検出がある。内部判定との兼用・語順・単複の自然さは移行時に確認する。',
     '',
     '## 対象外と理由','',
@@ -322,24 +371,11 @@ export function inspectCopy(source,previous='',rows=readRows(source['Code.gs']),
     '- 過去ログ・既存シートの値は履歴を保存する。実行ログ専用の直接出力、開発用注釈とスタイルは画面文言の対象外。',
     '- MIT ライセンスと著作権表示は英語原文を維持する。辞書自体は二重計上を避けて別表にする。',
     '','## 登録済み対訳','',...table,...catalogLines];
-  for(const file of files) {
-    const candidates=entries.filter(e=>e.file===file);
-    out.push('','## '+file+' の移行候補（'+candidates.length+'件）','',...table);
-    for(const {id,lines,kind,text,vars,context} of candidates) {
-      out.push(row([id,file+':'+lines.join(','),kind+(context?' '+context:''),text,vars,'','','','未','未','未翻訳']));
-    }
-  }
+  out.push('', '## 出典照合済みの固定文', '', '下表の行番号はこの版での位置。出典表の根拠欄に残る旧行番号は監査時（43462b8）の参考位置。関数・使用箇所の照合値と出現数をIDで確認する。','','|ID|出典|原文|','|---|---|---|');
+  for(const e of entries)out.push(row([e.id,e.file+':'+e.lines.join(','),e.text]));
   const report=[...out,'',records].join('\n');
-  if(previous) {
-    const old=new Map(previous.split('\n').filter(line=>/^\|[a-f0-9]{16}\|/.test(line)).map(line=>{
-      const [,id,location]=line.split('|');
-      return [id,location.split(',').length];
-    }));
-    const added=entries.find(e=>e.lines.length>(old.get(e.id)||0));
-    if(added) throw Error('未登録の文言 '+added.file+':'+added.lines[0]+' '+added.text);
-  }
   if(!write&&previous!==report) throw Error('辞書・監査版・出典が台帳と一致しません。差分を確認し --write で更新してください。');
-  return {report,summary,approvedScenes,approvedTerms,untranslated,unreviewed};
+  return {report,summary,approvedScenes,approvedTerms,untranslated,unreviewed,verifiedLocations};
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {

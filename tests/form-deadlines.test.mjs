@@ -55,7 +55,7 @@ test('a cancelled deadline never closes the form; changing the deadline uses the
 test('close failure is visible and retried; already closed forms need no second mutation',()=>{
  const e=schedulingEnvironment();e.run('publish');e.run('set-close',deadline);e.advance(7200000);
  const close=e.form.setAcceptingResponses;e.form.setAcceptingResponses=()=>{throw Error('Forms unavailable');};e.fire();
- assert.equal(e.read().closeState,'error');assert.match(e.read().closeError,/Forms unavailable/);
+ assert.equal(e.read().closeState,'error');assert.equal(e.read().closeError,"CLOSE_VERIFY");
  e.form.setAcceptingResponses=close;e.fire();assert.equal(e.read().closeState,'closed');
  e.form.setAcceptingResponses=()=>{throw Error('should not repeat');};e.fire();assert.equal(e.read().closeState,'closed');
 });

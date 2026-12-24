@@ -36,9 +36,9 @@ function gradeParseIcs_(text) {
     if(line==='END:VEVENT'){
       if(!event)throw new Error('ICSの予定が不正です。');
       if(event.STATUS!=='CANCELLED'){
-        if(!event.SUMMARY || !event.DTSTART)throw new Error('授業名または開始日時のない予定です。');
+        if(!event.SUMMARY || !event.DTSTART)throw recoveryError_('ICS_EVENT', '授業名または開始日時のない予定です。');
         const m=event.DTSTART.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/);
-        if(!m || !gradeDate_(m[1]+'-'+m[2]+'-'+m[3]) || (m[4] && (+m[4]>23 || +m[5]>59 || +m[6]>59)))throw new Error('ICSの日時が不正です。');
+        if(!m || !gradeDate_(m[1]+'-'+m[2]+'-'+m[3]) || (m[4] && (+m[4]>23 || +m[5]>59 || +m[6]>59)))throw recoveryError_('ICS_EVENT', 'ICSの日時が不正です。');
         let date=m[1]+'-'+m[2]+'-'+m[3],time=m[4]?m[4]+':'+m[5]:'';
         if(m[7]){const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4]+9,+m[5],+m[6]));date=d.toISOString().slice(0,10);time=d.toISOString().slice(11,16);}
         events.push({id:event.UID || gradeKey_([event.SUMMARY,date,time]),title:event.SUMMARY.replace(/\\[nN]/g,'\n').replace(/\\([,;\\])/g,'$1'),date:date,time:time});
@@ -52,11 +52,11 @@ function gradeParseIcs_(text) {
     const at=line.indexOf(':');if(at<0)return;
     const left=line.slice(0,at),key=left.split(';')[0],value=line.slice(at+1);
     if(['RRULE','RDATE','EXDATE','RECURRENCE-ID'].includes(key))throw new Error('繰り返し予定には未対応です。各授業を個別予定として書き出してください。');
-    if(key==='DTSTART' && /TZID=/.test(left) && !/TZID="?(Asia\/Tokyo|Japan)"?(;|$)/.test(left))throw new Error('ICSのタイムゾーンに対応していません。日本時間またはUTCで書き出してください。');
+    if(key==='DTSTART' && /TZID=/.test(left) && !/TZID="?(Asia\/Tokyo|Japan)"?(;|$)/.test(left))throw recoveryError_('ICS_ZONE', 'ICSのタイムゾーンに対応していません。日本時間またはUTCで書き出してください。');
     event[key]=value;
   });
   if(event)throw new Error('ICSの予定が閉じられていません。');
-  const ids=new Map();events.forEach(function(e){if(ids.has(e.id) && JSON.stringify(ids.get(e.id))!==JSON.stringify(e))throw new Error('ICSに同じIDの異なる予定があります。');ids.set(e.id,e);});
+  const ids=new Map();events.forEach(function(e){if(ids.has(e.id) && JSON.stringify(ids.get(e.id))!==JSON.stringify(e))throw recoveryError_('ICS_ID', 'ICSに同じIDの異なる予定があります。');ids.set(e.id,e);});
   return Array.from(ids.values()).sort(function(a,b){return (a.date+a.time).localeCompare(b.date+b.time);});
 }
 function gradeParseIcs(text) { assertWebOperator_(); return gradeParseIcs_(text); }
@@ -219,31 +219,31 @@ function gradeValidate_(input) {
   profileKeys_(input,['base','calendar','rules'],'成績出力の形式');
   const p=JSON.parse(JSON.stringify(input)),b=p.base,r=p.rules;
   profileKeys_(b,['classIds','start','end','dateHeader','valueHeader','leading','sort','mapping'],'成績出力設定');
-  if(!Array.isArray(b.classIds)||b.classIds.some(function(x){return typeof x!=='string';}) || !['name','number','roster'].includes(b.sort))throw new Error('対象クラス・並び順が不正です。');
-  ['start','end','dateHeader','valueHeader'].forEach(function(k){if(typeof b[k]!=='string')throw new Error('列または日付の形式が不正です。');});
-  if((b.start && gradeDate_(b.start)!==b.start)||(b.end && gradeDate_(b.end)!==b.end)||(b.start && b.end && b.start>b.end))throw new Error('期間の日付が不正です。');
-  if(!Array.isArray(b.leading)||!b.leading.length || b.leading.length>30 || b.leading.some(function(x){return typeof x!=='string'||(!['roster:name','roster:number','roster:email','roster:no'].includes(x)&&!/^field:.+/.test(x));}))throw new Error('先頭列が不正です。');
+  if(!Array.isArray(b.classIds)||b.classIds.some(function(x){return typeof x!=='string';}) || !['name','number','roster'].includes(b.sort))throw recoveryError_('GRADE_CLASS', '対象クラス・並び順が不正です。');
+  ['start','end','dateHeader','valueHeader'].forEach(function(k){if(typeof b[k]!=='string')throw recoveryError_('GRADE_DATES', '列または日付の形式が不正です。');});
+  if((b.start && gradeDate_(b.start)!==b.start)||(b.end && gradeDate_(b.end)!==b.end)||(b.start && b.end && b.start>b.end))throw recoveryError_('GRADE_DATES', '期間の日付が不正です。');
+  if(!Array.isArray(b.leading)||!b.leading.length || b.leading.length>30 || b.leading.some(function(x){return typeof x!=='string'||(!['roster:name','roster:number','roster:email','roster:no'].includes(x)&&!/^field:.+/.test(x));}))throw recoveryError_('GRADE_CLASS', '先頭列が不正です。');
   requireProfileObject_(b.mapping,'クラスの対応');
-  Object.keys(b.mapping).forEach(function(k){if(['__proto__','constructor','prototype'].includes(k)||typeof b.mapping[k]!=='string')throw new Error('対応関係の形式が不正です。');});
-  if(!Array.isArray(p.calendar)||p.calendar.length>20000)throw new Error('授業日一覧が不正です。');
-  p.calendar.forEach(function(e){profileKeys_(e,['id','title','date','time'],'授業日');if(typeof e.id!=='string'||!e.id||typeof e.title!=='string'||!e.title||gradeDate_(e.date)!==e.date||typeof e.time!=='string'||(e.time&&!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(e.time)))throw new Error('授業日の形式が不正です。');});
+  Object.keys(b.mapping).forEach(function(k){if(['__proto__','constructor','prototype'].includes(k)||typeof b.mapping[k]!=='string')throw recoveryError_('GRADE_ADJUST', '対応関係の形式が不正です。');});
+  if(!Array.isArray(p.calendar)||p.calendar.length>20000)throw recoveryError_('GRADE_DATES', '授業日一覧が不正です。');
+  p.calendar.forEach(function(e){profileKeys_(e,['id','title','date','time'],'授業日');if(typeof e.id!=='string'||!e.id||typeof e.title!=='string'||!e.title||gradeDate_(e.date)!==e.date||typeof e.time!=='string'||(e.time&&!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(e.time)))throw recoveryError_('GRADE_DATES', '授業日の形式が不正です。');});
   profileKeys_(r,['dates','answers','duplicates','fields','lessons'],'補正ルール');
   if(r.lessons===undefined)r.lessons=[];
-  if(!Array.isArray(r.lessons))throw new Error('授業回数が不正です。');
-  r.lessons.forEach(function(x){profileKeys_(x,['courseId','date','count'],'授業回数');if(typeof x.courseId!=='string'||!x.courseId||gradeDate_(x.date)!==x.date||!Number.isInteger(x.count)||x.count<1||x.count>20)throw new Error('授業回数・日付が不正です。');});
-  ['dates','answers','duplicates','fields'].forEach(function(k){if(!Array.isArray(r[k])||r[k].length>20000)throw new Error('補正ルールが不正です。');});
-  r.answers.forEach(function(x){if(typeof x.id!=='string'||!x.id||typeof x.fingerprint!=='string'||!x.fingerprint)throw new Error('個別回答の識別情報が不正です。');});
-  r.dates.forEach(function(x){if(typeof x.courseId!=='string'||!x.courseId||typeof x.from!=='string'||x.id!==undefined)throw new Error('クラス日付補正の形式が不正です。');});
+  if(!Array.isArray(r.lessons))throw recoveryError_('GRADE_DATES', '授業回数が不正です。');
+  r.lessons.forEach(function(x){profileKeys_(x,['courseId','date','count'],'授業回数');if(typeof x.courseId!=='string'||!x.courseId||gradeDate_(x.date)!==x.date||!Number.isInteger(x.count)||x.count<1||x.count>20)throw recoveryError_('GRADE_DATES', '授業回数・日付が不正です。');});
+  ['dates','answers','duplicates','fields'].forEach(function(k){if(!Array.isArray(r[k])||r[k].length>20000)throw recoveryError_('GRADE_ADJUST', '補正ルールが不正です。');});
+  r.answers.forEach(function(x){if(typeof x.id!=='string'||!x.id||typeof x.fingerprint!=='string'||!x.fingerprint)throw recoveryError_('GRADE_ADJUST', '個別回答の識別情報が不正です。');});
+  r.dates.forEach(function(x){if(typeof x.courseId!=='string'||!x.courseId||typeof x.from!=='string'||x.id!==undefined)throw recoveryError_('GRADE_ADJUST', 'クラス日付補正の形式が不正です。');});
   r.dates.concat(r.answers).forEach(function(x){
     profileKeys_(x,['courseId','from','to','mode','id','fingerprint'],'日付補正');
-    if(!['planned','extra'].includes(x.mode)||typeof x.to!=='string'||(x.to && gradeDate_(x.to)!==x.to)||(!x.to&&x.mode!=='extra'))throw new Error('補正先の日付が不正です。');
-    if(x.id!==undefined){if(typeof x.id!=='string'||typeof x.fingerprint!=='string')throw new Error('回答の形式が不正です。');}
-    else if(typeof x.courseId!=='string'||typeof x.from!=='string')throw new Error('補正元が不正です。');
+    if(!['planned','extra'].includes(x.mode)||typeof x.to!=='string'||(x.to && gradeDate_(x.to)!==x.to)||(!x.to&&x.mode!=='extra'))throw recoveryError_('GRADE_ADJUST', '補正先の日付が不正です。');
+    if(x.id!==undefined){if(typeof x.id!=='string'||typeof x.fingerprint!=='string')throw recoveryError_('GRADE_ADJUST', '回答の形式が不正です。');}
+    else if(typeof x.courseId!=='string'||typeof x.from!=='string')throw recoveryError_('GRADE_ADJUST', '補正元が不正です。');
   });
-  r.duplicates.forEach(function(x){profileKeys_(x,['key','fingerprint','assignments'],'重複判断');if(typeof x.key!=='string'||typeof x.fingerprint!=='string')throw new Error('重複判断が不正です。');requireProfileObject_(x.assignments,'授業割り当て');Object.keys(x.assignments).forEach(function(k){const n=x.assignments[k];if(['__proto__','constructor','prototype'].includes(k)||!Number.isInteger(n)||n<0||n>20)throw new Error('授業割り当てが不正です。');});});
-  r.fields.forEach(function(x){profileKeys_(x,['key','fingerprint','value'],'先頭列の判断');if(['key','fingerprint','value'].some(function(k){return typeof x[k]!=='string';}))throw new Error('先頭列の判断が不正です。');});
-  ['dates','answers','duplicates','fields','lessons'].forEach(function(k){const ids=new Set();r[k].forEach(function(x){const id=k==='lessons'?gradeKey_([x.courseId,x.date]):k==='dates'?gradeKey_([x.courseId,x.from]):k==='answers'?x.id:x.key;if(ids.has(id))throw new Error('補正ルールの対象が重複しています。');ids.add(id);});});
-  if(JSON.stringify(p).length>1500000)throw new Error('成績出力設定が大きすぎます。期間別のプリセットに分けてください。');
+  r.duplicates.forEach(function(x){profileKeys_(x,['key','fingerprint','assignments'],'重複判断');if(typeof x.key!=='string'||typeof x.fingerprint!=='string')throw recoveryError_('GRADE_DUP', '重複判断が不正です。');requireProfileObject_(x.assignments,'授業割り当て');Object.keys(x.assignments).forEach(function(k){const n=x.assignments[k];if(['__proto__','constructor','prototype'].includes(k)||!Number.isInteger(n)||n<0||n>20)throw recoveryError_('GRADE_ADJUST', '授業割り当てが不正です。');});});
+  r.fields.forEach(function(x){profileKeys_(x,['key','fingerprint','value'],'先頭列の判断');if(['key','fingerprint','value'].some(function(k){return typeof x[k]!=='string';}))throw recoveryError_('GRADE_CLASS', '先頭列の判断が不正です。');});
+  ['dates','answers','duplicates','fields','lessons'].forEach(function(k){const ids=new Set();r[k].forEach(function(x){const id=k==='lessons'?gradeKey_([x.courseId,x.date]):k==='dates'?gradeKey_([x.courseId,x.from]):k==='answers'?x.id:x.key;if(ids.has(id))throw recoveryError_('GRADE_CONFLICT', '補正ルールの対象が重複しています。');ids.add(id);});});
+  if(JSON.stringify(p).length>1500000)throw recoveryError_('GRADE_SPLIT', '成績出力設定が大きすぎます。期間別のプリセットに分けてください。');
   return p;
 }
 
@@ -253,20 +253,20 @@ function gradeReadStore_(records=getManagedRecords_(),operationId) {
   records.forEach(function(r){if(String(r.id).startsWith('grade:'))gradeRecords.set(r.id,r);});
   const head=gradeRecords.get('grade:head');
   if(!head)return {revision:'',value:{draft:gradeDefault_(operationSchema_().language),presets:[]}};
-  if(head.kind!=='grade-head')throw new Error('成績出力の管理行が不正です。');
+  if(head.kind!=='grade-head')throw recoveryError_('GRADE_RESTORE', '成績出力の管理行が不正です。');
   assertManagedOwner_(head,operationId);
   let text='';for(let i=0;i<head.count;i++){
     const part=gradeRecords.get('grade:part:'+head.bank+':'+i);
-    if(!part || part.kind!=='grade-part' || part.generation!==head.generation)throw new Error('成績出力の保存内容が不完全です。JSONから復元してください。');text+=part.text;
+    if(!part || part.kind!=='grade-part' || part.generation!==head.generation)throw recoveryError_('GRADE_RESTORE', '成績出力の保存内容が不完全です。JSONから復元してください。');text+=part.text;
   }
-  if(gradeDigest_(text)!==head.digest)throw new Error('成績出力の保存内容が一致しません。');
+  if(gradeDigest_(text)!==head.digest)throw recoveryError_('GRADE_RESTORE', '成績出力の保存内容が一致しません。');
   return {revision:head.generation,bank:head.bank,value:JSON.parse(text)};
 }
 function gradeWriteStore_(value, expected, operation=getAppSpreadsheet_(), records=getManagedRecords_(operation)) {
   // 同じロック内で読み取った管理記録を保存に使い、書き込み後はシートから照合する。
   const operationId=operation.getId(),scriptId=ScriptApp.getScriptId(),previous=gradeReadStore_(records,operationId);
-  if(previous.revision!==expected)throw new Error('成績出力設定が別の画面で変更されました。再読み込みしてください。');
-  const text=JSON.stringify(value);if(text.length>4000000)throw new Error('保存量が上限を超えました。不要なプリセットをJSONに退避して削除してください。');
+  if(previous.revision!==expected)throw recoveryError_('GRADE_STALE', '成績出力設定が別の画面で変更されました。再読み込みしてください。');
+  const text=JSON.stringify(value);if(text.length>4000000)throw recoveryError_('GRADE_SPACE', '保存量が上限を超えました。不要なプリセットをJSONに退避して削除してください。');
   const bank=previous.bank==='a'?'b':'a',generation=Utilities.getUuid(),parts=[];
   for(let i=0;i<text.length;i+=24000)parts.push(text.slice(i,i+24000));
   const sheet=managedSheet_(true,operation),positions=new Map();
@@ -289,18 +289,18 @@ function gradeWriteStore_(value, expected, operation=getAppSpreadsheet_(), recor
         current.forEach(function(row,i){
           const old=records[block.index+i];
           if(row[0]!==old.kind || row[1]!==old.id || row[2]!==JSON.stringify(old))
-            throw new Error('管理記録が移動または変更されました。再読み込みしてください。');
+            throw recoveryError_('GRADE_STALE', '管理記録が移動または変更されました。再読み込みしてください。');
         });
       }
       if(existing<block.values.length && sheet.getLastRow()!==block.index+existing+1)
-        throw new Error('管理記録の行数が変更されました。再読み込みしてください。');
+        throw recoveryError_('GRADE_STALE', '管理記録の行数が変更されました。再読み込みしてください。');
       block.expected=JSON.stringify(block.values);
       sheet.getRange(block.index+2,1,block.values.length,3).setValues(block.values);
     });
     SpreadsheetApp.flush();
     blocks.forEach(function(block){
       const saved=sheet.getRange(block.index+2,1,block.values.length,3).getDisplayValues();
-      if(JSON.stringify(saved)!==block.expected)throw new Error('成績出力設定の保存を確認できません。再読み込みしてください。');
+      if(JSON.stringify(saved)!==block.expected)throw recoveryError_('GRADE_VERIFY', '成績出力設定の保存を確認できません。再読み込みしてください。');
     });
   };
   const rows=parts.map(function(part,i){
@@ -343,7 +343,7 @@ function gradeReadData_(base, strict, focusCourse, sheets, read=scoringReadConte
   }
   const studentValues=roster && roster.getLastRow()>1 ? roster.getDataRange().getDisplayValues() : [];
   if(studentValues.length){const h=sheetHeaderMap_('students',studentValues[0]);
-    ['メールアドレス','名前','コースID'].forEach(function(k){if(h[k]==null)throw new Error('生徒一覧に必要な列がありません: '+k);});
+    ['メールアドレス','名前','コースID'].forEach(function(k){if(h[k]==null)throw recoveryError_('ROSTER_HEADERS', '生徒一覧に必要な列がありません: '+k);});
     readStudentRosterRecords_(roster,studentValues).forEach(function(s){const c=classes.get(s.courseId)||{id:s.courseId,name:s.className||s.courseId,students:[]};if(s.excluded)excludedStudents.push({courseId:s.courseId,email:s.email});else c.students.push({email:s.email,name:s.name,number:s.number,no:s.no});classes.set(s.courseId,c);});
   }
   const mappings=read.mappings||(read.mappings=readMappingEntries_(true,read.operation,null,read.schema));
@@ -415,7 +415,7 @@ function gradeSave(payload) {
   const proposed=payload.action==='draft' && payload.preview===true ? gradeValidate_(payload.profile) : null;
   const courseId=payload.previewCourseId;
   if(courseId!==undefined && (!proposed || typeof courseId!=='string' || !courseId ||
-    (proposed.base.classIds.length && !proposed.base.classIds.includes(courseId))))throw new Error('補正する対象クラスを確認してください。');
+    (proposed.base.classIds.length && !proposed.base.classIds.includes(courseId))))throw recoveryError_('GRADE_CLASS', '補正する対象クラスを確認してください。');
   const sheets=payload.mark===true?[]:null;
   const preview=proposed ? gradePreparePreview_(proposed,true,courseId,sheets,payload.language) : null;
   function finish(saved){
@@ -431,13 +431,13 @@ function gradeSave(payload) {
     if(payload.action==='delete'){value.presets=value.presets.filter(function(p){return p.id!==payload.id;});}
     else {const profile=proposed || gradeValidate_(payload.profile);value.draft=profile;
       if(payload.action==='preset'){
-        const name=gradeText_(payload.name).trim();if(!name||name.length>100)throw new Error('プリセット名は1〜100文字で入力してください。');
+        const name=gradeText_(payload.name).trim();if(!name||name.length>100)throw recoveryError_('GRADE_PRESET', 'プリセット名は1〜100文字で入力してください。');
         let preset=value.presets.find(function(p){return p.id===payload.id;});
         if(!preset){preset={id:Utilities.getUuid()};value.presets.push(preset);}
         preset.name=name;
         preset.profile=payload.includeScope===false ? {...profile,base:{...profile.base,classIds:[],start:'',end:''}} : profile;
       }
-      else if(payload.action!=='draft')throw new Error('保存操作が不正です。');
+      else if(payload.action!=='draft')throw recoveryError_('GRADE_STALE', '保存操作が不正です。');
     }
     const saved=gradeWriteStore_(value,current.revision,operation,records);
     return finish(saved);
@@ -454,7 +454,7 @@ function gradeReadPreview_(profile,sheets,language) {
 function gradePreparePreview_(profile,compact,courseId,sheets,language) {
   const scoped=courseId ? {...profile,base:{...profile.base,classIds:[courseId]}} : profile;
   const {data,revision}=courseId ? {data:gradeReadData_(scoped.base,true,courseId,sheets,undefined,language)} : gradeReadPreview_(profile,sheets,language);
-  if(courseId && !data.classes.some(function(c){return c.id===courseId;}))throw new Error('補正するクラスが生徒一覧にありません。');
+  if(courseId && !data.classes.some(function(c){return c.id===courseId;}))throw recoveryError_('GRADE_ROSTER', '補正するクラスが生徒一覧にありません。');
   const splitGroups=[],result=gradeBuild_(data,scoped,splitGroups);
   result.language=data.language||'ja';
   result.splitGroups=splitGroups;
@@ -609,7 +609,7 @@ function gradeSheetMenu_(action){
     const result=gradeCheckSheet_({spreadsheetId:book.getId(),sheetId:sheet.getSheetId(),row:range?.getRow()},action,language);
     const message=text_(language,result.count?'sheet.menu.count':'sheet.menu.none',{count:result.count});
     book.toast([message,...result.warnings].join('\n'),sheet.getName()+' | '+text_(language,'common.gradeExport'),10);
-  }catch(error){book.toast(error.menuMessage||text_(language,'sheet.menu.gradeUnknown'),text_(language,'sheet.menu.gradeFailed'),12);}
+  }catch(error){const key=recoveryCode_(error)?'common.recovery.'+error.code:'sheet.menu.gradeUnknown';book.toast(error.menuMessage||text_(language,key),text_(language,'sheet.menu.gradeFailed'),12);}
 }
 function gradeRecheckSheet(){gradeSheetMenu_('check');}
 function gradeAdoptRow(){gradeSheetMenu_('adopt');}
@@ -647,7 +647,7 @@ function gradeExportConfiguration_(kind) {
   const p=gradeReadStore_().value.draft,payload={application:'turret',type:kind,schemaVersion:1,exportedAt:new Date().toISOString()};
   if(kind!=='grade-rules')payload.base=p.base;
   if(kind!=='grade-layout'){payload.calendar=p.calendar;payload.rules=p.rules;}
-  const json=JSON.stringify(payload,null,2);if(utf8ByteLength_(json)>1048576)throw new Error('JSONが1MiBを超えました。プリセットを分けてください。');
+  const json=JSON.stringify(payload,null,2);if(utf8ByteLength_(json)>1048576)throw recoveryError_('GRADE_SPLIT', 'JSONが1MiBを超えました。プリセットを分けてください。');
   return {filename:configurationFilename_(kind),json:json};
 }
 function gradeParseConfiguration_(kind,json) {
@@ -670,10 +670,10 @@ function gradeInspectConfiguration_(kind,json,language='ja') {
 }
 function gradeApplyConfiguration_(kind,json,revision,choices,language='ja') {
   return withAppLock_(function(){const incoming=gradeParseConfiguration_(kind,json),inspection=gradeInspectConfiguration_(kind,json),store=gradeReadStore_();
-    if(inspection.revision!==revision)throw new Error('確認後に成績出力設定が変更されました。再読み込みしてください。');
+    if(inspection.revision!==revision)throw recoveryError_('GRADE_STALE', '確認後に成績出力設定が変更されました。再読み込みしてください。');
     if(kind==='grade-all'){store.value.presets.push({id:Utilities.getUuid(),name:text_(language,'setting.grades.importName')+new Date().toISOString().slice(0,10),profile:incoming});store.value.draft=incoming;}
     else if(kind==='grade-layout')store.value.draft.base=incoming.base;
-    else {const merged=gradeMergeRules_(store.value.draft,incoming,choices);if(merged.conflicts.some(function(x){return !choices||!['current','incoming'].includes(choices[x.id]);}))throw new Error('競合する補正ルールの扱いを選んでください。');store.value.draft.rules=merged.rules;store.value.draft.calendar=merged.calendar;}
+    else {const merged=gradeMergeRules_(store.value.draft,incoming,choices);if(merged.conflicts.some(function(x){return !choices||!['current','incoming'].includes(choices[x.id]);}))throw recoveryError_('GRADE_CONFLICT', '競合する補正ルールの扱いを選んでください。');store.value.draft.rules=merged.rules;store.value.draft.calendar=merged.calendar;}
     gradeValidate_(store.value.draft);gradeWriteStore_(store.value,store.revision);return {...gradeIssueCopy_(language,'setting.grades.importDone')};
   });
 }
@@ -700,9 +700,9 @@ function currentTemplateFormUrl_(records) {
 function savedTemplateFormUrl_(url) { return JSON.stringify({ url: url, savedAt: new Date().toISOString() }); }
 
 function normalizeTemplateFormUrl_(value) {
-  if (typeof value !== 'string') throw new Error('ひな形フォームのURLが不正です。');
+  if (typeof value !== 'string') throw recoveryError_('TEMPLATE_URL', 'ひな形フォームのURLが不正です。');
   const match = value.trim().match(/^https:\/\/docs\.google\.com\/forms\/(?:u\/\d+\/)?d\/([\w-]{15,})\/edit\/?(?:[?#].*)?$/);
-  if (!match) throw new Error('ひな形フォームの編集URLを指定してください。');
+  if (!match) throw recoveryError_('TEMPLATE_URL', 'ひな形フォームの編集URLを指定してください。');
   return 'https://docs.google.com/forms/d/' + match[1] + '/edit';
 }
 
@@ -722,9 +722,9 @@ function managedSheet_(create, ss = getAppSpreadsheet_(),schema) {
   const name=schema.names.system,headers=schema.headers.system;
   let sheet = ss.getSheetByName(name);
   const legacy=schema.language==='ja'&&ss.getSheetByName('フォーム管理');
-  if(sheet && legacy)throw new Error('システム管理とフォーム管理が両方あります。自動統合はできません。内容を確認してください。');
+  if(sheet && legacy)throw recoveryError_('RECORD_READ', 'システム管理とフォーム管理が両方あります。自動統合はできません。内容を確認してください。');
   if(!sheet && legacy) {
-    if(legacy.getLastColumn()!==3 || JSON.stringify(legacy.getRange(1,1,1,3).getDisplayValues()[0])!==JSON.stringify(MANAGED_FORM_HEADERS_))throw new Error('フォーム管理シートの構成が異なります。');
+    if(legacy.getLastColumn()!==3 || JSON.stringify(legacy.getRange(1,1,1,3).getDisplayValues()[0])!==JSON.stringify(MANAGED_FORM_HEADERS_))throw recoveryError_('RECORD_READ', 'フォーム管理シートの構成が異なります。');
     // 読み取りでは旧名も受理。共通ロックを持つ保存・初期化時に改名する。
     sheet=legacy;if(create)sheet.setName(name);
   }
@@ -734,7 +734,7 @@ function managedSheet_(create, ss = getAppSpreadsheet_(),schema) {
     sheet.setFrozenRows(1);
   }
   if (sheet && (sheet.getLastColumn() !== 3 || JSON.stringify(sheet.getRange(1, 1, 1, 3).getDisplayValues()[0]) !== JSON.stringify(headers))) {
-    throw new Error('システム管理シートの構成が異なります。既存データは変更していません。');
+    throw recoveryError_('RECORD_READ', 'システム管理シートの構成が異なります。既存データは変更していません。');
   }
   return sheet;
 }
@@ -749,7 +749,7 @@ function getManagedRecords_(operation=getAppSpreadsheet_(), cache, schema=operat
   const rows=sheet.getRange(2,1,sheet.getLastRow()-1,partial?2:3).getDisplayValues();
   const selected=[];
   rows.forEach(([kind,id],i)=>{
-    if(!kind||!id||ids.has(id))throw new Error('システム管理の記録形式・IDが不正です。');
+    if(!kind||!id||ids.has(id))throw recoveryError_('RECORD_READ', 'システム管理の記録形式・IDが不正です。');
     ids.add(id);
     if(!partial||(!cache.kinds||cache.kinds.includes(kind))&&(!cache.ids||cache.ids.includes(id)))selected.push({index:i+2});
   });
@@ -763,9 +763,9 @@ function getManagedRecords_(operation=getAppSpreadsheet_(), cache, schema=operat
   return selected.map(function({index}) {
     const row=rows[index-2];
     let record;
-    try { record = JSON.parse(row[2]); } catch (error) { throw new Error('システム管理の記録を読み取れません。'); }
+    try { record = JSON.parse(row[2]); } catch (error) { throw recoveryError_('RECORD_READ', 'システム管理の記録を読み取れません。'); }
     if (!record || record.schema !== 1 || !record.id || record.id !== row[1] || record.kind !== row[0]) {
-      throw new Error('システム管理の記録形式・IDが不正です。');
+      throw recoveryError_('RECORD_READ', 'システム管理の記録形式・IDが不正です。');
     }
     // 旧版が確定した削除・予約解除に付けた警告だけを除く。読取時は書き込まず、時計で保存する。
     if(record.kind==='form'&&!record.materialWarningCode&&(
@@ -781,15 +781,15 @@ function getManagedRecords_(operation=getAppSpreadsheet_(), cache, schema=operat
 
 function assertManagedOwner_(record, operationId=getAppSpreadsheet_().getId(), scriptId=ScriptApp.getScriptId()) {
   if (record.ownerSpreadsheetId !== operationId || record.ownerScriptId !== scriptId) {
-    throw new Error('別の運用の記録です。複製元のフォーム・投稿は操作できません。');
+    throw recoveryError_('OWNER_SCOPE', '別の運用の記録です。複製元のフォーム・投稿は操作できません。');
   }
 }
 
 function loadManagedRecord_(id, revision, records = getManagedRecords_()) {
   const record = records.find(function(item) { return item.id === id; });
-  if (!record) throw new Error('管理対象の記録がありません。');
+  if (!record) throw recoveryError_('RECORD_READ', '管理対象の記録がありません。');
   assertManagedOwner_(record);
-  if (revision != null && record.revision !== revision) throw new Error('記録が更新されました。状態を更新してください。');
+  if (revision != null && record.revision !== revision) throw recoveryError_('PREVIEW_STALE', '記録が更新されました。状態を更新してください。');
   return record;
 }
 
@@ -803,14 +803,14 @@ function saveManagedRecord_(record, cache) {
   Object.assign(record, { schema: 1, ownerSpreadsheetId: operationId, ownerScriptId: ScriptApp.getScriptId(),
     revision: Utilities.getUuid(), updatedAt: new Date().toISOString() });
   const json = JSON.stringify(record);
-  if (json.length > 40000) throw new Error('管理情報が大きすぎます。説明文・対象を短くしてください。');
+  if (json.length > 40000) throw recoveryError_('RECORD_SIZE', '管理情報が大きすぎます。説明文・対象を短くしてください。');
   try {
     const sheet = cache && cache.sheet || managedSheet_(true,operation);
     if(cache)cache.sheet=sheet;
     let row=at<0?records.length+2:at+2;
     if(cache?.positions){
       row=cache.positions.get(record.id);
-      if(!row||sheet.getRange(row,2).getDisplayValues()[0][0]!==record.id)throw new Error('システム管理の記録位置が変更されました。');
+      if(!row||sheet.getRange(row,2).getDisplayValues()[0][0]!==record.id)throw recoveryError_('PREVIEW_STALE', 'システム管理の記録位置が変更されました。');
     }
     sheet.getRange(row, 1, 1, 3).setValues([[record.kind, record.id, json]]);
     if(!cache || !cache.flushWithSendStatus)SpreadsheetApp.flush();
@@ -822,7 +822,7 @@ function saveManagedRecord_(record, cache) {
 /** 一定のクライアント要求キーを使い、再試行でひな形が重複作成されるのを防ぐ。 */
 function createTemplateForm(requestKey) {
   if (typeof requestKey !== 'string' || !/^[A-Za-z0-9_-]{16,100}$/.test(requestKey)) {
-    throw new Error('ひな形作成の識別情報が不正です。画面を開き直してください。');
+    throw recoveryError_('TEMPLATE_SESSION', 'ひな形作成の識別情報が不正です。画面を開き直してください。');
   }
   return withAppLock_(function() {
     const id = 'template:' + requestKey;
@@ -838,10 +838,10 @@ function createTemplateForm(requestKey) {
       if (existing.kind === 'template' && existing.stage === 'initializing' && existing.formId && existing.folderId) {
         return initializeTemplateForm_(existing);
       }
-      throw new Error('ひな形の作成結果を確認できません。二重作成を防ぐため停止しました。マイドライブの「turret ひな形」を確認し、作成済みなら編集URLを入力してください。');
+      throw recoveryError_('TEMPLATE_FIND', 'ひな形の作成結果を確認できません。二重作成を防ぐため停止しました。マイドライブの「turret ひな形」を確認し、作成済みなら編集URLを入力してください。');
     }
     const parents = DriveApp.getFileById(getAppSpreadsheet_().getId()).getParents();
-    if (!parents.hasNext()) throw new Error('turretスプレッドシートの保存先フォルダを取得できません。Driveの配置とアクセス権を確認してください。');
+    if (!parents.hasNext()) throw recoveryError_('FOLDER_ACCESS', 'turretスプレッドシートの保存先フォルダを取得できません。Driveの配置とアクセス権を確認してください。');
     const record = { id: id, kind: 'template', stage: 'creating', folderId: parents.next().getId() };
     saveManagedRecord_(record);
     // 公開しない。確認済みメールアドレスの収集はフォームエディタで設定する必要がある。
@@ -850,7 +850,7 @@ function createTemplateForm(requestKey) {
     const editUrl = 'https://docs.google.com/forms/d/' + record.formId + '/edit';
     record.stage = 'initializing';
     try { saveManagedRecord_(record); }
-    catch (error) { throw new Error('ひな形は作成済みですが履歴を保存できませんでした。次の編集URLを入力してください：' + editUrl); }
+    catch (error) { throw recoveryError_('TEMPLATE_LINK', 'ひな形は作成済みですが履歴を保存できませんでした。次の編集URLを入力してください。', editUrl); }
     return initializeTemplateForm_(record, form);
   });
 }
@@ -870,7 +870,7 @@ function initializeTemplateForm_(record, form) {
       item = items[0];
     }
     if (!item || String(item.getType()) !== 'DATE' || (item.getTitle() && item.getTitle() !== title)) {
-      throw new Error('ひな形の設問が変更されています。編集画面で授業日の項目を確認してください。');
+      throw recoveryError_('TEMPLATE_DATE', 'ひな形の設問が変更されています。編集画面で授業日の項目を確認してください。');
     }
     record.lessonDateItemId = item.getId();
     saveManagedRecord_(record);
@@ -880,7 +880,8 @@ function initializeTemplateForm_(record, form) {
     record.stage = 'placing';
     saveManagedRecord_(record);
   } catch (error) {
-    throw new Error('ひな形は作成済みですが初期設定が完了していません。同じ画面から再試行してください。編集URL：https://docs.google.com/forms/d/' + record.formId + '/edit\n' + String(error && error.message || error));
+    if(error.code==='TEMPLATE_DATE')throw error;
+    throw recoveryError_('TEMPLATE_INIT', 'ひな形は作成済みですが初期設定が完了していません。同じ画面から再試行してください。', 'https://docs.google.com/forms/d/'+record.formId+'/edit');
   }
   return placeTemplateForm_(record);
 }
@@ -898,14 +899,14 @@ function placeTemplateForm_(record) {
     record.stage = 'created';
     saveManagedRecord_(record);
   } catch (error) {
-    throw new Error('ひな形は作成済みですが、同じフォルダへの配置完了を確認できません。フォルダのアクセス権を確認し、同じ画面で再試行してください。編集URL：' + editUrl);
+    throw recoveryError_('TEMPLATE_MOVE', 'ひな形は作成済みですが、同じフォルダへの配置完了を確認できません。フォルダのアクセス権を確認し、同じ画面で再試行してください。', editUrl);
   }
   return { editUrl: editUrl };
 }
 
 function getReturnCourseLink(courseId){
   assertWebOperator_();
-  if(!getSelectedClassRecords_().some(c=>c.courseId===courseId))throw new Error('対象クラスを確認してください。');
+  if(!getSelectedClassRecords_().some(c=>c.courseId===courseId))throw recoveryError_('CLASS_SELECT', '対象クラスを確認してください。');
   return Classroom.Courses.get(courseId).alternateLink||'';
 }
 function getFormConsoleData(options) {
@@ -925,7 +926,7 @@ function formConsoleDataUnlocked_(options,shared={}) {
     // 開いたままの旧管理画面からの呼び出しには、従来の応答形式を維持する。
     let visibleRecords=records.filter(function(r){return r.kind!=='column-plan' && !r.kind.startsWith('grade-');}), returnHistory;
     if(options && options.returnPage != null) {
-      if(!Number.isSafeInteger(options.returnPage) || options.returnPage<0)throw new Error('履歴のページ番号が不正です。');
+      if(!Number.isSafeInteger(options.returnPage) || options.returnPage<0)throw recoveryError_('ACTION_SELECT', '履歴のページ番号が不正です。');
       const history=records.filter(function(r){return r.kind==='announcement';}).reverse(), pageSize=50;
       const page=Math.min(options.returnPage,Math.max(0,Math.ceil(history.length/pageSize)-1));
       returnHistory={page:page,pageSize:pageSize,total:history.length};
@@ -938,10 +939,10 @@ function formConsoleDataUnlocked_(options,shared={}) {
         scheduleTimer=ensureManagedPublicationTimer_();
       }
     }
-    const schema=operationSchema_(ss),defaultColumns=schema.language==='en'?{emailHeader:'Email Address',nameHeader:schema.headers.students[3],statusHeader:schema.headers.send[9],titlePattern:text_('en','setting.newReflection',{class_label:'{class_label}'})}:{};
+    const schema=operationSchema_(ss),defaultColumns=schema.language==='en'?{emailHeader:'Email Address',nameHeader:schema.headers.students[3],titlePattern:text_('en','setting.newReflection',{class_label:'{class_label}'})}:{};
     const result = { records: visibleRecords, scheduleTimer: scheduleTimer, setupProgress: getFormSetupProgress_(config.formSources.length > 0 && config.formSheetNamePrefix.length > 0, records), classes: classes, classWarning: classWarning, configRevision: getConfigRevision_(config),
       spreadsheetId: ss.getId(), spreadsheetUrl: 'https://docs.google.com/spreadsheets/d/' + ss.getId() + '/edit',
-      defaults: { titlePattern:defaultColumns.titlePattern||null, emailHeader: config.emailHeader||defaultColumns.emailHeader, nameHeader: config.studentNameHeader||defaultColumns.nameHeader, gradeHeader: config.scoreSourceHeader, scoreSourceHeader: config.scoreSourceHeader, statusHeader: config.formStatusHeader||defaultColumns.statusHeader, templateUrl: currentTemplateFormUrl_(records) } };
+      defaults: { titlePattern:defaultColumns.titlePattern||null, emailHeader: config.emailHeader||defaultColumns.emailHeader, nameHeader: config.studentNameHeader||defaultColumns.nameHeader, gradeHeader: config.scoreSourceHeader, scoreSourceHeader: config.scoreSourceHeader, statusHeader: config.formStatusHeader||schema.headers.send[9], templateUrl: currentTemplateFormUrl_(records) } };
     if(returnHistory)result.returnHistory=returnHistory;
     if (options && options.overview) {
       try {
@@ -989,14 +990,14 @@ function managedId_(value) {
   const text = String(value || '').trim();
   const match = text.match(/\/(?:d|folders)\/([\w-]+)/);
   const id = match ? match[1] : text;
-  if (!/^[\w-]{15,}$/.test(id)) throw new Error('フォーム・フォルダのURLまたはIDを確認してください。');
+  if (!/^[\w-]{15,}$/.test(id)) throw recoveryError_('FORM_DEST', 'フォーム・フォルダのURLまたはIDを確認してください。');
   return id;
 }
 
 function normalizeFormSetup_(raw) {
-  if (!raw || typeof raw !== 'object') throw new Error('作成設定がありません。');
+  if (!raw || typeof raw !== 'object') throw recoveryError_('FORM_FIELDS', '作成設定がありません。');
   const input = { templateId: managedId_(raw.templateId), folderId: managedId_(raw.folderId) };
-  if (raw.verifiedEmailConfirmed !== true) throw new Error('ひな形の設定画面でメールアドレスの収集が「確認済み」であることを確認し、確認欄にチェックしてください。');
+  if (raw.verifiedEmailConfirmed !== true) throw recoveryError_('VERIFY_EMAIL', 'ひな形の設定画面でメールアドレスの収集が「確認済み」であることを確認し、確認欄にチェックしてください。');
   input.verifiedEmailConfirmed = true;
   // 新しい画面では投稿設定を準備から分離する。旧画面の入力形式も引き続き受け付ける。
   if (raw.deferMaterialSettings === true) {
@@ -1006,18 +1007,18 @@ function normalizeFormSetup_(raw) {
   const legacy = !Object.prototype.hasOwnProperty.call(raw, 'additionalColumns') && raw.gradeHeader !== undefined;
   ['titlePattern','materialTitlePattern','description','prefix','emailHeader','nameHeader','statusHeader'].concat(legacy ? ['gradeHeader','commentHeader'] : []).forEach(function(key) {
     input[key] = String(raw[key] || '').trim();
-    if ((!input[key] && key !== 'description') || input[key].length > (key === 'description' ? 5000 : 150)) throw new Error('入力を確認してください: ' + key);
+    if ((!input[key] && key !== 'description') || input[key].length > (key === 'description' ? 5000 : 150)) throw recoveryError_('FORM_FIELDS', '入力を確認してください: '+key);
   });
-  if (!/\{class(?:_label)?\}/.test(input.titlePattern)) throw new Error('フォーム名に {class_label} を含めてください。');
+  if (!/\{class(?:_label)?\}/.test(input.titlePattern)) throw recoveryError_('FORM_PATTERN', 'フォーム名に {class_label} を含めてください。');
   if (legacy) input.gradeChoices = normalizeManagedChoices_(String(raw.gradeChoices || '').split(/[\s,、]+/));
   else input.additionalColumns = normalizeManagedColumns_(raw.additionalColumns === undefined ? [] : raw.additionalColumns);
   const headers = [input.emailHeader,input.nameHeader,input.statusHeader,SCORING_MANAGEMENT_HEADER,sheetSchema_('en').management,text_('ja','sheet.time'),'Timestamp'].concat(managedCustomColumns_(input).map(function(c) { return c.header; }));
-  if (new Set(headers).size !== headers.length) throw new Error('列名が重複しています。');
+  if (new Set(headers).size !== headers.length) throw recoveryError_('COLUMN_NAME', '列名が重複しています。');
   function list(value) { return Array.from(new Set(String(value || '').split(/[\s,、]+/).map(function(v) { return v.trim().toLowerCase(); }).filter(Boolean))); }
   input.policy = { domains: list(raw.domains), emails: list(raw.emails) };
-  if (!input.policy.domains.length && !input.policy.emails.length) throw new Error('学校ドメインまたは回答を許可するメールを入力してください。');
+  if (!input.policy.domains.length && !input.policy.emails.length) throw recoveryError_('RESPONDERS', '学校ドメインまたは回答を許可するメールを入力してください。');
   if (input.policy.domains.some(function(d) { return !/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d) || ['gmail.com','googlemail.com'].includes(d); }) ||
-      input.policy.emails.some(function(e) { return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); })) throw new Error('回答者の指定が不正です。個人アカウントはメールで指定してください。');
+      input.policy.emails.some(function(e) { return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); })) throw recoveryError_('RESPONDERS', '回答者の指定が不正です。個人アカウントはメールで指定してください。');
   input.labels = {};
   // 確認と開始のRPCでキー順が変わっても、同じクラス表記は同じ変更判定値にする。
   Object.keys(raw.labels || {}).sort().forEach(function(k) { input.labels[k] = String(raw.labels[k] || '').trim(); });
@@ -1025,28 +1026,28 @@ function normalizeFormSetup_(raw) {
 }
 
 function normalizeManagedChoices_(value) {
-  if (typeof value !== 'string' && !Array.isArray(value)) throw new Error('入力用プルダウンの選択肢は文字列または配列で指定してください。');
+  if (typeof value !== 'string' && !Array.isArray(value)) throw recoveryError_('COLUMN_CHOICES', '入力用プルダウンの選択肢は文字列または配列で指定してください。');
   const values = typeof value === 'string' ? value.split(/[,、\n]+/) : value;
-  if (values.some(function(v) { return typeof v !== 'string'; })) throw new Error('選択肢は文字列で入力してください。');
+  if (values.some(function(v) { return typeof v !== 'string'; })) throw recoveryError_('COLUMN_CHOICES', '選択肢は文字列で入力してください。');
   const result = Array.from(new Set(values.map(function(v) { return v.trim(); }).filter(Boolean)));
-  if (result.length > 30 || result.some(function(v) { return v.length > 150; })) throw new Error('選択肢は30個以内・各150文字以内にしてください。');
+  if (result.length > 30 || result.some(function(v) { return v.length > 150; })) throw recoveryError_('COLUMN_CHOICES', '選択肢は30個以内・各150文字以内にしてください。');
   return result;
 }
 
 
 // 一覧で確認した対象だけを処理する。新規投稿と既存資料の更新を混同しない。
 function publicationJob_(job,records) {
-  if(!job.revision)throw new Error('記録の版を確認できません。');
+  if(!job.revision)throw recoveryError_('PREVIEW_STALE', '記録の版を確認できません。');
   const r=loadManagedRecord_(job.id,job.revision,records);
   assertManagedSettingsEditable_(r);
   const active=['published','scheduled'].includes(r.stage),post=job.post===true;
-  if(post&&!['registered','draft'].includes(r.stage))throw new Error('新規投稿できません。投稿状態を確認してください。');
+  if(post&&!['registered','draft'].includes(r.stage))throw recoveryError_('POST_CHECK', '新規投稿できません。投稿状態を確認してください。');
   const dates={};
   for(const key of Object.keys(job.dates||{})){
-    if(!['scheduledTime','opensAt','closesAt'].includes(key))throw new Error('日時の項目が不正です。');
+    if(!['scheduledTime','opensAt','closesAt'].includes(key))throw recoveryError_('TIME_FORMAT', '日時の項目が不正です。');
     dates[key]=job.dates[key]===''?'':managedFutureTime_(job.dates[key]);
   }
-  if('scheduledTime'in dates&&active&&(r.stage==='published'||!dates.scheduledTime))throw new Error('公開済みの日時変更はできません。予約取消は個別操作で実行してください。');
+  if('scheduledTime'in dates&&active&&(r.stage==='published'||!dates.scheduledTime))throw recoveryError_('POST_CANCEL', '公開済みの日時変更はできません。予約取消は個別操作で実行してください。');
   // 稼働中の予約は旧画面に未反映の希望値があっても実際の日時を優先する。
   const settings=Object.assign({},active?r:managedPublishingSettings_(r),dates);
   validateIntakeWindow_(settings);
@@ -1068,10 +1069,10 @@ function publicationJob_(job,records) {
 }
 
 function publicationBatch_(jobs,limit,work) {
-  if(!Array.isArray(jobs)||!jobs.length||jobs.length>limit||new Set(jobs.map(j=>j.id)).size!==jobs.length)throw new Error('対象クラスの件数・重複を確認してください。');
+  if(!Array.isArray(jobs)||!jobs.length||jobs.length>limit||new Set(jobs.map(j=>j.id)).size!==jobs.length)throw recoveryError_('POST_TARGETS', '対象クラスの件数・重複を確認してください。');
   return {results:jobs.map(function(job){
     try{return Object.assign({id:job.id},work(job));}
-    catch(error){return {id:job.id,error:String(error.message||error)};}
+    catch(error){return {id:job.id,error:recoveryMessage_(error,"UNKNOWN_RESULT")};}
   })};
 }
 
@@ -1102,8 +1103,8 @@ function previewPublicationEdits(jobs) {
 function runPublicationEdits(jobs,verifiedEmailConfirmed) {
   return publicationBatch_(jobs,3,function(job){
     const {r,action,options,dates,verify}=publicationJob_(job);
-    if(!job.plan||job.plan.key!==publicationKey_(job,job.plan))throw new Error('確認内容が変わりました。再確認してください。');
-    if(verify&&verifiedEmailConfirmed!==true)throw new Error('フォームのメール収集が「確認済み」であることを確認してください。');
+    if(!job.plan||job.plan.key!==publicationKey_(job,job.plan))throw recoveryError_('PREVIEW_STALE', '確認内容が変わりました。再確認してください。');
+    if(verify&&verifiedEmailConfirmed!==true)throw recoveryError_('VERIFY_EMAIL', 'フォームのメール収集が「確認済み」であることを確認してください。');
     let record=r;
     if(job.changes){
       const plan=job.plan.material;
@@ -1121,9 +1122,9 @@ function runPublicationEdits(jobs,verifiedEmailConfirmed) {
   });
 }
 function normalizeManagedColumns_(columns) {
-  if (!Array.isArray(columns) || columns.length > 50) throw new Error('追加列は50列以内の配列で指定してください。');
+  if (!Array.isArray(columns) || columns.length > 50) throw recoveryError_('COLUMN_EXTRA', '追加列は50列以内の配列で指定してください。');
   return columns.map(function(column) {
-    if (!column || typeof column.header !== 'string' || !column.header.trim() || column.header.trim().length > 150) throw new Error('追加列の名前を1〜150文字で入力してください。');
+    if (!column || typeof column.header !== 'string' || !column.header.trim() || column.header.trim().length > 150) throw recoveryError_('COLUMN_EXTRA', '追加列の名前を1〜150文字で入力してください。');
     return { header: column.header.trim(), choices: normalizeManagedChoices_(column.choices === undefined ? [] : column.choices) };
   });
 }
@@ -1140,7 +1141,7 @@ function managedSourceConfig_(input, config) {
   const legacy = !Array.isArray(input.additionalColumns);
   if (legacy) pairs.push(['scoreSourceHeader','gradeHeader']);
   pairs.forEach(function(pair) {
-    if (config[pair[0]] && config[pair[0]] !== input[pair[1]]) throw new Error('既存の列設定と一致しません: ' + pair[0] + '。「列と項目」で確認してください。');
+    if (config[pair[0]] && config[pair[0]] !== input[pair[1]]) throw recoveryError_('COLUMN_REQUIRED', "既存の列設定と一致しません。列と項目で確認してください。");
     config[pair[0]] = input[pair[1]];
   });
   if (!config.replyBodyHeader) config.replyBodyHeader = operationSchema_().replyBody;
@@ -1229,15 +1230,15 @@ function publishedPermissions_(id) {
 }
 
 function validateResponderAccess_(permissions, policy, students, collectsEmail) {
-  if (collectsEmail !== true) throw new Error('フォームのメール収集を有効にしてください。');
+  if (collectsEmail !== true) throw recoveryError_('EMAIL_COLLECTION', 'フォームのメール収集を有効にしてください。');
   const allowed = permissions.filter(function(p) { return p.view === 'published'; });
   const norm = function(v) { return String(v || '').toLowerCase(); };
   if (!allowed.length || allowed.some(function(p) {
     return p.role !== 'reader' || (p.type === 'domain' ? !policy.domains.includes(norm(p.domain)) : p.type === 'user' ? !policy.emails.includes(norm(p.emailAddress)) && !policy.domains.includes(norm(p.emailAddress).split('@')[1]) : true);
-  })) throw new Error('指定外または確認できない回答者権限があります。回答範囲を確認してください。');
+  })) throw recoveryError_('ACCESS_REVIEW', '指定外または確認できない回答者権限があります。回答範囲を確認してください。');
   if (!students.length || students.some(function(email) {
     return !allowed.some(function(p) { return p.type === 'domain' ? norm(p.domain) === norm(email).split('@')[1] : norm(p.emailAddress) === norm(email); });
-  })) throw new Error('対象クラスの生徒全員に回答権限がありません。生徒一覧と回答範囲を確認してください。');
+  })) throw recoveryError_('ACCESS_ROSTER', '対象クラスの生徒全員に回答権限がありません。生徒一覧と回答範囲を確認してください。');
   return true;
 }
 
@@ -1245,7 +1246,7 @@ function managedRoster_(courseId, context) {
   const values = context && context.rosterValues || adminSheetValues_(getStudentSheet_());
   if(context)context.rosterValues=values;
   const map = sheetHeaderMap_('students',values[0] || []);
-  if (['メールアドレス','名前','コースID'].some(function(k) { return !(k in map); })) throw new Error('生徒一覧を取得してください。');
+  if (['メールアドレス','名前','コースID'].some(function(k) { return !(k in map); })) throw recoveryError_('ROSTER_FETCH', '生徒一覧を取得してください。');
   // 除外者は権限確認・氏名補完の対象にしない。氏名競合は既存の補完処理で空欄のまま残す。
   return values.slice(1).filter(function(row) { return String(row[map['コースID']]) === courseId && String(row[map['除外(1)']]||'').trim()!=='1'; }).map(function(row) {
     return { email: String(row[map['メールアドレス']] || '').trim().toLowerCase(), name: String(row[map['名前']] || '').trim() };
@@ -1258,12 +1259,12 @@ function previewFormSetup(raw, expectedConfigRevision) {
 
 function previewFormSetupUnlocked_(raw, expectedConfigRevision) {
   const config = getConfig_();
-  if (expectedConfigRevision !== getConfigRevision_(config)) throw new Error('設定が更新されました。状態を更新してください。');
+  if (expectedConfigRevision !== getConfigRevision_(config)) throw recoveryError_('PREVIEW_STALE', '設定が更新されました。状態を更新してください。');
   const input = normalizeFormSetup_(raw), ss = getAppSpreadsheet_();
   const records=getManagedRecords_(),common=records.find(r=>r.id==='columns:common');
   if(common){
     assertManagedOwner_(common);
-    if(common.pending)throw Error('列の設定が途中です。列の設定を再開してください。');
+    if(common.pending)throw recoveryError_('COLUMN_RESUME', '列の設定が途中です。列の設定を再開してください。');
     if(input.additionalColumns && !input.additionalColumns.length){
       input.additionalColumns=common.headers.map(header=>({header,choices:[]}));
       input.inheritColumns=true;
@@ -1271,24 +1272,24 @@ function previewFormSetupUnlocked_(raw, expectedConfigRevision) {
   }
   managedSourceConfig_(input, config);
   const template = FormApp.openById(input.templateId);
-  if (!template.supportsAdvancedResponderPermissions()) throw new Error('ひな形を新しい公開方式のフォームへ更新してください。');
-  if (!template.collectsEmail()) throw new Error('ひな形のメール収集を有効にしてください。');
+  if (!template.supportsAdvancedResponderPermissions()) throw recoveryError_('ACCESS_PUBLISH', 'ひな形を新しい公開方式のフォームへ更新してください。');
+  if (!template.collectsEmail()) throw recoveryError_('EMAIL_COLLECTION', 'ひな形のメール収集を有効にしてください。');
   DriveApp.getFolderById(input.folderId).getName();
   const labels = new Set(), rosterContext={};
   const targets = getSelectedClassRecords_().map(function(c) {
     const label = input.labels[c.courseId] || c.className;
     const sheetName = input.prefix + ' ' + label;
-    if (!label || sheetName.length > 100 || /[\[\]:*?\/\\]/.test(sheetName) || labels.has(sheetName)) throw new Error('回答タブ名が重複または不正です: ' + sheetName);
+    if (!label || sheetName.length > 100 || /[\[\]:*?\/\\]/.test(sheetName) || labels.has(sheetName)) throw recoveryError_('TAB_NAME', "回答タブ名が重複または不正です。");
     labels.add(sheetName);
     const title=input.titlePattern.replace(/\{class(?:_label)?\}/g,function(){return label;});
     const named=records.filter(function(r){return r.kind==='form' && r.sheetName===sheetName;});
     const matches=named.filter(function(r){return r.courseId===c.courseId;});
-    if(matches.length>1 || named.length && !matches.length)throw new Error('回答タブ名が別の作成記録と重複しています: '+sheetName);
+    if(matches.length>1 || named.length && !matches.length)throw recoveryError_('TAB_NAME', "回答タブ名が別の作成記録と重複しています。");
     const existing=matches[0],collision=ss.getSheetByName(sheetName);
     if(existing)assertManagedOwner_(existing);
     if(collision && (!existing || (existing.responseSheetId!=null
       ? String(existing.responseSheetId)!==String(collision.getSheetId())
-      : !existing.formId || !collision.getFormUrl() || FormApp.openByUrl(collision.getFormUrl()).getId()!==existing.formId)))throw new Error('回答タブ名が重複または作成記録と一致しません: '+sheetName);
+      : !existing.formId || !collision.getFormUrl() || FormApp.openByUrl(collision.getFormUrl()).getId()!==existing.formId)))throw recoveryError_('TAB_NAME', "回答タブ名が重複または作成記録と一致しません。");
     const target={courseId:c.courseId,className:c.className,label:label,sheetName:sheetName,
       title:title,materialTitle:input.materialTitlePattern.replace(/\{class(?:_label)?\}/g,function(){return label;}),action:'create'};
     if(existing) {
@@ -1296,15 +1297,15 @@ function previewFormSetupUnlocked_(raw, expectedConfigRevision) {
       if(['registered','published','scheduled','draft','deleted'].includes(existing.stage))target.action='skip';
       else if(existing.stage==='creating')target.action=managedFormCopyMatches_(existing).length?'reconcile':'recreate';
       else if(['pending','created','linking','linked'].includes(existing.stage))target.action='resume';
-      else throw new Error(c.className+'の作成・投稿結果を一覧から照合してください。');
+      else throw recoveryError_('FORM_GATE', "作成・投稿結果を一覧から照合してください。");
     }
     if(target.action==='skip')target.students=existing.students||[];
     else {
       const students=managedRoster_(c.courseId,rosterContext);
-      if (!students.length) throw new Error(c.className + 'の生徒一覧を取得してください。');
+      if (!students.length) throw recoveryError_('ROSTER_FETCH', "生徒一覧を取得してください。");
       const policy=existing?existing.input.policy:input.policy;
       const outside=students.some(function(s) {return !policy.emails.includes(s.email) && !policy.domains.includes(s.email.split('@')[1]);});
-      if(outside)throw new Error(c.className+'の生徒を回答許可の範囲に含めてください。');
+      if(outside)throw recoveryError_('ACCESS_ROSTER', "生徒を回答許可の範囲に含めてください。");
       target.students=students.map(function(s){return s.email;}).sort();
     }
     return target;
@@ -1322,7 +1323,7 @@ function beginFormSetup(raw, expectedRevision, fingerprint) {
     if(batch)assertManagedOwner_(batch);
     else {
       const p = previewFormSetupUnlocked_(raw, expectedRevision);
-      if (p.fingerprint !== fingerprint) throw new Error('プレビュー後に設定が更新されました。再確認してください。');
+      if (p.fingerprint !== fingerprint) throw recoveryError_('PREVIEW_STALE', 'プレビュー後に設定が更新されました。再確認してください。');
       // 全件が既存の履歴なら、設定や履歴行を増やさず同じフォームを返す。
       if(p.targets.every(function(t){return !!t.recordId;}))return p.targets.map(function(t){return records.find(function(r){return r.id===t.recordId;});});
       batch=saveManagedRecord_({id:Utilities.getUuid(),kind:'batch',input:p.input,targets:p.targets,stage:'prepared',requestFingerprint:fingerprint});
@@ -1330,7 +1331,7 @@ function beginFormSetup(raw, expectedRevision, fingerprint) {
     return batch.targets.map(function(t) {
       if(t.recordId){
         const linked=records.find(function(r){return r.id===t.recordId;});
-        if(!linked)throw new Error('管理対象の記録がありません。作成内容を再確認してください。');
+        if(!linked)throw recoveryError_('FORM_RECORD', '管理対象の記録がありません。作成内容を再確認してください。');
         assertManagedOwner_(linked);return linked;
       }
       const id=batch.id+':'+t.courseId,existing=records.find(function(r){return r.id===id;});
@@ -1363,7 +1364,7 @@ function managedAnswerSheet_(record, context) {
   if (record.responseSheetId != null) {
     const found = sheets.find(function(s) { return String(s.getSheetId()) === String(record.responseSheetId); });
     if (found) return found;
-    throw new Error('登録済み回答タブが見つかりません。');
+    throw recoveryError_('TAB_ID', '登録済み回答タブが見つかりません。');
   }
   const matches = function(sheet) {
     const url = sheet.getFormUrl();
@@ -1391,16 +1392,16 @@ function prepareFormTarget(id, expectedRevision) {
   return withAppLock_(function() {
     const r = loadManagedRecord_(id,expectedRevision);
     if (['registered','published','scheduled','draft','deleted'].includes(r.stage)) return r;
-    if (r.stage === 'creating') throw new Error('フォーム作成結果が未確認です。Driveを確認し、作成済みフォームIDを照合してください。');
+    if (r.stage === 'creating') throw recoveryError_('FORM_FIND', 'フォーム作成結果が未確認です。Driveを確認し、作成済みフォームIDを照合してください。');
     if (r.stage === 'pending') {
       r.templateItems = managedFormSyncItems_(FormApp.openById(r.input.templateId));
       r.stage='creating';saveManagedRecord_(r);
       const copy = Drive.Files.copy({name:r.title,parents:[r.input.folderId],appProperties:{turretRecord:r.id,turretScript:ScriptApp.getScriptId()}},r.input.templateId,{fields:'id'});
-      if(!copy||!copy.id)throw new Error('作成したフォームIDを確認できません。作成結果の照合が必要です。');
+      if(!copy||!copy.id)throw recoveryError_('FORM_FIND', '作成したフォームIDを確認できません。作成結果の照合が必要です。');
       r.formId=copy.id;r.stage='created';saveManagedRecord_(r);
     }
     const form=FormApp.openById(r.formId);
-    if (!form.supportsAdvancedResponderPermissions()) throw new Error('フォームの公開方式を確認してください。');
+    if (!form.supportsAdvancedResponderPermissions()) throw recoveryError_('ACCESS_PUBLISH', 'フォームの公開方式を確認してください。');
     form.setPublished(false);
     if (r.stage==='created') {
       form.setTitle(r.title);ensureCopiedResponderPolicy_(r);
@@ -1410,7 +1411,7 @@ function prepareFormTarget(id, expectedRevision) {
     if (r.stage==='linking') {
       const destination=managedDestinationId_(form);
       const ss=getAppSpreadsheet_();
-      if (destination && destination!==ss.getId()) throw new Error('回答先が別のスプシです。フォームの設定を確認してください。');
+      if (destination && destination!==ss.getId()) throw recoveryError_('TAB_ID', '回答先が別のスプシです。フォームの設定を確認してください。');
       if (!destination) {
         answerContext.priorSheetIds=new Set(ss.getSheets().map(function(sheet){return sheet.getSheetId();}));
         form.setDestination(FormApp.DestinationType.SPREADSHEET,ss.getId());
@@ -1418,27 +1419,27 @@ function prepareFormTarget(id, expectedRevision) {
       r.stage='linked';saveManagedRecord_(r);
     }
     const sheet=managedAnswerSheet_(r,answerContext);
-    if (!sheet) {r.lastError='回答タブの生成待ちです。「準備を続ける」で再確認してください。';return saveManagedRecord_(r);}
+    if (!sheet) {r.lastError='WAIT_RESPONSE_TAB';return saveManagedRecord_(r);}
     r.responseSheetId=sheet.getSheetId();
     const collision=getAppSpreadsheet_().getSheetByName(r.sheetName);
-    if (collision && collision.getSheetId()!==sheet.getSheetId()) throw new Error('同名の回答タブがあります。');
+    if (collision && collision.getSheetId()!==sheet.getSheetId()) throw recoveryError_('TAB_NAME', '同名の回答タブがあります。');
     if (sheet.getName()!==r.sheetName) sheet.setName(r.sheetName);
     const headers=sheet.getRange(1,1,1,Math.max(1,sheet.getLastColumn())).getDisplayValues()[0];
-    if (!headers.includes(r.input.emailHeader)) throw new Error('回答タブにメール列「'+r.input.emailHeader+'」がありません。列名を確認してください。');
-    if (new Set(headers.filter(Boolean)).size!==headers.filter(Boolean).length) throw new Error('フォームの質問見出しが重複しています。');
+    if (!headers.includes(r.input.emailHeader)) throw recoveryError_('COLUMN_REQUIRED', "回答タブにメール列がありません。列名を確認してください。");
+    if (new Set(headers.filter(Boolean)).size!==headers.filter(Boolean).length) throw recoveryError_('COLUMN_NAME', 'フォームの質問見出しが重複しています。');
     resolveColumns_(operationSchema_(),headers,{emailHeader:r.input.emailHeader});
     const custom = managedCustomColumns_(r.input);
     const legacyAdditional=[r.input.nameHeader].concat(custom.map(function(c) { return c.header; }), [r.input.statusHeader]);
     const legacyTail=r.baseColumnCount && JSON.stringify(headers.slice(r.baseColumnCount,r.baseColumnCount+legacyAdditional.length))===JSON.stringify(legacyAdditional);
     const additional=legacyTail?legacyAdditional:[r.input.nameHeader].concat(custom.map(function(c) { return c.header; }), [headers[managementIndex_(headers)]||operationSchema_().management,r.input.statusHeader]);
     if (!r.baseColumnCount) {
-      if (additional.some(function(h){return headers.includes(h);})) throw new Error('追加列と質問名が重複しています。');
+      if (additional.some(function(h){return headers.includes(h);})) throw recoveryError_('COLUMN_NAME', '追加列と質問名が重複しています。');
       r.baseColumnCount=headers.length;r.baseHeaders=headers;saveManagedRecord_(r);
     }
-    if(r.baseHeaders && JSON.stringify(headers.slice(0,r.baseColumnCount))!==JSON.stringify(r.baseHeaders))throw new Error('準備中にフォームの質問列が変更されました。回答タブを確認してください。');
+    if(r.baseHeaders && JSON.stringify(headers.slice(0,r.baseColumnCount))!==JSON.stringify(r.baseHeaders))throw recoveryError_('COLUMN_REQUIRED', '準備中にフォームの質問列が変更されました。回答タブを確認してください。');
     if(sheet.getMaxColumns()<r.baseColumnCount+additional.length)sheet.insertColumnsAfter(sheet.getMaxColumns(),r.baseColumnCount+additional.length-sheet.getMaxColumns());
     const tail=sheet.getRange(1,r.baseColumnCount+1,1,additional.length).getDisplayValues()[0];
-    if (tail.some(function(h,i){return h && h!==additional[i];})) throw new Error('追加列の配置が変わっています。');
+    if (tail.some(function(h,i){return h && h!==additional[i];})) throw recoveryError_('COLUMN_REQUIRED', '追加列の配置が変わっています。');
     sheet.getRange(1,r.baseColumnCount+1,1,additional.length).setValues([additional.map(managedLiteral_)]);
     if(legacyTail)scoringManagementColumn_(sheet,true,r.input.statusHeader);
     custom.forEach(function(column,i) {
@@ -1464,17 +1465,17 @@ function managedFormCopyMatches_(record) {
   const marker=record.id.replace(/'/g,"\\'");
   const files=Drive.Files.list({q:"trashed = false and appProperties has { key='turretRecord' and value='"+marker+"' }",fields:'files(id,appProperties),nextPageToken,incompleteSearch',pageSize:100,includeItemsFromAllDrives:true,supportsAllDrives:true});
   const matches=(files.files||[]).filter(function(f){return f.appProperties && f.appProperties.turretScript===ScriptApp.getScriptId();});
-  if(files.nextPageToken || files.incompleteSearch || matches.length>1)throw new Error('作成結果の検索が未完了、または複数のフォームが見つかりました。一意に確認できないため再作成しません。Driveを確認してから再度照合してください。');
-  if(!matches.length && record.formId)throw new Error('保存済みのフォームIDがあります。再作成せず、Driveのフォームを確認してください。');
+  if(files.nextPageToken || files.incompleteSearch || matches.length>1)throw recoveryError_('FORM_FIND', '作成結果の検索が未完了、または複数のフォームが見つかりました。一意に確認できないため再作成しません。Driveを確認してから再度照合してください。');
+  if(!matches.length && record.formId)throw recoveryError_('FORM_FIND', '保存済みのフォームIDがあります。再作成せず、Driveのフォームを確認してください。');
   return matches;
 }
 
 function reconcileManagedForm(id, expectedRevision, recreateMissing) {
   return withAppLock_(function() {
     const r=loadManagedRecord_(id,expectedRevision);
-    if (r.kind!=='form') throw new Error('フォームの作成記録ではありません。');
+    if (r.kind!=='form') throw recoveryError_('FORM_RECORD', 'フォームの作成記録ではありません。');
     if (r.stage!=='creating') return r;
-    if (recreateMissing===true && (!expectedRevision || r.copyNotFound!==true)) throw new Error('先に作成結果を照合し、最新の状態で再作成を確認してください。');
+    if (recreateMissing===true && (!expectedRevision || r.copyNotFound!==true)) throw recoveryError_('FORM_FIND', '先に作成結果を照合し、最新の状態で再作成を確認してください。');
     const matches=managedFormCopyMatches_(r);
     if(!matches.length) {
       // 検索結果が遅れて反映される場合があるため、0件でも自動では作り直さない。
@@ -1482,7 +1483,7 @@ function reconcileManagedForm(id, expectedRevision, recreateMissing) {
         r.stage='pending';delete r.copyNotFound;r.lastError='';
       } else {
         r.copyNotFound=true;
-        r.lastError='作成済みフォームが見つかりません。少し待って再度照合してください。保存先フォルダにもフォームがなく、前回の実行が終了している場合は「このフォームだけ再作成」を選んでください。';
+        r.lastError='FORM_NOT_FOUND';
       }
       return saveManagedRecord_(r);
     }
@@ -1503,9 +1504,9 @@ function managedLiteral_(value) { return /^[=+\-@]/.test(String(value)) ? "'"+va
 
 /** Classroom と同じ規則でトピック名を比較する。空欄はトピックなし。 */
 function managedTopicName_(value) {
-  if(typeof value!=='string')throw new Error('トピックの入力を確認してください。');
+  if(typeof value!=='string')throw recoveryError_('TOPIC_NAME', 'トピックの入力を確認してください。');
   const name=value.trim().replace(/\s+/g,' ');
-  if(name.length>100)throw new Error('トピック名は100文字以内で指定してください。');
+  if(name.length>100)throw recoveryError_('TOPIC_NAME', 'トピック名は100文字以内で指定してください。');
   return name;
 }
 
@@ -1518,15 +1519,15 @@ function managedMaterialTopics_(courseId, context) {
   do {
     const options={pageSize:100};if(token)options.pageToken=token;
     const page=Classroom.Courses.Topics.list(key,options);
-    if(!page||typeof page!=='object'||page.topic!=null&&!Array.isArray(page.topic))throw new Error('トピック一覧を確認できません。再読み込みしてください。');
+    if(!page||typeof page!=='object'||page.topic!=null&&!Array.isArray(page.topic))throw recoveryError_('TOPIC_NAME', 'トピック一覧を確認できません。再読み込みしてください。');
     (page.topic||[]).forEach(function(topic){
-      if(!topic||typeof topic.topicId!=='string'||!topic.topicId||typeof topic.name!=='string'||topic.courseId!=null&&String(topic.courseId)!==key)throw new Error('トピック一覧の形式を確認できません。');
+      if(!topic||typeof topic.topicId!=='string'||!topic.topicId||typeof topic.name!=='string'||topic.courseId!=null&&String(topic.courseId)!==key)throw recoveryError_('TOPIC_NAME', 'トピック一覧の形式を確認できません。');
       const name=managedTopicName_(topic.name);
-      if(!name||ids.has(topic.topicId)||names.has(name))throw new Error('トピック名またはIDが重複しています。Classroomで一意にしてから再確認してください。');
+      if(!name||ids.has(topic.topicId)||names.has(name))throw recoveryError_('TOPIC_DUP', 'トピック名またはIDが重複しています。Classroomで一意にしてから再確認してください。');
       ids.add(topic.topicId);names.add(name);topics.push({topicId:topic.topicId,name:name});
     });
     token=page.nextPageToken;
-    if(token&&(typeof token!=='string'||tokens.has(token)))throw new Error('トピック一覧の続きが不正です。再読み込みしてください。');
+    if(token&&(typeof token!=='string'||tokens.has(token)))throw recoveryError_('TOPIC_NAME', 'トピック一覧の続きが不正です。再読み込みしてください。');
     if(token)tokens.add(token);
   }while(token);
   if(context){if(!context.topics)context.topics=Object.create(null);context.topics[key]=topics;}
@@ -1536,10 +1537,10 @@ function managedMaterialTopics_(courseId, context) {
 function getManagedMaterialTopics() {
   return withAppLock_(function(){
     const ss=getAppSpreadsheet_(),sheet=ss.getSheetByName(operationSchema_(ss).names.classes);
-    if(!sheet||sheet.getLastRow()<2)throw new Error('先に対象クラスを選択してください。');
+    if(!sheet||sheet.getLastRow()<2)throw recoveryError_('CLASS_SELECT', '先に対象クラスを選択してください。');
     // 一覧の読み込みではシートやフィルターを作成しない。
     const first=sheet.getRange(2,1,sheet.getLastRow()-1,3).getDisplayValues().find(function(row){return String(row[1]||'').trim()&&String(row[2]||'').trim()==='1';});
-    if(!first)throw new Error('先に対象クラスを選択してください。');
+    if(!first)throw recoveryError_('CLASS_SELECT', '先に対象クラスを選択してください。');
     const courseId=String(first[1]).trim();
     return {courseId:courseId,courseName:String(first[0]||'').trim(),topics:managedMaterialTopics_(courseId,{})};
   });
@@ -1563,34 +1564,34 @@ function resolveManagedSettingsTopic_(r) {
   const current=managedMaterialTopics_(r.courseId,{}).find(function(t){return t.name===topic.name;});
   if(current) {
     // 既に選んだIDの置換・削除は別のトピックへの変更なので自動追従しない。
-    if(topic.topicId&&topic.topicId!==current.topicId)throw new Error('トピックが更新されています。Classroomのトピックを確認してください。');
+    if(topic.topicId&&topic.topicId!==current.topicId)throw recoveryError_('TOPIC_NAME', 'トピックが更新されています。Classroomのトピックを確認してください。');
     topic.topicId=current.topicId;plan.materialPatch.topicId=current.topicId;
     if(journal&&journal.state==='creating')props.setProperty(key,JSON.stringify({state:'created',courseId:String(r.courseId),name:topic.name,topicId:current.topicId}));
     saveManagedRecord_(r);return;
   }
-  if(topic.topicId)throw new Error('選択したトピックが見つかりません。Classroomのトピックを確認してください。');
-  if(!topic.missing||topic.createMissingApproved!==true)throw new Error('トピック作成の確認が必要です。');
-  if(journal)throw new Error('トピックの作成結果が未確認です。Classroomで同名トピックを確認し、設定の更新を再開してください。自動では再作成しません。');
+  if(topic.topicId)throw recoveryError_('TOPIC_NAME', '選択したトピックが見つかりません。Classroomのトピックを確認してください。');
+  if(!topic.missing||topic.createMissingApproved!==true)throw recoveryError_('TOPIC_CONFIRM', 'トピック作成の確認が必要です。');
+  if(journal)throw recoveryError_('TOPIC_FIND', 'トピックの作成結果が未確認です。Classroomで同名トピックを確認し、設定の更新を再開してください。自動では再作成しません。');
   props.setProperty(key,JSON.stringify({state:'creating',courseId:String(r.courseId),name:topic.name}));
   const created=Classroom.Courses.Topics.create({name:topic.name},String(r.courseId));
-  if(!created||typeof created.topicId!=='string'||!created.topicId||managedTopicName_(created.name)!==topic.name||created.courseId!=null&&String(created.courseId)!==String(r.courseId))throw new Error('作成したトピックを確認できません。設定の更新を再開して結果を照合してください。');
+  if(!created||typeof created.topicId!=='string'||!created.topicId||managedTopicName_(created.name)!==topic.name||created.courseId!=null&&String(created.courseId)!==String(r.courseId))throw recoveryError_('TOPIC_FIND', '作成したトピックを確認できません。設定の更新を再開して結果を照合してください。');
   props.setProperty(key,JSON.stringify({state:'created',courseId:String(r.courseId),name:topic.name,topicId:created.topicId}));
   topic.topicId=created.topicId;plan.materialPatch.topicId=created.topicId;saveManagedRecord_(r);
 }
 
 /** 既存回答の識別に使うタブ名・列名は固定し、指定された設定だけを変更する。 */
 function managedSettingsPlan_(r, changes) {
-  if (!changes || typeof changes !== 'object' || Array.isArray(changes)) throw new Error('変更する設定がありません。');
+  if (!changes || typeof changes !== 'object' || Array.isArray(changes)) throw recoveryError_('POST_EDIT', '変更する設定がありません。');
   const keys=Object.keys(changes), allowed=['titlePattern','materialTitlePattern','description','topicName','topicChange','domains','emails','labels'];
-  if (!keys.length || keys.some(function(k){return !allowed.includes(k);})) throw new Error('変更できない設定が含まれています。');
-  if(keys.includes('topicChange')&&typeof changes.topicChange!=='boolean')throw new Error('トピックの変更指定を確認してください。');
+  if (!keys.length || keys.some(function(k){return !allowed.includes(k);})) throw recoveryError_('POST_EDIT', '変更できない設定が含まれています。');
+  if(keys.includes('topicChange')&&typeof changes.topicChange!=='boolean')throw recoveryError_('TOPIC_NAME', 'トピックの変更指定を確認してください。');
   const topicChanged=changes.topicChange===true;
-  if(topicChanged&&!keys.includes('topicName'))throw new Error('トピックの入力を確認してください。');
+  if(topicChanged&&!keys.includes('topicName'))throw recoveryError_('TOPIC_NAME', 'トピックの入力を確認してください。');
   const input=JSON.parse(JSON.stringify(r.input)), result={input:input,label:r.label||r.className,title:r.title,materialTitle:r.materialTitle,changes:[],changeFields:[],changeValues:[]};
-  function change(field,label,before,after){if(before===after)return;result.changeFields.push(field);result.changeValues.push([before||'',after||'']);result.changes.push(label+'：'+(before||'（空欄）')+' → '+(after||'（空欄）'));}
+  function change(field,label,before,after){if(before===after||Array.isArray(before)&&JSON.stringify(before)===JSON.stringify(after))return;result.changeFields.push(field);result.changeValues.push([before||'',after||'']);const display=v=>(Array.isArray(v)?v.join('、'):v)||'（空欄）';result.changes.push(label+'：'+display(before)+' → '+display(after));}
   keys.filter(function(k){return k!=='labels'&&k!=='topicChange';}).forEach(function(k){
-    if(typeof changes[k]!=='string' || changes[k].length>(k==='description'?5000:k==='domains'||k==='emails'?5000:150))throw new Error('入力を確認してください：'+k);
-    if(k==='titlePattern' && !/\{class(?:_label)?\}/.test(changes[k]))throw new Error('フォーム名に {class_label} を含めてください。');
+    if(typeof changes[k]!=='string' || changes[k].length>(k==='description'?5000:k==='domains'||k==='emails'?5000:150))throw recoveryError_('FORM_FIELDS', "入力を確認してください。");
+    if(k==='titlePattern' && !/\{class(?:_label)?\}/.test(changes[k]))throw recoveryError_('FORM_PATTERN', 'フォーム名に {class_label} を含めてください。');
     if(!['domains','emails'].includes(k)){
       const value=k==='topicName'?managedTopicName_(changes[k]):changes[k].trim();
       // 旧画面が送る空欄・古い値では、Classroom 側の手動設定を変更しない。
@@ -1599,7 +1600,7 @@ function managedSettingsPlan_(r, changes) {
     }
   });
   if(Object.prototype.hasOwnProperty.call(changes,'labels')){
-    if(!changes.labels || typeof changes.labels!=='object' || Array.isArray(changes.labels) || Object.values(changes.labels).some(function(v){return typeof v!=='string'||!v.trim()||v.length>100;}))throw new Error('クラスの表記を確認してください。');
+    if(!changes.labels || typeof changes.labels!=='object' || Array.isArray(changes.labels) || Object.values(changes.labels).some(function(v){return typeof v!=='string'||!v.trim()||v.length>100;}))throw recoveryError_('POST_TITLE', 'クラスの表記を確認してください。');
     if(Object.prototype.hasOwnProperty.call(changes.labels,r.courseId)){
       result.label=changes.labels[r.courseId].trim();change('labels','クラスの表記',r.label||r.className,result.label);input.labels=Object.assign({},input.labels);input.labels[r.courseId]=result.label;
     }
@@ -1607,12 +1608,12 @@ function managedSettingsPlan_(r, changes) {
   function title(pattern){return String(pattern||'').replace(/\{class(?:_label)?\}/g,function(){return result.label;});}
   if(keys.includes('titlePattern') || result.label!==(r.label||r.className))result.title=title(input.titlePattern);
   if(keys.includes('materialTitlePattern') || result.label!==(r.label||r.className))result.materialTitle=title(input.materialTitlePattern);
-  if(!result.title || result.title.length>300 || !result.materialTitle || result.materialTitle.length>300)throw new Error('展開後のタイトルを確認してください。');
+  if(!result.title || result.title.length>300 || !result.materialTitle || result.materialTitle.length>300)throw recoveryError_('POST_TITLE', '展開後のタイトルを確認してください。');
   if(keys.includes('domains')||keys.includes('emails')){
     function list(k){return Object.prototype.hasOwnProperty.call(changes,k)?Array.from(new Set(changes[k].split(/[\s,、]+/).map(function(v){return v.toLowerCase();}).filter(Boolean))):input.policy[k].slice();}
     const policy={domains:list('domains'),emails:list('emails')};
-    if(!policy.domains.length&&!policy.emails.length || policy.domains.some(function(d){return !/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)||['gmail.com','googlemail.com'].includes(d);}) || policy.emails.some(function(e){return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);}))throw new Error('回答者の指定が不正です。学校ドメインまたは個別メールを指定してください。');
-    ['domains','emails'].forEach(function(k){change(k,k==='domains'?'回答許可ドメイン':'回答許可メール',input.policy[k].join('、'),policy[k].join('、'));});input.policy=policy;
+    if(!policy.domains.length&&!policy.emails.length || policy.domains.some(function(d){return !/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d)||['gmail.com','googlemail.com'].includes(d);}) || policy.emails.some(function(e){return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);}))throw recoveryError_('RESPONDERS', '回答者の指定が不正です。学校ドメインまたは個別メールを指定してください。');
+    ['domains','emails'].forEach(function(k){change(k,k==='domains'?'回答許可ドメイン':'回答許可メール',input.policy[k],policy[k]);});input.policy=policy;
   }
   result.formTitleChanged=result.title!==r.title;
   result.policyChanged=JSON.stringify(input.policy)!==JSON.stringify(r.input.policy);
@@ -1627,13 +1628,13 @@ function managedSettingsPlan_(r, changes) {
 
 function assertManagedSettingsEditable_(r) {
   assertManagedOwner_(r);
-  if(r.kind!=='form'||!['registered','published','scheduled','draft','deleted'].includes(r.stage))throw new Error('フォームの準備と投稿結果の照合を完了してください。');
-  if(r.formUpdate||r.columnSetup||r.settingsUpdate)throw new Error('更新が途中です。フォーム・列・設定の更新を再開して完了してください。');
+  if(r.kind!=='form'||!['registered','published','scheduled','draft','deleted'].includes(r.stage))throw recoveryError_('FORM_GATE', 'フォームの準備と投稿結果の照合を完了してください。');
+  if(r.formUpdate||r.columnSetup||r.settingsUpdate)throw recoveryError_('UPDATE_GATE', '更新が途中です。フォーム・列・設定の更新を再開して完了してください。');
 }
 
 function managedSettingsAccess_(r, policy, context) {
   const students=managedRoster_(r.courseId,context).map(function(s){return s.email;});
-  if(!students.length||students.some(function(email){return !policy.emails.includes(email)&&!policy.domains.includes(email.split('@')[1]);}))throw new Error('対象クラスの生徒全員を回答許可の範囲に含めてください。');
+  if(!students.length||students.some(function(email){return !policy.emails.includes(email)&&!policy.domains.includes(email.split('@')[1]);}))throw recoveryError_('ACCESS_ROSTER', '対象クラスの生徒全員を回答許可の範囲に含めてください。');
   return students.sort();
 }
 
@@ -1647,15 +1648,15 @@ function managedSettingsSnapshot_(r, plan, context) {
   if(plan.formTitleChanged){snapshot.formTitle=FormApp.openById(r.formId).getTitle();snapshot.fileName=DriveApp.getFileById(r.formId).getName();}
   if(plan.policyChanged){
     const form=FormApp.openById(r.formId);
-    if(!form.collectsEmail())throw new Error('フォームのメール収集を有効にしてください。');
+    if(!form.collectsEmail())throw recoveryError_('EMAIL_COLLECTION', 'フォームのメール収集を有効にしてください。');
     snapshot.students=managedSettingsAccess_(r,plan.input.policy,context);snapshot.accepting=form.isAcceptingResponses();
     snapshot.permissions=publishedPermissions_(r.formId).map(managedCanonicalSnapshot_).sort(function(a,b){return JSON.stringify(a).localeCompare(JSON.stringify(b));});
-    if(snapshot.permissions.some(function(p){return p.role!=='reader';}))throw new Error('回答者権限を安全に変更できません。フォーム画面で権限を確認してください。');
+    if(snapshot.permissions.some(function(p){return p.role!=='reader';}))throw recoveryError_('ACCESS_REVIEW', '回答者権限を安全に変更できません。フォーム画面で権限を確認してください。');
   }
   const materialFields=Array.from(new Set(Object.keys(plan.materialPatch).concat(plan.materialFields||[])));
   if(r.materialId&&r.stage!=='deleted'&&materialFields.length){
     const post=Classroom.Courses.CourseWorkMaterials.get(r.courseId,r.materialId);
-    if(!post||String(post.id)!==String(r.materialId)||!['DRAFT','PUBLISHED'].includes(post.state))throw new Error('資料の投稿状態を確認してください。');
+    if(!post||String(post.id)!==String(r.materialId)||!['DRAFT','PUBLISHED'].includes(post.state))throw recoveryError_('POST_CHECK', '資料の投稿状態を確認してください。');
     snapshot.material={};materialFields.forEach(function(k){snapshot.material[k]=post[k]||'';});
     (plan.materialFields||[]).forEach(function(k){
       const desired=k==='title'?plan.materialTitle:plan.input.description;
@@ -1680,11 +1681,11 @@ function managedSettingsSnapshot_(r, plan, context) {
 
 function previewManagedFormSettings(raw) {
   return withAppLock_(function(){
-    if(!raw||!Array.isArray(raw.targets)||!raw.targets.length||raw.targets.length>100||new Set(raw.targets.map(function(t){return t&&t.id;})).size!==raw.targets.length)throw new Error('対象フォームを1〜100件選択してください。');
+    if(!raw||!Array.isArray(raw.targets)||!raw.targets.length||raw.targets.length>100||new Set(raw.targets.map(function(t){return t&&t.id;})).size!==raw.targets.length)throw recoveryError_('FORM_BATCH', '対象フォームを1〜100件選択してください。');
     const records=getManagedRecords_(),context={};
     return {targets:raw.targets.map(function(t){
-      const r=records.find(function(r){return r.id===t.id;});if(!r)throw new Error('管理対象の記録がありません。');assertManagedSettingsEditable_(r);
-      if(typeof t.revision!=='string'||r.revision!==t.revision)throw new Error('記録が更新されました。編集を開き直してください。');
+      const r=records.find(function(r){return r.id===t.id;});if(!r)throw recoveryError_('RECORD_READ', '管理対象の記録がありません。');assertManagedSettingsEditable_(r);
+      if(typeof t.revision!=='string'||r.revision!==t.revision)throw recoveryError_('PREVIEW_STALE', '記録が更新されました。編集を開き直してください。');
       const plan=managedSettingsPlan_(r,raw.changes),snapshot=managedSettingsSnapshot_(r,plan,context);
       const savingMaterial=raw.saveMaterialSettings===true;
       const registerCommon=raw.registerCommonMaterial===true;
@@ -1699,7 +1700,7 @@ function previewManagedFormSettings(raw) {
 
 function assertManagedMaterialSettingsPatch_(changes) {
   if(!changes||typeof changes!=='object'||Array.isArray(changes)||!Object.keys(changes).length||
-    Object.keys(changes).some(function(k){return !['materialTitlePattern','description','topicName','topicChange'].includes(k);}))throw new Error('投稿設定では投稿タイトル・投稿文・トピックだけを保存してください。');
+    Object.keys(changes).some(function(k){return !['materialTitlePattern','description','topicName','topicChange'].includes(k);}))throw recoveryError_('POST_EDIT', '投稿設定では投稿タイトル・投稿文・トピックだけを保存してください。');
 }
 
 function runManagedMaterialSettingsBatch(targets, changes) {
@@ -1712,7 +1713,7 @@ function runManagedMaterialSettingsBatch(targets, changes) {
   assertManagedMaterialSettingsPatch_(changes);
   return {results:targets.map(function(target){
     try{return {id:target.id,record:runManagedFormSettings(target.id,changes,target.fingerprint,true,true,target.createMissingTopic)};}
-    catch(error){return {id:target.id,error:String(error.message||error)};}
+    catch(error){return {id:target.id,error:recoveryMessage_(error,'SETTINGS_CHECK')};}
   })};
 }
 
@@ -1733,8 +1734,8 @@ function runManagedFormSettings(id, changes, fingerprint, saveMaterialSettings, 
         matching=managedSettingsFingerprint_(r,changes,original,savingMaterial,registerCommon)===fingerprint;
       }
     }
-    if(!matching)throw new Error('確認後に設定・フォーム・資料・トピックが更新されました。再確認してください。');
-    if(plan.topic&&plan.topic.missing&&createMissingTopics!==true)throw new Error('不足するトピックを作成する確認が必要です。');
+    if(!matching)throw recoveryError_('PREVIEW_STALE', '確認後に設定・フォーム・資料・トピックが更新されました。再確認してください。');
+    if(plan.topic&&plan.topic.missing&&createMissingTopics!==true)throw recoveryError_('TOPIC_CONFIRM', '不足するトピックを作成する確認が必要です。');
     if(plan.topic)plan.topic.createMissingApproved=plan.topic.missing&&createMissingTopics===true;
     if(!plan.changes.length&&!savingMaterial&&!plan.topic)return r;
     if(savingMaterial)plan.materialSettingsSaved=true;
@@ -1748,6 +1749,8 @@ function runManagedFormSettings(id, changes, fingerprint, saveMaterialSettings, 
       return JSON.stringify(r)===before?r:saveManagedRecord_(r);
     }
     if(snapshot.material)ScriptApp.requireScopes(ScriptApp.AuthMode.FULL,['https://www.googleapis.com/auth/classroom.courseworkmaterials']);
+    // 表示用の差分は再開に使わない。旧形式の保存済み計画はそのまま読める。
+    delete plan.changes;delete plan.changeFields;delete plan.changeValues;
     r.settingsUpdate={plan:plan,snapshot:snapshot,accepting:snapshot.accepting};saveManagedRecord_(r);
     return resumeManagedFormSettingsUnlocked_(r);
   });
@@ -1779,7 +1782,7 @@ function resumeManagedFormSettingsUnlocked_(r) {
     saveManagedRecord_(r);
   }
   resolveManagedSettingsTopic_(r);
-  function unchanged(current,old,desired){if(current!==old&&current!==desired)throw new Error('更新途中に手動変更されています。元の値または確認した値へ戻してから設定の更新を再開してください。');}
+  function unchanged(current,old,desired){if(current!==old&&current!==desired)throw recoveryError_('SETTINGS_EXTERNAL', '更新途中に手動変更されています。元の値または確認した値へ戻してから設定の更新を再開してください。');}
   const form=(plan.formTitleChanged||plan.policyChanged)?FormApp.openById(r.formId):null;
   if(plan.formTitleChanged){
     const file=DriveApp.getFileById(r.formId);unchanged(form.getTitle(),before.formTitle,plan.title);unchanged(file.getName(),before.fileName,plan.title);
@@ -1787,18 +1790,18 @@ function resumeManagedFormSettingsUnlocked_(r) {
   }
   if(plan.policyChanged){
     managedSettingsAccess_(r,plan.input.policy,{});
-    if(!form.collectsEmail())throw new Error('フォームのメール収集を有効にしてください。');
+    if(!form.collectsEmail())throw recoveryError_('EMAIL_COLLECTION', 'フォームのメール収集を有効にしてください。');
     const permissions=publishedPermissions_(r.formId),policy=plan.input.policy;
     function identity(p){return [p.type,p.role,p.domain||p.emailAddress||'',p.view].join('|');}
     const original=before.permissions.map(identity),desired=policy.domains.map(function(d){return 'domain|reader|'+d+'|published';}).concat(policy.emails.map(function(e){return 'user|reader|'+e+'|published';}));
-    if(permissions.some(function(p){return !original.includes(identity(p))&&!desired.includes(identity(p));}))throw new Error('更新途中に回答者権限が変更されています。フォーム画面で確認してください。');
+    if(permissions.some(function(p){return !original.includes(identity(p))&&!desired.includes(identity(p));}))throw recoveryError_('ACCESS_REVIEW', '更新途中に回答者権限が変更されています。フォーム画面で確認してください。');
     form.setAcceptingResponses(false);
     ensureCopiedResponderPolicy_(Object.assign({},r,{input:plan.input}));
     validateResponderAccess_(publishedPermissions_(r.formId),policy,managedSettingsAccess_(r,policy,{}),true);
   }
   if(before.material&&Object.keys(plan.materialPatch).length){
     const service=Classroom.Courses.CourseWorkMaterials,post=service.get(r.courseId,r.materialId);
-    if(!post||String(post.id)!==String(r.materialId)||!['DRAFT','PUBLISHED'].includes(post.state))throw new Error('資料の投稿状態を確認してください。');
+    if(!post||String(post.id)!==String(r.materialId)||!['DRAFT','PUBLISHED'].includes(post.state))throw recoveryError_('POST_CHECK', '資料の投稿状態を確認してください。');
     Object.keys(plan.materialPatch).forEach(function(k){unchanged(post[k]||'',before.material[k],plan.materialPatch[k]);});
     const body=Object.assign({},plan.materialPatch);
     // 空のトピックはフィールドを本文から除き、更新マスクだけで解除する。
@@ -1836,7 +1839,7 @@ function scoringOutputHeaders_() {
 }
 
 function assertNoPendingColumns_(records=getManagedRecords_()) {
-  if(records.some(r=>r.kind==='column-plan' && r.pending))throw Error('列の設定が途中です。「列の設定」で再開してください。');
+  if(records.some(r=>r.kind==='column-plan' && r.pending))throw recoveryError_('COLUMN_RESUME', '列の設定が途中です。「列の設定」で再開してください。');
 }
 
 function commonColumnHeaders_() {
@@ -1860,22 +1863,22 @@ function commonColumnHeaders_() {
 
 function saveCommonColumns_(raw,expected,request) {
   const previous=getConfig_();
-  if(expected!==getConfigRevision_(previous))throw Error('設定が変更されました。再読み込みしてください。');
+  if(expected!==getConfigRevision_(previous))throw recoveryError_('PREVIEW_STALE', '設定が変更されました。再読み込みしてください。');
   validateConfigDraft_(raw);
   const config=normalizeAppConfig_(raw),state=commonColumnState_();
   assertNoPendingColumns_(state.cache.records);
-  if(!state.targets.length && previous.formSources.length && request.create?.length)throw Error('turretで作成した回答タブがありません。手動接続の回答シートにはスプレッドシートで列を追加してください。');
-  if(request.revision!==state.revision)throw Error('回答列が変更されました。列名候補を再取得してください。');
+  if(!state.targets.length && previous.formSources.length && request.create?.length)throw recoveryError_('COLUMN_MANUAL', 'turretで作成した回答タブがありません。手動接続の回答シートにはスプレッドシートで列を追加してください。');
+  if(request.revision!==state.revision)throw recoveryError_('COLUMN_REFRESH', '回答列が変更されました。列名候補を再取得してください。');
   if(!Array.isArray(request.create)||request.create.some(h=>typeof h!=='string'||!h.trim()||h!==h.trim()||/^[=']/.test(h)))
-    throw Error('新しい列名が不正です。');
+    throw recoveryError_('COLUMN_NAME', '新しい列名が不正です。');
   const names=config.fields.map(f=>f.sourceHeader);
-  if(new Set(names).size!==names.length || new Set(request.create).size!==request.create.length)throw Error('回答シートの列名が重複しています。');
-  if(config.scoreSourceHeader && !names.includes(config.scoreSourceHeader))throw Error('採点済み判定に使う列を取り込み項目にも登録してください。');
-  if(config.fields.some(f=>f.type==='score_grade'&&!getFieldGradeScale_(f,config).length))throw Error('評価変換表を設定してください。');
+  if(new Set(names).size!==names.length || new Set(request.create).size!==request.create.length)throw recoveryError_('COLUMN_NAME', '回答シートの列名が重複しています。');
+  if(config.scoreSourceHeader && !names.includes(config.scoreSourceHeader))throw recoveryError_('FIELD_SCORE', '採点済み判定に使う列を取り込み項目にも登録してください。');
+  if(config.fields.some(f=>f.type==='score_grade'&&!getFieldGradeScale_(f,config).length))throw recoveryError_('SCALE', '評価変換表を設定してください。');
   request.create.forEach(h=>{
-    if(!names.includes(h)&&!state.outputs.includes(h))throw Error('作成候補の列を登録してください：'+h);
+    if(!names.includes(h)&&!state.outputs.includes(h))throw recoveryError_('COLUMN_REQUIRED', "作成候補の列を登録してください。");
     if([config.emailHeader,config.studentNameHeader,config.formStatusHeader,SCORING_MANAGEMENT_HEADER,sheetSchema_('en').management,'タイムスタンプ','Timestamp'].includes(h) ||
-      state.targets.some(t=>t.headers.includes(h) || (t.r.baseHeaders||[]).includes(h)))throw Error('既存列・質問列・システム列と重複しています：'+h);
+      state.targets.some(t=>t.headers.includes(h) || (t.r.baseHeaders||[]).includes(h)))throw recoveryError_('COLUMN_RESERVED', "既存列・質問列・システム列と重複しています。");
     state.known.add(h);
   });
   const order=names.filter(h=>state.known.has(h));
@@ -1890,7 +1893,7 @@ function saveCommonColumns_(raw,expected,request) {
 function resumeCommonColumns(revision) {
   return withAppLock_(function(){
     const state=commonColumnState_(),plan=state.plan;
-    if(!plan || !plan.pending || plan.revision!==revision)throw Error('列設定の記録が更新されました。状態を更新してください。');
+    if(!plan || !plan.pending || plan.revision!==revision)throw recoveryError_('PREVIEW_STALE', '列設定の記録が更新されました。状態を更新してください。');
     return finishCommonColumns_(state,plan,true);
   });
 }
@@ -1900,9 +1903,9 @@ function finishCommonColumns_(state,plan,resuming) {
   const {cache,targets}=state,{headers,pending}=plan,config=pending.config;
   const before=getConfig_(),revision=getConfigRevision_(before);
   if(pending.previous!==adminDigest_(revision) && revision!==getConfigRevision_(config))
-    throw Error('列設定の途中で管理設定が変更されました。以前の設定を確認してください。');
+    throw recoveryError_('COLUMN_REQUIRED', '列設定の途中で管理設定が変更されました。以前の設定を確認してください。');
   validateConfigDraft_(config);
-  if(utf8ByteLength_(JSON.stringify(config))>8000)throw Error('設定データが大きすぎます。取り込み項目を減らしてください。');
+  if(utf8ByteLength_(JSON.stringify(config))>8000)throw recoveryError_('CONFIG_SIZE', '設定データが大きすぎます。取り込み項目を減らしてください。');
   validateConfigSheetLayouts_(config,true);
   const ss=getAppSpreadsheet_(),schema=operationSchema_(ss);
   const send=ss.getSheetByName(schema.names.send),desired=getConfiguredSendHeaders_(config,schema);
@@ -1912,29 +1915,29 @@ function finishCommonColumns_(state,plan,resuming) {
     managedUniqueHeaders_(actual);
     if((!resuming && JSON.stringify(actual)!==JSON.stringify(getConfiguredSendHeaders_(before,schema))) ||
        actual.some(h=>!desired.includes(h)) || getConfiguredSendHeaders_(before,schema).some(h=>!actual.includes(h)))
-      throw Error('送信履歴がある列は削除・改名できません。既存の送信シートの列名を確認してください。');
+      throw recoveryError_('RETURN_HISTORY', '送信履歴がある列は削除・改名できません。既存の送信シートの列名を確認してください。');
   }
   const columns=headers.map(header=>({header,choices:[]}));
   const required=[config.emailHeader,config.studentNameHeader].concat(config.fields.map(f=>f.sourceHeader));
   if(cache.records.filter(r=>r.kind==='form'&&r.responseSheetId!=null).length!==targets.length)
-    throw Error('準備または投稿確認が途中の回答タブがあります。「フォームを準備」「資料を投稿」で状態を確認してください。');
+    throw recoveryError_('FORM_GATE', '準備または投稿確認が途中の回答タブがあります。「フォームを準備」「資料を投稿」で状態を確認してください。');
   const ids=new Set();
   const identity=targets.map(t=>{
     const {r,sheet}=t;
-    if(r.columnSetup || r.formUpdate || r.settingsUpdate)throw Error(r.sheetName+' の更新を再開してください。');
-    if(ids.has(sheet.getSheetId()))throw Error('回答タブが重複しています。');
+    if(r.columnSetup || r.formUpdate || r.settingsUpdate)throw recoveryError_('UPDATE_GATE', "更新を再開してください。");
+    if(ids.has(sheet.getSheetId()))throw recoveryError_('TAB_NAME', '回答タブが重複しています。');
     ids.add(sheet.getSheetId());
-    if(r.input.statusHeader!==config.formStatusHeader)throw Error('送信状態列が設定と一致しません。');
+    if(r.input.statusHeader!==config.formStatusHeader)throw recoveryError_('RETURN_HEADER', '送信状態列が設定と一致しません。');
     validateResponseColumns_(r,columns,t.headers);
     const fixed=t.headers.filter(h=>!headers.includes(h)&&!isManagementHeader_(h)&&h!==config.formStatusHeader);
     const missing=required.filter(h=>h&&!fixed.includes(h)&&!headers.includes(h));
-    if(missing.length)throw Error(r.sheetName+' の列がありません：'+missing.join('、')+'。既存の質問を選ぶか「新規作成」で追加してください。');
-    if((r.baseHeaders||[]).some(h=>!fixed.includes(h)))throw Error(r.sheetName+' の質問列が変更されました。');
+    if(missing.length)throw recoveryError_('COLUMN_REQUIRED', "見つからない質問列があります。既存の質問を選ぶか「新規作成」で追加してください。");
+    if((r.baseHeaders||[]).some(h=>!fixed.includes(h)))throw recoveryError_('COLUMN_REFRESH', "質問列が変更されました。");
     t.order=fixed.concat(headers,t.headers[managementIndex_(t.headers)]||schema.management,config.formStatusHeader);
     const existing=managedCustomColumns_(r.input);
     t.columns=columns.map(c=>existing.find(old=>old.header===c.header)||c);
     if(JSON.stringify({...r,input:{...r.input,additionalColumns:t.columns}}).length>40000)
-      throw Error(r.sheetName+' の管理情報が大きすぎます。追加列を減らしてください。');
+      throw recoveryError_('RECORD_SIZE', "管理情報が大きすぎます。追加列を減らしてください。");
     t.move=JSON.stringify(t.headers)!==JSON.stringify(t.order);
     if(t.move){
       responseColumnsContext_(r);
@@ -1943,7 +1946,7 @@ function finishCommonColumns_(state,plan,resuming) {
     return [r.id,r.formId,sheet.getSheetId(),fixed];
   });
   const signature=adminDigest_(identity);
-  if(resuming && pending.signature!==signature)throw Error('対象フォームまたは質問列が変更されました。元の構成を確認してください。');
+  if(resuming && pending.signature!==signature)throw recoveryError_('COLUMN_REQUIRED', '対象フォームまたは質問列が変更されました。元の構成を確認してください。');
   pending.signature=signature;
   const sendChange=hasHistory&&!hasMatchingHeaders_(send,desired);
   if(!resuming && !sendChange && !targets.some(t=>t.move) &&
@@ -1952,7 +1955,7 @@ function finishCommonColumns_(state,plan,resuming) {
   try {
     targets.forEach(t=>{
       if(t.move){
-        if(JSON.stringify(managedSheetHeaders_(t.sheet))!==JSON.stringify(t.headers))throw Error('保存中に回答列が変更されました。');
+        if(JSON.stringify(managedSheetHeaders_(t.sheet))!==JSON.stringify(t.headers))throw recoveryError_('COLUMN_REQUIRED', '保存中に回答列が変更されました。');
         const management=scoringManagementColumn_(t.sheet,true,config.formStatusHeader,[]);
         scoringRememberLayout_(t.sheet,management.column,managedSheetHeaders_(t.sheet));
         alignColumnOrder_(t.sheet,t.order);
@@ -1968,7 +1971,7 @@ function finishCommonColumns_(state,plan,resuming) {
     saveManagedRecord_(plan,cache);
     return result;
   } catch(error){
-    throw Error('列の設定が途中です。「列の設定を再開」で続けてください。'+String(error.message||error));
+    throw recoveryError_('COLUMN_RESUME', "列の設定が途中で中断しました。失敗した箇所を確認し、「列の設定を再開」で続けてください。");
   }
 }
 
@@ -1990,8 +1993,8 @@ function previewResponseColumns(raw, expectedRevision) {
 }
 
 function responseColumnsContext_(record) {
-  if (record.settingsUpdate) throw new Error('設定の更新を再開して完了してください。');
-  if (record.formUpdate) throw new Error('フォーム更新を完了してから列を設定してください。');
+  if (record.settingsUpdate) throw recoveryError_('SETTINGS_RESUME', '設定の更新を再開して完了してください。');
+  if (record.formUpdate) throw recoveryError_('FORM_RESUME', 'フォーム更新を完了してから列を設定してください。');
   return managedUpdateContext_(record);
 }
 
@@ -1999,17 +2002,17 @@ function validateResponseColumns_(record, columns, headers) {
   managedUniqueHeaders_(headers);
   managementIndex_(headers);
   const reserved=[record.input.emailHeader,record.input.nameHeader,record.input.statusHeader,SCORING_MANAGEMENT_HEADER,sheetSchema_('en').management,'タイムスタンプ','Timestamp'];
-  if (reserved.slice(0,3).some(function(h){return !headers.includes(h);})) throw new Error('名前・送信状態などの必要な列を確認してください。');
+  if (reserved.slice(0,3).some(function(h){return !headers.includes(h);})) throw recoveryError_('COLUMN_REQUIRED', '名前・送信状態などの必要な列を確認してください。');
   resolveColumns_(operationSchema_(),headers,{emailHeader:reserved[0],studentNameHeader:reserved[1],formStatusHeader:reserved[2]});
   const names=columns.map(function(c){return c.header;});
-  if (new Set(names).size!==names.length) throw new Error('追加する列名が重複しています。');
-  if (names.some(function(h){return reserved.includes(h) || (record.baseHeaders || []).includes(h);})) throw new Error('システム列やフォームの質問列は追加列に指定できません。');
+  if (new Set(names).size!==names.length) throw recoveryError_('COLUMN_NAME', '追加する列名が重複しています。');
+  if (names.some(function(h){return reserved.includes(h) || (record.baseHeaders || []).includes(h);})) throw recoveryError_('COLUMN_RESERVED', 'システム列やフォームの質問列は追加列に指定できません。');
 }
 
 function previewResponseColumnsUnlocked_(raw, expectedRevision) {
   assertNoPendingColumns_();
   const config=getConfig_();
-  if (expectedRevision!==getConfigRevision_(config)) throw new Error('設定が更新されました。状態を更新してください。');
+  if (expectedRevision!==getConfigRevision_(config)) throw recoveryError_('PREVIEW_STALE', '設定が更新されました。状態を更新してください。');
   if (!raw || !Array.isArray(raw.recordIds) || !raw.recordIds.length || raw.recordIds.length>100 || raw.recordIds.some(function(id){return typeof id!=='string' || !id;}) || new Set(raw.recordIds).size!==raw.recordIds.length) throw new Error('対象の回答タブを1〜100件選択してください。');
   const columns=normalizeManagedColumns_(raw.additionalColumns);
   if (raw.columnNamesOnly !== undefined && typeof raw.columnNamesOnly !== 'boolean') throw new Error('列名のみの設定は真偽値で指定してください。');
@@ -2017,7 +2020,7 @@ function previewResponseColumnsUnlocked_(raw, expectedRevision) {
   if (!columns.length) throw new Error('追加する列を入力してください。');
   const targets=raw.recordIds.map(function(id) {
     const r=loadManagedRecord_(id);
-    if (r.columnSetup) throw new Error('列の設定が途中です。「列の設定を再開」を実行してください。');
+    if (r.columnSetup) throw recoveryError_('COLUMN_RESUME', '列の設定が途中です。「列の設定を再開」を実行してください。');
     const sheet=responseColumnsContext_(r).sheet,headers=managedSheetHeaders_(sheet);
     validateResponseColumns_(r,columns,headers);
     managedSourceConfig_(Object.assign({},r.input,{additionalColumns:columns,inheritColumns:false}),config);
@@ -2032,7 +2035,7 @@ function previewResponseColumnsUnlocked_(raw, expectedRevision) {
 function applyResponseColumns(raw, expectedRevision, fingerprint) {
   return withAppLock_(function() {
     const p=previewResponseColumnsUnlocked_(raw,expectedRevision);
-    if (p.fingerprint!==fingerprint) throw new Error('確認後に回答列や設定が変更されました。再確認してください。');
+    if (p.fingerprint!==fingerprint) throw recoveryError_('PREVIEW_STALE', '確認後に回答列や設定が変更されました。再確認してください。');
     let completed=0;const errors=[];
     p.targets.forEach(function(target) {
       try {
@@ -2062,7 +2065,7 @@ function finishResponseColumns_(r) {
   let headers=managedSheetHeaders_(sheet);
   validateResponseColumns_(r,columns,headers);
   const original=r.columnSetup.headers;
-  if (original.some(function(h){return !headers.includes(h);}) || headers.some(function(h){return !isManagementHeader_(h) && !original.includes(h) && !columns.some(function(c){return c.header===h;});})) throw new Error('列の設定中に回答列が変更されました。見出しを確認してください。');
+  if (original.some(function(h){return !headers.includes(h);}) || headers.some(function(h){return !isManagementHeader_(h) && !original.includes(h) && !columns.some(function(c){return c.header===h;});})) throw recoveryError_('COLUMN_REQUIRED', '列の設定中に回答列が変更されました。見出しを確認してください。');
   const existing=managedCustomColumns_(r.input).filter(function(c){return !!c.header;});
   const merged=existing.map(function(c){return namesOnly ? c : columns.find(function(n){return n.header===c.header;}) || c;});
   columns.forEach(function(c){if(!merged.some(function(old){return old.header===c.header;}))merged.push(c);});
@@ -2090,7 +2093,7 @@ function finishResponseColumns_(r) {
   });
   SpreadsheetApp.flush();
   const savedHeaders=managedSheetHeaders_(sheet);
-  if (columns.some(function(c){return !savedHeaders.includes(c.header);})) throw new Error('追加列の保存結果を確認できません。列の設定を再開してください。');
+  if (columns.some(function(c){return !savedHeaders.includes(c.header);})) throw recoveryError_('COLUMN_RESUME', '追加列の保存結果を確認できません。列の設定を再開してください。');
   applyConfigDraft_(config,getConfigRevision_(getConfig_()));
   r.input=input;delete r.columnSetup;return saveManagedRecord_(r);
 }
@@ -2117,9 +2120,9 @@ function isManagedNameFormula_(formula) {
 function managedNameColumns_(record,sheet) {
   const headers=sheet.getRange(1,1,1,sheet.getLastColumn()).getDisplayValues()[0];
   [record.input.emailHeader,record.input.nameHeader].forEach(function(header){
-    if(!header || headers.filter(function(h){return h===header;}).length!==1)throw new Error('名前の自動表示に必要な列が不足または重複しています: '+header);
+    if(!header || headers.filter(function(h){return h===header;}).length!==1)throw recoveryError_('NAME_COLUMNS', "名前の自動表示に必要な列が不足または重複しています。");
   });
-  if(record.input.emailHeader===record.input.nameHeader)throw new Error('メール列と名前列は別の列を指定してください。');
+  if(record.input.emailHeader===record.input.nameHeader)throw recoveryError_('NAME_COLUMNS', 'メール列と名前列は別の列を指定してください。');
   return {email:headers.indexOf(record.input.emailHeader)+1,name:headers.indexOf(record.input.nameHeader)+1,headers:headers};
 }
 
@@ -2141,7 +2144,7 @@ function installManagedNameFormula_(record,sheet,context) {
   const rosterLabels=rosterValues[0]||[],rosterHeaders=createHeaderMap_(rosterLabels);
   sheetHeaderMap_('students',rosterLabels);
   [labels[1],labels[3],labels[5]].concat(rosterLabels.includes(labels[7])?[labels[7]]:[]).forEach(function(header){
-    if(rosterLabels.filter(function(h){return h===header;}).length!==1)throw new Error('生徒一覧の列が不足または重複しています: '+header);
+    if(rosterLabels.filter(function(h){return h===header;}).length!==1)throw recoveryError_('ROSTER_HEADERS', "生徒一覧の列が不足または重複しています。");
   });
   const length=Math.max(1,sheet.getLastRow()-1),range=sheet.getRange(2,columns.name,length,1);
   const formulas=range.getFormulas(),values=range.getDisplayValues(),emails=sheet.getRange(2,columns.email,length,1).getDisplayValues();
@@ -2164,7 +2167,7 @@ function installManagedNameFormula_(record,sheet,context) {
     if(isManagedNameFormula_(formula) || spillRows.has(i))continue;
     if(formula || name && name!==expected)conflicts.push(i+2);
   }
-  if(conflicts.length)throw new Error('名前列の'+conflicts.slice(0,10).join('・')+'行に、独自の数式または名簿と異なる名前があります。既存の内容は変更していません。必要な名前を生徒一覧へ反映し、独自数式は別の場所へ保管してから再実行してください。');
+  if(conflicts.length)throw recoveryError_('NAME_CONTENT', '名前列の'+conflicts.slice(0,10).join('・')+'行に、独自の数式または名簿と異なる名前があります。既存の内容は変更していません。必要な名前を生徒一覧へ反映し、独自数式は別の場所へ保管してから再実行してください。');
   const before=values.map(function(row,i){return [formulas[i][0]||(spillRows.has(i)?'':managedLiteral_(row[0]))];});
   const next=Array.from({length:length},function(_,i){return [i===0?formula:''];});
   let writeError;
@@ -2173,16 +2176,16 @@ function installManagedNameFormula_(record,sheet,context) {
   const saved=range.getFormulas()[0][0];
   if(saved===formula && managedNameFormulaReady_(record,sheet))return result;
   if(saved===formula) {
-    try{range.setValues(before);SpreadsheetApp.flush();}catch(error){throw new Error('名前の自動表示の設定と復旧を確認できません。回答タブの名前列を確認してください。');}
+    try{range.setValues(before);SpreadsheetApp.flush();}catch(error){throw recoveryError_('NAME_RESTORE', '名前の自動表示の設定と復旧を確認できません。回答タブの名前列を確認してください。');}
   }
-  throw writeError || new Error('名前の自動表示を設定できませんでした。名前列の数式・テーブル設定を確認してください。');
+  throw writeError || recoveryError_('NAME_FORMULA', '名前の自動表示を設定できませんでした。名前列の数式・テーブル設定を確認してください。');
 }
 
 /** 既存の呼び出し口も、名前の直接入力ではなく数式の設定・修復を行う。 */
 function refreshManagedNames(id, revision) {
   return withAppLock_(function(){
     const r=loadManagedRecord_(id,revision);
-    if(r.formUpdate || r.settingsUpdate || r.columnSetup)throw new Error('フォーム・列・設定の更新を完了してから名前の自動表示を設定してください。');
+    if(r.formUpdate || r.settingsUpdate || r.columnSetup)throw recoveryError_('UPDATE_GATE', 'フォーム・列・設定の更新を完了してから名前の自動表示を設定してください。');
     const result=installManagedNameFormula_(r,managedAnswerSheet_(r));
     if(r.nameFormulaVersion!==1){r.nameFormulaVersion=1;saveManagedRecord_(r);}
     return result;
@@ -2204,17 +2207,17 @@ function managedItemQuestions_(item) {
 
 function captureManagedFormSync_(record, items, headers) {
   const source = record.templateItems, itemMap = {}, questionMap = {}, columns = {};
-  if (source.length !== items.length) throw new Error('複製中にひな形が変更されました。質問の対応を確認してください。');
+  if (source.length !== items.length) throw recoveryError_('QUESTION_LINK', '複製中にひな形が変更されました。質問の対応を確認してください。');
   source.forEach(function(item,index) {
     const target = items[index];
-    if (item.title !== target.title || managedItemKind_(item) !== managedItemKind_(target)) throw new Error('複製した質問の対応を確認できません。');
+    if (item.title !== target.title || managedItemKind_(item) !== managedItemKind_(target)) throw recoveryError_('QUESTION_LINK', '複製した質問の対応を確認できません。');
     itemMap[item.itemId] = target.itemId;
     const questions = managedItemQuestions_(item), copies = managedItemQuestions_(target);
-    if (questions.length !== copies.length) throw new Error('複製した質問の対応を確認できません。');
+    if (questions.length !== copies.length) throw recoveryError_('QUESTION_LINK', '複製した質問の対応を確認できません。');
     questions.forEach(function(q,i) {questionMap[q.questionId] = copies[i].questionId;});
   });
   managedQuestionColumns_(items).forEach(function(q) {
-    if (!headers.includes(q.header)) throw new Error('回答列の反映待ちです。「準備を続ける」で再確認してください: ' + q.header);
+    if (!headers.includes(q.header)) throw recoveryError_('PREP_WAIT', "回答列の反映待ちです。「準備を続ける」で再確認してください。");
     columns[q.id] = q.header;
   });
   const first = Math.min.apply(null,Object.values(columns).map(function(h) {return headers.indexOf(h);}).concat([record.baseColumnCount || headers.length]));
@@ -2234,7 +2237,7 @@ function managedQuestionColumns_(items) {
 function managedItemKind_(item) {
   if (item.native) return item.native.type;
   const kind = ['questionItem','questionGroupItem','pageBreakItem','textItem','imageItem','videoItem'].find(function(k) {return item[k] != null;});
-  if (!kind) throw new Error('未対応のフォーム項目です。');
+  if (!kind) throw recoveryError_('QUESTION_MANUAL', '未対応のフォーム項目です。');
   const q = item.questionItem && item.questionItem.question;
   return kind + (q ? ':' + Object.keys(q).filter(function(k) {return /Question$/.test(k);}).sort().join(',') : '');
 }
@@ -2279,7 +2282,7 @@ function managedItemChanged_(before, after) {
 
 function managedUniqueHeaders_(headers) {
   if (headers.some(function(h) {return !String(h || '').trim();}) || new Set(headers).size !== headers.length) {
-    throw new Error('回答列の見出しが空欄または重複しています。列名を確認してください。');
+    throw recoveryError_('COLUMN_NAME', '回答列の見出しが空欄または重複しています。列名を確認してください。');
   }
 }
 
@@ -2291,31 +2294,31 @@ function buildManagedFormUpdate_(record, template, target, headers, language='ja
   const oldColumnMap = {};
   oldColumns.forEach(function(q) {
     const header = previous.columns && previous.columns[q.id] || q.header;
-    if (!headers.includes(header)) throw new Error('既存の回答列を確認できません: ' + header);
+    if (!headers.includes(header)) throw recoveryError_('COLUMN_REQUIRED', "既存の回答列を確認できません。");
     oldColumnMap[q.id] = header;
   });
   const management = [record.input.nameHeader].concat(managedCustomColumns_(record.input).map(function(c) {return c.header;}), managementIndex_(headers)>=0?[headers[managementIndex_(headers)],record.input.statusHeader]:[record.input.statusHeader]);
   management.concat(record.input.emailHeader).forEach(function(h) {
-    if (!headers.includes(h)) throw new Error('管理用の回答列がありません: ' + h);
+    if (!headers.includes(h)) throw recoveryError_('COLUMN_REQUIRED', "管理用の回答列がありません。");
   });
   const items = sourceItems.map(function(source) {
-    if (!source.itemId) throw new Error('ひな形の質問IDを取得できません。');
-    if (source.native && (!NATIVE_FORM_TYPES_[source.native.type] || source.native.type === 'VIDEO') || managedItemQuestions_(source).some(function(q) {return q.fileUploadQuestion;})) throw new Error('未対応の質問種類があります。動画・ファイルアップロードなどを含むフォームはフォーム画面で編集してください。');
+    if (!source.itemId) throw recoveryError_('QUESTION_LINK', 'ひな形の質問IDを取得できません。');
+    if (source.native && (!NATIVE_FORM_TYPES_[source.native.type] || source.native.type === 'VIDEO') || managedItemQuestions_(source).some(function(q) {return q.fileUploadQuestion;})) throw recoveryError_('QUESTION_MANUAL', '未対応の質問種類があります。動画・ファイルアップロードなどを含むフォームはフォーム画面で編集してください。');
     const mappedId = record.formSync ? previous.itemMap && previous.itemMap[source.itemId] : source.itemId;
     let old = oldItems.find(function(i) {return i.itemId === mappedId;});
     // 旧コピーには ID の記録がない。タイトルと種類から一意に特定できる場合だけ引き継ぐ。
     if (!old && !record.formSync) {
       const matches = oldItems.filter(function(i) {return !used.has(i.itemId) && i.title === source.title && managedItemKind_(i) === managedItemKind_(source);});
-      if (matches.length > 1) throw new Error('ひな形と配付先の質問の対応が重複しています。');
+      if (matches.length > 1) throw recoveryError_('QUESTION_LINK', 'ひな形と配付先の質問の対応が重複しています。');
       old = matches[0];
     }
-    if (old && used.has(old.itemId)) throw new Error('質問の対応が重複しています。');
-    if (old && managedItemKind_(old) !== managedItemKind_(source)) throw new Error('質問の種類を変更する場合は、ひな形で別の質問として追加してください: ' + source.title);
-    if (source.native && source.native.type === 'IMAGE' && (!old || old.native.imageHash !== source.native.imageHash)) throw new Error('画像の追加・差し替えは自動更新の対象外です。各フォームの画面で設定してください。初回複製では画像も引き継ぎます。');
+    if (old && used.has(old.itemId)) throw recoveryError_('QUESTION_LINK', '質問の対応が重複しています。');
+    if (old && managedItemKind_(old) !== managedItemKind_(source)) throw recoveryError_('QUESTION_TYPE', "質問の種類を変更する場合は、ひな形で別の質問として追加してください。");
+    if (source.native && source.native.type === 'IMAGE' && (!old || old.native.imageHash !== source.native.imageHash)) throw recoveryError_('QUESTION_MANUAL', '画像の追加・差し替えは自動更新の対象外です。各フォームの画面で設定してください。初回複製では画像も引き継ぎます。');
     const item = JSON.parse(JSON.stringify(source));
     // 作成時に指定した ID により、一括処理の応答を失っても安全に照合できる。
     item.itemId = old ? old.itemId : source.native ? 'new:' + source.itemId : source.itemId;
-    if (!old && oldItems.some(function(i) {return i.itemId === item.itemId;})) throw new Error('追加する質問のIDが配付先と衝突しています。');
+    if (!old && oldItems.some(function(i) {return i.itemId === item.itemId;})) throw recoveryError_('QUESTION_LINK', '追加する質問のIDが配付先と衝突しています。');
     itemMap[source.itemId] = item.itemId;
     if (old) used.add(old.itemId);
     const oldQuestions = old ? managedItemQuestions_(old) : [];
@@ -2327,7 +2330,7 @@ function buildManagedFormUpdate_(record, template, target, headers, language='ja
       if (!prior && !record.formSync && oldQuestions.length === 1) prior = oldQuestions[0];
       if (!prior && !record.formSync && q.rowQuestion) prior = oldQuestions.find(function(p) {return p.rowQuestion && p.rowQuestion.title === q.rowQuestion.title;});
       q.questionId = prior ? prior.questionId : sourceId;
-      if (!prior && oldColumns.some(function(c) {return c.id === q.questionId;})) throw new Error('追加する質問のIDが配付先と衝突しています。');
+      if (!prior && oldColumns.some(function(c) {return c.id === q.questionId;})) throw recoveryError_('QUESTION_LINK', '追加する質問のIDが配付先と衝突しています。');
       questionMap[sourceId] = q.questionId;
     });
     if (!old) changes.push(text_(language,'setting.formUpdate.added') + (item.title || text_(language,'setting.formUpdate.intro')));
@@ -2338,25 +2341,25 @@ function buildManagedFormUpdate_(record, template, target, headers, language='ja
   items.forEach(function(item) {
     if (item.native) {
       (item.native.choices || []).concat(item.native.navigation ? [item.native.navigation] : []).forEach(function(option) {
-        if (option.goToSectionId) {if (!itemMap[option.goToSectionId]) throw new Error('分岐先のセクションがありません。');option.goToSectionId = itemMap[option.goToSectionId];}
+        if (option.goToSectionId) {if (!itemMap[option.goToSectionId]) throw recoveryError_('QUESTION_BRANCH', '分岐先のセクションがありません。');option.goToSectionId = itemMap[option.goToSectionId];}
       });
     }
     managedItemQuestions_(item).forEach(function(q) {
       ((q.choiceQuestion || {}).options || []).forEach(function(option) {
         if (option.goToSectionId) {
-          if (!itemMap[option.goToSectionId]) throw new Error('分岐先のセクションがありません。');
+          if (!itemMap[option.goToSectionId]) throw recoveryError_('QUESTION_BRANCH', '分岐先のセクションがありません。');
           option.goToSectionId = itemMap[option.goToSectionId];
         }
       });
     });
   });
   const desiredColumns = managedQuestionColumns_(items), columns = {}, restoreHeaders = [];
-  if (new Set(items.map(function(i) {return i.itemId;})).size !== items.length || new Set(desiredColumns.map(function(q) {return q.id;})).size !== desiredColumns.length) throw new Error('質問IDが重複しています。');
+  if (new Set(items.map(function(i) {return i.itemId;})).size !== items.length || new Set(desiredColumns.map(function(q) {return q.id;})).size !== desiredColumns.length) throw recoveryError_('QUESTION_LINK', '質問IDが重複しています。');
   managedUniqueHeaders_(desiredColumns.map(function(q) {return q.header;}));
   desiredColumns.forEach(function(q) {
     const stable = oldColumnMap[q.id] || q.header;
     if (isManagementHeader_(q.header) || management.includes(q.header) || q.header === record.input.emailHeader || (headers.includes(q.header) && q.header !== oldColumnMap[q.id])) {
-      throw new Error('質問名が既存の回答列・管理列と衝突しています: ' + q.header);
+      throw recoveryError_('COLUMN_NAME', "質問名が既存の回答列・管理列と衝突しています。");
     }
     columns[q.id] = stable;
     if (q.header !== stable) restoreHeaders.push({from:q.header,to:stable});
@@ -2409,8 +2412,8 @@ function arrangeManagedFormColumns_(sheet, plan) {
   // 最初の変更前に列配置全体を検証する。Sheets 側の作成は Forms 側より遅れる場合がある。
   const projected = headers.map(function(h) {const rename = plan.restoreHeaders.find(function(r) {return r.from === h;});return rename ? rename.to : h;});
   managedUniqueHeaders_(projected);
-  if (plan.order.some(function(h) {return !projected.includes(h);})) throw new Error('回答列の反映待ちです。「更新を再開」で再確認してください。');
-  if (projected.some(function(h) {return !plan.order.includes(h) && !plan.archivedHeaders.includes(h);})) throw new Error('更新中に回答列が変更されました。列名を確認してください。');
+  if (plan.order.some(function(h) {return !projected.includes(h);})) throw recoveryError_('FORM_RESUME', '回答列の反映待ちです。「更新を再開」で再確認してください。');
+  if (projected.some(function(h) {return !plan.order.includes(h) && !plan.archivedHeaders.includes(h);})) throw recoveryError_('FORM_EXTERNAL', '更新中に回答列が変更されました。列名を確認してください。');
   plan.restoreHeaders.forEach(function(r) {
     const index = headers.indexOf(r.from);
     if (index >= 0) {sheet.getRange(1,index+1).setValue(managedLiteral_(r.to));headers[index]=r.to;}
@@ -2431,29 +2434,29 @@ function arrangeManagedFormColumns_(sheet, plan) {
   headers = managedSheetHeaders_(sheet);
   order.forEach(function(header,index) {
     const current = headers.indexOf(header);
-    if (current < 0) throw new Error('並べ替え対象の回答列がありません: ' + header);
+    if (current < 0) throw recoveryError_('FORM_EXTERNAL', "並べ替え対象の回答列がありません。");
     if (current !== index) {
       sheet.moveColumns(sheet.getRange(1,current+1, sheet.getMaxRows(),1),index+1);
       headers.splice(index,0,headers.splice(current,1)[0]);
     }
   });
   SpreadsheetApp.flush();
-  if (JSON.stringify(managedSheetHeaders_(sheet)) !== JSON.stringify(order)) throw new Error('回答列の並べ替え結果を確認できません。「更新を再開」で再確認してください。');
+  if (JSON.stringify(managedSheetHeaders_(sheet)) !== JSON.stringify(order)) throw recoveryError_('FORM_RESUME', '回答列の並べ替え結果を確認できません。「更新を再開」で再確認してください。');
   return {deleted:deleted,retained:retained};
 }
 
 function assertNoManagedFormUpdate_(selection) {
   const records=getManagedRecords_(undefined,selection);
   assertNoPendingColumns_(records);
-  if (records.some(function(r) {return r.kind==='form' && r.columnSetup;})) throw new Error('回答列の設定が途中です。「列の設定」の「列の設定を再開」を完了してから処理してください。');
-  if (records.some(function(r) {return r.kind === 'form' && r.formUpdate;})) throw new Error('フォームの更新が途中です。「資料を投稿」の「更新を再開」を完了してから処理してください。');
+  if (records.some(function(r) {return r.kind==='form' && r.columnSetup;})) throw recoveryError_('COLUMN_RESUME', '回答列の設定が途中です。「列の設定」の「列の設定を再開」を完了してから処理してください。');
+  if (records.some(function(r) {return r.kind === 'form' && r.formUpdate;})) throw recoveryError_('FORM_RESUME', 'フォームの更新が途中です。「資料を投稿」の「更新を再開」を完了してから処理してください。');
   return records;
 }
 
 function managedUpdateContext_(record) {
-  if (record.kind !== 'form' || !['registered','published','scheduled','draft','deleted'].includes(record.stage)) throw new Error('フォームの準備・投稿結果の確認を完了してください。');
+  if (record.kind !== 'form' || !['registered','published','scheduled','draft','deleted'].includes(record.stage)) throw recoveryError_('FORM_GATE', 'フォームの準備・投稿結果の確認を完了してください。');
   const form = FormApp.openById(record.formId), sheet = managedAnswerSheet_(record);
-  if (!sheet || form.getDestinationId() !== getAppSpreadsheet_().getId() || !sheet.getFormUrl() || FormApp.openByUrl(sheet.getFormUrl()).getId() !== record.formId) throw new Error('フォームと回答先の対応が変更されています。');
+  if (!sheet || form.getDestinationId() !== getAppSpreadsheet_().getId() || !sheet.getFormUrl() || FormApp.openByUrl(sheet.getFormUrl()).getId() !== record.formId) throw recoveryError_('TAB_ID', 'フォームと回答先の対応が変更されています。');
   return {form:form,sheet:sheet};
 }
 
@@ -2463,16 +2466,16 @@ function previewManagedFormUpdate(id,displayLanguage) {
 
 function previewManagedFormUpdateUnlocked_(id,language='ja') {
   const r = loadManagedRecord_(id);
-  if (r.settingsUpdate) throw new Error('設定の更新を再開して完了してください。');
+  if (r.settingsUpdate) throw recoveryError_('SETTINGS_RESUME', '設定の更新を再開して完了してください。');
   assertNoPendingColumns_();
-  if (r.columnSetup) throw new Error('回答列の設定を再開し、完了してからフォームを更新してください。');
-  if (r.formUpdate) throw new Error('フォームの更新が途中です。「更新を再開」を実行してください。');
+  if (r.columnSetup) throw recoveryError_('COLUMN_RESUME', '回答列の設定を再開し、完了してからフォームを更新してください。');
+  if (r.formUpdate) throw recoveryError_('FORM_RESUME', 'フォームの更新が途中です。「更新を再開」を実行してください。');
   const context = managedUpdateContext_(r), target = managedUpdateMetadata_(r.formId), template = managedUpdateMetadata_(r.input.templateId);
-  if (!target.revisionId || !template.revisionId) throw new Error('フォームの更新版を確認できません。');
-  if (!target.settings || !target.settings.collectsEmail) throw new Error('配付済みフォームのメール収集を有効にしてください。');
-  if (!!(target.settings.quizSettings || {}).isQuiz !== !!((template.settings || {}).quizSettings || {}).isQuiz) throw new Error('ひな形と配付先のテスト設定が異なります。採点履歴を保護するため更新を停止しました。');
-  if ((target.settings.quizSettings || {}).isQuiz) throw new Error('テスト形式のフォームは正解・採点設定を完全に取得できないため、自動更新の対象外です。複製・配付は利用できます。');
-  if (target.items.some(function(i) {return i.native && (!NATIVE_FORM_TYPES_[i.native.type] || i.native.type === 'VIDEO');})) throw new Error('配付先に未対応の質問種類があります。動画・ファイルアップロードなどを含むフォームはフォーム画面で編集してください。');
+  if (!target.revisionId || !template.revisionId) throw recoveryError_('FORM_PLAN', 'フォームの更新版を確認できません。');
+  if (!target.settings || !target.settings.collectsEmail) throw recoveryError_('EMAIL_COLLECTION', '配付済みフォームのメール収集を有効にしてください。');
+  if (!!(target.settings.quizSettings || {}).isQuiz !== !!((template.settings || {}).quizSettings || {}).isQuiz) throw recoveryError_('QUIZ_MODE', 'ひな形と配付先のテスト設定が異なります。採点履歴を保護するため更新を停止しました。');
+  if ((target.settings.quizSettings || {}).isQuiz) throw recoveryError_('QUIZ_MODE', 'テスト形式のフォームは正解・採点設定を完全に取得できないため、自動更新の対象外です。複製・配付は利用できます。');
+  if (target.items.some(function(i) {return i.native && (!NATIVE_FORM_TYPES_[i.native.type] || i.native.type === 'VIDEO');})) throw recoveryError_('QUESTION_MANUAL', '配付先に未対応の質問種類があります。動画・ファイルアップロードなどを含むフォームはフォーム画面で編集してください。');
   const headers = managedSheetHeaders_(context.sheet), plan = buildManagedFormUpdate_(r,template,target,headers,language);
   const archived = plan.archivedHeaders.filter(function(h) {return headers.includes(h);}).map(function(h) {return {header:h,hasData:managedColumnHasData_(context.sheet,headers.indexOf(h)+1)};});
   const accepting = context.form.isAcceptingResponses();
@@ -2506,7 +2509,7 @@ function nativeNextChange_(plan, current) {
   if (added) return {kind:'create',id:added.itemId,type:added.native.type};
   for (const desired of plan.items) {
     const item = current.items.find(function(i) {return i.itemId === desired.itemId;});
-    if (!item) throw new Error('更新対象の質問がなくなりました。フォームの外部変更を確認してください。');
+    if (!item) throw recoveryError_('FORM_EXTERNAL', '更新対象の質問がなくなりました。フォームの外部変更を確認してください。');
     for (const key of ['title','description']) if (!equal(item[key],desired[key])) return {kind:'field',id:item.itemId,key:key,value:desired[key]};
     for (const key of Object.keys(desired.native).filter(function(k) {return k !== 'type';})) {
       if (!equal(item.native[key],desired.native[key])) return {kind:'field',id:item.itemId,key:key,value:desired.native[key]};
@@ -2539,10 +2542,10 @@ function nativeApplyChange_(record, form, operation) {
   if (key === 'imageHash') {
     const sourceId = Object.keys(record.formUpdate.plan.sync.itemMap).find(function(id) {return record.formUpdate.plan.sync.itemMap[id] === operation.id;});
     const source = FormApp.openById(record.input.templateId).getItemById(Number(sourceId)).asImageItem(), blob = source.getImage();
-    if (adminDigest_(blob.getBytes()) !== value) throw new Error('ひな形の画像が変更されました。元の画像に戻してから再開してください。');
+    if (adminDigest_(blob.getBytes()) !== value) throw recoveryError_('QUESTION_IMAGE', 'ひな形の画像が変更されました。元の画像に戻してから再開してください。');
     item.setImage(blob);return;
   }
-  throw new Error('未対応の更新項目です: ' + key);
+  throw recoveryError_('QUESTION_MANUAL', "未対応の更新項目です。");
 }
 
 function nativeAssignCreatedId_(plan, temporaryId, actualId) {
@@ -2559,13 +2562,13 @@ function nativeAssignCreatedId_(plan, temporaryId, actualId) {
 /** FormApp の更新操作は記録を残して1件ずつ行い、応答を失った場合は再試行前に結果を照合する。 */
 function applyNativeFormUpdate_(record, form) {
   const update = record.formUpdate, plan = update.plan, started = Date.now();
-  if (!update.checkpoint) throw new Error('旧方式の更新が途中です。保存済みの更新計画を確認してください。');
+  if (!update.checkpoint) throw recoveryError_('FORM_PLAN', '旧方式の更新が途中です。保存済みの更新計画を確認してください。');
   for (let count=0;count<150;count++) {
     if (Date.now() - started > 200000) break;
     let current = formMetadata_(record.formId), operation = update.pending;
     const before = update.checkpoint, unchanged = nativeFormDigest_(current) === nativeFormDigest_(before);
     if (!operation) {
-      if (!unchanged) throw new Error('フォームが更新計画と一致しません。外部での変更を確認してください。');
+      if (!unchanged) throw recoveryError_('FORM_EXTERNAL', 'フォームが更新計画と一致しません。外部での変更を確認してください。');
       operation = nativeNextChange_(plan,current);
       if (!operation) {update.after = managedFormContentDigest_(current);return;}
       update.pending = operation;saveManagedRecord_(record);
@@ -2575,21 +2578,21 @@ function applyNativeFormUpdate_(record, form) {
       const extra = current.items.filter(function(i) {return !before.items.some(function(b) {return b.itemId === i.itemId;});});
       const without = JSON.parse(JSON.stringify(current));without.items = without.items.filter(function(i) {return !extra.some(function(e) {return e.itemId === i.itemId;});});
       if (extra.length !== 1 || extra[0].native.type !== operation.type || extra[0].title || extra[0].description || current.items[current.items.length-1].itemId !== extra[0].itemId || nativeFormDigest_(without) !== nativeFormDigest_(before)) {
-        throw new Error('追加した質問の結果を一意に確認できません。フォームの外部変更を確認してください。');
+        throw recoveryError_('FORM_EXTERNAL', '追加した質問の結果を一意に確認できません。フォームの外部変更を確認してください。');
       }
       nativeAssignCreatedId_(plan,operation.id,extra[0].itemId);
     } else if (nativeFormDigest_(current) !== nativeFormDigest_(nativeExpectedChange_(before,operation))) {
-      throw new Error('フォームの更新結果が計画と一致しません。外部での変更を確認してください。');
+      throw recoveryError_('FORM_EXTERNAL', 'フォームの更新結果が計画と一致しません。外部での変更を確認してください。');
     }
     update.checkpoint = current;delete update.pending;saveManagedRecord_(record);
   }
-  throw new Error('更新を分割して保存しました。「更新を再開」で続きを反映してください。');
+  throw recoveryError_('FORM_CHUNK', '更新を分割して保存しました。「更新を再開」で続きを反映してください。');
 }
 
 function runManagedFormUpdate(id, fingerprint) {
   return withAppLock_(function() {
     const p = previewManagedFormUpdateUnlocked_(id);
-    if (p.preview.fingerprint !== fingerprint) throw new Error('確認後にフォーム・回答列が更新されました。変更内容を再確認してください。');
+    if (p.preview.fingerprint !== fingerprint) throw recoveryError_('PREVIEW_STALE', '確認後にフォーム・回答列が更新されました。変更内容を再確認してください。');
     const r = p.record;
     delete p.plan.requests;
     r.formUpdate = {phase:'apply',plan:p.plan,accepting:p.accepting,
@@ -2614,10 +2617,10 @@ function resumeManagedFormUpdateUnlocked_(r) {
     if (update.phase === 'apply') {
       applyNativeFormUpdate_(r,context.form);
       current = managedUpdateMetadata_(r.formId);digest = managedFormContentDigest_(current);
-      if (digest !== update.after) throw new Error('フォームの更新結果を確認できません。「更新を再開」で照合してください。');
+      if (digest !== update.after) throw recoveryError_('FORM_RESUME', 'フォームの更新結果を確認できません。「更新を再開」で照合してください。');
       update.phase = 'columns';saveManagedRecord_(r);
     }
-    if (digest !== update.after || !update.checkpoint || nativeFormDigest_(current) !== nativeFormDigest_(update.checkpoint)) throw new Error('フォームが更新計画と一致しません。外部での変更を確認してください。');
+    if (digest !== update.after || !update.checkpoint || nativeFormDigest_(current) !== nativeFormDigest_(update.checkpoint)) throw recoveryError_('FORM_EXTERNAL', 'フォームが更新計画と一致しません。外部での変更を確認してください。');
     if (update.phase === 'columns') {
       const result = arrangeManagedFormColumns_(context.sheet,update.plan);
       r.formSync = update.plan.sync;
@@ -2633,7 +2636,7 @@ function resumeManagedFormUpdateUnlocked_(r) {
   } catch (error) {
     // エラーや状態の書き込みに失敗しても、保存済みの処理は再開できる。
     const saved = loadManagedRecord_(r.id);
-    saved.lastError = String(error.message || error).slice(0,500);
+    saved.lastError = recoveryCode_(error)||'FORM_VERIFY';
     try {saveManagedRecord_(saved);} catch (ignored) { /* 元の処理記録を正とする。 */ }
     throw error;
   }
@@ -2651,13 +2654,13 @@ function managedCanonicalSnapshot_(value) {
 function managedFutureTime_(value) {
   const text=typeof value==='string'?value:'';
   const parts=text.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/);
-  if(!parts)throw new Error('日時はタイムゾーンを含む正しい形式で指定してください。');
+  if(!parts)throw recoveryError_('TIME_FORMAT', '日時はタイムゾーンを含む正しい形式で指定してください。');
   const year=Number(parts[1]),month=Number(parts[2]),day=Number(parts[3]),zone=parts[7];
   if(year<2000||month<1||month>12||day<1||day>new Date(Date.UTC(year,month,0)).getUTCDate()||Number(parts[4])>23||Number(parts[5])>59||Number(parts[6])>59||
-    (zone!=='Z'&&(Number(zone.slice(1,3))>23||Number(zone.slice(4))>59)))throw new Error('日時が不正です。');
+    (zone!=='Z'&&(Number(zone.slice(1,3))>23||Number(zone.slice(4))>59)))throw recoveryError_('TIME_FORMAT', '日時が不正です。');
   const time=Date.parse(text);
-  if(!isFinite(time))throw new Error('日時が不正です。');
-  if(time<=Date.now())throw new Error('未来の日時を指定してください。');
+  if(!isFinite(time))throw recoveryError_('TIME_FORMAT', '日時が不正です。');
+  if(time<=Date.now())throw recoveryError_('TIME_FUTURE', '未来の日時を指定してください。');
   return new Date(time).toISOString();
 }
 
@@ -2667,8 +2670,8 @@ function managedCloseIsDue_(record) { return !!record.closesAt && Date.parse(rec
 function validateIntakeWindow_(settings) {
   if(!settings.closesAt)return;
   const end=Date.parse(settings.closesAt);
-  if(settings.scheduledTime&&end<=Date.parse(settings.scheduledTime))throw new Error('受付終了日時は資料の公開予定より後にしてください。');
-  if(settings.opensAt&&end<=Date.parse(settings.opensAt))throw new Error('受付終了日時は受付開始より後にしてください。');
+  if(settings.scheduledTime&&end<=Date.parse(settings.scheduledTime))throw recoveryError_('TIME_ORDER', '受付終了日時は資料の公開予定より後にしてください。');
+  if(settings.opensAt&&end<=Date.parse(settings.opensAt))throw recoveryError_('TIME_ORDER', '受付終了日時は受付開始より後にしてください。');
 }
 
 function intakeDue_(r) {
@@ -2680,7 +2683,7 @@ function openManagedIntake_(r,form) {
   if(!form.isPublished())form.setPublished(true);
   if(!form.isAcceptingResponses())form.setAcceptingResponses(true);
   r.accepting=form.isAcceptingResponses();
-  if(!r.accepting)throw new Error('フォームの受付を開始できませんでした。');
+  if(!r.accepting)throw recoveryError_('OPEN_VERIFY', 'フォームの受付を開始できませんでした。');
   r.openState='open';r.openError='';
 }
 
@@ -2696,7 +2699,7 @@ function setIntakeWindow_(r,form,plan) {
     else{
       if(form.isAcceptingResponses())form.setAcceptingResponses(false);
       r.accepting=form.isAcceptingResponses();
-      if(r.accepting)throw new Error('フォームの受付を停止できませんでした。');
+      if(r.accepting)throw recoveryError_('CLOSE_VERIFY', 'フォームの受付を停止できませんでした。');
     }
   }
   r.publishingSettings=settings;
@@ -2710,32 +2713,32 @@ function managedPublishingSettings_(record) {
 /** 日時の登録では、投稿・フォーム受付・終了タイマーを操作しない。共通ロック中に一括保存する。 */
 function saveManagedPublishingSettings(targets, changes) {
   return withAppLock_(function(){
-    if(!Array.isArray(targets)||!targets.length||targets.length>100||new Set(targets.map(function(t){return t&&t.id;})).size!==targets.length)throw new Error('対象を1〜100件指定してください。');
-    if(!changes||typeof changes!=='object'||Array.isArray(changes)||!Object.keys(changes).length||Object.keys(changes).some(function(k){return !['scheduledTime','opensAt','closesAt'].includes(k);}))throw new Error('登録する日時の形式が不正です。');
+    if(!Array.isArray(targets)||!targets.length||targets.length>100||new Set(targets.map(function(t){return t&&t.id;})).size!==targets.length)throw recoveryError_('FORM_BATCH', '対象を1〜100件指定してください。');
+    if(!changes||typeof changes!=='object'||Array.isArray(changes)||!Object.keys(changes).length||Object.keys(changes).some(function(k){return !['scheduledTime','opensAt','closesAt'].includes(k);}))throw recoveryError_('TIME_FORMAT', '登録する日時の形式が不正です。');
     const normalized={};Object.keys(changes).forEach(function(k){normalized[k]=changes[k]===''?'':managedFutureTime_(changes[k]);});
     const records=getManagedRecords_(),updated=targets.map(function(t){
-      if(!t||!t.id||!t.revision)throw new Error('対象の更新情報がありません。状態を更新してください。');
+      if(!t||!t.id||!t.revision)throw recoveryError_('PREVIEW_STALE', '対象の更新情報がありません。状態を更新してください。');
       const r=records.find(function(item){return item.id===t.id;});
-      if(!r)throw new Error('管理対象の記録がありません。');assertManagedOwner_(r);
-      if(r.revision!==t.revision)throw new Error('記録が更新されました。状態を更新してください。');
-      if(r.kind!=='form'||r.formUpdate||r.settingsUpdate||r.columnSetup||!['registered','published','scheduled','draft','deleted'].includes(r.stage))throw new Error('フォームの準備・更新・投稿結果の確認を完了してください。');
+      if(!r)throw recoveryError_('RECORD_READ', '管理対象の記録がありません。');assertManagedOwner_(r);
+      if(r.revision!==t.revision)throw recoveryError_('PREVIEW_STALE', '記録が更新されました。状態を更新してください。');
+      if(r.kind!=='form'||r.formUpdate||r.settingsUpdate||r.columnSetup||!['registered','published','scheduled','draft','deleted'].includes(r.stage))throw recoveryError_('FORM_GATE', 'フォームの準備・更新・投稿結果の確認を完了してください。');
       const settings=Object.assign({},managedPublishingSettings_(r),normalized);
       validateIntakeWindow_(settings);
       return Object.assign({},r,{publishingSettings:settings,revision:Utilities.getUuid(),updatedAt:new Date().toISOString()});
     });
     const byId=new Map(updated.map(function(r){return [r.id,r];})),rows=[];
-    records.forEach(function(r,i){const next=byId.get(r.id);if(!next)return;const json=JSON.stringify(next);if(json.length>40000)throw new Error('管理情報が大きすぎます。');rows.push({index:i,values:[next.kind,next.id,json]});});
+    records.forEach(function(r,i){const next=byId.get(r.id);if(!next)return;const json=JSON.stringify(next);if(json.length>40000)throw recoveryError_('RECORD_SIZE', '管理情報が大きすぎます。');rows.push({index:i,values:[next.kind,next.id,json]});});
     const blocks=managedRowBlocks_(rows);
     const sheet=managedSheet_(true);blocks.forEach(function(block){sheet.getRange(block.index+2,1,block.values.length,3).setValues(block.values);});SpreadsheetApp.flush();
     const saved=sheet.getRange(2,1,records.length,3).getDisplayValues();
-    if(rows.some(function(row){return row.values.some(function(value,j){return value!==saved[row.index][j];});}))throw new Error('日時の保存結果を確認できません。状態を更新してください。');
+    if(rows.some(function(row){return row.values.some(function(value,j){return value!==saved[row.index][j];});}))throw recoveryError_('AUTOMATION_SAVE', '日時の保存結果を確認できません。状態を更新してください。');
     return {records:updated};
   });
 }
 
 function applyManagedMaterialState_(record, post) {
-  if(!post||!post.id||!['DRAFT','PUBLISHED','DELETED'].includes(post.state))throw new Error('資料の状態を確認できません。投稿結果を照合してください。');
-  if(record.materialId&&String(record.materialId)!==String(post.id))throw new Error('資料IDが一致しません。');
+  if(!post||!post.id||!['DRAFT','PUBLISHED','DELETED'].includes(post.state))throw recoveryError_('POST_CHECK', '資料の状態を確認できません。投稿結果を照合してください。');
+  if(record.materialId&&String(record.materialId)!==String(post.id))throw recoveryError_('POST_CHECK', '資料IDが一致しません。');
   // 予約資料の creationTime は下書きの作成日時なので、公開日時と区別する。
   if(post.state==='PUBLISHED'){
     if(record.stage==='scheduled')record.publishedAt=Date.parse(record.scheduledTime)<=Date.now()?record.scheduledTime:new Date().toISOString();
@@ -2761,12 +2764,12 @@ function previewManagedFormAction(id, action, options) {
 function previewManagedFormActionUnlocked_(id, action, options, context) {
   if(!context.records)context.records=getManagedRecords_(undefined,context);
   const r=loadManagedRecord_(id,undefined,context.records),desired={};let snapshot,form;options=options||{};
-  if(options.revision&&options.revision!==r.revision)throw new Error('記録が更新されました。最新の状態を確認してください。');
-  if(context.batchPosting&&(r.kind!=='form'||!['registered','draft'].includes(r.stage)||r.columnSetup))throw new Error('一括投稿できる状態ではありません。フォームの準備と投稿状態を確認してください。');
-  if(r.settingsUpdate&&action!=='close')throw new Error('設定の更新が途中です。「設定の更新を再開」を完了してください。');
-  if(r.formUpdate&&action!=='close')throw new Error('フォームの更新が途中です。「更新を再開」を完了してください。');
+  if(options.revision&&options.revision!==r.revision)throw recoveryError_('PREVIEW_STALE', '記録が更新されました。最新の状態を確認してください。');
+  if(context.batchPosting&&(r.kind!=='form'||!['registered','draft'].includes(r.stage)||r.columnSetup))throw recoveryError_('FORM_GATE', '一括投稿できる状態ではありません。フォームの準備と投稿状態を確認してください。');
+  if(r.settingsUpdate&&action!=='close')throw recoveryError_('SETTINGS_RESUME', '設定の更新が途中です。「設定の更新を再開」を完了してください。');
+  if(r.formUpdate&&action!=='close')throw recoveryError_('FORM_RESUME', 'フォームの更新が途中です。「更新を再開」を完了してください。');
   const posting=action==='publish'||action==='schedule',windowEdit=action==='window';
-  if(windowEdit&&(!r.materialId||!['scheduled','published','draft'].includes(r.stage)))throw new Error('投稿状態を確認してください。');
+  if(windowEdit&&(!r.materialId||!['scheduled','published','draft'].includes(r.stage)))throw recoveryError_('POST_CHECK', '投稿状態を確認してください。');
   if(action==='schedule'||action==='reschedule')desired.scheduledTime=managedFutureTime_(options.scheduledTime);
   if(posting||windowEdit||action==='reschedule'&&options.applyWindow===true){
     for(const key of ['opensAt','closesAt']){
@@ -2776,44 +2779,44 @@ function previewManagedFormActionUnlocked_(id, action, options, context) {
   }
   if(posting||windowEdit||action==='reschedule'){
     validateIntakeWindow_(Object.assign({scheduledTime:r.scheduledTime,opensAt:r.opensAt,closesAt:r.closesAt},desired));
-    if('opensAt' in desired&&managedCloseIsDue_(Object.assign({},r,desired)))throw new Error('受付終了日時を過ぎています。終了予約を変更・取消してください。');
+    if('opensAt' in desired&&managedCloseIsDue_(Object.assign({},r,desired)))throw recoveryError_('PAST_CLOSE', '受付終了日時を過ぎています。終了予約を変更・取消してください。');
   }
   if(['set-close','cancel-close'].includes(action)) {
-    if(r.kind!=='form'||!['registered','published','scheduled','draft','deleted','publish_review','schedule_review'].includes(r.stage))throw new Error('フォームの準備を完了してください。');
+    if(r.kind!=='form'||!['registered','published','scheduled','draft','deleted','publish_review','schedule_review'].includes(r.stage))throw recoveryError_('FORM_GATE', 'フォームの準備を完了してください。');
     if(action==='set-close') {
       desired.closesAt=managedFutureTime_(options.closesAt);
       let scheduled=r.scheduledTime;
       if(r.materialId){snapshot=managedPostService_(r).get(r.courseId,r.materialId);scheduled=snapshot.state==='DRAFT'?snapshot.scheduledTime:'';}
       else if(r.materialChange&&r.materialChange.scheduledTime)scheduled=r.materialChange.scheduledTime;
       validateIntakeWindow_({scheduledTime:scheduled,opensAt:r.opensAt,closesAt:desired.closesAt});
-    }else if(!r.closesAt)throw new Error('受付終了の予約がありません。');
+    }else if(!r.closesAt)throw recoveryError_('ACTION_SELECT', '受付終了の予約がありません。');
     snapshot={material:snapshot||null,accepting:FormApp.openById(r.formId).isAcceptingResponses()};
   }else if(action==='delete') {
-    if(!managedPostId_(r)||r.stage==='deleted')throw new Error('削除対象の投稿がありません。');
+    if(!managedPostId_(r)||r.stage==='deleted')throw recoveryError_('POST_GONE', '削除対象の投稿がありません。');
     snapshot=managedPostService_(r).get(r.courseId,managedPostId_(r));
   }else if(['publish','schedule','reschedule','cancel-schedule','open','close','window'].includes(action)) {
-    if(['publish','schedule','reschedule'].includes(action)&&r.materialSettingsSaved===false)throw new Error('投稿タイトルと投稿文の「設定を保存」を押してから投稿・予約してください。');
-    if(r.kind!=='form'||!(['registered','published','scheduled','draft','deleted','publish_review','schedule_review'].includes(r.stage)||(action==='close'&&r.stage==='delete_review')))throw new Error('フォームの準備が完了していません。');
-    if(['publish','schedule'].includes(action)&&!['registered','deleted','draft'].includes(r.stage))throw new Error('投稿済み・予約済み、または投稿結果の確認待ちです。投稿結果を照合してください。');
-    if(['reschedule','cancel-schedule'].includes(action)&&!['scheduled','draft'].includes(r.stage))throw new Error('予約を変更できません。公開状態・投稿結果を照合してください。');
-    if(action==='cancel-schedule'&&r.stage!=='scheduled')throw new Error('資料の予約がありません。');
-    if(['publish','schedule','open'].includes(action)&&managedCloseIsDue_(Object.assign({},r,Object.prototype.hasOwnProperty.call(desired,'closesAt')?{closesAt:desired.closesAt}:{})))throw new Error('受付終了日時を過ぎています。終了予約を変更・取消してから受付を開始してください。');
+    if(['publish','schedule','reschedule'].includes(action)&&r.materialSettingsSaved===false)throw recoveryError_('POST_SAVE', '投稿タイトルと投稿文の「設定を保存」を押してから投稿・予約してください。');
+    if(r.kind!=='form'||!(['registered','published','scheduled','draft','deleted','publish_review','schedule_review'].includes(r.stage)||(action==='close'&&r.stage==='delete_review')))throw recoveryError_('FORM_GATE', 'フォームの準備が完了していません。');
+    if(['publish','schedule'].includes(action)&&!['registered','deleted','draft'].includes(r.stage))throw recoveryError_('POST_CHECK', '投稿済み・予約済み、または投稿結果の確認待ちです。投稿結果を照合してください。');
+    if(['reschedule','cancel-schedule'].includes(action)&&!['scheduled','draft'].includes(r.stage))throw recoveryError_('POST_CHECK', '予約を変更できません。公開状態・投稿結果を照合してください。');
+    if(action==='cancel-schedule'&&r.stage!=='scheduled')throw recoveryError_('POST_GONE', '資料の予約がありません。');
+    if(['publish','schedule','open'].includes(action)&&managedCloseIsDue_(Object.assign({},r,Object.prototype.hasOwnProperty.call(desired,'closesAt')?{closesAt:desired.closesAt}:{})))throw recoveryError_('PAST_CLOSE', '受付終了日時を過ぎています。終了予約を変更・取消してから受付を開始してください。');
     form=FormApp.openById(r.formId);
     snapshot={published:form.isPublished(),accepting:form.isAcceptingResponses()};
     if(['publish','schedule','reschedule','cancel-schedule'].includes(action)&&r.materialId&&r.stage!=='deleted') {
       snapshot.material=managedPostService_(r).get(r.courseId,r.materialId);
-      if(snapshot.material.state!=='DRAFT')throw new Error('資料はすでに公開または削除されています。投稿結果を照合してください。');
+      if(snapshot.material.state!=='DRAFT')throw recoveryError_('POST_CHECK', '資料はすでに公開または削除されています。投稿結果を照合してください。');
     }
     if(windowEdit&&r.stage==='scheduled'){
       snapshot.material=managedPostService_(r).get(r.courseId,r.materialId);
-      if(snapshot.material.state!=='DRAFT'||Date.parse(snapshot.material.scheduledTime)!==Date.parse(r.scheduledTime))throw new Error('公開予約が変わりました。投稿状態を確認してください。');
+      if(snapshot.material.state!=='DRAFT'||Date.parse(snapshot.material.scheduledTime)!==Date.parse(r.scheduledTime))throw recoveryError_('POST_CHECK', '公開予約が変わりました。投稿状態を確認してください。');
     }
     if(!['close','cancel-schedule'].includes(action)&&(!windowEdit||'opensAt' in desired)) {
       const permissions=publishedPermissions_(r.formId), settings={collectsEmail:form.collectsEmail(),quizSettings:{isQuiz:form.isQuiz()}};
       validateResponderAccess_(permissions,r.input.policy,managedRoster_(r.courseId,context).map(function(s){return s.email;}),settings.collectsEmail);
       snapshot.permissions=permissions.map(managedCanonicalSnapshot_).sort(function(a,b){return JSON.stringify(a).localeCompare(JSON.stringify(b));});snapshot.settings=settings;
     }
-  }else throw new Error('操作が不正です。');
+  }else throw recoveryError_('ACTION_SELECT', '操作が不正です。');
   const preview={id:id,action:action,title:r.materialTitle||r.title||'',courseId:r.courseId,className:r.className||'',postId:managedPostId_(r)||'',
     description:action==='delete'?(snapshot.text||snapshot.description||''):(r.input&&r.input.description||''),
     postedAt:snapshot.creationTime||r.postedAt||'',url:r.formUrl||'',scheduledTime:desired.scheduledTime||'',closesAt:Object.prototype.hasOwnProperty.call(desired,'closesAt')?desired.closesAt:r.closesAt||'',opensAt:desired.opensAt||'',accepting:snapshot.accepting,
@@ -2830,8 +2833,8 @@ function runManagedFormAction_(id, action, fingerprint, verifiedEmailConfirmed, 
   return withAppLock_(function(){
     const cache={batchPosting:batchPosting}, checked=previewManagedFormActionUnlocked_(id,action,options,cache);
     const p=checked.preview,r=checked.record,form=checked.form;
-    if(p.fingerprint!==fingerprint)throw new Error('確認後に内容が更新されました。再確認してください。');
-    if(p.emailNotice&&verifiedEmailConfirmed!==true)throw new Error('フォームのメール収集が「確認済み」であることを確認してから実行してください。');
+    if(p.fingerprint!==fingerprint)throw recoveryError_('PREVIEW_STALE', '確認後に内容が更新されました。再確認してください。');
+    if(p.emailNotice&&verifiedEmailConfirmed!==true)throw recoveryError_('VERIFY_EMAIL', 'フォームのメール収集が「確認済み」であることを確認してから実行してください。');
     let savedJson=JSON.stringify(r);
     function save(){
       // GASのロック中でも、スプシの直接操作で行が移動することがある。
@@ -2841,7 +2844,7 @@ function runManagedFormAction_(id, action, fingerprint, verifiedEmailConfirmed, 
         delete cache.sheet;
         cache.records=getManagedRecords_(undefined,cache);
         const current=loadManagedRecord_(r.id,r.revision,cache.records);
-        if(JSON.stringify(current)!==savedJson)throw new Error('記録が更新されました。状態を更新して投稿結果を照合してください。');
+        if(JSON.stringify(current)!==savedJson)throw recoveryError_('POST_CHECK', '記録が更新されました。状態を更新して投稿結果を照合してください。');
       }
       const saved=saveManagedRecord_(r,cache);
       savedJson=JSON.stringify(saved);
@@ -2890,7 +2893,7 @@ function runManagedFormAction_(id, action, fingerprint, verifiedEmailConfirmed, 
       if(p.scheduledTime)body.scheduledTime=p.scheduledTime;
       post=service.create(body,r.courseId);
     }
-    if(!post||!post.id)throw new Error('投稿IDを確認できません。Classroomの投稿結果を照合してください。');
+    if(!post||!post.id)throw recoveryError_('POST_CHECK', '投稿IDを確認できません。Classroomの投稿結果を照合してください。');
     // 即時作成の従来の応答形式を維持する（ID とリンクだけで十分）。
     if(!changing&&action==='publish'&&!post.state)post.state='PUBLISHED';
     applyManagedMaterialState_(r,post);
@@ -2921,14 +2924,14 @@ function previewManagedFormPostingBatch(targets) {
     const context={batchPosting:true,records:getManagedRecords_()};
     return {results:targets.map(function(target){
       try{return {id:target.id,preview:previewManagedFormActionUnlocked_(target.id,target.action,target.options,context).preview};}
-      catch(error){return {id:target.id,error:String(error.message||error)};}
+      catch(error){return {id:target.id,error:recoveryMessage_(error,"UNKNOWN_RESULT")};}
     })};
   });
 }
 
 function runManagedFormPostingBatch(targets, verifiedEmailConfirmed) {
   validateManagedPostingBatch_(targets,3,true);
-  if(verifiedEmailConfirmed!==true)throw new Error('フォームのメール収集が「確認済み」であることを確認してから実行してください。');
+  if(verifiedEmailConfirmed!==true)throw recoveryError_('VERIFY_EMAIL', 'フォームのメール収集が「確認済み」であることを確認してから実行してください。');
   let publishProgress,scheduleTimer;
   const results=targets.map(function(target){
     try{
@@ -2939,7 +2942,7 @@ function runManagedFormPostingBatch(targets, verifiedEmailConfirmed) {
     }catch(error){
       // 結果が不明なクラスの保存状態は、画面の再取得で照合する。
       publishProgress=undefined;
-      return {id:target.id,error:String(error.message||error)};
+      return {id:target.id,error:recoveryMessage_(error,'POST_CHECK')};
     }
   });
   const result={results:results};
@@ -2964,13 +2967,13 @@ function reconcileManagedPost(id, expectedRevision) {
           if(sameLink&&p.title===r.materialTitle&&(p.description||'')===r.input.description&&(p.topicId||'')===(r.topicId||'')&&stateMatches&&Date.parse(p.creationTime)>=Date.parse(r.publishingStartedAt)-5000)matches.push(p);
         });token=page.nextPageToken;
       }while(token);
-      if(matches.length!==1)throw new Error('投稿結果を一意に照合できません。Classroomで確認してください。自動では再投稿しません。');
+      if(matches.length!==1)throw recoveryError_('POST_CHECK', '投稿結果を一意に照合できません。Classroomで確認してください。自動では再投稿しません。');
       applyManagedMaterialState_(r,matches[0]);return saveManagedRecord_(r);
     }
     if(r.stage==='delete_review'){
       const post=service.get(r.courseId,managedPostId_(r));
       // アクセス権を失った場合も 404 になるため、明示的な状態でのみ削除を確認する。
-      if(post.state!=='DELETED')throw new Error('投稿が残っています。対象を確認して削除を再実行できます。');
+      if(post.state!=='DELETED')throw recoveryError_('POST_DELETE', '投稿が残っています。対象を確認して削除を再実行できます。');
       r.stage='deleted';r.deletedAt=new Date().toISOString();return saveManagedRecord_(r);
     }
     if(r.kind==='form'&&r.materialId&&['scheduled','draft','published','schedule_review'].includes(r.stage)) {
@@ -2982,7 +2985,7 @@ function reconcileManagedPost(id, expectedRevision) {
 
 
 function recordManagedAnnouncement_(announcement, info, cache) {
-  if (!announcement || !announcement.id) throw new Error('投稿IDを取得できませんでした。');
+  if (!announcement || !announcement.id) throw recoveryError_('POST_CHECK', '投稿IDを取得できませんでした。');
   return saveManagedRecord_({id:'announcement:'+info.courseId+':'+announcement.id,kind:'announcement',postId:String(announcement.id),courseId:info.courseId,
     title:text_(info.language||'ja','sheet.feedbackTitle',{name:info.name}),sourceKey:info.sourceKey,identity:info.identity,attempt:info.attempt,stage:'published',postedAt:announcement.creationTime||new Date().toISOString(),postUrl:announcement.alternateLink||''},cache);
 }
@@ -3038,14 +3041,14 @@ function createAppHtmlOutput_(name, preferences) {
   if(name === 'Setting')html.setContent(setting.replace(displayScript,''));
   if (name === 'Templates') {
     const editor=html.getContent().match(/<template id="ruleBuilderTemplate">([\s\S]*?)<\/template>/);
-    if(!editor)throw new Error('採点テンプレ作成画面が見つかりません。Scoring.html を更新してください。');
+    if(!editor)throw recoveryError_('APP_FILES', '採点テンプレ作成画面が見つかりません。Scoring.html を更新してください。');
     const url=getVerifiedWebConsoleUrl_();
     const navigation=url?' <a class="navigation-link" data-copy="common.adminLink" href="'+escapeWebLink_(url)+'" target="_blank" rel="noopener">管理画面</a> <a class="navigation-link" data-copy="common.gradingLink" href="'+escapeWebLink_(url+'?page=scoring')+'" target="_blank" rel="noopener">採点画面</a>':'';
     html.setContent(editor[1].replace('<!-- template-links -->',()=>navigation));
   }
   if (name === 'Scoring' || name === 'Templates') {
     const theme = setting.match(/<style id="app-theme">[\s\S]*?<\/style>/);
-    if (!theme) throw new Error('共通スタイルが見つかりません。Setting.html を更新してください。');
+    if (!theme) throw recoveryError_('APP_FILES', '共通スタイルが見つかりません。Setting.html を更新してください。');
     html.setContent(html.getContent().replace(/<head>/g, () => '<head>\n' + theme[0]));
   }
   // 採点画面の2番目の文書は、別のウィンドウとして開く埋め込みテンプレート。
@@ -3178,13 +3181,13 @@ function createWebOperation_(name,language) {
   sheetSchema_(language);
   return withAppLock_(function() {
     if (SpreadsheetApp.getActiveSpreadsheet() || PropertiesService.getScriptProperties().getProperty('TURRET_WEB_TARGET')) {
-      throw new Error('既存の運用に接続済みです。別の運用は別のGASプロジェクトで作成してください。');
+      throw recoveryError_('BOOK_SEPARATE', '既存の運用に接続済みです。別の運用は別のGASプロジェクトで作成してください。');
     }
     assertWebOperator_();
     name = String(name || '').trim();
-    if (!name || name.length > 100) throw new Error('運用名を1〜100文字で入力してください。');
+    if (!name || name.length > 100) throw recoveryError_('BOOK_NAME', '運用名を1〜100文字で入力してください。');
     const props = PropertiesService.getScriptProperties();
-    if (props.getProperty('TURRET_WEB_CREATING')) throw new Error('前回の作成結果を確認してください。Driveに作成されたスプシを確認し、重複作成を避けてください。');
+    if (props.getProperty('TURRET_WEB_CREATING')) throw recoveryError_('BOOK_CREATE', '前回の作成結果を確認してください。Driveに作成されたスプシを確認し、重複作成を避けてください。');
     props.setProperty('TURRET_WEB_CREATING', name);
     const ss = SpreadsheetApp.create(name);
     props.setProperty('TURRET_WEB_TARGET', ss.getId());
@@ -3199,8 +3202,8 @@ function previewNextOperation(name, folder) {
   return withAppLock_(function(){return previewNextOperationUnlocked_(name,folder);});
 }
 function previewNextOperationUnlocked_(name, folder) {
-  if(!getWebConsoleBootstrap().canCopyOperation)throw new Error('この運用は独立GASから作成されています。次期間用には別GASへ5ファイルを配置し、設定JSONを再利用してください。');
-  name=String(name||'').trim();if(!name||name.length>100)throw new Error('新しい運用名を1〜100文字で入力してください。');
+  if(!getWebConsoleBootstrap().canCopyOperation)throw recoveryError_('BOOK_SEPARATE', 'この運用は独立GASから作成されています。次期間用には別GASへ5ファイルを配置し、設定JSONを再利用してください。');
+  name=String(name||'').trim();if(!name||name.length>100)throw recoveryError_('BOOK_NAME', '新しい運用名を1〜100文字で入力してください。');
   const folderId=managedId_(folder);DriveApp.getFolderById(folderId).getName();
   const ss=getAppSpreadsheet_(),config=getConfig_(),schema=operationSchema_(ss);
   const classes=adminSheetValues_(ss.getSheetByName(schema.names.classes)),students=adminSheetValues_(ss.getSheetByName(schema.names.students));
@@ -3210,22 +3213,22 @@ function previewNextOperationUnlocked_(name, folder) {
 }
 function createNextOperation(name, folder, fingerprint) {
   return withAppLock_(function(){
-    const p=previewNextOperationUnlocked_(name,folder);if(p.fingerprint!==fingerprint)throw new Error('確認後に設定が更新されました。');
+    const p=previewNextOperationUnlocked_(name,folder);if(p.fingerprint!==fingerprint)throw recoveryError_('PREVIEW_STALE', '確認後に設定が更新されました。');
     let record=getManagedRecords_().find(function(r){return r.kind==='copy'&&r.requestFingerprint===fingerprint;});
     if(record){assertManagedOwner_(record);if(record.stage==='ready')return nextOperationResult_(record);
-      if(record.stage==='sanitizing')throw new Error('複製先の初期化結果を確認してください。新しい回答を消さないよう、初期化を自動で繰り返しません。複製先: https://docs.google.com/spreadsheets/d/'+record.copyId+'/edit');
-      if(!record.copyId)throw new Error('複製結果をDriveで確認してください。自動では再複製しません。');}
+      if(record.stage==='sanitizing')throw recoveryError_('BOOK_COPY', '複製先の初期化結果を確認してください。新しい回答を消さないよう、初期化を自動で繰り返しません。', 'https://docs.google.com/spreadsheets/d/'+record.copyId+'/edit');
+      if(!record.copyId)throw recoveryError_('BOOK_COPY', '複製結果をDriveで確認してください。自動では再複製しません。');}
     else{
       record=saveManagedRecord_({id:Utilities.getUuid(),kind:'copy',stage:'creating',requestFingerprint:fingerprint,title:p.name});
       const file=Drive.Files.copy({name:p.name,parents:[p.folderId]},p.sourceId,{fields:'id'});
-      if(!file||!file.id)throw new Error('複製したスプシIDを確認できません。Driveで作成結果を確認してください。');
+      if(!file||!file.id)throw recoveryError_('BOOK_COPY', '複製したスプシIDを確認できません。Driveで作成結果を確認してください。');
       record.copyId=file.id;record.stage='copied';saveManagedRecord_(record);
     }
-    if(!record.copyId||record.copyId===p.sourceId)throw new Error('複製元は変更できません。複製先IDを確認してください。');
+    if(!record.copyId||record.copyId===p.sourceId)throw recoveryError_('BOOK_COPY', '複製元は変更できません。複製先IDを確認してください。');
     const copy=SpreadsheetApp.openById(record.copyId);
-    if(copy.getId()!==record.copyId)throw new Error('複製先のIDが一致しません。Driveで確認してください。');
+    if(copy.getId()!==record.copyId)throw recoveryError_('BOOK_COPY', '複製先のIDが一致しません。Driveで確認してください。');
     record.stage='sanitizing';saveManagedRecord_(record);
-    let stage='名簿の確認';
+    let stage='roster';
     const url='https://docs.google.com/spreadsheets/d/'+record.copyId+'/edit';
     try{
     // 新規作成したコピーだけを初期化し、コピー元の運用データは消さない。
@@ -3240,19 +3243,20 @@ function createNextOperation(name, folder, fingerprint) {
     for(const sheet of copy.getSheets()){
       const name=sheet.getName();
       if(keep.includes(name))continue;
-      stage='タブ「'+name+'」の削除';
+      stage='remove';
       if(copy.getId()!==record.copyId||sheet.getParent().getId()!==record.copyId||
          copy.getSheetByName(name)?.getSheetId()!==sheet.getSheetId())throw new Error('複製先の対象タブが変更されました。');
       copy.deleteSheet(sheet);
     }
-    stage='削除結果の確認';
+    stage='verify';
     SpreadsheetApp.flush();
-    stage='完了記録の保存';
+    stage='save';
     record.stage='ready';record.url=url;
     return nextOperationResult_(saveManagedRecord_(record));
     }catch(error){
       // 最終保存の応答が消失した場合も、初期化済みの記録を巻き戻さない。
-      throw new Error('次期コピーの初期化を停止しました。'+stage+'で失敗しました。複製先の名簿・残ったタブ・新回答を確認してください。'+url+' '+String(error.message||error));
+      if(stage==='save')throw recoveryError_('COPY_SAVE', null, url);
+      throw recoveryError_('BOOK_COPY', '次期コピーの初期化を停止しました。複製先の名簿・残ったタブ・新回答を確認してください。', url);
     }
   });
 }
@@ -3306,7 +3310,7 @@ function getAdminConsoleSnapshot(options) {
   return withAppLock_(function() {
     const read = function(get) {
       try { return { status: 'fulfilled', value: get() }; }
-      catch (error) { return { status: 'rejected', reason: String(error.message || error) }; }
+      catch (error) { return { status: 'rejected', reason: recoveryMessage_(error) }; }
     };
     const shared={};
     const result={admin:read(()=>getAdminConsoleDataUnlocked_(shared)),automation:read(getAutomationStateUnlocked_)};
@@ -3316,14 +3320,15 @@ function getAdminConsoleSnapshot(options) {
 }
 
 function getAdminConsoleDataUnlocked_(shared={}) {
-  let config, recoveryRequired = false;
+  let config, recoveryRequired = false, placeholderConfig = false;
   const warnings = [];
   try { migrateConfigStorageUnlocked_(); config = getConfig_(); } catch (error) {
     recoveryRequired = true;
     warnings.push(text_('ja','setting.restoreAlert'));
     // 表示専用の代替処理。書き込みと送信では必ず、不正な設定を拒否する getConfig_ を呼ぶ。
     try { config = loadConfig_(); } catch (readError) {
-      config = buildDefaultConfig_();
+      placeholderConfig = true;
+      config = buildDefaultConfig_(operationSchema_());
       warnings.push('現在の設定を表示できないため、入力欄は空です。空欄を保存済み設定とみなさないでください。');
     }
   }
@@ -3419,7 +3424,7 @@ function getAdminConsoleDataUnlocked_(shared={}) {
   const canChooseSheetLanguage=!prepared&&!recoveryRequired&&!configParseError&&
     !PropertiesService.getScriptProperties().getProperty('TURRET_SHEET_LANG_'+ss.getId())&&
     ss.getSheets().every(sheet=>!SHEET_DEFINITIONS_.has(sheet.getName())&&!sheet.getLastRow()&&!sheet.getFormUrl?.());
-  return { canChooseSheetLanguage,sheetLanguage:schema.language,spreadsheetId:ss.getId(),
+  return { placeholderConfig,replyBodyHeader:schema.replyBody,canChooseSheetLanguage,sheetLanguage:schema.language,spreadsheetId:ss.getId(),
     managementHeader:schema.management,managementHeaders:Object.values(SHEET_SCHEMAS_).map(s=>s.management),
     statusHeader:schema.headers.send[9],sendName:schema.names.send,notPosted:schema.status.notPosted,config: config, revision: getConfigRevision_(config), progress: progress, counts: counts, sheets: sheets,
     health: buildAdminHealth_(values, recoveryRequired || configParseError),
@@ -3606,7 +3611,7 @@ function diagnoseSetup(expectedRevision, displayLanguage) {
       if (!item.saved) {
         const context = { student_name: name, class_name: student.className, course_id: student.courseId, row_no: String(number++) };
         config.fields.forEach(function(field) { context[field.key] = item.fields[field.key]; });
-        body = renderTemplateWithSections_(config.messageTemplate, context, config);
+        body = renderTemplateWithSections_(config.messageTemplate, context, config, schema);
       }
       if (!name || !String(body || '').trim()) { fail(text_(language,'setting.diagnose.theNameOrGeneratedMessage'),text_(language,'setting.diagnose.checkTheMessagePlaceholdersAnd')); return; }
       result.counts.previewed++;
@@ -3693,8 +3698,9 @@ function assertAdminReadyForAutomation_() {
   const data = getAdminConsoleDataUnlocked_();
   if (!data.ready) {
     const incomplete = data.progress.filter(function(step) { return step.id !== 'automation' && step.state !== 'complete'; });
-    throw new Error('自動実行を開始する準備ができていません。' +
+    throw recoveryError_('AUTOMATION_READY', '自動実行を開始する準備ができていません。' +
       (data.recoveryRequired || data.configParseError ? '設定の復旧と確認が必要です。' : incomplete.map(function(step) { return step.title; }).join('・') + 'を確認してください。'));
+
   }
 }
 
@@ -3702,7 +3708,7 @@ function openAdminSheet(key,displayLanguage) {
   const definition = ADMIN_SHEETS.find(function(item) { return item.key === key; });
   if (!definition) throw new Error('対象のシート操作が不正です。');
   const ss = getAppSpreadsheet_(),label=operationSchema_(ss).names[key],sheet=ss.getSheetByName(label);
-  if (!sheet) throw new Error('「' + label + '」がありません。先に該当手順で作成してください。');
+  if (!sheet) throw recoveryError_('SHEET_MISSING', "シートがありません。先に該当手順で作成してください。");
   if (SpreadsheetApp.getActiveSpreadsheet()) ss.setActiveSheet(sheet);
   return { url:adminSheetUrl_(ss,sheet),
     message: text_(adminLanguage_(displayLanguage),'setting.opened',{label}) };
@@ -3714,12 +3720,12 @@ function adminSheetUrl_(ss, sheet) {
 
 function runAdminAction(action, confirmed, expectedRevision, displayLanguage) {
   const allowed = ['initialize', 'classes', 'students', 'sortClasses', 'sortStudents', 'mapping', 'import', 'prepare', 'send', 'clearEval', 'clearSend', 'clearErrors'];
-  if (allowed.indexOf(action) < 0) throw new Error('未対応の操作です。');
+  if (allowed.indexOf(action) < 0) throw recoveryError_('ACTION_SELECT', '未対応の操作です。');
   return withAppLock_(function() {
     const config = getConfig_();
     if (expectedRevision !== getConfigRevision_(config)) throw new Error('[TURRET:STALE] '+text_('ja','setting.staleConfig'));
     if (['send', 'clearEval', 'clearSend', 'clearErrors'].indexOf(action) >= 0) {
-      if (!confirmed || confirmed.confirmed !== true) throw new Error('操作内容の確認が必要です。');
+      if (!confirmed || confirmed.confirmed !== true) throw recoveryError_('ACTION_CONFIRM', '操作内容の確認が必要です。');
       if (confirmed.revision !== adminActionRevision_(action, config)) throw new Error('[TURRET:STALE] '+text_('ja','setting.staleRows'));
     }
     const language=adminLanguage_(displayLanguage);
@@ -3790,8 +3796,9 @@ function previewReplyTemplate(payload,displayLanguage) {
   });
   const context = {};
   tokens.forEach(function(token) { context[token.key] = token.example; });
-  const body = renderTemplateWithSections_(config.messageTemplate, context, config);
-  return { text: body ? individualPostText_(operationSchema_().language,context.student_name,body) : '', tokens: tokens, warnings: adminUnknownTokens_(config,language) };
+  const schema=operationSchema_();
+  const body = renderTemplateWithSections_(config.messageTemplate, context, config, schema);
+  return { text: body ? individualPostText_(schema.language,context.student_name,body) : '', tokens: tokens, warnings: adminUnknownTokens_(config,language) };
 }
 
 function exportSettingsProfile(includeConnections) {
@@ -3808,7 +3815,7 @@ function buildSettingsProfile_(source, includeConnections) {
     sheetLanguage:operationSchema_().language,includesConnections: includeConnections === true, config: config, schedule: getAutomationSchedule_() };
   if (separate && includeConnections.templateFormUrl === true) {
     const url = currentTemplateFormUrl_();
-    if (!url) throw new Error('保存済みのひな形フォームURLがありません。「フォームを準備」でひな形からフォームを作成してください。');
+    if (!url) throw recoveryError_('TEMPLATE_URL', '保存済みのひな形フォームURLがありません。「フォームを準備」でひな形からフォームを作成してください。');
     profile.templateFormUrl = normalizeTemplateFormUrl_(url);
   }
   return { filename: configurationFilename_('settings'), json: JSON.stringify(profile, null, 2) };
@@ -3817,8 +3824,8 @@ function buildSettingsProfile_(source, includeConnections) {
 /** 各画面で同じ種類・運用名・日本時間のファイル名を使う。 */
 function configurationFilename_(kind, date) {
   const ss = getAppSpreadsheet_();
-  const rawName = typeof ss.getName === 'function' ? ss.getName() : '運用';
-  const name = Array.from(String(rawName || '運用').replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_').replace(/_+/g, '_').replace(/^[.\s]+|[.\s]+$/g, '')).slice(0, 80).join('') || '運用';
+  const rawName = typeof ss.getName === 'function' ? ss.getName() : 'workbook';
+  const name = Array.from(String(rawName || 'workbook').replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_').replace(/_+/g, '_').replace(/^[.\s]+|[.\s]+$/g, '')).slice(0, 80).join('') || 'workbook';
   const japan = new Date((date || new Date()).getTime() + 9 * 60 * 60 * 1000).toISOString();
   const timestamp = japan.slice(0, 10).replace(/-/g, '') + '-' + japan.slice(11, 19).replace(/:/g, '');
   return 'turret-' + kind + '-' + name + '-' + timestamp + '.json';
@@ -3832,7 +3839,7 @@ function requireConfigurationKind_(kind) {
 function detectConfigurationKind_(json) {
   if (typeof json !== 'string' || utf8ByteLength_(json) > configurationFileLimit_('bundle')) throw new Error('設定JSONは1MiB以内にしてください。');
   let payload;
-  try { payload = JSON.parse(json); } catch (error) { throw new Error('JSONを読み取れません。書き出したファイルを選んでください。'); }
+  try { payload = JSON.parse(json); } catch (error) { throw recoveryError_('IMPORT_FILE', 'JSONを読み取れません。書き出したファイルを選んでください。'); }
   requireProfileObject_(payload, '設定JSON');
   const unknown = '設定JSONの種類を判定できません。turretから書き出したファイルを選んでください。';
   if (payload.type !== undefined) {
@@ -3869,7 +3876,7 @@ function exportConfigurationFile(kind, includeConnections) {
       management: JSON.parse(buildSettingsProfile_(getConfig_(), includeConnections).json),
       scoring: scoringLegacyApiExportConfig_(), templates: scoringBuildTemplatePack_() };
     const json = JSON.stringify(payload, null, 2);
-    if (utf8ByteLength_(json) > configurationFileLimit_(kind)) throw new Error('設定ファイルが大きすぎます。個別の出力、または内容の整理を行ってください。');
+    if (utf8ByteLength_(json) > configurationFileLimit_(kind)) throw recoveryError_('EXPORT_SIZE', '設定ファイルが大きすぎます。個別の出力、または内容の整理を行ってください。');
     return { filename: configurationFilename_(kind), json: json };
   });
 }
@@ -3912,17 +3919,17 @@ function parseConfigurationFile_(kind, json,language='ja') {
   requireConfigurationKind_(kind);
   if (typeof json !== 'string' || utf8ByteLength_(json) > configurationFileLimit_(kind)) throw new Error(kind === 'settings' ? '管理設定JSONは128KiB以内にしてください。' : '設定JSONは1MiB以内にしてください。');
   let payload;
-  try { payload = JSON.parse(json); } catch (error) { throw new Error('JSONを読み取れません。書き出したファイルを選んでください。'); }
+  try { payload = JSON.parse(json); } catch (error) { throw recoveryError_('IMPORT_FILE', 'JSONを読み取れません。書き出したファイルを選んでください。'); }
   requireProfileObject_(payload, '設定JSON');
   const parsed = { kind: kind, warnings: [] };
   if (kind === 'bundle') {
     profileKeys_(payload, ['application', 'type', 'schemaVersion', 'exportedAt', 'management', 'scoring', 'templates'], '一括設定JSON');
-    if (payload.application !== 'turret' || payload.type !== 'configuration-bundle' || payload.schemaVersion !== 1) throw new Error('未対応の一括設定JSONの形式またはバージョンです。');
+    if (payload.application !== 'turret' || payload.type !== 'configuration-bundle' || payload.schemaVersion !== 1) throw recoveryError_('IMPORT_VERSION', '未対応の一括設定JSONの形式またはバージョンです。');
     parsed.management = parseSettingsProfile_(JSON.stringify(payload.management));
     parsed.scoring = parseConfigurationScoring_(payload.scoring);
     const pack = parseConfigurationTemplates_(payload.templates,language);
     parsed.templates = pack.templates; parsed.warnings = pack.warnings;
-    if (parsed.scoring.ruleTemplateId && !parsed.templates.some(function(t) { return t.name === parsed.scoring.ruleTemplateId; })) throw new Error('採点設定で選択したテンプレートがパッケージにありません: ' + parsed.scoring.ruleTemplateId);
+    if (parsed.scoring.ruleTemplateId && !parsed.templates.some(function(t) { return t.name === parsed.scoring.ruleTemplateId; })) throw recoveryError_('IMPORT_TEMPLATE', "採点設定で選択したテンプレートがパッケージにありません。");
   } else if (kind === 'settings') parsed.management = parseSettingsProfile_(json);
   else if (kind === 'scoring') parsed.scoring = parseConfigurationScoring_(payload);
   else { const pack = parseConfigurationTemplates_(payload,language); parsed.templates = pack.templates; parsed.warnings = pack.warnings; }
@@ -3992,23 +3999,23 @@ function applyConfigurationFile(kind, json, expectedRevision, choices, displayLa
   if(gradeConfigurationKind_(kind))return gradeApplyConfiguration_(kind,json,expectedRevision,choices,adminLanguage_(displayLanguage));
   const parsed = parseConfigurationFile_(kind, json,adminLanguage_(displayLanguage));
   return withAppLock_(function() {
-    if (typeof expectedRevision !== 'string' || expectedRevision !== configurationFileRevision_(kind, json)) throw new Error('確認後にファイルまたは設定が変更されました。再読み込みしてから適用してください。');
+    if (typeof expectedRevision !== 'string' || expectedRevision !== configurationFileRevision_(kind, json)) throw recoveryError_('IMPORT_STALE', '確認後にファイルまたは設定が変更されました。再読み込みしてから適用してください。');
     assertNoPendingColumns_();
     const ss = getAppSpreadsheet_(), props = PropertiesService.getScriptProperties();
     let management, oldSchedule, currentTemplates, templates, snapshot;
     if (parsed.management) {
       const automation = getAutomationStateUnlocked_(), ownership = getAutomationSummary_();
-      if (ownership.hasManagedOwner && !ownership.managedByCurrentUser) throw new Error('別の管理者が自動実行を管理しています。同じ管理者アカウントで設定を適用してください。');
-      if (automation.enabled || automation.legacyCount > 0) throw new Error('設定JSONを適用する前に、自動実行を停止してください。');
+      if (ownership.hasManagedOwner && !ownership.managedByCurrentUser) throw recoveryError_('OWNER', '別の管理者が自動実行を管理しています。同じ管理者アカウントで設定を適用してください。');
+      if (automation.enabled || automation.legacyCount > 0) throw recoveryError_('IMPORT_STOP', '設定JSONを適用する前に、自動実行を停止してください。');
       management = normalizeAppConfig_(Object.assign({}, getConfig_(), parsed.management.config));
       validateConfigDraft_(management); validateConfigSheetLayouts_(management);
-      if (utf8ByteLength_(JSON.stringify(management)) > 8000) throw new Error('管理設定はUTF-8で8,000バイト以内にしてください。');
+      if (utf8ByteLength_(JSON.stringify(management)) > 8000) throw recoveryError_('CONFIG_SIZE', '管理設定はUTF-8で8,000バイト以内にしてください。');
       oldSchedule = getAutomationSchedule_();
     }
     if (parsed.templates) {
       currentTemplates = scoringReadTemplateTable_(); templates = configurationIncomingTemplates_(parsed, currentTemplates);
       const validation = scoringValidateTemplateTable_({ templates: templates });
-      if (!validation.ok) throw new Error('採点テンプレートに不正な条件があります。');
+      if (!validation.ok) throw recoveryError_('RULE_SYNTAX', '採点テンプレートに不正な条件があります。');
       snapshot = scoringTemplateSnapshot_(ss);
     }
     const keys = [];
@@ -4025,13 +4032,13 @@ function applyConfigurationFile(kind, json, expectedRevision, choices, displayLa
         if (parsed.management.templateFormUrl) {
           const savedUrl = savedTemplateFormUrl_(parsed.management.templateFormUrl);
           props.setProperty(TEMPLATE_FORM_URL_KEY_, savedUrl);
-          if (props.getProperty(TEMPLATE_FORM_URL_KEY_) !== savedUrl) throw new Error('ひな形フォームURLの保存を確認できません。');
+          if (props.getProperty(TEMPLATE_FORM_URL_KEY_) !== savedUrl) throw recoveryError_('CONFIG_CHECK', 'ひな形フォームURLの保存を確認できません。');
         }
       }
       if (parsed.scoring) {
         scoringLegacyBackupCurrentConfig_();
         const serialized = JSON.stringify(parsed.scoring); props.setProperty('TURRET_SCORING_CONFIG', serialized);
-        if (props.getProperty('TURRET_SCORING_CONFIG') !== serialized) throw new Error('採点設定の保存を確認できません。');
+        if (props.getProperty('TURRET_SCORING_CONFIG') !== serialized) throw recoveryError_('CONFIG_CHECK', '採点設定の保存を確認できません。');
       }
       if (templates) scoringWriteTemplateTable_(templates, currentTemplates.revision, function() { templatesAttempted = true; });
     } catch (error) {
@@ -4039,12 +4046,12 @@ function applyConfigurationFile(kind, json, expectedRevision, choices, displayLa
       if (templatesAttempted) { try { restoreConfigurationTemplates_(ss, snapshot, currentTemplates.revision); } catch (restoreError) { failures.push(String(restoreError)); } }
       if (scheduleAttempted) { try { saveAutomationScheduleDraft_(oldSchedule); } catch (restoreError) { failures.push(String(restoreError)); } }
       previous.forEach(function(entry) {
-        try { if (entry[1] === null) props.deleteProperty(entry[0]); else props.setProperty(entry[0], entry[1]); if (props.getProperty(entry[0]) !== entry[1]) throw new Error('復元値が一致しません'); }
+        try { if (entry[1] === null) props.deleteProperty(entry[0]); else props.setProperty(entry[0], entry[1]); if (props.getProperty(entry[0]) !== entry[1]) throw recoveryError_('CONFIG_RESTORE', '復元値が一致しません'); }
         catch (restoreError) { failures.push(entry[0] + ': ' + restoreError); }
       });
       if (failures.length) {
         try { props.setProperty('APP_CONFIG_SAVE_ERROR', failures.join('\n')); } catch (markerError) { Logger.log(markerError); }
-        throw new Error('設定JSONの適用に失敗し、復旧も完了していません。自動実行を停止し、設定JSONと内部設定を確認してください。' + error + '\n' + failures.join('\n'));
+        throw recoveryError_('CONFIG_RESTORE', "設定JSONの適用に失敗し、復旧も完了していません。自動実行を停止し、設定JSONと内部設定を確認してください。");
       }
       throw error;
     }
@@ -4053,25 +4060,25 @@ function applyConfigurationFile(kind, json, expectedRevision, choices, displayLa
 }
 
 function requireProfileObject_(value, label) {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(label + 'はオブジェクトで指定してください。');
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw recoveryError_('IMPORT_FILE', "オブジェクトで指定してください。");
 }
 
 function profileKeys_(object, keys, label) {
   Object.keys(object).forEach(function(key) {
-    if (keys.indexOf(key) < 0) throw new Error(label + 'に未対応の項目があります: ' + key);
+    if (keys.indexOf(key) < 0) throw recoveryError_('IMPORT_FILE', '設定に未対応の項目があります。'+(PROFILE_CONFIG_KEYS.includes(key)?key:''));
   });
 }
 
 function parseSettingsProfile_(json) {
-  if (typeof json !== 'string' || utf8ByteLength_(json) > 131072) throw new Error('設定JSONは128KB以内のテキストで指定してください。');
+  if (typeof json !== 'string' || utf8ByteLength_(json) > 131072) throw recoveryError_('IMPORT_SIZE', '設定JSONは128KB以内のテキストで指定してください。');
   let profile;
-  try { profile = JSON.parse(json); } catch (error) { throw new Error('JSONを読み取れません。設定書き出しで作成したファイルを選んでください。'); }
+  try { profile = JSON.parse(json); } catch (error) { throw recoveryError_('IMPORT_FILE', 'JSONを読み取れません。設定書き出しで作成したファイルを選んでください。'); }
   requireProfileObject_(profile, '設定JSON');
   profileKeys_(profile, ['application', 'schemaVersion', 'exportedAt', 'sheetLanguage', 'includesConnections', 'config', 'schedule'].concat(profile.schemaVersion === 4 ? ['templateFormUrl'] : []), '設定JSON');
   if(profile.sheetLanguage!==undefined&&!['ja','en'].includes(profile.sheetLanguage))throw new Error(text_('ja','sheet.conflict',{names:'sheetLanguage'}));
-  if (profile.application !== 'turret' || [1, 2, 3, 4].indexOf(profile.schemaVersion) < 0) throw new Error('未対応の設定ファイル、またはバージョンです。');
-  if (typeof profile.includesConnections !== 'boolean') throw new Error('接続先を含む設定か指定されていません。');
-  if (profile.schemaVersion === 4 && profile.includesConnections) throw new Error('新しい設定JSONでは接続先を個別に選んでください。');
+  if (profile.application !== 'turret' || [1, 2, 3, 4].indexOf(profile.schemaVersion) < 0) throw recoveryError_('IMPORT_FILE', '未対応の設定ファイル、またはバージョンです。');
+  if (typeof profile.includesConnections !== 'boolean') throw recoveryError_('IMPORT_FILE', '接続先を含む設定か指定されていません。');
+  if (profile.schemaVersion === 4 && profile.includesConnections) throw recoveryError_('IMPORT_FILE', '新しい設定JSONでは接続先を個別に選んでください。');
   if (profile.templateFormUrl !== undefined) profile.templateFormUrl = normalizeTemplateFormUrl_(profile.templateFormUrl);
   requireProfileObject_(profile.config, '設定');
   if (profile.schemaVersion === 1 && !Object.prototype.hasOwnProperty.call(profile.config, 'gradeScale')) {
@@ -4079,18 +4086,18 @@ function parseSettingsProfile_(json) {
   }
   profileKeys_(profile.config, PROFILE_CONFIG_KEYS.concat(profile.includesConnections ? ['formSources', 'reminderTo'] : profile.schemaVersion === 4 ? ['reminderTo'] : []), '設定');
   PROFILE_CONFIG_KEYS.forEach(function(key) {
-    if (!Object.prototype.hasOwnProperty.call(profile.config, key)) throw new Error('設定の項目がありません: ' + key);
+    if (!Object.prototype.hasOwnProperty.call(profile.config, key)) throw recoveryError_('IMPORT_FILE', '設定の項目がありません: '+key);
   });
-  if (!Array.isArray(profile.config.fields)) throw new Error('取り込み項目fieldsは配列で指定してください。');
+  if (!Array.isArray(profile.config.fields)) throw recoveryError_('FIELD_REQUIRED', '取り込み項目fieldsは配列で指定してください。');
   profile.config.fields.forEach(function(field) {
     requireProfileObject_(field, '取り込み項目');
     profileKeys_(field, ['key', 'sourceHeader', 'evalHeader', 'sendHeader', 'type'].concat(profile.schemaVersion >= 3 ? ['gradeScale'] : []), '取り込み項目');
   });
   if (profile.includesConnections && (!Array.isArray(profile.config.formSources) || !Array.isArray(profile.config.reminderTo))) {
-    throw new Error('フォームURLと通知先は配列で指定してください。');
+    throw recoveryError_('IMPORT_FILE', 'フォームURLと通知先は配列で指定してください。');
   }
   if (profile.schemaVersion === 4 && Object.prototype.hasOwnProperty.call(profile.config, 'reminderTo') && !Array.isArray(profile.config.reminderTo)) {
-    throw new Error('通知先メールは配列で指定してください。');
+    throw recoveryError_('IMPORT_FILE', '通知先メールは配列で指定してください。');
   }
   requireProfileObject_(profile.schedule, '自動実行時間');
   profileKeys_(profile.schedule, ['importHour', 'deliveryHour', 'reminderHour', 'reminderEnabled', 'reminderDetails'], '自動実行時間');
@@ -4124,12 +4131,12 @@ function applySettingsProfile(json, expectedRevision) {
   const profile = parseSettingsProfile_(json);
   return withAppLock_(function() {
     const current = getConfig_();
-    if (expectedRevision !== getConfigRevision_(current)) throw new Error('設定が変更されました。再読込してから適用してください。');
+    if (expectedRevision !== getConfigRevision_(current)) throw recoveryError_('PREVIEW_STALE', '設定が変更されました。再読込してから適用してください。');
     const automation = getAutomationStateUnlocked_();
     const ownership = getAutomationSummary_();
-    if (ownership.hasManagedOwner && !ownership.managedByCurrentUser) throw new Error('別の管理者が自動実行を管理しています。同じ管理者アカウントで設定を適用してください。');
+    if (ownership.hasManagedOwner && !ownership.managedByCurrentUser) throw recoveryError_('OWNER', '別の管理者が自動実行を管理しています。同じ管理者アカウントで設定を適用してください。');
     if (automation.enabled || automation.legacyCount > 0) {
-      throw new Error('設定JSONを適用する前に、自動実行を停止してください。');
+      throw recoveryError_('IMPORT_STOP', '設定JSONを適用する前に、自動実行を停止してください。');
     }
     const config = Object.assign({}, current, profile.config);
     // JSONの通知先を取り込む場合、通知しない選択はこの運用で改めて確認する。
@@ -4142,16 +4149,16 @@ function applySettingsProfile(json, expectedRevision) {
       if (profile.templateFormUrl) {
         const savedUrl = savedTemplateFormUrl_(profile.templateFormUrl);
         props.setProperty(TEMPLATE_FORM_URL_KEY_, savedUrl);
-        if (props.getProperty(TEMPLATE_FORM_URL_KEY_) !== savedUrl) throw new Error('ひな形フォームURLの保存を確認できません。');
+        if (props.getProperty(TEMPLATE_FORM_URL_KEY_) !== savedUrl) throw recoveryError_('CONFIG_CHECK', 'ひな形フォームURLの保存を確認できません。');
       }
       applyConfigDraft_(config, expectedRevision);
     } catch (error) {
       if (profile.templateFormUrl) {
         try { if (oldTemplateUrl === null) props.deleteProperty(TEMPLATE_FORM_URL_KEY_); else props.setProperty(TEMPLATE_FORM_URL_KEY_, oldTemplateUrl); }
-        catch (restoreError) { throw new Error(String(error.message || error) + '。ひな形フォームURLの復元にも失敗しました。設定を確認してください。'); }
+        catch (restoreError) { throw recoveryError_('CONFIG_RESTORE', "ひな形フォームURLの復元にも失敗しました。設定を確認してください。"); }
       }
       try { saveAutomationScheduleDraft_(oldSchedule); } catch (restoreError) {
-        throw new Error(String(error.message || error) + '。希望時刻の復元にも失敗しました。再読込して自動実行設定を確認してください。');
+        throw recoveryError_('CONFIG_RESTORE', "希望時刻の復元にも失敗しました。再読込して自動実行設定を確認してください。");
       }
       throw error;
     }
@@ -4179,14 +4186,14 @@ const FORM_SCHEDULE_HANDLER_ = 'managedFormScheduleTick_';
 function readManagedFormSchedule_() {
   const raw=PropertiesService.getScriptProperties().getProperty(FORM_SCHEDULE_KEY_);
   if(!raw)return null;
-  let record;try{record=JSON.parse(raw);}catch(error){throw new Error('受付終了タイマーの登録情報を読めません。');}
-  if(!record||!record.id||!record.owner||!record.spreadsheetId||!record.scriptId)throw new Error('受付終了タイマーの登録情報が不正です。');
+  let record;try{record=JSON.parse(raw);}catch(error){throw recoveryError_('TIMER_RECORD', '受付終了タイマーの登録情報を読めません。');}
+  if(!record||!record.id||!record.owner||!record.spreadsheetId||!record.scriptId)throw recoveryError_('TIMER_RECORD', '受付終了タイマーの登録情報が不正です。');
   return record;
 }
 
 function assertManagedFormScheduleOwner_() {
   const record=readManagedFormSchedule_();
-  if(record&&(record.spreadsheetId!==getAppSpreadsheet_().getId()||record.scriptId!==ScriptApp.getScriptId()))throw new Error('別の運用の受付終了タイマーです。');
+  if(record&&(record.spreadsheetId!==getAppSpreadsheet_().getId()||record.scriptId!==ScriptApp.getScriptId()))throw recoveryError_('TIMER_SCOPE', '別の運用の受付終了タイマーです。');
   return assertAutomationOwner_(record||{owner:''});
 }
 
@@ -4195,13 +4202,13 @@ function ensureManagedFormScheduleTrigger_() {
   const owner=assertManagedFormScheduleOwner_(),old=readManagedFormSchedule_();
   const triggers=ScriptApp.getProjectTriggers().filter(function(t){return t.getHandlerFunction()===FORM_SCHEDULE_HANDLER_&&t.getEventType()===ScriptApp.EventType.CLOCK;});
   if(old&&triggers.some(function(t){return String(t.getUniqueId())===old.id;}))return old;
-  if(triggers.length)throw new Error('受付終了タイマーの作成結果が未確認です。Apps Scriptの未登録トリガーを確認してから修復してください。');
+  if(triggers.length)throw recoveryError_('TIMER_CREATE', '受付終了タイマーの作成結果が未確認です。Apps Scriptの未登録トリガーを確認してから修復してください。');
   const trigger=ScriptApp.newTrigger(FORM_SCHEDULE_HANDLER_).timeBased().everyMinutes(5).create();
   const record={id:String(trigger.getUniqueId()),owner:owner,spreadsheetId:getAppSpreadsheet_().getId(),scriptId:ScriptApp.getScriptId()};
   const props=PropertiesService.getScriptProperties(),json=JSON.stringify(record);
   try{props.setProperty(FORM_SCHEDULE_KEY_,json);}catch(error){
     // 応答が失敗しても登録は完了している可能性がある。結果を推測で決めない。
-    let saved;try{saved=props.getProperty(FORM_SCHEDULE_KEY_);}catch(readError){throw new Error('受付終了タイマーの保存結果が未確認です。状態を更新してください。');}
+    let saved;try{saved=props.getProperty(FORM_SCHEDULE_KEY_);}catch(readError){throw recoveryError_('TIMER_CREATE', '受付終了タイマーの保存結果が未確認です。状態を更新してください。');}
     if(saved!==json){try{ScriptApp.deleteTrigger(trigger);}catch(ignored){}throw error;}
   }
   return record;
@@ -4227,6 +4234,10 @@ function getManagedFormScheduleSummary_(displayLanguage) {
 }
 
 function managedFormScheduleTick_(event) {
+  try{return managedFormScheduleTickWork_(event);}
+  catch(error){throw operationFailure_(error,'TIMER_RECORD');}
+}
+function managedFormScheduleTickWork_(event) {
   return withAppLock_(function(){
     const registration=readManagedFormSchedule_();
     if(!registration||!event||String(event.triggerUid)!==registration.id||registration.owner!==PropertiesService.getUserProperties().getProperty(AUTOMATION_OWNER_KEY_)||
@@ -4242,12 +4253,12 @@ function managedFormScheduleTick_(event) {
         const form=FormApp.openById(r.formId);
         if(form.isAcceptingResponses())form.setAcceptingResponses(false);
         r.accepting=form.isAcceptingResponses();
-        if(r.accepting)throw new Error('フォームが受付中のままです。');
+        if(r.accepting)throw recoveryError_('CLOSE_VERIFY', 'フォームが受付中のままです。');
         r.closeState='closed';r.closedAt=new Date().toISOString();r.closeError='';
         r.openState='closed';r.openError='';
         if(r.formUpdate)r.formUpdate.accepting=false;
         if(r.settingsUpdate)r.settingsUpdate.accepting=false;
-      }catch(error){r.closeState='error';r.closeError=String(error.message||error).slice(0,500);}
+      }catch(error){r.closeState='error';r.closeError='CLOSE_VERIFY';}
       r.closeCheckedAt=new Date().toISOString();
       try{saveManagedRecord_(r,cache);}catch(error){Logger.log('受付終了の結果記録に失敗しました。次回に再確認します。');}
     });
@@ -4275,7 +4286,7 @@ function managedFormScheduleTick_(event) {
           validateResponderAccess_(publishedPermissions_(r.formId),r.input.policy,managedRoster_(r.courseId,cache).map(s=>s.email),form.collectsEmail());
           if(!managedCloseIsDue_(r))openManagedIntake_(r,form);
         }
-        catch(error){r.openState='error';r.openError=String(error.message||error).slice(0,500);}
+        catch(error){r.openState='error';r.openError=recoveryCode_(error)||'OPEN_VERIFY';}
         updated=true;
       }
       if(updated)try{saveManagedRecord_(r,cache);}catch(error){Logger.log('資料・受付の状態を次回再確認します。');}
@@ -4288,16 +4299,20 @@ function ensureManagedResponseTrigger_() {
   const props=PropertiesService.getScriptProperties(),raw=props.getProperty('TURRET_RESPONSE_TRIGGER');
   const record=raw?JSON.parse(raw):null,ss=getAppSpreadsheet_();
   const owner=assertAutomationOwner_(record||{owner:''});
-  if(record && record.spreadsheetId!==ss.getId())throw new Error('別の運用の回答トリガーが登録されています。');
+  if(record && record.spreadsheetId!==ss.getId())throw recoveryError_('SUBMIT_SCOPE', '別の運用の回答トリガーが登録されています。');
   const triggers=ScriptApp.getProjectTriggers().filter(function(t){return t.getHandlerFunction()==='managedFormResponseReceived_';});
   if(record && triggers.some(function(t){return String(t.getUniqueId())===record.id;}))return record;
-  if(triggers.length)throw new Error('回答トリガーの作成結果を確認してください。Apps Scriptで残った未登録トリガーを確認・削除してから再実行してください。');
+  if(triggers.length)throw recoveryError_('SUBMIT_CREATE', '回答トリガーの作成結果を確認してください。Apps Scriptで残った未登録トリガーを確認・削除してから再実行してください。');
   const trigger=ScriptApp.newTrigger('managedFormResponseReceived_').forSpreadsheet(ss).onFormSubmit().create();
   const next={id:String(trigger.getUniqueId()),owner:owner,spreadsheetId:ss.getId()};
   props.setProperty('TURRET_RESPONSE_TRIGGER',JSON.stringify(next));return next;
 }
 
 function managedFormResponseReceived_(event) {
+  try{return managedFormResponseReceivedWork_(event);}
+  catch(error){throw operationFailure_(error,'NAME_FORMULA');}
+}
+function managedFormResponseReceivedWork_(event) {
   // 通常の回答では数式が計算する。移行済みの式を修復するときだけロックする。
   const rawRegistration=PropertiesService.getScriptProperties().getProperty('TURRET_RESPONSE_TRIGGER');
   if(!rawRegistration||!event||!event.triggerUid||!event.range||!event.source)return;
@@ -4326,17 +4341,17 @@ function managedFormResponseReceived_(event) {
 }
 
 function validateAutomationSchedule_(schedule) {
-  if (!schedule || typeof schedule !== 'object' || Array.isArray(schedule)) throw new Error('自動実行の時刻設定が不正です。');
+  if (!schedule || typeof schedule !== 'object' || Array.isArray(schedule)) throw recoveryError_('TIME_HOURS', '自動実行の時刻設定が不正です。');
   ['importHour', 'deliveryHour', 'reminderHour'].forEach(function(key) {
     if (typeof schedule[key] !== 'number' || !Number.isInteger(schedule[key]) || schedule[key] < 0 || schedule[key] > 23) {
-      throw new Error('時刻は0〜23の整数で入力してください。');
+      throw recoveryError_('TIME_HOURS', '時刻は0〜23の整数で入力してください。');
     }
   });
-  if (typeof schedule.reminderEnabled !== 'boolean') throw new Error('リマインダーの有効・無効を選択してください。');
+  if (typeof schedule.reminderEnabled !== 'boolean') throw recoveryError_('NOTIFY_OPT', 'リマインダーの有効・無効を選択してください。');
   if (schedule.importHour >= schedule.deliveryHour || (schedule.reminderEnabled && schedule.deliveryHour >= schedule.reminderHour)) {
-    throw new Error('時間帯は送信データ準備、送信、リマインダーの順に重ならないよう設定してください。');
+    throw recoveryError_('TIME_OVERLAP', '時間帯は送信データ準備、送信、リマインダーの順に重ならないよう設定してください。');
   }
-  if(schedule.reminderDetails!==undefined&&typeof schedule.reminderDetails!=='boolean')throw new Error('通知詳細の設定が不正です。');
+  if(schedule.reminderDetails!==undefined&&typeof schedule.reminderDetails!=='boolean')throw recoveryError_('NOTIFY_OPT', '通知詳細の設定が不正です。');
   return { reminderDetails:schedule.reminderDetails!==false, importHour: schedule.importHour, deliveryHour: schedule.deliveryHour, reminderHour: schedule.reminderHour, reminderEnabled: schedule.reminderEnabled };
 }
 
@@ -4348,9 +4363,9 @@ function readAutomationRecord_() {
     schedule: { reminderDetails:true, importHour: 5, deliveryHour: 8, reminderHour: 16, reminderEnabled: false }
   };
   let record;
-  try { record = JSON.parse(raw); } catch (error) { throw new Error('自動実行の保存情報を読めません。管理者に確認してください。'); }
+  try { record = JSON.parse(raw); } catch (error) { throw recoveryError_('AUTOMATION_READ', '自動実行の保存情報を読めません。管理者に確認してください。'); }
   if (!record || typeof record.revision !== 'string' || typeof record.owner !== 'string' || typeof record.enabled !== 'boolean' || !Array.isArray(record.active)) {
-    throw new Error('自動実行の保存情報が不正です。管理者に確認してください。');
+    throw recoveryError_('AUTOMATION_READ', '自動実行の保存情報が不正です。管理者に確認してください。');
   }
   record.schedule = validateAutomationSchedule_(record.schedule);
   return record;
@@ -4385,21 +4400,21 @@ function writeAutomationRecord_(record) {
     let current;
     try { current = properties.getProperty(AUTOMATION_STATE_KEY_); }
     catch (readError) {
-      const uncertain = new Error('自動実行の保存結果を確認できません。画面を再読込して状態を確認してください。');
+      const uncertain = recoveryError_('AUTOMATION_SAVE', '自動実行の保存結果を確認できません。画面を再読込して状態を確認してください。');
       uncertain.commitUncertain = true;
       throw uncertain;
     }
-    if (current !== serialized) throw new Error('自動実行の設定を保存できませんでした。画面を再読込して再実行してください。');
+    if (current !== serialized) throw recoveryError_('AUTOMATION_SAVE', '自動実行の設定を保存できませんでした。画面を再読込して再実行してください。');
   }
 }
 
 function assertAutomationRevision_(record, expectedRevision) {
-  if (expectedRevision !== record.revision) throw new Error('自動実行の設定が別の操作で変更されました。画面を再読込してください。');
+  if (expectedRevision !== record.revision) throw recoveryError_('PREVIEW_STALE', '自動実行の設定が別の操作で変更されました。画面を再読込してください。');
 }
 
 function assertAutomationOwner_(record) {
   let token = PropertiesService.getUserProperties().getProperty(AUTOMATION_OWNER_KEY_);
-  if (record.owner && token !== record.owner) throw new Error('別の管理者が自動実行を管理しています。同じ管理者アカウントで操作してください。');
+  if (record.owner && token !== record.owner) throw recoveryError_('OWNER', '別の管理者が自動実行を管理しています。同じ管理者アカウントで操作してください。');
   if (!token) {
     token = Utilities.getUuid();
     PropertiesService.getUserProperties().setProperty(AUTOMATION_OWNER_KEY_, token);
@@ -4423,7 +4438,7 @@ function getAutomationState() {
 
 function reminderRecipients_(config) {
   const recipients=Array.from(new Set((config.reminderTo||[]).map(value=>value.trim().toLowerCase()))).sort();
-  if(!recipients.length||recipients.some(value=>!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(value)))throw new Error('通知先メールアドレスを確認してください。');
+  if(!recipients.length||recipients.some(value=>!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(value)))throw recoveryError_('NOTIFY_ADDRESS', '通知先メールアドレスを確認してください。');
   return recipients.join(',');
 }
 
@@ -4521,7 +4536,7 @@ function configureAutomation(schedule, expectedRevision, replaceLegacy, expected
     const record = readAutomationRecord_();
     assertAutomationRevision_(record, expectedRevision);
     if (expectedConfigRevision !== undefined && expectedConfigRevision !== getConfigRevision_(getConfig_())) {
-      throw new Error('画面を開いた後に送信設定が変更されました。再読込して内容を確認してください。');
+      throw recoveryError_('PREVIEW_STALE', '画面を開いた後に送信設定が変更されました。再読込して内容を確認してください。');
     }
     assertAdminReadyForAutomation_();
     const owner = assertAutomationOwner_(record);
@@ -4530,10 +4545,10 @@ function configureAutomation(schedule, expectedRevision, replaceLegacy, expected
     record.confirmedReminderTo=desired.reminderEnabled?reminderRecipients_(config):'';
     record.reminderSpreadsheetId=desired.reminderEnabled?getAppSpreadsheet_().getId():'';
     record.reminderStartedAt=desired.reminderEnabled?new Date().toISOString():'';
-    if(desired.reminderEnabled&&!record.reminderSpreadsheetId)throw new Error('通知の運用先を確認してください。');
+    if(desired.reminderEnabled&&!record.reminderSpreadsheetId)throw recoveryError_('CONNECT', '通知の運用先を確認してください。');
     const existing = listAutomationTriggers_();
     const legacy = existing.filter(function(row) { return row.legacy; });
-    if (legacy.length && replaceLegacy !== true) throw new Error('旧トリガーの置換確認が必要です。対象を確認してから切り替えてください。');
+    if (legacy.length && replaceLegacy !== true) throw recoveryError_('TRIGGER_CONSENT', '旧トリガーの置換確認が必要です。対象を確認してから切り替えてください。');
     const created = [];
     try {
       (desired.reminderEnabled?['import','delivery','reminder']:['import','delivery']).forEach(function(kind) {
@@ -4542,12 +4557,12 @@ function configureAutomation(schedule, expectedRevision, replaceLegacy, expected
       });
     } catch (error) {
       cleanupAutomationTriggers_(created);
-      throw new Error('自動実行トリガーの作成に失敗しました。新しいトリガーは有効化していません。画面を再読込してください。');
+      throw recoveryError_('TRIGGER_START', '自動実行トリガーの作成に失敗しました。新しいトリガーは有効化していません。画面を再読込してください。');
     }
     // 旧トリガーには実行制限がないため、新しい世代を有効にする前にすべて削除する。
     if (cleanupAutomationTriggers_(legacy).length) {
       cleanupAutomationTriggers_(created);
-      throw new Error('旧トリガーを一部削除できませんでした。新しい自動実行は有効化していません。削除済みの旧時間帯は復元できないため、残った旧トリガーを確認して切り替えを再実行してください。');
+      throw recoveryError_('TRIGGER_PARTIAL', '旧トリガーを一部削除できませんでした。新しい自動実行は有効化していません。削除済みの旧時間帯は復元できないため、残った旧トリガーを確認して切り替えを再実行してください。');
     }
     record.schedule = desired;
     record.activeSchedule = desired;
@@ -4558,7 +4573,7 @@ function configureAutomation(schedule, expectedRevision, replaceLegacy, expected
     try { writeAutomationRecord_(record); }
     catch (error) {
       if (!error.commitUncertain) cleanupAutomationTriggers_(created);
-      if (legacy.length) throw new Error(error.message + ' 旧トリガーは削除済みで時間帯を復元できません。状態を確認して開始を再実行してください。');
+      if (legacy.length) throw recoveryError_('TRIGGER_PARTIAL', "旧トリガーは削除済みで時間帯を復元できません。状態を確認してください。");
       throw error;
     }
     cancelDailyTickets_();
@@ -4584,7 +4599,10 @@ function stopAutomation(expectedRevision, includeLegacy) {
     cancelDailyTickets_();
     const failed = cleanupAutomationTriggers_(existing.filter(function(row) { return row.managed || (includeLegacy === true && row.legacy); }));
     const state = getAutomationStateUnlocked_();
-    if (failed.some(function(row) { return row.legacy; })) state.warnings.push('旧トリガーを一部停止できませんでした。旧処理が動く可能性があります。残った旧トリガーを停止してください。');
+    if (failed.some(function(row) { return row.legacy; })) {
+      state.warningKeys.push('setting.warning.legacyStop');
+      state.warnings.push(text_('ja','setting.warning.legacyStop'));
+    }
     return state;
   });
 }
@@ -4630,7 +4648,7 @@ function recordAutomationRun_(kind, status, startedAt, deliveryResult, errorDelt
     }
     const finishedAt = new Date().toISOString();
     const elapsedMs = Math.max(0, Date.parse(finishedAt) - Date.parse(startedAt));
-    runs.unshift({ kind: kind, status: status, completed:budget?.completed,pending:budget?.pending,remaining:budget?.remaining, rateLimited:budget?.rateLimited, startedAt: startedAt, finishedAt: finishedAt, elapsedMs: isFinite(elapsedMs) ? elapsedMs : 0, message: message });
+    runs.unshift({ kind: kind, status: status, completed:budget?.completed,pending:budget?.pending,remaining:budget?.remaining, rateLimited:budget?.rateLimited, noPreparation:budget?.noPreparation,reasonCode:budget?.reasonCode, startedAt: startedAt, finishedAt: finishedAt, elapsedMs: isFinite(elapsedMs) ? elapsedMs : 0, message: message });
     runs=runs.slice(0,20);
     while(runs.length>1&&encodeURIComponent(JSON.stringify(runs)).replace(/%../g,'x').length>8000)runs.pop();
     properties.setProperty(AUTOMATION_RUNS_KEY_,JSON.stringify(runs));
@@ -4761,10 +4779,10 @@ function runManagedAutomation_(kind, event, resume=false) {
           const prep=automationRuns_().find(r=>r.kind==='import');
           budget.noPreparation=!prep||automationDay_(new Date(prep.startedAt))!==day||['missed','error'].includes(prep.status);
           if(budget.remaining&&!budget.reason){
-            if(!budget.completed)budget.reason='進捗がないため停止しました。';
-            else if(ticket.count>=3)budget.reason='同日の再開上限です。';
+            if(!budget.completed){budget.reasonCode='runNoProgress';budget.reason=text_('ja','setting.runNoProgress');}
+            else if(ticket.count>=3){budget.reasonCode='runLimit';budget.reason=text_('ja','setting.runLimit');}
             else if(scheduleDailyTicket_({...ticket,missed:null,count:ticket.count+1,expected:budget.next,remaining:budget.remaining}))status='continuing';
-            else budget.reason='再開予約に失敗しました。';
+            else {budget.reasonCode='runTicket';budget.reason=text_('ja','setting.runTicket');}
           }
           if(budget.reason||budget.noPreparation&&status==='success')status='stopped';
         }
@@ -4780,7 +4798,7 @@ function runManagedAutomation_(kind, event, resume=false) {
       throw error;
     }
   },10000,()=>{entered=true;return busy();});}
-  catch(error){if(entered)throw error;return busy();}
+  catch(error){if(entered)throw operationFailure_(error,'DAILY_CHECK');return busy();}
 }
 
 function managedAutomationImport_(event) { return runManagedAutomation_('import', event); }

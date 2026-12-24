@@ -1,3 +1,4 @@
+import {assertRecovery} from './helpers/assert-recovery.mjs';
 import {saveLoaded} from './helpers/scoring-environment.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -407,7 +408,7 @@ test('通知の結果不明は同日再送せず、翌日の対象なしで正�
 });
 test('通知の集計失敗は送信せず、失敗を記録する',()=>{
  const e=daily();e.start();e.answer.getRange=()=>{throw Error('取得不能');};
- assert.throws(e.fire,/取得不能/);assert.equal(e.mail.length,0);assert.equal(e.health().status,'attention');
+ assertRecovery(e.c,e.fire,/取得不能/,'DAILY_CHECK');assert.equal(e.mail.length,0);assert.equal(e.health().status,'attention');
 });
 
 test('旧世代で確認情報がない場合は通知だけ保留し、設定JSONで配信先を切り替えない',()=>{
