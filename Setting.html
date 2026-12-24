@@ -677,7 +677,7 @@ function formItem(id,label,value,help) {
 function saveFooter(section) { return '<div class="form-footer">'+button('この手順を保存','data-save="'+section+'"',true)+helpButton('設定の保存','未完成でも保存できます。')+button('入力を戻す','data-discard="'+section+'"')+'</div>'; }
 function headerInput(id,label,value,help) { return '<div>'+helpLabel(id,label,help)+'<select id="'+id+'">'+headerOptions(value)+'</select></div>'; }
 function headerOptions(value,allowCreate=false) {
- const reserved=['管理',state.data&&state.data.config&&state.data.config.formStatusHeader||'送信状態'];
+ const reserved=['管理',state.data&&state.data.config&&state.data.config.formStatusHeader||'送信状態',...(state.data?.managementHeaders||[])];
  const headers=Array.from(new Set([value].concat(state.headers||[],draftValue('fields').fields.map(f=>f.sourceHeader)).filter(h=>typeof h==='string'&&h&&!reserved.includes(h))));
  return '<option value="">列を選択</option>'+(allowCreate?'<option data-new value="">＋ 新規作成…</option>':'')+headers.map(h=>'<option value="'+esc(h)+'"'+(h===value?' selected':'')+'>'+esc(h)+'</option>').join('');
 }
@@ -750,6 +750,8 @@ function columnMessages(){
 function renderFields(){
  if(state.columns?.pending)return columnMessages();
  const c=draftValue('fields');
+ const management=state.data.managementHeader,status=c.formStatusHeader||state.data.statusHeader||'送信状態',body=c.replyBodyHeader||'返信本文';
+ const fixed=management&&globalThis.turretDisplay?.text('setting.fixedColumns',{management,status,body});
  const roles=headerInput('emailHeader','生徒メールの列',c.emailHeader,'回答者を名簿と照合します。')+
   headerInput('studentNameHeader','生徒名の列',c.studentNameHeader,'取り込んだ回答の名前表示に使います。')+
   headerInput('scoreSourceHeader','採点済みを判定する列',c.scoreSourceHeader,'空でない回答を取り込みます。項目に未登録なら自動で追加します。');
@@ -758,7 +760,7 @@ function renderFields(){
   button('回答シートから列名候補を取得','data-command="headers"')+'</div>'+
   (state.headersError?'<p class="notice">'+esc(state.headersError)+'</p>':'')+
   '<div class="grid field-grid">'+roles+'</div><p class="help">'+(state.headersLoading?'列名候補を取得しています…　':'')+
-  'システム専用列：管理 / '+esc(c.formStatusHeader||'送信状態')+'（自動作成・列名変更不可）　本文の保存列：'+esc(c.replyBodyHeader||'返信本文')+'（固定）</p></section>'+
+  (fixed?esc(fixed)+'</p></section>':(management?esc(management)+' / ':'')+esc(status)+'（自動作成・列名変更不可）　本文の保存列：'+esc(body)+'（固定）</p></section>')+
   '<section class="card">'+helpHeading('各列のメッセージへの取り込みルール','最下行で既存の列を選ぶか「新規作成」で列名を入力します。差し込み名は半角英数字とアンダースコアで指定します。同名の既存列と回答・採点値・入力規則は保持します。× は取り込みの解除だけで、作成済みの列と回答は残ります。')+
   '<p class="help">最下行で項目を追加できます。左端をドラッグして並べ替えると、保存時に全クラスの追加列がこの順に並びます。フォームの質問順は変わりません。</p>'+
   '<div class="field-editor" role="region" aria-label="列の取り込みルール" tabindex="0"><div id="fieldsContainer"><div class="field-line field-labels"><span></span><span>回答シートの列名</span><span>差し込み名</span><span>値の扱い</span></div>'+

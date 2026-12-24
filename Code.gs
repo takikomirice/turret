@@ -97,9 +97,9 @@ function sheetDefinitions_() {
   return definitions;
 }
 
-function sheetHeaderMatches_(sheet,definition) {
+function sheetHeaderMatches_(sheet,definition,isForm=sheet.getFormUrl?.()) {
   const {schema,key}=definition;
-  if(sheet.getFormUrl?.())return false;
+  if(isForm)return false;
   const width=sheet.getLastColumn();
   if(!width||!sheet.getLastRow())return false;
   const settings=key==='input'||key==='display';
@@ -138,29 +138,104 @@ function inspectSheetLanguage_(ss) {
   const sheets=ss.getSheets(),candidates=[],languages=new Set();
   let conflict=saved!==null&&saved!=='ja'&&saved!=='en';
   if(saved)languages.add(saved);
-  const kinds=new Set();
+  const kinds=new Set(),forms=[];
   for(const sheet of sheets) {
     const name=sheet.getName(),definition=SHEET_DEFINITIONS_.get(name);
     if(!definition)continue;
     const {schema,key}=definition;
     candidates.push(name);
+    // もう一方の言語の予約名は、実フォームとの紐付けがあれば回答タブとして扱う。
+    if(sheet.getFormUrl?.()){
+      // 旧設定は自動移行の削除対象に含まれるため、言語にかかわらず停止する。
+      if(!schema.names[key])conflict=true;
+      forms.push(schema.language);
+      continue;
+    }
     // 見出し作成前に中断したタブを、保存済みの同一言語の場合だけ再開する。
-    if(!sheet.getLastRow()&&saved===schema.language&&schema.names[key]&&!sheet.getFormUrl?.())continue;
+    if(!sheet.getLastRow()&&saved===schema.language&&schema.names[key])continue;
     // 旧3タブが一式あり、他の2タブで設定を検証できた場合の1セル表示用タブ。
     const oldDisplay=key==='display'&&sheet.getLastRow()===1&&sheet.getLastColumn()===1&&
-      !!ss.getSheetByName(INPUT_SETTINGS_SHEET_NAME)&&!!ss.getSheetByName(CONFIG_SHEET_NAME)&&!sheet.getFormUrl?.()&&
+      !!ss.getSheetByName(INPUT_SETTINGS_SHEET_NAME)&&!!ss.getSheetByName(CONFIG_SHEET_NAME)&&
       !sheet.getRange(1,1).getFormulas()[0][0];
-    if(!oldDisplay&&!sheetHeaderMatches_(sheet,definition))conflict=true;
+    if(!oldDisplay&&!sheetHeaderMatches_(sheet,definition,false))conflict=true;
     languages.add(schema.language);
     kinds.add(key);
   }
-  if(conflict||languages.size>1||kinds.has('legacySystem')&&ss.getSheetByName(sheetSchema_('ja').names.system))
+  if(forms.some(lang=>!languages.size||languages.has(lang))||conflict||languages.size>1||kinds.has('legacySystem')&&ss.getSheetByName(sheetSchema_('ja').names.system))
     sheetLanguageConflict_(candidates.concat(saved?[saved]:[]));
   return {property,saved,language:saved||languages.values().next().value||null,sheets};
 }
 
 function sheetLanguage_(ss) {
   return inspectSheetLanguage_(ss).language;
+}
+
+/** ロックの有効期間に限って運用先の語彙を共有する。別のブックや次の実行では調べ直す。 */
+function operationSchema_(ss=getAppSpreadsheet_()) {
+  const id=ss.getId?.();
+  if(id&&operationBook_?.schemaId===id)return operationBook_.schema;
+  let language=id&&PropertiesService.getScriptProperties().getProperty('TURRET_SHEET_LANG_'+id);
+  // 言語保存前の旧日本語ブックには、旧版の部分的な名簿や送信履歴もある。
+  if(id&&ss.getSheets) {
+    const sheets=ss.getSheets();
+    const opposite=language==='en'?'ja':'en';
+    if(sheets.some(s=>SHEET_DEFINITIONS_.get(s.getName())?.schema.language===opposite&&!s.getFormUrl?.()))
+      language=sheetLanguage_(ss);
+  }
+  const schema=sheetSchema_(language||'ja');
+  if(id&&operationBook_)Object.assign(operationBook_,{schemaId:id,schema});
+  return schema;
+}
+
+/** 明示された列には代替を探さない。未指定の標準列だけ日英両方の候補を許す。列番号は0始まり。 */
+function resolveColumns_(schema,headers,bindings,optional=[]) {
+  const other=sheetSchema_(schema.language==='ja'?'en':'ja');
+  const aliases={
+    emailHeader:[schema.headers.students[1],other.headers.students[1],'Email Address'],
+    studentNameHeader:[schema.headers.students[3],other.headers.students[3]],
+    formStatusHeader:[schema.headers.send[9],other.headers.send[9]],
+    timestampHeader:[schema.headers.errors[0],other.headers.errors[0]],
+    dateHeader:[text_('ja','sheet.classDate'),text_('en','sheet.classDate'),text_('ja','sheet.dateQuestion'),text_('en','sheet.dateQuestion')]
+  };
+  const result={},used=new Set();
+  for(const [key,binding] of Object.entries(bindings)){
+    const specified=String(binding||'').trim(),names=specified?[specified]:aliases[key]||[];
+    const matches=[];
+    headers.forEach((h,i)=>{if(names.includes(String(h).trim()))matches.push(i);});
+    if(!matches.length&&!specified&&optional.includes(key)){result[key]=-1;continue;}
+    if(matches.length!==1||used.has(matches[0]))throw new Error(text_('ja','sheet.bindingConflict',{names:names.join(' / ')||key}));
+    result[key]=matches[0];
+    used.add(matches[0]);
+  }
+  return result;
+}
+
+// 物理タブの固定見出しだけを既存の列キーに対応付ける。フォームの質問・任意列は対象外。
+function sheetHeaderMap_(key,headers) {
+  const map=Object.create(null),ja=sheetSchema_('ja').headers[key],en=sheetSchema_('en').headers[key];
+  headers.forEach((value,i)=>{
+    const name=String(value).trim(),index=en.indexOf(name),label=index<0?name:ja[index];
+    if(!label||!ja.includes(label))return;
+    if(label in map)throw new Error(text_('ja','sheet.bindingConflict',{names:label+' / '+name}));
+    map[label]=i;
+  });
+  return map;
+}
+
+function isManagementHeader_(name) {
+  return name===SCORING_MANAGEMENT_HEADER||name===sheetSchema_('en').management;
+}
+
+function scoringResponseColumns_(schema,headers,app) {
+  return resolveColumns_(schema,headers,{
+    emailHeader:app.emailHeader,studentNameHeader:app.studentNameHeader,formStatusHeader:app.formStatusHeader
+  },['studentNameHeader']);
+}
+
+function managementIndex_(headers) {
+  const index=headers.findIndex(isManagementHeader_);
+  if(index>=0&&headers.slice(index+1).some(isManagementHeader_))throw new Error('管理列が重複しています。');
+  return index;
 }
 
 function initializeSheetSchema_(ss,requested) {
@@ -192,6 +267,7 @@ function initializeSheetSchema_(ss,requested) {
     if(props.getProperty(state.property)!==schema.language)throw new Error(text_('ja','sheet.languageSave'));
   }
   if(useEnglishDefault)saveConfig_(config);
+  if(operationBook_)Object.assign(operationBook_,{schemaId:ss.getId(),schema});
   return schema;
 }
 
@@ -211,9 +287,9 @@ function scoringIsInternalSheet_(name,sheet,read) { return !!internalSheetKind_(
 
 /** キャッシュはこの実行中だけ使う。次のリクエストでは新しい回答と設定を読み取る。 */
 function scoringReadContext_(books,managed) {
-  const operation=getAppSpreadsheet_();
-  return {operation:operation,app:getConfig_(operation),books:books || new Map(),sheetLists:new Map(),sheetKinds:new Map(),snapshots:new Map(),targets:null,
-    managed:managed || (typeof getManagedRecords_==='function' ? getManagedRecords_(operation) : [])};
+  const operation=getAppSpreadsheet_(),schema=operationSchema_(operation);
+  return {operation,schema,app:getConfig_(operation),books:books || new Map(),sheetLists:new Map(),sheetKinds:new Map(),snapshots:new Map(),targets:null,
+    managed:managed || (typeof getManagedRecords_==='function' ? getManagedRecords_(operation,null,schema) : [])};
 }
 function scoringBook_(read,id) {
   if(!read.books.has(id))read.books.set(id,read.operation.getId && id===read.operation.getId()?read.operation:SpreadsheetApp.openById(id));
@@ -260,7 +336,7 @@ function isReturnSheet_(read,id,sheet,prefixes) {
       if (record.sheetName===name) throw new Error('登録された回答タブとシートIDが違います。'+name);
     }
     // 管理フォームと手動登録を併用する場合、未登録の複製タブを拾わない。
-    if (!read.mappings) read.mappings = readMappingEntries_(true,read.operation);
+    if (!read.mappings) read.mappings = readMappingEntries_(true,read.operation,null,read.schema);
     if (!read.mappings.has(makeMappingLookupKey_(id,name))) return false;
   }
   return sheetMatchesPrefixes_(name,prefixes);
@@ -362,7 +438,7 @@ function scoringGetInitData(params) {
   data.sheetName=context.target.key;
   data.targetLabel=context.target.label;
   data.configRevision=scoringWriteRevision_(data.config);
-  const versions=scoringRevisionReader_(context.target,config,read.app,headerValues);
+  const versions=scoringRevisionReader_(context.target,config,read.app,headerValues,read.schema);
   const identities=new Map();
   for(const row of data.rows){
     const current=versions(snapshot.values[row.rowNumber-1]);
@@ -385,17 +461,18 @@ function scoringGradeValue_(plan,col,value){
   const text=String(value??'');
   return plan.scores.includes(col)&&text.trim()&&Number.isFinite(Number(text))?String(Number(text)):text;
 }
-function scoringRevisionReader_(target,config,app,headers){
+function scoringRevisionReader_(target,config,app,headers,schema){
   const plan=scoringColumnPlan_(config);
+  const columns=scoringResponseColumns_(schema,headers,app);
   const output=Array.from(new Set([...plan.scores,plan.comment,...plan.outputs].filter(Boolean)));
   const source=headers.map((name,i)=>({name,i})).filter(({name,i})=>
-    name!==SCORING_MANAGEMENT_HEADER&&name!==app.formStatusHeader&&!output.includes(i+1));
-  const email=headers.indexOf(app.emailHeader),management=headers.indexOf(SCORING_MANAGEMENT_HEADER);
+    !isManagementHeader_(name)&&i!==columns.formStatusHeader&&!output.includes(i+1));
+  const email=columns.emailHeader,management=managementIndex_(headers);
   const identity=values=>source.map(({name,i})=>[name,values[i]]);
   function versions(values){
     const answer=identity(values);
     const known=email>=0&&String(values[email]||'').trim()&&source.some(({name,i})=>
-      i!==email&&name!==app.studentNameHeader&&String(values[i]??'').trim());
+      i!==email&&i!==columns.studentNameHeader&&String(values[i]??'').trim());
     const answerRevision=known?scoringDigest_([target.key,answer]):'';
     const grades=output.map(col=>scoringGradeValue_(plan,col,values[col-1]));
     const save=scoringReadGradeManagement_(values[management])?.save;
@@ -443,7 +520,9 @@ function scoringSaveRows(payload) {
     if(templateId&&!template)throw new Error('採点テンプレが変更されました。選択し直して設定を保存してください。');
     const policy=scoringNormalizeScorePolicy_(template?template.scorePolicy:undefined,templateId);
     const headers=sheet.getRange(config.headerRow||1,1,1,sheet.getLastColumn()).getValues()[0];
-    const layout=scoringValidateResolvedConfig_(config,sheet,true,headers);
+    const record=context.target.spreadsheetId===read.operation.getId()&&managedResponseTabs_(read).get(String(sheet.getSheetId()));
+    const questions=record?.baseHeaders||[];
+    const layout=scoringValidateResolvedConfig_(config,sheet,true,headers,questions);
     // 管理ヘッダは常に1行目にある。採点見出しが1行目なら検証済みのメモを使う。
     let previousRevision=(config.headerRow || 1)===1?layout && layout.writeRevision:undefined;
     const displayColumnsBeforeSave=config.displayCols.filter(function(col){return col && col.trim();});
@@ -466,7 +545,7 @@ function scoringSaveRows(payload) {
     if(candidates.length){
       // 読込後に同じ提出が別の行に挿入された場合も、行番号だけで選ばない。
       const first=(config.headerRow||1)+1;
-      const email=headers.indexOf(read.app.emailHeader);
+      const email=scoringResponseColumns_(read.schema,headers,read.app).emailHeader;
       const size=lastRow-first+1;
       let values;
       if(email>=0&&size>50){
@@ -485,7 +564,7 @@ function scoringSaveRows(payload) {
         }
       }
       if(!values)values=sheet.getRange(first,1,size,headers.length).getValues();
-      const versions=scoringRevisionReader_(context.target,config,read.app,headers);
+      const versions=scoringRevisionReader_(context.target,config,read.app,headers,read.schema);
       const counts=new Map(),wanted=new Set();
       for(const entry of candidates){
         const row=values[entry.row.rowNumber-first];
@@ -507,7 +586,7 @@ function scoringSaveRows(payload) {
     let journal;
     if(validEntries.length) {
       journal=scoringManagementColumn_(sheet,true,undefined,validEntries.map(function(entry){return entry.result.rowNumber;}));
-      scoringValidateResolvedConfig_(config,sheet,true);
+      scoringValidateResolvedConfig_(config,sheet,true,undefined,questions);
       const plan=scoringColumnPlan_(config);
       validEntries.forEach(function(entry){entry.cells=scoringRowCells_(plan,entry.normalized);});
     }
@@ -737,7 +816,8 @@ function scoringReadTemplatePolicies_(raw,names,prefix=scoringTemplatePolicyPref
   });
   return policies;
 }
-function scoringReadTemplateTable_(allowInProgress,schema=sheetSchema_('ja'),ss=getAppSpreadsheet_()) {
+function scoringReadTemplateTable_(allowInProgress,schema,ss=getAppSpreadsheet_()) {
+  schema=schema||operationSchema_(ss);
   const sheet=ss.getSheetByName(schema.names.templates),headers=schema.headers.templates;
   const recovery=PropertiesService.getScriptProperties().getProperty(scoringTemplateRecoveryKey_(ss));
   if(recovery && allowInProgress!==true)throw new Error('採点テンプレの保存処理中、または保存からの復旧が未完了です。シートと入力制限を設定JSONから確認し、復旧してから再開してください。'+recovery);
@@ -755,7 +835,8 @@ function scoringReadTemplateTable_(allowInProgress,schema=sheetSchema_('ja'),ss=
   templates.forEach(function(t){t.scorePolicy=policies.get(t.name);});
   return {templates:scoringNormalizeTemplates_(templates),revision:scoringDigest_([ss.getId(),values,rawPolicies]),url:'https://docs.google.com/spreadsheets/d/'+ss.getId()+'/edit'+(sheet?'#gid='+sheet.getSheetId():'')};
 }
-function scoringEnsureTemplateTable_(allowInProgress,schema=sheetSchema_('ja'),ss=getAppSpreadsheet_()) {
+function scoringEnsureTemplateTable_(allowInProgress,schema,ss=getAppSpreadsheet_()) {
+  schema=schema||operationSchema_(ss);
   // 既存の旧形式を変更しない。初期化にも読込みと同じ安全検査を適用する。
   scoringReadTemplateTable_(allowInProgress,schema,ss);
   let sheet=ss.getSheetByName(schema.names.templates);
@@ -797,7 +878,7 @@ function scoringReplaceTemplatePolicies_(values) {
   if(scoringDigest_(stored)!==scoringDigest_(ordered))throw new Error('採点テンプレの入力制限の保存を確認できません。');
 }
 function scoringTemplateSnapshot_(ss) {
-  const snapshot=snapshotSheetContents_(ss,'採点テンプレ'),sheet=ss.getSheetByName('採点テンプレ');
+  const name=operationSchema_(ss).names.templates,snapshot=snapshotSheetContents_(ss,name),sheet=ss.getSheetByName(name);
   snapshot.formulas=sheet?sheet.getDataRange().getFormulas():[];snapshot.policies=scoringTemplatePolicySnapshot_();
   return snapshot;
 }
@@ -811,10 +892,10 @@ function scoringRestoreTemplateSnapshot_(ss,snapshot,revision) {
   try{if(scoringReadTemplateTable_(true).revision===revision){scoringClearTemplateWriteMarker_();return;}}catch(readError){}
   const failures=[];
   try{
-    let sheet=ss.getSheetByName('採点テンプレ');
+    let sheet=ss.getSheetByName(snapshot.name);
     if(!snapshot.exists){if(sheet)ss.deleteSheet(sheet);}
     else{
-      if(!sheet)sheet=ss.insertSheet('採点テンプレ');
+      if(!sheet)sheet=ss.insertSheet(snapshot.name);
       const height=Math.max(snapshot.values.length,sheet.getLastRow(),1),width=Math.max(snapshot.values[0]?snapshot.values[0].length:0,sheet.getLastColumn(),13);
       const rows=Array.from({length:height},function(_,r){return Array.from({length:width},function(_,c){
         if(snapshot.formulas[r] && snapshot.formulas[r][c])return snapshot.formulas[r][c];
@@ -838,7 +919,7 @@ function scoringWriteTemplateTable_(templates,revision,onBeforeWrite) {
   if(errors.length)throw new Error(errors.slice(0,5).map(function(i){return i.message;}).join('\n'));
   const current=scoringReadTemplateTable_();
   if(typeof revision!=='string' || revision!==current.revision)throw new Error('シートが変更されています。入力制限も含めて編集内容をコピーしてから再読込してください。');
-  const policyValues=scoringTemplatePolicyValues_(normalized),ss=getAppSpreadsheet_(),snapshot=scoringTemplateSnapshot_(ss),rows=[scoringTemplateHeaders_()];
+  const policyValues=scoringTemplatePolicyValues_(normalized),ss=getAppSpreadsheet_(),snapshot=scoringTemplateSnapshot_(ss),rows=[scoringTemplateHeaders_(operationSchema_(ss))];
   normalized.forEach(function(t){
     const rules=t.rules.length?t.rules:[{conditions:['','','','',''],outputs:['','',''],enabled:true,outputVisible:[true,true,true]}];
     rules.forEach(function(r){rows.push([t.name].concat(r.conditions,r.outputs,r.outputVisible.map(function(v){return v?'1':'0';}),[r.enabled?'1':'0']));});
@@ -998,10 +1079,17 @@ function scoringValidateConfigInput_(cfg) {
 }
 function scoringWriteRevision_(cfg) {return scoringDigest_([cfg.headerRow,cfg.startRow,cfg.scoreCols,cfg.commentCol,(cfg.ruleOutputSlots || []).map(function(s){return s.col;})]);}
 function scoringSheetLiteral_(value) {return typeof value==='string' && value.charAt(0)==='=' ? "'"+value : value;}
-function scoringValidateResolvedConfig_(cfg,sheet,writing,headerValues) {
+function scoringValidateResolvedConfig_(cfg,sheet,writing,headerValues,questions=[]) {
   const width=sheet.getLastColumn(),headers=headerValues || (width ? sheet.getRange(cfg.headerRow || 1,1,1,width).getDisplayValues()[0] : []);
   const layout=scoringApplyLayoutBindings_(cfg,scoringManagementLayout_(sheet,headers));
   const meta=scoringLegacyBuildHeaderMeta_(headers);
+  // 同名の出力列が複数なら、明示した連番がない限り先頭の列には書かない。
+  const outputs=[cfg.commentHeader,...(cfg.scoreHeaders||[]),...(cfg.ruleOutputSlots||[]).map(s=>s.header)];
+  for(const label of outputs.filter(Boolean)){
+    const parsed=scoringLegacyParseHeaderLabel_(label);
+    if(meta.map[label]?.length>1||parsed&&label!==parsed.base&&meta.map[label]&&meta.map[parsed.base]?.length>=parsed.nth)
+      throw new Error(text_('ja','sheet.bindingConflict',{names:label}));
+  }
   [cfg.nameHeader,cfg.commentHeader].concat(cfg.displayHeaders || [],cfg.scoreHeaders || [],(cfg.ruleOutputSlots || []).map(function(s){return s.header;})).filter(Boolean).forEach(function(header){
     if(!scoringLegacyResolveColIndexByHeaderLabel_(header,meta.map))throw new Error('設定したヘッダがありません: '+header+'。列設定を確認してください。');
   });
@@ -1009,7 +1097,9 @@ function scoringValidateResolvedConfig_(cfg,sheet,writing,headerValues) {
   scoringLegacyAssertUniqueScoreCols_(cfg.scoreCols);
   const columns=(cfg.scoreCols || []).concat([cfg.commentCol],(cfg.ruleOutputSlots || []).map(function(s){return s.col;})).filter(Boolean);
   if(!writing)return;
-  const app=getConfig_(),protectedHeaders=[app.emailHeader,app.studentNameHeader,app.formStatusHeader,SCORING_MANAGEMENT_HEADER,scoringDateHeader_(cfg,headers),'タイムスタンプ','Timestamp'].filter(Boolean);
+  const app=getConfig_(),schema=operationSchema_();
+  const bound=scoringResponseColumns_(schema,headers,app);
+  const protectedHeaders=[...questions,...Object.values(bound).map(i=>headers[i]),SCORING_MANAGEMENT_HEADER,sheetSchema_('en').management,scoringDateHeader_(cfg,headers),'タイムスタンプ','Timestamp'].filter(Boolean);
   const dateIndex=scoringLegacyResolveColIndexByHeaderLabel_(scoringDateHeader_(cfg,headers),meta.map);
   const scoreCols=new Set(cfg.scoreCols.filter(Boolean)),outputCols=new Set();
   columns.forEach(function(col){
@@ -1052,12 +1142,17 @@ function scoringParseManagement_(raw) {
 function scoringManagementColumn_(sheet,create,statusHeader,rows) {
   const width=sheet.getLastColumn();
   let headers=width?sheet.getRange(1,1,1,width).getDisplayValues()[0]:[];
-  if(headers.filter(function(h){return h===SCORING_MANAGEMENT_HEADER;}).length>1)throw new Error('管理列が重複しています。');
-  let column=headers.indexOf(SCORING_MANAGEMENT_HEADER)+1;
+  let column=managementIndex_(headers)+1;
+  if(create){
+    const binding=statusHeader||getConfig_().formStatusHeader;
+    const status=resolveColumns_(operationSchema_(),headers,{formStatusHeader:binding});
+    statusHeader=headers[status.formStatusHeader];
+    if(isManagementHeader_(statusHeader))throw new Error(text_('ja','sheet.bindingConflict',{names:statusHeader}));
+  }
   if(!column && create) {
     column=width+1;
     if(sheet.getMaxColumns()<column)sheet.insertColumnsAfter(sheet.getMaxColumns(),column-sheet.getMaxColumns());
-    sheet.getRange(1,column).setValue(SCORING_MANAGEMENT_HEADER);
+    sheet.getRange(1,column).setValue(operationSchema_().management);
     headers=sheet.getRange(1,1,1,sheet.getLastColumn()).getDisplayValues()[0];
   }
   if(column && create)column=scoringArrangeManagement_(sheet,column,statusHeader,headers);
@@ -1071,7 +1166,7 @@ function scoringManagementColumn_(sheet,create,statusHeader,rows) {
 
 /** 列移動前の採点列名と照合順を管理ヘッダのメモに残す。追加のシートは使わない。 */
 function scoringManagementLayout_(sheet,headers) {
-  const index=headers.indexOf(SCORING_MANAGEMENT_HEADER);if(index<0)return null;
+  const index=managementIndex_(headers);if(index<0)return null;
   const note=sheet.getRange(1,index+1).getNote();if(!note)return null;
   let data;try{data=JSON.parse(note);}catch(error){throw new Error('管理列ヘッダのメモを確認してください。');}
   if(!data || data.type!=='turret-management-layout' || data.v!==1 || !Array.isArray(data.headers) || data.headers.some(function(h){return typeof h!=='string';}) ||
@@ -1097,15 +1192,15 @@ function scoringRememberLayout_(sheet,column,headers) {
     const cfg=scoringLegacyApiGetConfig_(),key=scoringLayoutConfigKey_(cfg);
     scoringLegacyApplyHeaderResolutionToConfig_(cfg,scoringLegacyBuildHeaderMeta_(headers));
     const bindings={};['nameHeader','displayHeaders','scoreHeaders','commentHeader','ruleOutputSlots'].forEach(function(k){bindings[k]=cfg[k];});
-    const note=JSON.stringify({type:'turret-management-layout',v:1,headers:layout ? layout.headers : headers.filter(function(h){return h!==SCORING_MANAGEMENT_HEADER;}),configKey:key,bindings:bindings,writeRevision:scoringWriteRevision_(cfg)});
+    const note=JSON.stringify({type:'turret-management-layout',v:1,headers:layout ? layout.headers : headers.filter(function(h){return !isManagementHeader_(h);}),configKey:key,bindings:bindings,writeRevision:scoringWriteRevision_(cfg)});
     sheet.getRange(1,column).setNote(note);SpreadsheetApp.flush();
     if(sheet.getRange(1,column).getNote()!==note)throw new Error('管理列の移行前情報を保存確認できません。');
   }
 }
 function scoringArrangeManagement_(sheet,column,statusHeader,headers) {
   const status=statusHeader || getConfig_().formStatusHeader,statusIndex=headers.indexOf(status);
-  if(!status || status===SCORING_MANAGEMENT_HEADER || statusIndex<0 || headers.filter(function(h){return h===status;}).length!==1)throw new Error('送信状態列を一意に確認できません。管理列は送信状態と分けてください。');
-  if(headers[headers.length-2]===SCORING_MANAGEMENT_HEADER && headers[headers.length-1]===status)return column;
+  if(!status || isManagementHeader_(status) || statusIndex<0 || headers.filter(function(h){return h===status;}).length!==1)throw new Error('送信状態列を一意に確認できません。管理列は送信状態と分けてください。');
+  if(isManagementHeader_(headers[headers.length-2]) && headers[headers.length-1]===status)return column;
   scoringRememberLayout_(sheet,column,headers);
   const width=headers.length;
   // 後続列を左へまとめて移し、フォーム回答のテーブルでも範囲外へ移動しない。
@@ -1115,14 +1210,14 @@ function scoringArrangeManagement_(sheet,column,statusHeader,headers) {
   if(statusColumn!==width)sheet.moveColumns(sheet.getRange(1,statusColumn+1,sheet.getMaxRows(),width-statusColumn),statusColumn);
   SpreadsheetApp.flush();
   headers=sheet.getRange(1,1,1,width).getDisplayValues()[0];
-  if(headers[width-2]!==SCORING_MANAGEMENT_HEADER || headers[width-1]!==status)throw new Error('管理列と送信状態の配置を確認できません。再実行してください。');
+  if(!isManagementHeader_(headers[width-2]) || headers[width-1]!==status)throw new Error('管理列と送信状態の配置を確認できません。再実行してください。');
   return width-1;
 }
 function scoringFingerprintValues_(row,headers,ignored,layout) {
   // 空見出しと「回答 (2)」などの実際の見出しも区別し、移行前と同じ全列を照合する。
   function keys(values) {
     const counts=new Map();
-    return values.map(function(h){const n=(counts.get(h)||0)+1;counts.set(h,n);return h===SCORING_MANAGEMENT_HEADER?null:JSON.stringify([h,n]);});
+    return values.map(function(h){const n=(counts.get(h)||0)+1;counts.set(h,n);return isManagementHeader_(h)?null:JSON.stringify([h,n]);});
   }
   const current=keys(headers),positions=new Map();
   current.forEach(function(key,i){if(key!==null)positions.set(key,i);});
@@ -1220,7 +1315,8 @@ function scoringLessonDate_(value,timezone) {
 function scoringDateHeader_(cfg,headers) {
   if (cfg.lessonDateHeader === '') return '';
   if (cfg.lessonDateHeader) return cfg.lessonDateHeader;
-  return headers.indexOf('授業の日付を入力してください')>=0 ? '授業の日付を入力してください' : '';
+  const index=resolveColumns_(sheetSchema_('ja'),headers,{dateHeader:''},['dateHeader']).dateHeader;
+  return index<0?'':headers[index];
 }
 /** 表示用の日付差。回答シートの取得済み値だけを使い、返却可否には影響させない。 */
 function scoringSubmissionTiming_(lessonDate,value,timezone) {
@@ -1260,7 +1356,7 @@ function scoringGradeAdoptions_(read,{mappings,studentValues,responses}) {
     const [spreadsheetId,sheetId,rowNumber]=JSON.parse(response.id);
     const key=JSON.stringify([spreadsheetId,sheetId]),snapshot=read.snapshots.get(key);
     if(!snapshot)return false;
-    if(!managementColumns.has(key))managementColumns.set(key,(snapshot.values[0] || []).indexOf(SCORING_MANAGEMENT_HEADER));
+    if(!managementColumns.has(key))managementColumns.set(key,managementIndex_(snapshot.values[0] || []));
     const row=snapshot.values[rowNumber-1],column=managementColumns.get(key);
     if(!row || column<0 || !row[column])return false;
     const data=scoringReadGradeManagement_(row[column]);
@@ -1289,7 +1385,7 @@ function scoringGradeAdoptions_(read,{mappings,studentValues,responses}) {
 }
 
 function scoringReviewIgnoredColumns_(snapshot,headers,cfg,statusColumn) {
-  if(headers.filter(function(h){return h===SCORING_MANAGEMENT_HEADER;}).length>1)throw new Error('管理列が重複しています。');
+
   snapshot.managementLayout=scoringManagementLayout_(snapshot.sheet,headers);
   const resolved=JSON.parse(JSON.stringify(cfg));
   resolved.ruleOutputSlots=scoringLegacyNormalizeRuleOutputSlots_(resolved.ruleOutputSlots);
@@ -1306,7 +1402,7 @@ function scoringBuildReviewIndex_(books,options) {
   const targets=getScoringTargets_(null,read),groups=new Map(),responses=new Map(),bySource=new Map(),enabledTargets=new Set(),ignoredByTarget=new Map();
   const gradeGroups=options.gradeGroups,gradeCourses=gradeGroups && new Set(gradeGroups.values()),invalidGradeGroups=new Set();
   const decisions=options.decisions || scoringReadRecords_('_scoring_decisions',operation),saves=gradeGroups ? null : scoringReadRecords_('_scoring_saves',operation);
-  const mappings=options.mappings || read.mappings || readMappingEntries_(true,operation),coursesByEmail=new Map();
+  const mappings=options.mappings || read.mappings || readMappingEntries_(true,operation,null,read.schema),coursesByEmail=new Map();
   const targetCourse=function(target){
     const mapping=mappings.get(makeMappingLookupKey_(target.spreadsheetId,target.sheetName));
     if (mapping && mapping.courseId && target.namesAvailable && target.courseId && target.courseId!==mapping.courseId)
@@ -1316,11 +1412,11 @@ function scoringBuildReviewIndex_(books,options) {
   const focusCourse=options.focusTarget ? targetCourse(options.focusTarget) : '';
   let studentValues=options.studentValues;
   if (studentValues===undefined) {
-    const students=operation.getSheetByName(STUDENT_SHEET_NAME);
+    const students=operation.getSheetByName(read.schema.names.students);
     studentValues=students && students.getLastRow()>1 ? students.getDataRange().getDisplayValues() : [];
   }
   if (studentValues.length>1) {
-    const h=createHeaderMap_(studentValues[0]);
+    const h=sheetHeaderMap_('students',studentValues[0]);
     studentValues.slice(1).forEach(function(row){const email=String(row[h['メールアドレス']] || '').trim().toLowerCase(),course=String(row[h['コースID']] || '').trim();if(!email || !course)return;const bucket=coursesByEmail.get(email)||new Set();bucket.add(course);coursesByEmail.set(email,bucket);});
   }
   const records=gradeGroups ? new Map() : options.sendRecords || readSendRecords_(operation);
@@ -1334,10 +1430,15 @@ function scoringBuildReviewIndex_(books,options) {
     const values=snapshot.values,headers=(values[0] || []).map(h=>String(h).trim()),timezone=snapshot.timezone || book.getSpreadsheetTimeZone();
     snapshot.timezone=timezone;
     const display=summary ? null : (snapshot.display || (snapshot.display=sheet.getDataRange().getDisplayValues()));
-    const dateHeader=scoringDateHeader_(cfg,headers),dateColumn=(scoringLegacyResolveColIndexByHeaderLabel_(dateHeader,scoringLegacyBuildHeaderMeta_(headers).map) || 0)-1,emailColumn=headers.indexOf(app.emailHeader),statusColumn=headers.indexOf(app.formStatusHeader);
-    const nameColumn=headers.indexOf(app.studentNameHeader),timeColumn=headers.indexOf('タイムスタンプ'),englishTimeColumn=headers.indexOf('Timestamp');
+    if(values.length<2)return;
+    const dateHeader=scoringDateHeader_(cfg,headers),dateColumn=(scoringLegacyResolveColIndexByHeaderLabel_(dateHeader,scoringLegacyBuildHeaderMeta_(headers).map) || 0)-1;
+    // 返却処理は既存の列別診断を表示する。列が不正なタブは採用候補を作らず、投稿を許可しない。
+    if(options.returnGuard&&[app.emailHeader,app.studentNameHeader,app.formStatusHeader].some(
+      name=>name&&headers.filter(h=>h===name).length!==1))return;
+    const {emailHeader:emailColumn,formStatusHeader:statusColumn,studentNameHeader:nameColumn}=scoringResponseColumns_(read.schema,headers,app);
+    const timeColumn=headers.indexOf('タイムスタンプ'),englishTimeColumn=headers.indexOf('Timestamp');
     if (dateHeader) enabledTargets.add(target.key);
-    const managementColumn=headers.indexOf(SCORING_MANAGEMENT_HEADER);
+    const managementColumn=managementIndex_(headers);
     if(!gradeGroups)ignoredByTarget.set(target.key,scoringReviewIgnoredColumns_(snapshot,headers,cfg,statusColumn));
     for(let i=1;i<values.length;i++) {
       const row=values[i],email=String(row[emailColumn] || '').trim().toLowerCase();if(!email)continue;
@@ -1359,7 +1460,7 @@ function scoringBuildReviewIndex_(books,options) {
         returned:state==='済',returnState:state,
         state:!dateHeader ? 'disabled' : !date ? 'invalid-date' : !course ? 'invalid-class' : 'single',eligible:true};
       if(!summary) {
-        item.answers=headers.map(function(header,col){return {header:header,value:display[i][col] || ''};}).filter(function(a){return a.header!==SCORING_MANAGEMENT_HEADER;});
+        item.answers=headers.map(function(header,col){return {header:header,value:display[i][col] || ''};}).filter(function(a){return !isManagementHeader_(a.header);});
         item.contentFingerprint=scoringDigest_([key,scoringFingerprintValues_(row,headers,ignored,snapshot.managementLayout)]);
       }
       const save=management.save || (saves && (saves.records.get(key) || {}).data);item.saveFailed=!!(save && save.state!=='complete');
@@ -1426,7 +1527,7 @@ function scoringGetComparison(params) {
   group.responses.forEach(function(item){
     const snapshot=read.snapshots.get(item.target.key),headers=(snapshot.values[0] || []).map(String),span=spans.get(item.target.key);
     const display=span.display[item.rowNumber-span.first];
-    item.answers=headers.map(function(header,col){return {header:header,value:display[col] || ''};}).filter(function(a){return a.header!==SCORING_MANAGEMENT_HEADER;});
+    item.answers=headers.map(function(header,col){return {header:header,value:display[col] || ''};}).filter(function(a){return !isManagementHeader_(a.header);});
     item.submittedAt=display[headers.indexOf('タイムスタンプ')] || display[headers.indexOf('Timestamp')] || '';
   });
   return group;
@@ -1456,14 +1557,14 @@ function scoringBuildReturnGuard_(cache, studentValues) {
         if(!isReturnSheet_(read,source.id,sheet,app.formSheetNamePrefix) || !sheet.getLastColumn())return;
         const headers=sheet.getRange(1,1,1,sheet.getLastColumn()).getDisplayValues()[0].map(h=>String(h).trim());
         if(cache)cache.targets.set(JSON.stringify([source.id,sheet.getName(),app.formStatusHeader]),{sheet:sheet,statusColumn:headers.indexOf(app.formStatusHeader)+1,emailColumn:headers.indexOf(app.emailHeader)+1});
-        if(headers.indexOf('授業の日付を入力してください')>=0)hasDefaultDate=true;
-        if(headers.includes(SCORING_MANAGEMENT_HEADER) || (read.operation.getId && source.id===read.operation.getId() && managedResponseTabs_(read).size))hasManagement=true;
+        if(scoringDateHeader_({},headers))hasDefaultDate=true;
+        if(managementIndex_(headers)>=0 || (read.operation.getId && source.id===read.operation.getId() && managedResponseTabs_(read).size))hasManagement=true;
       });
     });
     // 日付のない既存運用は従来通り。標準授業日は設定保存前から画面と同じ判定を行う。
     if(!hasDefaultDate && !hasManagement && !read.operation.getSheetByName('_scoring_saves'))return null;
   }
-  return scoringBuildReviewIndex_(books,{read:read,summary:true,studentValues:studentValues,mappings:read.mappings,sendRecords:read.sendRecords});
+  return scoringBuildReviewIndex_(books,{read:read,returnGuard:true,summary:true,studentValues:studentValues,mappings:read.mappings,sendRecords:read.sendRecords});
 }
 function scoringMayReturn_(index,sourceKey) {
   if(!index)return true;
@@ -1658,13 +1759,13 @@ function applyConfigDraft_(rawConfig, expectedRevision) {
 
 /** 設定保存と管理フォーム準備で共用する、読み取り専用の事前確認。 */
 function validateConfigSheetLayouts_(config, skipSend) {
-  const ss = getAppSpreadsheet_();
-  [[EVAL_SHEET_NAME, getConfiguredEvalHeaders_(config)], [SEND_SHEET_NAME, getConfiguredSendHeaders_(config)]].forEach(function(entry) {
-    if(skipSend && entry[0]===SEND_SHEET_NAME)return;
+  const ss = getAppSpreadsheet_(),schema=operationSchema_(ss);
+  [[schema.names.evaluation, getConfiguredEvalHeaders_(config,schema)], [schema.names.send, getConfiguredSendHeaders_(config,schema)]].forEach(function(entry) {
+    if(skipSend && entry[0]===schema.names.send)return;
     const sheet = ss.getSheetByName(entry[0]);
-    if (entry[0] === EVAL_SHEET_NAME && sheet && sheet.getLastRow() > 1) {
+    if (entry[0] === schema.names.evaluation && sheet && sheet.getLastRow() > 1) {
       const values = sheet.getDataRange().getDisplayValues(), h = createHeaderMap_(values[0]);
-      if (values.slice(1).every(function(row) { return !row.some(function(v) { return String(v).trim(); }) || row[h['処理状態']] === '準備〇'; })) return;
+      if (values.slice(1).every(function(row) { return !row.some(function(v) { return String(v).trim(); }) || row[h[schema.headers.evaluation[5]]] === schema.status.prepared; })) return;
       validateLegacyEvaluationFields_(config);
     }
     if (sheet && sheet.getLastRow() > 1 && (sheet.getLastColumn() !== entry[1].length || !hasMatchingHeaders_(sheet, entry[1]))) {
@@ -1815,15 +1916,8 @@ function ensureRosterFilter_(sheet,width) {
 }
 
 function ensureErrorSheet_() {
-  return ensureSheet_(ERROR_SHEET_NAME, [
-    'タイムスタンプ',
-    'シート名',
-    '行番号',
-    'メールアドレス',
-    '送信状態',
-    'エラー種別',
-    'エラーメッセージ'
-  ]);
+  const ss=getAppSpreadsheet_(),schema=operationSchema_(ss);
+  return ensureSheet_(schema.names.errors,schema.headers.errors,ss);
 }
 
 function safeAlert_(message) {
@@ -1880,7 +1974,7 @@ function makeStudentLookupKey_(courseId, email) {
 function readStudentRosterRecords_(sheet, values) {
   if(values===undefined)values=sheet && sheet.getLastRow()>0 ? sheet.getDataRange().getDisplayValues() : [];
   if(!values.length)return [];
-  const h=createHeaderMap_(values[0]),seen=new Set();
+  const h=sheetHeaderMap_('students',values[0]),seen=new Set();
   ['メールアドレス','コースID'].forEach(function(key){if(h[key]==null)throw new Error('生徒一覧に必要な列がありません: '+key);});
   return values.slice(1).filter(function(row){return row.some(function(v){return String(v).trim();});}).map(function(row){
     const email=String(row[h['メールアドレス']]||'').trim().toLowerCase(),courseId=String(row[h['コースID']]||'').trim();
@@ -1901,9 +1995,10 @@ function recoverRosterSortColumn_(sheet) {
   const last=sheet.getLastColumn();
   if(last===sheet.getMaxColumns() && sheet.getRange(1,last).getValue()===ROSTER_SORT_HEADER)sheet.deleteColumns(last,1);
 }
-function rosterCompareRows_(name,headers,a,b) {
-  const h=createHeaderMap_(headers);
-  if(name==='クラス一覧')return rosterCompareText_(a[h['クラス名']],b[h['クラス名']])||rosterCompareText_(a[h['コースID']],b[h['コースID']]);
+function rosterCompareRows_(name,headers,a,b,h) {
+  const key=SHEET_DEFINITIONS_.get(name)?.key;
+  h=h||sheetHeaderMap_(key,headers);
+  if(key==='classes')return rosterCompareText_(a[h['クラス名']],b[h['クラス名']])||rosterCompareText_(a[h['コースID']],b[h['コースID']]);
   const an=String(a[h['出席番号（任意）']]||'').trim(),bn=String(b[h['出席番号（任意）']]||'').trim();
   return rosterCompareText_(a[h['クラス名']],b[h['クラス名']])||rosterCompareText_(a[h['コースID']],b[h['コースID']])||
     Number(String(a[h['除外(1)']]||'').trim()==='1')-Number(String(b[h['除外(1)']]||'').trim()==='1')||
@@ -1914,15 +2009,17 @@ function rosterCompareRows_(name,headers,a,b) {
 /** 手編集したセルの数式・書式を値へ変換せず、行全体をSheetsのsortで移動する。Noは保持する。 */
 function sortRosterSheet_(name) {
   if(name!=='クラス一覧' && name!==STUDENT_SHEET_NAME)throw new Error('整列対象が不正です。');
-  const sheet=getAppSpreadsheet_().getSheetByName(name);
+  const ss=getAppSpreadsheet_(),schema=operationSchema_(ss),key=SHEET_DEFINITIONS_.get(name).key;
+  const sheet=ss.getSheetByName(schema.names[key]);
   if(!sheet)throw new Error('一覧を取得してから整列してください。');
   recoverRosterSortColumn_(sheet);
   if(name===STUDENT_SHEET_NAME){studentRosterLayout_(sheet);readStudentRosterRecords_(sheet);ensureStudentSheetForSync_();}
-  else if(!hasMatchingHeaders_(sheet,['クラス名','コースID','同期対象(1)']))throw new Error('クラス一覧の構成が一致しません。');
+  else if(!hasMatchingHeaders_(sheet,schema.headers.classes))throw new Error('クラス一覧の構成が一致しません。');
   const count=sheet.getLastRow()-1;if(count<2)return;
   const values=sheet.getDataRange().getDisplayValues(),headers=values[0];
   const order=values.slice(1).map(function(row,index){return {row:row,index:index};});
-  order.sort(function(a,b){return rosterCompareRows_(name,headers,a.row,b.row)||a.index-b.index;});
+  const sortHeaders=sheetHeaderMap_(key,headers);
+  order.sort(function(a,b){return rosterCompareRows_(name,headers,a.row,b.row,sortHeaders)||a.index-b.index;});
   const ranks=Array(count);order.forEach(function(item,index){ranks[item.index]=[index+1];});
   const column=sheet.getMaxColumns()+1;
   sheet.insertColumnsAfter(column-1,1);
@@ -2300,7 +2397,7 @@ function validateConfigDraft_(config) {
   ['emailHeader', 'studentNameHeader', 'formStatusHeader', 'scoreSourceHeader', 'scoreFieldKey', 'replyBodyHeader', 'messageTemplate'].forEach(function(key) {
     if (config[key] !== undefined && typeof config[key] !== 'string') throw new Error('文字列で入力してください: ' + key);
   });
-  ['emailHeader','studentNameHeader','formStatusHeader','scoreSourceHeader'].forEach(function(key){if(String(config[key] || '').trim()===SCORING_MANAGEMENT_HEADER)throw new Error('「管理」はシステム専用列です。列の用途には指定できません。');});
+  ['emailHeader','studentNameHeader','formStatusHeader','scoreSourceHeader'].forEach(function(key){if(isManagementHeader_(String(config[key] || '').trim()))throw new Error('「管理」はシステム専用列です。列の用途には指定できません。');});
   ['reminderTo', 'formSheetNamePrefix', 'formSources', 'fields', 'gradeScale'].forEach(function(key) {
     if (config[key] !== undefined && !Array.isArray(config[key])) throw new Error('配列で入力してください: ' + key);
   });
@@ -2337,7 +2434,7 @@ function validateConfigDraft_(config) {
     keys.add(key);
     if (['text', 'date', 'score_grade'].indexOf(field.type || 'text') < 0) throw new Error('未対応の項目タイプです: ' + field.type);
     if (!String(field.sourceHeader || '').trim()) throw new Error('フォーム側ヘッダを入力してください: ' + key);
-    if(field.sourceHeader.trim()===SCORING_MANAGEMENT_HEADER)throw new Error('「管理」はシステム専用列です。本文の項目には指定できません。');
+    if(isManagementHeader_(field.sourceHeader.trim()))throw new Error('「管理」はシステム専用列です。本文の項目には指定できません。');
     const sendHeader = String(field.sourceHeader || '').trim();
     if (sendHeaders.has(sendHeader)) throw new Error('項目の列名が重複しています: ' + key);
     sendHeaders.add(sendHeader);
@@ -2670,7 +2767,8 @@ function ensureConfiguredSheet_(name, headers, ss=getAppSpreadsheet_()) {
   throw new Error('「' + name + '」シートの構成が設定と一致しません。管理画面で必要なデータを退避・クリアしてから再実行してください。');
 }
 
-function ensureSendSheet_(config,schema=sheetSchema_('ja'),ss=getAppSpreadsheet_()) {
+function ensureSendSheet_(config,schema,ss=getAppSpreadsheet_()) {
+  schema=schema||operationSchema_(ss);
   return ensureConfiguredSheet_(schema.names.send, getConfiguredSendHeaders_(config,schema),ss);
 }
 
@@ -2678,7 +2776,8 @@ function ensureSendSheet_(config,schema=sheetSchema_('ja'),ss=getAppSpreadsheet_
 function studentRosterLayout_(sheet) {
   if (!sheet || !sheet.getLastRow()) return 'empty';
   recoverRosterSortColumn_(sheet);
-  if (sheet.getLastColumn() === STUDENT_SHEET_HEADERS.length && hasMatchingHeaders_(sheet, STUDENT_SHEET_HEADERS)) return 'current';
+  const schema=sheet.getName?.()===sheetSchema_('en').names.students?sheetSchema_('en'):sheetSchema_('ja');
+  if (sheet.getLastColumn() === schema.headers.students.length && hasMatchingHeaders_(sheet, schema.headers.students)) return 'current';
   if (sheet.getLastColumn() === NUMBERED_STUDENT_SHEET_HEADERS.length && hasMatchingHeaders_(sheet, NUMBERED_STUDENT_SHEET_HEADERS)) return 'numbered';
   if (sheet.getLastColumn() === LEGACY_STUDENT_SHEET_HEADERS.length && hasMatchingHeaders_(sheet, LEGACY_STUDENT_SHEET_HEADERS)) return 'legacy';
   throw new Error('「生徒一覧」の構成が一致しません。既存データを退避してから見出しを確認してください。');
@@ -2700,9 +2799,10 @@ function migrateStudentAttendanceColumn_(sheet) {
 }
 
 function ensureStudentSheetForSync_(ss=getAppSpreadsheet_()) {
-  let sheet = ss.getSheetByName(STUDENT_SHEET_NAME);
+  const schema=operationSchema_(ss);
+  let sheet = ss.getSheetByName(schema.names.students);
   if (!sheet) {
-    sheet = ss.insertSheet(STUDENT_SHEET_NAME);
+    sheet = ss.insertSheet(schema.names.students);
   }
 
   const layout = studentRosterLayout_(sheet);
@@ -2725,11 +2825,11 @@ function ensureStudentSheetForSync_(ss=getAppSpreadsheet_()) {
   }
   if (layout === 'empty') {
     sheet.clear();
-    sheet.getRange(1, 1, 1, STUDENT_SHEET_HEADERS.length).setValues([STUDENT_SHEET_HEADERS]);
+    sheet.getRange(1, 1, 1, schema.headers.students.length).setValues([schema.headers.students]);
   }
 
   sheet.setFrozenRows(1);
-  ensureRosterFilter_(sheet,STUDENT_SHEET_HEADERS.length);
+  ensureRosterFilter_(sheet,schema.headers.students.length);
   return sheet;
 }
 
@@ -2967,7 +3067,7 @@ function updateFormStatus_(config, ssId, sheetName, rowIndex, status, invocation
 
 function getStudentSheet_() {
   const ss = getAppSpreadsheet_();
-  const sheet = ss.getSheetByName(STUDENT_SHEET_NAME);
+  const sheet = ss.getSheetByName(operationSchema_(ss).names.students);
   if (!sheet) {
     throw new Error('生徒一覧シートが見つかりません: ' + STUDENT_SHEET_NAME);
   }
@@ -2975,8 +3075,9 @@ function getStudentSheet_() {
 }
 
 function getSelectedClassRecords_(snapshot) {
-  const classSheet = !snapshot&&ensureSheet_('クラス一覧', ['クラス名', 'コースID', '同期対象(1)']);
-  const lastRow = snapshot?snapshot.length:classSheet.getLastRow();
+  const schema=!snapshot&&operationSchema_();
+  const classSheet = !snapshot&&getAppSpreadsheet_().getSheetByName(schema.names.classes);
+  const lastRow = snapshot?snapshot.length:classSheet?.getLastRow()||0;
   if (lastRow < 2) {
     throw new Error('クラス一覧が空です。設定の「クラスと生徒」で一覧を取得してください。');
   }
@@ -3043,17 +3144,17 @@ function collectFormTargetSheets_(config) {
   return rows;
 }
 
-function getMappingSheet_(ss = getAppSpreadsheet_()) {
-  return ss.getSheetByName(MAPPING_SHEET_NAME);
+function getMappingSheet_(ss = getAppSpreadsheet_(),schema=operationSchema_(ss)) {
+  return ss.getSheetByName(schema.names.mapping);
 }
 
-function readMappingEntries_(strict, operation, snapshot) {
-  const sheet = !snapshot&&getMappingSheet_(operation);
+function readMappingEntries_(strict, operation, snapshot, schema) {
+  const sheet = !snapshot&&getMappingSheet_(operation,schema);
   const map = new Map();
   if (snapshot?snapshot.length<2:!sheet||sheet.getLastRow()<2) return map;
   const values = snapshot||sheet.getDataRange().getDisplayValues();
   const headers = values[0].map(String);
-  const headerMap = createHeaderMap_(headers);
+  const headerMap = sheetHeaderMap_('mapping',headers);
   ['元SS_ID', '元シート名', 'クラス名', 'courseId', 'メモ'].forEach(function(header) {
     if (!(header in headerMap)) {
       if (!strict) return;
@@ -3097,8 +3198,8 @@ function createMappingSheetUnlocked_() {
 
 /** フォーム登録と手動更新で共用する。呼び出し元はアプリのロックを保持する。 */
 function updateMappingSheet_(additions) {
-  const ss = getAppSpreadsheet_(), existing = ss.getSheetByName(MAPPING_SHEET_NAME);
-  if (existing && existing.getLastRow() && !hasMatchingHeaders_(existing, MAPPING_SHEET_HEADERS)) {
+  const ss = getAppSpreadsheet_(), schema=operationSchema_(ss),existing = ss.getSheetByName(schema.names.mapping);
+  if (existing && existing.getLastRow() && !hasMatchingHeaders_(existing, schema.headers.mapping)) {
     throw new Error('対応表の見出しを確認してください。設定の「フォームを準備」から対応表シートを開けます。');
   }
   const oldCount = existing ? Math.max(0, existing.getLastRow() - 1) : 0;
@@ -3155,7 +3256,7 @@ function updateMappingSheet_(additions) {
   const restoreValues = oldValues.map(function(row,i) {return row.map(function(v,j) {return oldFormulas[i][j] || mappingLiteral_(v);});});
   let sheet = existing;
   try {
-    sheet = ensureSheet_(MAPPING_SHEET_NAME,MAPPING_SHEET_HEADERS);
+    sheet = ensureSheet_(schema.names.mapping,schema.headers.mapping,ss);
     if (rows.length+1 > sheet.getMaxRows()) sheet.insertRowsAfter(sheet.getMaxRows(),rows.length+1-sheet.getMaxRows());
     if (rows.length > oldCount) sheet.getRange(oldCount+2,1,rows.length-oldCount,6).setValues(rows.slice(oldCount).map(function(row) {return row.map(mappingLiteral_);}));
     if (rows.length) {
@@ -3194,12 +3295,12 @@ function classroomdata() {
 }
 
 function classroomdataUnlocked_() {
-  const ss = getAppSpreadsheet_();
-  const existing = ss.getSheetByName('クラス一覧');
+  const ss = getAppSpreadsheet_(),schema=operationSchema_(ss);
+  const existing = ss.getSheetByName(schema.names.classes);
   recoverRosterSortColumn_(existing);
   const flags = new Map();
   if (existing && existing.getLastRow() > 0) {
-    if (!hasMatchingHeaders_(existing, ['クラス名', 'コースID', '同期対象(1)'])) throw new Error('クラス一覧の構成が一致しません。見出しを確認してください。');
+    if (!hasMatchingHeaders_(existing, schema.headers.classes)) throw new Error('クラス一覧の構成が一致しません。見出しを確認してください。');
     existing.getDataRange().getValues().slice(1).forEach(function(row) { flags.set(String(row[1] || '').trim(), row[2]); });
   }
   const courses = [];
@@ -3213,7 +3314,7 @@ function classroomdataUnlocked_() {
   const courseKeys=new Set();
   courses.forEach(function(course){const id=String(course && course.id || '').trim(),name=String(course && course.name || '').trim();if(!id || !name || courseKeys.has(id))throw new Error('取得したクラス一覧に空欄または重複があります。既存一覧は保持しています。');courseKeys.add(id);});
   courses.sort(function(a,b){return rosterCompareText_(a.name,b.name)||rosterCompareText_(a.id,b.id);});
-  replaceRosterRows_('クラス一覧', ['クラス名', 'コースID', '同期対象(1)'], courses.map(function(course) {
+  replaceRosterRows_(schema.names.classes, schema.headers.classes, courses.map(function(course) {
     const id = String(course.id);
     return [course.name, id, flags.has(id) ? flags.get(id) : ''];
   }));
@@ -3232,7 +3333,7 @@ function replaceRosterRows_(name, headers, rows) {
     sheet.getRange(1, 1, rows.length + 1, headers.length).setValues([headers].concat(rows).map(function(row) { return row.map(scoringSheetLiteral_); }));
     sheet.setFrozenRows(1);
     SpreadsheetApp.flush();
-    if (name==='クラス一覧' || name===STUDENT_SHEET_NAME) ensureRosterFilter_(sheet,headers.length);
+    ensureRosterFilter_(sheet,headers.length);
   } catch (error) {
     try { restoreSheetContents_(ss, snapshot); if(expandedSheet)expandedSheet.deleteColumns(oldMax+1,headers.length-oldMax); SpreadsheetApp.flush(); }
     catch (rollbackError) { throw new Error('名簿更新と復旧に失敗しました。シートを確認してください。' + error + ' / ' + rollbackError); }
@@ -3246,15 +3347,15 @@ function studentdataMulti() {
 }
 
 function studentdataMultiUnlocked_() {
-  const ss = getAppSpreadsheet_();
-  const classSheet = ss.getSheetByName('クラス一覧');
+  const ss = getAppSpreadsheet_(),schema=operationSchema_(ss);
+  const classSheet = ss.getSheetByName(schema.names.classes);
   if (!classSheet || classSheet.getLastRow() < 2) return 'クラス一覧が空です。既存の生徒一覧は保持しています。';
-  if (!hasMatchingHeaders_(classSheet, ['クラス名', 'コースID', '同期対象(1)'])) throw new Error('クラス一覧の構成が一致しません。');
+  if (!hasMatchingHeaders_(classSheet, schema.headers.classes)) throw new Error('クラス一覧の構成が一致しません。');
   const selected = classSheet.getRange(2, 1, classSheet.getLastRow() - 1, 3).getValues().filter(function(row) {
     return String(row[1] || '').trim() && String(row[2] || '').trim() === '1';
   });
   if (!selected.length) return '同期対象クラスがありません。クラス一覧の同期対象に1を入力してください。既存の生徒一覧は保持しています。';
-  const studentSheet = ss.getSheetByName(STUDENT_SHEET_NAME);
+  const studentSheet = ss.getSheetByName(schema.names.students);
   const layout = studentRosterLayout_(studentSheet), stored = new Map();
   readStudentRosterRecords_(studentSheet).forEach(function(record){stored.set(record.key,record);});
   const rows = [];
@@ -3274,11 +3375,12 @@ function studentdataMultiUnlocked_() {
   });
   // Classroomから一度消えた除外者も記録を保持し、再登録時に除外が外れないようにする。
   stored.forEach(function(s){if(s.excluded && !fetchedKeys.has(s.key))rows.push([0,s.email,s.number,s.name,s.className,s.courseId,s.studentId,'1']);});
-  rows.sort(function(a,b){return rosterCompareRows_(STUDENT_SHEET_NAME,STUDENT_SHEET_HEADERS,a,b);});
+  const sortHeaders=sheetHeaderMap_('students',schema.headers.students);
+  rows.sort(function(a,b){return rosterCompareRows_(schema.names.students,schema.headers.students,a,b,sortHeaders);});
   rows.forEach(function(row,index){row[0]=index+1;});
   // Classroomの全取得に成功するまでは、見出しも既存の名簿も変更しない。
   const migrated = layout === 'legacy' && migrateStudentAttendanceColumn_(studentSheet);
-  try { replaceRosterRows_(STUDENT_SHEET_NAME, STUDENT_SHEET_HEADERS, rows); }
+  try { replaceRosterRows_(schema.names.students, schema.headers.students, rows); }
   catch (error) {
     if (migrated) {
       try { studentSheet.deleteColumn(3); SpreadsheetApp.flush(); }
@@ -5611,7 +5713,13 @@ const MESSAGE_ROWS_ = [
   ["sheet.conflict", "候補：{names}。シートの言語または構成を確認してください。変更せずに停止しました。", "Check the sheet language and headers for {names}. No changes were made."],
   ["sheet.languageSave", "シート言語の保存を確認できません。ブックの設定を確認してください。", "Couldn’t confirm the sheet language was saved. Check the spreadsheet settings."],
   ["sheet.recoverConfig", "内部設定を復旧してからシートを準備してください。", "Restore the saved settings before setting up the sheets."],
-  ["sheet.unknown", "管理タブを確認できません。新しいシートの言語は空のブックでのみ選択できます。", "No Turret sheets were identified. Choose a sheet language only in an empty spreadsheet."],
+  ["sheet.unknown", "管理タブを確認できません。回答は元のブックに残し、空の新しいブックでシートの言語を選択してください。その後、フォームの準備で元の回答スプレッドシートを接続してください。", "No Turret sheets were identified. Keep the responses in this spreadsheet. Choose the sheet language in an empty spreadsheet, then connect the original response spreadsheet in Forms."],
+  ["sheet.bindingConflict", "列が見つからないか重複しています。列の設定と見出しを確認してください。候補：{names}", "A column is missing or ambiguous. Check the column settings and headers for {names}."],
+  ["sheet.dateQuestion", "授業の日付を入力してください", "Enter the class date"],
+  ["setting.fixedColumns", "システム専用列：{management} / {status}（自動作成・列名変更不可）　本文の保存列：{body}（固定）", "Turret creates and manages {management} / {status}. The message column is {body}. These column names are fixed."],
+  ["sheet.formTemplate", "turret ひな形", "Turret template"],
+  ["sheet.dateHelp", "回答する日ではなく、振り返りの対象となる授業の日付を入力してください。", "Enter the date of the class you are reflecting on, even if you are responding on a different day."],
+  ["sheet.importColumns", "読み込み先の列を確認し、異なる見出しは列の設定で指定し直してください。対象：{names}", "Check the destination columns. Update the column settings for any headings that differ. Check {names}."],
   ["setting.next", "次へ：{step}", "Next: {step}"],
   ["setting.back", "戻る", "Back"],
   ["setting.backToPrevious", "前の画面に戻る", "Back to previous screen"],
