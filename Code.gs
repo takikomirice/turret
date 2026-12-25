@@ -285,6 +285,7 @@ function registeredResponseIds_(ss) {
 /** 通常の採点では管理タブの見出しを読み戻さない。旧名やフォーム衝突は書込前に止める。 */
 function operationSchema_(ss=getAppSpreadsheet_()) {
   const id=ss.getId?.();
+  if(id&&!operationBook_)migrationRevision_(id);
   if(id&&operationBook_?.schemaId===id)return operationBook_.schema;
   const schema=sheetSchema_('en');
   const saved=id&&PropertiesService.getScriptProperties().getProperty('TURRET_SHEET_LANG_'+id);
@@ -381,6 +382,7 @@ function initializeSheetSchema_(ss,state=inspectSheetLanguage_(ss)) {
 
 // === 独立した採点画面で使用できる対象 ===
 function internalSheetKind_(name,sheet,read,sourceId) {
+  if(/^Turret archive \((config|input|display)\)$/.test(name)&&!sheet?.getFormUrl?.())return 'operation';
   if (['_templates', '_rules', '_scoring_decisions', '_scoring_saves'].includes(name)) return 'scoring';
   const definition=SHEET_DEFINITIONS_.get(name);
   if(!definition)return '';
@@ -645,6 +647,7 @@ function scoringSaveRows(payload) {
       const result={rowNumber:row && row.rowNumber,ok:false};
       try {
         if(row && row.configRevision && row.configRevision!==revision) {
+          if(revision.includes(':')&&!row.configRevision.startsWith(revision.split(':')[0]+':'))throw recoveryError_('MIGRATION_RELOAD');
           if(previousRevision===undefined)previousRevision=scoringPreviousLayoutRevision_(sheet);
           if(row.configRevision!==previousRevision)throw recoveryError_('SCORE_DRAFT', '採点の列設定が変更されました。元の列設定に戻して保存するか、下書きの内容と保存先を確認してください。');
         }
@@ -1202,7 +1205,7 @@ function scoringValidateConfigInput_(cfg) {
   const cols=[cfg.nameCol,cfg.commentCol].concat(Array.isArray(cfg.scoreCols)?cfg.scoreCols:[],Array.isArray(cfg.displayCols)?cfg.displayCols:[],(Array.isArray(cfg.ruleOutputSlots)?cfg.ruleOutputSlots:[]).map(function(s){return s.col;}));
   cols.forEach(function(col){if(col!=null && !scoringLegacyIsValidColA1OrEmpty_(col))throw recoveryError_('SCORE_LETTER', '列は A、AA のような列記号で指定してください。');});
 }
-function scoringWriteRevision_(cfg) {return scoringDigest_([cfg.headerRow,cfg.startRow,cfg.scoreCols,cfg.commentCol,(cfg.ruleOutputSlots || []).map(function(s){return s.col;})]);}
+function scoringWriteRevision_(cfg) {return migrationRevision_()+scoringDigest_([cfg.headerRow,cfg.startRow,cfg.scoreCols,cfg.commentCol,(cfg.ruleOutputSlots || []).map(function(s){return s.col;})]);}
 function scoringSheetLiteral_(value) {return typeof value==='string' && value.charAt(0)==='=' ? "'"+value : value;}
 function scoringValidateResolvedConfig_(cfg,sheet,writing,headerValues,questions=[],app) {
   const width=sheet.getLastColumn(),headers=headerValues || (width ? sheet.getRange(cfg.headerRow || 1,1,1,width).getDisplayValues()[0] : []);
@@ -1725,8 +1728,27 @@ function getAppSpreadsheet_() {
   return operationBook_.book;
 }
 
-/** 更新入口で共通ロックを使用する。対話ダイアログは呼び出し元で解放後に表示する。 */
+// 移行中の通常処理を止め、完了後は旧画面の版を失効させる。ロック取得前の結果は使い回さない。
+function migrationRevision_(id) {
+  if(operationBook_?.migrationRevision!=null&&!id)return operationBook_.migrationRevision;
+  const props=PropertiesService.getScriptProperties();
+  id=id||SpreadsheetApp.getActiveSpreadsheet()?.getId?.()||props.getProperty('TURRET_WEB_TARGET');
+  const raw=id&&props.getProperty('TURRET_MIGRATION_'+id);
+  if(!raw)return '';
+  const state=JSON.parse(raw);
+  if(state.phase!=='complete'||!state.digest)throw recoveryError_('MIGRATION_ACTIVE');
+  return state.digest+':';
+}
+
 function withAppLock_(operation, waitMilliseconds, onBusy) {
+  return withBookLock_(()=>{
+    operationBook_.migrationRevision=migrationRevision_();
+    return operation();
+  },waitMilliseconds,onBusy);
+}
+
+/** 更新入口で共通ロックを使用する。対話ダイアログは呼び出し元で解放後に表示する。 */
+function withBookLock_(operation, waitMilliseconds, onBusy) {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(waitMilliseconds || 0)) {
     if(onBusy)return onBusy();
@@ -1904,6 +1926,7 @@ function saveSettingsFromDialog(payload, expectedRevision) {
 }
 
 function saveSettingsFromDialogUnlocked_(payload, expectedRevision) {
+  if(migrationRevision_()&&typeof expectedRevision!=='string')throw recoveryError_('MIGRATION_RELOAD');
   const existing = getConfig_();
   // 旧クライアントのリセット確認値では、現在は削除を許可しない。
   return applyConfigDraft_(Object.assign({}, existing, payload),
@@ -1912,7 +1935,7 @@ function saveSettingsFromDialogUnlocked_(payload, expectedRevision) {
 
 function getConfigRevision_(config) {
   // 旧設定の移行時に上書きされた値も含め、有効な設定から再現可能で欠落のない識別値を作る。
-  return JSON.stringify(normalizeAppConfig_(config));
+  return migrationRevision_()+JSON.stringify(normalizeAppConfig_(config));
 }
 
 function saveSetupSection(section, payload, expectedRevision, columnRequest) {
@@ -6795,6 +6818,20 @@ const MESSAGE_ROWS_ = [
   ["sheet.systemNote","Internal Turret records for forms, grading and posts. Do not edit or delete these records."],
   ["sheet.gradesNote","Legacy grade data used to prepare feedback. Check the source response and Feedback posts before processing a row again."],
   ["sheet.processingNote","Check Errors for preparation failures. Check for an existing post before changing this status."],
+  ["setting.migration.title","Book migration"],
+  ["setting.migration.preview","Check migration"],
+  ["setting.migration.apply","Back up and migrate"],
+  ["setting.migration.resume","Resume migration"],
+  ["setting.migration.restore","Restore the original book"],
+  ["setting.migration.check","Save and verify a copy of the old code and manifest yourself. Stop automation and triggers for every account. Keep drafts and pause edits until migration finishes."],
+  ["setting.migration.backup","Turret saves a book copy and a settings file in My Drive. The copy has a different ID. Keep using the original book. The copy does not restore triggers or form connections."],
+  ["setting.migration.changes","Turret will rename management sheets and update fixed headers, known statuses, name lookup formulas and settings. The content language stays the same. No messages will be sent."],
+  ["setting.migration.confirm","I verified the old code backup and stopped all triggers. Migrate this book."],
+  ["setting.migration.current","This book does not need migration."],
+  ["setting.migration.complete","Migration complete. Reload the page before editing. Automation remains off."],
+  ["setting.migration.restoreCheck","Revert the migration changes in the original book. Restore the saved code and redeploy the old version before reloading. Check form connections and triggers manually."],
+  ["setting.migration.restored","Book restored. Restore the old code, redeploy and reload. Check form connections and triggers manually."],
+  ["setting.migration.files","Backup IDs (book / settings)"],
   ["setting.contentLanguage","Language for sheet notes and distribution"],
   ["setting.updateNotes","Update sheet notes"],
   ["setting.contentImpact","This setting is shared by everyone using this spreadsheet. It updates standard header notes and sets the language for new forms and new feedback. Custom notes, existing forms and prepared feedback stay unchanged."],
@@ -8072,6 +8109,17 @@ const MESSAGE_ROWS_ = [
   ["common.recovery.ACCESS_ROSTER","Some students may lack access. Compare the roster with the allowed audience."],
   ["common.recovery.ACTION_CONFIRM","Confirmation pending. Check the target and confirm the action."],
   ["common.recovery.ACTION_SELECT","Action unavailable. Refresh and select an available action."],
+  ["common.recovery.MIGRATION_ACTIVE","Book migration is incomplete. In Administration, check the migration and resume or restore the book."],
+  ["common.recovery.MIGRATION_RELOAD","This page predates migration. Keep a copy of your draft, reload, and check the grade columns."],
+  ["common.recovery.MIGRATION_CHANGED","The book, settings or backup could not be verified. Check the original and backup before running the migration check again."],
+  ["common.recovery.MIGRATION_STOP","Stop automation and scheduled tasks. Check each owner’s Apps Script triggers and remove any remaining triggers before migration."],
+  ["common.recovery.MIGRATION_PROTECTED","A sheet or range is protected. Check the protection settings with the book owner."],
+  ["common.recovery.MIGRATION_LAYOUT","Check for duplicate sheet names, mixed languages and unexpected headers. Keep response sheets connected."],
+  ["common.recovery.MIGRATION_SOURCE","Check the response links, class mapping and recipients. Automatic migration only supports responses in this book."],
+  ["common.recovery.MIGRATION_PENDING","Check unfinished updates, schedules, grading and unconfirmed posts in the old version. Keep posts on hold if the greeting or message cannot be verified. Do not resend."],
+  ["common.recovery.MIGRATION_STATUS","A status is unknown. Check the response, grade and posting records in the old version."],
+  ["common.recovery.MIGRATION_FORMULA","Check formulas that reference sheets to be renamed, including indirect references. Turret will leave custom formulas intact."],
+  ["common.recovery.MIGRATION_BACKUP","Could not verify the backup. Check the book copy and settings file in My Drive."],
   ["common.recovery.APP_BUSY","Another operation is running. Wait, then check the latest status."],
   ["common.recovery.APP_FILES","Some parts of the page are missing. In Apps Script, update Scoring.html and Setting.html to the same release."],
   ["common.recovery.AUTOMATION_READ","Turret couldn’t read the automation settings. Check the account that manages automation and its existing triggers."],

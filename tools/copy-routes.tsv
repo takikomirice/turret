@@ -145,7 +145,7 @@ fa1017eb4a37f30d	Code.gs	エラー	scoringChooseResponses	1	2cd5f64bc4bc09e0	訳
 bbd1326072fbebc3	Code.gs	エラー	scoringPasteToRuleCell	1	202b8857e7cfd090	内部	scoringPasteToRuleCell。旧scoringPasteToRuleCellの式作成サイドバー用例外。両HTMLからの呼出なし、現行テンプレはscoringSaveTemplateTable。直接実行のみ原文。
 a61832d58a18b36e	Code.gs	エラー	scoringPasteToRuleCell	1	3cacd33ddbc19b50	内部	scoringPasteToRuleCell。旧scoringPasteToRuleCellの式作成サイドバー用例外。両HTMLからの呼出なし、現行テンプレはscoringSaveTemplateTable。直接実行のみ原文。
 81e6f8956f9e0f15	Code.gs	エラー	scoringPasteToRuleCell	1	fead5cb716589139	内部	scoringPasteToRuleCell。旧scoringPasteToRuleCellの式作成サイドバー用例外。両HTMLからの呼出なし、現行テンプレはscoringSaveTemplateTable。直接実行のみ原文。
-7b04bdb45d24d8df	Code.gs	エラー	withAppLock_	1	e6c2d7c646b64572	訳済	日本語の旧診断。復旧先 common.recovery.APP_BUSY
+7b04bdb45d24d8df	Code.gs	エラー	withBookLock_	1	4d048644843ab8b8	訳済	日本語の旧診断。復旧先 common.recovery.APP_BUSY
 f4d2c06f7e6e5aa5	Code.gs	文字列	getSettingsDialogDataUnlocked_	1	2b2db124d454765b	内部	getSettingsDialogDataUnlocked_ 旧 getSettingsDialogData の templateGuide 応答に日本語のまま残る。現行 openSettingsDialog は connectWebConsole を開き、両HTMLともこのAPIを呼ばない。
 322d1dea7b947479	Code.gs	文字列	getSettingsDialogDataUnlocked_	1	482e04e3b2292562	内部	getSettingsDialogDataUnlocked_ 旧 getSettingsDialogData の templateGuide 応答に日本語のまま残る。現行 openSettingsDialog は connectWebConsole を開き、両HTMLともこのAPIを呼ばない。
 e2db721e27872b21	Code.gs	文字列	getSettingsDialogDataUnlocked_	1	f900ca3c3fb000fc	内部	getSettingsDialogDataUnlocked_ 旧 getSettingsDialogData の templateGuide 応答に日本語のまま残る。現行 openSettingsDialog は connectWebConsole を開き、両HTMLともこのAPIを呼ばない。

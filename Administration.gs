@@ -968,14 +968,13 @@ function getFormConsoleData(options) {
   return withAppLock_(()=>formConsoleDataUnlocked_(options));
 }
 function formConsoleDataUnlocked_(options,shared={}) {
-    const config = getConfig_();
+    const ss = getAppSpreadsheet_(),schema=operationSchema_(ss),config=getConfig_(ss);
     if(options?.overview&&options.overviewOnly){
       validateAppConfig_(config);
       return returnDashboard_(config,getManagedRecords_(),getAppSpreadsheet_());
     }
     let classes = [], classWarning = '';
     try { classes = getSelectedClassRecords_(shared.values?.classes); } catch (error) { classWarning = String(error.message || error); }
-    const ss = getAppSpreadsheet_();
     const records = shared.records||getManagedRecords_(ss);
     // 開いたままの旧管理画面からの呼び出しには、従来の応答形式を維持する。
     let visibleRecords=records.filter(function(r){return r.kind!=='greeting' && r.kind!=='column-plan' && !r.kind.startsWith('grade-');}), returnHistory;
@@ -993,7 +992,7 @@ function formConsoleDataUnlocked_(options,shared={}) {
         scheduleTimer=ensureManagedPublicationTimer_();
       }
     }
-    const schema=operationSchema_(ss),language=bookContentLanguage_(ss,schema.language);
+    const language=bookContentLanguage_(ss,schema.language);
     const defaultColumns={emailHeader:'Email Address',nameHeader:schema.headers.students[3],titlePattern:text_(language,'setting.newReflection',{class_label:'{class_label}'})};
     const result = { records: visibleRecords, scheduleTimer: scheduleTimer, setupProgress: getFormSetupProgress_(config.formSources.length > 0 && config.formSheetNamePrefix.length > 0, records), classes: classes, classWarning: classWarning, configRevision: getConfigRevision_(config),
       spreadsheetId: ss.getId(), spreadsheetUrl: 'https://docs.google.com/spreadsheets/d/' + ss.getId() + '/edit',
@@ -3075,6 +3074,10 @@ function getDisplayPreferences() {
 
 function saveDisplayPreferences(value) {
   assertWebOperator_();
+  // 表示設定はブックを開かず、プロジェクト内の移行ロックだけを確認する。
+  for(const key of Object.keys(PropertiesService.getScriptProperties().getProperties())){
+    if(key.startsWith('TURRET_MIGRATION_'))migrationRevision_(key.slice('TURRET_MIGRATION_'.length));
+  }
   const prefs = displayPreferences_(value);
   // パックがない間は、前回の希望言語を維持したテーマ変更だけを受け付ける。
   if (!prefs || (effectiveLanguage_(prefs.language)!==prefs.language && getDisplayPreferences()?.language!==prefs.language))
@@ -3163,9 +3166,14 @@ function connectWebScreen_(page) {
   const language=sheetMenuLanguage_(),prefix='sheet.menu.',t=(key,args)=>text_(language,prefix+key,args);
   const label=t(page==='scoring'?'grading':page==='templates'?'templatesLink':'admin');
   const screen={screen:label};
-  const result = withAppLock_(function() {
+  const result = withBookLock_(function() {
     const active = SpreadsheetApp.getActiveSpreadsheet();
     if (!active) throw new Error(t('active'));
+    // 中断後も同じブックの管理画面を開けるようにする。接続先を変更しない。
+    const props=PropertiesService.getScriptProperties(),target=props.getProperty('TURRET_WEB_TARGET');
+    if(target===active.getId()&&page==='settings'&&props.getProperty('TURRET_MIGRATION_'+target))return getVerifiedWebConsoleUrl_();
+    migrationRevision_(active.getId());
+    if(target&&target!==active.getId())migrationRevision_(target);
     PropertiesService.getScriptProperties().setProperty('TURRET_WEB_TARGET', active.getId());
     PropertiesService.getScriptProperties().setProperty('TURRET_BOUND_TEMPLATE', active.getId());
     const url = getVerifiedWebConsoleUrl_();
@@ -3366,17 +3374,427 @@ function adminActionRevision_(action, config, snapshots) {
   return adminDigest_([action, getConfigRevision_(config), values]);
 }
 
+// 旧ブックは、新規作成・初期化から独立した明示操作で移行する。
+// プロパティには短い進捗だけを置く。逆変換に必要な差分は本人のDriveに保存し、照合してから使う。
+function migrationCheck_(condition,code='MIGRATION_CHANGED') {
+  if(!condition)throw recoveryError_(code);
+}
+
+function migrationProperties_(){
+  const all=PropertiesService.getScriptProperties().getProperties(),values={};
+  for(const key of Object.keys(all).sort()){
+    if(/^(APP_|TURRET_)/.test(key)&&!key.startsWith('TURRET_MIGRATION_')&&key!=='TURRET_WEB_ENTRY')values[key]=all[key];
+  }
+  return values;
+}
+
+function migrationStopped_(id,props){
+  const owner=PropertiesService.getUserProperties().getProperty(AUTOMATION_OWNER_KEY_);
+  const automation=readAutomationRecord_();
+  migrationCheck_(!automation.enabled&&!automation.active.length&&!ScriptApp.getProjectTriggers().length&&
+    !Object.keys(props).some(key=>key.startsWith('TURRET_DAILY_')),'MIGRATION_STOP');
+  // 他の管理者のトリガーは一覧に出ないため、登録情報とも突き合わせる。
+  for(const r of [automation,readManagedFormSchedule_(),JSON.parse(props.TURRET_RESPONSE_TRIGGER||'null')]){
+    if(r)migrationCheck_((!r.owner||r.owner===owner)&&(!r.spreadsheetId||r.spreadsheetId===id)&&
+      (!r.scriptId||r.scriptId===ScriptApp.getScriptId()),'MIGRATION_STOP');
+  }
+  migrationCheck_(!props['TURRET_INITIALIZING_'+id]&&!props.APP_CONFIG_SAVE_ERROR&&!props.APP_CONFIG_PARSE_ERROR,'CONFIG_RESTORE');
+}
+
+function migrationGrid_(sheet){
+  const range=sheet.getDataRange(),cells=range.getValues(),formulas=range.getFormulas();
+  // 再計算される結果は比較に使わない。数式に見える文字列とは区別する。
+  formulas.forEach((row,r)=>row.forEach((formula,c)=>{if(formula)cells[r][c]={formula};}));
+  return {cells,notes:range.getNotes(),formats:range.getNumberFormats()};
+}
+
+function migrationRead_(ss){
+  const id=ss.getId(),props=migrationProperties_();
+  migrationStopped_(id,props);
+  const tabs=ss.getSheets().map(sheet=>{
+    const type=SpreadsheetApp.ProtectionType;
+    migrationCheck_(!sheet.getProtections(type.SHEET).length&&!sheet.getProtections(type.RANGE).length,'MIGRATION_PROTECTED');
+    const url=sheet.getFormUrl();
+    let formId='';
+    if(url){
+      const form=FormApp.openByUrl(url);
+      migrationCheck_(form.getDestinationId()===id,'TAB_ID');
+      formId=form.getId();
+    }
+    const grid=migrationGrid_(sheet);
+    return {sheet,grid,meta:{id:sheet.getSheetId(),name:sheet.getName(),hidden:sheet.isSheetHidden(),url,formId,
+      rows:grid.cells.length,width:grid.cells[0].length,digest:adminDigest_(grid)}};
+  });
+  return {id,script:ScriptApp.getScriptId(),name:ss.getName(),props,tabs};
+}
+
+function migrationVersion_(book,state){
+  return adminDigest_([book.id,book.script,book.name,book.props,book.tabs.map(t=>t.meta),state]);
+}
+
+// シート名変更時にSheetsが参照名の引用符を付け外しする。式中の定数は変更しない。
+function migrationFormula_(formula){
+  return formula.replace(/"(?:""|[^"])*"|'(Students|生徒一覧)'!/g,(match,name)=>name?name+'!':match);
+}
+
+function migrationPlan_(ss,book){
+  const {id,props,tabs}=book,ja=sheetSchema_('ja'),en=sheetSchema_('en');
+  const internal=props.APP_CONFIG_STORAGE==='properties-v1';
+  const saved=props.APP_CONFIG?parseStoredConfig_(props.APP_CONFIG):!internal&&readConfigSheet_(ss);
+  migrationCheck_(saved,'CONFIG_READ');
+  const config=normalizeSavedConfig_(saved,internal?{}:readSettingsInputSheet_(ss));
+  validateConfigDraft_(config,ja);
+  migrationCheck_(config.formSources.every(source=>source.id===id),'MIGRATION_SOURCE');
+  const next={...config,replyBodyHeader:config.replyBodyHeader===ja.replyBody?en.replyBody:config.replyBodyHeader};
+  validateConfigDraft_(next,en);
+  const scoring=scoringLegacyApiGetConfig_();
+  scoringReadTemplateTable_(false,ja,ss);
+  const updates={};
+  if(!internal||config.replyBodyHeader!==next.replyBodyHeader){
+    const json=JSON.stringify(next);
+    migrationCheck_(utf8ByteLength_(json)<=8000,'CONFIG_SIZE');
+    Object.assign(updates,{APP_CONFIG_BACKUP:json,APP_CONFIG:json,APP_CONFIG_STORAGE:'properties-v1'});
+  }
+  const language='TURRET_CONTENT_LANG_'+id;
+  updates[language]=props[language]||'ja';
+  updates['TURRET_SHEET_LANG_'+id]='en';
+  const plan={id,script:book.script,name:book.name,props,updates,tabs:[]},byKey={},answers=new Map();
+  const names=new Set(tabs.map(t=>t.meta.name.toLowerCase()));
+  for(const tab of tabs){
+    const {name,url}=tab.meta,definition=SHEET_DEFINITIONS_.get(name);
+    const item=tab.item={...tab.meta,to:name,edits:[]};
+    plan.tabs.push(item);
+    migrationCheck_(!['_scoring_saves','_scoring_decisions'].includes(name),'OLD_SCORES');
+    if(!definition)continue;
+    migrationCheck_(!url&&definition.schema===ja,'MIGRATION_LAYOUT');
+    const key=definition.key==='legacySystem'?'system':definition.key;
+    migrationCheck_(!byKey[key],'MIGRATION_LAYOUT');
+    byKey[key]=tab;
+    item.to=en.names[key]||'Turret archive ('+key+')';
+    migrationCheck_(!names.has(item.to.toLowerCase()),'MIGRATION_LAYOUT');
+    if(!en.headers[key])continue;
+    const headers=tab.grid.cells[0];
+    migrationCheck_(ja.headers[key].every((h,i)=>headers[i]===h),'MIGRATION_LAYOUT');
+    if(key==='send')migrationCheck_(JSON.stringify(headers)===JSON.stringify(getConfiguredSendHeaders_(config,ja)),'RETURN_HEADER');
+    if(key==='evaluation')migrationCheck_(JSON.stringify(headers)===JSON.stringify(getConfiguredEvalHeaders_(config,ja)),'MIGRATION_LAYOUT');
+    en.headers[key].forEach((h,c)=>edit(tab,0,c,h));
+    if(key==='send'&&next.replyBodyHeader!==config.replyBodyHeader)edit(tab,0,headers.length-1,next.replyBodyHeader);
+  }
+  migrationCheck_(Object.keys(byKey).length&&(!internal||!byKey.input&&!byKey.config),'MIGRATION_LAYOUT');
+  // 旧「フォーム管理」も同一形式の記録を読み、ID・所有者・途中状態を確認する。
+  const schema=byKey.system?{...ja,names:{...ja.names,system:byKey.system.meta.name}}:ja;
+  const records=getManagedRecords_(ss,null,schema),forms=new Map(),posts=new Map(),postIds=new Set();
+  assertNoPendingColumns_(records);
+  for(const r of records){
+    assertManagedOwner_(r,id,book.script);
+    if(r.kind==='form'){
+      migrationCheck_(['registered','published','draft','deleted'].includes(r.stage)&&!r.columnSetup&&!r.formUpdate&&!r.settingsUpdate&&
+        r.openState!=='waiting'&&r.closeState!=='scheduled'&&!r.openError&&!r.closeError,'MIGRATION_PENDING');
+      migrationCheck_(!forms.has(String(r.responseSheetId)),'TAB_ID');
+      forms.set(String(r.responseSheetId),r);
+    }else if(r.kind==='announcement'){
+      migrationCheck_(r.postId&&r.sourceKey&&['published','deleted'].includes(r.stage),'MIGRATION_PENDING');
+      const post=JSON.stringify([r.courseId,r.postId]);
+      migrationCheck_(!posts.has(r.sourceKey)&&!postIds.has(post),'MIGRATION_PENDING');
+      posts.set(r.sourceKey,r);
+      postIds.add(post);
+    }else migrationCheck_(['greeting','column-plan','grade-part','grade-head'].includes(r.kind)||
+      r.kind==='template'&&r.stage==='created'||r.kind==='batch'&&r.stage==='prepared'||r.kind==='copy'&&r.stage==='ready','MIGRATION_PENDING');
+  }
+  function edit(tab,r,c,to,formula=false){
+    const cell=tab.grid.cells[r][c],from=formula?cell?.formula:cell;
+    migrationCheck_(typeof from==='string','MIGRATION_LAYOUT');
+    if(from!==to)tab.item.edits.push({r,c,from,to,formula});
+  }
+  function status(tab,r,c,kind){
+    const code=readStatus_(ja,tab.grid.cells[r][c],kind);
+    migrationCheck_(code!=='unknown','MIGRATION_STATUS');
+    edit(tab,r,c,writeStatus_(en,code,kind));
+    return code;
+  }
+  for(const tab of tabs){
+    const {meta,grid,item,sheet}=tab,form=forms.get(String(meta.id)),headers=grid.cells[0];
+    if(form){
+      migrationCheck_(meta.formId&&meta.formId===form.formId&&meta.name===form.sheetName,'TAB_ID');
+      forms.delete(String(meta.id));
+    }
+    if(item.to!==item.name||!form&&!sheetMatchesPrefixes_(meta.name,config.formSheetNamePrefix))continue;
+    migrationCheck_(config.formSources.some(source=>source.id===id)&&headers.every(h=>typeof h==='string'),'MIGRATION_SOURCE');
+    scoringValidateResolvedConfig_(JSON.parse(JSON.stringify(scoring)),sheet,false,headers);
+    const columns=scoringResponseColumns_(ja,headers,config),management=managementIndex_(headers);
+    const {formStatusHeader:state,emailHeader:email,studentNameHeader:name}=columns;
+    if(form)migrationCheck_(form.input.statusHeader===headers[state]&&form.input.emailHeader===headers[email]&&
+      form.input.nameHeader===headers[name]&&!form.baseHeaders?.some(isManagementHeader_),'MIGRATION_LAYOUT');
+    if(management>=0){
+      const layout=scoringManagementLayout_(sheet,headers);
+      migrationCheck_(layout||form&&management>=form.baseColumnCount,'META_NOTE');
+      edit(tab,0,management,en.management);
+    }
+    if(form?.nameFormulaVersion){
+      const old=grid.cells[1]?.[name]?.formula;
+      const expected=s=>managedNameFormula_(form,email,createHeaderMap_(s.headers.students),s);
+      migrationCheck_(old&&migrationFormula_(old)===migrationFormula_(expected(ja))&&byKey.students,'NAME_FORMULA');
+      edit(tab,1,name,expected(en),true);
+    }
+    item.answer={state,management,email,course:form?.courseId};
+    for(let r=1;r<grid.cells.length;r++){
+      const row=grid.cells[r];
+      if(management>=0)migrationCheck_(scoringParseManagement_(row[management]).save?.state!=='pending','MIGRATION_PENDING');
+      const code=status(tab,r,state,'response');
+      const key=makeResponseKey_(id,meta.name,r+1);
+      answers.set(key,{email:String(row[email]).trim().toLowerCase(),course:form?.courseId,code,
+        scoreKey:scoringResponseKey_({spreadsheetId:id,sheetId:meta.id},r+1)});
+    }
+  }
+  migrationCheck_(!forms.size,'TAB_ID');
+  // 独自の参照式は手作業で照合する。自動で書き直すのは登録済みの名前補完式だけ。
+  const renames=plan.tabs.filter(t=>t.to!==t.name);
+  for(const tab of tabs)tab.grid.cells.forEach((row,r)=>row.forEach(({formula},c)=>{
+    if(!formula||tab.item.edits.some(e=>e.formula&&e.r===r&&e.c===c))return;
+    migrationCheck_(!/(\bINDIRECT\s*\(|\bIMPORTRANGE\s*\(|#REF!)/i.test(formula)&&
+      !renames.some(t=>formula.includes(t.name+'!')||formula.includes("'"+t.name+"'!")),'MIGRATION_FORMULA');
+  }));
+  const mapping=byKey.mapping?.sheet.getDataRange().getDisplayValues()||[];
+  if(mapping.length)byKey.mapping.item.mapping=adminDigest_(mapping.slice(1));
+  if(mapping.length)mapping[0]=en.headers.mapping;
+  const assigned=readMappingEntries_(true,ss,mapping,en);
+  for(const row of mapping.slice(1)){
+    if(row.every(v=>!v))continue;
+    const target=tabs.find(t=>t.meta.name===row[2]&&t.item.answer);
+    const course=target?.item.answer.course;
+    migrationCheck_(row[0]===id&&target&&row[4]&&(!course||course===row[4]),'MIGRATION_SOURCE');
+  }
+  for(const kind of ['send','evaluation']){
+    const tab=byKey[kind];
+    if(!tab)continue;
+    const values=tab.sheet.getDataRange().getDisplayValues(),h=deliveryHeaderMap_(kind,values[0],ja);
+    const prepared=kind==='send'&&preparedPosts_(records,values,h,config),seen=new Set();
+    if(prepared){
+      tab.item.reply=next.replyBodyHeader;
+      tab.item.delivery=migrationDeliveryDigest_(values,h,config,prepared);
+    }
+    for(let r=1;r<values.length;r++){
+      const row=values[r];
+      if(row.every(v=>!v))continue;
+      const key=makeResponseKey_(...row.slice(0,3)),answer=answers.get(key);
+      migrationCheck_(answer&&!seen.has(answer.scoreKey)&&answer.email&&answer.email===row[h['Email address']].trim().toLowerCase(),'MIGRATION_SOURCE');
+      seen.add(answer.scoreKey);
+      if(kind==='evaluation'){status(tab,r,5,kind);continue;}
+      const code=status(tab,r,9,kind),course=assigned.get(makeMappingLookupKey_(id,row[1]))?.courseId;
+      migrationCheck_(row[7]&&(!answer.course||answer.course===row[7])&&(!course||course===row[7]),'MIGRATION_SOURCE');
+      if(code==='posted')migrationCheck_(answer.code==='posted'&&(!posts.has(key)||posts.get(key).courseId===row[7]),'MIGRATION_PENDING');
+      else migrationCheck_(['empty','notPosted'].includes(code)&&prepared.has(r+1)&&!posts.has(key)&&answer.code==='waiting'&&
+        !returnEvidence_(tab.grid.notes[r][9]),'MIGRATION_PENDING');
+      answer.queued=true;
+    }
+  }
+  for(const [key,answer] of answers){
+    migrationCheck_(answer.code!=='waiting'||answer.queued,'MIGRATION_PENDING');
+    if(posts.has(key))migrationCheck_(answer.code==='posted'&&(!answer.course||posts.get(key).courseId===answer.course),'MIGRATION_PENDING');
+  }
+  return plan;
+}
+
+// 宛先・本文・宛名を旧列と新列で照合する。列名は異なるため記録の照合と同じ値を使う。
+function migrationDeliveryDigest_(values,h,config,prepared){
+  return adminDigest_(values.slice(1).map((row,i)=>[returnContent_(row,h,config),prepared.get(i+2)?.text]));
+}
+
+function migrationMatches_(value,edit,side){
+  if(edit.formula)return !!value?.formula&&migrationFormula_(value.formula)===migrationFormula_(edit[side]);
+  return value===edit[side];
+}
+
+// 計画にある変更だけを一時的に元に戻して全体を照合する。新着回答は検査のみで書き戻さない。
+function migrationVerify_(book,plan,side,propertySide=side){
+  migrationCheck_(book.id===plan.id&&book.script===plan.script&&book.name===plan.name&&book.tabs.length===plan.tabs.length);
+  const expected=(before,after,current,mode)=>mode==='from'?before:mode==='to'?after:current===after?after:before;
+  for(const key of new Set([...Object.keys(book.props),...Object.keys(plan.props),...Object.keys(plan.updates)])){
+    const a=plan.props[key],b=plan.updates[key]??a,value=book.props[key];
+    migrationCheck_(value===expected(a,b,value,propertySide));
+  }
+  plan.tabs.forEach((item,i)=>{
+    const {meta,grid,sheet}=book.tabs[i];
+    migrationCheck_(meta.id===item.id&&meta.name===expected(item.name,item.to,meta.name,side)&&meta.hidden===item.hidden&&
+      meta.url===item.url&&meta.formId===item.formId&&meta.width===item.width&&meta.rows>=item.rows);
+    const {cells,notes,formats}=grid;
+    for(let r=item.rows;r<meta.rows;r++){
+      const a=item.answer;
+      migrationCheck_(a&&meta.url&&cells[r][a.email]&&!cells[r][a.state]&&!cells[r][a.management]);
+    }
+    const original=cells.slice(0,item.rows).map(row=>row.slice());
+    for(const edit of item.edits){
+      const value=cells[edit.r][edit.c];
+      migrationCheck_(side?migrationMatches_(value,edit,side):migrationMatches_(value,edit,'from')||migrationMatches_(value,edit,'to'));
+      if(side&&edit.formula)migrationCheck_(!managedNameFormulaError_(sheet.getRange(edit.r+1,edit.c+1).getDisplayValues()[0][0]),'NAME_FORMULA');
+      original[edit.r][edit.c]=edit.formula?{formula:edit.from}:edit.from;
+    }
+    migrationCheck_(adminDigest_({cells:original,notes:notes.slice(0,item.rows),formats:formats.slice(0,item.rows)})===item.digest);
+    if(side&&item.mapping)migrationCheck_(adminDigest_(sheet.getDataRange().getDisplayValues().slice(1))===item.mapping,'MIGRATION_SOURCE');
+    if(side==='to'&&item.delivery){
+      const schema=sheetSchema_('en'),config={replyBodyHeader:item.reply};
+      const values=sheet.getDataRange().getDisplayValues(),h=deliveryHeaderMap_('send',values[0],schema);
+      const prepared=preparedPosts_(getManagedRecords_(sheet.getParent(),null,schema),values,h,config);
+      migrationCheck_(migrationDeliveryDigest_(values,h,config,prepared)===item.delivery,'MIGRATION_PENDING');
+    }
+  });
+}
+
+function migrationArchive_(state){
+  const raw=DriveApp.getFileById(state.archiveId).getBlob().getDataAsString();
+  migrationCheck_(adminDigest_(raw)===state.digest,'MIGRATION_BACKUP');
+  const plan=JSON.parse(raw);
+  const copy=SpreadsheetApp.openById(state.backupId),sheets=copy.getSheets();
+  migrationCheck_(copy.getId()!==plan.id&&sheets.length===plan.tabs.length&&sheets.every((sheet,i)=>{
+    const item=plan.tabs[i];
+    return sheet.getName()===item.name&&sheet.isSheetHidden()===item.hidden&&adminDigest_(migrationGrid_(sheet))===item.digest;
+  }),'MIGRATION_BACKUP');
+  return plan;
+}
+
+function migrationBackup_(plan,owner){
+  const raw=JSON.stringify(plan),name='Turret '+plan.id+' '+new Date().toISOString();
+  migrationCheck_(utf8ByteLength_(raw)<10000000,'MIGRATION_BACKUP');
+  const backupId=DriveApp.getFileById(plan.id).makeCopy(name,DriveApp.getRootFolder()).getId();
+  const archiveId=DriveApp.createFile(name+'.json',raw,'application/json').getId();
+  const state={phase:'applying',owner,backupId,archiveId,digest:adminDigest_(raw)};
+  migrationArchive_(state);
+  return state;
+}
+
+function migrationProperty_(key,value){
+  const props=PropertiesService.getScriptProperties();
+  if(value==null)props.deleteProperty(key);
+  else props.setProperty(key,value);
+  migrationCheck_(props.getProperty(key)===(value??null));
+}
+
+// ヘッダーの連続部分と、状態列の連続行をまとめる。対象外のセルや既に変換した範囲には書かない。
+function migrationWrite_(book,plan,side,deadline){
+  const guard=()=>migrationCheck_(Date.now()<deadline,'MIGRATION_ACTIVE');
+  for(const [i,item] of plan.tabs.entries()){
+    const {sheet}=book.tabs[i],name=side==='from'?item.name:item.to;
+    if(sheet.getName()===name)continue;
+    guard();
+    migrationCheck_(sheet.getName()===(side==='from'?item.to:item.name));
+    sheet.setName(name);
+  }
+  SpreadsheetApp.flush();
+  for(const [i,item] of plan.tabs.entries()){
+    const {sheet,grid}=book.tabs[i],blocks=[];
+    for(const edit of item.edits){
+      const {r,c,formula}=edit;
+      if(!formula&&migrationMatches_(grid.cells[r][c],edit,side))continue;
+      const last=blocks[blocks.length-1];
+      if(!formula&&last&&!last.formula&&(r===0&&last.r===0&&last.c+last.edits.length===c||
+        r>0&&last.r>0&&last.c===c&&last.r+last.edits.length===r))last.edits.push(edit);
+      else blocks.push({r,c,formula,edits:[edit]});
+    }
+    for(const {r,c,formula,edits} of blocks){
+      guard();
+      const range=sheet.getRange(r+1,c+1,r?edits.length:1,r?1:edits.length);
+      const formulas=range.getFormulas();
+      if(formula){
+        const current={formula:formulas[0][0]},edit=edits[0];
+        if(migrationMatches_(current,edit,side))continue;
+        migrationCheck_(migrationMatches_(current,edit,side==='to'?'from':'to'));
+        range.setFormulas([[edit[side]]]);
+      }else{
+        const current=range.getValues().flat();
+        migrationCheck_(!formulas.flat().some(Boolean)&&edits.every((edit,j)=>current[j]===edit[side==='to'?'from':'to']));
+        const values=edits.map(e=>e[side]);
+        range.setValues(r?values.map(v=>[v]):[values]);
+      }
+    }
+  }
+  SpreadsheetApp.flush();
+}
+
+function migrationRequest_(action,spreadsheetId,revision,confirmed){
+  const deadline=Date.now()+240000;
+  return withBookLock_(()=>{
+    assertWebOperator_();
+    const ss=getAppSpreadsheet_(),id=ss.getId(),owner=adminDigest_(Session.getEffectiveUser().getEmail().toLowerCase());
+    migrationCheck_(ss.getOwner()?.getEmail().toLowerCase()===Session.getEffectiveUser().getEmail().toLowerCase(),'OWNER');
+    const key='TURRET_MIGRATION_'+id,props=PropertiesService.getScriptProperties();
+    let state=JSON.parse(props.getProperty(key)||'null');
+    migrationCheck_(!state||state.owner===owner,'OWNER');
+    const info={spreadsheetId:id,spreadsheetName:ss.getName(),changes:[],revision:'',phase:state?.phase||'ready'};
+    function result(){
+      return state?{...info,phase:state.phase,backupId:state.backupId,archiveId:state.archiveId}:info;
+    }
+    function save(phase){
+      state.phase=phase;
+      migrationProperty_(key,JSON.stringify(state));
+    }
+    try{
+      if(!state&&inspectSheetLanguage_(ss).language!=='ja'){
+        migrationCheck_(action==='preview','PREVIEW_STALE');
+        return {...info,phase:'current'};
+      }
+      let book=migrationRead_(ss);
+      const plan=state?migrationArchive_(state):migrationPlan_(ss,book);
+      if(state)migrationVerify_(book,plan,state.phase==='complete'?'to':null);
+      info.changes=plan.tabs.filter(t=>t.to!==t.name||t.edits.length).map(t=>({from:t.name,to:t.to,cells:t.edits.length}));
+      info.revision=migrationVersion_(book,state);
+      if(action==='preview')return result();
+      const restore=action==='restore',side=restore?'from':'to';
+      migrationCheck_(id===spreadsheetId&&revision===info.revision&&
+        (restore?!!state:confirmed===true&&(!state||state.phase==='applying')),'PREVIEW_STALE');
+      if(!state){
+        state=migrationBackup_(plan,owner);
+        book=migrationRead_(ss);
+        migrationVerify_(book,plan,'from');
+        save('applying');
+      }else if(restore&&state.phase!=='restoring')save('restoring');
+      migrationWrite_(book,plan,side,deadline);
+      // 先に全タブのID、接続、式、記録と送信行を照合し、その後に設定・物理言語を確定する。
+      migrationVerify_(migrationRead_(ss),plan,side,null);
+      for(const key of Object.keys(plan.updates)){
+        const current=props.getProperty(key),before=plan.props[key]??null,after=plan.updates[key];
+        migrationCheck_(current===before||current===after);
+        const value=restore?before:after;
+        if(current!==value)migrationProperty_(key,value);
+      }
+      const final=migrationRead_(ss);
+      migrationVerify_(final,plan,side);
+      migrationCheck_(inspectSheetLanguage_(ss).language===(restore?'ja':'en'));
+      if(restore){
+        migrationProperty_(key,null);
+        return {...result(),phase:'restored',revision:''};
+      }
+      save('complete');
+      info.revision=migrationVersion_(final,state);
+      return result();
+    }catch(error){
+      const reason=recoveryCode_(error)||(error.sheetConflict?'MIGRATION_LAYOUT':'MIGRATION_CHANGED');
+      if(action==='preview')return {...result(),phase:'blocked',reason};
+      throw recoveryError_(reason);
+    }
+  });
+}
+
+function previewBookMigration(){return migrationRequest_('preview');}
+function applyBookMigration(spreadsheetId,revision,codeSaved){return migrationRequest_('apply',spreadsheetId,revision,codeSaved);}
+function restoreBookMigration(spreadsheetId,revision){return migrationRequest_('restore',spreadsheetId,revision);}
+
+
 function getAdminConsoleData() { return withAppLock_(getAdminConsoleDataUnlocked_); }
 
 /** 管理データを取得できないときも、自動実行の状態を返して停止操作を可能にする。 */
 function getAdminConsoleSnapshot(options) {
   if(options?.overview)assertWebOperator_();
-  return withAppLock_(function() {
+  return withBookLock_(function() {
+    try{operationBook_.migrationRevision=migrationRevision_();}
+    catch(error){
+      if(recoveryCode_(error)==='MIGRATION_ACTIVE')return {migrationOnly:true};
+      throw error;
+    }
     const read = function(get) {
       try { return { status: 'fulfilled', value: get() }; }
       catch (error) { return { status: 'rejected', reason: recoveryMessage_(error) }; }
     };
-    const shared={};
+    const shared={readOnly:true};
     const result={admin:read(()=>getAdminConsoleDataUnlocked_(shared)),automation:read(getAutomationStateUnlocked_)};
     if(options?.overview)result.forms=read(()=>formConsoleDataUnlocked_(options,shared));
     return result;
@@ -3387,7 +3805,13 @@ function getAdminConsoleDataUnlocked_(shared={}) {
   const ss=getAppSpreadsheet_(),schema=sheetSchema_('en');
   let config, recoveryRequired = false, placeholderConfig = false, conflict=false;
   const warnings = [];
-  try { migrateConfigStorageUnlocked_(); config = getConfig_(); } catch (error) {
+  try {
+    if(shared.readOnly){
+      if(PropertiesService.getScriptProperties().getProperty('APP_CONFIG_STORAGE')!=='properties-v1')inspectSheetLanguage_(ss);
+      operationSchema_(ss);
+    }else migrateConfigStorageUnlocked_();
+    config=getConfig_(ss);
+  } catch (error) {
     recoveryRequired = true;
     conflict=!!error.sheetConflict;
     warnings.push(conflict?error.message:text_(adminLanguage_(),'setting.restoreAlert'));
@@ -3768,7 +4192,9 @@ function diagnoseSetup(expectedRevision, displayLanguage) {
 
 /** 自動処理が共通ロック中、トリガーを操作する前に呼ぶ。 */
 function assertAdminReadyForAutomation_() {
-  const data = getAdminConsoleDataUnlocked_();
+  const shared={},data=getAdminConsoleDataUnlocked_(shared);
+  if(data.ready&&!shared.records)throw recoveryError_('RECORD_READ');
+  for(const record of shared.records||[])assertManagedOwner_(record,data.spreadsheetId);
   if (!data.ready) {
     const incomplete = data.progress.filter(function(step) { return step.id !== 'automation' && step.state !== 'complete'; });
     throw recoveryError_('AUTOMATION_READY', '自動実行を開始する準備ができていません。' +
@@ -4821,6 +5247,7 @@ function runManagedAutomation_(kind, event, resume=false) {
   }
   // スクリプトロックの取得に失敗したときは、所有者の別ロックで予約だけを直列化する。
   function busy(){
+    try{migrationRevision_();}catch(error){return;}
     const lock=LockService.getUserLock();
     if(!lock.tryLock(10000))return;
     try{
