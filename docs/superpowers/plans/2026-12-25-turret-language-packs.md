@@ -105,11 +105,11 @@ for (const withJa of [false, true]) {
 
 **対象**　`Code.gs` の `buildSheetSchema_ / operationSchema_ / initializeSheetsUnlocked_ / resolveColumns_ / readStatus_ / writeStatus_`、`Administration.gs` の運用先作成・管理概要、`tests/sheet-language.test.mjs`、`tests/sheet-bindings.test.mjs`、`tests/response-columns.test.mjs`、`tests/name-formula.test.mjs`。
 
-- [ ] 両構成で2回準備し、Aの英語7タブ・固定ヘッダーと一致、2回目も同じIDになる試験を書く。日本語の設問、メール列、授業日、空欄、点数0、重複見出し、英語固定列と同名の取り込み項目を含める。
-- [ ] `node --test tests/sheet-language.test.mjs tests/sheet-bindings.test.mjs tests/response-columns.test.mjs tests/name-formula.test.mjs` で従来の日本語初期化が失敗することを確認。
-- [ ] 物理語彙を現行英語値に固定。`TURRET_SHEET_LANG_<ID>` は旧構造の検出・移行用に限定。`deliveryHeaderMap_` などの日本語内部キーを物理列の位置または安定キーに対応付ける。英語の表示文変更で列が動かないことを確認。
-- [ ] `inspectSheetLanguage_` は読み取り専用。旧版・混在時に通常の初期化や自動設定移行で書き込ませない。回答タブはフォーム紐付け・登録IDを優先し改名しない。明示した列を最優先、日英の標準列候補は未指定時だけ使う。見出し衝突時は対象列を表示して停止する。
-- [ ] 設定JSON、旧トークン、テンプレート規則と名前数式を両構成で復元し、未確認を未送信に変えない。上の4テストと `node --test tests/configuration-files.test.mjs tests/return-status.test.mjs` を通してコミット。
+- [x] 両構成で2回準備し、Aの英語7タブ・固定ヘッダーと一致、2回目も同じIDになる試験を書く。日本語の設問、メール列、授業日、空欄、点数0、重複見出し、英語固定列と同名の取り込み項目を含める。
+- [x] `node --test tests/sheet-language.test.mjs tests/sheet-bindings.test.mjs tests/response-columns.test.mjs tests/name-formula.test.mjs` で従来の日本語初期化が失敗することを確認。
+- [x] 物理語彙を現行英語値に固定。`TURRET_SHEET_LANG_<ID>` は旧構造の検出・移行用に限定。`deliveryHeaderMap_` などの日本語内部キーを物理列の位置または安定キーに対応付ける。英語の表示文変更で列が動かないことを確認。
+- [x] `inspectSheetLanguage_` は読み取り専用。旧版・混在時に通常の初期化や自動設定移行で書き込ませない。回答タブはフォーム紐付け・登録IDを優先し改名しない。明示した列を最優先、日英の標準列候補は未指定時だけ使う。見出し衝突時は対象列を表示して停止する。
+- [x] 設定JSON、旧トークン、テンプレート規則と名前数式を両構成で復元し、未確認を未送信に変えない。上の4テストと `node --test tests/configuration-files.test.mjs tests/return-status.test.mjs` を通してコミット。
 
 ## D　表示言語とブック設定を分ける
 
@@ -118,7 +118,7 @@ for (const withJa of [false, true]) {
 - [x] PC画面の試験に、パック着脱、言語選択肢、IME変換、未保存採点、遅延応答、編集画面の再表示を追加。英語のみでは日本語の選択肢を出さず、テーマ変更でも保存済み `ja` を消さない。
 - [x] `node --test tests/display-preferences.test.mjs tests/scoring-toolbar.test.mjs tests/ui-dialog-contract.test.mjs` で旧2言語固定の失敗を確認。
 - [x] `sheetLanguagePicker` と新規作成・再利用の物理言語指定を廃止。シート名・見出しの案内を実物と合わせる。既存の `turret-display` で単独版と埋め込み版を切り替え、埋め込みでは親の共通辞書を再利用する。
-- [ ] 選択肢、ブラウザ言語の照合、保存設定、共有言語、通知と各画面の文言取得を利用可能な言語コードで判定する。`ja` 以外をすべて英語と決める分岐を除き、`fr-FR` で `fr` が選ばれ、保存後や再起動後も維持されることをC・D統合後に親が検証する。
+- [x] 選択肢、ブラウザ言語の照合、保存設定、共有言語、通知と各画面の文言取得を利用可能な言語コードで判定する。`ja` 以外をすべて英語と決める分岐を除き、`fr-FR` で `fr` が選ばれ、保存後や再起動後も維持されることをC・D統合後に親が検証する。
 - [ ] `ui` の日本語リテラル、動的エラー、ヘルプ、既定入力値、確認文の経路を追い、パックなしの通常・復旧画面から日本語の固定表示を除く。原文の設問・入力データは残す。上の試験を再実行しコミット。親がCと統合し `node --test tests/locale-journeys.test.mjs` で通し確認する。
 
 ## E　各シートの説明をパックの言語で表示する

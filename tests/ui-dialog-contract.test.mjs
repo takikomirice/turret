@@ -261,11 +261,13 @@ test('未設定の英語本体では案内・初期入力・復旧・確認が�
 
 test('管理操作後の再集計は送信シートを1回だけ追加で読み、評価データを読み直さない',async()=>{
  const c=interactiveModel(),e=adminEnvironment(),reads={};
+ // 移行完了後の再集計だけを計測する。投稿判定に使わない簡易ログを置く。
+ e.props.set('APP_CONFIG_STORAGE','properties-v1');
  e.c.ScriptApp.getScriptId=()=> 'test-admin-script';
  for(const [name,rows] of [
-  ['送信シート',[['送信状態','返信本文'],['未','本文1'],['送信確認待ち','本文2'],['エラー','本文3']]],
-  ['評価データ',[['処理状態','名前'],['準備〇','移行済み'],['','未移行']]],
-  ['エラー',[['ログ'],['エラー1']]]
+  ['Feedback posts',[['Posting status','Feedback message'],['Not posted','本文1'],['Posting unconfirmed','本文2'],['Error','本文3']]],
+  ['Grade data',[['Processing status','Name'],['Prepared','移行済み'],['','未移行']]],
+  ['Errors',[['Error message'],['エラー1']]]
  ]){
   const sheet=new AdminSheet(name,rows);e.sheets.set(name,sheet);
   const getRange=sheet.getRange.bind(sheet);
@@ -285,7 +287,7 @@ test('管理操作後の再集計は送信シートを1回だけ追加で読み�
  rpc=async(method,...args)=>{calls.push({method,args});return server[method](...args);};`,c);
  await vm.runInContext("runAction('clearErrors')",c);
  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls.map(c=>c.method))',c)),['runAdminAction','getAutomationState','getFormConsoleData']);
- assert.deepEqual(reads,{'送信シート':2,'評価データ':1,'エラー':2});
+ assert.deepEqual(reads,{'Feedback posts':2,'Grade data':1,'Errors':2});
  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(state.data.counts)',c)),{
   classes:0,selectedClasses:0,students:0,mappings:0,evalRows:2,sendRows:3,legacyPending:1,pendingSend:1,reviewSend:1,errorRows:0
  });
