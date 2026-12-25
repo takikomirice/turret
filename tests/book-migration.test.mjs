@@ -810,7 +810,7 @@ test('別名で避けていた英語の固定列との衝突は送信シート�
 for(const [label,change] of [
   ['別名指定を無視した送信列',e=>{e.queue.rows[0][10]='点数';}],
   ['送信列が未知',e=>{e.queue.rows[0][10]='未知';}],
-  ['評価列が未知',e=>{e.tab('evaluation').rows[0][6]='未知';}],
+  ['未処理の評価列が未知',e=>{const rows=e.tab('evaluation').rows;rows[0][6]='未知';rows[1][5]='';}],
   ['送信別名が旧固定列と重複',(e,c)=>{c.fields[0].sendHeader='名前';e.queue.rows[0].splice(10,1);e.queue.rows[1].splice(10,1);}],
   ['評価別名が旧固定列と重複',(e,c)=>{c.fields[0].evalHeader='名前';e.tab('evaluation').rows.forEach(row=>row.pop());}],
   ['評価別名が新固定列と衝突',(e,c)=>{c.fields[0].evalHeader=e.tab('evaluation').rows[0][6]='Processing status';}],
@@ -822,6 +822,128 @@ for(const [label,change] of [
   const e=aliasBook(),config=JSON.parse(e.props.get('APP_CONFIG'));
   change(e,config);
   e.props.set('APP_CONFIG',JSON.stringify(config));
+  const before=snapshotBook(e),p=e.preview();
+  assert.equal(p.phase,'blocked');
+  assert.throws(()=>e.apply(p));
+  assert.equal(e.copies,0);
+  assert.deepEqual(snapshotBook(e),before);
+});
+
+// v7.1.0 で準備後に設定を変更。既存の見出しは旧版が次に送信を準備するまで残る。
+function historicalBook(emptyGrades=false,emptySend=false){
+  const e=book('legacyEvaluation',true),grades=e.tab('evaluation');
+  grades.rows[0].splice(6,1,'旧評価','当時のコメント','計算欄');
+  if(emptyGrades)grades.rows.length=1;
+  else grades.rows[1].splice(6,1,0,'原文と＜score＞','=G2+1');
+  grades.getRange(1,8).setNote('引継ぎ用');
+  grades.getRange(1,7).setNumberFormat('@');
+  if(emptySend){
+    e.queue.rows.length=1;
+    e.queue.rows[0].splice(10,2,'当時の点数','補足','当時の返信');
+    e.queue.getRange(1,11).setNote('独自の説明');
+    e.queue.getRange(1,12).setNumberFormat('@');
+  }
+  return e;
+}
+
+function addHistoricalGrade(e,status){
+  e.answer.appendRow(['s2@example.invalid','生徒乙',3,'','2026-12-25','','']);
+  e.tab('evaluation').appendRow([e.ss.getId(),e.answer.name,3,'s2@example.invalid','生徒乙',status,3,'旧コメント','=G3+1']);
+}
+
+for(const emptyGrades of [true,false])for(const emptySend of [true,false]){
+  test('設定変更後の独自列を保持して中断・再開・復元する 評価クリア='+emptyGrades+' 送信クリア='+emptySend,()=>{
+    const e=historicalBook(emptyGrades,emptySend),grades=e.tab('evaluation');
+    if(!emptyGrades)addHistoricalGrade(e,'準備〇');
+    const before=snapshotBook(e);
+    const p=e.preview();
+    assert.equal(p.phase,'ready',p.reason);
+    assert.deepEqual(snapshotBook(e),before);
+    const stop=({key})=>{if(key==='APP_CONFIG_BACKUP')throw Error('設定更新前に中断');};
+    e.beforeWrite=stop;
+    assert.throws(()=>e.apply(p));
+    e.beforeWrite=null;
+    assert.equal(e.preview().phase,'applying');
+    assert.equal(e.apply().phase,'complete');
+    assert.deepEqual(grades.rows[0].slice(6),['旧評価','当時のコメント','計算欄']);
+    assert.equal(grades.getRange(1,8).getNote(),'引継ぎ用');
+    assert.equal(grades.getRange(1,7).getNumberFormat(),'@');
+    if(!emptyGrades)assert.deepEqual(grades.rows.slice(1).map(row=>row.slice(5)),[
+      ['Prepared',0,'原文と＜score＞','=G2+1'],['Prepared',3,'旧コメント','=G3+1']
+    ]);
+    if(emptySend){
+      assert.deepEqual(e.queue.rows[0].slice(10),['当時の点数','補足','当時の返信']);
+      assert.equal(e.queue.getRange(1,11).getNote(),'独自の説明');
+      assert.equal(e.queue.getRange(1,12).getNumberFormat(),'@');
+    }
+    assert.equal(e.preview().phase,'complete');
+    e.beforeWrite=stop;
+    assert.throws(()=>e.restore());
+    e.beforeWrite=null;
+    assert.equal(e.preview().phase,'restoring');
+    assert.equal(e.restore().phase,'restored');
+    assert.deepEqual(snapshotBook(e),before);
+    assert.equal(e.copies,1);
+  });
+}
+
+test('独自列を残したまま移行が中断した場合、そのまま復元できる',()=>{
+  const e=historicalBook(false,true),before=snapshotBook(e);
+  e.beforeWrite=({key})=>{if(key==='APP_CONFIG')throw Error('設定保存の途中で中断');};
+  assert.throws(()=>e.apply());
+  e.beforeWrite=null;
+  assert.equal(e.preview().phase,'applying');
+  assert.equal(e.restore().phase,'restored');
+  assert.deepEqual(snapshotBook(e),before);
+});
+
+for(const width of [10,12,13])test('送信シートの旧見出し'+width+'列は再準備時に更新し、処理済みの回答を再生成しない',()=>{
+  const e=historicalBook(false,true),{c,queue}=e,grades=e.tab('evaluation');
+  queue.rows[0].length=width;
+  // 投稿記録や回答の状態がなくても、評価データの元回答キーを引き継ぐ。
+  e.tab('system').rows.pop();
+  e.answer.rows[1][6]='';
+  const config=JSON.parse(e.props.get('APP_CONFIG'));
+  config.fields[0].type='text';
+  e.props.set('APP_CONFIG',JSON.stringify(config));
+  assert.equal(e.apply().phase,'complete');
+  assert.equal(queue.getLastColumn(),width);
+  const history=structuredClone(grades.rows),id=e.ss.getId();
+  assert.ok(c.readLegacyEvaluation_(c.getConfig_()).keys.has(JSON.stringify([id,e.answer.name,2])));
+  e.tab('students').appendRow([2,'s2@example.invalid',2,'生徒乙','A','course-a','student-2','']);
+  e.answer.appendRow(['s2@example.invalid','生徒乙',5,'','2026-12-25','','']);
+  c.prepareSendData();
+  c.prepareSendData();
+  assert.deepEqual(queue.rows[0],plain(c.getConfiguredSendHeaders_(c.getConfig_())));
+  assert.equal(queue.rows.length,2);
+  assert.deepEqual(queue.rows[1].slice(0,3),[id,e.answer.name,3]);
+  assert.equal(queue.rows[1][11],'評価：5');
+  assert.equal(queue.getRange(1,11).getNote(),'独自の説明');
+  assert.equal(queue.getRange(1,12).getNumberFormat(),'@');
+  assert.deepEqual(grades.rows,history);
+  assert.deepEqual(e.posts,[]);
+});
+
+for(const [label,change] of [
+  ['未処理が混在',e=>addHistoricalGrade(e,'')],
+  ['準備失敗が混在',e=>addHistoricalGrade(e,'準備×')],
+  ['状態が未知',e=>addHistoricalGrade(e,'独自状態')],
+  ['元ブックIDが異なる',e=>{e.tab('evaluation').rows[1][0]='other';}],
+  ['元回答の宛先が違う',e=>{e.tab('evaluation').rows[1][3]='other@example.invalid';}],
+  ['元回答が重複',e=>e.tab('evaluation').appendRow(e.tab('evaluation').rows[1])],
+  ['評価列が新固定列と衝突',e=>{e.tab('evaluation').rows[0][6]=' Processing status ';}],
+  ['評価列が重複',e=>{e.tab('evaluation').rows[0][6]='当時のコメント';}],
+  ['評価の固定列が不一致',e=>{e.tab('evaluation').rows[0][0]='別ID';}],
+  ['送信の固定列が不一致',e=>{e.queue.rows[0][3]='別番号';}],
+  ['送信列が旧固定列と衝突',e=>{e.queue.rows[0][10]='名前';}],
+  ['送信列が新固定列と衝突',e=>{e.queue.rows[0][10]='Name';}],
+  ['送信列が重複',e=>{e.queue.rows[0][10]='補足';}],
+  ['送信行の値が残る',e=>e.queue.appendRow(['','','','','','','','','','','','未整理'])],
+  ['送信行の式が残る',e=>e.queue.appendRow(['=""'])],
+  ['送信列が数式になる',e=>{const config=JSON.parse(e.props.get('APP_CONFIG'));config.fields[0].sourceHeader='=1+2';e.props.set('APP_CONFIG',JSON.stringify(config));}]
+])test('旧見出しの移行を退避前に停止する（'+label+'）',()=>{
+  const e=historicalBook(false,true);
+  change(e);
   const before=snapshotBook(e),p=e.preview();
   assert.equal(p.phase,'blocked');
   assert.throws(()=>e.apply(p));

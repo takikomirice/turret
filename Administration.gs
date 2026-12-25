@@ -3515,14 +3515,26 @@ function migrationPlan_(ss,book){
     migrationCheck_(ja.headers[key].every((h,i)=>headers[i]===h),'MIGRATION_LAYOUT',name,1);
     let target=en.headers[key];
     if(key==='send'||key==='evaluation'){
-      const send=key==='send';
+      const send=key==='send',reason=send?'RETURN_HEADER':'LEGACY_EVAL';
       const expected=ja.headers[key].concat(send?legacySend:config.fields.map(getFieldEvalHeader_));
       if(send)expected.push(config.replyBodyHeader);
-      target=send?getConfiguredSendHeaders_(next,en):getConfiguredEvalHeaders_(next,en);
-      // 旧版の重複排除で列が消えていた場合も、位置を推測しない。変更するのは見出しだけ。
-      migrationCheck_(headers.length===expected.length&&target.length===expected.length&&new Set(expected).size===expected.length&&
-        expected.every((h,i)=>h&&!(h in Object.prototype)&&headers[i]===h&&
-          (h===target[i]||!/^['=]/.test(h)&&!/^['=]/.test(target[i]))),send?'RETURN_HEADER':'LEGACY_EVAL',name,1);
+      const configured=send?getConfiguredSendHeaders_(next,en):getConfiguredEvalHeaders_(next,en);
+      const matches=headers.length===expected.length&&expected.every((h,i)=>headers[i]===h);
+      // 旧版で重複排除された列の位置は推測しない。再準備で書き込む見出しも確認する。
+      migrationCheck_(configured.length===expected.length&&new Set(expected).size===expected.length&&
+        expected.every((h,i)=>h&&!(h in Object.prototype)&&
+          (h===configured[i]&&matches||!/^['=]/.test(h)&&!/^['=]/.test(configured[i]))),reason,name,1);
+      if(matches)target=configured;
+      else{
+        // 完了済みの評価履歴と空の送信シートは固定列だけを変える。送信列は次の準備時に更新する。
+        migrationCheck_(send?tab.meta.rows===1:!hasPendingLegacyRows_(tab.grid.cells,ja),reason,name,1);
+        const used=new Set([...ja.headers[key],...target]);
+        for(const value of headers.slice(target.length)){
+          const label=typeof value==='string'&&value.trim();
+          migrationCheck_(label&&!used.has(label),reason,name,1);
+          used.add(label);
+        }
+      }
     }
     target.forEach((h,c)=>edit(tab,0,c,h));
   }
