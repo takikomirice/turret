@@ -63,4 +63,6 @@ Turret uses tab names and row numbers to match responses with past posts. Avoid 
 
 Developers can run `pnpm test` or `node --test` with Node.js 22 or later. Optional reading includes the [development guide (Japanese)](docs/development.md) and [testing guide (Japanese)](docs/testing.md).
 
+[Add another language](docs/localization/README.md) · [Japanese–English message index](docs/localization/messages.jsonl)
+
 [MIT License](LICENSE)
