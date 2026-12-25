@@ -282,12 +282,13 @@ function registeredResponseIds_(ss) {
   return managedResponseTabs_({operation:ss,managed});
 }
 
-/** 通常の採点では管理タブの見出しを読み戻さない。旧名やフォーム衝突は書込前に止める。 */
-function operationSchema_(ss=getAppSpreadsheet_()) {
+/** 既定は全体照合。回答だけを扱う場合は現行の管理名を対象外とし、単独の管理操作ではそのタブだけを照合する。 */
+function operationSchema_(ss=getAppSpreadsheet_(),scope) {
   const id=ss.getId?.();
   if(id&&!operationBook_)migrationRevision_(id);
-  if(id&&operationBook_?.schemaId===id)return operationBook_.schema;
+  if(id&&operationBook_?.schemaId===id&&(!operationBook_.schemaScope||operationBook_.schemaScope===scope))return operationBook_.schema;
   const schema=sheetSchema_('en');
+  if(scope&&scope!=='answers'&&!Object.prototype.hasOwnProperty.call(schema.names,scope))throw new Error('INVALID_SHEET_SCOPE');
   const saved=id&&PropertiesService.getScriptProperties().getProperty('TURRET_SHEET_LANG_'+id);
   if(saved!=null&&saved!=='en')sheetLanguageConflict_([saved]);
   let registered;
@@ -295,12 +296,12 @@ function operationSchema_(ss=getAppSpreadsheet_()) {
     const name=sheet.getName(),definition=SHEET_DEFINITIONS_.get(name);
     if(!definition)continue;
     if(definition.schema===schema){
-      if(sheet.getFormUrl?.())sheetLanguageConflict_([name]);
+      if((!scope||definition.key===scope)&&sheet.getFormUrl?.())sheetLanguageConflict_([name]);
     }else if(!sheet.getFormUrl?.()&&!(registered=registered||registeredResponseIds_(ss)).has(String(sheet.getSheetId?.()))){
       sheetLanguageConflict_([name]);
     }
   }
-  if(id&&operationBook_)Object.assign(operationBook_,{schemaId:id,schema});
+  if(id&&operationBook_)Object.assign(operationBook_,{schemaId:id,schema,schemaScope:scope});
   return schema;
 }
 
@@ -369,7 +370,7 @@ function initializeSheetSchema_(ss,state=inspectSheetLanguage_(ss)) {
   if(!state.language&&state.sheets.some(sheet=>sheet.getLastRow()>0||sheet.getFormUrl?.()))
     throw new Error('[TURRET:UNKNOWN_BOOK] '+text_(adminLanguage_(),'setting.unknownBook'));
   const schema=sheetSchema_('en');
-  if(operationBook_)Object.assign(operationBook_,{schemaId:ss.getId(),schema});
+  if(operationBook_)Object.assign(operationBook_,{schemaId:ss.getId(),schema,schemaScope:undefined});
   const props=PropertiesService.getScriptProperties(),config=getConfig_(ss);
   if(props.getProperty('APP_CONFIG_STORAGE')==='properties-v1'&&props.getProperty('APP_CONFIG_PARSE_ERROR')==='1')
     throw new Error(text_(adminLanguage_(),'sheet.recoverConfig'));
@@ -389,7 +390,7 @@ function internalSheetKind_(name,sheet,read,sourceId) {
   // 同名・同じシートIDの別ブックと混同しないよう、今回列挙したシート自体をキーにする。
   if(sheet&&read?.sheetKinds?.has(sheet))return read.sheetKinds.get(sheet);
   let kind=definition.key==='templates'?'scoring':'operation';
-  // 運用先は operationSchema_ で照合済み。旧予約名で残るのはフォームまたは登録済み回答だけ。
+  // 運用先では現行の管理名を必ず除外する。旧予約名で残るのはフォームまたは登録済み回答だけ。
   if(sourceId&&read?.operation.getId?.()===sourceId)return definition.schema===read.schema?kind:'';
   if(sheet&&sheet.getLastRow()&&!sheetHeaderMatches_(sheet,definition))kind='';
   if(sheet&&read?.sheetKinds)read.sheetKinds.set(sheet,kind);
@@ -398,10 +399,16 @@ function internalSheetKind_(name,sheet,read,sourceId) {
 function scoringIsInternalSheet_(name,sheet,read,sourceId) { return !!internalSheetKind_(name,sheet,read,sourceId); }
 
 /** キャッシュはこの実行中だけ使う。次のリクエストでは新しい回答と設定を読み取る。 */
-function scoringReadContext_(books,managed) {
-  const operation=getAppSpreadsheet_(),schema=operationSchema_(operation);
+function scoringReadContext_(books,managed,operation=getAppSpreadsheet_(),schema=operationSchema_(operation)) {
   return {operation,schema,app:getConfig_(operation),books:books || new Map(),sheetLists:new Map(),sheetKinds:new Map(),snapshots:new Map(),targets:null,
     managed:managed || (typeof getManagedRecords_==='function' ? getManagedRecords_(operation,null,schema) : [])};
+}
+// 採点専用。管理タブも更新する名前補完・返却・自動処理には使わない。
+function scoringAnswerContext_(forSave=false) {
+  const operation=getAppSpreadsheet_(),schema=operationSchema_(operation,'answers');
+  const records=forSave&&typeof assertNoManagedFormUpdate_==='function'
+    ? assertNoManagedFormUpdate_({kinds:['form','column-plan']},schema) : undefined;
+  return scoringReadContext_(null,records,operation,schema);
 }
 function scoringBook_(read,id) {
   if(!read.books.has(id))read.books.set(id,read.operation.getId && id===read.operation.getId()?read.operation:SpreadsheetApp.openById(id));
@@ -500,7 +507,7 @@ function resolveScoringTarget_(target,read,{forSave=false}={}) {
   return {target:found,book:book,sheet:sheet};
 }
 
-function scoringGetTargets() { assertWebOperator_(); return getScoringTargets_(); }
+function scoringGetTargets() { assertWebOperator_(); return getScoringTargets_(null,scoringAnswerContext_()); }
 
 /** 選択した回答タブを数式による名前の自動表示へ移行・修復し、名前だけを返す。 */
 function scoringRefreshNames(target) {
@@ -543,7 +550,7 @@ function scoringSetConfig(config) {
 
 function scoringGetInitData(params) {
   assertWebOperator_();
-  const read=scoringReadContext_(),context=resolveScoringTarget_(params && (params.target || params.sheetName),read);
+  const read=scoringAnswerContext_(),context=resolveScoringTarget_(params && (params.target || params.sheetName),read);
   const snapshot=scoringSnapshot_(read,context.target),config=scoringLegacyApiGetConfig_();
   const headerRow=config.headerRow || 1,headerValues=snapshot.values[headerRow-1] || [];
   try {
@@ -631,12 +638,11 @@ function scoringSaveRows(payload) {
   assertWebOperator_();
   if (!payload || !Array.isArray(payload.rows) || payload.rows.length > 100) throw new Error('保存する行は100件以内で指定してください。');
   return withAppLock_(function() {
-    const records=typeof assertNoManagedFormUpdate_ === 'function' ? assertNoManagedFormUpdate_({kinds:['form','column-plan']}) : undefined;
-    const read=scoringReadContext_(null,records);
+    const read=scoringAnswerContext_(true);
     const context=resolveScoringTarget_(payload.target || payload.sheetName,read,{forSave:true}), sheet=context.sheet;
     const config=scoringLegacyApiGetConfig_();
     const templateId=String(config.ruleTemplateId||payload.templateId||'').trim();
-    const template=templateId&&scoringReadTemplateTable_().templates.find(t=>t.name===templateId);
+    const template=templateId&&scoringReadTemplateTable_(false,read.schema,read.operation).templates.find(t=>t.name===templateId);
     if(templateId&&!template)throw recoveryError_('SCORE_TEMPLATE');
     const policy=scoringNormalizeScorePolicy_(template?template.scorePolicy:undefined,templateId);
     const headers=sheet.getRange(config.headerRow||1,1,1,sheet.getLastColumn()).getValues()[0];
@@ -806,7 +812,7 @@ function scoringWriteSaveRecords_(journal,entries,state) {
   }));
 }
 
-function scoringGetTargetSpreadsheetEditUrl(params) { assertWebOperator_(); return resolveScoringTarget_(params && (params.target || params.sheetName)).target.url; }
+function scoringGetTargetSpreadsheetEditUrl(params) { assertWebOperator_(); return resolveScoringTarget_(params && (params.target || params.sheetName),scoringAnswerContext_()).target.url; }
 function scoringGetRulesEditUrl() { assertWebOperator_(); return scoringGetTemplateTable().url; }
 function scoringGetRuleTemplates() { assertWebOperator_(); return withAppLock_(scoringTableTemplateList_); }
 function scoringGetRules(params) { assertWebOperator_(); return withAppLock_(function(){return scoringTableRules_(params);}); }
@@ -943,7 +949,7 @@ function scoringReadTemplatePolicies_(raw,names,prefix=scoringTemplatePolicyPref
   return policies;
 }
 function scoringReadTemplateTable_(allowInProgress,schema,ss=getAppSpreadsheet_()) {
-  schema=schema||operationSchema_(ss);
+  schema=schema||operationSchema_(ss,'templates');
   const sheet=ss.getSheetByName(schema.names.templates),headers=schema.headers.templates;
   const recovery=PropertiesService.getScriptProperties().getProperty(scoringTemplateRecoveryKey_(ss));
   if(recovery && allowInProgress!==true)throw recoveryError_('RULE_RESTORE');
@@ -963,7 +969,7 @@ function scoringReadTemplateTable_(allowInProgress,schema,ss=getAppSpreadsheet_(
 }
 function scoringEnsureTemplateTable_(allowInProgress,schema,ss=getAppSpreadsheet_()) {
   const initializing=!!schema;
-  schema=schema||operationSchema_(ss);
+  schema=schema||operationSchema_(ss,'templates');
   // 既存の旧形式を変更しない。初期化にも読込みと同じ安全検査を適用する。
   scoringReadTemplateTable_(allowInProgress,schema,ss);
   let sheet=ss.getSheetByName(schema.names.templates);
@@ -1006,7 +1012,7 @@ function scoringReplaceTemplatePolicies_(values) {
   if(scoringDigest_(stored)!==scoringDigest_(ordered))throw recoveryError_('RULE_RESTORE', '採点テンプレの入力制限の保存を確認できません。');
 }
 function scoringTemplateSnapshot_(ss) {
-  const name=operationSchema_(ss).names.templates,snapshot=snapshotSheetContents_(ss,name),sheet=ss.getSheetByName(name);
+  const name=operationSchema_(ss,'templates').names.templates,snapshot=snapshotSheetContents_(ss,name),sheet=ss.getSheetByName(name);
   snapshot.formulas=sheet?sheet.getDataRange().getFormulas():[];snapshot.policies=scoringTemplatePolicySnapshot_();
   return snapshot;
 }
@@ -1050,7 +1056,7 @@ function scoringWriteTemplateTable_(templates,revision,onBeforeWrite) {
   const policyValues=scoringTemplatePolicyValues_(normalized),ss=getAppSpreadsheet_(),snapshot=scoringTemplateSnapshot_(ss);
   // 読み込みで検証済みの既存見出しを保持し、新規作成時だけ現行の見出しを使う。
   const header=snapshot.values?.[0];
-  const rows=[header?.[0]?header.slice(0,13):scoringTemplateHeaders_(operationSchema_(ss))];
+  const rows=[header?.[0]?header.slice(0,13):scoringTemplateHeaders_(operationSchema_(ss,'templates'))];
   normalized.forEach(function(t){
     const rules=t.rules.length?t.rules:[{conditions:['','','','',''],outputs:['','',''],enabled:true,outputVisible:[true,true,true]}];
     rules.forEach(function(r){rows.push([t.name].concat(r.conditions,r.outputs,r.outputVisible.map(function(v){return v?'1':'0';}),[r.enabled?'1':'0']));});
@@ -1228,7 +1234,7 @@ function scoringValidateResolvedConfig_(cfg,sheet,writing,headerValues,questions
   scoringLegacyAssertUniqueScoreCols_(cfg.scoreCols);
   const columns=(cfg.scoreCols || []).concat([cfg.commentCol],(cfg.ruleOutputSlots || []).map(function(s){return s.col;})).filter(Boolean);
   if(!writing)return;
-  const bound=scoringResponseColumns_(operationSchema_(),headers,app||getConfig_());
+  const bound=scoringResponseColumns_(operationSchema_(undefined,'answers'),headers,app||getConfig_());
   const protectedHeaders=[...questions,...Object.values(bound).map(i=>headers[i]),SCORING_MANAGEMENT_HEADER,sheetSchema_('en').management,scoringDateHeader_(cfg,headers),'タイムスタンプ','Timestamp'].filter(Boolean);
   const dateIndex=scoringLegacyResolveColIndexByHeaderLabel_(scoringDateHeader_(cfg,headers),meta.map);
   const scoreCols=new Set(cfg.scoreCols.filter(Boolean)),outputCols=new Set();
@@ -1275,14 +1281,14 @@ function scoringManagementColumn_(sheet,create,statusHeader,rows) {
   let column=managementIndex_(headers)+1;
   if(create){
     const binding=statusHeader||getConfig_().formStatusHeader;
-    const status=resolveColumns_(operationSchema_(),headers,{formStatusHeader:binding});
+    const status=resolveColumns_(operationSchema_(undefined,'answers'),headers,{formStatusHeader:binding});
     statusHeader=headers[status.formStatusHeader];
     if(isManagementHeader_(statusHeader))throw new Error(text_(adminLanguage_(),'sheet.bindingConflict',{names:statusHeader}));
   }
   if(!column && create) {
     column=width+1;
     if(sheet.getMaxColumns()<column)sheet.insertColumnsAfter(sheet.getMaxColumns(),column-sheet.getMaxColumns());
-    sheet.getRange(1,column).setValue(operationSchema_().management);
+    sheet.getRange(1,column).setValue(operationSchema_(undefined,'answers').management);
     headers=sheet.getRange(1,1,1,sheet.getLastColumn()).getDisplayValues()[0];
   }
   if(column && create)column=scoringArrangeManagement_(sheet,column,statusHeader,headers);
@@ -1640,11 +1646,11 @@ function scoringReviewForTarget_(index,target,summary) {
   return {enabled:index.enabledTargets.has(target.key),rows:rows,groups:Array.from(index.groups.values()).filter(function(group){return group.responses.some(function(r){return r.target.key===target.key;});})};
 }
 function scoringGetReview(params) {
-  assertWebOperator_();const read=scoringReadContext_(),context=resolveScoringTarget_(params && params.target,read),summary=!!(params && params.reviewMode==='summary');
+  assertWebOperator_();const read=scoringAnswerContext_(),context=resolveScoringTarget_(params && params.target,read),summary=!!(params && params.reviewMode==='summary');
   return scoringReviewForTarget_(scoringBuildReviewIndex_(null,{read:read,summary:summary,focusTarget:context.target}),context.target,summary);
 }
 function scoringGetComparison(params) {
-  assertWebOperator_();const read=scoringReadContext_(),context=resolveScoringTarget_(params && params.target,read);
+  assertWebOperator_();const read=scoringAnswerContext_(),context=resolveScoringTarget_(params && params.target,read);
   const index=scoringBuildReviewIndex_(null,{read,summary:true,focusTarget:context.target}),group=index.groups.get(params.groupId);
   if(!group || !group.responses.some(function(r){return r.target.key===context.target.key;}))throw recoveryError_('SCORE_COMPARE', '重複回答が変更されました。採点画面を読み直してください。');
   const spans=new Map();
@@ -1664,7 +1670,7 @@ function scoringGetComparison(params) {
 function scoringChooseResponses(payload) {
   assertWebOperator_();
   return withAppLock_(function(){
-    const read=scoringReadContext_(),context=resolveScoringTarget_(payload && payload.target,read),index=scoringBuildReviewIndex_(null,{read,summary:true,focusTarget:context.target}),group=index.groups.get(payload.groupId);
+    const read=scoringAnswerContext_(),context=resolveScoringTarget_(payload && payload.target,read),index=scoringBuildReviewIndex_(null,{read,summary:true,focusTarget:context.target}),group=index.groups.get(payload.groupId);
     if(!group || !group.responses.some(function(r){return r.target.key===context.target.key;}) || group.fingerprint!==payload.fingerprint)throw recoveryError_('SCORE_COMPARE', '回答が更新されました。比較画面を読み直してください。');
     if(payload.accepted!==null && (!Array.isArray(payload.accepted) || !payload.accepted.length || new Set(payload.accepted).size!==payload.accepted.length || payload.accepted.some(function(key){return !group.responses.some(function(r){return r.key===key;});})))throw new Error('採用する回答を選択してください。');
     scoringWriteDecision_(group,payload.accepted,read,Utilities.getUuid());
@@ -2253,7 +2259,7 @@ function rosterCompareRows_(name,headers,a,b,h) {
 
 /** 手編集したセルの数式・書式を値へ変換せず、行全体をSheetsのsortで移動する。Noは保持する。 */
 function sortRosterSheet_(name) {
-  const ss=getAppSpreadsheet_(),schema=operationSchema_(ss),key=SHEET_DEFINITIONS_.get(name)?.key;
+  const ss=getAppSpreadsheet_(),key=SHEET_DEFINITIONS_.get(name)?.key,schema=operationSchema_(ss,key);
   if(name!==schema.names.classes&&name!==schema.names.students)throw new Error('整列対象が不正です。');
   const sheet=ss.getSheetByName(schema.names[key]);
   if(!sheet)throw name===schema.names.students?recoveryError_('ROSTER_FETCH'):recoveryError_('CLASS_FETCH');
@@ -3035,7 +3041,7 @@ function studentRosterLayout_(sheet) {
 }
 
 function ensureStudentSheetForSync_(ss=getAppSpreadsheet_()) {
-  const schema=operationSchema_(ss);
+  const schema=operationSchema_(ss,'students');
   let sheet = ss.getSheetByName(schema.names.students);
   if (!sheet) {
     sheet = ss.insertSheet(schema.names.students);
@@ -3515,7 +3521,7 @@ function classroomdata() {
 }
 
 function classroomdataUnlocked_() {
-  const ss = getAppSpreadsheet_(),schema=operationSchema_(ss);
+  const ss = getAppSpreadsheet_(),schema=operationSchema_(ss,'classes');
   const existing = ss.getSheetByName(schema.names.classes);
   recoverRosterSortColumn_(existing);
   const flags = new Map();
@@ -3567,7 +3573,7 @@ function studentdataMulti() {
 }
 
 function studentdataMultiUnlocked_(language='ja') {
-  const ss = getAppSpreadsheet_(),schema=operationSchema_(ss);
+  const ss = getAppSpreadsheet_(),schema=operationSchema_(ss,'students');
   const classSheet = ss.getSheetByName(schema.names.classes);
   if (!classSheet || classSheet.getLastRow() < 2) return text_(language,'setting.emptyClasses');
   if (!hasMatchingHeaders_(classSheet, schema.headers.classes)) throw recoveryError_('CLASS_HEADERS', 'クラス一覧の構成が一致しません。');

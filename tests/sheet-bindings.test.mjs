@@ -29,6 +29,79 @@ function setup(lang='ja',display='ja'){
   return {...e,schema,tab};
 }
 
+test('一覧・採点・重複確認・採否・保存では運用先の管理7タブのフォーム接続を問い合わせない',()=>{
+  const {c,sheets,answer,target}=setup(),checks=[];
+  c.scoringSetConfig(grade);
+  for(const sheet of sheets.values())sheet.getFormUrl=()=>{checks.push(sheet.name);return null;};
+  assert.equal(c.scoringGetTargets().length,1);
+  const init=c.scoringGetInitData({target,reviewMode:'summary'});
+  assert.equal(saveLoaded(c,{target,rows:[edited]},init).ok,true);
+  answer.rows.push([...answer.rows[1]]);
+  const group=c.scoringGetReview({target}).groups[0];
+  c.scoringGetComparison({target,groupId:group.id});
+  c.scoringChooseResponses({target,groupId:group.id,fingerprint:group.fingerprint,accepted:[group.responses[0].key]});
+  assert.deepEqual(checks,[]);
+});
+
+test('無関係なフォーム接続は採点を妨げず、運用先の同名タブへの採点と整列は拒否する',()=>{
+  const {c,ss,tab,target}=setup(),classes=tab('classes'),config=c.getConfig_();
+  ss.getId=()=> 'operation_12345678901234567890';
+  c.saveConfig_({...config,formSources:[...config.formSources,{id:ss.getId()}]});
+  c.scoringSetConfig(grade);
+  const before=plain(classes.rows);
+  classes.getFormUrl=()=> 'form';
+  assert.deepEqual(plain(c.scoringGetTargets().map(t=>t.spreadsheetId)),[target.spreadsheetId]);
+  const init=c.scoringGetInitData({target});
+  assert.equal(saveLoaded(c,{target,rows:[edited]},init).ok,true);
+  assert.throws(()=>saveLoaded(c,{target:{spreadsheetId:ss.getId(),sheetId:classes.getSheetId()},rows:[edited]},init),/SCORE_TARGET/);
+  assert.throws(()=>c.withAppLock_(()=>c.sortRosterSheet_('Classes')),/Classes/);
+  assert.throws(()=>c.withAppLock_(()=>c.initializeSheetsUnlocked_()),/Classes/);
+  assert.deepEqual(classes.rows,before);
+});
+
+test('名簿整列では書込先だけを照合し、同じロック内の次の全体検査も省略しない',()=>{
+  const {c,tab,sheets}=setup(),checks=[];
+  for(const sheet of sheets.values())sheet.getFormUrl=()=>{checks.push(sheet.name);return sheet===tab('errors')?'form':null;};
+  c.withAppLock_(()=>{
+    c.sortRosterSheet_('Classes');
+    c.sortRosterSheet_('Students');
+    assert.deepEqual(checks,['Classes','Students']);
+    assert.throws(()=>c.operationSchema_(),/Errors/);
+  });
+});
+
+test('クラス・生徒の同期とテンプレート保存は各書込先のフォーム接続を再確認する',()=>{
+  const {c,tab,sheets}=setup(),checks=[];
+  const {revision}=c.scoringGetTemplateTable();
+  const operations=[
+    ['classes',()=>c.withAppLock_(()=>c.classroomdataUnlocked_())],
+    ['students',()=>c.withAppLock_(()=>c.studentdataMultiUnlocked_())],
+    ['templates',()=>c.scoringSaveTemplateTable({revision,templates:[]})]
+  ];
+  for(const [key,run] of operations){
+    const target=tab(key),before=plain(target.rows);
+    for(const sheet of sheets.values())sheet.getFormUrl=()=>{checks.push(sheet.name);return sheet===target?'form':null;};
+    assert.throws(run,error=>error.sheetConflict&&error.message.includes(target.name));
+    assert.deepEqual(checks.splice(0),[target.name]);
+    assert.deepEqual(target.rows,before);
+  }
+});
+
+test('採点でも旧名の回答の接続解除と旧ブックへの切替を保存前に検出する',()=>{
+  const {c,ss,props,target,answer}=setup();
+  c.scoringSetConfig(grade);
+  const legacy=ss.insertSheet('クラス一覧');
+  legacy.getFormUrl=()=> 'form';
+  const init=c.scoringGetInitData({target}),before=plain(answer.rows);
+  const save=()=>saveLoaded(c,{target,rows:[edited]},init);
+  legacy.getFormUrl=()=>null;
+  assert.throws(save,/クラス一覧/);
+  legacy.getFormUrl=()=> 'form';
+  props.set('TURRET_SHEET_LANG_'+ss.getId(),'ja');
+  assert.throws(save,/ja/);
+  assert.deepEqual(answer.rows,before);
+});
+
 test('明示列を優先し、未指定の標準列だけを日英で一意に解決する',()=>{
   const {c,schema}=setup();
   const labels=['メールアドレス','Email Address',"Teacher's \"name\"",'送信状態','Timestamp'];

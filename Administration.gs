@@ -2524,8 +2524,8 @@ function arrangeManagedFormColumns_(sheet, plan) {
   return {deleted:deleted,retained:retained};
 }
 
-function assertNoManagedFormUpdate_(selection) {
-  const records=getManagedRecords_(undefined,selection);
+function assertNoManagedFormUpdate_(selection,schema) {
+  const records=getManagedRecords_(undefined,selection,schema);
   assertNoPendingColumns_(records);
   if (records.some(function(r) {return r.kind==='form' && r.columnSetup;})) throw recoveryError_('COLUMN_RESUME', '回答列の設定が途中です。「列の設定」の「列の設定を再開」を完了してから処理してください。');
   if (records.some(function(r) {return r.kind === 'form' && r.formUpdate;})) throw recoveryError_('FORM_RESUME', 'フォームの更新が途中です。「資料を投稿」の「更新を再開」を完了してから処理してください。');
@@ -4297,8 +4297,8 @@ function runAdminAction(action, confirmed, expectedRevision, displayLanguage) {
       }
       case 'classes': classroomdataUnlocked_(); message = text_(language,'setting.classesUpdated'); break;
       case 'students': message = studentdataMultiUnlocked_(language); break;
-      case 'sortClasses': sortRosterSheet_(operationSchema_().names.classes); message=text_(language,'setting.classesSorted'); break;
-      case 'sortStudents': sortRosterSheet_(operationSchema_().names.students); message=text_(language,'setting.studentsSorted'); break;
+      case 'sortClasses': sortRosterSheet_(sheetSchema_('en').names.classes); message=text_(language,'setting.classesSorted'); break;
+      case 'sortStudents': sortRosterSheet_(sheetSchema_('en').names.students); message=text_(language,'setting.studentsSorted'); break;
       case 'mapping': message = createMappingSheetUnlocked_(language); break;
       case 'import':
       case 'prepare': prepareSendDataUnlocked_(); message = text_(language,'setting.prepared'); break;
