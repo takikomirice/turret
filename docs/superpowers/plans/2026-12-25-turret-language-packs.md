@@ -115,9 +115,9 @@ for (const withJa of [false, true]) {
 
 **対象**　`Setting.html`、`Scoring.html`、`tests/helpers/display-client.mjs`、`tests/display-preferences.test.mjs`、`tests/scoring-toolbar.test.mjs`、`tests/ui-dialog-contract.test.mjs`。Bの `languages` を使う。
 
-- [ ] PC画面の試験に、パック着脱、言語選択肢、IME変換、未保存採点、遅延応答、編集画面の再表示を追加。英語のみでは日本語の選択肢を出さず、テーマ変更でも保存済み `ja` を消さない。
-- [ ] `node --test tests/display-preferences.test.mjs tests/scoring-toolbar.test.mjs tests/ui-dialog-contract.test.mjs` で旧2言語固定の失敗を確認。
-- [ ] `sheetLanguagePicker` と新規作成・再利用の物理言語指定を廃止。シート名・見出しの案内を実物と合わせる。既存の `turret-display` で単独版と埋め込み版を切り替え、埋め込みでは親の共通辞書を再利用する。
+- [x] PC画面の試験に、パック着脱、言語選択肢、IME変換、未保存採点、遅延応答、編集画面の再表示を追加。英語のみでは日本語の選択肢を出さず、テーマ変更でも保存済み `ja` を消さない。
+- [x] `node --test tests/display-preferences.test.mjs tests/scoring-toolbar.test.mjs tests/ui-dialog-contract.test.mjs` で旧2言語固定の失敗を確認。
+- [x] `sheetLanguagePicker` と新規作成・再利用の物理言語指定を廃止。シート名・見出しの案内を実物と合わせる。既存の `turret-display` で単独版と埋め込み版を切り替え、埋め込みでは親の共通辞書を再利用する。
 - [ ] 選択肢、ブラウザ言語の照合、保存設定、共有言語、通知と各画面の文言取得を利用可能な言語コードで判定する。`ja` 以外をすべて英語と決める分岐を除き、`fr-FR` で `fr` が選ばれ、保存後や再起動後も維持されることをC・D統合後に親が検証する。
 - [ ] `ui` の日本語リテラル、動的エラー、ヘルプ、既定入力値、確認文の経路を追い、パックなしの通常・復旧画面から日本語の固定表示を除く。原文の設問・入力データは残す。上の試験を再実行しコミット。親がCと統合し `node --test tests/locale-journeys.test.mjs` で通し確認する。
 

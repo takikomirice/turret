@@ -1,6 +1,6 @@
 # Turret 日英の文言台帳
 
-原稿一致 18/18場面・用語 22/22、辞書 2310キー・2331対訳、出典照合済み 904件・1130箇所、未翻訳候補 0件、辞書の未監査 0件
+原稿一致 18/18場面・用語 22/22、辞書 2310キー・2331対訳、出典照合済み 902件・1128箇所、未翻訳候補 0件、辞書の未監査 0件
 
 ## 読み方
 
@@ -3216,41 +3216,39 @@
 |1f99c33186f0fa44|Administration.gs:4715|再試行の予約に失敗しました。|
 |52c0f2437f652aca|Administration.gs:4754|ロック競合のため未実行です。|
 |e47d5b48038cc3cd|Administration.gs:4760|再試行の上限です。|
-|ae688e698ef2e8b1|Setting.html:4,644|自動送信の設定と管理|
-|109eedce84479c2c|Setting.html:644|管理メニュー|
-|bb710d142533955a|Setting.html:654|設定の手順|
-|bd59fed4c8b6f93c|Setting.html:644|採点画面|
-|97c6f76da6139ed4|Setting.html:644|運用スプレッドシート|
-|eb01ce50cc5e7f37|Setting.html:644|設定を保存・出力|
-|ef0fd13e9febbea3|Setting.html:644|状態を更新|
-|d877170afe2ed7b0|Setting.html:644,682|閉じる|
-|94ce03a76a42502a|Setting.html:644|設定|
-|e825b1e8bf4f9cb0|Setting.html:644|管理|
-|29ce302d5ded9bd8|Setting.html:644|成績出力|
-|7942e7d5f0ab8cf0|Setting.html:654|セットアップガイド|
-|45a44a97b0267f10|Setting.html:655|途中まででも保存できます。|
-|bc448723894df06f|Setting.html:655|毎日の操作は必要ありません。|
-|9698cce069ffba92|Setting.html:655|設定とシートの状態を読み込んでいます…|
-|99c5e181bf314fc4|Setting.html:658|保存済みの設定を確認しています|
-|abbbaccd430d2c1d|Setting.html:662|MIT License|
-|ab61888e2947d9a4|Setting.html:672|The above copyright notice and this permission notice shall be included in all|
-|707713f571bab8b6|Setting.html:675|THE SOFTWARE IS PROVIDED|
-|770367c2693d0d3d|Setting.html:680|OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE|
-|c495f0cbd7f91da3|Setting.html:684|対象と影響を確認しました|
-|3e5d3a2e05e82412|Setting.html:684|キャンセル|
-|2666097d471d80da|Setting.html:684|実行する|
-|ea51e254519fde46|Setting.html:698|件|
-|87231cffee496a9f|Setting.html:805|回答表示を修復|
-|d9c4c7a8c74d4f61|Setting.html:805|自動修復|
-|960729f2fc7d4221|Setting.html:805|記録修正|
-|1569009e26b00719|Setting.html:805|再送完了|
-|10f9d97d1d0a1c54|Setting.html:1074|送信状態|
-|0652387c9092fd32|Setting.html:1078|返信本文|
-|18868e560caa358f|Setting.html:1081|管理|
-|7dd9d69176577dbb|Setting.html:2354|Classroom|
-|3713e51325227102|Setting.html:2501|年|
-|277b2bbd65a358db|Setting.html:2501|月|
-|778bc4aca5b4b82a|Setting.html:3223|日付不明|
+|ae688e698ef2e8b1|Setting.html:4,656|自動送信の設定と管理|
+|109eedce84479c2c|Setting.html:656|管理メニュー|
+|bb710d142533955a|Setting.html:666|設定の手順|
+|bd59fed4c8b6f93c|Setting.html:656|採点画面|
+|97c6f76da6139ed4|Setting.html:656|運用スプレッドシート|
+|eb01ce50cc5e7f37|Setting.html:656|設定を保存・出力|
+|ef0fd13e9febbea3|Setting.html:656|状態を更新|
+|d877170afe2ed7b0|Setting.html:656,694|閉じる|
+|94ce03a76a42502a|Setting.html:656|設定|
+|e825b1e8bf4f9cb0|Setting.html:656|管理|
+|29ce302d5ded9bd8|Setting.html:656|成績出力|
+|7942e7d5f0ab8cf0|Setting.html:666|セットアップガイド|
+|45a44a97b0267f10|Setting.html:667|途中まででも保存できます。|
+|bc448723894df06f|Setting.html:667|毎日の操作は必要ありません。|
+|9698cce069ffba92|Setting.html:667|設定とシートの状態を読み込んでいます…|
+|99c5e181bf314fc4|Setting.html:670|保存済みの設定を確認しています|
+|abbbaccd430d2c1d|Setting.html:674|MIT License|
+|ab61888e2947d9a4|Setting.html:684|The above copyright notice and this permission notice shall be included in all|
+|707713f571bab8b6|Setting.html:687|THE SOFTWARE IS PROVIDED|
+|770367c2693d0d3d|Setting.html:692|OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE|
+|c495f0cbd7f91da3|Setting.html:696|対象と影響を確認しました|
+|3e5d3a2e05e82412|Setting.html:696|キャンセル|
+|2666097d471d80da|Setting.html:696|実行する|
+|ea51e254519fde46|Setting.html:712|件|
+|87231cffee496a9f|Setting.html:819|回答表示を修復|
+|d9c4c7a8c74d4f61|Setting.html:819|自動修復|
+|960729f2fc7d4221|Setting.html:819|記録修正|
+|1569009e26b00719|Setting.html:819|再送完了|
+|18868e560caa358f|Setting.html:1100|管理|
+|7dd9d69176577dbb|Setting.html:2362|Classroom|
+|3713e51325227102|Setting.html:2509|年|
+|277b2bbd65a358db|Setting.html:2509|月|
+|778bc4aca5b4b82a|Setting.html:3231|日付不明|
 |40f6b1492564f1df|Scoring.html:6|採点くん|
 |fb441611fc99c53f|Scoring.html:483|講評・改善点|
 |ec6fb211a4351d2f|Scoring.html:1968,3330|出力|

@@ -846,20 +846,18 @@ ab61888e2947d9a4	Setting.html	画面	markup	1	960cdf8b41286279	訳済	MIT の著
 c495f0cbd7f91da3	Setting.html	画面	markup	1	a67b7e2ba790be06	訳済	paint が setting.confirmScope で初期表示を更新。初回描画もD1で確認。
 3e5d3a2e05e82412	Setting.html	画面	markup	1	cd9421637d51fa7d	訳済	paint が setting.mountPublicationBoard.cancel で初期表示を更新。初回描画もD1で確認。
 2666097d471d80da	Setting.html	画面	markup	1	c8e5da316b936332	訳済	confirmAction が表示前に操作名または setting.confirmAction.continue を設定。
-ea51e254519fde46	Setting.html	文字列	unitCount	1	7b6774f8634fa257	訳済	unitCount は英語で空を返し、件を付けるのは日本語だけ。
+ea51e254519fde46	Setting.html	文字列	unitCount	1	b334f3e89a199111	訳済	unitCount は英語で空を返し、件を付けるのは日本語だけ。
 87231cffee496a9f	Setting.html	文字列	historyLabel	1	1b1ab894cf23e79a	互換	旧履歴を保持し、historyLabel が操作コードと旧値を setting.responseRepair に対応付ける。
 d9c4c7a8c74d4f61	Setting.html	文字列	historyLabel	1	81f77d2b57617acd	互換	旧履歴を保持し、historyLabel が操作コードと旧値を setting.repair に対応付ける。
 960729f2fc7d4221	Setting.html	文字列	historyLabel	1	cc1f46916c9f6948	互換	旧履歴を保持し、historyLabel が操作コードと旧値を setting.record に対応付ける。
 1569009e26b00719	Setting.html	文字列	historyLabel	1	af1d8d3ff7667c06	互換	旧履歴を保持し、historyLabel が操作コードと旧値を setting.resent に対応付ける。
-10f9d97d1d0a1c54	Setting.html	文字列	fixedStatusHeader	1	a5a73387ddbf5dbd	互換	fixedStatusHeader は保存済み列・ステータス列・英語スキーマを優先し、旧日本語ブックのみこの初期値。
-0652387c9092fd32	Setting.html	文字列	fixedBodyHeader	1	5c7511cfe7dd648b	互換	fixedBodyHeader は保存済み列・本文列・英語スキーマを優先し、旧日本語ブックのみこの初期値。
-18868e560caa358f	Setting.html	文字列	headerOptions	1	608d12b4dc85552a	内部	headerOptions の reserved で管理列を候補から除く旧列キー。
+18868e560caa358f	Setting.html	文字列	headerOptions	1	dbb20063f4d760cd	内部	headerOptions の reserved で管理列を候補から除く旧列キー。
 7dd9d69176577dbb	Setting.html	aria-label	badges	1	6c66806ff95e2b8e	訳済	badges の aria-label は日英共通のサービス名 Classroom。
-3713e51325227102	Setting.html	文字列	draw	1	e83aadbede8f7cd4	訳済	draw のカレンダー見出し。english() のときは年月をスラッシュで区切る。
-277b2bbd65a358db	Setting.html	文字列	draw	1	1d51514f98cd9fa2	訳済	draw のカレンダー見出し。english() のときは年月をスラッシュで区切る。
+3713e51325227102	Setting.html	文字列	draw	1	5d81924787eb7dce	訳済	draw のカレンダー見出し。日本語以外では年月をスラッシュで区切る。
+277b2bbd65a358db	Setting.html	文字列	draw	1	2ca7a05e804ba9eb	訳済	draw のカレンダー見出し。日本語以外では年月をスラッシュで区切る。
 778bc4aca5b4b82a	Setting.html	文字列	gradeDisplayDate	1	b244569025ad0f97	互換	重複判断・保存ルールの照合キーを保持。gradeDisplayDate が setting.export.unknownDate、列名は setting.grades.noDate。
 40f6b1492564f1df	Scoring.html	画面	markup	1	b3ef003b47d32c9e	訳済	paint が data-display-title の辞書キーで document.title を指定。初回描画もD1で確認。
-fb441611fc99c53f	Scoring.html	文字列	english	1	fccdf9a48b7c2139	訳済	resolveRuleOutputSlots_ が扱う旧識別子。表示時に scoring.outputNumber / scoring.comments を使い分ける。
+fb441611fc99c53f	Scoring.html	文字列	japanese	1	55239d11fbc0c28c	訳済	resolveRuleOutputSlots_ が扱う旧識別子。表示時に scoring.outputNumber / scoring.comments を使い分ける。
 ec6fb211a4351d2f	Scoring.html	文字列	resolveRuleOutputSlots_, outputLabel_	2	c08c9421eaf3bb98	訳済	resolveRuleOutputSlots_ が扱う旧識別子。表示時に scoring.outputNumber / scoring.comments を使い分ける。
 44dc3f8930e28c7c	Scoring.html	文字列	matches	1	7655614940902c31	内部	evaluateRulesLocallyMulti_ が解析する合計の旧記法。英語は {sum}。
 153e538a43f81ff0	Scoring.html	data-help-body	markup	1	d7077a7ae724abc8	訳済	テンプレートの条件または出力の説明。paint が data-copy-help-body で選択言語を設定。
