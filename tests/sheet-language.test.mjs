@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {adminEnvironment,AdminSheet,plain} from './helpers/admin-environment.mjs';
+import {setup} from './helpers/delivery-environment.mjs';
+import {legacyLanguageFixture} from './helpers/legacy-language.mjs';
 import {scoringEnvironment,sourceId} from './helpers/scoring-environment.mjs';
 
 const key=id=>'TURRET_SHEET_LANG_'+id;
@@ -31,6 +33,26 @@ function guard(e) {
   const before=[...e.props];
   return ()=>{assert.deepEqual(writes,[]);assert.deepEqual([...e.props],before);};
 }
+
+for(const language of ['ja','en'])test(language+' 旧版の固定語彙と準備した7タブが移行用の基準に一致する',()=>{
+  const {c,schema,ss,answer}=setup(language,null);
+  const {tabs,...expected}=legacyLanguageFixture(language);
+  assert.deepEqual(plain(schema),expected);
+  assert.deepEqual(ss.getSheets().filter(s=>s!==answer).map(s=>s.getName()).sort(),tabs.toSorted());
+  for(const [key,name] of Object.entries(expected.names)){
+    if(key==='evaluation')continue;
+    const sheet=ss.getSheetByName(name);
+    const headers=expected.headers[key];
+    assert.deepEqual(sheet.rows[0],key==='send'?[...headers,expected.replyBody]:headers,name);
+    if(key==='templates')assert.deepEqual(sheet.notes[0],expected.templateNotes);
+  }
+  // 旧版では管理記録も初期表示。手動で非表示にした状態は再準備で維持する。
+  const system=ss.getSheetByName(expected.names.system);
+  assert.equal(system.isSheetHidden(),false);
+  system.hideSheet();
+  c.withAppLock_(()=>c.initializeSheetsUnlocked_(language));
+  assert.equal(ss.getSheetByName(expected.names.system).isSheetHidden(),true);
+});
 
 test('旧名簿・旧設定の日本語判定は読み取りのみ。列移行でも既存の式と宛先を維持する',()=>{
   const e=book();
