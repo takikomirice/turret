@@ -119,17 +119,17 @@ for (const withJa of [false, true]) {
 - [x] `node --test tests/display-preferences.test.mjs tests/scoring-toolbar.test.mjs tests/ui-dialog-contract.test.mjs` で旧2言語固定の失敗を確認。
 - [x] `sheetLanguagePicker` と新規作成・再利用の物理言語指定を廃止。シート名・見出しの案内を実物と合わせる。既存の `turret-display` で単独版と埋め込み版を切り替え、埋め込みでは親の共通辞書を再利用する。
 - [x] 選択肢、ブラウザ言語の照合、保存設定、共有言語、通知と各画面の文言取得を利用可能な言語コードで判定する。`ja` 以外をすべて英語と決める分岐を除き、`fr-FR` で `fr` が選ばれ、保存後や再起動後も維持されることをC・D統合後に親が検証する。
-- [ ] `ui` の日本語リテラル、動的エラー、ヘルプ、既定入力値、確認文の経路を追い、パックなしの通常・復旧画面から日本語の固定表示を除く。原文の設問・入力データは残す。上の試験を再実行しコミット。親がCと統合し `node --test tests/locale-journeys.test.mjs` で通し確認する。
+- [x] `ui` の日本語リテラル、動的エラー、ヘルプ、既定入力値、確認文の経路を追い、パックなしの通常・復旧画面から日本語の固定表示を除く。原文の設問・入力データは残す。上の試験を再実行しコミット。親がCと統合し `node --test tests/locale-journeys.test.mjs` で通し確認する。
 
 ## E　各シートの説明をパックの言語で表示する
 
 **対象**　`Code.gs`、`Ja.gs`、`Administration.gs` の `runAdminAction`、`Setting.html`、新規 `tests/sheet-notes.test.mjs`、`tests/scoring-template-table.test.mjs`。
 
-- [ ] 7タブと既存の `Grade data` で説明の適用対象を固定する。`Classes` のB列に独自メモ、`Sync (1)` に標準説明を置き、更新後もB列を保持。採点テンプレート全13列と、採点配置情報・返却証拠の不変性を検査する。
-- [ ] `node --test tests/sheet-notes.test.mjs tests/scoring-template-table.test.mjs` で不足を確認。
-- [ ] `bookContentLanguage_(ss)` を追加し、共有言語を `TURRET_CONTENT_LANG_<ID>` に保存。新規は準備時の表示言語、既存は旧物理言語を初期値とする。管理に「説明・配付言語」と「シートの説明を更新」を設け、影響先・独自メモの保持・パック不足を案内する。権限、対象ID、設定の版をロック内で再検証する。
-- [ ] `applySheetNotes_(ss,language)` で固定ヘッダーの先頭セルにシートの用途、入力列に例・操作・注意を付ける。名簿の除外、対応表の識別、投稿状態の手編集禁止、エラーの確認先、内部記録の編集禁止も含める。既存13列の説明は `scoringEnsureTemplateTable_` と共通化する。
-- [ ] 見出し1行だけを読み、空欄または既知の標準文と一致する対象セルだけを更新。独自メモは保持し件数を返す。回答タブの管理メモ、データ行、非表示設定には触れない。パックなしで旧文の所有を判定できない場合も保護する。2回目の書込ゼロ、通常の採点読込で説明更新ゼロを確認してコミット。
+- [x] 7タブと既存の `Grade data` で説明の適用対象を固定する。`Classes` のB列に独自メモ、`Sync (1)` に標準説明を置き、更新後もB列を保持。採点テンプレート全13列と、採点配置情報・返却証拠の不変性を検査する。
+- [x] `node --test tests/sheet-notes.test.mjs tests/scoring-template-table.test.mjs` で不足を確認。
+- [x] `bookContentLanguage_(ss)` を追加し、共有言語を `TURRET_CONTENT_LANG_<ID>` に保存。新規は準備時の表示言語、既存は旧物理言語を初期値とする。管理に「説明・配付言語」と「シートの説明を更新」を設け、影響先・独自メモの保持・パック不足を案内する。権限、対象ID、設定の版をロック内で再検証する。
+- [x] `applySheetNotes_(ss,language)` で固定ヘッダーの先頭セルにシートの用途、入力列に例・操作・注意を付ける。名簿の除外、対応表の識別、投稿状態の手編集禁止、エラーの確認先、内部記録の編集禁止も含める。既存13列の説明は `scoringEnsureTemplateTable_` と共通化する。
+- [x] 見出し1行だけを読み、空欄または既知の標準文と一致する対象セルだけを更新。独自メモは保持し件数を返す。回答タブの管理メモ、データ行、非表示設定には触れない。パックなしで旧文の所有を判定できない場合も保護する。2回目の書込ゼロ、通常の採点読込で説明更新ゼロを確認してコミット。
 
 ## F　配付文・教員通知・フォームと成績出力
 
