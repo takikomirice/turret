@@ -1,5 +1,7 @@
 # Add a language to Turret
 
+To prepare translations with your own AI assistant, use the [language-pack draft and copyable prompts](ai-language-pack.md). Pack installation is planned for a future release.
+
 Use this guide with a local copy of the repository and a coding assistant. Turret currently supports English and Japanese. Adding a third language requires source changes. The [message index](messages.jsonl) is generated for reading and translation planning. Editing it alone has no effect on the app.
 
 ## Give your assistant a task
