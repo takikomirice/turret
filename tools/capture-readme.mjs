@@ -55,12 +55,12 @@ function classroom(language) {
 
 function fixture(language) {
   const {en,classes,topic,title,questions,answers,rubric,comments}=classroom(language);
-  const {c,ss,source,answer}=scoringEnvironment({config:null});
+  const {c,ss,source,answer}=scoringEnvironment({config:null,withJa:!en});
   c.HtmlService=owner().c.HtmlService;
   c.ScriptApp.getService=()=>({getUrl:()=>null});
   c.saveDisplayPreferences({language,theme:'light'});
   c.withAppLock_(()=>c.initializeSheetsUnlocked_(language));
-  const schema=c.sheetSchema_(language);
+  const schema=c.sheetSchema_('en');
   const [email,name,status,date,score]=en?['Email Address','Name','Posting status','Class date','Lab score']:['メールアドレス','名前','送信状態','授業日','実験の得点'];
   const outputs=en?['Strength','Reasoning','Question']:['よい点','考え方','次の問い'];
   const config=c.normalizeAppConfig_({...validConfig(),emailHeader:email,studentNameHeader:name,formStatusHeader:status,
@@ -103,7 +103,7 @@ function fixture(language) {
     sourceSheet:classes[0].name,sourceRow:4,source:classes[0].name+(en?' / 4':' 4行')};
   const forms={classes:records,records,overview:{tabs,ungraded:3,waiting:4,returned:4,review:1},recovery:{items:[issue],history:[]}};
   const progress=['prepare','classes','students','forms','publish','mapping','sources','fields','template','automation'].map(id=>({id,state:'complete'}));
-  const admin={config,ready:true,progress,counts:{selectedClasses:2,classes:2,students:12},sheets:[],revision:'sample',
+  const admin={config,contentLanguage:language,ready:true,progress,counts:{selectedClasses:2,classes:2,students:12},sheets:[],revision:'sample',
     managementHeader:schema.management,statusHeader:status,initialPanel:'setup'};
   const profile=c.gradeDefault_(language);
   Object.assign(profile.base,{valueHeader:score,dateHeader:date,start:'2026-10-01',end:'2026-10-31',sort:'number'});
@@ -218,7 +218,7 @@ try {
       await shot('forms',1366,740);
       await page.click('[data-panel=maintenance]');
       await page.locator('.return-table').waitFor();
-      await shot('management',1280,820);
+      await shot('management',1280,1090);
       await page.click('[data-panel=grades]');
       for(let i=0;i<3;i++)await page.click('[data-grade-action=next]');
       await page.locator('.grade-files').waitFor();

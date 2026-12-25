@@ -35,6 +35,18 @@ for(const lang of ['en','ja']){
   assert.match(setup,en?/restore.*original spreadsheet/i:/元のブック.*復元/);
   assert.match(read(docs[2]),en?/manually.*Verified/:/確認済み.*手動/);
  });
+ test(lang+' 旧版の手動退避、移行の停止条件、再開と復元を画面上の名前で案内する',()=>{
+  const setup=read(docs[1]);
+  const {c}=adminEnvironment();
+  for(const key of ['title','preview','apply','files','resume','restore']){
+   const label=c.text_(lang,'setting.migration.'+key);
+   assert.ok(setup.includes(label),label);
+  }
+  assert.match(setup,en?/manually.*appsscript\.json/i:/appsscript\.json.*手動/);
+  assert.match(setup,en?/My Drive.*settings file/i:/マイドライブ.*設定ファイル/);
+  assert.match(setup,en?/external response/i:/外部.*回答/);
+  assert.match(setup,en?/protected ranges/i:/保護範囲/);
+ });
  test(lang+' READMEから対応する手順書ともう一方の言語へ進める',()=>{
   const intro=read(root);
   assert.ok(intro.includes(en?'(README.ja.md)':'(README.md)'));

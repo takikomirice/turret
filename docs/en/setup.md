@@ -93,18 +93,33 @@ If setup stops partway through, select **Review copy** and verify that its file 
 
 ## Update Turret
 
-1. Save grading drafts to the sheet. If automation is running, go to **Settings → Automation**, select **Stop automation**, review the changes, and select **Stop**. Check for pending follow-up runs or old triggers. Check scheduled materials and form availability separately.
-2. Make a copy of the spreadsheet. Back up the old code, settings JSON, script properties and posting records privately and verify you can read them back. Record form connections and triggers. Update the five core files and any pack from the same release. Leave out the old `Automation.gs` and `SettingsDialog`.
+1. Keep a copy of grading drafts and save them in the old version. Go to **Settings → Automation** and stop automation. Before migration, pause edits and resolve follow-up runs, scheduled materials and form opening or closing times. Have every account that created triggers for this project record and remove them. Your trigger list cannot show other creators’ triggers.
+2. **Before replacing any files**, manually back up the old scripts, HTML files and manifest (`appsscript.json`). Check that you can read them back. Back up the settings JSON, script properties and posting records privately. Record form connections. Update the five core files and any pack from the same release. Leave out the old `Automation.gs` and `SettingsDialog`.
 3. Whenever you add or remove `Ja.gs`, redeploy the web app too. In Apps Script, choose **Deploy → Manage deployments**. Edit the existing deployment, select a new version, verify that only you have access, and deploy. Reopen the spreadsheet and web app.
-4. Older Japanese tabs need a one-time migration. Review the target and proposed changes in the preflight check. Stop for conflicts or unresolved posts. Avoid creating English tabs alongside old ones. After migration, verify response counts, formulas, rosters, connections, recipients and posting records. Run **Settings → Automation → Check saved settings** before restarting automation.
+4. Follow the one-time migration below for older Japanese tabs. Existing English layouts need no conversion. After the update, run **Settings → Automation → Check saved settings**. Check recipients and times before restarting automation if needed.
 
 Removing the pack hides the language switch and displays English. Your Japanese preference returns when you reinstall the pack. Installation alone leaves sheet notes untouched. If the shared language is Japanese, restore the pack before creating forms or preparing feedback or confirm the change to English through **Manage → Update sheet notes**.
 
 Optional background on past versions is available in the [release notes (Japanese)](../releases/).
 
+### Book migration
+
+1. As the spreadsheet owner, open **Manage → Book migration → Check migration** for the original spreadsheet. If you see a settings recovery warning, use **Check migration** at the top first. The check makes no changes. Leave old settings tabs in place and avoid adding English tabs manually.
+2. Check the spreadsheet name, ID and affected tabs. Turret updates management tab names, fixed headers, known statuses, name lookup formulas and settings. It keeps the shared language, response tab names and past messages. Migration sends no messages.
+3. When **Back up and migrate** appears, verify the old code backup and confirm all triggers have stopped. Select the button, tick **I checked the targets and what will change**, then select **Back up and migrate** again. Turret saves two items in My Drive, a spreadsheet copy and a settings file. It verifies both before changing the original. Record **Backup IDs (book / settings)** and keep both files private.
+4. After completion, reload the spreadsheet and web app before editing. Avoid saving from old pages. Check response counts, rosters, formulas, form connections, grading columns, recipients, post IDs and statuses. Automation stays off.
+
+**If the check stops**, automatic migration supports responses in this spreadsheet only. Review external response sources, duplicate tabs, mixed languages, unexpected headers, protected ranges and custom formulas referencing renamed tabs with the owner. Keep protections and connections intact. Before migration starts, use the old version to investigate unfinished schedules, column changes, grading saves, unknown statuses or mismatched recipients. Keep [unconfirmed posts](returns.md#check-an-unconfirmed-post) on hold without resending.
+
+### Resume or restore
+
+- If the connection drops, reopen the original spreadsheet’s management screen and select **Check migration**. Keep edits and posting paused. Verify the target and backup IDs. If **Resume migration** appears, review and confirm to finish the remaining changes.
+- To roll back during migration or immediately after completion, select **Restore the original book** when available. Confirm the target. If restoration stops, repeat the check and use the same restore button. After Turret restores the original spreadsheet and settings, put back the manually saved code and manifest, redeploy the old version and reload. Check form connections and triggers manually.
+- If Turret cannot verify existing cells or backups, stop. Protect new responses and compare the original with both backups. The copy has a different ID. It cannot restore triggers or form connections. Keep using the original spreadsheet.
+
 ## Recover settings
 
-If migration stops, keep automation off. Protect new responses and repeat the checks. Avoid overwriting intervening edits or deleting old settings tabs. To roll back, restore the original spreadsheet in place along with its settings, then redeploy the previous code. A copy has a different ID and may lack form connections and triggers. Keep it as a backup.
+During migration, follow [Resume or restore](#resume-or-restore) first. Leave script properties unchanged until migration or restoration finishes.
 
 If Turret opens using its internal backup, review and save those settings.
 
