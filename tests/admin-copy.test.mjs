@@ -15,6 +15,12 @@ function model(language){
 }
 for(const lang of ['ja','en']){
  const en=lang==='en';
+ test(lang+' クリアを拒否したら、例外原文を出さずに管理での確認を案内する',()=>{
+  const run=model(lang);
+  const message=run("adminFailure(Error('Error: [TURRET:UNRESOLVED] fake@example.invalid'),'runAdminAction').message");
+  assert.match(message,en?/cannot clear.*Manage/:/クリアできません.*管理/);
+  assert.doesNotMatch(message,/fake@|TURRET:/);
+ });
  test(lang+' 回答だけのブックでは元の回答を残し、新規の運用先と区別する',()=>{
   const run=model(lang);
   const msg=run("adminFailure(Error('Error: [TURRET:UNKNOWN_BOOK] fake@example.invalid'),'runAdminAction').message");

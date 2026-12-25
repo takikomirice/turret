@@ -7,6 +7,17 @@ import {adminEnvironment} from './helpers/admin-environment.mjs';
 
 const checker='./tools/check-copy.mjs';
 const audit=existsSync(checker)?await import('../tools/check-copy.mjs'):{};
+test('長いクラス名を原文のまま保ち、未採点と重複組を独立に数える',()=>{
+  const {c}=adminEnvironment();
+  const className='10A – '+ 'Experimental Science & Technology '.repeat(5)+'{sets}';
+  for(const ungraded of [0,1,7])for(const sets of [0,1,2]){
+    const args={className,ungraded,sets};
+    assert.ok(c.text_('ja','notification.repeats',args).startsWith(className+'　未採点'+ungraded+'件。ほかに、同じ授業日の重複回答が'+sets+'組'));
+    const en=c.text_('en','notification.repeats',args);
+    assert.ok(en.startsWith(className+' has '+ungraded+' ungraded response'+(ungraded===1?'':'s')+
+      ' and '+sets+' additional set'+(sets===1?'':'s')+' of repeat submissions'));
+  }
+});
 const source=Object.fromEntries(['Code.gs','Administration.gs','Setting.html','Scoring.html']
   .map(name=>[name,readFileSync(name,'utf8')]));
 
@@ -131,7 +142,13 @@ test('承認済み原稿の改変、両言語で揃った変数変更、場面�
   const baseline=audit.inspectCopy(source,report);
   assert.equal(baseline.approvedScenes,18);
   assert.equal(baseline.approvedTerms,22);
-  assert.ok(baseline.unreviewed>0);
+  assert.equal(baseline.unreviewed,0);
+  const missing=report.trimEnd().split('\n').slice(0,-1).join('\n')+'\n';
+  assert.equal(audit.inspectCopy(source,missing,undefined,true).unreviewed,1);
+  const changed=report.trimEnd().replace(/\|承認\|承認\|採用\|$/, '|承認|未|未監査|');
+  assert.equal(audit.inspectCopy(source,changed,undefined,true).unreviewed,1);
+  const stale=report.replace(/(\|sheet.mappingCreated\|)[a-f0-9]{16}\|/,'$1outdated|');
+  assert.throws(()=>audit.inspectCopy(source,stale,undefined,true),/監査版が古い/);
   assert.equal(baseline.untranslated,0);
   assert.ok(baseline.verifiedLocations>0);
   const rows=audit.readRows(source['Code.gs']);
@@ -168,13 +185,13 @@ test('本文・属性・ヘルプ・動的HTML・メモ・例外・通知を拾�
     assert.throws(()=>audit.inspectCopy({...source,[file]:source[file]+'\n'+fragment},report),/未登録/);
 });
 
-test('通常検査は初期台帳と一致し、厳格検査は未翻訳・未監査を拒否する',()=>{
+test('通常検査と厳格検査で台帳が一致し、未翻訳・未監査が残っていない',()=>{
   const run=(...args)=>spawnSync(process.execPath,[checker,...args],{encoding:'utf8'});
   const normal=run();
   assert.equal(normal.status,0,normal.stderr);
   const strict=run('--strict');
-  assert.equal(strict.status,1);
-  assert.match(strict.stderr,/未翻訳.*未監査/);
+  assert.equal(strict.status,0,strict.stderr);
+  assert.match(strict.stdout,/未翻訳候補 0件、辞書の未監査 0件/);
 });
 
 test('採点と単独テンプレートの明示キーだけを照合し、隣の日本語は残す',()=>{

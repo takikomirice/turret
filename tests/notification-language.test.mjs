@@ -91,6 +91,18 @@ function snapshot(n,causes=[],name='Grade 7'){
  const tab={className:name,ungraded:n,waiting:0,review:causes.length};
  return {overview:{...tab,tabs:[tab]},countsByCause:new Map([[tab,new Map(causes.map(k=>[k,1]))]])};
 }
+test('通知では60文字までの安全なクラス名を表示し、長すぎる名前は件数を保って伏せる',()=>{
+ const {c}=setup('en');
+ for(const lang of ['ja','en']){
+  const name=(lang==='ja'?'理':'A').repeat(60);
+  for(const extra of ['', 'B']){
+   const message=c.reminderMessage_(snapshot(7,['duplicate'],name+extra),[],true,lang);
+   const className=extra?c.text_(lang,'notification.fallbackClass'):name;
+   assert.ok(message.body.includes(c.text_(lang,'notification.repeats',{className,ungraded:7,sets:1})));
+   if(extra)assert.ok(!message.body.includes(name));
+  }
+ }
+});
 test('日英で同数の未採点、重複組、投稿結果不明を伝え、リンクと個人情報は伏せる',()=>{
  const {c}=setup('en');
  for(const n of [0,1,2])for(const details of [false,true]){
