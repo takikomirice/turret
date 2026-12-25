@@ -19,7 +19,7 @@ The manifest sets up the advanced Classroom v1 and Drive v3 services. You don’
 ### If you see Settings → Prepare sheets before connecting
 
 - **Already using Turret?** Open your existing spreadsheet and choose **Turret → Open settings** first. Keep using that spreadsheet.
-- **Starting from a standalone Apps Script project?** Skip step 2 above. In the web app, enter a **Spreadsheet name** and choose a **Sheet language**. Select **Create spreadsheet**. Check the name and language, select **I checked the targets and what will change**, then **Create**. Turret sets up the tabs in the new spreadsheet.
+- **Starting from a standalone Apps Script project?** Skip step 2 above. In the web app, enter a **Spreadsheet name** (1 to 100 characters) and choose a **Sheet language**. Select **Create spreadsheet**. Check the name and language, select **I checked the targets and what will change**, then **Create**. Turret sets up the tabs in the new spreadsheet.
 - **Reusing settings in a new standalone project?** Enter the name and choose the language, then select **Reuse settings (JSON)**. Confirm creation of the new spreadsheet first. Choose your file on the [import screen](#transfer-settings-using-json) that opens next. If creation is uncertain, look for the spreadsheet in Drive before trying again.
 
 ## Choose your language and appearance
@@ -49,6 +49,7 @@ Work through **Settings** from the top. In confirmation dialogs, check the affec
 
 - To upgrade an older roster, set up the sheets again or refresh the roster. To sort, use the header filters in **Classes** or **Students**. Turret keeps class selections by course ID.
 - When you add a class, refresh **Classes**, enter `1` for the new class, and refresh the students. Turret numbers rows in **Students** automatically. It matches course IDs and email addresses to keep student numbers and exclusions.
+- If a temporary sorting column remains, go to **Settings → Classes and students**. Select **Get or refresh** for classes or **Get or refresh students** for the roster. Check the last column of the sheet again.
 - If a student leaves, enter `1` under **Exclude (1)**. This turns off automatic name lookup and feedback for that student and excludes even their past responses from exports. Clear the cell to include them again. If you only delete the row, a student still enrolled in Classroom will reappear on the next refresh.
 - In **Prepare forms**, expand **Check or change classes** if needed. Select **Open Response mapping** to see the **Response mapping** sheet. Choose a class for each source spreadsheet and response tab. Turret fills in `courseId`. Check the course ID when classes have the same name, and verify the class when a student belongs to more than one. Avoid renaming response tabs or sorting or deleting their rows.
 
@@ -75,9 +76,9 @@ After connecting, **Prepare sheets → Reuse settings (JSON)** opens the same sc
 | File | Effect of importing |
 | --- | --- |
 | Everything (for migration) | Replaces management settings, grading settings, and grading templates. |
-| Management settings | Replaces columns, conversions, messages, preferred times, and related settings. You can include the template URL and reminder addresses when exporting. |
+| Management settings | Replaces columns, conversions, messages, preferred times, and related settings. Check any template URL or reminder addresses included in the file. |
 | Grading settings | Replaces display and input columns and template choices. Choose the response tab in the destination. |
-| Grading template pack | Adds templates. Import stops if a name already exists. |
+| Grading template pack | Adds templates. If a name already exists or appears twice in the file, Turret adds none of the templates. |
 
 Rosters, responses, grades, posting history, triggers, scheduled form closures, and display preferences stay separate. [Grade export uses its own JSON files](grade-export.md#reuse-export-settings). Match columns to the actual headers in the destination language and reopen Grading. Importing settings doesn’t start automation.
 

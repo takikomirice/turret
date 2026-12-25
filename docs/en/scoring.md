@@ -40,7 +40,7 @@ Before changing tabs or starting rows, save with your current settings or cancel
 | Partially saved grades | Check the scores and comment for that row. If there’s no draft, re-enter your changes. Select **Save all**. If you’re exporting grades, return to Grade export and select **Refresh**. |
 | Only the display failed to refresh | Select **Load** and check the values in the sheet. |
 
-If another task blocks autosave, Turret retries after one second and then three seconds while your input stays unchanged. If only the confirmation was lost, check the sheet and save the same input again. If you can’t confirm a change to grading settings, copy your drafts and reopen the page to check the settings. To undo a grading settings import, open the gear menu and choose **Export or import grading settings → Restore pre-import settings**.
+Feedback for a partially saved response stays on hold until you save it again. If another task blocks autosave, Turret retries after one second and then three seconds while your input stays unchanged. If only the confirmation was lost, check the sheet and save the same input again. If you can’t confirm a change to grading settings, copy your drafts and reopen the page to check the settings. To undo a grading settings import, open the gear menu and choose **Export or import grading settings → Restore pre-import settings**.
 
 Feedback and exports can’t use changes that exist only in your browser. They may still use earlier grades saved in the sheet.
 
@@ -58,7 +58,7 @@ The first three slots score scientific accuracy, terminology, and evidence on a 
 
 ### Write your own rules
 
-Choose **New** or **Duplicate**. Select the pencil to rename the template, then the check mark to confirm. The three-dot **More actions** menu includes **Reload from sheet**, **Open spreadsheet**, and **Delete**.
+Choose **New** or **Duplicate**. Select the pencil to rename the template, then the check mark to confirm. Select **Help** for instructions and a sample AI prompt. The three-dot **More actions** menu includes **Reload from sheet**, **Open spreadsheet**, and **Delete**.
 
 **Save to sheet** applies your template changes, including copies, name changes, row order and deletions. Save before reloading. **Save all** in Grading saves grades separately.
 
@@ -71,6 +71,6 @@ Use the icons on each row to move it up or down, duplicate it, or delete it. **U
 ### Migrate older templates and grades
 
 - The **Grading templates** sheet has 13 columns for the name, five conditions, three outputs, three visibility flags, and **Enabled**. Use `1` or a blank for on and `0` for off. Use a version 2 template pack to transfer score restrictions and visibility settings.
-- Turret can’t convert older 16- or 17-column tables or version 1 packs automatically. Back up the sheet and settings, rename the old table, choose **Prepare template sheet**, and recreate the rules in the new table. Turret keeps the old `_templates` and `_rules` tabs.
+- Turret can’t convert older 16- or 17-column tables or version 1 packs automatically. Back up the sheet and settings, rename the old table, open the gear menu in Grading, choose **Prepare template sheet**, and recreate the rules in the new table. Turret keeps the old `_templates` and `_rules` tabs.
 - Save any drafts in the old standalone grading app before switching. **Set up sheets** moves records from `_scoring_decisions` and `_scoring_saves` into **Turret records** on response tabs. Turret keeps the old tabs until it verifies all records.
 - You can have 100 templates, 500 rules per template, 2,000 rules overall, and 20 allowed values per slot. To check every combination, list allowed scores for every slot. The limit is 50,000 combinations. The number of combinations multiplied by the number of active rules must also be at most 5 million.

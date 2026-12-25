@@ -23,7 +23,7 @@ Saving adds missing columns across the classes you’ve set up and reorders grad
 
 ## Use an existing form
 
-In **Responses and reminders**, check the saved URL for any external spreadsheet and the prefix for response tab names. For a manually connected response tab, add score and comment columns in the spreadsheet. Make sure the headers for email, name, posting status, and other source columns match your settings exactly. In **Prepare forms**, select **Refresh mappings**, then **Open Response mapping**. Assign any new tabs to classes. Refreshing updates class choices and formulas while retaining assignments and notes.
+In **Responses and reminders**, check whether a response destination is connected. Turret retains saved external spreadsheet URLs and response tab prefixes. For a manually connected response tab, add score and comment columns in the spreadsheet. Make sure the headers for email, name, posting status, and other source columns match your settings exactly. In **Prepare forms**, select **Refresh mappings**, then **Open Response mapping**. Assign any new tabs to classes. Refreshing updates class choices and formulas while retaining assignments and notes.
 
 Google may create columns in a different language from your sheet. If a column is missing or more than one matches, check the original headers and select the right column in **Set up columns**. Leave **Turret records** and **Posting status** at the right of the response tab intact. An existing setup may use a different status header.
 
@@ -54,8 +54,8 @@ If a connection problem prevents verification, check **Manage** for the next che
 
 In **Prepare forms**, choose **Edit settings** to change the form name, allowed respondents, or class label. Only the fields you edit change across selected forms. Check that every student in the class can respond. Turret pauses submissions while changing access and keeps the form closed if the deadline has passed. Changing a class label updates form names and material titles that use it. The response tab keeps its name.
 
-To change questions, edit the template, then select **Post materials → Update from template**. Turret keeps columns with answers to removed questions at the end. Automatic updates don’t support quizzes, forms with videos or file uploads, or adding or replacing images.
+To change questions, edit the template, then go to **Post materials**. Open the row’s actions menu and select **Update from template**. To review changes across all forms, select **Update all forms**. Turret keeps columns with answers to removed questions at the end. Automatic updates don’t support quizzes, forms with videos or file uploads, or adding or replacing images.
 
 ### Delete a post
 
-Delete materials under **Post materials** and individual feedback posts under **Manage → Maintenance → Manage individual posts**. **Deletion is permanent.** Check the message, post ID, and time first. Turret can’t delete older posts with no recorded ID or posts from another project. If you can’t tell whether deletion succeeded, check Classroom before continuing. Forms, responses, grades, and posted status stay intact. Turret won’t automatically resend deleted feedback.
+To remove a material, open the row’s actions menu under **Post materials** and select **Delete post**. For individual feedback, use **Manage → Maintenance → Manage individual posts**. **Deletion is permanent.** Check the message, post ID, and time first. Turret can’t delete older posts with no recorded ID or posts from another project. If you can’t tell whether deletion succeeded, check Classroom before continuing. Forms, responses, grades, and posted status stay intact. Turret won’t automatically resend deleted feedback.
