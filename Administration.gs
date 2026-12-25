@@ -3468,6 +3468,10 @@ function migrationFormula_(formula){
 
 function migrationPlan_(ss,book){
   const {id,props,tabs}=book,ja=sheetSchema_('ja'),en=sheetSchema_('en');
+  function checkHeader(sheet,read,reason='MIGRATION_LAYOUT'){
+    try{return read();}
+    catch(error){migrationCheck_(false,recoveryCode_(error)||reason,sheet,1);}
+  }
   const internal=props.APP_CONFIG_STORAGE==='properties-v1';
   const saved=props.APP_CONFIG?parseStoredConfig_(props.APP_CONFIG):!internal&&readConfigSheet_(ss);
   migrationCheck_(saved,'CONFIG_READ');
@@ -3477,11 +3481,14 @@ function migrationPlan_(ss,book){
     ?saved.fields[i].sendHeader?.trim()||field.sourceHeader:getFieldEvalHeader_(field));
   migrationCheck_(config.formSources.every(source=>source.id===id),'MIGRATION_SOURCE');
   const next={...config,replyBodyHeader:config.replyBodyHeader===ja.replyBody?en.replyBody:config.replyBodyHeader};
-  validateConfigDraft_(next,en);
+  checkHeader(ja.names.send,()=>validateConfigDraft_(next,en),'RETURN_HEADER');
+  // 採点設定の見出しはフォームごとに異なる。対象の選択・保存時にそのタブで照合する。
   const scoring=scoringLegacyApiGetConfig_();
+  scoringValidateConfigInput_(scoring);
+  scoringLegacyAssertUniqueScoreCols_(scoring.scoreCols);
   scoringReadTemplateTable_(false,ja,ss);
   const updates={};
-  if(!internal||config.replyBodyHeader!==next.replyBodyHeader||legacySend.some((h,i)=>h!==config.fields[i].sourceHeader)){
+  if(!internal||config.replyBodyHeader!==next.replyBodyHeader||!saved.fields||saved.fields.some(field=>field.sendHeader!==undefined)){
     const json=JSON.stringify(next);
     migrationCheck_(utf8ByteLength_(json)<=8000,'CONFIG_SIZE');
     Object.assign(updates,{APP_CONFIG_BACKUP:json,APP_CONFIG:json,APP_CONFIG_STORAGE:'properties-v1'});
@@ -3505,7 +3512,7 @@ function migrationPlan_(ss,book){
     migrationCheck_(!names.has(item.to.toLowerCase()),'MIGRATION_LAYOUT');
     if(!en.headers[key])continue;
     const headers=tab.grid.cells[0];
-    migrationCheck_(ja.headers[key].every((h,i)=>headers[i]===h),'MIGRATION_LAYOUT');
+    migrationCheck_(ja.headers[key].every((h,i)=>headers[i]===h),'MIGRATION_LAYOUT',name,1);
     let target=en.headers[key];
     if(key==='send'||key==='evaluation'){
       const send=key==='send';
@@ -3547,7 +3554,9 @@ function migrationPlan_(ss,book){
     if(from!==to)tab.item.edits.push({r,c,from,to,formula});
   }
   function status(tab,r,c,kind){
-    const code=readStatus_(ja,tab.grid.cells[r][c],kind);
+    const value=tab.grid.cells[r][c],code=readStatus_(ja,value,kind);
+    // v7.1.0 の回答は投稿後に「済」になる。評価データ側の「準備〇」は処理済み。
+    if(kind==='response')migrationCheck_(code!=='prepared'&&String(value).trim()!=='送信エラー','MIGRATION_PENDING',tab.meta.name,r+1);
     migrationCheck_(code!=='unknown','MIGRATION_STATUS',tab.meta.name,r+1);
     edit(tab,r,c,writeStatus_(en,code,kind));
     return code;
@@ -3559,15 +3568,15 @@ function migrationPlan_(ss,book){
       forms.delete(String(meta.id));
     }
     if(item.to!==item.name||!form&&!sheetMatchesPrefixes_(meta.name,config.formSheetNamePrefix))continue;
-    migrationCheck_(config.formSources.some(source=>source.id===id)&&headers.every(h=>typeof h==='string'),'MIGRATION_SOURCE');
-    scoringValidateResolvedConfig_(JSON.parse(JSON.stringify(scoring)),sheet,false,headers);
-    const columns=scoringResponseColumns_(ja,headers,config),management=managementIndex_(headers);
+    migrationCheck_(config.formSources.some(source=>source.id===id)&&headers.every(h=>typeof h==='string'),'MIGRATION_SOURCE',meta.name,1);
+    const columns=checkHeader(meta.name,()=>scoringResponseColumns_(ja,headers,config));
+    const management=checkHeader(meta.name,()=>managementIndex_(headers));
     const {formStatusHeader:state,emailHeader:email,studentNameHeader:name}=columns;
     if(form)migrationCheck_(form.input.statusHeader===headers[state]&&form.input.emailHeader===headers[email]&&
-      form.input.nameHeader===headers[name]&&!form.baseHeaders?.some(isManagementHeader_),'MIGRATION_LAYOUT');
+      form.input.nameHeader===headers[name]&&!form.baseHeaders?.some(isManagementHeader_),'MIGRATION_LAYOUT',meta.name,1);
     if(management>=0){
-      const layout=scoringManagementLayout_(sheet,headers);
-      migrationCheck_(layout||form&&management>=form.baseColumnCount,'META_NOTE');
+      const layout=checkHeader(meta.name,()=>scoringManagementLayout_(sheet,headers));
+      migrationCheck_(layout||form&&management>=form.baseColumnCount,'META_NOTE',meta.name,1);
       edit(tab,0,management,en.management);
     }
     if(form?.nameFormulaVersion){

@@ -297,6 +297,34 @@ for(const [label,edit] of [
   assert.deepEqual(snapshotBook(e),before);
 });
 
+for(const [response,send] of [['送信エラー','エラー'],['送信エラー',null],['準備〇',''],['準備〇',null],['準備〇','済']]){
+  test('v7.1.0 回答の'+response+'は移行を保留する 送信行='+send,()=>{
+    const e=book();
+    e.answer.rows[1][6]=response;
+    if(send!=='済')e.tab('system').rows.pop();
+    if(send===null)e.queue.rows.pop();
+    else e.queue.rows[1][9]=send;
+    const before=snapshotBook(e),p=e.preview();
+    assert.equal(p.phase,'blocked');
+    assert.equal(p.reason,'MIGRATION_PENDING');
+    assert.deepEqual(p.location,{sheet:e.answer.name,row:2});
+    assert.throws(()=>e.apply(p));
+    assert.equal(e.copies,0);
+    assert.deepEqual(snapshotBook(e),before);
+  });
+}
+
+test('v7.1.0 投稿後は回答と送信行の済、評価データの準備〇、投稿履歴を引き継ぐ',()=>{
+  const e=book('legacyEvaluation'),before=snapshotBook(e);
+  const statuses=()=>[e.answer.rows[1][6],e.queue.rows[1][9],e.tab('evaluation').rows[1][5]];
+  assert.deepEqual(statuses(),['済','済','準備〇']);
+  assert.equal(e.apply().phase,'complete');
+  assert.deepEqual(statuses(),['Posted','Posted','Prepared']);
+  assert.equal(e.c.getManagedRecords_()[1].postId,'post-old');
+  assert.equal(e.restore().phase,'restored');
+  assert.deepEqual(snapshotBook(e),before);
+});
+
 for(const [label,reason,key,row,change] of [
   ['旧版の未送信','MIGRATION_PENDING','send',3,e=>{
     e.answer.appendRow(['s3@example.invalid','生徒丙',5,'','2026-10-01','','送信待ち']);
@@ -611,7 +639,7 @@ test('中断中は既存の管理URLを再表示でき、運用先を書き換�
 
 for(const [label,change] of [
   ['投稿のコースが異なる',e=>{const row=e.tab('system').rows[2];row[2]=JSON.stringify({...JSON.parse(row[2]),courseId:'other'});}],
-  ['採点見出しが不明',e=>e.props.set('TURRET_SCORING_CONFIG',JSON.stringify({scoreHeaders:['別の設問']}))],
+  ['採点列の重複',e=>e.props.set('TURRET_SCORING_CONFIG',JSON.stringify({scoreCols:['C','C']}))],
   ['送信待ちに対応する送信行がない',e=>e.answer.appendRow(['new@example.invalid','','','','','','送信待ち'])],
   ['対応表と登録クラスが違う',e=>{e.queue.rows.length=1;e.tab('mapping').rows[1][4]='course-b';}],
   ['名前補完式が別のクラスを参照する',e=>e.answer.rows[1][1]=e.answer.rows[1][1].replace('course-a','course-b')],
@@ -620,6 +648,61 @@ for(const [label,change] of [
   const e=book();change(e);
   const before=snapshotBook(e);
   assert.equal(e.preview().phase,'blocked');
+  assert.deepEqual(snapshotBook(e),before);
+});
+
+for(const multiple of [false,true])test('対象ごとに異なる採点見出しは移行後の採点保存で照合する 複数フォーム='+multiple,()=>{
+  const e=book(),{c}=e,tab=multiple?otherSurvey(e):e.answer;
+  if(multiple){
+    tab.setName('回答 2');
+    tab.rows=[['メール','名前','別の設問','状態'],['s2@example.invalid','生徒乙','回答','']];
+    const form={...JSON.parse(e.tab('system').rows[1][2]),id:'form:other',formId:'form-other',
+      sheetName:tab.name,responseSheetId:tab.getSheetId(),nameFormulaVersion:0};
+    e.tab('system').appendRow([form.kind,form.id,JSON.stringify(form)]);
+  }
+  const saved=JSON.stringify({displayHeaders:['先生の計算'],scoreHeaders:[multiple?'点数':'削除済みの設問']});
+  e.props.set('TURRET_SCORING_CONFIG',saved);
+  const before=snapshotBook(e),note=e.answer.getRange(1,6).getNote();
+  const p=e.preview();
+  assert.equal(p.phase,'ready',p.reason);
+  assert.equal(e.apply(p).phase,'complete');
+  assert.equal(e.props.get('TURRET_SCORING_CONFIG'),saved);
+  assert.equal(e.answer.getRange(1,6).getNote(),note);
+  const target={spreadsheetId:e.ss.getId(),sheetId:tab.getSheetId()},after=snapshotBook(e);
+  assert.throws(()=>c.scoringSaveRows({target,rows:[{rowNumber:2,scores:[5,'','','','']}]}),/SCORE_HEADER/);
+  assert.deepEqual(snapshotBook(e),after);
+  e.restore();
+  assert.deepEqual(snapshotBook(e),before);
+});
+
+for(const [label,change,reason] of [
+  ['必須のメール列がない',e=>{e.answer.rows[0][0]='別の列';},'MIGRATION_LAYOUT'],
+  ['状態列が重複する',e=>{e.answer.rows[0][3]='状態';},'MIGRATION_LAYOUT'],
+  ['管理列が重複する',e=>{e.answer.rows[0][3]='管理';},'META_COLUMNS'],
+  ['管理列メモが破損した',e=>e.answer.getRange(1,6).setNote('broken'),'META_NOTE'],
+  ['管理列メモがない',e=>e.answer.getRange(1,6).setNote(''),'META_NOTE']
+])test('非共通の採点設定でも'+label+'場合は回答タブを明示して停止する',()=>{
+  const e=book();
+  e.props.set('TURRET_SCORING_CONFIG',JSON.stringify({displayHeaders:['別フォーム専用']}));
+  change(e);
+  const before=snapshotBook(e),p=e.preview();
+  assert.equal(p.phase,'blocked');
+  assert.equal(p.reason,reason);
+  assert.deepEqual(p.location,{sheet:e.answer.name,row:1});
+  assert.deepEqual(snapshotBook(e),before);
+});
+
+for(const count of [6,7])test('旧生徒一覧'+count+'列では見出し位置を案内し、行を自動で補わない',()=>{
+  const e=book(),tab=e.tab('students');
+  for(const row of tab.rows){
+    row.pop();
+    if(count===6)row.splice(2,1);
+  }
+  const before=snapshotBook(e),p=e.preview();
+  assert.equal(p.phase,'blocked');
+  assert.equal(p.reason,'MIGRATION_LAYOUT');
+  assert.deepEqual(p.location,{sheet:tab.name,row:1});
+  assert.throws(()=>e.apply(p));
   assert.deepEqual(snapshotBook(e),before);
 });
 
@@ -632,6 +715,7 @@ test('旧フォーム管理タブと手入力の返信列を判別し、任意�
   const before=snapshotBook(e);
   assert.equal(e.apply().phase,'complete');
   assert.equal(e.queue.rows[0][11],'先生の返信');
+  for(const key of ['APP_CONFIG','APP_CONFIG_BACKUP'])assert.equal('sendHeader' in JSON.parse(e.props.get(key)).fields[0],false);
   assert.equal(e.c.getManagedRecords_()[1].postId,'post-old');
   e.restore();
   assert.deepEqual(snapshotBook(e),before);
@@ -706,6 +790,20 @@ for(const explicit of [true,false])test('v7.1.0 既定の送信・評価列を�
   assert.deepEqual(e.tab('evaluation').rows[1].slice(6),values);
   assert.equal(e.c.getConfig_().messageTemplate,config.messageTemplate);
   e.restore();
+  assert.deepEqual(snapshotBook(e),before);
+});
+
+test('別名で避けていた英語の固定列との衝突は送信シートの見出しを案内する',()=>{
+  const e=aliasBook(),config=JSON.parse(e.props.get('APP_CONFIG'));
+  config.fields[0].sourceHeader='Name';
+  config.scoreSourceHeader='Name';
+  e.answer.rows[0][2]='Name';
+  e.props.set('APP_CONFIG',JSON.stringify(config));
+  const before=snapshotBook(e),p=e.preview();
+  assert.equal(p.phase,'blocked');
+  assert.equal(p.reason,'RETURN_HEADER');
+  assert.deepEqual(p.location,{sheet:e.queue.name,row:1});
+  assert.throws(()=>e.apply(p));
   assert.deepEqual(snapshotBook(e),before);
 });
 
