@@ -74,7 +74,7 @@ Orcaのローカル実行を推奨する。計画時に `orca agent models --env
 
 **対象**　`Code.gs`、`Administration.gs`、新規 `Ja.gs`、`.claspignore`、`tests/helpers/admin-environment.mjs`、`tests/i18n-catalog.test.mjs`、`tests/license-display.test.mjs`、`tests/localization-guide.test.mjs`、`tools/check-copy.mjs`、`tools/export-localization.mjs`。
 
-- [ ] パックなし・あり・順序逆転・一部欠落をテストする。本体だけの `availableLanguages_()` は `['en']`、追加時は `['en','ja']`。`text_('ja','common.grading')` は順に `Grading` と `採点`。欠落キーの英語代替、複数形、変数、危険なHTML文字のエスケープも固定する。
+- [x] パックなし・あり・順序逆転・一部欠落をテストする。本体だけの `availableLanguages_()` は `['en']`、追加時は `['en','ja']`。`text_('ja','common.grading')` は順に `Grading` と `採点`。欠落キーの英語代替、複数形、変数、危険なHTML文字のエスケープも固定する。
 
 ```js
 // tests/i18n-catalog.test.mjs で両構成を別々の実行環境に読み込む。
@@ -86,12 +86,12 @@ for (const withJa of [false, true]) {
 }
 ```
 
-- [ ] `node --test tests/i18n-catalog.test.mjs tests/license-display.test.mjs tests/localization-guide.test.mjs` で未実装の失敗を確認。
-- [ ] 英語辞書を安定IDで本体に残す。`typeof turretLanguagePack_ === 'function'` で任意パックを検出し、必要時に実行内で1回だけ読む。`Ja.gs` の戻り値は `{language:'ja',label:'日本語',messages:{…}}`。ファイル名や初期化順に依存させない。旧物理定義はAの基準に合わせて辞書から切り離す。
-- [ ] 別のテスト環境で同じ関数から `{language:'fr',label:'Français',messages:{'common.grading':'Évaluation'}}` を返す。言語一覧は `['en','fr']`、訳のないIDは英語。英語の上書き、不正な言語コード・辞書・変数・予約キーは拒否し、英語の本体を利用可能に保つ。ラベルはプレーンテキストで描画する。
-- [ ] `effectiveLanguage_(requested)` は利用可能な言語か `en` を返す。`messages_`、`text_`、`appMessagesJson_` と初期表示データを同じ判定に統一。初期データに `languages: string[]` を追加。既存の希望言語と有効な表示言語を区別する。共通辞書は親文書に1回だけ配信する。
-- [ ] `.claspignore` に `!Ja.gs` を追加。英語版は別の空の配置ディレクトリに5ファイルだけを用意する。別言語をclaspで扱う場合は配置用の許可リストも `!Fr.gs` などに差し替える。ライセンス全文・権限・手動貼付けを確認する。
-- [ ] `adminEnvironment({withJa})` の既定は従来どおり日英構成とし、`source` を渡した試験では指定外ファイルを読み込まない。検査・対訳生成はIDで両辞書を照合する。重複、欠落、変数と単複の破損を拒否。基点の対訳と差分を照合し、実行時の英語代替で欠訳を隠さない。生成物を更新して上の3テストを再実行し、Bをコミット。
+- [x] `node --test tests/i18n-catalog.test.mjs tests/license-display.test.mjs tests/localization-guide.test.mjs` で未実装の失敗を確認。
+- [x] 英語辞書を安定IDで本体に残す。`typeof turretLanguagePack_ === 'function'` で任意パックを検出し、必要時に実行内で1回だけ読む。`Ja.gs` の戻り値は `{language:'ja',label:'日本語',messages:{…}}`。ファイル名や初期化順に依存させない。旧物理定義はAの基準に合わせて辞書から切り離す。
+- [x] 別のテスト環境で同じ関数から `{language:'fr',label:'Français',messages:{'common.grading':'Évaluation'}}` を返す。言語一覧は `['en','fr']`、訳のないIDは英語。英語の上書き、不正な言語コード・辞書・変数・予約キーは拒否し、英語の本体を利用可能に保つ。ラベルはプレーンテキストで描画する。
+- [x] `effectiveLanguage_(requested)` は利用可能な言語か `en` を返す。`messages_`、`text_`、`appMessagesJson_` と初期表示データを同じ判定に統一。初期データに `languages: string[]` を追加。既存の希望言語と有効な表示言語を区別する。共通辞書は親文書に1回だけ配信する。
+- [x] `.claspignore` に `!Ja.gs` を追加。英語版は別の空の配置ディレクトリに5ファイルだけを用意する。別言語をclaspで扱う場合は配置用の許可リストも `!Fr.gs` などに差し替える。ライセンス全文・権限・手動貼付けを確認する。
+- [x] `adminEnvironment({withJa})` の既定は従来どおり日英構成とし、`source` を渡した試験では指定外ファイルを読み込まない。検査・対訳生成はIDで両辞書を照合する。重複、欠落、変数と単複の破損を拒否。基点の対訳と差分を照合し、実行時の英語代替で欠訳を隠さない。生成物を更新して上の3テストを再実行し、Bをコミット。
 
 ## G　移行の試験データを先行作成する
 
