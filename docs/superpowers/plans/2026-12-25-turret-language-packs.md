@@ -66,9 +66,9 @@ Orcaのローカル実行を推奨する。計画時に `orca agent models --env
 
 **対象**　`tests/helpers/admin-environment.mjs`、新規 `tests/helpers/legacy-language.mjs`、`docs/testing.md`。既存の `tests/helpers/delivery-environment.mjs` を利用する。
 
-- [ ] `node --test`、`node tools/check-copy.mjs --strict`、`node tools/export-localization.mjs --check` を実行し、基点の全1,739件と2,310キーを照合。件数が違えば差分を記録する。
-- [ ] 旧日英版の `names / headers / status / management / replyBody / templateNotes` と、準備後の固定タブ一覧を一度だけ抽出。架空データだけで `legacyLanguageFixture(language)` を作り、値は固定する。旧語彙を新コードから取得していないことを確認する。
-- [ ] `tests/sheet-language.test.mjs` に旧実行結果と固定値の照合を追加。`node --test tests/sheet-language.test.mjs` で旧版が通ることを確認し、基準データだけをコミット。BとGに同じSHAを渡す。
+- [x] `node --test`、`node tools/check-copy.mjs --strict`、`node tools/export-localization.mjs --check` を実行し、基点の全1,739件と2,310キーを照合。件数が違えば差分を記録する。
+- [x] 旧日英版の `names / headers / status / management / replyBody / templateNotes` と、準備後の固定タブ一覧を一度だけ抽出。架空データだけで `legacyLanguageFixture(language)` を作り、値は固定する。旧語彙を新コードから取得していないことを確認する。
+- [x] `tests/sheet-language.test.mjs` に旧実行結果と固定値の照合を追加。`node --test tests/sheet-language.test.mjs` で旧版が通ることを確認し、基準データだけをコミット。BとGに同じSHAを渡す。
 
 ## B　英語本体と日本語パックを分離する
 
