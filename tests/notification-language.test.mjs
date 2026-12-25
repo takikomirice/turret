@@ -15,7 +15,7 @@ const menu=e=>{
  e.c.onOpen();return entries;
 };
 
-test('ブラウザのないメニューは保存設定、既存日本語、利用者ロケールの順で選ぶ',()=>{
+test('ブラウザのないメニューは保存設定、利用者ロケールの順で選ぶ',()=>{
  const old=setup('ja'),fresh=adminEnvironment({config:null});
  old.c.Session.getActiveUserLocale=()=> 'en-GB';
  const ja=menu(old);assert.equal(ja[0][0],'操作画面');
@@ -26,7 +26,7 @@ test('ブラウザのないメニューは保存設定、既存日本語、利�
   assert.equal(menu(fresh)[0][0],['ja-JP','ja'].includes(locale)?'操作画面':'Turret');
  }
 });
-test('ロケールを取得できない初回メニューは英語で、既存の日本語ブックは日本語を維持する',()=>{
+test('ロケールを取得できない初回メニューは英語で、日本語設定は日本語を維持する',()=>{
  const fresh=adminEnvironment({config:null}),old=setup('ja');
  for(const getLocale of [undefined,()=>'',()=>{throw Error('unavailable');}]){
   fresh.c.Session.getActiveUserLocale=old.c.Session.getActiveUserLocale=getLocale;
@@ -61,13 +61,13 @@ for(const kind of ['templates','bundle'])test(kind+' の警告はルール番号
  english(en.summary+en.warnings.join(' '));assert.match(en.warnings[0],/Science.*Rule 1.*Rule 2.*Output 2/i);
  assert.match(ja.warnings[0],/ルール1と2の出力2/);assert.equal(ja.revision,en.revision);
 });
-for(const language of ['ja','en'])test(language+' 呼びかけは物理ブックで固定し、診断・投稿確認・再送・自動実行が一致する',()=>{
+for(const language of ['ja','en'])test(language+' 呼びかけは英語で固定し、診断・投稿確認・再送・自動実行が一致する',()=>{
  const config=validConfig();config.messageTemplate='Good work, {student_name}! Keep $&.';
  for(const resend of [false,true]){
   const e=setup(language,config),{c,answer,tab,posts}=e;
   answer.rows[1][1]=tab('students').rows[1][3]='Alex Sample';
   e.toggle();
-  const greeting=language==='ja'?'Alex Sampleさんへ(個別メッセージ)':'To Alex Sample (private message)';
+  const greeting='To Alex Sample (private message)';
   const expected=greeting+'\n\nGood work, Alex Sample! Keep $&.';
   assert.equal(c.previewReplyTemplate(c.getConfig_(),'en').text,expected);
   const diagnostic=c.diagnoseSetup(c.getConfigRevision_(c.getConfig_()),'en');

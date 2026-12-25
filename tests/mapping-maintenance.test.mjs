@@ -2,11 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {adminEnvironment, AdminSheet, plain} from './helpers/admin-environment.mjs';
 
-const headers=['元SS_ID','元スプシ名','元シート名','クラス名','courseId','メモ'];
+const headers=['Source spreadsheet ID','Source spreadsheet','Source sheet','Class name','courseId','Notes'];
 function env(rows=[]){
  const e=adminEnvironment();e.ss.getName=()=> '運用';
- e.sheets.set('クラス一覧',new AdminSheet('クラス一覧',[['クラス名','コースID','同期対象(1)'],['授業A','100','1'],['授業B','200','1']]));
- e.sheet=new AdminSheet('対応表',[headers,...rows]);e.sheets.set('対応表',e.sheet);
+ e.sheets.set('Classes',new AdminSheet('Classes',[['Class name','Course ID','Sync (1)'],['授業A','100','1'],['授業B','200','1']]));
+ e.sheet=new AdminSheet('Response mapping',[headers,...rows]);e.sheets.set('Response mapping',e.sheet);
  e.c.collectFormTargetSheets_=()=>[{sourceId:'test-admin-sheet',spreadsheetName:'運用',sheetName:'回答 A'}];
  e.record={sheetName:'回答 A',className:'授業A',courseId:'100',input:{prefix:'回答',emailHeader:'メール',nameHeader:'名前',statusHeader:'状態',additionalColumns:[]}};
  return e;
@@ -36,7 +36,7 @@ test('update upgrades fixed IDs and adds new targets without deleting disconnect
 
 test('same-name classes are distinguishable and existing IDs select the right option',()=>{
  const e=env([['test-admin-sheet','運用','回答 A','授業','200','残す']]);
- e.sheets.get('クラス一覧').rows=[['クラス名','コースID','同期対象(1)'],['授業','100','1'],['授業','200','1']];
+ e.sheets.get('Classes').rows=[['Class name','Course ID','Sync (1)'],['授業','100','1'],['授業','200','1']];
  e.c.createMappingSheetUnlocked_();
  assert.equal(e.sheet.rows[1][3],'授業（ID: 200）');
  assert.deepEqual(e.sheet.validations[1][3].values,['授業（ID: 100）','授業（ID: 200）']);
@@ -45,7 +45,7 @@ test('same-name classes are distinguishable and existing IDs select the right op
 
 test('ambiguous legacy names without an ID stop before modifying the sheet',()=>{
  const e=env([['test-admin-sheet','運用','回答 A','授業','','残す']]);
- e.sheets.get('クラス一覧').rows=[['クラス名','コースID','同期対象(1)'],['授業','100','1'],['授業','200','1']];
+ e.sheets.get('Classes').rows=[['Class name','Course ID','Sync (1)'],['授業','100','1'],['授業','200','1']];
  const before=plain(e.sheet.rows);assert.throws(()=>e.c.createMappingSheetUnlocked_(),/特定|同名/);assert.deepEqual(e.sheet.rows,before);
 });
 
@@ -62,7 +62,7 @@ test('a cleared assignment is not restored from an old fixed ID',()=>{
 
 test('renaming a class cannot move its existing assignment to a different class reusing the old name',()=>{
  const e=env([['test-admin-sheet','運用','回答 A','授業A','100','残す']]);
- e.sheets.get('クラス一覧').rows=[['クラス名','コースID','同期対象(1)'],['改名した授業','100','1'],['授業A','200','1']];
+ e.sheets.get('Classes').rows=[['Class name','Course ID','Sync (1)'],['改名した授業','100','1'],['授業A','200','1']];
  e.c.createMappingSheetUnlocked_();assert.equal(e.sheet.rows[1][3],'改名した授業');
  assert.equal(e.sheet.getRange(2,5).getDisplayValues()[0][0],'100');
 });
@@ -95,7 +95,7 @@ test('a failure after writing formulas restores old formulas and rules and remov
  const e=env();e.c.registerManagedSource_(e.record);
  e.sheet.getRange(2,6).setValue('手修正');
  const before=plain(e.sheet.rows),rules=plain(e.sheet.getRange(2,4,1,2).getDataValidations());
- e.sheets.get('クラス一覧').rows.push(['追加クラス','300','1']);
+ e.sheets.get('Classes').rows.push(['追加クラス','300','1']);
  e.c.collectFormTargetSheets_=()=>[{sourceId:'test-admin-sheet',spreadsheetName:'運用',sheetName:'回答 追加'}];
  let failed=false;e.c.SpreadsheetApp.flush=()=>{if(!failed){failed=true;throw Error('flush failed');}};
  assert.throws(()=>e.c.createMappingSheetUnlocked_(),/flush failed/);
@@ -105,7 +105,7 @@ test('a failure after writing formulas restores old formulas and rules and remov
 });
 
 test('quoted class names are escaped in formulas and can be selected again on retry',()=>{
- const e=env();e.sheets.get('クラス一覧').rows[1][0]='授業"A';e.record.className='授業"A';
+ const e=env();e.sheets.get('Classes').rows[1][0]='授業"A';e.record.className='授業"A';
  e.c.registerManagedSource_(e.record);e.c.registerManagedSource_(e.record);
  assert.equal(e.sheet.rows[1][4],'=IF(D2="","",IFS(D2="授業""A","100",D2="授業B","200",TRUE,""))');
  assert.equal(e.sheet.getRange(2,5).getDisplayValues()[0][0],'100');

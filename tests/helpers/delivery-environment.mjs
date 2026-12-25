@@ -11,8 +11,9 @@ export function setup(lang,config=validConfig()){
  const posts=[],mail=[];
  c.Classroom={Courses:{Announcements:{create(data,course){posts.push([course,data.individualStudentsOptions.studentIds[0],data.text]);return {id:'post-'+posts.length};}}}};
  c.GmailApp={sendEmail:(...args)=>mail.push(args)};
- c.withAppLock_(()=>c.initializeSheetsUnlocked_(lang));
- const schema=c.sheetSchema_(lang),tab=k=>sheets.get(schema.names[k]),email='student@example.invalid';
+ userProps.set('TURRET_DISPLAY_V1',JSON.stringify({language:lang,theme:'light'}));
+ c.withAppLock_(()=>c.initializeSheetsUnlocked_());
+ const schema=c.sheetSchema_('en'),tab=k=>sheets.get(schema.names[k]),email='student@example.invalid';
  tab('students').rows.push([1,email,'','S','A','course-a','id','']);
  tab('mapping').rows.push([sourceId,'運用','回答 1','A','course-a','']);
  const answer=ss.insertSheet('回答 1');

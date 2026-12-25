@@ -64,7 +64,7 @@ test('access failure remains stopped and a deadline reached during recovery cann
  e.advance(61000);const done=e.c.resumeManagedFormSettings('f1',e.read().revision);assert.equal(done.settingsUpdate,undefined);assert.equal(e.form.accepting,false);
 });
 test('a failed journal write makes no external changes and copied records are refused',()=>{
- const e=environment(),sheet=e.sheets.get('システム管理');const p=e.previewSettings({description:'new'});sheet.beforeWrite=()=>{throw Error('storage failed');};
+ const e=environment(),sheet=e.sheets.get('System records');const p=e.previewSettings({description:'new'});sheet.beforeWrite=()=>{throw Error('storage failed');};
  assert.throws(()=>e.c.runManagedFormSettings('f1',{description:'new'},p.targets[0].fingerprint),/storage failed/);assert.equal(e.form.title,'1A 振り返り');assert.equal(e.read().input.description,'回答してください');
  sheet.beforeWrite=null;e.c.ScriptApp.getScriptId=()=> 'copied';assert.throws(()=>e.previewSettings({description:'a'}),/別の運用/);
 });

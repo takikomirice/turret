@@ -86,7 +86,7 @@ test('reapplication reuses existing columns and does not erase grades or add dup
 test('older prepared response tabs receive a missing management column automatically',()=>{
  const e=env();e.sheet.rows.forEach(row=>row.splice(3,1));
  const result=e.apply();assert.equal(result.completed,1);
- assert.deepEqual(e.sheet.rows[0],['メール','質問','名前','点数','コメント','管理','状態']);
+ assert.deepEqual(e.sheet.rows[0],['メール','質問','名前','点数','コメント','Turret records','状態']);
  assert.equal(e.sheet.rows[1][6],'済');assert.equal(e.sheet.rows[1][1],'回答');
 });
 
@@ -101,7 +101,7 @@ test('column setup stays within native bounds without creating automatic table h
   e.c.SpreadsheetApp.flush=()=>{pendingWidth=undefined;};
   const move=e.sheet.moveColumns.bind(e.sheet);e.sheet.moveColumns=(range,to)=>{if(to>e.sheet.getMaxColumns())throw Error('Those columns are out of bounds.');return move(range,to);};
   const result=e.apply();assert.deepEqual(plain(result.errors),[]);assert.equal(result.completed,1);
-  assert.deepEqual(e.sheet.rows[0].slice(-3),['観点','管理','状態']);
+  assert.deepEqual(e.sheet.rows[0].slice(-3),['観点',missingManagement?'Turret records':'管理','状態']);
   assert.equal(e.sheet.getMaxColumns(),e.sheet.rows[0].length);
  }
 });
@@ -291,10 +291,10 @@ test('設定保存失敗でも元の判定列を維持し、ブラウザを閉�
 
 test('送信履歴の本文と状態を列名で保持し、旧列の削除は変更前に拒否する',()=>{
  const e=env(),c=e.c,send=c.ensureSendSheet_(c.getConfig_());
- send.rows.push(send.rows[0].map(h=>({'点数':0,'返信本文':'送った本文','送信状態':'済'}[h]??'')));
+ send.rows.push(send.rows[0].map(h=>({'点数':0,'返信本文':'送った本文','Posting status':'済'}[h]??'')));
  fieldsSave(e,['講評','点数'],['講評','点数']);
  assert.equal(c.ensureSendSheet_(c.getConfig_()),send);
- for(const [h,value] of [['送信状態','済'],['返信本文','送った本文'],['点数',0],['講評','']])assert.equal(send.rows[1][send.rows[0].indexOf(h)],value);
+ for(const [h,value] of [['Posting status','済'],['返信本文','送った本文'],['点数',0],['講評','']])assert.equal(send.rows[1][send.rows[0].indexOf(h)],value);
  const before=plain(send.rows);
  assert.throws(()=>fieldsSave(e,['点数']),/送信履歴/);
  assert.deepEqual(send.rows,before);

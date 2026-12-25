@@ -12,8 +12,8 @@ function environment(patch={}){
   ['conflict@example.com','','1','氏名競合']
  ]);
  e.sheets.set(sheet.name,sheet);
- e.sheets.set('生徒一覧',new AdminSheet('生徒一覧',[
-  ['メールアドレス','名前','コースID'],
+ e.sheets.set('Students',new AdminSheet('Students',[
+  ['Email address','Name','Course ID'],
   ['kid@example.com','正しい名前','100'],['kid@example.com','別クラス名','200'],
   ['conflict@example.com','候補1','100'],['conflict@example.com','候補2','100']
  ]));
@@ -49,7 +49,7 @@ for(const field of ['formUpdate','settingsUpdate','columnSetup'])test('name enri
 
 test('name enrichment reports missing roster or name headers without changing grades',()=>{
  for(const missing of ['roster','name']){
-  const e=environment();if(missing==='roster')e.sheets.delete('生徒一覧');else e.sheet.rows[0][1]='別の列';
+  const e=environment();if(missing==='roster')e.sheets.delete('Students');else e.sheet.rows[0][1]='別の列';
   const before=structuredClone(e.sheet.rows);
   assert.throws(()=>e.c.scoringRefreshNames(e.managedTarget),/生徒一覧|名前の自動表示/);
   assert.deepEqual(e.sheet.rows,before);

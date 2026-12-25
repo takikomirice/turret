@@ -32,9 +32,9 @@ export function createPerformanceFixture(scenario = 'normal', {source} = {}) {
       dateHeader, valueHeader: '点数', leading: ['roster:number', 'roster:name'], sort: 'roster', mapping: {}},
     calendar: [], rules: {dates: [], answers: [], duplicates: [], fields: [], lessons: []}
   };
-  const roster = [['No', '出席番号（任意）', 'メールアドレス', '名前', 'クラス名', 'コースID', 'studentId', '除外(1)']];
-  const mapping = [['元SS_ID', '元シート名', 'クラス名', 'courseId', 'メモ']];
-  const classList = [['クラス名', 'コースID', '同期対象(1)']];
+  const roster = [['No', 'Email address', 'Student number (optional)', 'Name', 'Class name', 'Course ID', 'studentId', 'Exclude (1)']];
+  const mapping = [['Source spreadsheet ID', 'Source spreadsheet', 'Source sheet', 'Class name', 'courseId', 'Notes']];
+  const classList = [['Class name', 'Course ID', 'Sync (1)']];
   const expected = {
     counts: {students: classCount * studentsPerClass, lessons: dates.length, dates: 0, responses: 0, classResponses: {}},
     initial: {classes: [], issues: []}, corrected: {classes: [], issues: []},
@@ -54,13 +54,13 @@ export function createPerformanceFixture(scenario = 'normal', {source} = {}) {
       env.target = {spreadsheetId: sourceId, sheetId: sheet.sheetId};
     }
     classList.push([className, courseId, 1]);
-    mapping.push([sourceId, sheet.name, className, courseId, '']);
+    mapping.push([sourceId, env.source.book.getName(), sheet.name, className, courseId, '']);
 
     const students = Array.from({length: studentsPerClass}, (_, index) => {
       const number = index + 1, no = (classNumber - 1) * studentsPerClass + number;
       const studentId = `student-${pad(no, 3)}`;
       const email = `${studentId}@example.invalid`, name = `架空の生徒${pad(no, 3)}`;
-      roster.push([no, number, email, name, className, courseId, studentId, '']);
+      roster.push([no, email, number, name, className, courseId, studentId, '']);
       return {number, no, studentId, email, name, answers: []};
     });
     const split = classNumber === 1 && scenario === 'same-day';
@@ -126,7 +126,7 @@ export function createPerformanceFixture(scenario = 'normal', {source} = {}) {
     expected.counts.classResponses[courseId] = sheet.rows.length - 1;
   }
 
-  for (const [name, rows] of [['生徒一覧', roster], ['対応表', mapping], ['クラス一覧', classList]]) {
+  for (const [name, rows] of [['Students', roster], ['Response mapping', mapping], ['Classes', classList]]) {
     env.sheets.set(name, new AdminSheet(name, rows));
   }
   expected.counts.responses = expected.responses.length;

@@ -7,7 +7,7 @@ import {AdminSheet, plain} from './helpers/admin-environment.mjs';
 function environment({explicitTopicIntent=true}={}){
  const e=schedulingEnvironment(),r=e.read(),topicCalls=[],topics=new Map([['100',[]],['200',[]]]);let serial=0;
  Object.assign(r,{label:'1A',materialTitle:'1A 資料'});Object.assign(r.input,{titlePattern:'{class_label} フォーム',materialTitlePattern:'{class_label} 資料'});e.c.saveManagedRecord_(r);
- e.sheets.set('クラス一覧',new AdminSheet('クラス一覧',[['クラス名','コースID','同期対象(1)'],['対象外','900',''],['1A','100','1'],['2A','200','1']]));
+ e.sheets.set('Classes',new AdminSheet('Classes',[['Class name','Course ID','Sync (1)'],['対象外','900',''],['1A','100','1'],['2A','200','1']]));
  const topicService={
   list(course,options){assert.equal(e.isLocked(),true);topicCalls.push(['list',course,plain(options)]);const all=topics.get(course)||[],offset=Number(options.pageToken||0),page=all.slice(offset,offset+2);return {topic:plain(page),...(offset+2<all.length?{nextPageToken:String(offset+2)}:{})};},
   create(body,course){assert.equal(e.isLocked(),true);topicCalls.push(['create',plain(body),course]);const topic={topicId:'t'+(++serial),name:body.name,courseId:course,updateTime:'2026-10-01T00:00:00Z'};topics.set(course,[...(topics.get(course)||[]),topic]);return plain(topic);}
@@ -74,7 +74,7 @@ test('an unconfirmed creation result remains blocked when listing is empty, incl
  const changes={topicName:'振り返り'},p=e.previewSettings(changes,['f2']);assert.throws(()=>e.applySettings(changes,p,true),/未確認|照合|再作成/);assert.equal(e.topicCalls.filter(c=>c[0]==='create').length,1);
 });
 test('durable settings failure happens before any topic creation',()=>{
- const e=environment(),changes={topicName:'振り返り'},p=e.previewSettings(changes);e.sheets.get('システム管理').beforeWrite=()=>{throw Error('storage failed');};
+ const e=environment(),changes={topicName:'振り返り'},p=e.previewSettings(changes);e.sheets.get('System records').beforeWrite=()=>{throw Error('storage failed');};
  assert.throws(()=>e.applySettings(changes,p,true),/storage failed/);assert.equal(e.topicCalls.filter(c=>c[0]==='create').length,0);assert.equal(e.read().settingsUpdate,undefined);
 });
 test('topic name normalization obeys Classroom limits and common baselines preserve it across individual edits',()=>{
@@ -86,7 +86,7 @@ test('topic scope is declared for listing and confirmed creation',()=>{
  const manifest=JSON.parse(readFileSync('appsscript.json','utf8'));assert.ok(manifest.oauthScopes.includes('https://www.googleapis.com/auth/classroom.topics'));
 });
 test('read-only topic loading never creates sheet filters or repairs an empty class sheet',()=>{
- const e=environment(),sheet=e.sheets.get('クラス一覧');assert.equal(sheet.getFilter(),null);e.c.getManagedMaterialTopics();assert.equal(sheet.getFilter(),null);
+ const e=environment(),sheet=e.sheets.get('Classes');assert.equal(sheet.getFilter(),null);e.c.getManagedMaterialTopics();assert.equal(sheet.getFilter(),null);
  sheet.clear();sheet.beforeWrite=()=>{throw Error('unexpected sheet write');};assert.throws(()=>e.c.getManagedMaterialTopics(),/対象クラス|クラス.*空/);assert.equal(sheet.getLastRow(),0);
 });
 test('uncertain material creation only reconciles posts carrying the selected topic',()=>{
@@ -207,7 +207,7 @@ test('legacy topic-only resume keeps absent local metadata and never sends an em
 });
 test('legacy resume durably sanitizes topic intent before any remaining material writes',()=>{
  const e=environment({explicitTopicIntent:false});e.run('publish');const id=e.read().materialId;e.posts.get(id).topicId='manual-topic';saveLegacyPendingTopicUpdate(e,{topicName:'',description:'更新した本文'});const before=plain(e.posts.get(id)),calls=e.calls.length;
- e.sheets.get('システム管理').beforeWrite=()=>{throw Error('storage failed');};
+ e.sheets.get('System records').beforeWrite=()=>{throw Error('storage failed');};
  assert.throws(()=>e.c.resumeManagedFormSettings('f1',e.read().revision),/storage failed/);
  assert.deepEqual(e.posts.get(id),before);assert.equal(e.calls.length,calls);assert.ok(e.read().settingsUpdate);
 });

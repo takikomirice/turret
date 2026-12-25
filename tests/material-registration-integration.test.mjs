@@ -28,7 +28,7 @@ test('aggregate registration persists individual dates without posting, opening 
 
 test('bulk registration saves ten drafts and their dates with three requests and no full reload',async()=>{
  const e=environment(),calls=postingClasses(e,10),writes=[];
- e.sheets.get('システム管理').beforeWrite=rows=>writes.push(rows.map(row=>JSON.parse(row[2])));
+ e.sheets.get('System records').beforeWrite=rows=>writes.push(rows.map(row=>JSON.parse(row[2])));
  vm.runInContext(`state.batchMaterialDraft.topicChange=false;state.scheduleDrafts={'batch:publish':'2026-10-05T10:00','batch:close':'2026-10-06T10:00'};
   let reloads=0;reloadForms=async()=>{reloads++;};`,e.ui);
  await vm.runInContext("formCommand('register-all')",e.ui);
@@ -112,7 +112,7 @@ function postingClasses(e,count){
  const records=Array.from({length:count},(_,i)=>{
   const id='f'+(i+1),courseId=String(100+i),formUrl='https://docs.google.com/forms/d/'+id+'/viewform';
   forms.set(id,{...e.form,getPublishedUrl:()=>formUrl});
-  if(i)e.sheets.get('生徒一覧').rows.push(['kid'+i+'@example.com','生徒'+i,courseId]);
+  if(i)e.sheets.get('Students').rows.push(['kid'+i+'@example.com','生徒'+i,courseId]);
   return e.c.saveManagedRecord_({...initial,id,courseId,formId:id,formUrl,label:'第'+(i+1)+'組',materialSettingsSaved:true,
    publishingSettings:{scheduledTime:i%2?'2026-10-05T01:00:00.000Z':'',closesAt:''}});
  });
@@ -189,7 +189,7 @@ test('expired saved publication and deadline are rejected before any posting or 
 test('invalid, conflicting or foreign date batches leave every managed row unchanged',()=>{
  for(const invalid of ['past','reversed','stale','foreign','duplicate','unprepared','wrong-key']){
   const e=environment(),r=e.read(),other={...plain(r),id:'f2'};if(invalid==='foreign')other.ownerScriptId='another';if(invalid==='unprepared')other.stage='creating';
-  if(invalid==='foreign'){const saved=e.c.saveManagedRecord_({...other,ownerScriptId:r.ownerScriptId});const sheet=e.sheets.get('システム管理'),values=sheet.getRange(3,1,1,3).getDisplayValues();values[0][2]=JSON.stringify({...saved,ownerScriptId:'another'});sheet.getRange(3,1,1,3).setValues(values);}else e.c.saveManagedRecord_(other);
+  if(invalid==='foreign'){const saved=e.c.saveManagedRecord_({...other,ownerScriptId:r.ownerScriptId});const sheet=e.sheets.get('System records'),values=sheet.getRange(3,1,1,3).getDisplayValues();values[0][2]=JSON.stringify({...saved,ownerScriptId:'another'});sheet.getRange(3,1,1,3).setValues(values);}else e.c.saveManagedRecord_(other);
   const before=plain(e.c.getManagedRecords_()),targets=before.map(x=>({id:x.id,revision:x.revision}));
   if(invalid==='stale')targets[1].revision='stale';if(invalid==='duplicate')targets[1]=targets[0];
   const changes=invalid==='past'?{closesAt:'2026-09-30T01:00:00Z'}:invalid==='reversed'?{scheduledTime:'2026-10-05T01:00:00Z',closesAt:'2026-10-05T01:00:00Z'}:invalid==='wrong-key'?{stage:'published'}:{closesAt:'2026-10-06T01:00:00Z'};

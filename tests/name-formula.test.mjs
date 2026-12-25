@@ -2,13 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {scoringEnvironment,AdminSheet} from './helpers/scoring-environment.mjs';
 
-function environment(rows){
- const e=scoringEnvironment(),sheet=new AdminSheet('回答 名前数式',rows||[
+function environment(rows,withJa=true){
+ const e=scoringEnvironment({withJa}),sheet=new AdminSheet('回答 名前数式',rows||[
   ['メール','名前','点数','講評'],['KID@EXAMPLE.COM','生徒','5','保持'],['missing@example.com','','0','未登録']
  ]);
  e.sheets.set(sheet.name,sheet);
- e.sheets.set('生徒一覧',new AdminSheet('生徒一覧',[
-  ['メールアドレス','名前','コースID','除外(1)'],['kid@example.com','生徒','100',''],['kid@example.com','別クラス','200','']
+ e.sheets.set('Students',new AdminSheet('Students',[
+  ['No','Email address','Student number (optional)','Name','Class name','Course ID','studentId','Exclude (1)'],
+  [1,'kid@example.com','','生徒','A','100','student',''],[2,'kid@example.com','','別クラス','B','200','student','']
  ]));
  const record=e.c.saveManagedRecord_({id:'managed-names',kind:'form',courseId:'100',responseSheetId:sheet.sheetId,input:{emailHeader:'メール',nameHeader:'名前'}});
  return {...e,sheet,record,target:{spreadsheetId:e.ss.getId(),sheetId:sheet.sheetId}};
@@ -32,11 +33,11 @@ test('formula setup rejects hand-edited names and independent formulas without p
  }
 });
 
-test('name formulas use exact forward/reverse lookups and an insertion-safe dynamic answer range',()=>{
- const e=environment();e.c.scoringRefreshNames(e.target);const formula=e.sheet.rows[1][1];
+for(const withJa of [true,false])test('日本語パック '+withJa+' で正順・逆順の完全一致検索と行の追加に追従する氏名数式を設定する',()=>{
+ const e=environment(undefined,withJa);e.c.scoringRefreshNames(e.target);const formula=e.sheet.rows[1][1];
  assert.match(formula,/INDEX\(A:A,ROW\(\)\)/);assert.match(formula,/LOOKUP\(2,1\/\(A:A<>""\),ROW\(A:A\)\)/);
- assert.match(formula,/UNIQUE\(FILTER/);assert.match(formula,/TO_TEXT\('生徒一覧'!C2:C\)="100"/);
- assert.match(formula,/'生徒一覧'!D2:D/);assert.match(formula,/XLOOKUP.*"",0,1/);assert.match(formula,/XLOOKUP.*"",0,-1/);
+ assert.match(formula,/UNIQUE\(FILTER/);assert.match(formula,/TO_TEXT\('Students'!F2:F\)="100"/);
+ assert.match(formula,/'Students'!D2:D/);assert.match(formula,/'Students'!H2:H/);assert.match(formula,/XLOOKUP.*"",0,1/);assert.match(formula,/XLOOKUP.*"",0,-1/);
  assert.match(formula,/EXACT\(firstnames,lastnames\)/);
 });
 
@@ -54,10 +55,10 @@ test('a failed migration write keeps the original names and does not enable the 
 
 test('the formula installer rejects missing or duplicate roster and response headers before writing',()=>{
  for(const broken of ['roster','duplicate','response']){
-  const e=environment();if(broken==='roster')e.sheets.delete('生徒一覧');
-  if(broken==='duplicate')e.sheets.get('生徒一覧').rows[0].push('名前');
+  const e=environment();if(broken==='roster')e.sheets.delete('Students');
+  if(broken==='duplicate')e.sheets.get('Students').rows[0].push('Name');
   if(broken==='response')e.sheet.rows[0][0]='別メール';
-  const before=structuredClone(e.sheet.rows);assert.throws(()=>e.c.scoringRefreshNames(e.target),/列|名簿|生徒一覧/);assert.deepEqual(e.sheet.rows,before);
+  const before=structuredClone(e.sheet.rows);assert.throws(()=>e.c.scoringRefreshNames(e.target),/列|名簿|ROSTER_FETCH/);assert.deepEqual(e.sheet.rows,before);
  }
 });
 

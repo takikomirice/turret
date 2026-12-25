@@ -6,7 +6,7 @@ import {AdminSheet} from './helpers/scoring-environment.mjs';
 
 test('採点一覧・回答読込・成績画面と詳細は候補外の管理タブの見出しを読まない',()=>{
  const e=scoringWorkload(1,1),{c,target}=e;
- const internal=new AdminSheet('クラス一覧',[['クラス名','コースID','同期対象(1)']]);
+ const internal=new AdminSheet('Classes',[['Class name','Course ID','Sync (1)']]);
  e.source.sheets.set(internal.name,internal);
  const getRange=internal.getRange.bind(internal);
  let reads=0;
@@ -82,10 +82,10 @@ test('comparison batches display reads per sheet even for many duplicate submiss
 });
 
 test('focused review includes same-course and unresolved tabs while ignoring only proven different courses',()=>{
- const e=scoringWorkload(10),mapping=e.sheets.get('対応表');
- mapping.rows[2][3]='course-0';mapping.rows[3][3]='';
- e.sheets.set('生徒一覧',new AdminSheet('生徒一覧',[
-  ['メールアドレス','コースID'],['student-0@example.invalid','course-0'],['student-1@example.invalid','course-0']
+ const e=scoringWorkload(10),mapping=e.sheets.get('Response mapping');
+ mapping.rows[2][4]='course-0';mapping.rows[3][4]='';
+ e.sheets.set('Students',new AdminSheet('Students',[
+  ['Email address','Course ID'],['student-0@example.invalid','course-0'],['student-1@example.invalid','course-0']
  ]));
  const result=e.c.scoringGetInitData({target:e.target,reviewMode:'summary'});
  assert.equal(result.review.rows[2].duplicateCount,3);assert.equal(result.review.rows[2].state,'pending');
@@ -96,9 +96,9 @@ test('focused review includes same-course and unresolved tabs while ignoring onl
 });
 
 test('an unresolved selected class keeps the full review and mapping changes take effect on the next load',()=>{
- const e=scoringWorkload(10),mapping=e.sheets.get('対応表');mapping.rows[1][3]='';
+ const e=scoringWorkload(10),mapping=e.sheets.get('Response mapping');mapping.rows[1][4]='';
  e.c.scoringGetInitData({target:e.target,reviewMode:'summary'});assert.equal(e.metrics.valueReads,5);
- mapping.rows[1][3]='course-1';e.resetMetrics();
+ mapping.rows[1][4]='course-1';e.resetMetrics();
  const result=e.c.scoringGetInitData({target:e.target,reviewMode:'summary'});
  assert.equal(e.metrics.valueReads,2);assert.equal(result.review.rows[2].duplicateCount,2);
 });
@@ -108,7 +108,7 @@ test('採点保存は保存先以外のタブの構成や別ブックを読ま�
  const other='other_12345678901234567890';
  e.addBook(other);
  e.configure({formSources:[{id:target.spreadsheetId},{id:other}]});
- const internal=new AdminSheet('クラス一覧',[['クラス名','コースID','同期対象(1)']]);
+ const internal=new AdminSheet('Classes',[['Class name','Course ID','Sync (1)']]);
  e.source.sheets.set(internal.name,internal);
  c.scoringManagementColumn_(e.answer,true);
  const init=c.scoringGetInitData({target,reviewMode:'summary'});
@@ -131,8 +131,8 @@ test('保存の直前に対象の登録・接頭辞・内部タブの構成を�
  e.configure({formSheetNamePrefix:['別の回答']});
  assert.throws(save,/採点対象/);
  e.configure({formSheetNamePrefix:['クラス']});
- e.answer.name='クラス一覧';
- e.answer.rows[0]=['クラス名','コースID','同期対象(1)'];
+ e.answer.name='Classes';
+ e.answer.rows[0]=['Class name','Course ID','Sync (1)'];
  e.answer.rows[1]=['1A','100',1];
  e.answer.rows.length=2;
  assert.throws(save,/採点対象/);
@@ -142,7 +142,7 @@ test('保存の直前に対象の登録・接頭辞・内部タブの構成を�
 test('saving 1, 25 or 100 rows reads and verifies only the affected management range',()=>{
  for(const size of [1,25,100]) {
    const e=scoringWorkload(1000,1);e.c.scoringManagementColumn_(e.answer,true);
-   const column=e.answer.rows[0].indexOf('管理')+1,getRange=e.answer.getRange.bind(e.answer),reads=[];
+   const column=e.answer.rows[0].indexOf('Turret records')+1,getRange=e.answer.getRange.bind(e.answer),reads=[];
    e.answer.getRange=(...args)=>{const range=getRange(...args),getValues=range.getValues;range.getValues=()=>{if(args[0]>1&&args[1]===column&&args[3]===1)reads.push(args.slice(0,3));return getValues();};return range;};
    const rows=Array.from({length:size},(_,i)=>({rowNumber:502+i,scores:[4,'','','',''],comment:'変更'}));
    const result=saveLoaded(e.c,{target:e.target,rows});
@@ -161,8 +161,8 @@ test('500件の採点保存で同一アドレスの回答を全て照合し他�
 });
 
 test('比較と採用は同じクラスと未確定だけ読み、他クラスを開かない',t=>{
- const e=scoringWorkload(10),mapping=e.sheets.get('対応表');
- mapping.rows[2][3]='course-0';mapping.rows[3][3]='';
+ const e=scoringWorkload(10),mapping=e.sheets.get('Response mapping');
+ mapping.rows[2][4]='course-0';mapping.rows[3][4]='';
  const summary=e.c.scoringGetInitData({target:e.target,reviewMode:'summary'});e.resetMetrics();
  const group=e.c.scoringGetComparison({target:e.target,groupId:summary.review.rows[2].groupId});
  const comparison=e.metrics.valueReads;e.resetMetrics();
