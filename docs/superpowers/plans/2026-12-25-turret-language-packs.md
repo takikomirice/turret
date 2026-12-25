@@ -135,11 +135,11 @@ for (const withJa of [false, true]) {
 
 **対象**　`Code.gs` の `individualPostText_ / notificationLanguage_ / reminderMessage_ / returnIssues_`、`Administration.gs` の `initializeTemplateForm_ / buildManagedFormUpdate_ / gradeDownload` とプレビュー、`Setting.html`、`Ja.gs`。試験は下記5本。
 
-- [ ] `tests/delivery-language.test.mjs` に、準備後に共有言語を変更しても宛名・本文・投稿先が一致する例を追加。送信記録が不明なら投稿回数0。`tests/notification-language.test.mjs` にブラウザなしでの件名、件数、次の行動、パック欠落を追加する。
-- [ ] `tests/form-console.test.mjs`、`tests/native-form-update.test.mjs`、`tests/grade-export.test.mjs` に、新規ひな形だけ日本語、既存日本語設問を英語本体で採点、CSVの見出しと生徒の値の保持を追加。`node --test tests/delivery-language.test.mjs tests/notification-language.test.mjs tests/form-console.test.mjs tests/native-form-update.test.mjs tests/grade-export.test.mjs` で旧処理との差を確認。
-- [ ] 生徒向け固定文にEの共有言語を使用。新規の準備時に宛名の確定文を既存の管理記録へ回答識別子と紐付けて保持し、本文は送信行を参照。プレビュー、投稿直前の一致確認、照合で同じ文を用いる。既存の確定文を復元できなければ保留し、再送しない。希望言語のパックがない場合は新規配付の前に明示的な切替を求める。
-- [ ] 通知は実行者の保存設定から決める。日本語の未採点1件・複数件、英語の単複、確認待ちと再送不可の区別を検証。フォーム作成時のタイトル・説明・質問と初期返却文、CSVの固定ラベルを翻訳する。既存の設問ID・本文・トークン、CSVの並び・文字コード・先頭ゼロを維持する。
-- [ ] 上の5試験と `node --test tests/automation.test.mjs tests/recovery-review.test.mjs` を実行。外部送信は代替サービスで期待引数を照合し、言語変更だけで送信・トリガー作成が起きないことを確認してコミット。
+- [x] `tests/delivery-language.test.mjs` に、準備後に共有言語を変更しても宛名・本文・投稿先が一致する例を追加。送信記録が不明なら投稿回数0。`tests/notification-language.test.mjs` にブラウザなしでの件名、件数、次の行動、パック欠落を追加する。
+- [x] `tests/form-console.test.mjs`、`tests/native-form-update.test.mjs`、`tests/grade-export.test.mjs` に、新規ひな形だけ日本語、既存日本語設問を英語本体で採点、CSVの見出しと生徒の値の保持を追加。`node --test tests/delivery-language.test.mjs tests/notification-language.test.mjs tests/form-console.test.mjs tests/native-form-update.test.mjs tests/grade-export.test.mjs` で旧処理との差を確認。
+- [x] 生徒向け固定文にEの共有言語を使用。新規の準備時に宛名の確定文を既存の管理記録へ回答識別子と紐付けて保持し、本文は送信行を参照。プレビュー、投稿直前の一致確認、照合で同じ文を用いる。既存の確定文を復元できなければ保留し、再送しない。希望言語のパックがない場合は新規配付の前に明示的な切替を求める。
+- [x] 通知は実行者の保存設定から決める。日本語の未採点1件・複数件、英語の単複、確認待ちと再送不可の区別を検証。フォーム作成時のタイトル・説明・質問と初期返却文、CSVの固定ラベルを翻訳する。既存の設問ID・本文・トークン、CSVの並び・文字コード・先頭ゼロを維持する。
+- [x] 上の5試験と `node --test tests/automation.test.mjs tests/recovery-review.test.mjs` を実行。外部送信は代替サービスで期待引数を照合し、言語変更だけで送信・トリガー作成が起きないことを確認してコミット。
 
 ## H　旧ブックの一度限りの移行と復旧
 
