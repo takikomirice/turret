@@ -3472,14 +3472,16 @@ function migrationPlan_(ss,book){
   const saved=props.APP_CONFIG?parseStoredConfig_(props.APP_CONFIG):!internal&&readConfigSheet_(ss);
   migrationCheck_(saved,'CONFIG_READ');
   const config=normalizeSavedConfig_(saved,internal?{}:readSettingsInputSheet_(ss));
-  validateConfigDraft_(config,ja);
+  // v7.1.0 は送信別名を保存していた。fields 自体がない旧設定だけは評価列と同じ既定の別名を使う。
+  const legacySend=config.fields.map((field,i)=>saved.fields
+    ?saved.fields[i].sendHeader?.trim()||field.sourceHeader:getFieldEvalHeader_(field));
   migrationCheck_(config.formSources.every(source=>source.id===id),'MIGRATION_SOURCE');
   const next={...config,replyBodyHeader:config.replyBodyHeader===ja.replyBody?en.replyBody:config.replyBodyHeader};
   validateConfigDraft_(next,en);
   const scoring=scoringLegacyApiGetConfig_();
   scoringReadTemplateTable_(false,ja,ss);
   const updates={};
-  if(!internal||config.replyBodyHeader!==next.replyBodyHeader){
+  if(!internal||config.replyBodyHeader!==next.replyBodyHeader||legacySend.some((h,i)=>h!==config.fields[i].sourceHeader)){
     const json=JSON.stringify(next);
     migrationCheck_(utf8ByteLength_(json)<=8000,'CONFIG_SIZE');
     Object.assign(updates,{APP_CONFIG_BACKUP:json,APP_CONFIG:json,APP_CONFIG_STORAGE:'properties-v1'});
@@ -3504,10 +3506,18 @@ function migrationPlan_(ss,book){
     if(!en.headers[key])continue;
     const headers=tab.grid.cells[0];
     migrationCheck_(ja.headers[key].every((h,i)=>headers[i]===h),'MIGRATION_LAYOUT');
-    if(key==='send')migrationCheck_(JSON.stringify(headers)===JSON.stringify(getConfiguredSendHeaders_(config,ja)),'RETURN_HEADER');
-    if(key==='evaluation')migrationCheck_(JSON.stringify(headers)===JSON.stringify(getConfiguredEvalHeaders_(config,ja)),'MIGRATION_LAYOUT');
-    en.headers[key].forEach((h,c)=>edit(tab,0,c,h));
-    if(key==='send'&&next.replyBodyHeader!==config.replyBodyHeader)edit(tab,0,headers.length-1,next.replyBodyHeader);
+    let target=en.headers[key];
+    if(key==='send'||key==='evaluation'){
+      const send=key==='send';
+      const expected=ja.headers[key].concat(send?legacySend:config.fields.map(getFieldEvalHeader_));
+      if(send)expected.push(config.replyBodyHeader);
+      target=send?getConfiguredSendHeaders_(next,en):getConfiguredEvalHeaders_(next,en);
+      // 旧版の重複排除で列が消えていた場合も、位置を推測しない。変更するのは見出しだけ。
+      migrationCheck_(headers.length===expected.length&&target.length===expected.length&&new Set(expected).size===expected.length&&
+        expected.every((h,i)=>h&&!(h in Object.prototype)&&headers[i]===h&&
+          (h===target[i]||!/^['=]/.test(h)&&!/^['=]/.test(target[i]))),send?'RETURN_HEADER':'LEGACY_EVAL',name,1);
+    }
+    target.forEach((h,c)=>edit(tab,0,c,h));
   }
   migrationCheck_(Object.keys(byKey).length&&(!internal||!byKey.input&&!byKey.config),'MIGRATION_LAYOUT');
   // 旧「フォーム管理」も同一形式の記録を読み、ID・所有者・途中状態を確認する。

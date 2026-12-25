@@ -637,6 +637,100 @@ test('旧フォーム管理タブと手入力の返信列を判別し、任意�
   assert.deepEqual(snapshotBook(e),before);
 });
 
+// v7.1.0 の保存値と見出しを現行の列生成処理から独立させる。
+function aliasBook(){
+  const e=book('legacyEvaluation'),config=JSON.parse(e.props.get('APP_CONFIG'));
+  config.fields[0].sendHeader='返却の点数';
+  config.fields[0].evalHeader='保存した点数';
+  config.replyBodyHeader='先生の返信';
+  config.messageTemplate='返却の点数：＜score＞ / 保存した点数：{score}';
+  e.props.set('APP_CONFIG',JSON.stringify(config));
+  e.queue.rows[0].splice(10,2,'返却の点数','先生の返信');
+  e.queue.rows[1][11]='返却の点数：0 / 保存した点数：0';
+  e.queue.getRange(2,11).setNote('返却の点数');
+  e.tab('evaluation').rows[0][6]='保存した点数';
+  return e;
+}
+
+for(const resume of [true,false])test('v7.1.0 の送信別名を変換した直後に中断し、'+(resume?'再開して':'途中から')+'復元する',()=>{
+  const e=aliasBook(),before=snapshotBook(e),p=e.preview(),legacy=JSON.parse(e.props.get('APP_CONFIG'));
+  assert.equal(p.phase,'ready',p.reason);
+  assert.deepEqual(snapshotBook(e),before);
+  e.beforeWrite=({sheet,row})=>{if(sheet===e.queue&&row===2)throw Error('送信行の処理前に中断');};
+  assert.throws(()=>e.apply(p));
+  e.beforeWrite=null;
+  assert.equal(e.preview().phase,'applying');
+  assert.deepEqual(e.queue.rows[0].slice(10),['点数','先生の返信']);
+  if(resume){
+    assert.equal(e.apply().phase,'complete');
+    const config=e.c.getConfig_();
+    assert.equal(config.messageTemplate,legacy.messageTemplate);
+    assert.equal(config.fields[0].key,'score');
+    assert.equal(config.fields[0].sendHeader,undefined);
+    assert.equal(config.fields[0].evalHeader,'保存した点数');
+    assert.deepEqual(e.queue.rows[0],plain(e.c.getConfiguredSendHeaders_(config)));
+    assert.deepEqual(e.tab('evaluation').rows[0],plain(e.c.getConfiguredEvalHeaders_(config)));
+    assert.deepEqual(e.queue.rows[1].slice(9),['Posted',0,'返却の点数：0 / 保存した点数：0']);
+    assert.equal(e.queue.getRange(2,11).getNote(),'返却の点数');
+    assert.deepEqual(e.tab('evaluation').rows[1].slice(5),['Prepared',0]);
+    assert.equal(e.c.getManagedRecords_()[1].postId,'post-old');
+    assert.ok(e.c.readLegacyEvaluation_(config).keys.has(JSON.stringify([e.ss.getId(),'回答 1',2])));
+    assert.equal(e.preview().phase,'complete');
+  }
+  assert.equal(e.restore().phase,'restored');
+  assert.deepEqual(snapshotBook(e),before);
+  assert.equal(e.copies,1);
+});
+
+for(const explicit of [true,false])test('v7.1.0 既定の送信・評価列を照合する fields保存あり='+explicit,()=>{
+  const e=book('legacyEvaluation'),config=JSON.parse(e.props.get('APP_CONFIG'));
+  const source=['授業の日付を入力してください。','改行除去','評価','評価理由','改善点'];
+  const aliases=['授業日付','提出内容','評価','評価理由','改善点'];
+  if(explicit)config.fields=['lesson_date','submission','score','reason','advice'].map((key,i)=>({
+    key,sourceHeader:source[i],sendHeader:aliases[i],evalHeader:aliases[i],type:['date','text','score_grade','text','text'][i]
+  }));
+  else delete config.fields;
+  config.scoreSourceHeader='評価';
+  config.messageTemplate='＜lesson_date＞ ＜submission＞ ＜score＞ ＜reason＞ ＜advice＞';
+  e.props.set('APP_CONFIG',JSON.stringify(config));
+  const values=['2026-09-29','提出内容',0,'理由','改善点'];
+  for(const [sheet,at] of [[e.queue,10],[e.tab('evaluation'),6]]){
+    sheet.rows[0].splice(at,1,...aliases);
+    sheet.rows[1].splice(at,1,...values);
+  }
+  const before=snapshotBook(e);
+  assert.equal(e.apply().phase,'complete');
+  assert.deepEqual(e.queue.rows[0].slice(10),[...source,'Feedback message']);
+  assert.deepEqual(e.tab('evaluation').rows[0].slice(6),aliases);
+  assert.deepEqual(e.queue.rows[1].slice(10,-1),values);
+  assert.deepEqual(e.tab('evaluation').rows[1].slice(6),values);
+  assert.equal(e.c.getConfig_().messageTemplate,config.messageTemplate);
+  e.restore();
+  assert.deepEqual(snapshotBook(e),before);
+});
+
+for(const [label,change] of [
+  ['別名指定を無視した送信列',e=>{e.queue.rows[0][10]='点数';}],
+  ['送信列が未知',e=>{e.queue.rows[0][10]='未知';}],
+  ['評価列が未知',e=>{e.tab('evaluation').rows[0][6]='未知';}],
+  ['送信別名が旧固定列と重複',(e,c)=>{c.fields[0].sendHeader='名前';e.queue.rows[0].splice(10,1);e.queue.rows[1].splice(10,1);}],
+  ['評価別名が旧固定列と重複',(e,c)=>{c.fields[0].evalHeader='名前';e.tab('evaluation').rows.forEach(row=>row.pop());}],
+  ['評価別名が新固定列と衝突',(e,c)=>{c.fields[0].evalHeader=e.tab('evaluation').rows[0][6]='Processing status';}],
+  ['新送信列が新固定列と衝突',(e,c)=>{c.fields[0].sourceHeader='Posting status';}],
+  ['新送信列が数式になる',(e,c)=>{c.fields[0].sourceHeader='=1+2';}],
+  ['旧送信別名が重複',(e,c)=>{c.fields.push({key:'other',sourceHeader:'別の項目',sendHeader:'返却の点数'});e.tab('evaluation').rows[0].push('別の項目');}],
+  ['旧評価別名が重複',(e,c)=>{c.fields.push({key:'other',sourceHeader:'別の項目',evalHeader:'保存した点数'});e.queue.rows[0].splice(11,0,'別の項目');}]
+])test('v7.1.0 の'+label+'なら退避前に停止する',()=>{
+  const e=aliasBook(),config=JSON.parse(e.props.get('APP_CONFIG'));
+  change(e,config);
+  e.props.set('APP_CONFIG',JSON.stringify(config));
+  const before=snapshotBook(e),p=e.preview();
+  assert.equal(p.phase,'blocked');
+  assert.throws(()=>e.apply(p));
+  assert.equal(e.copies,0);
+  assert.deepEqual(snapshotBook(e),before);
+});
+
 test('改名後に名簿式の計算結果が壊れた場合は完了せず元ブックへ復元できる',()=>{
   const e=book(),before=snapshotBook(e),range=e.answer.getRange;
   e.answer.getRange=(...args)=>{
