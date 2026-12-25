@@ -6,7 +6,7 @@ test('initial setup creates a send sheet before configuration and safely refresh
   const e=adminEnvironment({config:null});
   let data=e.c.getAdminConsoleData();
   const result=e.c.runAdminAction('initialize',false,data.revision);
-  assert.match(result.message,/送信シート/);
+  assert.match(result.message,/Feedback posts/);
   const send=e.sheets.get('Feedback posts');assert.ok(send);
   assert.deepEqual(send.rows[0],plain(e.c.getConfiguredSendHeaders_(e.c.getConfig_())));
   assert.equal(e.sheets.has('Grade data'),false);

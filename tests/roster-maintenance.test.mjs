@@ -119,7 +119,7 @@ test('failed key-column cleanup is recoverable on the next sort without deleting
 });
 test('class-and-student screen directs sorting to sheets and keeps exclusion instructions',()=>{
  const script=readFileSync('Setting.html','utf8').match(/<script>([\s\S]*?)<\/script>/)[1],c=vm.createContext({console,structuredClone,setTimeout,clearTimeout});vm.runInContext(script.replace(/boot\(\);\s*$/,''),c);
- vm.runInContext("state.data={counts:{},sheets:[],progress:[]};",c);const markup=vm.runInContext("renderStep('classes')",c);assert.doesNotMatch(markup,/data-action="sortClasses"|data-action="sortStudents"|クラスを整列|生徒を整列/);assert.match(markup,/並べ替えは各シート上/);assert.match(markup,/除外\(1\)/);assert.match(markup,/再取得後も除外/);
+ vm.runInContext("state.data={counts:{},sheets:[],progress:[]};",c);const markup=vm.runInContext("renderStep('classes')",c);assert.doesNotMatch(markup,/data-action="sortClasses"|data-action="sortStudents"|クラスを整列|生徒を整列/);assert.match(markup,/並べ替えは各シート上/);assert.match(markup,/Classes.*Sync \(1\)/);assert.match(markup,/Students.*Exclude \(1\)/);assert.match(markup,/再取得後も除外/);
 });
 
 test('roster preparation creates full-grid filters without reordering existing data',()=>{

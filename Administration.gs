@@ -3187,7 +3187,7 @@ function buildWebConsoleBootstrap_(active) {
     scoringUrl: getVerifiedWebConsoleUrl_() ? getVerifiedWebConsoleUrl_() + '?page=scoring' : '' };
 }
 
-function createWebOperation(name) {
+function createWebOperation(name,displayLanguage) {
   return withAppLock_(function() {
     if (SpreadsheetApp.getActiveSpreadsheet() || PropertiesService.getScriptProperties().getProperty('TURRET_WEB_TARGET')) {
       throw recoveryError_('BOOK_SEPARATE', '既存の運用に接続済みです。別の運用は別のGASプロジェクトで作成してください。');
@@ -3202,7 +3202,7 @@ function createWebOperation(name) {
     props.setProperty('TURRET_WEB_TARGET', ss.getId());
     ss.setSpreadsheetTimeZone('Asia/Tokyo');
     props.deleteProperty('TURRET_WEB_CREATING');
-    initializeSheetsUnlocked_(undefined,ss.getId());
+    initializeSheetsUnlocked_(displayLanguage,ss.getId());
     return getWebConsoleBootstrap();
   });
 }
@@ -3211,7 +3211,7 @@ function previewNextOperation(name, folder) {
   return withAppLock_(function(){return previewNextOperationUnlocked_(name,folder);});
 }
 function previewNextOperationUnlocked_(name, folder) {
-  if(!getWebConsoleBootstrap().canCopyOperation)throw recoveryError_('BOOK_SEPARATE', 'この運用は独立GASから作成されています。次期間用には別GASへ5ファイルを配置し、設定JSONを再利用してください。');
+  if(!getWebConsoleBootstrap().canCopyOperation)throw recoveryError_('BOOK_SEPARATE');
   name=String(name||'').trim();if(!name||name.length>100)throw recoveryError_('BOOK_NAME', '新しい運用名を1〜100文字で入力してください。');
   const folderId=managedId_(folder);DriveApp.getFolderById(folderId).getName();
   const ss=getAppSpreadsheet_(),config=getConfig_(),schema=operationSchema_(ss);
@@ -3435,6 +3435,7 @@ function getAdminConsoleDataUnlocked_(shared={}) {
   const configParseError = PropertiesService.getScriptProperties().getProperty('APP_CONFIG_PARSE_ERROR') === '1';
   if (configParseError) warnings.push('保存済み設定の読み込みに失敗しました。内部バックアップから表示した設定と設定JSONを確認してから保存してください。');
   return { placeholderConfig,replyBodyHeader:schema.replyBody,sheetLanguage:schema.language,spreadsheetId:ss.getId(),spreadsheetName:ss.getName(),
+    contentLanguage:prepared?bookContentLanguage_(ss,schema.language):null,
     managementHeader:schema.management,managementHeaders:Object.values(SHEET_SCHEMAS_).map(s=>s.management),
     statusHeader:schema.headers.send[9],sendName:schema.names.send,notPosted:schema.status.notPosted,config: config, revision: getConfigRevision_(config), progress: progress, counts: counts, sheets: sheets,
     health: buildAdminHealth_(values, recoveryRequired || configParseError),
@@ -3729,9 +3730,10 @@ function adminSheetUrl_(ss, sheet) {
 }
 
 function runAdminAction(action, confirmed, expectedRevision, displayLanguage) {
-  const allowed = ['initialize', 'classes', 'students', 'sortClasses', 'sortStudents', 'mapping', 'import', 'prepare', 'send', 'clearEval', 'clearSend', 'clearErrors'];
+  const allowed = ['initialize', 'sheetNotes', 'classes', 'students', 'sortClasses', 'sortStudents', 'mapping', 'import', 'prepare', 'send', 'clearEval', 'clearSend', 'clearErrors'];
   if (allowed.indexOf(action) < 0) throw recoveryError_('ACTION_SELECT', '未対応の操作です。');
   return withAppLock_(function() {
+    if(action==='sheetNotes')assertWebOperator_();
     const config = getConfig_();
     if (expectedRevision !== getConfigRevision_(config)) throw new Error('[TURRET:STALE] '+text_('ja','setting.staleConfig'));
     if (['send', 'clearEval', 'clearSend', 'clearErrors'].indexOf(action) >= 0) {
@@ -3742,8 +3744,22 @@ function runAdminAction(action, confirmed, expectedRevision, displayLanguage) {
     let message = '';
     switch (action) {
       case 'initialize': {
-        initializeSheetsUnlocked_(undefined,confirmed?.spreadsheetId);
-        message=text_(language,'sheet.ready');
+        const notes={};
+        initializeSheetsUnlocked_(language,confirmed?.spreadsheetId,notes);
+        message=sheetReadyMessage_(language,notes);
+        break;
+      }
+      case 'sheetNotes': {
+        const ss=getAppSpreadsheet_();
+        if(confirmed?.confirmed!==true)throw recoveryError_('ACTION_CONFIRM');
+        if(confirmed.spreadsheetId!==ss.getId()||confirmed.previousLanguage!==bookContentLanguage_(ss,'en'))
+          throw new Error('[TURRET:STALE] '+text_(language,'setting.staleConfig'));
+        const requested=confirmed.language;
+        if(!validLanguageCode_(requested))throw recoveryError_('ACTION_SELECT');
+        if(inspectSheetLanguage_(ss).language!=='en')throw recoveryError_('INIT_CHECK');
+        const notes=applySheetNotes_(ss,requested);
+        saveBookContentLanguage_(ss,requested);
+        message=text_(language,'setting.notesResult',notes);
         break;
       }
       case 'classes': classroomdataUnlocked_(); message = text_(language,'setting.classesUpdated'); break;

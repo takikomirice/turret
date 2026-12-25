@@ -51,7 +51,7 @@ for(const withJa of [false,true]) {
         const k=Object.keys(expected.names).find(k=>expected.names[k]===name);
         const headers=expected.headers[k];
         assert.deepEqual(sheet.rows[0],k==='send'?[...headers,expected.replyBody]:headers,name);
-        if(k==='templates')assert.deepEqual(sheet.notes[0],expected.templateNotes);
+        if(k==='templates')assert.deepEqual(sheet.notes[0],(withJa?ja:expected).templateNotes);
         return sheet.sheetId;
       });
     };
@@ -286,7 +286,7 @@ test('一般の回答のみなら管理言語は未確定。回答を残し新�
   e.put('回答 1',[['タイムスタンプ','回答'],['昨日','内容']]);
   const check=guard(e);
   assert.equal(e.c.sheetLanguage_(e.ss),null);
-  assert.throws(()=>e.init('en'),/言語|確認|language/i);
+  assert.throws(()=>e.init('en'),/\[TURRET:UNKNOWN_BOOK\].*空のブック/);
   check();
 });
 

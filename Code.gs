@@ -202,6 +202,72 @@ function sheetLanguage_(ss) {
   return inspectSheetLanguage_(ss).language;
 }
 
+// 共有する希望言語を返す。パックがない場合も英語に置き換えない。
+// 新規配付は availableLanguages_() に含まれる場合だけ許可し、準備済みの文は再生成しない。
+function bookContentLanguage_(ss,initial) {
+  const props=PropertiesService.getScriptProperties(),id=ss.getId();
+  return props.getProperty('TURRET_CONTENT_LANG_'+id) || props.getProperty('TURRET_SHEET_LANG_'+id)
+    || initial || sheetLanguage_(ss) || 'en';
+}
+
+function saveBookContentLanguage_(ss,language) {
+  const props=PropertiesService.getScriptProperties(),key='TURRET_CONTENT_LANG_'+ss.getId();
+  if(props.getProperty(key)===language)return;
+  props.setProperty(key,language);
+  if(props.getProperty(key)!==language)throw recoveryError_('CONFIG_CHECK');
+}
+
+// 固定見出しの列番号だけを指定する。取り込み項目や先生の本文列は対象外。
+function standardSheetNotes_(language) {
+  const templates={1:text_(language,'sheet.templateNote'),13:text_(language,'sheet.enabledNote')};
+  for(const [start,count,id] of [[2,5,'sheet.slotNote'],[7,3,'sheet.outputNote'],[10,3,'sheet.visibleNote']]){
+    for(let i=0;i<count;i++)templates[start+i]=text_(language,id,{index:i+1});
+  }
+  return {
+    classes:{1:text_(language,'sheet.classesNote'),2:text_(language,'sheet.courseNote'),3:text_(language,'sheet.syncNote')},
+    students:{1:text_(language,'sheet.studentsNote'),3:text_(language,'sheet.numberNote'),8:text_(language,'sheet.excludeNote')},
+    mapping:{1:text_(language,'sheet.mappingNote'),4:text_(language,'sheet.assignmentNote'),5:text_(language,'sheet.mappedCourseNote'),6:text_(language,'sheet.memoNote')},
+    templates,
+    send:{1:text_(language,'sheet.postsNote'),10:text_(language,'sheet.statusNote')},
+    errors:{1:text_(language,'sheet.errorsNote')},
+    system:{1:text_(language,'sheet.systemNote')},
+    evaluation:{1:text_(language,'sheet.gradesNote'),6:text_(language,'sheet.processingNote')}
+  };
+}
+
+// 登録済みの回答IDは呼出元で照合する。書込前に対象の見出しをすべて確認し、変更のある連続範囲だけを書く。
+function applySheetNotes_(ss,language,templatesOnly=false) {
+  const languages=availableLanguages_();
+  if(!languages.includes(language))throw recoveryError_('CONTENT_PACK');
+  const standards=languages.map(standardSheetNotes_),target=standards[languages.indexOf(language)];
+  const schema=sheetSchema_('en'),sheets=[];
+  for(const key of templatesOnly?['templates']:Object.keys(target)){
+    const sheet=ss.getSheetByName(schema.names[key]);
+    if(!sheet)continue;
+    if(!sheetHeaderMatches_(sheet,{schema,key}))sheetLanguageConflict_([sheet.getName()]);
+    sheets.push([key,sheet]);
+  }
+  let updated=0,preserved=0;
+  for(const [key,sheet] of sheets){
+    const notes=sheet.getRange(1,1,1,schema.headers[key].length).getNotes()[0],changes=[];
+    for(const [i,note] of notes.entries()){
+      const column=i+1,next=target[key][column];
+      if(!next||note===next)continue;
+      if(note&&!standards.some(standard=>standard[key][column]===note)&&
+         !(key==='templates'&&Object.values(SHEET_SCHEMAS_).some(schema=>schema.templateNotes[i]===note))){
+        preserved++;
+        continue;
+      }
+      const last=changes[changes.length-1];
+      if(last&&last.start+last.values.length===column)last.values.push(next);
+      else changes.push({start:column,values:[next]});
+      updated++;
+    }
+    for(const {start,values} of changes)sheet.getRange(1,start,1,values.length).setNotes([values]);
+  }
+  return {updated,preserved};
+}
+
 // フォームとの接続が外れても、運用先とスクリプトが一致する登録IDは回答として保護する。
 function registeredResponseIds_(ss) {
   const records=ss.getSheetByName(sheetSchema_('en').names.system);
@@ -291,8 +357,7 @@ function managementIndex_(headers) {
   return index;
 }
 
-function initializeSheetSchema_(ss) {
-  const state=inspectSheetLanguage_(ss);
+function initializeSheetSchema_(ss,state=inspectSheetLanguage_(ss)) {
   if(state.language==='ja')sheetLanguageConflict_(['ja']);
   if(!state.language&&state.sheets.some(sheet=>sheet.getLastRow()>0||sheet.getFormUrl?.()))
     throw new Error('[TURRET:UNKNOWN_BOOK] '+text_(adminLanguage_(),'setting.unknownBook'));
@@ -885,6 +950,7 @@ function scoringReadTemplateTable_(allowInProgress,schema,ss=getAppSpreadsheet_(
   return {templates:scoringNormalizeTemplates_(templates),revision:scoringDigest_([ss.getId(),values,rawPolicies]),url:'https://docs.google.com/spreadsheets/d/'+ss.getId()+'/edit'+(sheet?'#gid='+sheet.getSheetId():'')};
 }
 function scoringEnsureTemplateTable_(allowInProgress,schema,ss=getAppSpreadsheet_()) {
+  const initializing=!!schema;
   schema=schema||operationSchema_(ss);
   // 既存の旧形式を変更しない。初期化にも読込みと同じ安全検査を適用する。
   scoringReadTemplateTable_(allowInProgress,schema,ss);
@@ -896,10 +962,11 @@ function scoringEnsureTemplateTable_(allowInProgress,schema,ss=getAppSpreadsheet
     sheet.getRange(1,1,1,13).setValues([schema.headers.templates]).setFontWeight('bold').setBackground('#e7f0ea');sheet.setFrozenRows(1);
     sheet.setColumnWidths(1,1,180);sheet.setColumnWidths(2,5,80);sheet.setColumnWidths(7,3,240);sheet.setColumnWidths(10,4,125);
     sheet.getRange(1,1,sheet.getMaxRows(),13).setWrap(true);
+    if(!initializing){
+      const language=bookContentLanguage_(ss,schema.language);
+      if(availableLanguages_().includes(language))applySheetNotes_(ss,language,true);
+    }
   }
-  const header=sheet.getRange(1,1,1,13);
-  const notes=header.getNotes()[0];
-  if(notes.some(note=>!note))header.setNotes([schema.templateNotes.map((note,i)=>notes[i]||note)]);
   return sheet;
 }
 function scoringGetTemplateTable() {assertWebOperator_();return withAppLock_(scoringReadTemplateTable_);}
@@ -1754,18 +1821,27 @@ function onOpen() {
 }
 
 function initializeSheets() {
-  const schema=manualOperation_('INIT_CHECK',initializeSheetsUnlocked_);
-  safeAlert_(text_(savedDisplayLanguage_()||schema.language,'sheet.ready'));
+  const language=sheetMenuLanguage_(),notes={};
+  manualOperation_('INIT_CHECK',()=>initializeSheetsUnlocked_(language,undefined,notes));
+  safeAlert_(sheetReadyMessage_(language,notes));
 }
 
-function initializeSheetsUnlocked_(_legacyLanguage,expectedId) {
+function sheetReadyMessage_(language,notes) {
+  const message=text_(language,'sheet.ready');
+  if(notes.missing)return message+' '+text_(language,'setting.contentPackMissing',{language:notes.missing});
+  return notes.preserved?message+' '+text_(language,'setting.notesResult',notes):message;
+}
+
+function initializeSheetsUnlocked_(displayLanguage,expectedId,notes={}) {
   const ss=getAppSpreadsheet_();
   if(expectedId!==undefined&&ss.getId()!==expectedId)sheetLanguageConflict_([expectedId,ss.getId()]);
-  const schema=initializeSheetSchema_(ss);
+  const state=inspectSheetLanguage_(ss),schema=initializeSheetSchema_(ss,state);
+  const language=bookContentLanguage_(ss,state.language||effectiveLanguage_(displayLanguage||sheetMenuLanguage_()));
   // 見出し作成前の中断を、先生が用意した同名の空タブと区別する。
   const props=PropertiesService.getScriptProperties(),pending='TURRET_INITIALIZING_'+ss.getId();
   props.setProperty(pending,'1');
   if(props.getProperty(pending)!=='1')throw recoveryError_('CONFIG_CHECK');
+  saveBookContentLanguage_(ss,language);
   const {names,headers}=schema;
   ensureSheet_(names.classes,headers.classes,ss);
   ensureSheet_(names.students,headers.students,ss);
@@ -1777,6 +1853,8 @@ function initializeSheetsUnlocked_(_legacyLanguage,expectedId) {
   ensureSheet_(names.errors,headers.errors,ss);
   managedSheet_(true,ss,schema);
   scoringMigrateLegacyRecords_(ss);
+  if(availableLanguages_().includes(language))Object.assign(notes,applySheetNotes_(ss,language));
+  else notes.missing=language;
   props.deleteProperty(pending);
   return schema;
 }
@@ -2111,7 +2189,7 @@ function readStudentRosterRecords_(sheet, values) {
     if(!email || !courseId)throw recoveryError_('ROSTER_KEY', '生徒一覧のメールアドレス・コースIDが空欄です。');
     const key=makeStudentLookupKey_(courseId,email),flag=String(row[h['Exclude (1)']]||'').trim();
     if(seen.has(key))throw recoveryError_('ROSTER_DUP', "同じ生徒・クラスの行が重複しています。出席番号が一致する場合も重複行を整理してください。");
-    if(flag && flag!=='1')throw recoveryError_('ROSTER_EXCLUDE', "生徒一覧の除外(1)は、空欄または1にしてください。");
+    if(flag && flag!=='1')throw recoveryError_('ROSTER_EXCLUDE');
     seen.add(key);
     return {key:key,email:email,courseId:courseId,name:String(row[h['Name']]||'').trim(),className:String(row[h['Class name']]||'').trim(),
       studentId:String(row[h.studentId]||'').trim(),number:String(row[h['Student number (optional)']]||'').trim(),no:String(row[h.No]||''),excluded:flag==='1',row:row};
@@ -2895,7 +2973,8 @@ function ensureConfiguredSheet_(name, headers, ss=getAppSpreadsheet_()) {
   }
 
   if (sheet.getLastRow() <= 1) {
-    sheet.clear();
+    // 取り込み項目が増減しても、固定列の説明や独自メモは残す。
+    sheet.clearContents();
     sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
     sheet.setFrozenRows(1);
     return sheet;
@@ -3198,7 +3277,7 @@ function getSelectedClassRecords_(snapshot) {
   });
 
   if (classes.length === 0) {
-    throw recoveryError_('CLASS_SELECT', 'クラス一覧で「同期対象(1)」が選択されていません。先に対象クラスへ 1 を入れてください。');
+    throw recoveryError_('CLASS_SELECT');
   }
 
   return classes;
@@ -6668,7 +6747,29 @@ const MESSAGE_ROWS_ = [
   ["setting.export.studentsNumber","Students • Number"],
   ["setting.export.missingField","Missing field • "],
   ["sheet.logNeeded","Some errors are the only record of a posting attempt. Resolve those posts in Manage before clearing the log."],
-  ["sheet.ready","The Turret sheets are ready."],
+  ["sheet.ready","The Turret sheets are ready (Classes, Students, Response mapping, Grading templates, Feedback posts, Errors and System records)."],
+  ["sheet.classesNote","Classes lists your Classroom courses. Choose which ones to sync in Sync (1)."],
+  ["sheet.courseNote","Classroom uses this ID to identify the course. Do not edit it."],
+  ["sheet.syncNote","Enter 1 for each class you want to sync."],
+  ["sheet.studentsNote","This roster links students to their classes. Refresh it after changing the classes to sync. No is reassigned on refresh."],
+  ["sheet.numberNote","Optional student number, such as 12. Leave it blank if unknown."],
+  ["sheet.excludeNote","Enter 1 to exclude a student from posting, name lookup and grade exports. The exclusion survives roster refreshes. Leave blank to include the student."],
+  ["sheet.mappingNote","Match each response tab to its class. Source spreadsheet ID and Source sheet together identify a tab. Keep only one row for each pair."],
+  ["sheet.assignmentNote","Select the class that should receive feedback for this tab. If names repeat, check the course ID."],
+  ["sheet.mappedCourseNote","The formula fills in the course ID. Change Class name to select a different class. Do not overwrite the formula."],
+  ["sheet.memoNote","Optional notes for teachers, such as the term. These notes do not determine the recipient."],
+  ["sheet.postsNote","Review each recipient and message here before posting individual feedback. Keep the source information intact."],
+  ["sheet.statusNote","Do not edit Posting status by hand. For Posting unconfirmed, check Classroom and review the posting record in Turret before retrying."],
+  ["sheet.errorsNote","Error history. Check Error message, then use Sheet name and Row number to locate the affected row. Clearing this log does not fix the error."],
+  ["sheet.systemNote","Internal Turret records for forms, grading and posts. Do not edit or delete these records."],
+  ["sheet.gradesNote","Legacy grade data used to prepare feedback. Check the source response and Feedback posts before processing a row again."],
+  ["sheet.processingNote","Check Errors for preparation failures. Check for an existing post before changing this status."],
+  ["setting.contentLanguage","Language for sheet notes and distribution"],
+  ["setting.updateNotes","Update sheet notes"],
+  ["setting.contentImpact","This setting is shared by everyone using this spreadsheet. It updates standard header notes and sets the language for new forms and new feedback. Custom notes, existing forms and prepared feedback stay unchanged."],
+  ["setting.contentPackMissing","The language pack for {language} is unavailable. Restore it or confirm a switch to an available language before preparing new feedback."],
+  ["common.recovery.CONTENT_PACK","This language pack is unavailable. Reload the settings, then restore the pack or confirm a new language for sheet notes and distribution."],
+  ["setting.notesResult","Sheet notes updated. Cells changed: {updated}. Custom or unrecognized notes kept: {preserved}."],
   ["setting.sheetLanguageLabel","Sheet language"],
   ["setting.prepareSheets","Set up sheets"],
   ["setting.createBook","Create spreadsheet"],
@@ -6676,7 +6777,7 @@ const MESSAGE_ROWS_ = [
   ["setting.operationExample","Example: Chemistry midterm"],
   ["setting.createIntro","Create a spreadsheet for this Turret setup."],
   ["setting.existingBook","If you already use Turret, open that spreadsheet and select Turret → Open settings first."],
-  ["setting.separateProject","Each standalone Apps Script project manages one spreadsheet. For the next term, add the five files to another project and import your settings JSON."],
+  ["setting.separateProject","Each standalone Apps Script project manages one spreadsheet. For the next term, set up another project with five files for English or six files with a language pack. Import your settings JSON there."],
   ["sheet.menu.title","Turret"],
   ["sheet.menu.settings","Open settings"],
   ["sheet.menu.scoring","Open grading"],
@@ -6734,7 +6835,7 @@ const MESSAGE_ROWS_ = [
   ["sheet.conflict","Check the sheet language and headers for {names}. No changes were made."],
   ["sheet.languageSave","Couldn’t confirm the sheet language was saved. Check the spreadsheet settings."],
   ["sheet.recoverConfig","Restore the saved settings before setting up the sheets."],
-  ["setting.unknownBook","No Turret sheets were found. Leave the original responses in place. For a new setup, choose the sheet language in a blank spreadsheet. Turret won’t automatically connect to your existing responses."],
+  ["setting.unknownBook","No Turret sheets were found. Leave the original responses in place. To start fresh, set up the sheets in a blank spreadsheet. Turret won’t automatically connect to your existing responses."],
   ["sheet.bindingConflict","A column is missing or ambiguous. Check the column settings and headers for {names}."],
   ["sheet.dateQuestion","Enter the class date"],
   ["setting.fixedColumns","Turret creates and manages {management} / {status}. The message column is {body}. These column names are fixed."],
@@ -6896,11 +6997,11 @@ const MESSAGE_ROWS_ = [
   ["setting.step.classesAreSortedByThe","Classes are sorted by the numbers in their names."],
   ["setting.step.getOrRefresh","Get or refresh"],
   ["setting.step.selectClasses","2  Select classes"],
-  ["setting.step.enterInTheSyncColumn","Enter 1 in the sync column for each class."],
+  ["setting.step.enterInTheSyncColumn","In Classes, enter 1 under Sync (1) for each class to sync."],
   ["setting.step.openClasses","Open classes"],
   ["setting.step.getStudentsForSelectedClasses","3  Get students for selected classes"],
   ["setting.step.getOrRefreshStudents","Get or refresh students"],
-  ["setting.step.studentsAreSortedByClass","Students are sorted by class and student number, then by name for missing numbers. Enter 1 in the exclusion column for students who have left. They stay excluded from posting, name lookup and grade exports even after a refresh. If you delete a row, the student will reappear if still enrolled in Classroom."],
+  ["setting.step.studentsAreSortedByClass","Students are sorted by class and student number, then by name for missing numbers. In Students, enter 1 under Exclude (1) for students who have left. They stay excluded from posting, name lookup and grade exports even after a refresh. If you delete a row, the student will reappear if still enrolled in Classroom."],
   ["setting.step.checkStudents","Check students"],
   ["setting.step.refreshSelection","Refresh selection"],
   ["setting.step.sortRowsOnTheSheets","Sort rows on the sheets. After editing, choose Refresh selection. Importing students renumbers the rows."],
@@ -7608,7 +7709,7 @@ const MESSAGE_ROWS_ = [
   ["setting.formCommand.recreate","Recreate"],
   ["setting.formCommand.skipReady","Skip (ready)"],
   ["setting.formCommand.readyFormsStayUnchangedIncomplete","Ready forms stay unchanged. Incomplete forms resume with saved settings."],
-  ["setting.formCommand.nameTrackingAnd","Name, tracking and "],
+  ["setting.formCommand.nameTrackingAnd","{name}, Turret records and "],
   ["setting.formCommand.columnsAreCreatedAutomatically"," columns are created automatically."],
   ["setting.formCommand.checkGradeAndCommentColumns","Check grade and comment columns in Set up columns."],
   ["setting.formCommand.preparesUnpublishedFormsAndResponse","Prepares unpublished forms and response tabs. Posting materials is a separate action."],
@@ -7632,7 +7733,7 @@ const MESSAGE_ROWS_ = [
   ["setting.checking","Checking saved settings"],
   ["setting.switchLanguage","Switch to Japanese"],
   ["setting.about","About Turret and license"],
-  ["setting.reuseIntro","Enter a name and choose a sheet language. Create the spreadsheet first, then select your settings JSON file."],
+  ["setting.reuseIntro","Enter a name, create the spreadsheet, then select your settings JSON file."],
   ["setting.license","MIT License"],
   ["setting.footer","Classroom automation"],
   ["setting.weekdays","Sun Mon Tue Wed Thu Fri Sat"],
@@ -7841,7 +7942,7 @@ const MESSAGE_ROWS_ = [
   ["setting.staleRows","The selected data changed. Refresh and check the count and content."],
   ["setting.classesUpdated","Classes updated. Enter 1 in the sync column for each class to include."],
   ["setting.classesSorted","Classes sorted."],
-  ["setting.studentsSorted","Students sorted. Enter 1 in the exclusion column to keep students excluded after refresh."],
+  ["setting.studentsSorted","Students sorted. Enter 1 under Exclude (1) to keep students excluded after a refresh."],
   ["setting.prepared","Preparation complete. Check the Feedback posts sheet and errors. No feedback was posted."],
   ["setting.dataCleared","Cleared the data rows in “{name}”."],
   ["setting.mappingUpdated","Mappings updated: {count}. Existing assignments and notes are kept."],
@@ -7947,7 +8048,7 @@ const MESSAGE_ROWS_ = [
   ["common.recovery.BOOK_COPY","Before copying again, check the copy in Drive. Verify its ID, roster, new responses and remaining tabs. Leave the original unchanged."],
   ["common.recovery.BOOK_CREATE","Creation unverified. Check Drive for the spreadsheet before creating another."],
   ["common.recovery.BOOK_NAME","Invalid spreadsheet name. Use 1–100 characters."],
-  ["common.recovery.BOOK_SEPARATE","A separate deployment is needed. Put the five files in another Apps Script project and reuse the settings JSON."],
+  ["common.recovery.BOOK_SEPARATE","Use a separate Apps Script project. Add the five English files and, if needed, one language pack. Import your settings JSON there."],
   ["common.recovery.CLEAR_CHECK","Turret couldn’t confirm what was cleared. Check the sheet before trying to clear it again."],
   ["common.recovery.CLASS_FETCH","The list hasn’t been loaded. Select Get or refresh under Settings → Classes and students."],
   ["common.recovery.CLASS_HEADERS","Class list structure changed. Check the original headers."],
@@ -8060,7 +8161,7 @@ const MESSAGE_ROWS_ = [
   ["common.recovery.RETURN_REPAIR","Turret couldn’t confirm the correction. Do not resend. Check the post, original response and corresponding row in Feedback posts. Correct only the record."],
   ["common.recovery.RETURN_RESELECT","The selected feedback is missing or has changed. In Manage, select Refresh status. Check the record and the post before selecting again."],
   ["common.recovery.ROSTER_DUP","A student is listed more than once in the same class. Keep one row, even if the student numbers match."],
-  ["common.recovery.ROSTER_EXCLUDE","Invalid roster exclusion. Leave it blank or enter 1."],
+  ["common.recovery.ROSTER_EXCLUDE","In Students, leave Exclude (1) blank or enter 1."],
   ["common.recovery.ROSTER_FETCH","No roster found. Check the selected classes, then select Get or refresh students."],
   ["common.recovery.ROSTER_HEADERS","Roster columns do not match. Back up the data and check for missing or duplicate headers."],
   ["common.recovery.ROSTER_KEY","Recipient unknown. Fill in missing emails and course IDs in the roster."],
@@ -8090,7 +8191,7 @@ const MESSAGE_ROWS_ = [
   ["common.recovery.SCORE_POINTS","Invalid score. Enter a valid number or choose an allowed score for this slot."],
   ["common.recovery.SCORE_PROTECTED","Identity and posting status columns are protected. Choose a different grading column."],
   ["common.recovery.SCORE_RESTORE","Turret couldn’t read the saved grading settings. Keep a copy of your drafts. Under Export or import grading settings, choose Restore pre-import settings or import a valid grading settings JSON file."],
-  ["setting.fields.prepareFirst","Go to Prepare sheets first. Choose the sheet language and select Set up sheets."],
+  ["setting.fields.prepareFirst","Go to Prepare sheets and select Set up sheets."],
   ["setting.postMaterial","Post material"],
   ["common.recovery.SCORE_SAVE","Turret couldn’t confirm that your grading settings were saved. Keep a copy of your drafts. Reopen the page and check the settings before saving again."],
   ["common.recovery.SCORE_START","Enter a whole number of 1 or more for the header row and start row."],
@@ -8142,7 +8243,7 @@ const MESSAGE_ROWS_ = [
   ["setting.runTicket","Turret couldn’t schedule the next attempt."],
   ["setting.runChanged","Posting stopped because a pending response, posting status or message changed. Check the remaining rows in Feedback posts."],
   ["setting.savedReload","Automation settings saved, but the screen couldn’t be refreshed. Select Refresh status to check whether automation is running."],
-  ["common.recovery.INIT_CHECK","Setup is unconfirmed. Keep the existing tabs and check their headers, saved settings and spreadsheet language."],
+  ["common.recovery.INIT_CHECK","Setup is unconfirmed. Keep the existing tabs and check their English names and headers, saved settings and content language."],
   ["common.recovery.PREPARE_CHECK","Preparation is unconfirmed. Compare the original responses with Feedback posts before posting."],
   ["common.recovery.RETURN_CHECK","Posting is unconfirmed. Do not resend. Check Classroom posts, recipients and posting records."],
   ["common.recovery.ROSTER_CHECK","Roster update unconfirmed. Check the selected classes and roster before posting."],

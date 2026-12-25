@@ -24,8 +24,8 @@ test('new console entrypoints retain explicit destructive confirmation',()=>{
  const {c}=adminEnvironment();
  const copy=JSON.parse(c.appMessagesJson_('setting').match(/>(.*)<\/script>/)[1]);
  assert.match(html,/data-copy="setting\.separateProject"/);
- assert.match(copy.ja['setting.separateProject'],/別GASへ5ファイル/);
- assert.match(copy.en['setting.separateProject'],/five files to another project/);
+ assert.match(copy.ja['setting.separateProject'],/5ファイル.*6ファイル/);
+ assert.match(copy.en['setting.separateProject'],/five files.*six files/);
 });
 function model() {
   const context = vm.createContext({ console, structuredClone });
@@ -232,6 +232,34 @@ for(const action of ['create-operation','reuse-operation'])test(action+' でシ�
  assert.deepEqual(structuredClone(vm.runInContext('calls',c)),[{method:'createWebOperation',args:[name]}]);
  assert.match(vm.runInContext('summary',c),/架空の授業/);
  assert.equal(vm.runInContext('state.panel',c),action==='reuse-operation'?'settings':'setup');
+});
+
+test('準備後の共有言語は表示設定とは別に確認し、キャンセル時は更新しない',async()=>{
+ const p=client('ja-JP'),c=interactiveModel();
+ c.turretDisplay=p.context.turretDisplay;
+ c.document={getElementById:id=>id==='contentLanguage'?{value:'en'}:null};
+ vm.runInContext("Object.assign(state.data,{spreadsheetId:'book',spreadsheetName:'運用A',contentLanguage:'ja'});refresh=async()=>{}",c);
+ const html=c.renderMaintenance();
+ assert.match(html,/説明・配付言語/);
+ assert.match(html,/シートの説明を更新/);
+ assert.match(html,/value="ja" selected/);
+ await vm.runInContext("let summary;confirmAction=async(t,s)=>{summary=s;return false;};runAction('sheetNotes')",c);
+ assert.equal(vm.runInContext('calls.length',c),0);
+ for(const term of ['運用A','日本語','English','独自','フォーム','返却'])assert.ok(vm.runInContext('summary',c).includes(term),term);
+ await vm.runInContext("confirmAction=async()=>true;runAction('sheetNotes')",c);
+ assert.deepEqual(structuredClone(vm.runInContext('calls',c)),[{method:'runAdminAction',args:['sheetNotes',
+   {confirmed:true,spreadsheetId:'book',previousLanguage:'ja',language:'en'},'r1']}]);
+});
+
+test('英語本体だけなら選択肢を隠し、保存済み言語のパックがなければ明示切替を案内する',()=>{
+ const c=interactiveModel();
+ c.turretDisplay=client('ja-JP','Setting',null,{withJa:false}).context.turretDisplay;
+ vm.runInContext("state.data.contentLanguage='ja'",c);
+ const html=c.renderMaintenance();
+ assert.doesNotMatch(html,/id="contentLanguage"|[ぁ-ん一-龯]/);
+ assert.match(html,/pack/);
+ assert.match(html,/English/);
+ assert.match(html,/Update sheet notes/);
 });
 
 test('初期化はブックIDと版を確認し、RPCと成績プレビューには現在の表示言語を渡す',async()=>{

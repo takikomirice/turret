@@ -1,6 +1,6 @@
 # Turret 日英の文言台帳
 
-原稿一致 18/18場面・用語 22/22、辞書 2310キー・2331対訳、出典照合済み 883件・974箇所、未翻訳候補 0件、辞書の未監査 0件
+原稿一致 18/18場面・用語 22/22、辞書 2332キー・2353対訳、出典照合済み 880件・971箇所、未翻訳候補 0件、辞書の未監査 35件
 
 ## 読み方
 
@@ -864,7 +864,29 @@
 |setting.export.studentsNumber|Code.gs 92caef26994df3f2|setting.export.studentsNumber|生徒一覧：出席番号|—|生徒一覧：出席番号|Students • Number|43462b8|承認|承認|採用|
 |setting.export.missingField|Code.gs 38689bc0b65c9f44|setting.export.missingField|見つからない項目：|—|見つからない項目：|Missing field • |43462b8|承認|承認|採用|
 |sheet.logNeeded|Code.gs ef62bef25d9951be|sheet.logNeeded|投稿結果の確認に必要なエラー履歴が残っています。管理画面で送信記録を確認してからクリアしてください。|—|投稿結果の確認に必要なエラー履歴が残っています。管理画面で送信記録を確認してからクリアしてください。|Some errors are the only record of a posting attempt. Resolve those posts in Manage before clearing the log.|88bf523|承認|承認|採用|
-|sheet.ready|Code.gs b1ef1ddc58e4e64a|sheet.ready|必要なシートを準備しました（クラス一覧・生徒一覧・採点テンプレ・対応表・送信シート・エラー・システム管理）。|—|必要なシートを準備しました（クラス一覧・生徒一覧・採点テンプレ・対応表・送信シート・エラー・システム管理）。|The Turret sheets are ready.|43462b8|承認|承認|採用|
+|sheet.ready|Code.gs ae5fe29a2366d09e|sheet.ready|必要なシートを準備しました（Classes、Students、Response mapping、Grading templates、Feedback posts、Errors、System records）。|—|必要なシートを準備しました（Classes、Students、Response mapping、Grading templates、Feedback posts、Errors、System records）。|The Turret sheets are ready (Classes, Students, Response mapping, Grading templates, Feedback posts, Errors and System records).|—|未|未|未監査|
+|sheet.classesNote|Code.gs 349f597ef60c43c4|sheet.classesNote|Classroom のクラス一覧です。「Sync (1)」で名簿を同期するクラスを選びます。|—|Classroom のクラス一覧です。「Sync (1)」で名簿を同期するクラスを選びます。|Classes lists your Classroom courses. Choose which ones to sync in Sync (1).|—|未|未|未監査|
+|sheet.courseNote|Code.gs 10761fa8fad1f946|sheet.courseNote|Classroom がクラスを識別するための ID です。変更しないでください。|—|Classroom がクラスを識別するための ID です。変更しないでください。|Classroom uses this ID to identify the course. Do not edit it.|—|未|未|未監査|
+|sheet.syncNote|Code.gs 49394b7d0cd59552|sheet.syncNote|同期するクラスの行に 1 を入力します。|—|同期するクラスの行に 1 を入力します。|Enter 1 for each class you want to sync.|—|未|未|未監査|
+|sheet.studentsNote|Code.gs d79b926ae4cc2b27|sheet.studentsNote|生徒と所属クラスを照合する名簿です。同期対象を変えたら生徒を再取得してください。No は再取得時に振り直されます。|—|生徒と所属クラスを照合する名簿です。同期対象を変えたら生徒を再取得してください。No は再取得時に振り直されます。|This roster links students to their classes. Refresh it after changing the classes to sync. No is reassigned on refresh.|—|未|未|未監査|
+|sheet.numberNote|Code.gs 13cbb2378ff3b31f|sheet.numberNote|出席番号（例 12）を入力できます。不明なら空欄のままにします。|—|出席番号（例 12）を入力できます。不明なら空欄のままにします。|Optional student number, such as 12. Leave it blank if unknown.|—|未|未|未監査|
+|sheet.excludeNote|Code.gs 14ce5197eecde05d|sheet.excludeNote|1 を入力すると送信・名前補完・成績出力から除外します。再取得後も除外は残ります。対象に戻すには空欄にします。|—|1 を入力すると送信・名前補完・成績出力から除外します。再取得後も除外は残ります。対象に戻すには空欄にします。|Enter 1 to exclude a student from posting, name lookup and grade exports. The exclusion survives roster refreshes. Leave blank to include the student.|—|未|未|未監査|
+|sheet.mappingNote|Code.gs b4bb821b415ece2d|sheet.mappingNote|回答タブとクラスを対応付けます。Source spreadsheet ID と Source sheet の組み合わせでタブを識別します。同じ組み合わせは1行にまとめてください。|—|回答タブとクラスを対応付けます。Source spreadsheet ID と Source sheet の組み合わせでタブを識別します。同じ組み合わせは1行にまとめてください。|Match each response tab to its class. Source spreadsheet ID and Source sheet together identify a tab. Keep only one row for each pair.|—|未|未|未監査|
+|sheet.assignmentNote|Code.gs 549ce02230f11c8b|sheet.assignmentNote|このタブの回答を返却するクラスを選択します。同名のクラスは ID で確認してください。|—|このタブの回答を返却するクラスを選択します。同名のクラスは ID で確認してください。|Select the class that should receive feedback for this tab. If names repeat, check the course ID.|—|未|未|未監査|
+|sheet.mappedCourseNote|Code.gs 4ee578aa0052ffdc|sheet.mappedCourseNote|Class name の選択に応じて ID が入ります。クラスは Class name で変更し、この列の数式は上書きしないでください。|—|Class name の選択に応じて ID が入ります。クラスは Class name で変更し、この列の数式は上書きしないでください。|The formula fills in the course ID. Change Class name to select a different class. Do not overwrite the formula.|—|未|未|未監査|
+|sheet.memoNote|Code.gs d93dc8cf945abcde|sheet.memoNote|学期など、教員用のメモを任意で入力できます。返却先の判定には使いません。|—|学期など、教員用のメモを任意で入力できます。返却先の判定には使いません。|Optional notes for teachers, such as the term. These notes do not determine the recipient.|—|未|未|未監査|
+|sheet.postsNote|Code.gs 785137d61149e839|sheet.postsNote|個別返却の宛先と本文を投稿前に確認するシートです。元の回答を示す情報は変更しないでください。|—|個別返却の宛先と本文を投稿前に確認するシートです。元の回答を示す情報は変更しないでください。|Review each recipient and message here before posting individual feedback. Keep the source information intact.|—|未|未|未監査|
+|sheet.statusNote|Code.gs 14c1a3e034f65ec8|sheet.statusNote|Posting status は手動で変更しないでください。Posting unconfirmed の場合は再送前に Classroom の投稿と Turret の送信記録を照合してください。|—|Posting status は手動で変更しないでください。Posting unconfirmed の場合は再送前に Classroom の投稿と Turret の送信記録を照合してください。|Do not edit Posting status by hand. For Posting unconfirmed, check Classroom and review the posting record in Turret before retrying.|—|未|未|未監査|
+|sheet.errorsNote|Code.gs fd3ca52d0d860403|sheet.errorsNote|エラーの履歴です。Error message を読み、Sheet name と Row number で該当行を確認してください。履歴を消しても原因は解消されません。|—|エラーの履歴です。Error message を読み、Sheet name と Row number で該当行を確認してください。履歴を消しても原因は解消されません。|Error history. Check Error message, then use Sheet name and Row number to locate the affected row. Clearing this log does not fix the error.|—|未|未|未監査|
+|sheet.systemNote|Code.gs 38f1fa660b8fe089|sheet.systemNote|フォーム・採点・投稿に使う Turret の内部記録です。編集しないでください。行やシートも削除しないでください。|—|フォーム・採点・投稿に使う Turret の内部記録です。編集しないでください。行やシートも削除しないでください。|Internal Turret records for forms, grading and posts. Do not edit or delete these records.|—|未|未|未監査|
+|sheet.gradesNote|Code.gs e927327da177ed30|sheet.gradesNote|旧版の評価データから返却を準備するシートです。再処理の前に元の回答と Feedback posts を照合してください。|—|旧版の評価データから返却を準備するシートです。再処理の前に元の回答と Feedback posts を照合してください。|Legacy grade data used to prepare feedback. Check the source response and Feedback posts before processing a row again.|—|未|未|未監査|
+|sheet.processingNote|Code.gs 03e73e2a03ee0108|sheet.processingNote|準備に失敗した場合は Errors を確認してください。状態を変える前に、既存の送信行と投稿の有無を確認します。|—|準備に失敗した場合は Errors を確認してください。状態を変える前に、既存の送信行と投稿の有無を確認します。|Check Errors for preparation failures. Check for an existing post before changing this status.|—|未|未|未監査|
+|setting.contentLanguage|Code.gs cdcc56636f39d792|setting.contentLanguage|説明・配付言語|—|説明・配付言語|Language for sheet notes and distribution|—|未|未|未監査|
+|setting.updateNotes|Code.gs febd9c7ac8c16259|setting.updateNotes|シートの説明を更新|—|シートの説明を更新|Update sheet notes|—|未|未|未監査|
+|setting.contentImpact|Code.gs fd6623e33ef13c5d|setting.contentImpact|このブックを使う全員に反映されます。見出しの標準説明を更新し、新規フォームと今後準備する返却の定型文に使います。独自メモ、既存フォーム、準備済みの返却文は変更しません。|—|このブックを使う全員に反映されます。見出しの標準説明を更新し、新規フォームと今後準備する返却の定型文に使います。独自メモ、既存フォーム、準備済みの返却文は変更しません。|This setting is shared by everyone using this spreadsheet. It updates standard header notes and sets the language for new forms and new feedback. Custom notes, existing forms and prepared feedback stay unchanged.|—|未|未|未監査|
+|setting.contentPackMissing|Code.gs 374e2cfcd74b600a|setting.contentPackMissing|{language} の言語パックがありません。新しい返却を準備する前に、パックを戻すか、利用できる言語への変更を確認してください。|language|{language} の言語パックがありません。新しい返却を準備する前に、パックを戻すか、利用できる言語への変更を確認してください。|The language pack for {language} is unavailable. Restore it or confirm a switch to an available language before preparing new feedback.|—|未|未|未監査|
+|common.recovery.CONTENT_PACK|Code.gs 0df52d253142271b|common.recovery.CONTENT_PACK|指定した言語パックがありません。設定を再読み込みし、パックを戻すか、説明・配付言語の変更を確認してください。|—|指定した言語パックがありません。設定を再読み込みし、パックを戻すか、説明・配付言語の変更を確認してください。|This language pack is unavailable. Reload the settings, then restore the pack or confirm a new language for sheet notes and distribution.|—|未|未|未監査|
+|setting.notesResult|Code.gs ffa3a9250c82bf4f|setting.notesResult|シートの説明を更新しました。変更したセルは{updated}件です。独自メモや標準文と確認できないメモを{preserved}件残しました。|preserved, updated|シートの説明を更新しました。変更したセルは{updated}件です。独自メモや標準文と確認できないメモを{preserved}件残しました。|Sheet notes updated. Cells changed: {updated}. Custom or unrecognized notes kept: {preserved}.|—|未|未|未監査|
 |setting.sheetLanguageLabel|Code.gs e3373d8ff89d98ba|setting.sheetLanguageLabel|シートの言語|—|シートの言語|Sheet language|88bf523|承認|承認|採用|
 |setting.prepareSheets|Code.gs cb93d8d7e74a8baf|setting.prepareSheets|必要なシートを準備|—|必要なシートを準備|Set up sheets|88bf523|承認|承認|採用|
 |setting.createBook|Code.gs 8c84c75efa88db05|setting.createBook|スプレッドシートを作成|—|スプレッドシートを作成|Create spreadsheet|43462b8|承認|承認|採用|
@@ -872,7 +894,7 @@
 |setting.operationExample|Code.gs 1b7541359abaa741|setting.operationExample|例：化学・1学期中間|—|例：化学・1学期中間|Example: Chemistry midterm|88bf523|承認|承認|採用|
 |setting.createIntro|Code.gs 8e15a63b925e540c|setting.createIntro|この管理画面用のスプレッドシートを作成します。|—|この管理画面用のスプレッドシートを作成します。|Create a spreadsheet for this Turret setup.|88bf523|承認|承認|採用|
 |setting.existingBook|Code.gs de90e8ebb8bf025d|setting.existingBook|既存のturretスプシがある場合は、そのメニューの「管理画面を開く」を先に実行してください。|—|既存のturretスプシがある場合は、そのメニューの「管理画面を開く」を先に実行してください。|If you already use Turret, open that spreadsheet and select Turret → Open settings first.|88bf523|承認|承認|採用|
-|setting.separateProject|Code.gs dc1f90929df8b020|setting.separateProject|独立GASから新規作成する場合は1プロジェクト1運用です。次期間は別GASへ5ファイルを配置し、設定JSONを再利用します。|—|独立GASから新規作成する場合は1プロジェクト1運用です。次期間は別GASへ5ファイルを配置し、設定JSONを再利用します。|Each standalone Apps Script project manages one spreadsheet. For the next term, add the five files to another project and import your settings JSON.|88bf523|承認|承認|採用|
+|setting.separateProject|Code.gs d07c4ab13eefcdd9|setting.separateProject|独立GASでは1プロジェクトにつき1つのブックを運用します。次の期間は別のGASに英語版の5ファイル（言語パックを含める場合は6ファイル）を配置し、設定JSONを再利用します。|—|独立GASでは1プロジェクトにつき1つのブックを運用します。次の期間は別のGASに英語版の5ファイル（言語パックを含める場合は6ファイル）を配置し、設定JSONを再利用します。|Each standalone Apps Script project manages one spreadsheet. For the next term, set up another project with five files for English or six files with a language pack. Import your settings JSON there.|—|未|未|未監査|
 |sheet.menu.title|Code.gs 19079dddc11ee98f|sheet.menu.title|操作画面|—|操作画面|Turret|43462b8|承認|承認|採用|
 |sheet.menu.settings|Code.gs 08b66ddfc936fb1d|sheet.menu.settings|管理画面を開く|—|管理画面を開く|Open settings|43462b8|承認|承認|採用|
 |sheet.menu.scoring|Code.gs 07e7a7fb0a6fa681|sheet.menu.scoring|採点画面を開く|—|採点画面を開く|Open grading|43462b8|承認|承認|採用|
@@ -930,7 +952,7 @@
 |sheet.conflict|Code.gs 82821b91cf0c09be|sheet.conflict|候補：{names}。シートの言語または構成を確認してください。変更せずに停止しました。|names|候補：{names}。シートの言語または構成を確認してください。変更せずに停止しました。|Check the sheet language and headers for {names}. No changes were made.|43462b8|承認|承認|採用|
 |sheet.languageSave|Code.gs 7940054ec741e3a3|sheet.languageSave|シート言語の保存を確認できません。ブックの設定を確認してください。|—|シート言語の保存を確認できません。ブックの設定を確認してください。|Couldn’t confirm the sheet language was saved. Check the spreadsheet settings.|43462b8|承認|承認|採用|
 |sheet.recoverConfig|Code.gs 7577f11bb2978b22|sheet.recoverConfig|内部設定を復旧してからシートを準備してください。|—|内部設定を復旧してからシートを準備してください。|Restore the saved settings before setting up the sheets.|43462b8|承認|承認|採用|
-|setting.unknownBook|Code.gs b1585f5d07f81edc|setting.unknownBook|Turret の管理タブが見つかりません。元の回答はそのまま残してください。新しく始める場合は空のブックでシートの言語を選んでください。元の回答は自動では接続されません。|—|Turret の管理タブが見つかりません。元の回答はそのまま残してください。新しく始める場合は空のブックでシートの言語を選んでください。元の回答は自動では接続されません。|No Turret sheets were found. Leave the original responses in place. For a new setup, choose the sheet language in a blank spreadsheet. Turret won’t automatically connect to your existing responses.|43462b8|承認|承認|採用|
+|setting.unknownBook|Code.gs 0d7db87a98dee7a1|setting.unknownBook|Turret の管理タブが見つかりません。元の回答はそのまま残してください。新しく始める場合は空のブックでシートを準備してください。元の回答は自動では接続されません。|—|Turret の管理タブが見つかりません。元の回答はそのまま残してください。新しく始める場合は空のブックでシートを準備してください。元の回答は自動では接続されません。|No Turret sheets were found. Leave the original responses in place. To start fresh, set up the sheets in a blank spreadsheet. Turret won’t automatically connect to your existing responses.|—|未|未|未監査|
 |sheet.bindingConflict|Code.gs e0da733041935667|sheet.bindingConflict|列が見つからないか重複しています。列の設定と見出しを確認してください。候補：{names}|names|列が見つからないか重複しています。列の設定と見出しを確認してください。候補：{names}|A column is missing or ambiguous. Check the column settings and headers for {names}.|43462b8|承認|承認|採用|
 |sheet.dateQuestion|Code.gs 24bf7ec246071c0f|sheet.dateQuestion|授業の日付を入力してください|—|授業の日付を入力してください|Enter the class date|43462b8|承認|承認|採用|
 |setting.fixedColumns|Code.gs 46072e79d798ab42|setting.fixedColumns|システム専用列：{management} / {status}（自動作成・列名変更不可）　本文の保存列：{body}（固定）|body, management, status|システム専用列：{management} / {status}（自動作成・列名変更不可）　本文の保存列：{body}（固定）|Turret creates and manages {management} / {status}. The message column is {body}. These column names are fixed.|43462b8|承認|承認|採用|
@@ -1098,11 +1120,11 @@
 |setting.step.classesAreSortedByThe|Code.gs 21dc511a31bf14de|setting.step.classesAreSortedByThe|取得時にクラス名の数字順で整列します。|—|取得時にクラス名の数字順で整列します。|Classes are sorted by the numbers in their names.|43462b8|承認|承認|採用|
 |setting.step.getOrRefresh|Code.gs 89fd2ac606f6e16d|setting.step.getOrRefresh|取得・更新|—|取得・更新|Get or refresh|43462b8|承認|承認|採用|
 |setting.step.selectClasses|Code.gs b672771103dbec70|setting.step.selectClasses|2　対象クラスを選択|—|2　対象クラスを選択|2  Select classes|43462b8|承認|承認|採用|
-|setting.step.enterInTheSyncColumn|Code.gs e222383abe6e8b47|setting.step.enterInTheSyncColumn|シートの「同期対象(1)」または「Sync (1)」に 1 を入力|—|シートの「同期対象(1)」または「Sync (1)」に 1 を入力|Enter 1 in the sync column for each class.|43462b8|承認|承認|採用|
+|setting.step.enterInTheSyncColumn|Code.gs 13de77a622758d1d|setting.step.enterInTheSyncColumn|Classes の「Sync (1)」に、同期するクラスごとに 1 を入力します。|—|Classes の「Sync (1)」に、同期するクラスごとに 1 を入力します。|In Classes, enter 1 under Sync (1) for each class to sync.|—|未|未|未監査|
 |setting.step.openClasses|Code.gs d3512911315cc7bc|setting.step.openClasses|クラス一覧を開く|—|クラス一覧を開く|Open classes|43462b8|承認|承認|採用|
 |setting.step.getStudentsForSelectedClasses|Code.gs e259086d59c11c80|setting.step.getStudentsForSelectedClasses|3　選んだクラスの生徒を取得|—|3　選んだクラスの生徒を取得|3  Get students for selected classes|43462b8|承認|承認|採用|
 |setting.step.getOrRefreshStudents|Code.gs 979dd4a9926a335d|setting.step.getOrRefreshStudents|生徒を取得・更新|—|生徒を取得・更新|Get or refresh students|43462b8|承認|承認|採用|
-|setting.step.studentsAreSortedByClass|Code.gs f7494486ac6cb2b4|setting.step.studentsAreSortedByClass|生徒はクラス別・出席番号順（空欄は名前順）で整列します。転退学者は生徒一覧の「除外(1)」に 1 を入力してください。再取得後も除外を保持し、送信・名前補完・成績出力の対象から外します。行を削除しただけの場合は、Classroomに登録が残っていると再取得で戻ります。|—|生徒はクラス別・出席番号順（空欄は名前順）で整列します。転退学者は生徒一覧の「除外(1)」に 1 を入力してください。再取得後も除外を保持し、送信・名前補完・成績出力の対象から外します。行を削除しただけの場合は、Classroomに登録が残っていると再取得で戻ります。|Students are sorted by class and student number, then by name for missing numbers. Enter 1 in the exclusion column for students who have left. They stay excluded from posting, name lookup and grade exports even after a refresh. If you delete a row, the student will reappear if still enrolled in Classroom.|43462b8|承認|承認|採用|
+|setting.step.studentsAreSortedByClass|Code.gs 10d60dfbd658401e|setting.step.studentsAreSortedByClass|生徒はクラス別・出席番号順（空欄は名前順）で整列します。転退学者は Students の「Exclude (1)」に 1 を入力してください。再取得後も除外を保持し、送信・名前補完・成績出力の対象から外します。行を削除しただけの場合は、Classroomに登録が残っていると再取得で戻ります。|—|生徒はクラス別・出席番号順（空欄は名前順）で整列します。転退学者は Students の「Exclude (1)」に 1 を入力してください。再取得後も除外を保持し、送信・名前補完・成績出力の対象から外します。行を削除しただけの場合は、Classroomに登録が残っていると再取得で戻ります。|Students are sorted by class and student number, then by name for missing numbers. In Students, enter 1 under Exclude (1) for students who have left. They stay excluded from posting, name lookup and grade exports even after a refresh. If you delete a row, the student will reappear if still enrolled in Classroom.|—|未|未|未監査|
 |setting.step.checkStudents|Code.gs a8361606f094cb81|setting.step.checkStudents|生徒一覧を確認|—|生徒一覧を確認|Check students|43462b8|承認|承認|採用|
 |setting.step.refreshSelection|Code.gs f2dec3bcefd00c82|setting.step.refreshSelection|選択状態を更新|—|選択状態を更新|Refresh selection|43462b8|承認|承認|採用|
 |setting.step.sortRowsOnTheSheets|Code.gs ae3ff4f2459a2b98|setting.step.sortRowsOnTheSheets|並べ替えは各シート上で行ってください。手編集後は「選択状態を更新」で管理画面へ反映します。生徒の再取得時はNoを連番で振り直します。|—|並べ替えは各シート上で行ってください。手編集後は「選択状態を更新」で管理画面へ反映します。生徒の再取得時はNoを連番で振り直します。|Sort rows on the sheets. After editing, choose Refresh selection. Importing students renumbers the rows.|43462b8|承認|承認|採用|
@@ -1810,7 +1832,7 @@
 |setting.formCommand.recreate|Code.gs e18363e22927d066|setting.formCommand.recreate|再作成|—|再作成|Recreate|43462b8|承認|承認|採用|
 |setting.formCommand.skipReady|Code.gs 2ed5eda08a2e6731|setting.formCommand.skipReady|スキップ（準備済み）|—|スキップ（準備済み）|Skip (ready)|43462b8|承認|承認|採用|
 |setting.formCommand.readyFormsStayUnchangedIncomplete|Code.gs e555683abf864703|setting.formCommand.readyFormsStayUnchangedIncomplete|準備済みのフォームは変更しません。途中のフォームは保存済みの設定で再開します。|—|準備済みのフォームは変更しません。途中のフォームは保存済みの設定で再開します。|Ready forms stay unchanged. Incomplete forms resume with saved settings.|43462b8|承認|承認|採用|
-|setting.formCommand.nameTrackingAnd|Code.gs 710ec8b1d18b8933|setting.formCommand.nameTrackingAnd|名前・管理・|—|名前・管理・|Name, tracking and |43462b8|承認|承認|採用|
+|setting.formCommand.nameTrackingAnd|Code.gs f88ae093a3c07afa|setting.formCommand.nameTrackingAnd|{name}・Turret records・|name|{name}・Turret records・|{name}, Turret records and |—|未|未|未監査|
 |setting.formCommand.columnsAreCreatedAutomatically|Code.gs 8dd359232e8ce92c|setting.formCommand.columnsAreCreatedAutomatically|は自動作成します。|—|は自動作成します。| columns are created automatically.|43462b8|承認|承認|採用|
 |setting.formCommand.checkGradeAndCommentColumns|Code.gs a6d9b70f2cfeb274|setting.formCommand.checkGradeAndCommentColumns|評価・コメント列は「列の設定」で確認できます。|—|評価・コメント列は「列の設定」で確認できます。|Check grade and comment columns in Set up columns.|43462b8|承認|承認|採用|
 |setting.formCommand.preparesUnpublishedFormsAndResponse|Code.gs 000542e217f456fc|setting.formCommand.preparesUnpublishedFormsAndResponse|非公開のフォームと回答タブを準備します。資料投稿は別操作です。|—|非公開のフォームと回答タブを準備します。資料投稿は別操作です。|Prepares unpublished forms and response tabs. Posting materials is a separate action.|43462b8|承認|承認|採用|
@@ -1834,7 +1856,7 @@
 |setting.checking|Code.gs 1e9df9e68489c47b|setting.checking|保存済みの設定を確認しています|—|保存済みの設定を確認しています|Checking saved settings|88bf523|承認|承認|採用|
 |setting.switchLanguage|Code.gs f03c5bcd43c01a51|setting.switchLanguage|Switch to English|—|Switch to English|Switch to Japanese|88bf523|承認|承認|採用|
 |setting.about|Code.gs a8bddf6225e71f78|setting.about|Turret について・ライセンス|—|Turret について・ライセンス|About Turret and license|88bf523|承認|承認|採用|
-|setting.reuseIntro|Code.gs 89cf79f0cc9e6bc4|setting.reuseIntro|運用名と言語を指定して新しいファイルを作成した後、設定JSONを選択します。|—|運用名と言語を指定して新しいファイルを作成した後、設定JSONを選択します。|Enter a name and choose a sheet language. Create the spreadsheet first, then select your settings JSON file.|88bf523|承認|承認|採用|
+|setting.reuseIntro|Code.gs 9d8824f36a3b8e2a|setting.reuseIntro|運用名を入力して新しいスプレッドシートを作成した後、設定JSONを選択します。|—|運用名を入力して新しいスプレッドシートを作成した後、設定JSONを選択します。|Enter a name, create the spreadsheet, then select your settings JSON file.|—|未|未|未監査|
 |setting.license|Code.gs edf267c34103d0d1|setting.license|MIT License|—|MIT License|MIT License|88bf523|承認|承認|採用|
 |setting.footer|Code.gs dd2e91e00d473594|setting.footer|Classroom 自動送信|—|Classroom 自動送信|Classroom automation|88bf523|承認|承認|採用|
 |setting.weekdays|Code.gs 9f70aa6763169c69|setting.weekdays|日 月 火 水 木 金 土|—|日 月 火 水 木 金 土|Sun Mon Tue Wed Thu Fri Sat|43462b8|承認|承認|採用|
@@ -2043,7 +2065,7 @@
 |setting.staleRows|Code.gs f4eb33a893eae591|setting.staleRows|確認対象のデータが変更されました。再読込して件数と内容を確認してください。|—|確認対象のデータが変更されました。再読込して件数と内容を確認してください。|The selected data changed. Refresh and check the count and content.|43462b8|承認|承認|採用|
 |setting.classesUpdated|Code.gs 0b96bdb6df41d988|setting.classesUpdated|クラス一覧を更新しました。シートで同期対象に1を入力してください。|—|クラス一覧を更新しました。シートで同期対象に1を入力してください。|Classes updated. Enter 1 in the sync column for each class to include.|43462b8|承認|承認|採用|
 |setting.classesSorted|Code.gs cfc4cbf95715256f|setting.classesSorted|クラス一覧を整列しました。|—|クラス一覧を整列しました。|Classes sorted.|43462b8|承認|承認|採用|
-|setting.studentsSorted|Code.gs 08d54e508c99bca9|setting.studentsSorted|生徒一覧を整列しました。転退学者は除外(1)に1を入力すると再取得後も除外します。|—|生徒一覧を整列しました。転退学者は除外(1)に1を入力すると再取得後も除外します。|Students sorted. Enter 1 in the exclusion column to keep students excluded after refresh.|43462b8|承認|承認|採用|
+|setting.studentsSorted|Code.gs c3a154ebd3af8935|setting.studentsSorted|Students を並べ替えました。転退学者は「Exclude (1)」に 1 を入力すると再取得後も除外します。|—|Students を並べ替えました。転退学者は「Exclude (1)」に 1 を入力すると再取得後も除外します。|Students sorted. Enter 1 under Exclude (1) to keep students excluded after a refresh.|—|未|未|未監査|
 |setting.prepared|Code.gs e4c6d86e54759266|setting.prepared|送信データの準備が終了しました。まだ投稿していません。送信シートとエラーを確認してください。|—|送信データの準備が終了しました。まだ投稿していません。送信シートとエラーを確認してください。|Preparation complete. Check the Feedback posts sheet and errors. No feedback was posted.|88bf523|承認|承認|採用|
 |setting.dataCleared|Code.gs 25abff191d91931c|setting.dataCleared|「{name}」のデータ行をクリアしました。|name|「{name}」のデータ行をクリアしました。|Cleared the data rows in “{name}”.|43462b8|承認|承認|採用|
 |setting.mappingUpdated|Code.gs 432e9821385d1fd4|setting.mappingUpdated|対応表を更新しました（{count}件）。既存の割り当てとメモは保持しています。|count|対応表を更新しました（{count}件）。既存の割り当てとメモは保持しています。|Mappings updated: {count}. Existing assignments and notes are kept.|43462b8|承認|承認|採用|
@@ -2153,13 +2175,13 @@
 |common.recovery.BOOK_COPY|Code.gs 0f7e385807290f75|common.recovery.BOOK_COPY|複製先を確認できません。元のブックを変更せず、再実行する前にDriveで複製先のID、名簿、新回答と残ったタブを確認してください。|—|複製先を確認できません。元のブックを変更せず、再実行する前にDriveで複製先のID、名簿、新回答と残ったタブを確認してください。|Before copying again, check the copy in Drive. Verify its ID, roster, new responses and remaining tabs. Leave the original unchanged.|5d3c034|承認|承認|採用|
 |common.recovery.BOOK_CREATE|Code.gs bf3bea2582f281ee|common.recovery.BOOK_CREATE|作成結果が不明です。重複作成せずDriveで運用ブックを探してください。|—|作成結果が不明です。重複作成せずDriveで運用ブックを探してください。|Creation unverified. Check Drive for the spreadsheet before creating another.|5d3c034|承認|承認|採用|
 |common.recovery.BOOK_NAME|Code.gs 016262fd568bf909|common.recovery.BOOK_NAME|運用名が不正です。1〜100文字で入力してください。|—|運用名が不正です。1〜100文字で入力してください。|Invalid spreadsheet name. Use 1–100 characters.|88bf523|承認|承認|採用|
-|common.recovery.BOOK_SEPARATE|Code.gs d399ae3eaf500056|common.recovery.BOOK_SEPARATE|現在の運用とは分けてください。別のApps Scriptに5ファイルを配置し、設定JSONを再利用してください。|—|現在の運用とは分けてください。別のApps Scriptに5ファイルを配置し、設定JSONを再利用してください。|A separate deployment is needed. Put the five files in another Apps Script project and reuse the settings JSON.|5d3c034|承認|承認|採用|
+|common.recovery.BOOK_SEPARATE|Code.gs fab711ab9910059e|common.recovery.BOOK_SEPARATE|別のApps Scriptプロジェクトに英語版の5ファイルと、必要に応じて言語パック1ファイルを配置し、設定JSONを再利用してください。|—|別のApps Scriptプロジェクトに英語版の5ファイルと、必要に応じて言語パック1ファイルを配置し、設定JSONを再利用してください。|Use a separate Apps Script project. Add the five English files and, if needed, one language pack. Import your settings JSON there.|—|未|未|未監査|
 |common.recovery.CLEAR_CHECK|Code.gs 40818b5c8b98e8cd|common.recovery.CLEAR_CHECK|クリアの結果を確認できません。もう一度クリアする前に、対象のシートを確認してください。|—|クリアの結果を確認できません。もう一度クリアする前に、対象のシートを確認してください。|Turret couldn’t confirm what was cleared. Check the sheet before trying to clear it again.|88bf523|承認|承認|採用|
 |common.recovery.CLASS_FETCH|Code.gs e104a692966bef7f|common.recovery.CLASS_FETCH|クラス一覧がありません。「設定 → クラスと生徒」で「取得・更新」を押してください。|—|クラス一覧がありません。「設定 → クラスと生徒」で「取得・更新」を押してください。|The list hasn’t been loaded. Select Get or refresh under Settings → Classes and students.|88bf523|承認|承認|採用|
 |common.recovery.CLASS_HEADERS|Code.gs c3235ff9103b43d3|common.recovery.CLASS_HEADERS|クラス一覧の構成が違います。元の見出しを確認してください。|—|クラス一覧の構成が違います。元の見出しを確認してください。|Class list structure changed. Check the original headers.|5d3c034|承認|承認|採用|
 |common.recovery.CLASS_KEYS|Code.gs 928b86fdc0c59878|common.recovery.CLASS_KEYS|クラスを特定できません。空欄・重複と同名クラスのコースIDを確認してください。|—|クラスを特定できません。空欄・重複と同名クラスのコースIDを確認してください。|Turret can’t identify the class. Check for blanks and duplicates, and use course IDs for classes with the same name.|88bf523|承認|承認|採用|
 |common.recovery.CLASS_RESPONSE|Code.gs cfb1f1c8f4e0d547|common.recovery.CLASS_RESPONSE|クラス取得結果が不正です。既存一覧を残し、Classroomのクラス名とIDを確認してください。|—|クラス取得結果が不正です。既存一覧を残し、Classroomのクラス名とIDを確認してください。|Invalid class list. Keep existing records and check class names and IDs in Classroom.|5d3c034|承認|承認|採用|
-|common.recovery.CLASS_SELECT|Code.gs 212a6e7aeeef13a7|common.recovery.CLASS_SELECT|対象クラスが未選択です。クラス一覧の「同期対象(1)」に 1 を入力し、対象クラスを選んでください。|—|対象クラスが未選択です。クラス一覧の「同期対象(1)」に 1 を入力し、対象クラスを選んでください。|No class selected. In the Classes sheet, enter 1 in the Sync (1) column for each class to use.|88bf523|承認|承認|採用|
+|common.recovery.CLASS_SELECT|Code.gs 5160264e3d1e5bf2|common.recovery.CLASS_SELECT|同期対象のクラスが未選択です。Classes の「Sync (1)」に、対象クラスごとに 1 を入力してください。|—|同期対象のクラスが未選択です。Classes の「Sync (1)」に、対象クラスごとに 1 を入力してください。|No class selected. In the Classes sheet, enter 1 in the Sync (1) column for each class to use.|—|未|未|未監査|
 |common.recovery.CLOSE_VERIFY|Code.gs 5b3215c6263c6067|common.recovery.CLOSE_VERIFY|受付停止に失敗しました。フォームで受付中か確認し、必要なら手動で停止してください。|—|受付停止に失敗しました。フォームで受付中か確認し、必要なら手動で停止してください。|Closing failed. Check the form and stop accepting responses manually if needed.|5d3c034|承認|承認|採用|
 |common.recovery.COLUMN_CHOICES|Code.gs c75b5836c005c289|common.recovery.COLUMN_CHOICES|選択肢が不正です。文字列で30個以内、各150文字以内にしてください。|—|選択肢が不正です。文字列で30個以内、各150文字以内にしてください。|Invalid choices. Use up to 30 text options of 150 characters each.|5d3c034|承認|承認|採用|
 |common.recovery.COLUMN_EXTRA|Code.gs bd5165b4c8657175|common.recovery.COLUMN_EXTRA|追加列が不正です。50列以内、列名は1〜150文字にしてください。|—|追加列が不正です。50列以内、列名は1〜150文字にしてください。|Invalid extra columns. Use up to 50 columns with names of 1–150 characters.|5d3c034|承認|承認|採用|
@@ -2266,7 +2288,7 @@
 |common.recovery.RETURN_REPAIR|Code.gs 92baa6190c3d5214|common.recovery.RETURN_REPAIR|投稿済みの記録を修正できたか確認できません。再送せず、投稿・元の回答・送信シートの行を照合し、記録だけを直してください。|—|投稿済みの記録を修正できたか確認できません。再送せず、投稿・元の回答・送信シートの行を照合し、記録だけを直してください。|Turret couldn’t confirm the correction. Do not resend. Check the post, original response and corresponding row in Feedback posts. Correct only the record.|88bf523|承認|承認|採用|
 |common.recovery.RETURN_RESELECT|Code.gs fb6318247cc0df91|common.recovery.RETURN_RESELECT|確認対象が見つからないか変更されました。「管理」で「状態を更新」を押し、最新の送信記録と投稿を確認して選び直してください。|—|確認対象が見つからないか変更されました。「管理」で「状態を更新」を押し、最新の送信記録と投稿を確認して選び直してください。|The selected feedback is missing or has changed. In Manage, select Refresh status. Check the record and the post before selecting again.|88bf523|承認|承認|採用|
 |common.recovery.ROSTER_DUP|Code.gs 08a7e151b8cebbaa|common.recovery.ROSTER_DUP|同一生徒・クラスが重複しています。出席番号が同じでも1行に整理してください。|—|同一生徒・クラスが重複しています。出席番号が同じでも1行に整理してください。|A student is listed more than once in the same class. Keep one row, even if the student numbers match.|88bf523|承認|承認|採用|
-|common.recovery.ROSTER_EXCLUDE|Code.gs 68364f69b5834806|common.recovery.ROSTER_EXCLUDE|名簿の除外指定が不正です。空欄か1にしてください。|—|名簿の除外指定が不正です。空欄か1にしてください。|Invalid roster exclusion. Leave it blank or enter 1.|5d3c034|承認|承認|採用|
+|common.recovery.ROSTER_EXCLUDE|Code.gs bbba0f3298a4440d|common.recovery.ROSTER_EXCLUDE|Students の「Exclude (1)」は、空欄または 1 にしてください。|—|Students の「Exclude (1)」は、空欄または 1 にしてください。|In Students, leave Exclude (1) blank or enter 1.|—|未|未|未監査|
 |common.recovery.ROSTER_FETCH|Code.gs 04bcca211375c3b0|common.recovery.ROSTER_FETCH|生徒一覧がありません。対象クラスを確認し、「クラスと生徒」で「生徒を取得・更新」を押してください。|—|生徒一覧がありません。対象クラスを確認し、「クラスと生徒」で「生徒を取得・更新」を押してください。|No roster found. Check the selected classes, then select Get or refresh students.|88bf523|承認|承認|採用|
 |common.recovery.ROSTER_HEADERS|Code.gs 64b3ae11a5eaa1cf|common.recovery.ROSTER_HEADERS|名簿の列が不足または不一致です。既存データを退避し、列名と重複を確認してください。|—|名簿の列が不足または不一致です。既存データを退避し、列名と重複を確認してください。|Roster columns do not match. Back up the data and check for missing or duplicate headers.|5d3c034|承認|承認|採用|
 |common.recovery.ROSTER_KEY|Code.gs b0056ef1cfb30e95|common.recovery.ROSTER_KEY|宛先を特定できません。生徒一覧でメールとコースIDの空欄を補ってください。|—|宛先を特定できません。生徒一覧でメールとコースIDの空欄を補ってください。|Recipient unknown. Fill in missing emails and course IDs in the roster.|5d3c034|承認|承認|採用|
@@ -2296,7 +2318,7 @@
 |common.recovery.SCORE_POINTS|Code.gs 58a4b8f9004d73bb|common.recovery.SCORE_POINTS|点数が不正です。対象の枠に有効な数値を入れ、選択式なら候補から選んでください。|—|点数が不正です。対象の枠に有効な数値を入れ、選択式なら候補から選んでください。|Invalid score. Enter a valid number or choose an allowed score for this slot.|5d3c034|承認|承認|採用|
 |common.recovery.SCORE_PROTECTED|Code.gs 71950a301f9fece7|common.recovery.SCORE_PROTECTED|回答者の識別や送信状態に使う列には採点値を保存できません。別の採点列を選んでください。|—|回答者の識別や送信状態に使う列には採点値を保存できません。別の採点列を選んでください。|Identity and posting status columns are protected. Choose a different grading column.|88bf523|承認|承認|採用|
 |common.recovery.SCORE_RESTORE|Code.gs 20debeba274605ea|common.recovery.SCORE_RESTORE|保存済みの採点設定を読み取れません。下書きを控え、「採点設定のエクスポート/インポート」で「インポート前に復元」を使うか、正常な採点設定のJSONを読み込んでください。|—|保存済みの採点設定を読み取れません。下書きを控え、「採点設定のエクスポート/インポート」で「インポート前に復元」を使うか、正常な採点設定のJSONを読み込んでください。|Turret couldn’t read the saved grading settings. Keep a copy of your drafts. Under Export or import grading settings, choose Restore pre-import settings or import a valid grading settings JSON file.|88bf523|承認|承認|採用|
-|setting.fields.prepareFirst|Code.gs 50208a9ccf55fa45|setting.fields.prepareFirst|先に「シートを準備」でシートの言語を選び、「必要なシートを準備」を押してください。|—|先に「シートを準備」でシートの言語を選び、「必要なシートを準備」を押してください。|Go to Prepare sheets first. Choose the sheet language and select Set up sheets.|88bf523|承認|承認|採用|
+|setting.fields.prepareFirst|Code.gs 71843d3d320d7a08|setting.fields.prepareFirst|先に「シートを準備」で「必要なシートを準備」を押してください。|—|先に「シートを準備」で「必要なシートを準備」を押してください。|Go to Prepare sheets and select Set up sheets.|—|未|未|未監査|
 |setting.postMaterial|Code.gs 6e53c8cf23f2e8ce|setting.postMaterial|資料を投稿|—|資料を投稿|Post material|88bf523|承認|承認|採用|
 |common.recovery.SCORE_SAVE|Code.gs 381c635928ff4975|common.recovery.SCORE_SAVE|採点設定の保存結果を確認できません。下書きを控え、再度保存する前に画面を開き直して設定を確認してください。|—|採点設定の保存結果を確認できません。下書きを控え、再度保存する前に画面を開き直して設定を確認してください。|Turret couldn’t confirm that your grading settings were saved. Keep a copy of your drafts. Reopen the page and check the settings before saving again.|88bf523|承認|承認|採用|
 |common.recovery.SCORE_START|Code.gs 3ab9001f2ff4a404|common.recovery.SCORE_START|ヘッダ行と開始行には、1以上の整数を入力してください。|—|ヘッダ行と開始行には、1以上の整数を入力してください。|Enter a whole number of 1 or more for the header row and start row.|88bf523|承認|承認|採用|
@@ -2348,7 +2370,7 @@
 |setting.runTicket|Code.gs 447bdd81bb5d1722|setting.runTicket|再開予約に失敗しました。|—|再開予約に失敗しました。|Turret couldn’t schedule the next attempt.|5d3c034|承認|承認|採用|
 |setting.runChanged|Code.gs ff32172499086d0b|setting.runChanged|未送信の回答・送信状態または本文が変わったため停止しました。残りの送信行を確認してください。|—|未送信の回答・送信状態または本文が変わったため停止しました。残りの送信行を確認してください。|Posting stopped because a pending response, posting status or message changed. Check the remaining rows in Feedback posts.|88bf523|承認|承認|採用|
 |setting.savedReload|Code.gs 8b0c2684d27d4ee7|setting.savedReload|自動実行を設定しました。画面を更新できません。「状態を更新」で稼働状況を確認してください。|—|自動実行を設定しました。画面を更新できません。「状態を更新」で稼働状況を確認してください。|Automation settings saved, but the screen couldn’t be refreshed. Select Refresh status to check whether automation is running.|88bf523|承認|承認|採用|
-|common.recovery.INIT_CHECK|Code.gs 5de0e45cfb97fa56|common.recovery.INIT_CHECK|初期化の結果を確認できません。既存タブを残し、見出し・設定・シートの言語を照合してください。|—|初期化の結果を確認できません。既存タブを残し、見出し・設定・シートの言語を照合してください。|Setup is unconfirmed. Keep the existing tabs and check their headers, saved settings and spreadsheet language.|88bf523|承認|承認|採用|
+|common.recovery.INIT_CHECK|Code.gs 84def7cd82188012|common.recovery.INIT_CHECK|シートの準備結果を確認できません。既存タブを残し、英語のタブ名と見出し、保存済み設定、説明・配付言語を確認してください。|—|シートの準備結果を確認できません。既存タブを残し、英語のタブ名と見出し、保存済み設定、説明・配付言語を確認してください。|Setup is unconfirmed. Keep the existing tabs and check their English names and headers, saved settings and content language.|—|未|未|未監査|
 |common.recovery.PREPARE_CHECK|Code.gs 1fe98ef738303554|common.recovery.PREPARE_CHECK|準備の結果を確認できません。送信前に元の回答と送信シートを照合してください。|—|準備の結果を確認できません。送信前に元の回答と送信シートを照合してください。|Preparation is unconfirmed. Compare the original responses with Feedback posts before posting.|5d3c034|承認|承認|採用|
 |common.recovery.RETURN_CHECK|Code.gs c8976c6cdd417618|common.recovery.RETURN_CHECK|送信の結果を確認できません。再送せず、Classroomの投稿・宛先・送信記録を照合してください。|—|送信の結果を確認できません。再送せず、Classroomの投稿・宛先・送信記録を照合してください。|Posting is unconfirmed. Do not resend. Check Classroom posts, recipients and posting records.|5d3c034|承認|承認|採用|
 |common.recovery.ROSTER_CHECK|Code.gs 6bc1c047b01fdd21|common.recovery.ROSTER_CHECK|名簿の更新結果を確認できません。送信前に対象クラスと名簿を照合してください。|—|名簿の更新結果を確認できません。送信前に対象クラスと名簿を照合してください。|Roster update unconfirmed. Check the selected classes and roster before posting.|5d3c034|承認|承認|採用|
@@ -2365,8 +2387,8 @@
 |4ca8bf43e60945fc|Code.gs:37|設定シート|
 |b9764eae5742f899|Code.gs:39|送信シート|
 |3990602661100d3b|Code.gs:40|生徒一覧|
-|86548aed866cdb9c|Code.gs:42,43,66,67,69,2335|メールアドレス|
-|3f0552145d176458|Code.gs:42,43,66,69,2336|名前|
+|86548aed866cdb9c|Code.gs:42,43,66,67,69,2413|メールアドレス|
+|3f0552145d176458|Code.gs:42,43,66,69,2414|名前|
 |fc486ce7319b096e|Code.gs:42,43,46,62,66|クラス名|
 |92dc5317b45c9209|Code.gs:42,43,62,66|コースID|
 |9eae9c5d7f4abcd0|Code.gs:43|出席番号（任意）|
@@ -2389,14 +2411,14 @@
 |a06786dbfe9216f3|Code.gs:65|出力{index}|
 |9bd6190bd84bf056|Code.gs:65|出力{index}を表示|
 |23a4456b61cbe76b|Code.gs:65|使用する|
-|f71e0940aaca2a95|Code.gs:66,67,2337|送信状態|
-|5c01eeb28877843e|Code.gs:67,1153,1490,1553,1581|タイムスタンプ|
+|f71e0940aaca2a95|Code.gs:66,67,2415|送信状態|
+|5c01eeb28877843e|Code.gs:67,1220,1557,1620,1648|タイムスタンプ|
 |4a3f5422ab4ce2ee|Code.gs:67|シート名|
 |6f839f880337b23b|Code.gs:67|行番号|
 |329cc0d5e86bea70|Code.gs:67|エラー種別|
 |85906b87a3a17cdb|Code.gs:67|エラーメッセージ|
 |de68f5e6164d66ae|Code.gs:68|種別|
-|f9cb9d1f2565ce06|Code.gs:68,1171|内容(JSON)|
+|f9cb9d1f2565ce06|Code.gs:68,1238|内容(JSON)|
 |b25821c0cfc4d7dd|Code.gs:69|処理状態|
 |a2f857f0ba8466a8|Code.gs:81|未|
 |7174365c6f78ff17|Code.gs:81|済|
@@ -2410,284 +2432,282 @@
 |1b4e26d887133803|Code.gs:91|出力{index}の文言。上から最初に一致する空欄でない文言を採用します。空欄ならその出力だけ次の行へ進み、0は文言として出力します。該当なしは空欄です。{枠1}〜{枠5}、{合計}が使えます。|
 |cf6eb95214bf1c10|Code.gs:92|出力{index}を採点画面の条件一覧に表示するか。空欄・1・はいは表示、0・いいえは非表示。非表示でも出力の生成と保存は行います。|
 |1be904048590bb76|Code.gs:93|この行を使うか。空欄・1・はいは使用、0・いいえは不使用。不使用の行は採点に使いません。|
-|f69b5635af475ef3|Code.gs:103,2340|返信本文|
+|f69b5635af475ef3|Code.gs:103,2418|返信本文|
 |2d108ce3973b4771|Code.gs:117|フォーム管理|
 |690fa9380c8b612d|Code.gs:127|Score|
-|dc094f6a96b63f11|Code.gs:242|授業日|
-|af0521f888fab03d|Code.gs:242|授業の日付を入力してください|
-|28a7feee9306fb99|Code.gs:242,2345|授業の日付を入力してください。|
-|95dd3ebdae88482f|Code.gs:290|管理列が重複しています。|
-|7972baa63efb01bd|Code.gs:344|回答シートが変更されました。読み直してください。|
-|71244b613bcea566|Code.gs:361|回答タブの管理登録が重複しています。フォームの登録を確認してください。|
-|2af6989caa9c8800|Code.gs:375|登録された回答タブとシートIDが違います。|
-|bff1390bc5b393fc|Code.gs:408|返却対象の登録または接頭辞が一致していません。管理画面で確認してください。|
-|41b09172652c3614|Code.gs:421|採点対象の回答シートを選択してください。|
-|dcbda4737f1af872|Code.gs:423|登録された採点対象ではありません。対象一覧を読み直してください。|
-|372f9c7f3c8e33cf|Code.gs:426|採点対象が変更されました。一覧を読み直してください。|
-|576db7a532ae0389|Code.gs:442|名前補完はturretで管理しているフォームの回答シートで利用できます。|
-|b4b54689383c1267|Code.gs:444|フォーム・列・設定の更新を完了してから名前を補完してください。|
-|ea1e88cfba92f46c|Code.gs:533|元回答を特定できません。下書きと回答を確認してください。|
-|04a44d0563f080df|Code.gs:535|回答が変更されました。元回答と下書きを確認してください。|
-|8660f3da12a91027|Code.gs:549|採点が変更されました。最新の点数・講評と下書きを確認してください。|
-|6850abc33e730083|Code.gs:555|保存する行は100件以内で指定してください。|
-|36634e1789fd1601|Code.gs:578|採点の列設定が変更されました。元の列設定に戻して保存するか、下書きの内容と保存先を確認してください。|
-|6214aac769b89f22|Code.gs:580|保存する回答行が不正です。|
-|7dc0c2a8b8232230|Code.gs:776|採点テンプレは旧形式、またはヘッダ構成が異なります。元のシートと設定JSONをバックアップした後、採点テンプレシートを別名で保管し、新しい13列の表を作り直してください。旧パックはバージョン2の形式で作り直してください。自動変換は行いません。|
-|3eca8beca40df8c4|Code.gs:779|採点テンプレパックはバージョン2を指定してください。旧形式は取り込めません。元のJSONをバックアップし、入力制限と出力別表示を含むバージョン2で作り直してください。|
-|d70c7be58389deee|Code.gs:780|採点テンプレートを配列で指定してください。|
-|f535c6e442988bbf|Code.gs:782|バージョン2の各テンプレートには枠1〜5の入力制限を含めてください。|
-|6c75ea74679ed3a7|Code.gs:783|バージョン2の各ルールには出力1〜3の表示設定を含めてください。|
-|f3789bd1440a451c|Code.gs:791|条件は数値、&gt;1、&gt;=2、&lt;3、&lt;=2 の形式で入力してください。|
-|f1e3b2e3eaa8eaac|Code.gs:802|合計|
-|434418ba1d008a8f|Code.gs:825|テンプレートは100件以内で指定してください。|
-|c799605dc8c296cf|Code.gs:828|テンプレート名が空欄です。|
-|8ec15e898c00c3a9|Code.gs:831|テンプレート名が重複、または長すぎます。|
-|6d755179744b2e8e|Code.gs:834|ルールは500行以内で指定してください。|
-|2c9e9cafb74211d5|Code.gs:835|表全体のルールは2000行以内で指定してください。|
-|51abd04c1d460120|Code.gs:839|条件は100文字以内で入力してください。|
-|00eebb06cf912416|Code.gs:840|出力は10000文字以内で入力してください。|
-|59fc7213a2191691|Code.gs:860|採点テンプレの入力制限を読み取れません。設定JSONと内部設定を確認してください。|
-|5d62f24c33eef613|Code.gs:861|採点テンプレの入力制限と名前が一致しません。設定JSONと内部設定を確認してください。|
-|e805394b25a934ca|Code.gs:863|入力制限があるテンプレートがシートにありません。シートで改名・削除した場合は元の名前に戻し、編集画面で名前変更・削除してください。入力制限を別の名前へ自動で引き継ぐことはできません。|
-|ef6cb45a8cc55751|Code.gs:878|採点テンプレ|
-|4d2d800e16919569|Code.gs:878|行: テンプレート名が空欄です。|
-|0bb6588b2c4e1f69|Code.gs:918|内部設定の容量が不足しています。不要なテンプレートや設定をバックアップして整理してください（450,000バイト以内）。|
-|fe1871e1c92d99a9|Code.gs:927|採点テンプレの入力制限の保存を確認できません。|
-|dd16029aa35b048e|Code.gs:937|採点テンプレの保存中マーカーを解除できません。|
-|589101dac32f8fba|Code.gs:959|採点テンプレートの復元値が一致しません。|
-|46fdd3eadacbf808|Code.gs:970|シートが変更されています。入力制限も含めて編集内容をコピーしてから再読込してください。|
-|6e4b8ac436fdffe7|Code.gs:980,987|シートが変更されています。編集内容をコピーしてから再読込してください。|
-|983f468680d57733|Code.gs:986|採点テンプレの保存中マーカーを確認できません。|
-|0cf685aa72077826|Code.gs:997|採点テンプレの保存結果が一致しません。|
-|5593752f2d4ccc55|Code.gs:1005|採点テンプレの保存に失敗し、復旧も完了していません。シートと入力制限をバックアップから確認してください。|
-|d43cc9c7b2eae309|Code.gs:1055,1059,1060,1069,1070,1087|ルール|
-|668876f48b638846|Code.gs:1055,1120|枠|
-|41b92075ae91951d|Code.gs:1059|は設定した点数では成立しません。|
-|e540d3345bdb150f|Code.gs:1060|には出力がありません。|
-|505bdd4c6fa8b7fa|Code.gs:1069|と|
-|d81a9b2db3b96ee6|Code.gs:1069,1070,1087|の出力|
-|27404e8f793ffb19|Code.gs:1069|が重複します。上の行を優先します。|
-|6af012767b7ce6ed|Code.gs:1070|は上のルール|
-|06f7560ed5e6c529|Code.gs:1070|に覆われ、一度も使われません。|
-|883e22a2196cd93d|Code.gs:1073|重複の表示は最初の200件です（全|
-|a5809a54f81301a5|Code.gs:1073|件）。|
-|03c018a072525250|Code.gs:1074|任意の数値を使う枠があるため、書式・条件区間の重複・単一の上位行による被覆のみを確認しました。条件漏れや複数行による被覆の網羅性は保証しません。|
-|73265a2a96cb8340|Code.gs:1076|組合せが多いため、条件漏れと到達不能の全件検査を省略しました。点数の種類かルール数を減らしてください。|
-|3cb209c7b1d696fd|Code.gs:1087|は上のルールに覆われ、一度も使われません。|
-|ebfc862ca343c91d|Code.gs:1088,1119|出力|
-|b60231a879daa513|Code.gs:1088|に当てはまるルールがない点数の組合せがあります。|
-|dd17e3582be9d6ed|Code.gs:1095,1096|枠|
-|79dad288c3c53553|Code.gs:1095|には有限の数値を入力してください。|
-|35615b088b441b3b|Code.gs:1096|は設定した点数から選んでください。|
-|4fe1cbddd0926b0e|Code.gs:1101|枠1〜5の点数は5要素以内の配列で指定してください。|
-|4b27e672f235a994|Code.gs:1120|条件なし|
-|e520da376c645523|Code.gs:1128|授業日の列はヘッダ名で指定してください。|
-|138c1c0e17019740|Code.gs:1130|列は A、AA のような列記号で指定してください。|
-|abaf50d3b6fa6041|Code.gs:1146|設定したヘッダがありません。列設定を確認してください。|
-|822414a7516cd0f6|Code.gs:1158|採点列がシートの範囲外です。|
-|e95d84b77f930d43|Code.gs:1159|回答の識別・送信状態の列へ採点値は保存できません。|
-|0dc4ddb3df124d29|Code.gs:1161|講評の出力列が重複しています。|
-|649054512d5c23f6|Code.gs:1162|講評列と採点列が重複しています。|
-|70d64b8f5f4a7a7f|Code.gs:1171|識別子|
-|01973bd79f45c042|Code.gs:1183|管理列のJSONを読み取れません。既存データを確認してください。|
-|ee0686f9dcc5466a|Code.gs:1188|管理列の記録形式が不正です。既存データを確認してください。|
-|cf9ecba5ffe64fb5|Code.gs:1222|管理列ヘッダのメモを確認してください。|
-|a64fc233c45d1591|Code.gs:1225|管理列ヘッダのメモの形式が不正です。|
-|0c30c348196c5922|Code.gs:1248|管理列の移行前情報を保存確認できません。|
-|28ccad8e58947a38|Code.gs:1253|送信状態列を一意に確認できません。管理列は送信状態と分けてください。|
-|37ae633c612a2660|Code.gs:1298|管理列の保存を確認できません。再実行してください。|
-|e54c776a05e2e498|Code.gs:1319|旧採点保存記録の回答を特定できません。旧シートを保持します。|
-|f96ea5c82bdff227|Code.gs:1322|旧採点保存記録の移行先を確認できません。旧シートを保持します。|
-|e726ce6a646901df|Code.gs:1327|旧重複判断の移行先を確認できません。旧シートを保持します。|
-|2fd3d795e1faea70|Code.gs:1338|旧重複判断の形式を確認してください。|
-|4b16b555f3f3e692|Code.gs:1460|対応表と登録済みフォームのクラスが一致しません。|
-|c0520ce112b9b3fe|Code.gs:1570|重複回答が変更されました。採点画面を読み直してください。|
-|13e1ff03a377ae4a|Code.gs:1589|回答が更新されました。比較画面を読み直してください。|
-|fa1017eb4a37f30d|Code.gs:1590|採用する回答を選択してください。|
-|bbd1326072fbebc3|Code.gs:1632|運用スプレッドシートの式作成サイドバーから実行してください。|
-|a61832d58a18b36e|Code.gs:1634|_rules の条件式または本文のセルを選択してください。|
-|81e6f8956f9e0f15|Code.gs:1636|条件式または本文の列を選択してください。|
-|7b04bdb45d24d8df|Code.gs:1660|別の処理を実行中です。終了してからもう一度実行してください。|
-|f4d2c06f7e6e5aa5|Code.gs:1808|差し込みは {score} です。例: 評価：{score}|
-|322d1dea7b947479|Code.gs:1809|固定トークンも同じ書き方です。例: {student_name}, {class_name}, {course_id}, {row_no}|
-|e2db721e27872b21|Code.gs:1810|値だけの行は、値が空なら自動で非表示になります。|
-|f32aeb676567746a|Code.gs:1811|括弧や見出しを付けた行も、対応する値が空ならその行は自動で消えます。|
-|6460ffa5ebb3bc27|Code.gs:1849,1855|保存する設定項目の形式が不正です。|
-|c052cefe182b4402|Code.gs:1858|この手順では保存できない設定です。|
-|7de1ae1befbd5d61|Code.gs:1859|送信状態はシステム専用列です。列名は変更できません。|
-|af1c237f44d0f74a|Code.gs:1860|送信シートの本文列名は固定です。変更できません。|
-|441b367f9ef01b03|Code.gs:1874|画面を開いた後に設定が変更されました。再読込してから保存してください。|
-|615a06e24460d2d2|Code.gs:1918|フォーム回答スプレッドシートが未設定です。|
-|cd1a1d97ac441bb3|Code.gs:1922|対象シート名の接頭辞が未設定です。管理画面の「フォームを準備」で回答先を接続してください。|
-|37c04d5247aff7f6|Code.gs:1932|URLの形式が不正です:|
-|3834cea57e5cbf56|Code.gs:1937|URLの解析に失敗しました:|
-|fde43b7800cf4e0b|Code.gs:1950|に対象シートがありません。|
-|7804ac550ff62f7f|Code.gs:1952|接頭辞「|
-|15e8c70ba90fbca3|Code.gs:1952|」を確認してください。|
-|5e87a7aaa24e93bd|Code.gs:1971|のヘッダー取得に失敗しました:|
-|b5a717f8cf596283|Code.gs:1976|対象シートからヘッダー候補を取得できませんでした。|
-|9b283585fb229eb1|Code.gs:2027|見出しが空です。既存データを確認してください。|
-|7e257e0835b8f466|Code.gs:2108|生徒一覧に必要な列がありません。|
-|5942d90b9ad764af|Code.gs:2111|生徒一覧のメールアドレス・コースIDが空欄です。|
-|ef7d4ee830583a19|Code.gs:2113|同じ生徒・クラスの行が重複しています。出席番号が一致する場合も重複行を整理してください。|
-|8c49984005b39418|Code.gs:2114|生徒一覧の除外(1)は、空欄または1にしてください。|
-|026ec8b17f026138|Code.gs:2147|整列対象が不正です。|
-|c4a28b88ec7d3d4a|Code.gs:2152,3446|クラス一覧の構成が一致しません。|
-|b6434aa054a976f0|Code.gs:2256|採点の保存を完了してください|
-|b461aeca3de9832e|Code.gs:2257|重複回答を採点画面で選んでください|
-|a1cb01158adb608e|Code.gs:2258|授業日を確認してください|
-|8bb38989f52170b2|Code.gs:2259|名簿とクラスの割り当てを確認してください|
-|a1c05c81a9bcbb4f|Code.gs:2334|フォームの回答|
-|7904e3150c13bb10|Code.gs:2338,2357,2358|評価|
-|45e4434c4c0a50ff|Code.gs:2346|授業日付|
-|2efbada1deee104b|Code.gs:2351|改行除去|
-|34a78ce9cda04242|Code.gs:2352|提出内容|
-|be05f70211ab9a78|Code.gs:2363,2364|評価理由|
-|d940e449174e608d|Code.gs:2369,2370|改善点|
-|fae1c9af03693c1f|Code.gs:2375|評価：＜score＞\n\n|
-|444cb82140062641|Code.gs:2376|【理由】\n＜reason＞\n\n|
-|07752cfc333ff554|Code.gs:2377|【改善】\n＜advice＞\n\n|
-|320ade7080f591da|Code.gs:2378|【提出内容（抜粋）】\n授業日付：＜lesson_date＞\n＜submission＞|
-|7dd05bc90b4cfb57|Code.gs:2484|回答先が未設定です。管理画面の「フォームを準備」で回答先を接続してください。|
-|5ca41831840fc484|Code.gs:2487|対象シート名の接頭辞が未設定です。「フォームを準備」で回答先を接続してください。|
-|0c6832ea6aa3c2f7|Code.gs:2490|返信本文の列名が送信シートの固定列名と重複しています。|
-|96e1d9eb5919bdd3|Code.gs:2493|取り込み項目を1件以上設定してください。|
-|aaf64a1de919b6ca|Code.gs:2500|番目の項目に評価変換表を1件以上設定してください。|
-|1e7eaf12db2b127b|Code.gs:2504|必要な列名が未設定です。|
-|8a8c6e16766907ed|Code.gs:2516|項目キーは半角英数字とアンダースコアで入力してください。|
-|a0c040d91017f750|Code.gs:2519,2586|フォーム側ヘッダを入力してください。|
-|cf9f73f3794ef369|Code.gs:2522|項目キーが重複しています。|
-|cbc38972373aa9e9|Code.gs:2525,2585|未対応の項目タイプです。|
-|15578535417a9a8e|Code.gs:2531|送信シートの列名が重複しています。|
-|f6194ff82fb9bcf5|Code.gs:2545|設定の形式が不正です。|
-|ffaf02f04fd37f7a|Code.gs:2546|メール通知を利用しない確認は真偽値で指定してください。|
-|24ac95fdee164837|Code.gs:2548|文字列で入力してください。|
-|bc3230ae142b0ee9|Code.gs:2550|「管理」はシステム専用列です。列の用途には指定できません。|
-|7373e59228c044a0|Code.gs:2552|配列で入力してください。|
-|3a818b22f90188a3|Code.gs:2556|通知先メールアドレスが不正です。|
-|6f96527057495a0c|Code.gs:2559|対象シート名の接頭辞が不正です。|
-|41b9437515e9fe78|Code.gs:2563,2565|参照元URLの形式が不正です。|
-|7aae19839ff7e0f6|Code.gs:2568|参照元URLが空です。|
-|38def93ac4954d81|Code.gs:2576|項目の形式が不正です。|
-|c49a471289152c13|Code.gs:2578|項目は文字列で入力してください。|
-|1840aab4e7d9ca1f|Code.gs:2582|項目キーが不正です。|
-|6b2205a1276183e2|Code.gs:2583|項目キーが重複または予約済みです。|
-|8b7a14272d722835|Code.gs:2587|「管理」はシステム専用列です。本文の項目には指定できません。|
-|cf0cf588278badae|Code.gs:2605|スプレッドシートURLまたはIDが空です。|
-|03f6ad67cf269c6d|Code.gs:2615|スプレッドシートURLまたはIDの形式が不正です。|
-|f9db9300595548ed|Code.gs:2643|旧Configの設定を読み取れません。旧シートを保持して復旧してください。|
-|ade1bc13b139f0ad|Code.gs:2706|内部設定を読み取れません。設定JSONまたは内部バックアップから復旧してください。|
-|502905eabce2e98a|Code.gs:2710|保存済み設定を読み取れません。旧設定を保持して復旧してください。|
-|40d9d5db67653059|Code.gs:2716|設定の形式が不正です。旧設定を残してバックアップと照合してください。|
-|43bb48e619e23b5a|Code.gs:2753|評価変換表は配列で入力してください。|
-|a364aab8e515512f|Code.gs:2758|評価変換表の変換前・変換後は空でない文字列を入力してください。|
-|cf115f3eb727b017|Code.gs:2761|評価変換表の変換前が重複しています。|
-|db48af9c513ab195|Code.gs:2769|設定データが大きすぎます（|
-|b10de91319b1c61f|Code.gs:2769|バイト）。フォーム回答スプレッドシートの件数や取り込み項目の数を減らしてください。|
-|91165149aa1f7cfe|Code.gs:2776|内部設定の保存を確認できません。|
-|f7d1a50fe1721340|Code.gs:2778|内部設定の移行を確認できません。|
-|9d1b820b98b02702|Code.gs:2787|復元値が一致しません|
-|b419ebf32b0673ef|Code.gs:2792|設定保存に失敗し、復旧も完了していません。自動実行を停止し、内部設定と設定JSONを確認してください。|
-|34b3e9e5a67a05dc|Code.gs:2904|送信シートなど既存シートの構成が設定と一致しません。先にデータを退避し、列を確認してください。|
-|b84da6826b2c515b|Code.gs:2919|「生徒一覧」の構成が一致しません。既存データを退避してから見出しを確認してください。|
-|2bc27959e026f462|Code.gs:3141|元回答シートが見つかりません:|
-|7a6cee08806b39e7|Code.gs:3142|元回答シートの状態列が見つかりません:|
-|b81847692e3df57d|Code.gs:3147|元回答と送信シートのメールアドレスが一致しません。|
-|caedef7471761acb|Code.gs:3176|生徒一覧シートが見つかりません。|
-|d892d75c43e92065|Code.gs:3201|クラス一覧で「同期対象(1)」が選択されていません。先に対象クラスへ 1 を入れてください。|
-|f42447255d1fbc00|Code.gs:3211|管理画面の「フォームを準備」で回答先スプレッドシートを接続してください。|
-|45f6cffb88bb7f40|Code.gs:3239|FORM_SS に対象シートがありません。接頭辞を確認してください。|
-|63dc0d32853221ad|Code.gs:3268|対応表の割り当てが重複しています。対象タブを1行に整理してください。|
-|bfe7481f45573377|Code.gs:3304|対応表が重複しています。同じ回答シートの行を1行に整理してください。|
-|e0f0e86aa519b695|Code.gs:3315|クラス一覧の名前の空欄・コースIDの重複を確認してください。|
-|c1ddaba3bd2c2d96|Code.gs:3341|対応表の|
-|00edd7e0254f53df|Code.gs:3341|行目のクラスを特定できません。同名クラスはコースIDを確認してください。|
-|86fa5468ed86040c|Code.gs:3396|クラス一覧の構成が一致しません。見出しを確認してください。|
-|fd644a615fa1396e|Code.gs:3403|クラス一覧の取得結果が不正です。|
-|385e6e6a30e37e4a|Code.gs:3408|取得したクラス一覧に空欄または重複があります。既存一覧は保持しています。|
-|450cf07996b97f6e|Code.gs:3414|クラス一覧を更新しました（|
-|fc1d735cd8132f1d|Code.gs:3414|件）。同期対象は保持しています。|
-|d30e0a23f0ad5b16|Code.gs:3464|取得した生徒一覧に空欄または重複があります。既存名簿は保持しています。|
-|d593ff6b56d0bc4b|Code.gs:3487|生徒一覧の取得結果が不正です。|
-|6fb78bf9905c1cff|Code.gs:3514|旧評価データの項目列が重複しています。移行を完了するか、旧列の対応を確認してください。|
-|ca212ef8cab0fa3e|Code.gs:3536|旧評価データの列名が重複または空欄です。移行前に列を確認してください。|
-|8e07d26654671ce4|Code.gs:3546|旧評価データの移行に必要な列がありません。旧設定・列を確認してください。|
-|49edac62ff97be7c|Code.gs:3554|turret:準備未完了|
-|d4cada801eac0047|Code.gs:3587|scoreSourceHeader に対応する項目が見つかりません。|
-|57e58fa8cf1d6fff|Code.gs:3683|回答表示を修復|
-|f38b73d44dcf6d4f|Code.gs:3703|生徒一覧にデータがありません。|
-|d5ccc42181703ec6|Code.gs:3710|生徒一覧のヘッダに必要な列がありません。|
-|34820518d6b24503|Code.gs:3745|旧評価データの元回答情報が不正です。行|
-|29668769d5fd461d|Code.gs:3745|の元SS_ID・元シート名・元行番号を確認してください。|
-|9080e445a0ac51ee|Code.gs:3913|送信行が変更されました。|
-|64cdec1dd4fd17e8|Code.gs:3916|投稿の試行が変わりました。|
-|0540c9e564270c9b|Code.gs:3919|クラスの対応が変更されました。|
-|f3b3b14eaec0b4be|Code.gs:3921|元回答タブ・行を確認してください。|
-|855bc17254fa5a64|Code.gs:3925|元回答タブが変更されました。|
-|52715e68b32efb8a|Code.gs:3927|元回答の見出しを確認してください。|
-|8714a684b37f8fd0|Code.gs:3934|元回答または状態・メール列を確認してください。|
-|9b8fb0134310258d|Code.gs:3939|元回答が投稿時から変わりました。|
-|57aa7d312ae6eaf5|Code.gs:3947|Turret返却確認|
-|bc4908ffd7479a89|Code.gs:3997|送信シートに「送信状態」列が必要です。|
-|a7a1f69e1db872de|Code.gs:4069|確認対象を選び直してください。|
-|9572d682de97bab7|Code.gs:4124|再処理対象|
-|f5e9f8e82e2fb217|Code.gs:4124|件（利用制限で未投稿 1件、未着手|
-|d9f1620e9bfd38c8|Code.gs:4124|件）。|
-|e632284d3b4fd771|Code.gs:4124|未着手|
-|2d304ce95890f90a|Code.gs:4124|件。|
-|5ea557eaa28abf92|Code.gs:4139|送信シートが変更されました。情報を更新してください。|
-|8b6c94cc6452ce26|Code.gs:4140|照合する送信行はありません。|
-|2872763ccf38f59b|Code.gs:4141|送信シートにデータがありません。|
-|aeb79965159e202d|Code.gs:4151|送信シートのヘッダに必要な列がありません。|
-|d9870d458401e131|Code.gs:4165|確認対象が変更されました。情報を更新してください。|
-|1353bc8400e617cf|Code.gs:4248|投稿先との矛盾があるため、記録を変更できません。|
-|d67cfe7ec5b88f5c|Code.gs:4263|自動修復|
-|8a9afd0e79198ad9|Code.gs:4309|元回答とクラスの対応を確認してください。|
-|ecb90e8eb461660b|Code.gs:4318|記録修正|
-|93cf5fed5e88d759|Code.gs:4319|送信済みに修正しました。再送はしていません。|
-|b8d35f1512fb6bc8|Code.gs:4391|投稿IDが返されず、結果を確認できません。|
-|f138768271b7a32b|Code.gs:4419|Classroomの利用制限が続いています。時間をおいて再実行してください。|
-|df0b170e82c82968|Code.gs:4450|再送完了|
-|5aa685ec5df9d353|Code.gs:4460|時間の上限に達しました。|
-|24a799223a07ea5b|Code.gs:4460|情報更新して続きを確認してください。|
-|9f6af28924af269b|Code.gs:4462|対象の1件を再送しました。|
-|7a49238e090850ea|Code.gs:4463|再送に失敗しました。権限・宛先とエラーを確認してください。|
-|a1393dc2206b7a5c|Code.gs:4464|再送を保留しました。投稿と送信記録を確認してください。|
-|64891d0a3b46a5a5|Code.gs:4465|送信処理が終了しました。\n|
-|d39b5c34264489c5|Code.gs:4466|送信成功：|
-|23e2f580a79713c4|Code.gs:4466|件\n|
-|776161cea8943b23|Code.gs:4467|エラー　：|
-|501cfe2dedf5cff6|Code.gs:4467|件（エラーシート参照）\n|
-|91ae1d846f80fe06|Code.gs:4468|要確認　：|
-|e10767e7cc55b89b|Code.gs:4468|件（送信確認待ち・エラーシート参照）|
-|a6639969d9ab0f11|Code.gs:4565|採点済み判定列を確認してください。|
-|5156fd9729f30a76|Code.gs:4845|列記号が空です|
-|289cf242522baf4e|Code.gs:4849|不正な列記号。|
-|342b121d5e4d8bd9|Code.gs:4858|列番号が不正です。|
-|5bc7f8f0c276b3b8|Code.gs:5050|採点値入力列が重複しています|
-|b40bf1d288883386|Code.gs:5068|旧設定キーが検出されました。現在の採点設定JSONと項目を照合してください。|
-|d4318937a01cc63b|Code.gs:5117|config が空です|
-|4e52d556039d3f4f|Code.gs:5534|row payload が空です|
-|a3d0246e467a8524|Code.gs:5537|rowNumber が不正です。|
-|70fcf1ace7f170d2|Code.gs:5542|scores の配列長が SCORE_COLS と一致しません|
-|714ba41a463bf5c5|Code.gs:5633|インポートデータが不正です:  は配列で指定してください|
-|6c8e486f504b3762|Code.gs:5636|インポートデータが不正です:  は長さ  で指定してください|
-|deab79f27d2a2e59|Code.gs:5640,5649,5692|インポートデータが不正です。設定JSONの項目・形式を確認してください。|
-|3e7d350c081afdd3|Code.gs:5656|インポートデータが不正です: mergeRules はオブジェクトで指定してください|
-|dddacf4e1c46049b|Code.gs:5661|インポートデータが不正です: mergeRules のキーは列記号で指定してください|
-|d2e0485e45fa4726|Code.gs:5671|インポートデータが不正です: ruleOutputSlots は配列で指定してください|
-|3a92017a4a4da937|Code.gs:5674|インポートデータが不正です: ruleOutputSlots は最大3件です|
-|ef6b5036467bd75c|Code.gs:5679|インポートデータが不正です: ruleOutputSlots[|
-|2ded30f36ac5efc1|Code.gs:5679|] はオブジェクトで指定してください|
-|f61d476579e85d5a|Code.gs:5699|インポートデータが不正です: commentTemplate はオブジェクトで指定してください|
-|414c0becac261096|Code.gs:5714|インポートデータが不正です: config はオブジェクトで指定してください|
-|b2beb8d6c6a84ae5|Code.gs:5749|インポートデータが不正です: config.colChecks は長さ5の配列で指定してください|
-|3ea53c07375707b4|Code.gs:5759|インポートデータが不正です: config.nameCol は列記号（A, AA など）で指定してください|
-|172861645d93e8d8|Code.gs:5762|インポートデータが不正です: config.commentCol は列記号（A, AA など）で指定してください|
-|4778b9b9f159ab18|Code.gs:5793|インポートデータが不正です|
-|9e482dfc3b6040fc|Code.gs:5799|インポートデータが不正です: meta はオブジェクトで指定してください|
-|76f4b47d8169fc4b|Code.gs:5813|config が見つかりません|
-|8fd946151867e3b8|Code.gs:5817|採点設定はUTF-8で8,000バイト以内にしてください。|
+|dc094f6a96b63f11|Code.gs:308|授業日|
+|af0521f888fab03d|Code.gs:308|授業の日付を入力してください|
+|28a7feee9306fb99|Code.gs:308,2423|授業の日付を入力してください。|
+|95dd3ebdae88482f|Code.gs:356|管理列が重複しています。|
+|7972baa63efb01bd|Code.gs:409|回答シートが変更されました。読み直してください。|
+|71244b613bcea566|Code.gs:426|回答タブの管理登録が重複しています。フォームの登録を確認してください。|
+|2af6989caa9c8800|Code.gs:440|登録された回答タブとシートIDが違います。|
+|bff1390bc5b393fc|Code.gs:473|返却対象の登録または接頭辞が一致していません。管理画面で確認してください。|
+|41b09172652c3614|Code.gs:486|採点対象の回答シートを選択してください。|
+|dcbda4737f1af872|Code.gs:488|登録された採点対象ではありません。対象一覧を読み直してください。|
+|372f9c7f3c8e33cf|Code.gs:491|採点対象が変更されました。一覧を読み直してください。|
+|576db7a532ae0389|Code.gs:507|名前補完はturretで管理しているフォームの回答シートで利用できます。|
+|b4b54689383c1267|Code.gs:509|フォーム・列・設定の更新を完了してから名前を補完してください。|
+|ea1e88cfba92f46c|Code.gs:598|元回答を特定できません。下書きと回答を確認してください。|
+|04a44d0563f080df|Code.gs:600|回答が変更されました。元回答と下書きを確認してください。|
+|8660f3da12a91027|Code.gs:614|採点が変更されました。最新の点数・講評と下書きを確認してください。|
+|6850abc33e730083|Code.gs:620|保存する行は100件以内で指定してください。|
+|36634e1789fd1601|Code.gs:643|採点の列設定が変更されました。元の列設定に戻して保存するか、下書きの内容と保存先を確認してください。|
+|6214aac769b89f22|Code.gs:645|保存する回答行が不正です。|
+|7dc0c2a8b8232230|Code.gs:841|採点テンプレは旧形式、またはヘッダ構成が異なります。元のシートと設定JSONをバックアップした後、採点テンプレシートを別名で保管し、新しい13列の表を作り直してください。旧パックはバージョン2の形式で作り直してください。自動変換は行いません。|
+|3eca8beca40df8c4|Code.gs:844|採点テンプレパックはバージョン2を指定してください。旧形式は取り込めません。元のJSONをバックアップし、入力制限と出力別表示を含むバージョン2で作り直してください。|
+|d70c7be58389deee|Code.gs:845|採点テンプレートを配列で指定してください。|
+|f535c6e442988bbf|Code.gs:847|バージョン2の各テンプレートには枠1〜5の入力制限を含めてください。|
+|6c75ea74679ed3a7|Code.gs:848|バージョン2の各ルールには出力1〜3の表示設定を含めてください。|
+|f3789bd1440a451c|Code.gs:856|条件は数値、&gt;1、&gt;=2、&lt;3、&lt;=2 の形式で入力してください。|
+|f1e3b2e3eaa8eaac|Code.gs:867|合計|
+|434418ba1d008a8f|Code.gs:890|テンプレートは100件以内で指定してください。|
+|c799605dc8c296cf|Code.gs:893|テンプレート名が空欄です。|
+|8ec15e898c00c3a9|Code.gs:896|テンプレート名が重複、または長すぎます。|
+|6d755179744b2e8e|Code.gs:899|ルールは500行以内で指定してください。|
+|2c9e9cafb74211d5|Code.gs:900|表全体のルールは2000行以内で指定してください。|
+|51abd04c1d460120|Code.gs:904|条件は100文字以内で入力してください。|
+|00eebb06cf912416|Code.gs:905|出力は10000文字以内で入力してください。|
+|59fc7213a2191691|Code.gs:925|採点テンプレの入力制限を読み取れません。設定JSONと内部設定を確認してください。|
+|5d62f24c33eef613|Code.gs:926|採点テンプレの入力制限と名前が一致しません。設定JSONと内部設定を確認してください。|
+|e805394b25a934ca|Code.gs:928|入力制限があるテンプレートがシートにありません。シートで改名・削除した場合は元の名前に戻し、編集画面で名前変更・削除してください。入力制限を別の名前へ自動で引き継ぐことはできません。|
+|ef6cb45a8cc55751|Code.gs:943|採点テンプレ|
+|4d2d800e16919569|Code.gs:943|行: テンプレート名が空欄です。|
+|0bb6588b2c4e1f69|Code.gs:985|内部設定の容量が不足しています。不要なテンプレートや設定をバックアップして整理してください（450,000バイト以内）。|
+|fe1871e1c92d99a9|Code.gs:994|採点テンプレの入力制限の保存を確認できません。|
+|dd16029aa35b048e|Code.gs:1004|採点テンプレの保存中マーカーを解除できません。|
+|589101dac32f8fba|Code.gs:1026|採点テンプレートの復元値が一致しません。|
+|46fdd3eadacbf808|Code.gs:1037|シートが変更されています。入力制限も含めて編集内容をコピーしてから再読込してください。|
+|6e4b8ac436fdffe7|Code.gs:1047,1054|シートが変更されています。編集内容をコピーしてから再読込してください。|
+|983f468680d57733|Code.gs:1053|採点テンプレの保存中マーカーを確認できません。|
+|0cf685aa72077826|Code.gs:1064|採点テンプレの保存結果が一致しません。|
+|5593752f2d4ccc55|Code.gs:1072|採点テンプレの保存に失敗し、復旧も完了していません。シートと入力制限をバックアップから確認してください。|
+|d43cc9c7b2eae309|Code.gs:1122,1126,1127,1136,1137,1154|ルール|
+|668876f48b638846|Code.gs:1122,1187|枠|
+|41b92075ae91951d|Code.gs:1126|は設定した点数では成立しません。|
+|e540d3345bdb150f|Code.gs:1127|には出力がありません。|
+|505bdd4c6fa8b7fa|Code.gs:1136|と|
+|d81a9b2db3b96ee6|Code.gs:1136,1137,1154|の出力|
+|27404e8f793ffb19|Code.gs:1136|が重複します。上の行を優先します。|
+|6af012767b7ce6ed|Code.gs:1137|は上のルール|
+|06f7560ed5e6c529|Code.gs:1137|に覆われ、一度も使われません。|
+|883e22a2196cd93d|Code.gs:1140|重複の表示は最初の200件です（全|
+|a5809a54f81301a5|Code.gs:1140|件）。|
+|03c018a072525250|Code.gs:1141|任意の数値を使う枠があるため、書式・条件区間の重複・単一の上位行による被覆のみを確認しました。条件漏れや複数行による被覆の網羅性は保証しません。|
+|73265a2a96cb8340|Code.gs:1143|組合せが多いため、条件漏れと到達不能の全件検査を省略しました。点数の種類かルール数を減らしてください。|
+|3cb209c7b1d696fd|Code.gs:1154|は上のルールに覆われ、一度も使われません。|
+|ebfc862ca343c91d|Code.gs:1155,1186|出力|
+|b60231a879daa513|Code.gs:1155|に当てはまるルールがない点数の組合せがあります。|
+|dd17e3582be9d6ed|Code.gs:1162,1163|枠|
+|79dad288c3c53553|Code.gs:1162|には有限の数値を入力してください。|
+|35615b088b441b3b|Code.gs:1163|は設定した点数から選んでください。|
+|4fe1cbddd0926b0e|Code.gs:1168|枠1〜5の点数は5要素以内の配列で指定してください。|
+|4b27e672f235a994|Code.gs:1187|条件なし|
+|e520da376c645523|Code.gs:1195|授業日の列はヘッダ名で指定してください。|
+|138c1c0e17019740|Code.gs:1197|列は A、AA のような列記号で指定してください。|
+|abaf50d3b6fa6041|Code.gs:1213|設定したヘッダがありません。列設定を確認してください。|
+|822414a7516cd0f6|Code.gs:1225|採点列がシートの範囲外です。|
+|e95d84b77f930d43|Code.gs:1226|回答の識別・送信状態の列へ採点値は保存できません。|
+|0dc4ddb3df124d29|Code.gs:1228|講評の出力列が重複しています。|
+|649054512d5c23f6|Code.gs:1229|講評列と採点列が重複しています。|
+|70d64b8f5f4a7a7f|Code.gs:1238|識別子|
+|01973bd79f45c042|Code.gs:1250|管理列のJSONを読み取れません。既存データを確認してください。|
+|ee0686f9dcc5466a|Code.gs:1255|管理列の記録形式が不正です。既存データを確認してください。|
+|cf9ecba5ffe64fb5|Code.gs:1289|管理列ヘッダのメモを確認してください。|
+|a64fc233c45d1591|Code.gs:1292|管理列ヘッダのメモの形式が不正です。|
+|0c30c348196c5922|Code.gs:1315|管理列の移行前情報を保存確認できません。|
+|28ccad8e58947a38|Code.gs:1320|送信状態列を一意に確認できません。管理列は送信状態と分けてください。|
+|37ae633c612a2660|Code.gs:1365|管理列の保存を確認できません。再実行してください。|
+|e54c776a05e2e498|Code.gs:1386|旧採点保存記録の回答を特定できません。旧シートを保持します。|
+|f96ea5c82bdff227|Code.gs:1389|旧採点保存記録の移行先を確認できません。旧シートを保持します。|
+|e726ce6a646901df|Code.gs:1394|旧重複判断の移行先を確認できません。旧シートを保持します。|
+|2fd3d795e1faea70|Code.gs:1405|旧重複判断の形式を確認してください。|
+|4b16b555f3f3e692|Code.gs:1527|対応表と登録済みフォームのクラスが一致しません。|
+|c0520ce112b9b3fe|Code.gs:1637|重複回答が変更されました。採点画面を読み直してください。|
+|13e1ff03a377ae4a|Code.gs:1656|回答が更新されました。比較画面を読み直してください。|
+|fa1017eb4a37f30d|Code.gs:1657|採用する回答を選択してください。|
+|bbd1326072fbebc3|Code.gs:1699|運用スプレッドシートの式作成サイドバーから実行してください。|
+|a61832d58a18b36e|Code.gs:1701|_rules の条件式または本文のセルを選択してください。|
+|81e6f8956f9e0f15|Code.gs:1703|条件式または本文の列を選択してください。|
+|7b04bdb45d24d8df|Code.gs:1727|別の処理を実行中です。終了してからもう一度実行してください。|
+|f4d2c06f7e6e5aa5|Code.gs:1886|差し込みは {score} です。例: 評価：{score}|
+|322d1dea7b947479|Code.gs:1887|固定トークンも同じ書き方です。例: {student_name}, {class_name}, {course_id}, {row_no}|
+|e2db721e27872b21|Code.gs:1888|値だけの行は、値が空なら自動で非表示になります。|
+|f32aeb676567746a|Code.gs:1889|括弧や見出しを付けた行も、対応する値が空ならその行は自動で消えます。|
+|6460ffa5ebb3bc27|Code.gs:1927,1933|保存する設定項目の形式が不正です。|
+|c052cefe182b4402|Code.gs:1936|この手順では保存できない設定です。|
+|7de1ae1befbd5d61|Code.gs:1937|送信状態はシステム専用列です。列名は変更できません。|
+|af1c237f44d0f74a|Code.gs:1938|送信シートの本文列名は固定です。変更できません。|
+|441b367f9ef01b03|Code.gs:1952|画面を開いた後に設定が変更されました。再読込してから保存してください。|
+|615a06e24460d2d2|Code.gs:1996|フォーム回答スプレッドシートが未設定です。|
+|cd1a1d97ac441bb3|Code.gs:2000|対象シート名の接頭辞が未設定です。管理画面の「フォームを準備」で回答先を接続してください。|
+|37c04d5247aff7f6|Code.gs:2010|URLの形式が不正です:|
+|3834cea57e5cbf56|Code.gs:2015|URLの解析に失敗しました:|
+|fde43b7800cf4e0b|Code.gs:2028|に対象シートがありません。|
+|7804ac550ff62f7f|Code.gs:2030|接頭辞「|
+|15e8c70ba90fbca3|Code.gs:2030|」を確認してください。|
+|5e87a7aaa24e93bd|Code.gs:2049|のヘッダー取得に失敗しました:|
+|b5a717f8cf596283|Code.gs:2054|対象シートからヘッダー候補を取得できませんでした。|
+|9b283585fb229eb1|Code.gs:2105|見出しが空です。既存データを確認してください。|
+|7e257e0835b8f466|Code.gs:2186|生徒一覧に必要な列がありません。|
+|5942d90b9ad764af|Code.gs:2189|生徒一覧のメールアドレス・コースIDが空欄です。|
+|ef7d4ee830583a19|Code.gs:2191|同じ生徒・クラスの行が重複しています。出席番号が一致する場合も重複行を整理してください。|
+|026ec8b17f026138|Code.gs:2225|整列対象が不正です。|
+|c4a28b88ec7d3d4a|Code.gs:2230,3525|クラス一覧の構成が一致しません。|
+|b6434aa054a976f0|Code.gs:2334|採点の保存を完了してください|
+|b461aeca3de9832e|Code.gs:2335|重複回答を採点画面で選んでください|
+|a1cb01158adb608e|Code.gs:2336|授業日を確認してください|
+|8bb38989f52170b2|Code.gs:2337|名簿とクラスの割り当てを確認してください|
+|a1c05c81a9bcbb4f|Code.gs:2412|フォームの回答|
+|7904e3150c13bb10|Code.gs:2416,2435,2436|評価|
+|45e4434c4c0a50ff|Code.gs:2424|授業日付|
+|2efbada1deee104b|Code.gs:2429|改行除去|
+|34a78ce9cda04242|Code.gs:2430|提出内容|
+|be05f70211ab9a78|Code.gs:2441,2442|評価理由|
+|d940e449174e608d|Code.gs:2447,2448|改善点|
+|fae1c9af03693c1f|Code.gs:2453|評価：＜score＞\n\n|
+|444cb82140062641|Code.gs:2454|【理由】\n＜reason＞\n\n|
+|07752cfc333ff554|Code.gs:2455|【改善】\n＜advice＞\n\n|
+|320ade7080f591da|Code.gs:2456|【提出内容（抜粋）】\n授業日付：＜lesson_date＞\n＜submission＞|
+|7dd05bc90b4cfb57|Code.gs:2562|回答先が未設定です。管理画面の「フォームを準備」で回答先を接続してください。|
+|5ca41831840fc484|Code.gs:2565|対象シート名の接頭辞が未設定です。「フォームを準備」で回答先を接続してください。|
+|0c6832ea6aa3c2f7|Code.gs:2568|返信本文の列名が送信シートの固定列名と重複しています。|
+|96e1d9eb5919bdd3|Code.gs:2571|取り込み項目を1件以上設定してください。|
+|aaf64a1de919b6ca|Code.gs:2578|番目の項目に評価変換表を1件以上設定してください。|
+|1e7eaf12db2b127b|Code.gs:2582|必要な列名が未設定です。|
+|8a8c6e16766907ed|Code.gs:2594|項目キーは半角英数字とアンダースコアで入力してください。|
+|a0c040d91017f750|Code.gs:2597,2664|フォーム側ヘッダを入力してください。|
+|cf9f73f3794ef369|Code.gs:2600|項目キーが重複しています。|
+|cbc38972373aa9e9|Code.gs:2603,2663|未対応の項目タイプです。|
+|15578535417a9a8e|Code.gs:2609|送信シートの列名が重複しています。|
+|f6194ff82fb9bcf5|Code.gs:2623|設定の形式が不正です。|
+|ffaf02f04fd37f7a|Code.gs:2624|メール通知を利用しない確認は真偽値で指定してください。|
+|24ac95fdee164837|Code.gs:2626|文字列で入力してください。|
+|bc3230ae142b0ee9|Code.gs:2628|「管理」はシステム専用列です。列の用途には指定できません。|
+|7373e59228c044a0|Code.gs:2630|配列で入力してください。|
+|3a818b22f90188a3|Code.gs:2634|通知先メールアドレスが不正です。|
+|6f96527057495a0c|Code.gs:2637|対象シート名の接頭辞が不正です。|
+|41b9437515e9fe78|Code.gs:2641,2643|参照元URLの形式が不正です。|
+|7aae19839ff7e0f6|Code.gs:2646|参照元URLが空です。|
+|38def93ac4954d81|Code.gs:2654|項目の形式が不正です。|
+|c49a471289152c13|Code.gs:2656|項目は文字列で入力してください。|
+|1840aab4e7d9ca1f|Code.gs:2660|項目キーが不正です。|
+|6b2205a1276183e2|Code.gs:2661|項目キーが重複または予約済みです。|
+|8b7a14272d722835|Code.gs:2665|「管理」はシステム専用列です。本文の項目には指定できません。|
+|cf0cf588278badae|Code.gs:2683|スプレッドシートURLまたはIDが空です。|
+|03f6ad67cf269c6d|Code.gs:2693|スプレッドシートURLまたはIDの形式が不正です。|
+|f9db9300595548ed|Code.gs:2721|旧Configの設定を読み取れません。旧シートを保持して復旧してください。|
+|ade1bc13b139f0ad|Code.gs:2784|内部設定を読み取れません。設定JSONまたは内部バックアップから復旧してください。|
+|502905eabce2e98a|Code.gs:2788|保存済み設定を読み取れません。旧設定を保持して復旧してください。|
+|40d9d5db67653059|Code.gs:2794|設定の形式が不正です。旧設定を残してバックアップと照合してください。|
+|43bb48e619e23b5a|Code.gs:2831|評価変換表は配列で入力してください。|
+|a364aab8e515512f|Code.gs:2836|評価変換表の変換前・変換後は空でない文字列を入力してください。|
+|cf115f3eb727b017|Code.gs:2839|評価変換表の変換前が重複しています。|
+|db48af9c513ab195|Code.gs:2847|設定データが大きすぎます（|
+|b10de91319b1c61f|Code.gs:2847|バイト）。フォーム回答スプレッドシートの件数や取り込み項目の数を減らしてください。|
+|91165149aa1f7cfe|Code.gs:2854|内部設定の保存を確認できません。|
+|f7d1a50fe1721340|Code.gs:2856|内部設定の移行を確認できません。|
+|9d1b820b98b02702|Code.gs:2865|復元値が一致しません|
+|b419ebf32b0673ef|Code.gs:2870|設定保存に失敗し、復旧も完了していません。自動実行を停止し、内部設定と設定JSONを確認してください。|
+|34b3e9e5a67a05dc|Code.gs:2983|送信シートなど既存シートの構成が設定と一致しません。先にデータを退避し、列を確認してください。|
+|b84da6826b2c515b|Code.gs:2998|「生徒一覧」の構成が一致しません。既存データを退避してから見出しを確認してください。|
+|2bc27959e026f462|Code.gs:3220|元回答シートが見つかりません:|
+|7a6cee08806b39e7|Code.gs:3221|元回答シートの状態列が見つかりません:|
+|b81847692e3df57d|Code.gs:3226|元回答と送信シートのメールアドレスが一致しません。|
+|caedef7471761acb|Code.gs:3255|生徒一覧シートが見つかりません。|
+|f42447255d1fbc00|Code.gs:3290|管理画面の「フォームを準備」で回答先スプレッドシートを接続してください。|
+|45f6cffb88bb7f40|Code.gs:3318|FORM_SS に対象シートがありません。接頭辞を確認してください。|
+|63dc0d32853221ad|Code.gs:3347|対応表の割り当てが重複しています。対象タブを1行に整理してください。|
+|bfe7481f45573377|Code.gs:3383|対応表が重複しています。同じ回答シートの行を1行に整理してください。|
+|e0f0e86aa519b695|Code.gs:3394|クラス一覧の名前の空欄・コースIDの重複を確認してください。|
+|c1ddaba3bd2c2d96|Code.gs:3420|対応表の|
+|00edd7e0254f53df|Code.gs:3420|行目のクラスを特定できません。同名クラスはコースIDを確認してください。|
+|86fa5468ed86040c|Code.gs:3475|クラス一覧の構成が一致しません。見出しを確認してください。|
+|fd644a615fa1396e|Code.gs:3482|クラス一覧の取得結果が不正です。|
+|385e6e6a30e37e4a|Code.gs:3487|取得したクラス一覧に空欄または重複があります。既存一覧は保持しています。|
+|450cf07996b97f6e|Code.gs:3493|クラス一覧を更新しました（|
+|fc1d735cd8132f1d|Code.gs:3493|件）。同期対象は保持しています。|
+|d30e0a23f0ad5b16|Code.gs:3543|取得した生徒一覧に空欄または重複があります。既存名簿は保持しています。|
+|d593ff6b56d0bc4b|Code.gs:3566|生徒一覧の取得結果が不正です。|
+|6fb78bf9905c1cff|Code.gs:3593|旧評価データの項目列が重複しています。移行を完了するか、旧列の対応を確認してください。|
+|ca212ef8cab0fa3e|Code.gs:3615|旧評価データの列名が重複または空欄です。移行前に列を確認してください。|
+|8e07d26654671ce4|Code.gs:3625|旧評価データの移行に必要な列がありません。旧設定・列を確認してください。|
+|49edac62ff97be7c|Code.gs:3633|turret:準備未完了|
+|d4cada801eac0047|Code.gs:3666|scoreSourceHeader に対応する項目が見つかりません。|
+|57e58fa8cf1d6fff|Code.gs:3762|回答表示を修復|
+|f38b73d44dcf6d4f|Code.gs:3782|生徒一覧にデータがありません。|
+|d5ccc42181703ec6|Code.gs:3789|生徒一覧のヘッダに必要な列がありません。|
+|34820518d6b24503|Code.gs:3824|旧評価データの元回答情報が不正です。行|
+|29668769d5fd461d|Code.gs:3824|の元SS_ID・元シート名・元行番号を確認してください。|
+|9080e445a0ac51ee|Code.gs:3992|送信行が変更されました。|
+|64cdec1dd4fd17e8|Code.gs:3995|投稿の試行が変わりました。|
+|0540c9e564270c9b|Code.gs:3998|クラスの対応が変更されました。|
+|f3b3b14eaec0b4be|Code.gs:4000|元回答タブ・行を確認してください。|
+|855bc17254fa5a64|Code.gs:4004|元回答タブが変更されました。|
+|52715e68b32efb8a|Code.gs:4006|元回答の見出しを確認してください。|
+|8714a684b37f8fd0|Code.gs:4013|元回答または状態・メール列を確認してください。|
+|9b8fb0134310258d|Code.gs:4018|元回答が投稿時から変わりました。|
+|57aa7d312ae6eaf5|Code.gs:4026|Turret返却確認|
+|bc4908ffd7479a89|Code.gs:4076|送信シートに「送信状態」列が必要です。|
+|a7a1f69e1db872de|Code.gs:4148|確認対象を選び直してください。|
+|9572d682de97bab7|Code.gs:4203|再処理対象|
+|f5e9f8e82e2fb217|Code.gs:4203|件（利用制限で未投稿 1件、未着手|
+|d9f1620e9bfd38c8|Code.gs:4203|件）。|
+|e632284d3b4fd771|Code.gs:4203|未着手|
+|2d304ce95890f90a|Code.gs:4203|件。|
+|5ea557eaa28abf92|Code.gs:4218|送信シートが変更されました。情報を更新してください。|
+|8b6c94cc6452ce26|Code.gs:4219|照合する送信行はありません。|
+|2872763ccf38f59b|Code.gs:4220|送信シートにデータがありません。|
+|aeb79965159e202d|Code.gs:4230|送信シートのヘッダに必要な列がありません。|
+|d9870d458401e131|Code.gs:4244|確認対象が変更されました。情報を更新してください。|
+|1353bc8400e617cf|Code.gs:4327|投稿先との矛盾があるため、記録を変更できません。|
+|d67cfe7ec5b88f5c|Code.gs:4342|自動修復|
+|8a9afd0e79198ad9|Code.gs:4388|元回答とクラスの対応を確認してください。|
+|ecb90e8eb461660b|Code.gs:4397|記録修正|
+|93cf5fed5e88d759|Code.gs:4398|送信済みに修正しました。再送はしていません。|
+|b8d35f1512fb6bc8|Code.gs:4470|投稿IDが返されず、結果を確認できません。|
+|f138768271b7a32b|Code.gs:4498|Classroomの利用制限が続いています。時間をおいて再実行してください。|
+|df0b170e82c82968|Code.gs:4529|再送完了|
+|5aa685ec5df9d353|Code.gs:4539|時間の上限に達しました。|
+|24a799223a07ea5b|Code.gs:4539|情報更新して続きを確認してください。|
+|9f6af28924af269b|Code.gs:4541|対象の1件を再送しました。|
+|7a49238e090850ea|Code.gs:4542|再送に失敗しました。権限・宛先とエラーを確認してください。|
+|a1393dc2206b7a5c|Code.gs:4543|再送を保留しました。投稿と送信記録を確認してください。|
+|64891d0a3b46a5a5|Code.gs:4544|送信処理が終了しました。\n|
+|d39b5c34264489c5|Code.gs:4545|送信成功：|
+|23e2f580a79713c4|Code.gs:4545|件\n|
+|776161cea8943b23|Code.gs:4546|エラー　：|
+|501cfe2dedf5cff6|Code.gs:4546|件（エラーシート参照）\n|
+|91ae1d846f80fe06|Code.gs:4547|要確認　：|
+|e10767e7cc55b89b|Code.gs:4547|件（送信確認待ち・エラーシート参照）|
+|a6639969d9ab0f11|Code.gs:4644|採点済み判定列を確認してください。|
+|5156fd9729f30a76|Code.gs:4924|列記号が空です|
+|289cf242522baf4e|Code.gs:4928|不正な列記号。|
+|342b121d5e4d8bd9|Code.gs:4937|列番号が不正です。|
+|5bc7f8f0c276b3b8|Code.gs:5129|採点値入力列が重複しています|
+|b40bf1d288883386|Code.gs:5147|旧設定キーが検出されました。現在の採点設定JSONと項目を照合してください。|
+|d4318937a01cc63b|Code.gs:5196|config が空です|
+|4e52d556039d3f4f|Code.gs:5613|row payload が空です|
+|a3d0246e467a8524|Code.gs:5616|rowNumber が不正です。|
+|70fcf1ace7f170d2|Code.gs:5621|scores の配列長が SCORE_COLS と一致しません|
+|714ba41a463bf5c5|Code.gs:5712|インポートデータが不正です:  は配列で指定してください|
+|6c8e486f504b3762|Code.gs:5715|インポートデータが不正です:  は長さ  で指定してください|
+|deab79f27d2a2e59|Code.gs:5719,5728,5771|インポートデータが不正です。設定JSONの項目・形式を確認してください。|
+|3e7d350c081afdd3|Code.gs:5735|インポートデータが不正です: mergeRules はオブジェクトで指定してください|
+|dddacf4e1c46049b|Code.gs:5740|インポートデータが不正です: mergeRules のキーは列記号で指定してください|
+|d2e0485e45fa4726|Code.gs:5750|インポートデータが不正です: ruleOutputSlots は配列で指定してください|
+|3a92017a4a4da937|Code.gs:5753|インポートデータが不正です: ruleOutputSlots は最大3件です|
+|ef6b5036467bd75c|Code.gs:5758|インポートデータが不正です: ruleOutputSlots[|
+|2ded30f36ac5efc1|Code.gs:5758|] はオブジェクトで指定してください|
+|f61d476579e85d5a|Code.gs:5778|インポートデータが不正です: commentTemplate はオブジェクトで指定してください|
+|414c0becac261096|Code.gs:5793|インポートデータが不正です: config はオブジェクトで指定してください|
+|b2beb8d6c6a84ae5|Code.gs:5828|インポートデータが不正です: config.colChecks は長さ5の配列で指定してください|
+|3ea53c07375707b4|Code.gs:5838|インポートデータが不正です: config.nameCol は列記号（A, AA など）で指定してください|
+|172861645d93e8d8|Code.gs:5841|インポートデータが不正です: config.commentCol は列記号（A, AA など）で指定してください|
+|4778b9b9f159ab18|Code.gs:5872|インポートデータが不正です|
+|9e482dfc3b6040fc|Code.gs:5878|インポートデータが不正です: meta はオブジェクトで指定してください|
+|76f4b47d8169fc4b|Code.gs:5892|config が見つかりません|
+|8fd946151867e3b8|Code.gs:5896|採点設定はUTF-8で8,000バイト以内にしてください。|
 |7101a73c91e6c116|Administration.gs:3|クラス一覧|
 |1e0cdf67d9633af5|Administration.gs:3|生徒一覧|
 |eecc5ff2ea9085e7|Administration.gs:4|対応表|
@@ -3026,7 +3046,6 @@
 |306196c4e920784d|Administration.gs:3193|既存の運用に接続済みです。別の運用は別のGASプロジェクトで作成してください。|
 |6759685da9e6215a|Administration.gs:3197|運用名を1〜100文字で入力してください。|
 |62cda4dfe9fb0ae3|Administration.gs:3199|前回の作成結果を確認してください。Driveに作成されたスプシを確認し、重複作成を避けてください。|
-|aa336ebf5ac11fe9|Administration.gs:3214|この運用は独立GASから作成されています。次期間用には別GASへ5ファイルを配置し、設定JSONを再利用してください。|
 |518ae040c4f85a2c|Administration.gs:3215|新しい運用名を1〜100文字で入力してください。|
 |a821ab2b743c20b0|Administration.gs:3225|確認後に設定が更新されました。|
 |61f2d4ea8865248f|Administration.gs:3228|複製先の初期化結果を確認してください。新しい回答を消さないよう、初期化を自動で繰り返しません。|
@@ -3070,133 +3089,133 @@
 |2de1bcd2d8b7616b|Administration.gs:3431|資料を投稿|
 |b6ded5666ffe3130|Administration.gs:3431|フォームの履歴を確認できません。該当手順で再取得してください。|
 |0a1fca098e2b247b|Administration.gs:3436|保存済み設定の読み込みに失敗しました。内部バックアップから表示した設定と設定JSONを確認してから保存してください。|
-|a0e38a1de51431f9|Administration.gs:3454|設定の復旧が必要|
-|e45b272571b0a0b5|Administration.gs:3454|保存または読み取りに問題があります。|
-|9bb42a9ab3ab38be|Administration.gs:3455|投稿結果を確認する|
-|4a4ab7653ddb41d5|Administration.gs:3455|自動再送を止めている行です。|
-|de38a425c5e730f5|Administration.gs:3455|「管理」の送信記録から投稿を確認します。投稿済みなら記録だけ修正し、未投稿と確認できた場合だけ再送してください。|
-|4468db6a2567c678|Administration.gs:3456|送信できなかった行|
-|b11372b00b5b4bdb|Administration.gs:3456|宛先や権限などの確認が必要です。|
-|36980f1fa009d43b|Administration.gs:3456|エラーシートの原因を解消し、宛先・本文と未投稿を確認してから対象の送信状態を「未」に戻します。|
-|39246d968c2569de|Administration.gs:3458|旧評価データの移行で準備できなかった行|
-|61a8e8d9e16ab171|Administration.gs:3459|生徒・対応表・本文を確認してください。|
-|316215acce62654a|Administration.gs:3459|設定診断で原因を確認し、修正後に対象の評価データの処理状態を空欄にして本文を再生成します。既存の送信行がある場合は先に照合してください。|
-|ee671edcdf2a8aa6|Administration.gs:3462|元フォームへの書き戻しの記録|
-|f295891f808df539|Administration.gs:3463|過去の失敗ログです。すでに復旧済みの場合も残ります。|
-|fc4d3d41d741db8d|Administration.gs:3463|元フォームのシート名・状態列・アクセス権を確認し、「送信データを準備」を実行すると、照合できた送信行の状態を回答タブに反映します。|
-|b154820153b50895|Administration.gs:3464|エラー履歴|
-|4a2c0e574d3ac04f|Administration.gs:3464|過去のログ件数です。現在の未解決件数とは異なります。|
-|629de0cd7cc43e0d|Administration.gs:3464|日時と対象行を照合してください。ログのクリアだけでは原因や送信状態は修復されません。|
-|dd976d430f238ee3|Administration.gs:3469|履歴の形式|
-|45f02c7a754e0e09|Administration.gs:3478|定期メールは要確認|
-|8b0a823052831330|Administration.gs:3478|自動実行で宛先・時間帯と直近の結果を確認してください。|
-|4fe2338f29e9f7c9|Administration.gs:3480|直近の自動実行を確認|
-|14398ccf7ea736ea|Administration.gs:3481|処理ごとの直近の実行に失敗・要確認の記録があります。|
-|a506c883beaee62a|Administration.gs:3481|自動実行画面の実行結果とApps Scriptの実行履歴を確認し、対象行とエラーを照合してください。|
-|6687bbd0288c71a3|Administration.gs:3483|実行履歴を読み取れません|
-|8676061bee69c3ba|Administration.gs:3483|履歴の保存内容を確認できません。|
-|1817a61c533e940f|Administration.gs:3483|Apps Scriptの実行履歴から直近の処理結果を確認してください。|
-|c06fae919f9ecac2|Administration.gs:3492|設定が変更されました。再読込してから診断してください。|
-|7f7773f1b01aa78f|Administration.gs:3711|自動実行を開始する準備ができていません。|
-|d2c7437cf9eff745|Administration.gs:3712|設定の復旧と確認が必要です。|
-|a2f343c679c5dbea|Administration.gs:3712|を確認してください。|
-|3fab6fa8ef0f751e|Administration.gs:3719|対象のシート操作が不正です。|
-|fc0cb58ab5221e26|Administration.gs:3721|シートがありません。先に該当手順で作成してください。|
-|31e36a2b1619062b|Administration.gs:3733|未対応の操作です。|
-|ac62a7b56258574d|Administration.gs:3738|操作内容の確認が必要です。|
-|797e182b6abaa2d3|Administration.gs:3834|保存済みのひな形フォームURLがありません。「フォームを準備」でひな形からフォームを作成してください。|
-|b34555898f1e818b|Administration.gs:3851|設定ファイルの種類を選んでください。|
-|3da42e222d6bc697|Administration.gs:3856|設定JSONは1MiB以内にしてください。|
-|6f62fe1f0cee3c7d|Administration.gs:3858,3938|JSONを読み取れません。書き出したファイルを選んでください。|
-|af554169f6ed5cd3|Administration.gs:3859,3939,4092,4093|設定JSON|
-|f8193279768d23dc|Administration.gs:3860|設定JSONの種類を判定できません。turretから書き出したファイルを選んでください。|
-|5e23d971e2e39b26|Administration.gs:3895|設定ファイルが大きすぎます。個別の出力、または内容の整理を行ってください。|
-|23a570ad812bd750|Administration.gs:3903,3906|採点設定|
-|ae8ed274ca2abc31|Administration.gs:3925,3926|採点テンプレパック|
-|40d570aa16ab41ee|Administration.gs:3936|管理設定JSONは128KiB以内にしてください。|
-|5db021c584f71b82|Administration.gs:3936|設定JSONは1MiB以内にしてください。|
-|9dfc81290a352972|Administration.gs:3942|一括設定JSON|
-|cae80611fe1dad10|Administration.gs:3943|未対応の一括設定JSONの形式またはバージョンです。|
-|caec117fcd05c380|Administration.gs:3948|採点設定で選択したテンプレートがパッケージにありません。|
-|e8cb23c8f6ec4f37|Administration.gs:4018|確認後にファイルまたは設定が変更されました。再読み込みしてから適用してください。|
-|d027c796ef5dbe53|Administration.gs:4024,4153|別の管理者が自動実行を管理しています。同じ管理者アカウントで設定を適用してください。|
-|5528bcf6635815e5|Administration.gs:4025,4155|設定JSONを適用する前に、自動実行を停止してください。|
-|9b56a9fe20820033|Administration.gs:4028|管理設定はUTF-8で8,000バイト以内にしてください。|
-|cb885c83ad3f9d7d|Administration.gs:4034|採点テンプレートに不正な条件があります。|
-|3501f60351e4f1ac|Administration.gs:4051,4168|ひな形フォームURLの保存を確認できません。|
-|7756281f0acdecba|Administration.gs:4057|採点設定の保存を確認できません。|
-|73509132ac62e55c|Administration.gs:4065|復元値が一致しません|
-|791f27aa68c451c3|Administration.gs:4070|設定JSONの適用に失敗し、復旧も完了していません。自動実行を停止し、設定JSONと内部設定を確認してください。|
-|abc8e391dbe65710|Administration.gs:4079|オブジェクトで指定してください。|
-|401075cb637834ed|Administration.gs:4084|設定に未対応の項目があります。|
-|34848f939b974f62|Administration.gs:4089|設定JSONは128KB以内のテキストで指定してください。|
-|0d3a30de682a6e6d|Administration.gs:4091|JSONを読み取れません。設定書き出しで作成したファイルを選んでください。|
-|fbc9544c72475ae4|Administration.gs:4095|未対応の設定ファイル、またはバージョンです。|
-|246c206e26524fd0|Administration.gs:4096|接続先を含む設定か指定されていません。|
-|55abd7f015caf2b2|Administration.gs:4097|新しい設定JSONでは接続先を個別に選んでください。|
-|1a12b72db0eb4cd1|Administration.gs:4099,4103|設定|
-|a50fffaa978d5fa7|Administration.gs:4105|設定の項目がありません:|
-|7235c8b3d30a8abf|Administration.gs:4107|取り込み項目fieldsは配列で指定してください。|
-|e7d68a3a247aa61e|Administration.gs:4109,4110|取り込み項目|
-|548ecc95d648d7cd|Administration.gs:4113|フォームURLと通知先は配列で指定してください。|
-|344d1de0649944b9|Administration.gs:4116|通知先メールは配列で指定してください。|
-|8b07a5f536d65076|Administration.gs:4118,4119|自動実行時間|
-|b170924697dad73d|Administration.gs:4137|フォーム回答スプレッドシートのURL|
-|7b8840a2a57105cd|Administration.gs:4138|ひな形フォームのURL|
-|d203795bd138adb5|Administration.gs:4139|通知先メール|
-|2fec3e3babe04d37|Administration.gs:4140|取り込み項目|
-|0385e0a155d0602b|Administration.gs:4140|件／本文|
-|be18541364516312|Administration.gs:4140|文字／|
-|5be164edd1178728|Administration.gs:4141|も置き換えます|
-|74a71d17ed3fd30e|Administration.gs:4141|フォームのURL・通知先メールは保持します|
-|478150f2e060ff34|Administration.gs:4143|適用しても自動実行は開始しません。実行中の自動処理がある場合は、先に停止してください。|
-|08e5a7e7147e6fc2|Administration.gs:4150|設定が変更されました。再読込してから適用してください。|
-|3dd9fc1e0a88ef22|Administration.gs:4174|ひな形フォームURLの復元にも失敗しました。設定を確認してください。|
-|b80c21d1e46e0f24|Administration.gs:4177|希望時刻の復元にも失敗しました。再読込して自動実行設定を確認してください。|
-|4a2a60337790ea19|Administration.gs:4181|設定JSONを適用しました。自動実行は開始していません。各手順の設定を確認してください。|
-|cbdebd84de490a29|Administration.gs:4205|受付終了タイマーの登録情報を読めません。|
-|dbe7dfcdd5c24357|Administration.gs:4206|受付終了タイマーの登録情報が不正です。|
-|4cbdc328ecccdeba|Administration.gs:4212|別の運用の受付終了タイマーです。|
-|8f6f606295cca51b|Administration.gs:4221|受付終了タイマーの作成結果が未確認です。Apps Scriptの未登録トリガーを確認してから修復してください。|
-|78b4b3ee11056417|Administration.gs:4227|受付終了タイマーの保存結果が未確認です。状態を更新してください。|
-|4fcb296d751b775c|Administration.gs:4272|フォームが受付中のままです。|
-|005a50667afbf401|Administration.gs:4318|別の運用の回答トリガーが登録されています。|
-|9a9cf76e5f418c6d|Administration.gs:4321|回答トリガーの作成結果を確認してください。Apps Scriptで残った未登録トリガーを確認・削除してから再実行してください。|
-|f7a8952ec6bc9906|Administration.gs:4360|自動実行の時刻設定が不正です。|
-|867f4d6cc58b20db|Administration.gs:4363|時刻は0〜23の整数で入力してください。|
-|bf5ea115cf5952e7|Administration.gs:4366|リマインダーの有効・無効を選択してください。|
-|139e8cd6b7e66485|Administration.gs:4368|時間帯は送信データ準備、送信、リマインダーの順に重ならないよう設定してください。|
-|1a76efc316eb1cce|Administration.gs:4370|通知詳細の設定が不正です。|
-|de98bceab960cf6a|Administration.gs:4419|自動実行の保存結果を確認できません。画面を再読込して状態を確認してください。|
-|e0ccbb1d7737c316|Administration.gs:4423|自動実行の設定を保存できませんでした。「状態を更新」で設定内容と稼働状況を確認してください。|
-|48935e6b42fce3e0|Administration.gs:4428|自動実行の設定が別の操作で変更されました。画面を再読込してください。|
-|cb7a5687d47e9b33|Administration.gs:4433|別の管理者が自動実行を管理しています。同じ管理者アカウントで操作してください。|
-|b2d1bd77e3c00023|Administration.gs:4457|通知先メールアドレスを確認してください。|
-|b7fc780743474352|Administration.gs:4555|画面を開いた後に送信設定が変更されました。再読込して内容を確認してください。|
-|4c2737f7b2bb28fe|Administration.gs:4564|通知の運用先を確認してください。|
-|30534be6aad2229e|Administration.gs:4567|旧トリガーの置換確認が必要です。対象を確認してから切り替えてください。|
-|0bf5d0d3d94be9f4|Administration.gs:4576|自動実行トリガーの作成に失敗しました。新しいトリガーは有効化していません。画面を再読込してください。|
-|9724e7713e831c8c|Administration.gs:4581|旧トリガーを一部削除できませんでした。新しい自動実行は有効化していません。削除済みの旧時間帯は復元できないため、残った旧トリガーを確認して切り替えを再実行してください。|
-|de36f97f39cdc0f2|Administration.gs:4639|処理が完了しました。処理対象の状態とエラーシートも確認してください。|
-|706bdc283f589702|Administration.gs:4639|処理に失敗しました。Apps Scriptの実行履歴とエラーシートを確認してください。|
-|3afc91603f964f1c|Administration.gs:4647|送信成功：|
-|e282d2ca65929154|Administration.gs:4647|件、エラー：|
-|f185d2427b14ca32|Administration.gs:4647|件、要確認：|
-|3d61117166f263c4|Administration.gs:4647|件。送信シートとエラーシートで確認してください。|
-|0ecb4a52135ff56e|Administration.gs:4652|定期メールを送信しました。|
-|a3dd893d36d97e45|Administration.gs:4652|通知対象なし（0件）。|
-|bf1675306a78a1e9|Administration.gs:4652|送信結果不明のため同日中の再送を止めています。|
-|d52ea9b751d2a041|Administration.gs:4655|ロック競合のため未実行です。|
-|6c63c13f1d6d2fca|Administration.gs:4657|完了|
-|a7d7baba28feb181|Administration.gs:4657|件、保留|
-|409c7d456bb86ddb|Administration.gs:4657|件、|
-|16b6009d04ef2ffa|Administration.gs:4658|当日の準備が未実行です。|
-|785946a7432d945a|Administration.gs:4689|日付が変わったため当日の再開を停止しました。未着手|
-|d50fbc7823a123de|Administration.gs:4689|件。|
-|09154ce479dae542|Administration.gs:4704|日付変更|
-|1f99c33186f0fa44|Administration.gs:4712|再試行の予約に失敗しました。|
-|52c0f2437f652aca|Administration.gs:4751|ロック競合のため未実行です。|
-|e47d5b48038cc3cd|Administration.gs:4757|再試行の上限です。|
+|a0e38a1de51431f9|Administration.gs:3455|設定の復旧が必要|
+|e45b272571b0a0b5|Administration.gs:3455|保存または読み取りに問題があります。|
+|9bb42a9ab3ab38be|Administration.gs:3456|投稿結果を確認する|
+|4a4ab7653ddb41d5|Administration.gs:3456|自動再送を止めている行です。|
+|de38a425c5e730f5|Administration.gs:3456|「管理」の送信記録から投稿を確認します。投稿済みなら記録だけ修正し、未投稿と確認できた場合だけ再送してください。|
+|4468db6a2567c678|Administration.gs:3457|送信できなかった行|
+|b11372b00b5b4bdb|Administration.gs:3457|宛先や権限などの確認が必要です。|
+|36980f1fa009d43b|Administration.gs:3457|エラーシートの原因を解消し、宛先・本文と未投稿を確認してから対象の送信状態を「未」に戻します。|
+|39246d968c2569de|Administration.gs:3459|旧評価データの移行で準備できなかった行|
+|61a8e8d9e16ab171|Administration.gs:3460|生徒・対応表・本文を確認してください。|
+|316215acce62654a|Administration.gs:3460|設定診断で原因を確認し、修正後に対象の評価データの処理状態を空欄にして本文を再生成します。既存の送信行がある場合は先に照合してください。|
+|ee671edcdf2a8aa6|Administration.gs:3463|元フォームへの書き戻しの記録|
+|f295891f808df539|Administration.gs:3464|過去の失敗ログです。すでに復旧済みの場合も残ります。|
+|fc4d3d41d741db8d|Administration.gs:3464|元フォームのシート名・状態列・アクセス権を確認し、「送信データを準備」を実行すると、照合できた送信行の状態を回答タブに反映します。|
+|b154820153b50895|Administration.gs:3465|エラー履歴|
+|4a2c0e574d3ac04f|Administration.gs:3465|過去のログ件数です。現在の未解決件数とは異なります。|
+|629de0cd7cc43e0d|Administration.gs:3465|日時と対象行を照合してください。ログのクリアだけでは原因や送信状態は修復されません。|
+|dd976d430f238ee3|Administration.gs:3470|履歴の形式|
+|45f02c7a754e0e09|Administration.gs:3479|定期メールは要確認|
+|8b0a823052831330|Administration.gs:3479|自動実行で宛先・時間帯と直近の結果を確認してください。|
+|4fe2338f29e9f7c9|Administration.gs:3481|直近の自動実行を確認|
+|14398ccf7ea736ea|Administration.gs:3482|処理ごとの直近の実行に失敗・要確認の記録があります。|
+|a506c883beaee62a|Administration.gs:3482|自動実行画面の実行結果とApps Scriptの実行履歴を確認し、対象行とエラーを照合してください。|
+|6687bbd0288c71a3|Administration.gs:3484|実行履歴を読み取れません|
+|8676061bee69c3ba|Administration.gs:3484|履歴の保存内容を確認できません。|
+|1817a61c533e940f|Administration.gs:3484|Apps Scriptの実行履歴から直近の処理結果を確認してください。|
+|c06fae919f9ecac2|Administration.gs:3493|設定が変更されました。再読込してから診断してください。|
+|7f7773f1b01aa78f|Administration.gs:3712|自動実行を開始する準備ができていません。|
+|d2c7437cf9eff745|Administration.gs:3713|設定の復旧と確認が必要です。|
+|a2f343c679c5dbea|Administration.gs:3713|を確認してください。|
+|3fab6fa8ef0f751e|Administration.gs:3720|対象のシート操作が不正です。|
+|fc0cb58ab5221e26|Administration.gs:3722|シートがありません。先に該当手順で作成してください。|
+|31e36a2b1619062b|Administration.gs:3734|未対応の操作です。|
+|ac62a7b56258574d|Administration.gs:3740|操作内容の確認が必要です。|
+|797e182b6abaa2d3|Administration.gs:3850|保存済みのひな形フォームURLがありません。「フォームを準備」でひな形からフォームを作成してください。|
+|b34555898f1e818b|Administration.gs:3867|設定ファイルの種類を選んでください。|
+|3da42e222d6bc697|Administration.gs:3872|設定JSONは1MiB以内にしてください。|
+|6f62fe1f0cee3c7d|Administration.gs:3874,3954|JSONを読み取れません。書き出したファイルを選んでください。|
+|af554169f6ed5cd3|Administration.gs:3875,3955,4108,4109|設定JSON|
+|f8193279768d23dc|Administration.gs:3876|設定JSONの種類を判定できません。turretから書き出したファイルを選んでください。|
+|5e23d971e2e39b26|Administration.gs:3911|設定ファイルが大きすぎます。個別の出力、または内容の整理を行ってください。|
+|23a570ad812bd750|Administration.gs:3919,3922|採点設定|
+|ae8ed274ca2abc31|Administration.gs:3941,3942|採点テンプレパック|
+|40d570aa16ab41ee|Administration.gs:3952|管理設定JSONは128KiB以内にしてください。|
+|5db021c584f71b82|Administration.gs:3952|設定JSONは1MiB以内にしてください。|
+|9dfc81290a352972|Administration.gs:3958|一括設定JSON|
+|cae80611fe1dad10|Administration.gs:3959|未対応の一括設定JSONの形式またはバージョンです。|
+|caec117fcd05c380|Administration.gs:3964|採点設定で選択したテンプレートがパッケージにありません。|
+|e8cb23c8f6ec4f37|Administration.gs:4034|確認後にファイルまたは設定が変更されました。再読み込みしてから適用してください。|
+|d027c796ef5dbe53|Administration.gs:4040,4169|別の管理者が自動実行を管理しています。同じ管理者アカウントで設定を適用してください。|
+|5528bcf6635815e5|Administration.gs:4041,4171|設定JSONを適用する前に、自動実行を停止してください。|
+|9b56a9fe20820033|Administration.gs:4044|管理設定はUTF-8で8,000バイト以内にしてください。|
+|cb885c83ad3f9d7d|Administration.gs:4050|採点テンプレートに不正な条件があります。|
+|3501f60351e4f1ac|Administration.gs:4067,4184|ひな形フォームURLの保存を確認できません。|
+|7756281f0acdecba|Administration.gs:4073|採点設定の保存を確認できません。|
+|73509132ac62e55c|Administration.gs:4081|復元値が一致しません|
+|791f27aa68c451c3|Administration.gs:4086|設定JSONの適用に失敗し、復旧も完了していません。自動実行を停止し、設定JSONと内部設定を確認してください。|
+|abc8e391dbe65710|Administration.gs:4095|オブジェクトで指定してください。|
+|401075cb637834ed|Administration.gs:4100|設定に未対応の項目があります。|
+|34848f939b974f62|Administration.gs:4105|設定JSONは128KB以内のテキストで指定してください。|
+|0d3a30de682a6e6d|Administration.gs:4107|JSONを読み取れません。設定書き出しで作成したファイルを選んでください。|
+|fbc9544c72475ae4|Administration.gs:4111|未対応の設定ファイル、またはバージョンです。|
+|246c206e26524fd0|Administration.gs:4112|接続先を含む設定か指定されていません。|
+|55abd7f015caf2b2|Administration.gs:4113|新しい設定JSONでは接続先を個別に選んでください。|
+|1a12b72db0eb4cd1|Administration.gs:4115,4119|設定|
+|a50fffaa978d5fa7|Administration.gs:4121|設定の項目がありません:|
+|7235c8b3d30a8abf|Administration.gs:4123|取り込み項目fieldsは配列で指定してください。|
+|e7d68a3a247aa61e|Administration.gs:4125,4126|取り込み項目|
+|548ecc95d648d7cd|Administration.gs:4129|フォームURLと通知先は配列で指定してください。|
+|344d1de0649944b9|Administration.gs:4132|通知先メールは配列で指定してください。|
+|8b07a5f536d65076|Administration.gs:4134,4135|自動実行時間|
+|b170924697dad73d|Administration.gs:4153|フォーム回答スプレッドシートのURL|
+|7b8840a2a57105cd|Administration.gs:4154|ひな形フォームのURL|
+|d203795bd138adb5|Administration.gs:4155|通知先メール|
+|2fec3e3babe04d37|Administration.gs:4156|取り込み項目|
+|0385e0a155d0602b|Administration.gs:4156|件／本文|
+|be18541364516312|Administration.gs:4156|文字／|
+|5be164edd1178728|Administration.gs:4157|も置き換えます|
+|74a71d17ed3fd30e|Administration.gs:4157|フォームのURL・通知先メールは保持します|
+|478150f2e060ff34|Administration.gs:4159|適用しても自動実行は開始しません。実行中の自動処理がある場合は、先に停止してください。|
+|08e5a7e7147e6fc2|Administration.gs:4166|設定が変更されました。再読込してから適用してください。|
+|3dd9fc1e0a88ef22|Administration.gs:4190|ひな形フォームURLの復元にも失敗しました。設定を確認してください。|
+|b80c21d1e46e0f24|Administration.gs:4193|希望時刻の復元にも失敗しました。再読込して自動実行設定を確認してください。|
+|4a2a60337790ea19|Administration.gs:4197|設定JSONを適用しました。自動実行は開始していません。各手順の設定を確認してください。|
+|cbdebd84de490a29|Administration.gs:4221|受付終了タイマーの登録情報を読めません。|
+|dbe7dfcdd5c24357|Administration.gs:4222|受付終了タイマーの登録情報が不正です。|
+|4cbdc328ecccdeba|Administration.gs:4228|別の運用の受付終了タイマーです。|
+|8f6f606295cca51b|Administration.gs:4237|受付終了タイマーの作成結果が未確認です。Apps Scriptの未登録トリガーを確認してから修復してください。|
+|78b4b3ee11056417|Administration.gs:4243|受付終了タイマーの保存結果が未確認です。状態を更新してください。|
+|4fcb296d751b775c|Administration.gs:4288|フォームが受付中のままです。|
+|005a50667afbf401|Administration.gs:4334|別の運用の回答トリガーが登録されています。|
+|9a9cf76e5f418c6d|Administration.gs:4337|回答トリガーの作成結果を確認してください。Apps Scriptで残った未登録トリガーを確認・削除してから再実行してください。|
+|f7a8952ec6bc9906|Administration.gs:4376|自動実行の時刻設定が不正です。|
+|867f4d6cc58b20db|Administration.gs:4379|時刻は0〜23の整数で入力してください。|
+|bf5ea115cf5952e7|Administration.gs:4382|リマインダーの有効・無効を選択してください。|
+|139e8cd6b7e66485|Administration.gs:4384|時間帯は送信データ準備、送信、リマインダーの順に重ならないよう設定してください。|
+|1a76efc316eb1cce|Administration.gs:4386|通知詳細の設定が不正です。|
+|de98bceab960cf6a|Administration.gs:4435|自動実行の保存結果を確認できません。画面を再読込して状態を確認してください。|
+|e0ccbb1d7737c316|Administration.gs:4439|自動実行の設定を保存できませんでした。「状態を更新」で設定内容と稼働状況を確認してください。|
+|48935e6b42fce3e0|Administration.gs:4444|自動実行の設定が別の操作で変更されました。画面を再読込してください。|
+|cb7a5687d47e9b33|Administration.gs:4449|別の管理者が自動実行を管理しています。同じ管理者アカウントで操作してください。|
+|b2d1bd77e3c00023|Administration.gs:4473|通知先メールアドレスを確認してください。|
+|b7fc780743474352|Administration.gs:4571|画面を開いた後に送信設定が変更されました。再読込して内容を確認してください。|
+|4c2737f7b2bb28fe|Administration.gs:4580|通知の運用先を確認してください。|
+|30534be6aad2229e|Administration.gs:4583|旧トリガーの置換確認が必要です。対象を確認してから切り替えてください。|
+|0bf5d0d3d94be9f4|Administration.gs:4592|自動実行トリガーの作成に失敗しました。新しいトリガーは有効化していません。画面を再読込してください。|
+|9724e7713e831c8c|Administration.gs:4597|旧トリガーを一部削除できませんでした。新しい自動実行は有効化していません。削除済みの旧時間帯は復元できないため、残った旧トリガーを確認して切り替えを再実行してください。|
+|de36f97f39cdc0f2|Administration.gs:4655|処理が完了しました。処理対象の状態とエラーシートも確認してください。|
+|706bdc283f589702|Administration.gs:4655|処理に失敗しました。Apps Scriptの実行履歴とエラーシートを確認してください。|
+|3afc91603f964f1c|Administration.gs:4663|送信成功：|
+|e282d2ca65929154|Administration.gs:4663|件、エラー：|
+|f185d2427b14ca32|Administration.gs:4663|件、要確認：|
+|3d61117166f263c4|Administration.gs:4663|件。送信シートとエラーシートで確認してください。|
+|0ecb4a52135ff56e|Administration.gs:4668|定期メールを送信しました。|
+|a3dd893d36d97e45|Administration.gs:4668|通知対象なし（0件）。|
+|bf1675306a78a1e9|Administration.gs:4668|送信結果不明のため同日中の再送を止めています。|
+|d52ea9b751d2a041|Administration.gs:4671|ロック競合のため未実行です。|
+|6c63c13f1d6d2fca|Administration.gs:4673|完了|
+|a7d7baba28feb181|Administration.gs:4673|件、保留|
+|409c7d456bb86ddb|Administration.gs:4673|件、|
+|16b6009d04ef2ffa|Administration.gs:4674|当日の準備が未実行です。|
+|785946a7432d945a|Administration.gs:4705|日付が変わったため当日の再開を停止しました。未着手|
+|d50fbc7823a123de|Administration.gs:4705|件。|
+|09154ce479dae542|Administration.gs:4720|日付変更|
+|1f99c33186f0fa44|Administration.gs:4728|再試行の予約に失敗しました。|
+|52c0f2437f652aca|Administration.gs:4767|ロック競合のため未実行です。|
+|e47d5b48038cc3cd|Administration.gs:4773|再試行の上限です。|
 |ae688e698ef2e8b1|Setting.html:4,656|自動送信の設定と管理|
 |109eedce84479c2c|Setting.html:656|管理メニュー|
 |bb710d142533955a|Setting.html:666|設定の手順|
@@ -3226,10 +3245,10 @@
 |960729f2fc7d4221|Setting.html:819|記録修正|
 |1569009e26b00719|Setting.html:819|再送完了|
 |18868e560caa358f|Setting.html:1100|管理|
-|7dd9d69176577dbb|Setting.html:2362|Classroom|
-|3713e51325227102|Setting.html:2509|年|
-|277b2bbd65a358db|Setting.html:2509|月|
-|778bc4aca5b4b82a|Setting.html:3231|日付不明|
+|7dd9d69176577dbb|Setting.html:2380|Classroom|
+|3713e51325227102|Setting.html:2527|年|
+|277b2bbd65a358db|Setting.html:2527|月|
+|778bc4aca5b4b82a|Setting.html:3249|日付不明|
 |40f6b1492564f1df|Scoring.html:6|採点くん|
 |fb441611fc99c53f|Scoring.html:483|講評・改善点|
 |ec6fb211a4351d2f|Scoring.html:1968,3330|出力|
@@ -4041,7 +4060,6 @@
 |setting.export.studentsName|fc993b0c2e811847|43462b8|承認|承認|採用|
 |setting.export.studentsNumber|92caef26994df3f2|43462b8|承認|承認|採用|
 |setting.export.missingField|38689bc0b65c9f44|43462b8|承認|承認|採用|
-|sheet.ready|b1ef1ddc58e4e64a|43462b8|承認|承認|採用|
 |setting.createBook|8c84c75efa88db05|43462b8|承認|承認|採用|
 |sheet.menu.title|19079dddc11ee98f|43462b8|承認|承認|採用|
 |sheet.menu.settings|08b66ddfc936fb1d|43462b8|承認|承認|採用|
@@ -4100,7 +4118,6 @@
 |sheet.conflict|82821b91cf0c09be|43462b8|承認|承認|採用|
 |sheet.languageSave|7940054ec741e3a3|43462b8|承認|承認|採用|
 |sheet.recoverConfig|7577f11bb2978b22|43462b8|承認|承認|採用|
-|setting.unknownBook|b1585f5d07f81edc|43462b8|承認|承認|採用|
 |sheet.bindingConflict|e0da733041935667|43462b8|承認|承認|採用|
 |sheet.dateQuestion|24bf7ec246071c0f|43462b8|承認|承認|採用|
 |setting.fixedColumns|46072e79d798ab42|43462b8|承認|承認|採用|
@@ -4182,11 +4199,9 @@
 |setting.step.classesAreSortedByThe|21dc511a31bf14de|43462b8|承認|承認|採用|
 |setting.step.getOrRefresh|89fd2ac606f6e16d|43462b8|承認|承認|採用|
 |setting.step.selectClasses|b672771103dbec70|43462b8|承認|承認|採用|
-|setting.step.enterInTheSyncColumn|e222383abe6e8b47|43462b8|承認|承認|採用|
 |setting.step.openClasses|d3512911315cc7bc|43462b8|承認|承認|採用|
 |setting.step.getStudentsForSelectedClasses|e259086d59c11c80|43462b8|承認|承認|採用|
 |setting.step.getOrRefreshStudents|979dd4a9926a335d|43462b8|承認|承認|採用|
-|setting.step.studentsAreSortedByClass|f7494486ac6cb2b4|43462b8|承認|承認|採用|
 |setting.step.checkStudents|a8361606f094cb81|43462b8|承認|承認|採用|
 |setting.step.refreshSelection|f2dec3bcefd00c82|43462b8|承認|承認|採用|
 |setting.step.sortRowsOnTheSheets|ae3ff4f2459a2b98|43462b8|承認|承認|採用|
@@ -4877,7 +4892,6 @@
 |setting.formCommand.recreate|e18363e22927d066|43462b8|承認|承認|採用|
 |setting.formCommand.skipReady|2ed5eda08a2e6731|43462b8|承認|承認|採用|
 |setting.formCommand.readyFormsStayUnchangedIncomplete|e555683abf864703|43462b8|承認|承認|採用|
-|setting.formCommand.nameTrackingAnd|710ec8b1d18b8933|43462b8|承認|承認|採用|
 |setting.formCommand.columnsAreCreatedAutomatically|8dd359232e8ce92c|43462b8|承認|承認|採用|
 |setting.formCommand.checkGradeAndCommentColumns|a6d9b70f2cfeb274|43462b8|承認|承認|採用|
 |setting.formCommand.preparesUnpublishedFormsAndResponse|000542e217f456fc|43462b8|承認|承認|採用|
@@ -5103,7 +5117,6 @@
 |setting.staleRows|f4eb33a893eae591|43462b8|承認|承認|採用|
 |setting.classesUpdated|0b96bdb6df41d988|43462b8|承認|承認|採用|
 |setting.classesSorted|cfc4cbf95715256f|43462b8|承認|承認|採用|
-|setting.studentsSorted|08d54e508c99bca9|43462b8|承認|承認|採用|
 |setting.dataCleared|25abff191d91931c|43462b8|承認|承認|採用|
 |setting.mappingUpdated|432e9821385d1fd4|43462b8|承認|承認|採用|
 |setting.emptyClasses|c10f14abbb412b23|43462b8|承認|承認|採用|
@@ -5201,7 +5214,6 @@
 |common.recovery.AUTOMATION_READY|0399b9f029ce9e46|5d3c034|承認|承認|採用|
 |common.recovery.BOOK_COPY|0f7e385807290f75|5d3c034|承認|承認|採用|
 |common.recovery.BOOK_CREATE|bf3bea2582f281ee|5d3c034|承認|承認|採用|
-|common.recovery.BOOK_SEPARATE|d399ae3eaf500056|5d3c034|承認|承認|採用|
 |common.recovery.CLASS_HEADERS|c3235ff9103b43d3|5d3c034|承認|承認|採用|
 |common.recovery.CLASS_RESPONSE|cfb1f1c8f4e0d547|5d3c034|承認|承認|採用|
 |common.recovery.CLOSE_VERIFY|5b3215c6263c6067|5d3c034|承認|承認|採用|
@@ -5268,7 +5280,6 @@
 |common.recovery.QUESTION_TYPE|0a3b2f9ecd927352|5d3c034|承認|承認|採用|
 |common.recovery.RESPONDERS|0a945cc3f7dfe31c|5d3c034|承認|承認|採用|
 |common.recovery.RETURN_MATCH|8360d461385e8620|5d3c034|承認|承認|採用|
-|common.recovery.ROSTER_EXCLUDE|68364f69b5834806|5d3c034|承認|承認|採用|
 |common.recovery.ROSTER_HEADERS|64b3ae11a5eaa1cf|5d3c034|承認|承認|採用|
 |common.recovery.ROSTER_KEY|b0056ef1cfb30e95|5d3c034|承認|承認|採用|
 |common.recovery.RULE_CONFLICT|9faa3cd74974d9ec|5d3c034|承認|承認|採用|
@@ -5379,7 +5390,6 @@
 |setting.operationExample|1b7541359abaa741|88bf523|承認|承認|採用|
 |setting.createIntro|8e15a63b925e540c|88bf523|承認|承認|採用|
 |setting.existingBook|de90e8ebb8bf025d|88bf523|承認|承認|採用|
-|setting.separateProject|dc1f90929df8b020|88bf523|承認|承認|採用|
 |scoring.saveHint|c20dda777c13e228|88bf523|承認|承認|採用|
 |scoring.namesHint|df9d4a87f67e34a2|88bf523|承認|承認|採用|
 |common.language|799d627a27cf9439|88bf523|承認|承認|採用|
@@ -5442,7 +5452,6 @@
 |setting.checking|1e9df9e68489c47b|88bf523|承認|承認|採用|
 |setting.switchLanguage|f03c5bcd43c01a51|88bf523|承認|承認|採用|
 |setting.about|a8bddf6225e71f78|88bf523|承認|承認|採用|
-|setting.reuseIntro|89cf79f0cc9e6bc4|88bf523|承認|承認|採用|
 |setting.license|edf267c34103d0d1|88bf523|承認|承認|採用|
 |setting.footer|dd2e91e00d473594|88bf523|承認|承認|採用|
 |setting.prepared|e4c6d86e54759266|88bf523|承認|承認|採用|
@@ -5460,7 +5469,6 @@
 |common.recovery.CLEAR_CHECK|40818b5c8b98e8cd|88bf523|承認|承認|採用|
 |common.recovery.CLASS_FETCH|e104a692966bef7f|88bf523|承認|承認|採用|
 |common.recovery.CLASS_KEYS|928b86fdc0c59878|88bf523|承認|承認|採用|
-|common.recovery.CLASS_SELECT|212a6e7aeeef13a7|88bf523|承認|承認|採用|
 |common.recovery.COLUMN_MANUAL|c9a73210b0d399a6|88bf523|承認|承認|採用|
 |common.recovery.CONFIG_READ|36e01abba6d25977|88bf523|承認|承認|採用|
 |common.recovery.CONFIG_SIZE|12018c339891befd|88bf523|承認|承認|採用|
@@ -5511,7 +5519,6 @@
 |common.recovery.SCORE_HEADER|d6c71530389a0abb|88bf523|承認|承認|採用|
 |common.recovery.SCORE_PROTECTED|71950a301f9fece7|88bf523|承認|承認|採用|
 |common.recovery.SCORE_RESTORE|20debeba274605ea|88bf523|承認|承認|採用|
-|setting.fields.prepareFirst|50208a9ccf55fa45|88bf523|承認|承認|採用|
 |setting.postMaterial|6e53c8cf23f2e8ce|88bf523|承認|承認|採用|
 |common.recovery.SCORE_SAVE|381c635928ff4975|88bf523|承認|承認|採用|
 |common.recovery.SCORE_START|3ab9001f2ff4a404|88bf523|承認|承認|採用|
@@ -5532,6 +5539,5 @@
 |common.recovery.TRIGGER_PARTIAL|4315568110728835|88bf523|承認|承認|採用|
 |setting.runChanged|ff32172499086d0b|88bf523|承認|承認|採用|
 |setting.savedReload|8b0c2684d27d4ee7|88bf523|承認|承認|採用|
-|common.recovery.INIT_CHECK|5de0e45cfb97fa56|88bf523|承認|承認|採用|
 |common.recovery.MAP_CHECK|dbf7ac49f64823a0|88bf523|承認|承認|採用|
 |common.recovery.DAILY_CHECK|c4e54bffe165b43e|88bf523|承認|承認|採用|

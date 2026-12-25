@@ -1,9 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {scoringEnvironment,AdminSheet} from './helpers/scoring-environment.mjs';
+import {legacyLanguageFixture} from './helpers/legacy-language.mjs';
 const plain=value=>JSON.parse(JSON.stringify(value));
 const template=(rules=[])=>({name:'化学',scorePolicy:[[1,2,3],[1,2,3],[0],[0],[0]].map(values=>({mode:'list',values})),rules});
 const rule=(a,b,outputs)=>({conditions:[a,b,'','',''],outputs,enabled:true,outputVisible:[true,true,true]});
+
+test('テンプレートの新規作成は共有言語の全13列に説明を付け、通常の採点読込・保存では更新しない',()=>{
+ const {c,ss,sheets,props,target}=scoringEnvironment();
+ props.set('TURRET_CONTENT_LANG_'+ss.getId(),'ja');
+ c.scoringEnsureRuleSheets();
+ const sheet=sheets.get('Grading templates');
+ assert.deepEqual(sheet.notes[0],legacyLanguageFixture('ja').templateNotes);
+ sheet.notes[0][1]='';
+ const get=sheet.getRange.bind(sheet);
+ sheet.getRange=(...args)=>{
+  const range=get(...args);
+  range.setNote=range.setNotes=()=>assert.fail('通常操作で説明を変更');
+  return range;
+ };
+ const table=c.scoringGetTemplateTable();
+ c.scoringGetInitData({target,reviewMode:'summary'});
+ c.scoringSaveTemplateTable({revision:table.revision,templates:[]});
+ assert.equal(sheet.notes[0][1],'');
+});
 
 test('comparison cells preserve blanks and zero and accept inclusive aliases',()=>{
  const {c}=scoringEnvironment();

@@ -161,7 +161,7 @@
    each('[data-display-status]',el=>{el.textContent=warning?text(warning):'';});
    each('[data-display-retry]',el=>el.hidden=!warning);
  }
- window.turretDisplay={model,paint,text,get language(){return root.lang;}};
+ window.turretDisplay={model,paint,text,languageLabels,get language(){return root.lang;}};
  document.addEventListener('DOMContentLoaded',()=>{
    delete root.dataset.localizing;
    each('[data-product-version]',el=>{el.textContent='v'+initial.version;});
@@ -790,7 +790,7 @@ function adminFailure(error,method){
    return Object.assign(new Error(reason),{safe:true,code});
  }
  const messages={
-  UNKNOWN_BOOK:ui("setting.unknownBook","Turret の管理タブが見つかりません。元の回答はそのまま残してください。新しく始める場合は空のブックでシートの言語を選んでください。元の回答は自動では接続されません。"),
+  UNKNOWN_BOOK:ui("setting.unknownBook","Turret の管理タブが見つかりません。元の回答はそのまま残してください。新しく始める場合は空のブックでシートを準備してください。元の回答は自動では接続されません。"),
   COLUMNS:ui("setting.checkColumns","列の設定と実際の見出しを照合し、重複や不足がないか確認してください。"),
   VERIFY_EMAIL:ui("setting.formNotice","各フォームの「設定 → 回答 → メールアドレスを収集する」が「確認済み」になっていることを確認してください。収集方式の自動判定はできません。"),
   AUTOMATION:ui("setting.ownerCheck","自動実行を設定したアカウントでトリガーと稼働状況を確認してください。"),
@@ -984,7 +984,7 @@ function setBusy(busy) {
 }
 function rpc(method,...args) {
  // 末尾の表示言語は初回や表示設定の保存前にも使える。業務設定や照合対象には含めない。
- if(['gradePreview','runAdminAction','diagnoseSetup','recoverReturn','previewReplyTemplate','previewManagedFormUpdate','inspectConfigurationFile','openAdminSheet','repairFormScheduleTimer'].includes(method))args.push(displayLanguage());
+ if(['createWebOperation','gradePreview','runAdminAction','diagnoseSetup','recoverReturn','previewReplyTemplate','previewManagedFormUpdate','inspectConfigurationFile','openAdminSheet','repairFormScheduleTimer'].includes(method))args.push(displayLanguage());
  return new Promise((resolve,reject)=>{
   google.script.run.withSuccessHandler(value=>{
    try{resolve(adminResponse(method,value));}catch(error){reject(adminFailure(error,method));}
@@ -1147,7 +1147,7 @@ function render(languageChange=false) {
 }
 function renderStep(id) {
  if(id==='prepare')return prepareBook(false);
- if(id==='classes')return '<div class="card"><div class="stats">'+stat(ui("setting.step.classes2","クラス"),count('classes'))+stat(ui("setting.step.selected","選択中"),count('selectedClasses'))+stat(ui("setting.step.students","生徒"),count('students'))+'</div>'+actionRow(ui("setting.step.getClasses","1　クラス一覧を取得"),ui("setting.step.classesAreSortedByThe","取得時にクラス名の数字順で整列します。"),'classes',ui("setting.step.getOrRefresh","取得・更新"))+("<div class=\"action-row\"><div><h3>"+ui("setting.step.selectClasses","2　対象クラスを選択")+"</h3><p>"+ui("setting.step.enterInTheSyncColumn","シートの「同期対象(1)」または「Sync (1)」に 1 を入力")+"</p></div>")+sheetButton('classes',ui("setting.step.openClasses","クラス一覧を開く"))+'</div>'+actionRow(ui("setting.step.getStudentsForSelectedClasses","3　選んだクラスの生徒を取得"),progressText(progressFor('students')),'students',ui("setting.step.getOrRefreshStudents","生徒を取得・更新"))+("<p class=\"help\">"+ui("setting.step.studentsAreSortedByClass","生徒はクラス別・出席番号順（空欄は名前順）で整列します。転退学者は生徒一覧の「除外(1)」に 1 を入力してください。再取得後も除外を保持し、送信・名前補完・成績出力の対象から外します。行を削除しただけの場合は、Classroomに登録が残っていると再取得で戻ります。")+"</p><div class=\"actions\">")+sheetButton('students',ui("setting.step.checkStudents","生徒一覧を確認"))+button(ui("setting.step.refreshSelection","選択状態を更新"),'data-command="refresh"')+("</div><p class=\"help\">"+ui("setting.step.sortRowsOnTheSheets","並べ替えは各シート上で行ってください。手編集後は「選択状態を更新」で管理画面へ反映します。生徒の再取得時はNoを連番で振り直します。")+"</p></div>");
+ if(id==='classes')return '<div class="card"><div class="stats">'+stat(ui("setting.step.classes2","クラス"),count('classes'))+stat(ui("setting.step.selected","選択中"),count('selectedClasses'))+stat(ui("setting.step.students","生徒"),count('students'))+'</div>'+actionRow(ui("setting.step.getClasses","1　クラス一覧を取得"),ui("setting.step.classesAreSortedByThe","取得時にクラス名の数字順で整列します。"),'classes',ui("setting.step.getOrRefresh","取得・更新"))+("<div class=\"action-row\"><div><h3>"+ui("setting.step.selectClasses","2　対象クラスを選択")+"</h3><p>"+ui("setting.step.enterInTheSyncColumn","Classes の「Sync (1)」に、同期するクラスごとに 1 を入力します。")+"</p></div>")+sheetButton('classes',ui("setting.step.openClasses","クラス一覧を開く"))+'</div>'+actionRow(ui("setting.step.getStudentsForSelectedClasses","3　選んだクラスの生徒を取得"),progressText(progressFor('students')),'students',ui("setting.step.getOrRefreshStudents","生徒を取得・更新"))+("<p class=\"help\">"+ui("setting.step.studentsAreSortedByClass","生徒はクラス別・出席番号順（空欄は名前順）で整列します。転退学者は Students の「Exclude (1)」に 1 を入力してください。再取得後も除外を保持し、送信・名前補完・成績出力の対象から外します。行を削除しただけの場合は、Classroomに登録が残っていると再取得で戻ります。")+"</p><div class=\"actions\">")+sheetButton('students',ui("setting.step.checkStudents","生徒一覧を確認"))+button(ui("setting.step.refreshSelection","選択状態を更新"),'data-command="refresh"')+("</div><p class=\"help\">"+ui("setting.step.sortRowsOnTheSheets","並べ替えは各シート上で行ってください。手編集後は「選択状態を更新」で管理画面へ反映します。生徒の再取得時はNoを連番で振り直します。")+"</p></div>");
  if(id==='forms')return renderForms('prepare');
  if(id==='publish')return renderForms('publish');
  if(id==='sources')return '<div class="card">'+helpHeading(ui("setting.step.responseConnections","回答先の接続"),ui("setting.step.checkUngradedResponsesPendingPosts","未採点・送信待ち・要確認は管理画面で確認します。返却記録の不整合や連続失敗は自動実行した本人にメールで通知します。"))+'<p>'+esc(progressText(progressFor('sources')))+'</p><div class="actions">'+button(ui("setting.step.forms","フォームを準備"),'data-step="forms"')+maintenanceSheetLinks()+'</div></div>'+renderRecipients();
@@ -1421,7 +1421,7 @@ function renderMaintenance(){
  renderHealth()+renderReturnHistory()+renderOperationCopy()+
  ("<details class=\"card\"><summary>"+ui("setting.maintenance.bulkActionsAndMigration","一括操作・旧データの移行")+"</summary>")+renderBulkReturn()+'</details>'+
  ("<details class=\"card\"><summary>"+ui("setting.maintenance.clearData","データのクリア")+"</summary>")+(count('evalRows')?actionRow(ui("setting.maintenance.legacyGradesSource","旧評価データ（移行元）"),rowCount(count('evalRows'))+(ui("setting.migrationRemaining"," · 未移行")+" ")+count('legacyPending')+(" "+ui("setting.maintenance.migrateBeforeClearing","件。移行前にクリアしないでください。")),'clearEval',ui("setting.maintenance.clear","クリア"),true):'')+actionRow(ui("setting.returnOverview.feedbackPosts","送信シート"),rowCount(count('sendRows'))+(ui("setting.postRemaining"," · 未送信")+" ")+count('pendingSend')+(" "+ui("setting.maintenance.awaitingReview","件 · 確認待ち")+" ")+count('reviewSend')+(" "+unitCount()),'clearSend',ui("setting.maintenance.clear","クリア"),true)+actionRow(ui("setting.maintenance.errorLog","エラーログ"),rowCount(count('errorRows')),'clearErrors',ui("setting.maintenance.clear","クリア"),true)+'</details>'+
- '</details><dialog id="returnDialog" aria-labelledby="returnTitle"></dialog></section>';
+ '</details>'+contentSettings(state.data.contentLanguage)+'<dialog id="returnDialog" aria-labelledby="returnTitle"></dialog></section>';
 }
 function showReturnDialog(title,body,actions=''){
  const dialog=$('returnDialog');
@@ -1606,6 +1606,13 @@ async function runAction(action){
  readCurrent();if(!requireSaved())return;
  let confirmation=false;const revision=state.data.revision;
  if(action==='initialize')confirmation={spreadsheetId:state.data.spreadsheetId};
+ if(action==='sheetNotes'){
+  const {spreadsheetId,spreadsheetName,contentLanguage:previousLanguage}=state.data;
+  const language=$('contentLanguage')?.value||'en',labels=globalThis.turretDisplay.languageLabels;
+  const summary=[spreadsheetName,(labels[previousLanguage]||previousLanguage)+' → '+labels[language],contentImpact()].join('\n');
+  if(!await confirmAction(updateNotesLabel(),summary,updateNotesLabel()))return;
+  confirmation={confirmed:true,spreadsheetId,previousLanguage,language};
+ }
  if(['send','clearEval','clearSend','clearErrors'].includes(action)){
   const actionRevision=state.data.actionRevisions&&state.data.actionRevisions[action];
   const accepted=await confirmAction(({send:ui("setting.runAction.postToStudents","生徒への送信"),clearEval:ui("setting.runAction.clearLegacyGrades","評価データの削除"),clearSend:ui("setting.runAction.clearFeedbackRows","送信シートのクリア"),clearErrors:ui("setting.runAction.clearErrorLog","エラーログの削除")})[action],actionSummary(action));
@@ -1731,6 +1738,17 @@ async function handleClick(event){
  else if(b.dataset.removeGrade!==undefined){readCurrent();const c=draftValue('fields');c.gradeScale.splice(Number(b.dataset.removeGrade),1);putDraft('fields',c);render();}
  else if(b.dataset.token){const area=$('messageTemplate'),start=area.selectionStart,end=area.selectionEnd,token='{'+b.dataset.token+'}';area.setRangeText(token,start,end,'end');area.focus();readCurrent();scheduleTemplatePreview();}
  else if(b.dataset.command)await command(b.dataset.command,b.dataset.exportKind||state.exportKind);
+}
+function updateNotesLabel(){return ui("setting.updateNotes","シートの説明を更新");}
+function contentImpact(){return ui("setting.contentImpact","このブックを使う全員に反映されます。見出しの標準説明を更新し、新規フォームと今後準備する返却の定型文に使います。独自メモ、既存フォーム、準備済みの返却文は変更しません。");}
+function contentSettings(language){
+ if(!language)return '';
+ const labels=globalThis.turretDisplay.languageLabels;
+ const options=Object.entries(labels).map(([code,label])=>'<option value="'+esc(code)+'"'+(code===language?' selected':'')+'>'+esc(label)+'</option>');
+ const choice=options.length>1?'<select id="contentLanguage">'+options.join('')+'</select>':esc(labels.en);
+ const missing=labels[language]?'':'<p role="alert">'+esc(ui("setting.contentPackMissing","{language} の言語パックがありません。新しい返却を準備する前に、パックを戻すか、利用できる言語への変更を確認してください。",{language}))+'</p>';
+ return '<section class="card prepare-book"><label>'+esc(ui("setting.contentLanguage","説明・配付言語"))+' '+choice+'</label>'+missing+
+  '<p class="help">'+esc(contentImpact())+'</p><div class="actions">'+button(updateNotesLabel(),'data-action="sheetNotes"')+'</div></section>';
 }
 function prepareBook(firstRun){
  const start='<section class="card prepare-book"><h2 data-copy="setting.step.prepare"></h2>';
@@ -3106,7 +3124,7 @@ async function formCommand(action,id,registration){
   if(!remaining.length){status(ui("setting.formCommand.allSelectedClassesAreReady","選択したクラスはすべて準備済みです。作成済みのフォームをスキップしました。"),'success');return;}
   const actionLabels={create:ui("setting.formCommand.createNew","新規作成"),resume:ui("setting.formCommand.resumeSetup","準備を再開"),reconcile:ui("setting.formCommand.checkAndResume","照合して再開"),recreate:ui("setting.formCommand.recreate","再作成"),skip:ui("setting.formCommand.skipReady","スキップ（準備済み）")};
   const recreate=remaining.filter(t=>t.action==='recreate');
-  const summary=plan.targets.map(t=>(actionLabels[t.action]||ui("setting.formCommand.createNew","新規作成"))+(!japanese()?': ':'：')+t.className+' → '+t.title+' / '+t.sheetName).join('\n')+("\n\n"+ui("setting.formCommand.readyFormsStayUnchangedIncomplete","準備済みのフォームは変更しません。途中のフォームは保存済みの設定で再開します。")+"\n"+ui("setting.formCommand.nameTrackingAnd","名前・管理・"))+raw.statusHeader+(ui("setting.formCommand.columnsAreCreatedAutomatically","は自動作成します。")+"\n"+ui("setting.formCommand.checkGradeAndCommentColumns","評価・コメント列は「列の設定」で確認できます。")+"\n\n"+ui("setting.formCommand.preparesUnpublishedFormsAndResponse","非公開のフォームと回答タブを準備します。資料投稿は別操作です。"))+(recreate.length?("\n\n"+ui("setting.formCommand.recreate2","再作成の対象："))+recreate.map(t=>t.className).join(!japanese()?', ':'、')+("\n"+ui("setting.formCommand.checkThatThePreviousCreation","前回の作成処理が終了し、Driveの保存先フォルダにも対象のフォームがないことを確認してください。実行直前にも照合し、見つかったフォームは再作成せず利用します。")):'');
+  const summary=plan.targets.map(t=>(actionLabels[t.action]||ui("setting.formCommand.createNew","新規作成"))+(!japanese()?': ':'：')+t.className+' → '+t.title+' / '+t.sheetName).join('\n')+("\n\n"+ui("setting.formCommand.readyFormsStayUnchangedIncomplete","準備済みのフォームは変更しません。途中のフォームは保存済みの設定で再開します。")+"\n"+ui("setting.formCommand.nameTrackingAnd","{name}・Turret records・",{name:raw.nameHeader}))+raw.statusHeader+(ui("setting.formCommand.columnsAreCreatedAutomatically","は自動作成します。")+"\n"+ui("setting.formCommand.checkGradeAndCommentColumns","評価・コメント列は「列の設定」で確認できます。")+"\n\n"+ui("setting.formCommand.preparesUnpublishedFormsAndResponse","非公開のフォームと回答タブを準備します。資料投稿は別操作です。"))+(recreate.length?("\n\n"+ui("setting.formCommand.recreate2","再作成の対象："))+recreate.map(t=>t.className).join(!japanese()?', ':'、')+("\n"+ui("setting.formCommand.checkThatThePreviousCreation","前回の作成処理が終了し、Driveの保存先フォルダにも対象のフォームがないことを確認してください。実行直前にも照合し、見つかったフォームは再作成せず利用します。")):'');
   if(!await confirmAction(ui("setting.formCommand.prepareForms","フォームを準備する"),summary,ui("setting.bulkReturn.prepare","準備する")))return;
   await task(async()=>{
    const records=await rpc('beginFormSetup',raw,plan.configRevision,plan.fingerprint);let failures=[];

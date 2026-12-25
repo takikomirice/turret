@@ -168,7 +168,6 @@ b5a717f8cf596283	Code.gs	シート	collectAvailableSourceHeaders_	1	2b2f90d7a953
 7e257e0835b8f466	Code.gs	エラー	readStudentRosterRecords_	1	81634aeb42dfa44d	訳済	日本語の旧診断。復旧先 common.recovery.ROSTER_HEADERS
 5942d90b9ad764af	Code.gs	エラー	readStudentRosterRecords_	1	98717b4baa89a807	訳済	日本語の旧診断。復旧先 common.recovery.ROSTER_KEY
 ef7d4ee830583a19	Code.gs	エラー	readStudentRosterRecords_	1	ce44b8a1ba0eae65	訳済	日本語の旧診断。復旧先 common.recovery.ROSTER_DUP
-8c49984005b39418	Code.gs	エラー	readStudentRosterRecords_	1	45bc32fe1c98abe4	訳済	日本語の旧診断。復旧先 common.recovery.ROSTER_EXCLUDE
 026ec8b17f026138	Code.gs	エラー	sortRosterSheet_	1	26d454b02d67d497	内部	sortRosterSheet_。sortRosterSheet_はrunAdminAction A3722–3723が許可された2定数のみを渡す。直接の不正引数用。
 c4a28b88ec7d3d4a	Code.gs	エラー	sortRosterSheet_, studentdataMultiUnlocked_	2	3617a70471b009c4	訳済	日本語の旧診断。復旧先 common.recovery.CLASS_HEADERS
 b6434aa054a976f0	Code.gs	文字列	reviewReason_	1	969cbe85ed69410d	訳済	reviewReason_ applyReviewedStatus_ と diagnoseSetup の集計は有無だけを利用。diagnoseSetup の個別失敗は language が ja のときだけ理由を採用、英語は setting.diagnose.couldnTVerifyTheSource。
@@ -232,7 +231,6 @@ b84da6826b2c515b	Code.gs	エラー	studentRosterLayout_	1	a481367ee19a981d	訳�
 7a6cee08806b39e7	Code.gs	エラー	updateFormStatus_	1	3b0081127711618d	訳済	updateFormStatus_。返却準備writePreparationStatuses_・送信sendMessagesUnlocked_→updateFormStatus_ C3093で捕捉。エラーシートFORM_UPDATE_ERRORは日英ともsheet.failure.update。日次通知に本文なし。
 b81847692e3df57d	Code.gs	エラー	updateFormStatus_	1	d3e9be7e69096f1c	訳済	updateFormStatus_。返却準備writePreparationStatuses_・送信sendMessagesUnlocked_→updateFormStatus_ C3093で捕捉。エラーシートFORM_UPDATE_ERRORは日英ともsheet.failure.update。日次通知に本文なし。
 caedef7471761acb	Code.gs	エラー	getStudentSheet_	1	5b6611e28fda5f55	訳済	日本語の旧診断。復旧先 common.recovery.ROSTER_FETCH
-d892d75c43e92065	Code.gs	エラー	getSelectedClassRecords_	1	5fbdf79c066032c5	訳済	日本語の旧診断。復旧先 common.recovery.CLASS_SELECT
 f42447255d1fbc00	Code.gs	エラー	collectFormTargetSheets_	1	b7c2b877ea359712	訳済	日本語の旧診断。復旧先 common.recovery.SOURCE_CONNECT
 45f6cffb88bb7f40	Code.gs	エラー	collectFormTargetSheets_	1	7dcecf0e8a9ddeeb	訳済	日本語の旧診断。復旧先 common.recovery.SOURCE_PREFIX
 63dc0d32853221ad	Code.gs	エラー	readMappingEntries_	1	13221b79fecc70d6	訳済	日本語の旧診断。復旧先 common.recovery.MAP_DUP
@@ -664,7 +662,6 @@ bf92c790bdbcd734	Administration.gs	エラー	createAppHtmlOutput_	1	059a6cf9cc96
 306196c4e920784d	Administration.gs	エラー	createWebOperation	1	bcfdafb847b399d2	訳済	日本語の旧診断。復旧先 common.recovery.BOOK_SEPARATE
 6759685da9e6215a	Administration.gs	エラー	createWebOperation	1	8984a0f22dcbff5a	訳済	日本語の旧診断。復旧先 common.recovery.BOOK_NAME
 62cda4dfe9fb0ae3	Administration.gs	エラー	createWebOperation	1	00d50f6cc3649083	訳済	日本語の旧診断。復旧先 common.recovery.BOOK_CREATE
-aa336ebf5ac11fe9	Administration.gs	エラー	previewNextOperationUnlocked_	1	ab25987119fb3765	訳済	日本語の旧診断。復旧先 common.recovery.BOOK_SEPARATE
 518ae040c4f85a2c	Administration.gs	エラー	previewNextOperationUnlocked_	1	da8cb8e2e342af99	訳済	日本語の旧診断。復旧先 common.recovery.BOOK_NAME
 a821ab2b743c20b0	Administration.gs	エラー	createNextOperation	1	4226840b2b98ef54	訳済	日本語の旧診断。復旧先 common.recovery.PREVIEW_STALE
 61f2d4ea8865248f	Administration.gs	エラー	createNextOperation	1	36a0e94d18ccca45	訳済	日本語の旧診断。復旧先 common.recovery.BOOK_COPY
