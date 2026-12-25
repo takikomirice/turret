@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 const code = readFileSync('Code.gs', 'utf8');
+const ja = readFileSync('Ja.gs', 'utf8');
 const evalHeaders = ['元SS_ID', '元シート名', '元行番号', 'メールアドレス', '名前', '処理状態', '評価'];
 const sendHeaders = ['元SS_ID', '元シート名', '元行番号', 'No', 'メールアドレス', '名前', 'クラス名', 'コースID', 'studentId', '送信状態', '評価', '返信本文'];
 const sourceId = 'source_12345678901234567890';
@@ -88,6 +89,7 @@ function environment() {
     Classroom: { Courses: { Announcements: { create: (data, course) => { posts.push({ data, course }); return { id: `post-${posts.length}` }; } } } }
   });
   vm.runInContext(code, c);
+  vm.runInContext(ja, c, {filename:'Ja.gs'});
   const clear=c.clearSendSheet;c.clearSendSheet=()=>{c.getManagedRecords_=()=>[];return clear();};
   return { c, config, sheets, source, posts, messages, isLocked: () => locked, flushes: () => flushes };
 }

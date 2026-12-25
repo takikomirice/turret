@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {execFileSync, spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {performance} from 'node:perf_hooks';
@@ -15,7 +15,9 @@ const git = (...args) => execFileSync('git', args, {cwd: root, encoding: 'utf8'}
 
 export function sourceAt(ref) {
   const revision = ref === 'WORKTREE' ? null : git('rev-parse', '--verify', '--end-of-options', ref + '^{commit}').trim();
-  return Object.fromEntries(['Code.gs', 'Administration.gs', 'Setting.html', 'Scoring.html'].map(file => [
+  const files = ['Code.gs', 'Administration.gs', 'Setting.html', 'Scoring.html'];
+  if (revision ? git('ls-tree', '--name-only', revision, '--', 'Ja.gs').trim() : existsSync(new URL('Ja.gs', root))) files.push('Ja.gs');
+  return Object.fromEntries(files.map(file => [
     file, revision ? git('show', revision + ':' + file) : readFileSync(new URL(file, root), 'utf8')
   ]));
 }

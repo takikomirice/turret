@@ -9,6 +9,7 @@ function loadCodeGs() {
   const sandbox = { console };
   vm.createContext(sandbox);
   vm.runInContext(code, sandbox, { filename: 'Code.gs' });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'Ja.gs'), 'utf8'), sandbox, { filename: 'Ja.gs' });
   return sandbox;
 }
 

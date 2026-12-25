@@ -10,15 +10,40 @@ const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex
 const variables=text=>[...text.matchAll(/\{([A-Za-z_]\w*)\}/g)].map(m=>m[1]).sort().join(', ');
 const catalog=/^const MESSAGE_ROWS_ = (\[\r?\n[\s\S]*?\r?\n\]);/m;
 
-// GASや学校のデータを実行・読込せず、辞書のJSON配列だけを検査する。
-export function readRows(code) {
+// GASを実行せず、英語のID順で2つの原文を照合する。実行時の英語代替は使わない。
+export function readRows(code,jaSource) {
   const match=code.match(catalog);
   if(!match) throw Error('Code.gs の辞書が見つかりません');
-  return JSON.parse(match[1]);
+  const pack=jaSource?.match(/^function turretLanguagePack_\(\)\s*\{\s*return (\{[\s\S]*?\});\s*\}/m);
+  if(!pack) throw Error('Ja.gs の辞書が見つかりません');
+  const {language,label,messages}=JSON.parse(pack[1]);
+  if(language!=='ja'||label!=='日本語'||!messages||typeof messages!=='object'||Array.isArray(messages))
+    throw Error('Ja.gs の言語・表示名・辞書が不正です');
+  // JSON.parse が上書きする重複も検出する。値の中の引用符やエスケープしたIDを区別する。
+  const names=new Set();
+  for(const [,raw,colon] of pack[1].matchAll(/("(?:[^"\\]|\\.)*")(\s*:)?/g)){
+    if(!colon)continue;
+    const name=JSON.parse(raw);
+    if(names.has(name))throw Error('Ja.gs の辞書ID重複 '+name);
+    names.add(name);
+  }
+  const keys=new Set();
+  const rows=JSON.parse(match[1]).map(row=>{
+    const [id,en]=row;
+    if(!Array.isArray(row)||row.length!==2)throw Error('英語の辞書行が不正 '+id);
+    if(keys.has(id))throw Error('英語の辞書ID重複 '+id);
+    if(!Object.hasOwn(messages,id))throw Error('日本語欠落 '+id);
+    keys.add(id);
+    return [id,messages[id],en];
+  });
+  for(const id of Object.keys(messages))if(!keys.has(id))throw Error('英語欠落 '+id);
+  return rows;
 }
 
 export function checkRows(rows) {
   const keys=new Set();
+  // 実行時と同じく変数の個数と対応しない波括弧も比較する。既定の入力例には単独の「{」がある。
+  const tokens=text=>(text.match(/\{[A-Za-z_]\w*\}|[{}]/g)||[]).sort().join(',');
   for(const [key,ja,en] of rows) {
     if(!/^(common|setting|scoring|templates|guide|notification|sheet)\.[\w.]+$/.test(key)) throw Error('辞書ID不正 '+key);
     if(keys.has(key)) throw Error('辞書ID重複 '+key);
@@ -27,7 +52,8 @@ export function checkRows(rows) {
     if(!en) throw Error('英語欠落 '+key);
     const forms=typeof en==='string'?{'':en}:en.forms;
     const by=typeof en==='string'?[]:en.by;
-    if(!forms||!Array.isArray(by)||new Set(by).size!==by.length||by.some(v=>!ja.includes('{'+v+'}')))
+    if(!forms||typeof forms!=='object'||Array.isArray(forms)||!Array.isArray(by)||(typeof en!=='string'&&!by.length)||
+      new Set(by).size!==by.length||by.some(v=>typeof v!=='string'||!ja.includes('{'+v+'}')))
       throw Error('単複の変数不正 '+key);
     const names=by.reduce(list=>list.flatMap(name=>['one','other'].map(n=>name?name+'_'+n:n)),['']);
     if(names.length!==Object.keys(forms).length) throw Error('単複の組み合わせ不正 '+key);
@@ -37,7 +63,7 @@ export function checkRows(rows) {
       // 英語の全文形を検査する。利用者データが差し込まれる前の固定文だけが対象。
       if(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\u3000-\u303f\u3099-\u309c\u30fb-\u30fc\uff01-\uffef]/u.test(text))
         throw Error('英語に日本語または和文記号が混在 '+key+' '+name);
-      if(variables(text)!==variables(ja)) throw Error('日英の変数不一致 '+key+' '+name);
+      if(tokens(text)!==tokens(ja)) throw Error('日英の変数不一致 '+key+' '+name);
       // 件数ごとに、他の件数を固定したまま両方の形が区別できることを確認する。
       const parts=name.split('_');
       for(const [i,field] of by.entries()) {
@@ -160,7 +186,7 @@ const visibleEnglish=/^(?:[A-Z][a-z]+(?:[ .!?][A-Za-z]+)*[.!?]?|[A-Za-z]+ [A-Za-
 export function extractCopy(source,keys) {
   const entries=new Map();
   // 単独で実行する画面にも残す日本語の既定文は、登録済みIDと原文の両方を照合する。
-  const defaults=keys?new Map(readRows(source['Code.gs']).map(([id,ja])=>[id,ja])):null;
+  const defaults=keys?new Map(readRows(source['Code.gs'],source['Ja.gs']).map(([id,ja])=>[id,ja])):null;
   for(const file of files) {
     const raw=source[file].replace(/\r\n/g,'\n');
     const code=file==='Code.gs'?raw.replace(catalog,s=>s.replace(/[^\n]/g,' ')):raw;
@@ -318,7 +344,7 @@ export function checkRoutes(entries,record=read('tools/copy-routes.tsv')){
   return verified;
 }
 
-export function inspectCopy(source,previous='',rows=readRows(source['Code.gs']),write=false) {
+export function inspectCopy(source,previous='',rows=readRows(source['Code.gs'],source['Ja.gs']),write=false) {
   checkRows(rows);
   previous=previous.replace(/\r\n/g,'\n');
   const approvals=approvedCopy(),catalogLines=[],approved=new Set();
@@ -358,6 +384,7 @@ export function inspectCopy(source,previous='',rows=readRows(source['Code.gs']),
     '対訳、出典照合済み '+verified.size+'件・'+verifiedLocations+'箇所、未翻訳候補 '+untranslated+'件、辞書の未監査 '+unreviewed+'件';
   const out=['# Turret 日英の文言台帳','',summary,'',
     '## 読み方','',
+    '- Code.gs の英語と Ja.gs の日本語をIDで照合する。出典の照合値は両言語の原文・変数・単複形を含む。',
     '- [原稿と用語表](../superpowers/specs/2026-12-24-turret-i18n.md)と[採否](2026-12-24-turret-copy-review.md)に対応する。判定は原稿の静的読解に限る。画面での利用と実機検証は別途確認する。',
     '- 04・11・12 と用語はラベル単位に分割。13 と 15 は例示のクラス名と数値だけを変数に置き換え、原稿と一致する単複だけに元の判定を適用する。# 以降は英語の件数順（13 は残件・未着手、15 は未採点・重複組）。',
     '- 通常検査は node tools/check-copy.mjs。更新は --write。末尾の追加監査記録に ID と照合値・版・両者の判定・採否を記入して再生成する。--strict は未翻訳・未監査も拒否する。',
@@ -381,8 +408,8 @@ export function inspectCopy(source,previous='',rows=readRows(source['Code.gs']),
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {
   try {
     const write=process.argv.includes('--write');
-    const source=Object.fromEntries(files.map(file=>[file,read(file)]));
-    const result=inspectCopy(source,existsSync(path)?read(path):'',readRows(source['Code.gs']),write);
+    const source=Object.fromEntries([...files,'Ja.gs'].map(file=>[file,read(file)]));
+    const result=inspectCopy(source,existsSync(path)?read(path):'',undefined,write);
     if(process.argv.includes('--strict')&&(result.untranslated||result.unreviewed)) throw Error(result.summary);
     if(write) writeFileSync(path,result.report);
     console.log(result.summary);

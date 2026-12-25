@@ -52,6 +52,13 @@ test('指定した版の GAS を代替環境の両ファイルに読み込む', 
   assert.equal(adminEnvironment({source}).c.adminVersionProbe(), '基準');
 });
 
+test('ベンチは作業ツリーと指定版でそれぞれの日本語辞書を使用できる',()=>{
+  const current=sourceAt('WORKTREE');
+  assert.ok(current['Ja.gs']);
+  assert.equal(adminEnvironment({source:current}).c.text_('ja','common.grading'),'採点');
+  assert.equal(adminEnvironment({source:sourceAt('HEAD')}).c.text_('ja','common.grading'),'採点');
+});
+
 test('ZIP と単一クラス CSV を回答を再集計する実入口で検算する', () => {
   function createFixture() {
     const env = scoringEnvironment();

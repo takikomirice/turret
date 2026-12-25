@@ -1,19 +1,19 @@
 ID	ファイル	種類	使用箇所	件数	照合値	区分	根拠
 b817d074c10dd1fa	Code.gs	文字列	global	1	d50ced6144f05761	内部	sheetDefinitions_ で旧表示タブを判別。initializeSheetSchema_ の復旧ガードと migrateConfigStorageUnlocked_ の移行対象。新規タブ名には使わない。
 4ca8bf43e60945fc	Code.gs	文字列	global	1	d2078ed579efb641	内部	sheetDefinitions_ と inspectSheetLanguage_ が旧入力タブを認識し readSettingsInputSheet_ と migrateConfigStorageUnlocked_ が旧設定を取得する。
-b9764eae5742f899	Code.gs	文字列	global	1	2be9732c752b9e64	内部	previousSendErrors_ が旧エラー履歴の送信元を英語タブ名と併せて照合。新規履歴は sendMessagesUnlocked_ が schema.names.send で書く。
-3990602661100d3b	Code.gs	文字列	global	1	4622c57823a40d15	内部	名簿の旧タブ識別定数。sortRosterSheet_ は対象シート不在時、名簿には common.recovery.ROSTER_FETCH、クラスには common.recovery.CLASS_FETCH を返す。
-86548aed866cdb9c	Code.gs	文字列	global×2, scoringBuildReviewIndex_, readStudentRosterRecords_×2, rosterCompareRows_×2, indexSendRowsByResponse_, buildLegacyDefaultConfig_, collectSendPreparationCandidates_, prepareSendDataUnlocked_×2, returnContent_, returnIssues_, sendMessagesUnlocked_×2, recipientMatches	17	7596552a39e7e8a4	内部	日本語の固定列キー。sheetHeaderMap_ で実列を選び、本文は buildTemplateLabelMap_ が物理ブックの見出しを使用。
-3f0552145d176458	Code.gs	文字列	global×2, readStudentRosterRecords_, rosterCompareRows_×2, buildLegacyDefaultConfig_, collectSendPreparationCandidates_, prepareSendDataUnlocked_×2, returnContent_, returnIssues_, sendMessagesUnlocked_×2	13	bc099f22a35f683b	内部	日本語の固定列キー。sheetHeaderMap_ で実列を選び、本文は buildTemplateLabelMap_ が物理ブックの見出しを使用。
-fc486ce7319b096e	Code.gs	文字列	global×3, readStudentRosterRecords_, rosterCompareRows_×4, readMappingEntries_×3, prepareSendDataUnlocked_×2, returnIssues_	14	6c02e728dc0a8b89	内部	日本語の固定列キー。sheetHeaderMap_ で実列を選び、本文は buildTemplateLabelMap_ が物理ブックの見出しを使用。
-92dc5317b45c9209	Code.gs	文字列	global×2, scoringBuildReviewIndex_, readStudentRosterRecords_×2, rosterCompareRows_×4, indexSendRowsByResponse_, prepareSendDataUnlocked_×2, returnContent_, returnIssues_, sendMessagesUnlocked_×2	16	f492c2cc0f418a4f	内部	日本語の固定列キー。sheetHeaderMap_ で実列を選び、本文は buildTemplateLabelMap_ が物理ブックの見出しを使用。
+b9764eae5742f899	Code.gs	文字列	global	1	8dd3d623914a8abf	内部	previousSendErrors_ が旧エラー履歴の送信元を英語タブ名と併せて照合。新規履歴は sendMessagesUnlocked_ が schema.names.send で書く。 buildSheetSchema_ でも旧日本語ブックの固定値として使用。
+3990602661100d3b	Code.gs	文字列	global	1	e2f52fd9c7b03cda	内部	名簿の旧タブ識別定数。sortRosterSheet_ は対象シート不在時、名簿には common.recovery.ROSTER_FETCH、クラスには common.recovery.CLASS_FETCH を返す。 buildSheetSchema_ でも旧日本語ブックの固定値として使用。
+86548aed866cdb9c	Code.gs	文字列	global×2, buildSheetSchema_×3, scoringBuildReviewIndex_, readStudentRosterRecords_×2, rosterCompareRows_×2, indexSendRowsByResponse_, buildLegacyDefaultConfig_, collectSendPreparationCandidates_, prepareSendDataUnlocked_×2, returnContent_, returnIssues_, sendMessagesUnlocked_×2, recipientMatches	20	9f0b5de39d3a91e2	内部	日本語の固定列キー。sheetHeaderMap_ で実列を選び、本文は buildTemplateLabelMap_ が物理ブックの見出しを使用。 buildSheetSchema_ でも旧日本語ブックの固定値として使用。
+3f0552145d176458	Code.gs	文字列	global×2, buildSheetSchema_×2, readStudentRosterRecords_, rosterCompareRows_×2, buildLegacyDefaultConfig_, collectSendPreparationCandidates_, prepareSendDataUnlocked_×2, returnContent_, returnIssues_, sendMessagesUnlocked_×2	15	ce6505014df438d5	内部	日本語の固定列キー。sheetHeaderMap_ で実列を選び、本文は buildTemplateLabelMap_ が物理ブックの見出しを使用。 buildSheetSchema_ でも旧日本語ブックの固定値として使用。
+fc486ce7319b096e	Code.gs	文字列	global×3, buildSheetSchema_×2, readStudentRosterRecords_, rosterCompareRows_×4, readMappingEntries_×3, prepareSendDataUnlocked_×2, returnIssues_	16	40cc69f3907eaba2	内部	日本語の固定列キー。sheetHeaderMap_ で実列を選び、本文は buildTemplateLabelMap_ が物理ブックの見出しを使用。 buildSheetSchema_ でも旧日本語ブックの固定値として使用。
+92dc5317b45c9209	Code.gs	文字列	global×2, buildSheetSchema_×2, scoringBuildReviewIndex_, readStudentRosterRecords_×2, rosterCompareRows_×4, indexSendRowsByResponse_, prepareSendDataUnlocked_×2, returnContent_, returnIssues_, sendMessagesUnlocked_×2	18	bc9e4ef428837918	内部	日本語の固定列キー。sheetHeaderMap_ で実列を選び、本文は buildTemplateLabelMap_ が物理ブックの見出しを使用。 buildSheetSchema_ でも旧日本語ブックの固定値として使用。
 9eae9c5d7f4abcd0	Code.gs	文字列	global, readStudentRosterRecords_, rosterCompareRows_×2	4	b28ce1ad77c7a430	内部	readStudentRosterRecords_・rosterCompareRows_ studentRosterLayout_ の旧見出し照合と行参照用。migrateStudentAttendanceColumn_ の列追加は旧日本語ヘッダーに合致する場合のみ。新規は initializeSheetsUnlocked_ の schema.headers.students。
-f3ba72963a349cea	Code.gs	文字列	global, readStudentRosterRecords_, rosterCompareRows_×2, ensureStudentSheetForSync_	5	ad99147b1a5bf694	内部	readStudentRosterRecords_・rosterCompareRows_・ensureStudentSheetForSync_ 名簿の内部列キー。ensureStudentSheetForSync_ が日本語を書き込むのは studentRosterLayout_ が旧日本語の legacy または numbered を検出した場合。新規英語は initializeSheetsUnlocked_ が別途作成。
-12889388c9c2ecac	Code.gs	文字列	global, collectResponseKeys_, indexSendRowsByResponse_, readMappingEntries_×3, collectSendPreparationCandidates_, prepareSendDataUnlocked_, returnContent_, returnIssues_, sendMessagesUnlocked_×2	12	f7d97db659a88b49	内部	collectResponseKeys_・indexSendRowsByResponse_・readMappingEntries_・collectSendPreparationCandidates_・prepareSendDataUnlocked_・returnContent_・returnIssues_・sendMessagesUnlocked_ MAPPING_SHEET_HEADERS は定義のみ。sheetHeaderMap_ と deliveryHeaderMap_ で対応表・旧評価・送信の物理列を参照し、返却照合には行の値を渡す。
-a0904968071741f0	Code.gs	文字列	global	1	b6f84ab805a10bb4	内部	MAPPING_SHEET_HEADERS に定義のみ。initializeSheetsUnlocked_ と updateMappingSheet_ はブックのスキーマから見出しを選ぶ。
-de1953c42f33979d	Code.gs	文字列	global, collectResponseKeys_, indexSendRowsByResponse_, readMappingEntries_×3, collectSendPreparationCandidates_, prepareSendDataUnlocked_, returnContent_, returnIssues_×3, sendMessagesUnlocked_×2	14	c16d453fc6c65863	内部	collectResponseKeys_・indexSendRowsByResponse_・readMappingEntries_・collectSendPreparationCandidates_・prepareSendDataUnlocked_・returnContent_・returnIssues_・sendMessagesUnlocked_ MAPPING_SHEET_HEADERS は定義のみ。sheetHeaderMap_ と deliveryHeaderMap_ で対応表・旧評価・送信の物理列を参照し、返却照合には行の値を渡す。
-3a8482a602a358ad	Code.gs	文字列	global, readMappingEntries_×3	4	85695d2a4de7db5a	内部	readMappingEntries_ MAPPING_SHEET_HEADERS の定義と readMappingEntries_ の列キー。sheetHeaderMap_ 経由で既存のメモ値を取り出す。
-0abc09b0920e1bac	Code.gs	文字列	global	1	561251c28b080310	内部	isManagementHeader_ と scoringValidateResolvedConfig_、saveCommonColumns_ 等が日英両方の管理列を保護。新規列名はスキーマ由来。
+f3ba72963a349cea	Code.gs	文字列	global, readStudentRosterRecords_, rosterCompareRows_×2, ensureStudentSheetForSync_	5	37396311a0b3b327	内部	readStudentRosterRecords_・rosterCompareRows_・ensureStudentSheetForSync_ 名簿の内部列キー。ensureStudentSheetForSync_ が日本語を書き込むのは studentRosterLayout_ が旧日本語の legacy または numbered を検出した場合。新規英語は initializeSheetsUnlocked_ が別途作成。 buildSheetSchema_ でも旧日本語ブックの固定値として使用。
+12889388c9c2ecac	Code.gs	文字列	global, buildSheetSchema_, collectResponseKeys_, indexSendRowsByResponse_, readMappingEntries_×3, collectSendPreparationCandidates_, prepareSendDataUnlocked_, returnContent_, returnIssues_, sendMessagesUnlocked_×2	13	3cae8a10accc63b7	内部	collectResponseKeys_・indexSendRowsByResponse_・readMappingEntries_・collectSendPreparationCandidates_・prepareSendDataUnlocked_・returnContent_・returnIssues_・sendMessagesUnlocked_ MAPPING_SHEET_HEADERS は旧対応表の見出し。sheetHeaderMap_ と deliveryHeaderMap_ で対応表・旧評価・送信の物理列を参照し、返却照合には行の値を渡す。 buildSheetSchema_ でも旧日本語ブックの固定値として使用。
+a0904968071741f0	Code.gs	文字列	global	1	c8fb54852e1716e5	内部	MAPPING_SHEET_HEADERS は旧対応表の見出し。initializeSheetsUnlocked_ と updateMappingSheet_ はブックのスキーマから見出しを選ぶ。 buildSheetSchema_ でも旧日本語ブックの固定値として使用。
+de1953c42f33979d	Code.gs	文字列	global, buildSheetSchema_, collectResponseKeys_, indexSendRowsByResponse_, readMappingEntries_×3, collectSendPreparationCandidates_, prepareSendDataUnlocked_, returnContent_, returnIssues_×3, sendMessagesUnlocked_×2	15	dd45255bb0af239b	内部	collectResponseKeys_・indexSendRowsByResponse_・readMappingEntries_・collectSendPreparationCandidates_・prepareSendDataUnlocked_・returnContent_・returnIssues_・sendMessagesUnlocked_ MAPPING_SHEET_HEADERS は旧対応表の見出し。sheetHeaderMap_ と deliveryHeaderMap_ で対応表・旧評価・送信の物理列を参照し、返却照合には行の値を渡す。 buildSheetSchema_ でも旧日本語ブックの固定値として使用。
+3a8482a602a358ad	Code.gs	文字列	global, readMappingEntries_×3	4	88c962c9a538b3ec	内部	readMappingEntries_ MAPPING_SHEET_HEADERS の定義と readMappingEntries_ の列キー。sheetHeaderMap_ 経由で既存のメモ値を取り出す。 buildSheetSchema_ でも旧日本語ブックの固定値として使用。
+0abc09b0920e1bac	Code.gs	文字列	global	1	03f5faaed5f49ded	内部	isManagementHeader_ と scoringValidateResolvedConfig_、saveCommonColumns_ 等が日英両方の管理列を保護。新規列名はスキーマ由来。 buildSheetSchema_ でも旧日本語ブックの固定値として使用。
 690fa9380c8b612d	Code.gs	シート	templateHeadersMatch_	1	65f74e11472a8f03	互換	templateHeadersMatch_ は旧英語表の Score 1〜5 を全列一致だけで認識。新規表は sheet.slot。
 95dd3ebdae88482f	Code.gs	エラー	managementIndex_	1	126445ff54733c89	訳済	日本語の旧診断。復旧先 common.recovery.META_COLUMNS
 7972baa63efb01bd	Code.gs	エラー	scoringSnapshot_	1	9673af6fbdb8e23e	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_TARGET
@@ -83,13 +83,13 @@ dd17e3582be9d6ed	Code.gs	エラー	scoringValidateScores_×2	2	c810d5f6fc32a652	
 e520da376c645523	Code.gs	エラー	scoringValidateConfigInput_	1	71177c9e3a5267b5	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_HEADER
 138c1c0e17019740	Code.gs	エラー	scoringValidateConfigInput_	1	0b336b395d607a6a	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_LETTER
 abaf50d3b6fa6041	Code.gs	エラー	scoringValidateResolvedConfig_	1	f9daf8545d605bcc	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_HEADER
-5c01eeb28877843e	Code.gs	文字列	scoringValidateResolvedConfig_, scoringBuildReviewIndex_, scoringReviewForTarget_, scoringGetComparison	4	c8a38511d72137da	内部	scoringValidateResolvedConfig_・scoringBuildReviewIndex_・scoringReviewForTarget_・scoringGetComparison scoringValidateResolvedConfig_ が保護し、回答突合と scoringGetComparison が Timestamp と併せて列を検索。表示は列名定数ではなく日時値。
+5c01eeb28877843e	Code.gs	文字列	buildSheetSchema_, scoringValidateResolvedConfig_, scoringBuildReviewIndex_, scoringReviewForTarget_, scoringGetComparison	5	030afb4416c139ab	内部	scoringValidateResolvedConfig_・scoringBuildReviewIndex_・scoringReviewForTarget_・scoringGetComparison scoringValidateResolvedConfig_ が保護し、回答突合と scoringGetComparison が Timestamp と併せて列を検索。表示は列名定数ではなく日時値。 buildSheetSchema_ でも旧日本語ブックの固定値として使用。
 822414a7516cd0f6	Code.gs	エラー	scoringValidateResolvedConfig_	1	0422ef844620dbf7	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_HEADER
 e95d84b77f930d43	Code.gs	エラー	scoringValidateResolvedConfig_	1	178197fd86bbe099	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_PROTECTED
 0dc4ddb3df124d29	Code.gs	エラー	scoringValidateResolvedConfig_	1	4565026ce6d34ae9	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_OVERLAP
 649054512d5c23f6	Code.gs	エラー	scoringValidateResolvedConfig_	1	3a1ef58342c8e4a1	訳済	日本語の旧診断。復旧先 common.recovery.SCORE_OVERLAP
 70d64b8f5f4a7a7f	Code.gs	文字列	scoringReadRecords_	1	d640c27cf68d7ad2	訳済	日本語の旧診断。復旧先 common.recovery.META_DATA
-f9cb9d1f2565ce06	Code.gs	文字列	scoringReadRecords_	1	69836647e8938e9b	訳済	日本語の旧診断。復旧先 common.recovery.META_DATA
+f9cb9d1f2565ce06	Code.gs	文字列	buildSheetSchema_, scoringReadRecords_	2	bd132be82e20424d	訳済	旧システム管理タブの見出し。scoringReadRecords_ での日本語の旧診断は common.recovery.META_DATA で復旧を案内する。
 01973bd79f45c042	Code.gs	エラー	scoringParseManagement_	1	e25f0cc0cb0a5cb4	訳済	日本語の旧診断。復旧先 common.recovery.META_DATA
 ee0686f9dcc5466a	Code.gs	エラー	scoringParseManagement_	1	a0130933989da235	訳済	日本語の旧診断。復旧先 common.recovery.META_DATA
 cf9ecba5ffe64fb5	Code.gs	エラー	scoringManagementLayout_	1	26decac5c6f76e91	訳済	日本語の旧診断。復旧先 common.recovery.META_NOTE
@@ -132,18 +132,18 @@ b5a717f8cf596283	Code.gs	シート	collectAvailableSourceHeaders_	1	2b2f90d7a953
 5942d90b9ad764af	Code.gs	エラー	readStudentRosterRecords_	1	98717b4baa89a807	訳済	日本語の旧診断。復旧先 common.recovery.ROSTER_KEY
 ef7d4ee830583a19	Code.gs	エラー	readStudentRosterRecords_	1	ce44b8a1ba0eae65	訳済	日本語の旧診断。復旧先 common.recovery.ROSTER_DUP
 8c49984005b39418	Code.gs	エラー	readStudentRosterRecords_	1	45bc32fe1c98abe4	訳済	日本語の旧診断。復旧先 common.recovery.ROSTER_EXCLUDE
-48f2af928af8d553	Code.gs	文字列	sortRosterSheet_	1	5de7a44ab5098f17	内部	sortRosterSheet_ runAdminAction の sortClasses が渡す内部識別子。sortRosterSheet_ は SHEET_DEFINITIONS_ で実タブ名を解決、完了表示は setting.classesSorted。
+48f2af928af8d553	Code.gs	文字列	buildSheetSchema_, sortRosterSheet_	2	c3d1d25c6eb884b1	内部	sortRosterSheet_ runAdminAction の sortClasses が渡す内部識別子。sortRosterSheet_ は SHEET_DEFINITIONS_ で実タブ名を解決、完了表示は setting.classesSorted。 buildSheetSchema_ でも旧日本語ブックの固定値として使用。
 026ec8b17f026138	Code.gs	エラー	sortRosterSheet_	1	a05b345c4eb83096	内部	sortRosterSheet_。sortRosterSheet_はrunAdminAction A3722–3723が許可された2定数のみを渡す。直接の不正引数用。
 c4a28b88ec7d3d4a	Code.gs	エラー	sortRosterSheet_, studentdataMultiUnlocked_	2	3617a70471b009c4	訳済	日本語の旧診断。復旧先 common.recovery.CLASS_HEADERS
-3e7e6855559e1439	Code.gs	文字列	collectResponseKeys_, indexSendRowsByResponse_, collectSendPreparationCandidates_, prepareSendDataUnlocked_, returnContent_, returnIssues_×2, sendMessagesUnlocked_×2	9	d44eb34c35f0770d	内部	collectResponseKeys_・indexSendRowsByResponse_・collectSendPreparationCandidates_・prepareSendDataUnlocked_・returnContent_・returnIssues_・sendMessagesUnlocked_ deliveryHeaderMap_ が日英の固定列を日本語キーに対応付ける。collectSendPreparationCandidates_ などは行番号・状態の値を読み、見出し文字列は出力しない。
-f71e0940aaca2a95	Code.gs	文字列	indexSendRowsByResponse_×2, buildLegacyDefaultConfig_, prepareSendDataUnlocked_, returnIssues_×2, sendMessagesUnlocked_×4, clearResolvedSendRows_	11	437ae4e66a46eb2e	内部	indexSendRowsByResponse_・buildLegacyDefaultConfig_・prepareSendDataUnlocked_・returnIssues_・sendMessagesUnlocked_・clearResolvedSendRows_ deliveryHeaderMap_ の送信状態キーと buildLegacyDefaultConfig_ の旧フォーム列の補完用。sendMessagesUnlocked_ は schema.status を書き、旧設定は既存列の参照名を維持。
+3e7e6855559e1439	Code.gs	文字列	buildSheetSchema_, collectResponseKeys_, indexSendRowsByResponse_, collectSendPreparationCandidates_, prepareSendDataUnlocked_, returnContent_, returnIssues_×2, sendMessagesUnlocked_×2	10	46e4fe1ad7fd0f84	内部	collectResponseKeys_・indexSendRowsByResponse_・collectSendPreparationCandidates_・prepareSendDataUnlocked_・returnContent_・returnIssues_・sendMessagesUnlocked_ deliveryHeaderMap_ が日英の固定列を日本語キーに対応付ける。collectSendPreparationCandidates_ などは行番号・状態の値を読み、見出し文字列は出力しない。 buildSheetSchema_ でも旧日本語ブックの固定値として使用。
+f71e0940aaca2a95	Code.gs	文字列	buildSheetSchema_×2, indexSendRowsByResponse_×2, buildLegacyDefaultConfig_, prepareSendDataUnlocked_, returnIssues_×2, sendMessagesUnlocked_×4, clearResolvedSendRows_	13	10d7b0b4d02d9541	内部	indexSendRowsByResponse_・buildLegacyDefaultConfig_・prepareSendDataUnlocked_・returnIssues_・sendMessagesUnlocked_・clearResolvedSendRows_ deliveryHeaderMap_ の送信状態キーと buildLegacyDefaultConfig_ の旧フォーム列の補完用。sendMessagesUnlocked_ は schema.status を書き、旧設定は既存列の参照名を維持。 buildSheetSchema_ でも旧日本語ブックの固定値として使用。
 b6434aa054a976f0	Code.gs	文字列	reviewReason_	1	969cbe85ed69410d	訳済	reviewReason_ applyReviewedStatus_ と diagnoseSetup の集計は有無だけを利用。diagnoseSetup の個別失敗は language が ja のときだけ理由を採用、英語は setting.diagnose.couldnTVerifyTheSource。
 b461aeca3de9832e	Code.gs	文字列	reviewReason_	1	1ba882bec16bbfe3	訳済	reviewReason_ applyReviewedStatus_ と diagnoseSetup の集計は有無だけを利用。diagnoseSetup の個別失敗は language が ja のときだけ理由を採用、英語は setting.diagnose.couldnTVerifyTheSource。
 a1cb01158adb608e	Code.gs	文字列	reviewReason_	1	5b72105385104286	訳済	reviewReason_ applyReviewedStatus_ と diagnoseSetup の集計は有無だけを利用。diagnoseSetup の個別失敗は language が ja のときだけ理由を採用、英語は setting.diagnose.couldnTVerifyTheSource。
 8bb38989f52170b2	Code.gs	文字列	reviewReason_	1	af52f668bd372f59	訳済	reviewReason_ applyReviewedStatus_ と diagnoseSetup の集計は有無だけを利用。diagnoseSetup の個別失敗は language が ja のときだけ理由を採用、英語は setting.diagnose.couldnTVerifyTheSource。
 a1c05c81a9bcbb4f	Code.gs	文字列	buildLegacyDefaultConfig_	1	e911d152287309ea	内部	buildLegacyDefaultConfig_ loadConfig_ → normalizeSavedConfig_ の旧欠落項目補完用。旧ブックの接頭辞・列名は設定や取り込み値として維持。新規 buildDefaultConfig_ は空、parseSettingsProfile_ が参照する旧既定は gradeScale のみ。
 7904e3150c13bb10	Code.gs	文字列	buildLegacyDefaultConfig_×3	3	e360a7d008dcda0d	内部	buildLegacyDefaultConfig_ loadConfig_ → normalizeSavedConfig_ の旧欠落項目補完用。旧ブックの接頭辞・列名は設定や取り込み値として維持。新規 buildDefaultConfig_ は空、parseSettingsProfile_ が参照する旧既定は gradeScale のみ。
-f69b5635af475ef3	Code.gs	文字列	buildLegacyDefaultConfig_	1	6c5674ab8439f79b	互換	旧設定の本文列を引き継ぐ buildLegacyDefaultConfig_ 専用。新規・復旧時は sheet.body。
+f69b5635af475ef3	Code.gs	文字列	buildSheetSchema_, buildLegacyDefaultConfig_	2	98ea5ad461b02168	互換	buildLegacyDefaultConfig_ と旧送信タブの本文列名を保持し、列の読取位置を変えない。
 28a7feee9306fb99	Code.gs	文字列	buildLegacyDefaultConfig_	1	3e5608d7347dd862	内部	buildLegacyDefaultConfig_ loadConfig_ → normalizeSavedConfig_ の旧欠落項目補完用。旧ブックの接頭辞・列名は設定や取り込み値として維持。新規 buildDefaultConfig_ は空、parseSettingsProfile_ が参照する旧既定は gradeScale のみ。
 45e4434c4c0a50ff	Code.gs	文字列	buildLegacyDefaultConfig_	1	b55352a09ba8b37a	内部	buildLegacyDefaultConfig_ loadConfig_ → normalizeSavedConfig_ の旧欠落項目補完用。旧ブックの接頭辞・列名は設定や取り込み値として維持。新規 buildDefaultConfig_ は空、parseSettingsProfile_ が参照する旧既定は gradeScale のみ。
 2efbada1deee104b	Code.gs	文字列	buildLegacyDefaultConfig_	1	31fb71c8cdc36bd1	内部	buildLegacyDefaultConfig_ loadConfig_ → normalizeSavedConfig_ の旧欠落項目補完用。旧ブックの接頭辞・列名は設定や取り込み値として維持。新規 buildDefaultConfig_ は空、parseSettingsProfile_ が参照する旧既定は gradeScale のみ。
@@ -222,7 +222,7 @@ d593ff6b56d0bc4b	Code.gs	エラー	getStudentListMax	1	106bf0e053693ed5	訳済	�
 ca212ef8cab0fa3e	Code.gs	エラー	readLegacyEvaluation_	1	10f8aca333ca4647	訳済	日本語の旧診断。復旧先 common.recovery.LEGACY_EVAL
 8e07d26654671ce4	Code.gs	エラー	readLegacyEvaluation_	1	715277193bc12b02	訳済	日本語の旧診断。復旧先 common.recovery.LEGACY_EVAL
 49edac62ff97be7c	Code.gs	文字列	preparationMarker_	1	14bb44e2f0c2e7b3	訳済	preparationMarker_ updateFormStatus_ は元回答のセルメモを schema.language で書き、英語は turret:unprepared。preparationCause_ は新旧両方を認識して再試行・除去する。
-b25821c0cfc4d7dd	Code.gs	文字列	collectSendPreparationCandidates_, prepareSendDataUnlocked_	2	461be62e601f19bf	内部	collectSendPreparationCandidates_・prepareSendDataUnlocked_ deliveryHeaderMap_ が日英の固定列を日本語キーに対応付ける。collectSendPreparationCandidates_ などは行番号・状態の値を読み、見出し文字列は出力しない。
+b25821c0cfc4d7dd	Code.gs	文字列	buildSheetSchema_, collectSendPreparationCandidates_, prepareSendDataUnlocked_	3	e89cd2c85c0ebdbe	内部	collectSendPreparationCandidates_・prepareSendDataUnlocked_ deliveryHeaderMap_ が日英の固定列を日本語キーに対応付ける。collectSendPreparationCandidates_ などは行番号・状態の値を読み、見出し文字列は出力しない。 buildSheetSchema_ でも旧日本語ブックの固定値として使用。
 d4cada801eac0047	Code.gs	エラー	collectSendPreparationCandidates_	1	fdf4b3f4d1ccc131	内部	collectSendPreparationCandidates_。prepareSendDataUnlocked_ C3642→validateAppConfig_ C2420がresolveScoreField_ C2890と同一のgetFieldBySourceHeader_を先に要求。collectSendPreparationCandidates_の二重防御。
 57e58fa8cf1d6fff	Code.gs	文字列	writePreparationStatuses_	1	d80c01d344d67375	互換	旧履歴を保持し、historyLabel が操作コードと旧値を setting.responseRepair に対応付ける。
 f38b73d44dcf6d4f	Code.gs	エラー	prepareSendDataUnlocked_	1	6b92ea49d57a5fc5	訳済	日本語の旧診断。復旧先 common.recovery.ROSTER_FETCH
@@ -872,3 +872,34 @@ e7fbfec751c9699e	Scoring.html	文字列	delay	1	fe8efb11f802a167	訳済	csvHeade
 c3b664bf1560753a	Scoring.html	文字列	delay	1	da54c6244097ba4f	訳済	csvHeaders.ja は日本語のCSV列名。英語では csvHeaders.en を表と取込の見出しに使う。
 d36dece939204f76	Scoring.html	文字列	delay	1	42abc877e744c8b8	訳済	csvHeaders.ja は日本語のCSV列名。英語では csvHeaders.en を表と取込の見出しに使う。
 c24e68d3d5ca79dd	Scoring.html	文字列	delay	1	f27556349f1326d6	訳済	csvHeaders.ja は日本語のCSV列名。英語では csvHeaders.en を表と取込の見出しに使う。
+107bd059fdc195bc	Code.gs	文字列	buildSheetSchema_	1	48ebfe180a8b5123	互換	sheetDefinitions_ が旧日本語ブックを判別するための固定タブ名。
+400df24594f346ed	Code.gs	文字列	buildSheetSchema_	1	b46f20eb209f2e7f	互換	sheetDefinitions_ が旧日本語ブックを判別するための固定タブ名。
+91f185d1ba964b03	Code.gs	文字列	buildSheetSchema_×2	2	891b98495cc27b19	互換	buildSheetSchema_ で旧日本語のエラータブと状態表記を保持する。
+344bf0a56e66b9a7	Code.gs	文字列	buildSheetSchema_	1	3cad4eba12fdfaaa	互換	sheetDefinitions_ が旧日本語ブックを判別するための固定タブ名。
+d7a2a684aa8b2c3d	Code.gs	文字列	buildSheetSchema_	1	7d5911d9297d654a	互換	sheetDefinitions_ が旧日本語ブックを判別するための固定タブ名。
+2e8efcb5654f74df	Code.gs	文字列	buildSheetSchema_	1	ec72069efbc5d68c	互換	sheetHeaderMatches_ が旧日本語ブックを判別するための固定見出し。
+da0c7ac61848523f	Code.gs	文字列	buildSheetSchema_	1	1f8849da10ce7645	互換	sheetHeaderMatches_ が旧日本語ブックを判別するための固定見出し。
+f04b12da6f08c8c5	Code.gs	文字列	buildSheetSchema_	1	4481d50fd151c78f	互換	sheetHeaderMatches_ が旧日本語ブックを判別するための固定見出し。
+a06786dbfe9216f3	Code.gs	文字列	buildSheetSchema_	1	b1497c79432073ef	互換	sheetHeaderMatches_ が旧日本語ブックを判別するための固定見出し。
+9bd6190bd84bf056	Code.gs	文字列	buildSheetSchema_	1	4a31fccf1dc5f987	互換	sheetHeaderMatches_ が旧日本語ブックを判別するための固定見出し。
+23a4456b61cbe76b	Code.gs	文字列	buildSheetSchema_	1	303b482366b1cb85	互換	sheetHeaderMatches_ が旧日本語ブックを判別するための固定見出し。
+4a3f5422ab4ce2ee	Code.gs	文字列	buildSheetSchema_	1	3370815f1db930f7	互換	sheetHeaderMatches_ が旧日本語ブックを判別するための固定見出し。
+6f839f880337b23b	Code.gs	文字列	buildSheetSchema_	1	166dc0aad62f1ae8	互換	sheetHeaderMatches_ が旧日本語ブックを判別するための固定見出し。
+329cc0d5e86bea70	Code.gs	文字列	buildSheetSchema_	1	3d125e6b5ced0e55	互換	sheetHeaderMatches_ が旧日本語ブックを判別するための固定見出し。
+85906b87a3a17cdb	Code.gs	文字列	buildSheetSchema_	1	048c5a1e78d5293e	互換	sheetHeaderMatches_ が旧日本語ブックを判別するための固定見出し。
+de68f5e6164d66ae	Code.gs	文字列	buildSheetSchema_	1	5fbec3ee1c73eacb	互換	sheetHeaderMatches_ が旧日本語ブックを判別するための固定見出し。
+a2f857f0ba8466a8	Code.gs	文字列	buildSheetSchema_	1	d8f40d03a9b1470b	互換	STATUS_CODES_ で旧日本語の処理・投稿状態を判別する。訳文の変更で未送信扱いにしない。
+7174365c6f78ff17	Code.gs	文字列	buildSheetSchema_	1	e5789cbd5c36cb9a	互換	STATUS_CODES_ で旧日本語の処理・投稿状態を判別する。訳文の変更で未送信扱いにしない。
+feaf70c8caf22a98	Code.gs	文字列	buildSheetSchema_	1	d996865a1937677e	互換	STATUS_CODES_ で旧日本語の処理・投稿状態を判別する。訳文の変更で未送信扱いにしない。
+569d21bb5ad87863	Code.gs	文字列	buildSheetSchema_	1	0c624c2394f1e5bc	互換	STATUS_CODES_ で旧日本語の処理・投稿状態を判別する。訳文の変更で未送信扱いにしない。
+f6dae6ddf06416b0	Code.gs	文字列	buildSheetSchema_	1	b406f327aea0d875	互換	STATUS_CODES_ で旧日本語の処理・投稿状態を判別する。訳文の変更で未送信扱いにしない。
+e5c2c00f7519227c	Code.gs	文字列	buildSheetSchema_	1	f9cb9074eba26fe4	互換	STATUS_CODES_ で旧日本語の処理・投稿状態を判別する。訳文の変更で未送信扱いにしない。
+a8d13d50140e5dbb	Code.gs	文字列	buildSheetSchema_	1	9be2b037a4dbf5b2	互換	STATUS_CODES_ で旧日本語の処理・投稿状態を判別する。訳文の変更で未送信扱いにしない。
+f0239e7aaf1a7fb0	Code.gs	文字列	buildSheetSchema_	1	1a3057bc09fb72ac	互換	旧採点テンプレの標準メモを独自メモと区別するために保存した文面。旧版の差し込み表記も固定する。
+5d7c4658cfedfa0c	Code.gs	文字列	buildSheetSchema_	1	8e854f6615c3bd96	互換	旧採点テンプレの標準メモを独自メモと区別するために保存した文面。旧版の差し込み表記も固定する。
+1b4e26d887133803	Code.gs	文字列	buildSheetSchema_	1	fe3ff0501be62509	互換	旧採点テンプレの標準メモを独自メモと区別するために保存した文面。旧版の差し込み表記も固定する。
+cf6eb95214bf1c10	Code.gs	文字列	buildSheetSchema_	1	f89d63d2b81dbd7d	互換	旧採点テンプレの標準メモを独自メモと区別するために保存した文面。旧版の差し込み表記も固定する。
+1be904048590bb76	Code.gs	文字列	buildSheetSchema_	1	ac5c1d0b99b2c10b	互換	旧採点テンプレの標準メモを独自メモと区別するために保存した文面。旧版の差し込み表記も固定する。
+2d108ce3973b4771	Code.gs	文字列	sheetDefinitions_	1	3448e864eba2b89f	互換	sheetDefinitions_ で旧管理タブを特定するための日本語名。
+dc094f6a96b63f11	Code.gs	文字列	resolveColumns_	1	bc4c0ed082d476e9	互換	resolveColumns_ の授業日列が未指定の場合だけ使う旧日本語の標準候補。
+af0521f888fab03d	Code.gs	文字列	resolveColumns_	1	80477b785a33e77c	互換	resolveColumns_ の授業日列が未指定の場合だけ使う旧日本語の標準候補。

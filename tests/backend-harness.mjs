@@ -13,7 +13,7 @@ export function harness(){
  const ss={getId:()=> 'test-backend',getSheets:()=>Array.from(sheets,([name,s])=>{s.getName=()=>name;return s;}),
    getSheetByName:k=>sheets.get(k)||null,insertSheet(k){const s=sheet();sheets.set(k,s);return s;},deleteSheet(s){for(const[k,v]of sheets)if(v===s)sheets.delete(k);}};
  const context=vm.createContext({Logger:{log(){}},LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock(){}})},SpreadsheetApp:{getActiveSpreadsheet:()=>ss,flush(){}},PropertiesService:{getScriptProperties:()=>props},Session:{getActiveUser:()=> 'teacher@example.com'},Classroom:{Courses:{list(){return {};},Students:{list(){return {};}}}}});
- vm.runInContext(readFileSync(new URL('../Code.gs',import.meta.url),'utf8'),context);
+ for(const filename of ['Code.gs','Ja.gs'])vm.runInContext(readFileSync(new URL('../'+filename,import.meta.url),'utf8'),context,{filename});
  return {context,sheets,properties,props,ss};
 }
 export function completeConfig(c){return c.normalizeAppConfig_({formSources:['abcdefghijklmnopqrstuv'],formSheetNamePrefix:['Responses'],emailHeader:'Email',studentNameHeader:'Name',formStatusHeader:'Status',scoreSourceHeader:'Grade',replyBodyHeader:'Reply',fields:[{key:'grade',sourceHeader:'Grade',type:'text'}],messageTemplate:'＜grade＞',reminderTo:[]});}

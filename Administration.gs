@@ -1013,7 +1013,7 @@ function normalizeFormSetup_(raw) {
   if (!/\{class(?:_label)?\}/.test(input.titlePattern)) throw recoveryError_('FORM_PATTERN', 'フォーム名に {class_label} を含めてください。');
   if (legacy) input.gradeChoices = normalizeManagedChoices_(String(raw.gradeChoices || '').split(/[\s,、]+/));
   else input.additionalColumns = normalizeManagedColumns_(raw.additionalColumns === undefined ? [] : raw.additionalColumns);
-  const headers = [input.emailHeader,input.nameHeader,input.statusHeader,SCORING_MANAGEMENT_HEADER,sheetSchema_('en').management,text_('ja','sheet.time'),'Timestamp'].concat(managedCustomColumns_(input).map(function(c) { return c.header; }));
+  const headers = [input.emailHeader,input.nameHeader,input.statusHeader,SCORING_MANAGEMENT_HEADER,sheetSchema_('en').management,sheetSchema_('ja').headers.errors[0],'Timestamp'].concat(managedCustomColumns_(input).map(function(c) { return c.header; }));
   if (new Set(headers).size !== headers.length) throw recoveryError_('COLUMN_NAME', '列名が重複しています。');
   function list(value) { return Array.from(new Set(String(value || '').split(/[\s,、]+/).map(function(v) { return v.trim().toLowerCase(); }).filter(Boolean))); }
   input.policy = { domains: list(raw.domains), emails: list(raw.emails) };
@@ -3005,7 +3005,8 @@ function assertWebOperator_() {
 const DISPLAY_PROPERTY_ = 'TURRET_DISPLAY_V1';
 
 function displayPreferences_(value) {
-  if (!value || !['ja','en'].includes(value.language) || !['system','light','dark'].includes(value.theme)) return null;
+  // 保管するのは希望言語。外したパックを戻せるように、現在の利用可否はここでは判定しない。
+  if (!value || !validLanguageCode_(value.language) || !['system','light','dark'].includes(value.theme)) return null;
   return {language:value.language, theme:value.theme};
 }
 
@@ -3019,7 +3020,9 @@ function getDisplayPreferences() {
 function saveDisplayPreferences(value) {
   assertWebOperator_();
   const prefs = displayPreferences_(value);
-  if (!prefs) throw new Error('INVALID_DISPLAY_PREFERENCES');
+  // パックがない間は、前回の希望言語を維持したテーマ変更だけを受け付ける。
+  if (!prefs || (effectiveLanguage_(prefs.language)!==prefs.language && getDisplayPreferences()?.language!==prefs.language))
+    throw new Error('INVALID_DISPLAY_PREFERENCES');
   PropertiesService.getUserProperties().setProperty(DISPLAY_PROPERTY_, JSON.stringify(prefs));
   return prefs;
 }
@@ -3032,12 +3035,17 @@ function appDataScript_(id,value) {
 }
 
 function appMessagesJson_(section, includeCommon=true) {
-  return appDataScript_('turret-messages',{ja:messages_('ja',section,includeCommon), en:messages_('en',section,includeCommon)});
+  const messages=Object.create(null);
+  for(const language of availableLanguages_())messages[language]=messages_(language,section,includeCommon);
+  return appDataScript_('turret-messages',messages);
 }
 
 /** 管理・採点・採点テンプレで同じ部品スタイルを配信する。 */
 function createAppHtmlOutput_(name, preferences) {
   const prefs=displayPreferences_(preferences);
+  const languages=availableLanguages_(),languageLabels={en:'English'},pack=languagePack_();
+  if(pack)languageLabels[pack.language]=pack.label;
+  const language=prefs||!pack?effectiveLanguage_(prefs?.language):undefined;
   const html = HtmlService.createHtmlOutputFromFile(name === 'Templates' ? 'Scoring' : name);
   const setting = name === 'Setting' ? html.getContent() : HtmlService.createHtmlOutputFromFile('Setting').getContent();
   const displayScript = setting.match(/<script id="turret-display">[\s\S]*?<\/script>/)?.[0] || '';
@@ -3060,7 +3068,8 @@ function createAppHtmlOutput_(name, preferences) {
   const content = html.getContent().replace(/<title>[^<]*<\/title>/,'');
   html.setContent(content.replace(/<\/head>/g, () => {
     const initial = appDataScript_('turret-initial',{
-      language:prefs?.language, theme:prefs?.theme||'system', title:section+'.title',
+      languages,languageLabels,requestedLanguage:prefs?.language,language,
+      theme:prefs?.theme||'system', title:section+'.title',
       version:name==='Setting'?TURRET_VERSION_:undefined
     });
     const messages = appMessagesJson_(section,section===name.toLowerCase());
