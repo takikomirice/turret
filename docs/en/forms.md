@@ -7,7 +7,7 @@ Each class gets an unpublished form and a response tab. Use **Post materials** w
 ## Create class forms
 
 1. Under **Settings → Prepare forms**, enter the template’s edit URL or select **Create a form template**. The required question **Enter the class date** on a new template includes the year. Ask for the date the class met, even if students submit their responses later.
-2. Select **Edit template**. **Before you create the class forms, open the form template in Google Forms. Under Settings → Responses, set “Collect email addresses” to “Verified.”** Add your questions, then check the confirmation box in Turret. Copies inherit this setting. Turret can detect whether email collection is on, but you need to check the collection method yourself.
+2. Select **Edit template**. **Before you create the class forms, open the form template in Google Forms. Under Settings → Responses, manually set “Collect email addresses” to “Verified.”** Add your questions, then check the confirmation box in Turret. Copies inherit this setting. Turret can detect whether email collection is on, but you need to check the collection method yourself.
 3. Choose a destination folder, name the forms, and specify who can respond. Use your school’s email domain (the part after @) or individual addresses. Include `{class_label}` in the form name to insert the short label you enter, such as 10A. If you leave the label blank, Turret uses the Classroom class name. The older `{class}` also works. You can use the placeholder in material titles too.
 4. Select **Review creation**. Check the classes, form names, and response tabs, then select **Prepare**. Turret connects the response destination and assigns each tab to its class. Select **Open Response mapping** to check the assignments.
 

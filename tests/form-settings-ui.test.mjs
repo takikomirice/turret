@@ -1,4 +1,5 @@
 import {mountBoard} from './helpers/publication-host.mjs';
+import {owner} from './helpers/display-client.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -12,6 +13,17 @@ function environment(){
  {id:'b',kind:'form',stage:'published',revision:'r2',courseId:'200',label:'2A',sheetName:'回答2',input:{titlePattern:'{class_label} 別の名前',materialTitlePattern:'{class_label} 独自資料',description:'独自本文',policy:{domains:['other.example'],emails:['kid@example.net']}}}
  ]};`,c);return c;
 }
+test('ひな形の確認欄の直前に手動設定の案内を日英で表示する',()=>{
+ const {c:server}=owner();
+ for(const language of ['ja','en']){
+  const c=environment(),messages=server.messages_(language,'setting');
+  c.turretDisplay={language,text:key=>messages[key]};
+  const html=vm.runInContext('templateFormInput({})',c);
+  const before=html.split('id="form-verifiedEmailConfirmed"')[0];
+  assert.match(before,language==='ja'?/>[^<>]*「確認済み」を手動で[^<>]*</:/>[^<>]*Manually select Verified[^<>]*</);
+  assert.doesNotMatch(html,/id="form-verifiedEmailConfirmed" checked/);
+ }
+});
 test('reopening creation uses persisted settings and each prepared record offers editing',()=>{
  const c=environment(),html=vm.runInContext("renderForms('prepare')",c);
  assert.match(mountBoard(c).model.rows[0].body,/保存済み本文/);assert.match(html,/folder-1234567890/);assert.match(html,/data-form-command="edit-settings" data-record="a"/);
