@@ -1,8 +1,108 @@
 import test from 'node:test';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {adminEnvironment,sourceId,validConfig} from './helpers/admin-environment.mjs';
 
 import {setup} from './helpers/delivery-environment.mjs';
+
+const preparedText='Sさんへ(個別メッセージ)\n\n評価：B+';
+
+test('空の返信本文だけに共有言語の文例を提示し、実際の差し込みキーを保ち自動保存しない',async()=>{
+ const config=validConfig();config.fields[0].key='my_score';config.messageTemplate='';
+ const {c,ss}=setup('ja',config);
+ assert.equal(c.getAdminConsoleData().replyExample,'評価：{my_score}');
+ const area={value:'',setRangeText(text){this.value=text;},focus(){}};
+ const ui=vm.createContext({structuredClone,console,admin:c.getAdminConsoleData(),document:{getElementById:id=>id==='messageTemplate'?area:null,querySelectorAll:()=>[]},
+  turretDisplay:{language:'en',text:(key,args)=>c.text_('en',key,args)}});
+ vm.runInContext(readFileSync('Setting.html','utf8').match(/<script>([\s\S]*?)<\/script>/)[1].replace(/boot\(\);\s*$/,''),ui);
+ vm.runInContext("state.data=admin;state.step='template';scheduleTemplatePreview=updateDirtyStatus=()=>{};",ui);
+ assert.match(ui.renderTemplate(),/data-reply-example="true">評価：\{my_score\}/);
+ await ui.handleClick({target:{closest:()=>({dataset:{replyExample:'true'}})}});
+ assert.equal(ui.draftValue('template').messageTemplate,'評価：{my_score}');
+ c.saveBookContentLanguage_(ss,'en');
+ assert.equal(c.getAdminConsoleData().replyExample,'Feedback: {my_score}');
+ assert.equal(c.getConfig_().messageTemplate,'');
+});
+
+test('共有言語を変更しても準備済みの宛名・本文・宛先を保持し、変更だけでは送信も予約もしない',()=>{
+ const {c,ss,queue,posts,mail,triggers,answer}=setup('ja');
+ c.prepareSendData();
+ const before=structuredClone(queue.rows),d=c.getAdminConsoleData();
+ c.runAdminAction('sheetNotes',{confirmed:true,spreadsheetId:ss.getId(),previousLanguage:'ja',language:'en'},d.revision,'en');
+ assert.deepEqual(queue.rows,before);assert.deepEqual([posts.length,mail.length,triggers.length],[0,0,0]);
+ answer.rows.push([...answer.rows[1]]);answer.rows[2][2]='';answer.rows[2][4]='2026-10-01';
+ c.prepareSendData();
+ const samples=c.diagnoseSetup(c.getConfigRevision_(c.getConfig_()),'en').samples;
+ assert.deepEqual(Array.from(samples,x=>x.body),[preparedText,'To S (private message)\n\n評価：B+']);
+ c.sendMessages();c.sendMessages();
+ assert.deepEqual(posts,[['course-a','id',preparedText],['course-a','id','To S (private message)\n\n評価：B+']]);
+});
+
+test('パックを外した実行では新規準備を止め、保存済みの文だけを診断・投稿できる',()=>{
+ const old=setup('ja');old.c.prepareSendData();
+ const {c,answer,tab,queue,props,posts}=setup('ja',validConfig(),{withJa:false});
+ props.set('TURRET_CONTENT_LANG_'+sourceId,'ja');
+ for(const name of ['send','system'])tab(name).rows=structuredClone(old.tab(name).rows);
+ answer.rows=structuredClone(old.answer.rows);
+ answer.rows.push([...answer.rows[1]]);answer.rows[2][2]='';answer.rows[2][4]='2026-10-01';
+ assert.throws(()=>c.prepareSendData(),{code:'CONTENT_PACK'});
+ assert.throws(()=>c.previewReplyTemplate(c.getConfig_(),'en'),{code:'CONTENT_PACK'});
+ assert.equal(queue.rows.length,2);assert.equal(answer.rows[2][2],'');
+ const result=c.diagnoseSetup(c.getConfigRevision_(c.getConfig_()),'en');
+ assert.deepEqual(Array.from(result.samples,x=>x.body),[preparedText]);assert.equal(result.counts.blocked,1);
+ c.sendMessages();assert.deepEqual(posts,[['course-a','id',preparedText]]);
+});
+
+test('送信行の書込後に管理記録の保存が中断したら、再準備でも宛名を作り直さない',()=>{
+ const {c,ss,tab,queue,posts}=setup('ja'),append=c.appendRows_;
+ c.appendRows_=(sheet,rows)=>{
+  if(sheet===tab('system'))throw Error('interrupted');
+  append(sheet,rows);
+ };
+ assert.throws(()=>c.prepareSendData(),{code:'PREPARE_CHECK'});
+ c.appendRows_=append;
+ c.saveBookContentLanguage_(ss,'en');c.prepareSendData();c.sendMessages();
+ assert.equal(queue.rows.length,2);assert.equal(c.getManagedRecords_().length,0);
+ assert.equal(c.getFormConsoleData({overview:true}).recovery.items[0].kind,'conflict');
+ assert.deepEqual(posts,[]);
+});
+
+for(const fault of ['宛名記録なし','宛名変更','本文変更','投稿直前の消失'])test(fault+'は自動投稿も個別再送も禁止する',()=>{
+ const {c,tab,posts,queue}=setup('ja');c.prepareSendData();
+ const registry=tab('system'),clear=()=>{registry.rows.length=1;};
+ if(fault==='宛名記録なし')clear();
+ if(fault==='宛名変更')for(const row of registry.rows.slice(1))row[2]=row[2].replace('Sさんへ','Tさんへ');
+ if(fault==='本文変更')queue.rows[1][11]='別の本文';
+ if(fault==='投稿直前の消失')c.SpreadsheetApp.flush=clear;
+ c.sendMessages();c.sendMessages();
+ assert.deepEqual(posts,[]);
+ const item=c.getFormConsoleData({overview:true}).recovery.items[0];
+ assert.ok(['blocked','conflict'].includes(item.kind));
+ assert.throws(()=>c.recoverReturn({row:item.row,revision:item.revision,action:'resend'}),{code:'RETURN_RESELECT'});
+ assert.deepEqual(posts,[]);
+});
+
+test('結果不明の投稿は言語変更後も準備時の原文で確認し、宛名記録が失われたら古い再送確認を拒否する',()=>{
+ const {c,ss,tab,posts}=setup('ja');c.prepareSendData();
+ const api=c.Classroom.Courses.Announcements,create=api.create;
+ api.create=()=>{throw Error('timeout');};c.sendMessages();api.create=create;
+ c.saveBookContentLanguage_(ss,'en');c.sendMessages();
+ const item=c.getFormConsoleData({overview:true}).recovery.items[0];
+ assert.equal(item.postText,preparedText);assert.equal(item.kind,'unknown');
+ tab('system').rows.length=1;
+ assert.throws(()=>c.recoverReturn({row:item.row,revision:item.revision,action:'resend'}),{code:'RETURN_RESELECT'});
+ assert.equal(posts.length,0);
+});
+
+for(const text of ['To S (private message)\n\n評価：B+',undefined])test('照合で投稿文が異なるか取得できない場合は済にしない '+text,()=>{
+ const {c,ss,queue,status,answer,posts,run}=setup('ja');run();
+ queue.rows[1][9]=status.unconfirmed;answer.rows[1][2]=status.waiting;
+ c.saveBookContentLanguage_(ss,'en');
+ c.Classroom.Courses.Announcements.get=(courseId,id)=>({courseId,id,text,state:'PUBLISHED',assigneeMode:'INDIVIDUAL_STUDENTS',individualStudentsOptions:{studentIds:['id']}});
+ c.sendMessages();c.sendMessages();
+ assert.equal(queue.rows[1][9],status.unconfirmed);assert.notEqual(answer.rows[1][2],status.posted);assert.equal(posts.length,1);
+});
 
 for(const lang of ['ja','en']){
  test(lang+' 未解決の返却によるクリア拒否は例外本文だけで管理画面に伝わる',()=>{
@@ -51,7 +151,7 @@ for(const lang of ['ja','en']){
   c.sendMessages();queue.beforeWrite=null;
   assert.equal(queue.rows[1][9],status.unconfirmed);
   assert.match(queue.getRange(2,10).getNote(),/post-1/);
-  c.Classroom.Courses.Announcements.get=(courseId,id)=>({courseId,id,state:'PUBLISHED',assigneeMode:'INDIVIDUAL_STUDENTS',individualStudentsOptions:{studentIds:['id']}});
+  c.Classroom.Courses.Announcements.get=(courseId,id)=>({courseId,id,text:posts[0][2],state:'PUBLISHED',assigneeMode:'INDIVIDUAL_STUDENTS',individualStudentsOptions:{studentIds:['id']}});
   toggle();run();run();
   assert.equal(posts.length,1);
   assert.equal(answer.rows[1][2],status.posted);

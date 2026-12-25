@@ -132,7 +132,8 @@ test('資料照合は障害時5分、15分、60分と延長し、受付終了を
  assert.equal(e.read().materialWarningCode,'MATERIAL_RETRY');
  assert.equal(e.read().materialRetryMinutes,60);
  const snapshot={overview:{tabs:[],review:0,waiting:0,ungraded:0,publicationProblems:1}};
- assert.match(e.c.reminderMessage_(snapshot,[]).body,/予約/);
+ assert.match(e.c.reminderMessage_(snapshot,[]).body,/Scheduled materials/);
+ assert.match(e.c.reminderMessage_(snapshot,[],true,'ja').body,/予約/);
  e.posts.get(e.read().materialId).state='PUBLISHED';e.service.get=get;e.advance(50*60000);e.fire();
  assert.equal(e.read().stage,'published');assert.ok(!e.read().materialWarning);assert.equal(e.form.accepting,false);
  assert.equal(e.read().materialWarningCode,undefined);

@@ -42,8 +42,7 @@ function delivery(){const e=harness(),c=e.context,config=completeConfig(c);e.pro
  c.SpreadsheetApp.openById=()=>({getSheets:()=>[source],getSheetByName:()=>source});c.Utilities={sleep(){}};
  const posts=[];c.Classroom.Courses.Announcements={create:(payload,course)=>{posts.push({payload,course});return {id:'post'};}};
  e.sheets.set('Students',sheet([headers,student('s@x','S')]));
- const sendHeaders=plain(c.getConfiguredSendHeaders_(config)),row=Array(sendHeaders.length).fill(''),values={'Source spreadsheet ID':'abcdefghijklmnopqrstuv','Source sheet':'Responses 1','Source row':2,No:1,'Email address':'s@x','Name':'S','Class name':'クラス2','Course ID':'a',studentId:'id-s@x',Reply:'A'};
- sendHeaders.forEach((key,i)=>{row[i]=values[key]??'';});e.sheets.set('Feedback posts',sheet([sendHeaders,row]));return {...e,c,posts,source};}
+ c.prepareSendData();return {...e,c,posts,source};}
 for(const mode of ['deleted','excluded','changed ID'])test('queued delivery rechecks current roster: '+mode,()=>{
  const e=delivery(),s=e.sheets.get('Students');if(mode==='deleted')s.rows.splice(1);if(mode==='excluded')s.rows[1][7]='1';if(mode==='changed ID')s.rows[1][6]='other';
  const send=e.sheets.get('Feedback posts');
@@ -63,7 +62,7 @@ for(const mappedCourse of ['', 'a'])test('excluding one course never redirects i
 });
 test('exclusion edited during the first post blocks a later queued recipient in the same run',()=>{
  const e=delivery(),s=e.sheets.get('Students');s.rows.push(student('two@x','Two'));e.source.rows.push(['two@x','Two','','A']);
- const send=e.sheets.get('Feedback posts'),copy=send.rows[1].slice(),h=send.rows[0];copy[h.indexOf('Source row')]=3;copy[h.indexOf('Email address')]='two@x';copy[h.indexOf('studentId')]='id-two@x';send.rows.push(copy);
+ e.c.prepareSendData();assert.equal(e.sheets.get('Feedback posts').rows.length,3);
  const post=e.c.Classroom.Courses.Announcements.create;e.c.Classroom.Courses.Announcements.create=(...args)=>{s.rows[2][7]='1';return post(...args);};e.c.sendMessagesUnlocked_();assert.equal(e.posts.length,1);assert.equal(e.source.rows[2][2],'Needs review');
 });
 for(const columns of [6,7])test('旧名簿 '+columns+' 列は明示移行まで追加・削除せず数式を残す',()=>{

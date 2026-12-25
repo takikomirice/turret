@@ -62,6 +62,7 @@ test('preview revision is independent of RPC object property ordering',()=>{
 
 test('preview and ZIP reuse a book timezone and equivalent date cells only inside each read',()=>{
  const e=scoringEnvironment(),c=e.c;
+ c.turretLanguagePack_=()=>({language:'fr',label:'Français',messages:{'sheet.gradeArchive':'Notes'}});
  const second=new AdminSheet('回答 2',[e.answer.rows[0],['second@example.com','別クラス','','4','','','']]);
  e.source.sheets.set(second.name,second);
  e.sheets.set('Students',new AdminSheet('Students',[
@@ -77,15 +78,20 @@ test('preview and ZIP reuse a book timezone and equivalent date cells only insid
  c.Utilities.newBlob=(text,mime,name)=>({getName:()=>name,getBytes:()=>Buffer.from(text)});
  c.Utilities.zip=(files,name)=>({getName:()=>name,getBytes:()=>Buffer.concat(files.map(file=>file.getBytes()))});
  c.Utilities.base64Encode=bytes=>Buffer.from(bytes).toString('base64');
- const profile=plain(c.gradeDefault_());profile.base.valueHeader='点数';
+ const profile=plain(c.gradeDefault_());profile.base.valueHeader='点数';profile.base.dateHeader=e.answer.rows[0][5];
  const preview=c.gradePreview(profile,true);
  assert.equal(timezones,1);assert.equal(formatted,1);
  assert.deepEqual(plain(preview.responses.map(response=>response.date)),['2026-09-29','2026-09-29']);
  assert.equal(c.gradeDownload(profile,preview.revision).mime,'application/zip');
  assert.equal(timezones,2);assert.equal(formatted,2);
+ const en=c.gradePreview(profile,true,undefined,'en');
+ assert.equal(c.gradeDownload(profile,en.revision,undefined,'en').filename,'grades.zip');
+ assert.equal(timezones,4);assert.equal(formatted,4);
+ const fr=c.gradePreview(profile,true,undefined,'fr');
+ assert.equal(c.gradeDownload(profile,fr.revision,undefined,'fr').filename,'Notes.zip');
  zone='UTC';
  assert.throws(()=>c.gradeDownload(profile,preview.revision),/プレビュー後/);
- assert.equal(timezones,3);assert.equal(formatted,3);
+ assert.equal(timezones,7);assert.equal(formatted,7);
 });
 
 test('compact preview omits long answer fields and keeps the same download revision and grades',()=>{
@@ -131,6 +137,33 @@ test('opening the console only reads answer headers and response details validat
  assert.deepEqual(reads,[['getValues',1,1],['getValues',2,1],['getDisplayValues',2,1]]);
  e.answer.rows[1][6]='変更後';
  assert.throws(()=>e.c.gradeResponseDetails(response.id,response.fingerprint),/回答が変更/);
+});
+
+test('任意パックと英語本体のプレビュー・CSVは固定ラベルだけを訳し、列順・先頭ゼロ・日本語・0点を保つ',()=>{
+ const {c,answer,sheets}=scoringEnvironment({withJa:false});
+ c.turretLanguagePack_=()=>({language:'fr',label:'Français',messages:{
+  'sheet.name':'Nom','sheet.gradeNumber':'Numéro','sheet.email':'Courriel','setting.grades.no':'Nº'
+ }});
+ sheets.set('Students',new AdminSheet('Students',[
+  ['No','Email address','Student number (optional)','Name','Course ID'],[1,'student@example.com','001','生徒','course-a']
+ ]));
+ sheets.set('Response mapping',new AdminSheet('Response mapping',[
+  ['Source spreadsheet ID','Source sheet','Class name','courseId','Notes'],[sourceId,answer.name,'授業A','course-a','']
+ ]));
+ answer.rows[1][3]=0;
+ c.Utilities.newBlob=(text,mime,name)=>({getName:()=>name,getBytes:()=>Buffer.from(text)});
+ c.Utilities.base64Encode=bytes=>Buffer.from(bytes).toString('base64');
+ const profile=c.gradeGetConsole().store.value.draft;
+ Object.assign(profile.base,{valueHeader:'点数',leading:['roster:no','roster:number','roster:name','roster:email','field:回答']});
+ for(const [requested,language,labels] of [['fr','fr',['Nº','Numéro','Nom','Courriel']],['ja','en',['No','Student number','Name','Email address']]]){
+  assert.equal(c.gradeReadData_(profile.base,false,null,null,undefined,requested).language,language);
+  const preview=c.gradePreview(profile,true,undefined,requested);
+  const rows=[[...labels,'回答','2026/09/29'],['1','001','生徒','student@example.com','回答内容','0']];
+  assert.equal(preview.language,language);assert.deepEqual(plain(preview.classes[0].rows),rows);
+  const file=c.gradeDownload(profile,preview.revision,undefined,requested);
+  assert.equal(Buffer.from(file.base64,'base64').toString('utf8'),'\ufeff'+rows.map(row=>row.join(',')).join('\r\n')+'\r\n');
+  if(language==='fr')assert.throws(()=>c.gradeDownload(profile,preview.revision,undefined,'en'),/プレビュー/);
+ }
 });
 
 test('grade preview preserves displayed attendance numbers and skips blank and excluded roster rows', () => {

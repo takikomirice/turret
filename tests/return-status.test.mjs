@@ -103,7 +103,7 @@ test('同一ブックは外部接続せず、登録IDで接頭辞の違うタブ
 });
 test('投稿IDが残っていれば送信シートの記録中断後も再投稿しない',()=>{
  const {run,posts,queue,answer,c}=setup();
- c.Classroom.Courses.Announcements.get=(courseId,id)=>({id,courseId,state:'PUBLISHED',assigneeMode:'INDIVIDUAL_STUDENTS',individualStudentsOptions:{studentIds:['id']}});
+ c.Classroom.Courses.Announcements.get=(courseId,id)=>({id,courseId,text:'To S (private message)\n\n評価：B+',state:'PUBLISHED',assigneeMode:'INDIVIDUAL_STUDENTS',individualStudentsOptions:{studentIds:['id']}});
  run();
  queue().rows[1][9]='送信確認待ち';answer.rows[1][2]='準備〇';
  run();
@@ -267,16 +267,16 @@ test('保存中断で残ったIDのみ照合する。API失敗時は保留、次
  api.get=(course,id)=>{
   n++;assert.equal(course,'course-a');assert.equal(id,'post-1');
   if(n===1)throw Error('timeout');
-  return {id,courseId:course,state:'PUBLISHED',assigneeMode:'INDIVIDUAL_STUDENTS',individualStudentsOptions:{studentIds:['id']}};
+  return {id,courseId:course,text:'To S (private message)\n\n評価：B+',state:'PUBLISHED',assigneeMode:'INDIVIDUAL_STUDENTS',individualStudentsOptions:{studentIds:['id']}};
  };
  c.sendMessagesUnlocked_();assert.equal(n,1);assert.equal(queue().rows[1][9],'Posting unconfirmed');
  c.sendMessagesUnlocked_();c.sendMessagesUnlocked_();
  assert.equal(n,2);assert.equal(queue().rows[1][9],'Posted');assert.equal(answer.rows[1][2],'Posted');
- assert.equal(posts.length,1);assert.equal(c.getManagedRecords_()[0].postId,'post-1');
+ assert.equal(posts.length,1);assert.equal(c.getManagedRecords_().find(r=>r.kind==='announcement').postId,'post-1');
 });
 test('同じ元回答に複数の投稿IDがある場合は停止して運用本人だけに一度通知する',()=>{
  const {c,posts,run,queue}=setup();run();
- const r=c.getManagedRecords_()[0];
+ const r=c.getManagedRecords_().find(item=>item.kind==='announcement');
  c.saveManagedRecord_({...r,id:'announcement:course-a:other',postId:'other'});
  const sent=[];c.GmailApp.sendEmail=(...args)=>sent.push(args);
  c.sendMessagesUnlocked_(null,true);c.sendMessagesUnlocked_(null,true);

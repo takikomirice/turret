@@ -80,7 +80,7 @@ test('固定の本文見出しだけをブック言語で返し、独自の列�
  const {server:s}=screen('en');
  const config={fields:[{key:'note',sourceHeader:'My column'},{key:'score',sourceHeader:'Score'}]};
  const values={student_name:'Alex',class_name:'10A',course_id:'ABC',note:'原文',score:'99'};
- const render=lang=>s.renderTemplateWithSections_('{student_name}\n{class_name}\n{course_id}\n{note}\n{score}',values,config,s.sheetSchema_(lang));
+ const render=lang=>s.renderTemplateWithSections_('{student_name}\n{class_name}\n{course_id}\n{note}\n{score}',values,config,lang);
  assert.equal(render('en'),'Name: Alex\nClass name: 10A\nCourse ID: ABC\nMy column: 原文\n99');
  assert.equal(render('ja'),'名前：Alex\nクラス名：10A\nコースID：ABC\nMy column：原文\n99');
 });
@@ -191,14 +191,15 @@ test('テンプレートごとの8,000バイト上限と全体の容量不足を
  assert.throws(()=>server.scoringTemplatePolicyValues_([{name:'A',scorePolicy:'a'.repeat(8001)}]),
    e=>e.code==='RULE_ITEM_SIZE'&&/8,000/.test(server.text_('en','common.recovery.'+e.code)));
 });
-for(const lang of ['ja','en'])test(lang+' 見出し付き返却のプレビュー、診断、送信が物理ブックに一致する',()=>{
+for(const lang of ['ja','en'])test(lang+' 見出し付き返却のプレビュー、診断、送信が共有言語に一致する',()=>{
  const config=validConfig();
  config.messageTemplate='{student_name}\n{class_name}\n{course_id}\n{score}';
  const {c,posts,toggle,run}=setup(lang,config);
  toggle();
  const display=lang==='en'?'ja':'en';
- const expected='To S (private message)\n\nName: S\nClass name: A\nCourse ID: course-a\nB+';
- const preview=lang==='ja'?'To Alex Sample (private message)\n\nName: Alex Sample\nClass name: Sample class\nCourse ID: sample-course\nA':
+ const expected=lang==='ja'?'Sさんへ(個別メッセージ)\n\n名前：S\nクラス名：A\nコースID：course-a\nB+':
+  'To S (private message)\n\nName: S\nClass name: A\nCourse ID: course-a\nB+';
+ const preview=lang==='ja'?'Alex Sampleさんへ(個別メッセージ)\n\n名前：Alex Sample\nクラス名：Sample class\nコースID：sample-course\nA':
   'To 山田 太郎（例） (private message)\n\nName: 山田 太郎（例）\nClass name: サンプル授業\nCourse ID: sample-course\nA';
  assert.equal(c.previewReplyTemplate(c.getConfig_(),display).text,preview);
  assert.equal(c.diagnoseSetup(c.getConfigRevision_(c.getConfig_()),display).samples[0].body,expected);

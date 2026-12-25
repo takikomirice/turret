@@ -61,13 +61,13 @@ for(const kind of ['templates','bundle'])test(kind+' の警告はルール番号
  english(en.summary+en.warnings.join(' '));assert.match(en.warnings[0],/Science.*Rule 1.*Rule 2.*Output 2/i);
  assert.match(ja.warnings[0],/ルール1と2の出力2/);assert.equal(ja.revision,en.revision);
 });
-for(const language of ['ja','en'])test(language+' 呼びかけは英語で固定し、診断・投稿確認・再送・自動実行が一致する',()=>{
+for(const language of ['ja','en'])test(language+' 呼びかけは共有言語で固定し、診断・投稿確認・再送・自動実行が一致する',()=>{
  const config=validConfig();config.messageTemplate='Good work, {student_name}! Keep $&.';
  for(const resend of [false,true]){
   const e=setup(language,config),{c,answer,tab,posts}=e;
   answer.rows[1][1]=tab('students').rows[1][3]='Alex Sample';
   e.toggle();
-  const greeting='To Alex Sample (private message)';
+  const greeting=language==='ja'?'Alex Sampleさんへ(個別メッセージ)':'To Alex Sample (private message)';
   const expected=greeting+'\n\nGood work, Alex Sample! Keep $&.';
   assert.equal(c.previewReplyTemplate(c.getConfig_(),'en').text,expected);
   const diagnostic=c.diagnoseSetup(c.getConfigRevision_(c.getConfig_()),'en');
@@ -87,10 +87,68 @@ for(const language of ['ja','en'])test(language+' 呼びかけは英語で固定
  }
 });
 
+test('管理画面で配付言語を変更した直後に予約監視のトリガーを作成しない',async()=>{
+ const {c,mail,posts}=setup('ja');
+ c.saveManagedRecord_({id:'form:test',kind:'form',stage:'registered',openState:'waiting'});
+ let timers=0;c.ensureManagedPublicationTimer_=()=>{timers++;return {registered:true};};
+ const ui=vm.createContext({structuredClone,console,admin:c.getAdminConsoleData(),
+  turretDisplay:{language:'en',languageLabels:{ja:'日本語',en:'English'},text:(key,args)=>c.text_('en',key,args)},
+  invoke:async(name,...args)=>c[name](...args)});
+ vm.runInContext(readFileSync('Setting.html','utf8').match(/<script>([\s\S]*?)<\/script>/)[1].replace(/boot\(\);\s*$/,''),ui);
+ vm.runInContext("state.data=admin;state.panel='maintenance';readCurrent=status=render=renderUpdatedForms=()=>{};requireSaved=()=>true;confirmAction=async()=>true;task=fn=>fn();rpc=invoke;globalThis.document={getElementById:id=>id==='contentLanguage'?{value:'en'}:null,querySelectorAll:()=>[]}",ui);
+ await ui.runAction('sheetNotes');
+ assert.equal(vm.runInContext('state.formsError',ui),'');
+ assert.equal(vm.runInContext('state.forms.defaults.titlePattern',ui),'{class_label} Lesson reflection');
+ assert.equal(timers,0);assert.equal(posts.length,0);assert.equal(mail.length,0);
+ c.getFormConsoleData({watchPublications:true});assert.equal(timers,1);
+});
+
+for(const language of ['ja','en'])test(language+' 投稿後の記録エラーは記録修正だけを案内し、再送を勧めない',()=>{
+ const {c,tab,queue,email,status,ss}=setup(language);
+ c.prepareSendData();queue.rows[1][9]=status.unconfirmed;
+ tab('errors').appendRow(['old','Feedback posts',2,email,status.unconfirmed,'SEND_RECORD_ERROR','old']);
+ const snapshot=c.returnSnapshot_(c.getConfig_(),c.getManagedRecords_(),ss);
+ assert.equal(snapshot.issues.get(2).kind,'record');
+ const m=c.reminderMessage_(snapshot,[]);
+ assert.match(m.body,language==='ja'?/投稿済みとして記録する/:/Mark as posted/);
+ assert.doesNotMatch(m.body,/この1件だけ再送|Resend this post only/);
+});
+
 function snapshot(n,causes=[],name='Grade 7'){
  const tab={className:name,ungraded:n,waiting:0,review:causes.length};
  return {overview:{...tab,tabs:[tab]},countsByCause:new Map([[tab,new Map(causes.map(k=>[k,1]))]])};
 }
+test('ブラウザなしで保存希望とパックだけから通知言語を決め、ブックやロケールで補わない',()=>{
+ for(const withJa of [true,false]){
+  const e=adminEnvironment({withJa}),{c}=e;
+  c.Session.getActiveUserLocale=()=>{throw Error('no browser');};
+  const message=n=>c.reminderMessage_({...snapshot(n),language:'ja'},[]);
+  assert.equal(c.notificationLanguage_('ja'),'en');
+  assert.equal(message(1).subject,'[Turret] 1 ungraded response');
+  preference(e,'ja');
+  for(const n of [1,2]){
+   const m=message(n);
+   assert.equal(m.subject,withJa?'【Turret】未採点'+n+'件':'[Turret] '+n+' ungraded response'+(n===1?'':'s'));
+   assert.match(m.body,withJa?/採点画面で未採点/:/Grade these responses in Grading/);
+  }
+  const issues=c.reminderMessage_(snapshot(0,['verify','conflict']),[]);
+  assert.match(issues.body,withJa?/投稿IDを再照合/:/Recheck post IDs/);
+  assert.match(issues.body,withJa?/再送せず/:/Do not resend/);
+  assert.doesNotMatch(issues.body,/この1件だけ再送|Resend this post only/);
+ }
+});
+test('仏語の保存設定を実行者の件名・次の行動・即時通知に使い、欠落キーだけ英語に戻す',()=>{
+ const e=adminEnvironment({withJa:false}),{c}=e,mail=[];
+ c.turretLanguagePack_=()=>({language:'fr',label:'Français',messages:{
+  'notification.totals':'[Turret FR] {title}','notification.grade':'Ouvrez la notation.','notification.alertSubject':'À vérifier'
+ }});
+ preference(e,'fr');assert.equal(c.notificationLanguage_('ja'),'fr');
+ const m=c.reminderMessage_(snapshot(2),[]);
+ assert.equal(m.subject,'[Turret FR] 2 ungraded responses');assert.match(m.body,/Ouvrez la notation/);
+ c.Session.getEffectiveUser=()=>({getEmail:()=> 'owner@example.invalid'});
+ c.GmailApp={sendEmail:(...args)=>mail.push(args)};c.alertReturnOwner_('MISMATCH','ja');
+ assert.deepEqual(mail[0].slice(0,2),['owner@example.invalid','À vérifier']);assert.match(mail[0][2],/Do not resend/);
+});
 test('通知では60文字までの安全なクラス名を表示し、長すぎる名前は件数を保って伏せる',()=>{
  const {c}=setup('en');
  for(const lang of ['ja','en']){

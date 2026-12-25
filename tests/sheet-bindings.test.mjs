@@ -151,7 +151,8 @@ test('異言語の列設定を適用前に案内し、旧JSONも受理する',()
 });
 
 test('英語のひな形作成を日付項目設定の中断から再開し、重複させない',()=>{
-  const {c,tab}=setup(),form=new NativeForm('template-english');
+  const {c,tab,ss}=setup(),form=new NativeForm('template-english');
+  c.saveBookContentLanguage_(ss,'en');
   const folder={getId:()=> 'parent'};
   c.DriveApp={getFolderById:()=>folder,getFileById:()=>({getParents:()=>({hasNext:()=>true,next:()=>folder}),moveTo:()=>{}})};
   let count=0;

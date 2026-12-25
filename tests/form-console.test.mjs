@@ -24,6 +24,39 @@ test('form preparation defers posting settings and starts with an unsaved materi
  assert.equal(e.c.loadManagedRecord_(records[0].id).materialSettingsSaved,false);
 });
 
+test('新規ひな形は共有言語で作成し、中断後も同じ説明・質問で再開して既存の設問を変更しない',()=>{
+ const {c,ss}=env(),created=[],form=new NativeForm('new-template');
+ c.saveBookContentLanguage_(ss,'ja');
+ c.FormApp={create:(title,published)=>{created.push([title,published]);return form;},openById:()=>form};
+ form.onChange=action=>{if(action==='title')throw Error('lost');};
+ assert.equal(c.getFormConsoleData().defaults.titlePattern,'{class_label} 授業の振り返り');
+ assert.throws(()=>c.createTemplateForm('request-1234567890'),{code:'TEMPLATE_INIT'});
+ form.onChange=null;c.saveBookContentLanguage_(ss,'en');
+ c.createTemplateForm('request-1234567890');
+ assert.deepEqual(created,[['turret ひな形',false]]);
+ assert.match(form.getDescription(),/授業/);
+ assert.equal(form.items.length,1);assert.equal(form.items[0].title,'授業の日付を入力してください');
+ assert.match(form.items[0].getHelpText(),/振り返り/);
+ const before=form.mutations;
+ c.createTemplateForm('request-1234567890');assert.equal(form.mutations,before);
+ assert.equal(c.getFormConsoleData().defaults.titlePattern,'{class_label} Lesson reflection');
+});
+
+test('希望パック欠落中はひな形作成と新規コピーを開始しない',()=>{
+ const {c,ss}=env();c.saveBookContentLanguage_(ss,'fr');
+ let creates=0;c.FormApp={create:()=>{creates++;return new NativeForm('new-template');}};
+ assert.throws(()=>c.createTemplateForm('request-1234567890'),{code:'CONTENT_PACK'});
+ assert.equal(creates,0);assert.equal(c.getManagedRecords_().length,0);
+ const fresh=provisioningEnv(),before=fresh.preview();
+ fresh.c.saveBookContentLanguage_(fresh.ss,'fr');
+ assert.throws(()=>fresh.c.beginFormSetup(fresh.raw,before.configRevision,before.fingerprint),{code:'CONTENT_PACK'});
+ assert.equal(fresh.c.getManagedRecords_().length,0);
+ const e=provisioningEnv(),p=e.preview(),[record]=e.c.beginFormSetup(e.raw,p.configRevision,p.fingerprint);
+ e.c.saveBookContentLanguage_(e.ss,'fr');
+ assert.throws(()=>e.c.prepareFormTarget(record.id,record.revision),{code:'CONTENT_PACK'});
+ assert.equal(e.c.loadManagedRecord_(record.id).stage,'pending');
+});
+
 test('template includes one required lesson date with year, stays unpublished and retries reuse it',()=>{
  const {c,props}=env();let creates=0;const before=JSON.stringify([...props]);
  const form=new NativeForm('new-template-form-id');
@@ -35,6 +68,7 @@ test('template includes one required lesson date with year, stays unpublished an
  assert.equal(result.editUrl,'https://docs.google.com/forms/d/new-template-form-id/edit');
  assert.deepEqual(plain(c.createTemplateForm('request-1234567890')),plain(result));
  assert.equal(creates,1);assert.equal(JSON.stringify([...props]),before);
+ assert.match(form.getDescription(),/class/);
  assert.equal(form.items.length,1);const date=form.items[0];
  assert.equal(date.getType(),'DATE');assert.equal(date.getTitle(),'Enter the class date');
  assert.equal(date.isRequired(),true);assert.equal(date.includesYear(),true);
@@ -743,14 +777,15 @@ test('deployed send path records IDs and preserves uncertain journal outcomes wi
   sheets.set('Students',new AdminSheet('Students',[['Email address','Name','Course ID','studentId'],['kid@example.com','生徒','100','student-1']]));
   const config=c.getConfig_(),headers=plain(c.getConfiguredSendHeaders_(config));
   const row=headers.map(h=>({'Source spreadsheet ID':'source_12345678901234567890','Source sheet':'回答 1','Source row':'2','No':'1','Email address':'kid@example.com','Name':'生徒','Course ID':'100','studentId':'student-1','Posting status':'未','返信本文':'確認用','点数':'5'}[h]||''));
-  const send=new AdminSheet('Feedback posts',[headers,row]);sheets.set('Feedback posts',send);
+  const send=new AdminSheet('Feedback posts',[headers]);sheets.set('Feedback posts',send);
   c.Classroom={Courses:{Announcements:{create:()=>{posts++;return {id:'sent-1'};}}}};
   const source=new AdminSheet('回答 1',[['メール','状態'],['kid@example.com','送信待ち']]);
   c.SpreadsheetApp.openById=()=>({getSheets:()=>[source],getSheetByName:()=>source});
   if(fails){const original=ss.insertSheet;ss.insertSheet=name=>{const sheet=original(name);if(name==='System records')sheet.beforeWrite=values=>{if(values[0][0]==='announcement')throw Error('registry storage unavailable');};return sheet;};}
+  c.savePreparedGreetings_(send,[row],c.deliveryHeaderMap_('send',headers,c.operationSchema_()),config,'en',c.getManagedRecords_());
   c.sendMessages();assert.equal(posts,1);
   assert.equal(send.rows[1][headers.indexOf('Posting status')],fails?'Posting unconfirmed':'Posted');
-  if(!fails)assert.equal(c.getManagedRecords_()[0].postId,'sent-1');
+  if(!fails)assert.equal(c.getManagedRecords_().find(r=>r.kind==='announcement').postId,'sent-1');
   c.sendMessages();assert.equal(posts,1);
  }
 });

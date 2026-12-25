@@ -824,6 +824,7 @@ function reasonText(r){
  const reasons={
  conflict:ui("setting.conflict","再送せず管理で記録を確認"),
  verify:ui("setting.verify","管理で投稿IDを再照合"),
+ record:ui("setting.returnOverview.postingRecordsToReview","確認が必要な送信記録"),
  unknown:ui("setting.unknown","管理で投稿を確認。不明なら保留にする"),
  error:ui("setting.postError","Classroomの権限と宛先を確認"),
  save:ui("setting.saveAgain","採点画面で該当行を再保存"),
@@ -1310,7 +1311,7 @@ function tokenItems(){
  return [{key:'student_name',label:ui("setting.tokenItems.studentName","生徒の名前"),source:ui("setting.tokenItems.studentsName","生徒一覧・名前"),example:ui("setting.tokenItems.hanaYamada","山田 はな")},{key:'class_name',label:ui("setting.tokenItems.className","クラス名"),source:ui("setting.tokenItems.studentsClass","生徒一覧・クラス名"),example:ui("setting.tokenItems.classA","1年A組")},{key:'course_id',label:ui("setting.tokenItems.classroomCourseID","ClassroomのコースID"),source:ui("setting.tokenItems.studentsCourseID","生徒一覧・コースID"),example:'123456789'},{key:'row_no',label:ui("setting.tokenItems.postNumber","送信の通し番号"),source:ui("setting.tokenItems.feedbackPostsNo","送信シート・No"),example:'1'}].concat(draftValue('fields').fields.filter(f=>f.key).map(f=>({key:f.key,label:f.sourceHeader||ui("setting.tokenItems.feedbackField","取り込み項目"),source:ui("setting.tokenItems.responseSheet","回答シート・")+f.sourceHeader,example:f.type==='date'?'2026/04/01':f.type==='score_grade'?gradeExample(f):ui("setting.tokenItems.sampleValue","確認用の値")})));
 }
 function renderTemplate(){
- return '<div class="grid two template-grid"><div class="card">'+helpLabel('messageTemplate',ui("setting.template.messageToStudents","生徒に送る本文"),ui("setting.template.insertPlaceholdersSuchAsStudent","候補から {student_name} などを挿入できます。値が空の項目は対応する行が省略されます。"))+("<textarea id=\"messageTemplate\" class=\"template-box\" rows=\"8\" placeholder=\""+ui("setting.template.typeYourMessageHere","ここに本文を入力してください")+"\">")+esc(draftValue('template').messageTemplate)+'</textarea><div class="actions">'+("<span class=\"help\">"+ui("setting.template.thePreviewUpdatesAsYou","入力に合わせて仕上がりを自動更新します。")+"</span>")+button(ui("setting.template.refreshPreview","プレビューを更新"),'data-command="preview"')+'</div></div><div class="card">'+helpHeading(ui("setting.template.insertAPlaceholder","差し込み候補"),ui("setting.template.selectAPlaceholderToInsert","候補を押すと、本文のカーソル位置に挿入します。"))+'<div class="token-list">'+tokenItems().map(t=> '<div class="token-row"><button type="button" class="token" data-token="'+esc(t.key)+'"><strong>{'+esc(t.key)+'}</strong><span>'+esc(t.label)+'</span></button>'+helpButton(t.label,ui("setting.template.placeholder","差し込み名：{")+t.key+("}\n"+ui("setting.template.source","取得元："))+t.source+("\n"+ui("setting.template.example","例："))+t.example)+'</div>').join('')+("</div></div></div><div class=\"card\"><h3>"+ui("setting.template.messagePreview","仕上がりの確認")+" <span class=\"tag\">"+ui("setting.template.sampleDataOnlyNothingWill","架空のデータ・送信しません")+"</span></h3><pre class=\"preview")+(state.preview?'':' preview-empty')+'" id="previewText">'+esc(state.preview?state.preview.text:ui("setting.updateTemplatePreview.updatingThePreview","仕上がりを更新しています…"))+("</pre><p class=\"help\" id=\"previewStatus\" role=\"status\" aria-live=\"polite\">"+ui("setting.updateTemplatePreview.thePreviewUpdatesAsYou","入力に合わせて自動更新します。")+"</p><p class=\"help\" id=\"previewWarnings\" hidden></p>")+saveFooter('template')+'</div>';
+ return '<div class="grid two template-grid"><div class="card">'+helpLabel('messageTemplate',ui("setting.template.messageToStudents","生徒に送る本文"),ui("setting.template.insertPlaceholdersSuchAsStudent","候補から {student_name} などを挿入できます。値が空の項目は対応する行が省略されます。"))+("<textarea id=\"messageTemplate\" class=\"template-box\" rows=\"8\" placeholder=\""+esc(state.data.replyExample||ui("setting.template.typeYourMessageHere","ここに本文を入力してください"))+"\">")+esc(draftValue('template').messageTemplate)+'</textarea><div class="actions">'+("<span class=\"help\">"+ui("setting.template.thePreviewUpdatesAsYou","入力に合わせて仕上がりを自動更新します。")+"</span>")+button(ui("setting.template.refreshPreview","プレビューを更新"),'data-command="preview"')+'</div></div><div class="card">'+helpHeading(ui("setting.template.insertAPlaceholder","差し込み候補"),ui("setting.template.selectAPlaceholderToInsert","候補を押すと、本文のカーソル位置に挿入します。"))+'<div class="token-list">'+(state.data.replyExample?button(state.data.replyExample,'data-reply-example="true"'):'')+tokenItems().map(t=> '<div class="token-row"><button type="button" class="token" data-token="'+esc(t.key)+'"><strong>{'+esc(t.key)+'}</strong><span>'+esc(t.label)+'</span></button>'+helpButton(t.label,ui("setting.template.placeholder","差し込み名：{")+t.key+("}\n"+ui("setting.template.source","取得元："))+t.source+("\n"+ui("setting.template.example","例："))+t.example)+'</div>').join('')+("</div></div></div><div class=\"card\"><h3>"+ui("setting.template.messagePreview","仕上がりの確認")+" <span class=\"tag\">"+ui("setting.template.sampleDataOnlyNothingWill","架空のデータ・送信しません")+"</span></h3><pre class=\"preview")+(state.preview?'':' preview-empty')+'" id="previewText">'+esc(state.preview?state.preview.text:ui("setting.updateTemplatePreview.updatingThePreview","仕上がりを更新しています…"))+("</pre><p class=\"help\" id=\"previewStatus\" role=\"status\" aria-live=\"polite\">"+ui("setting.updateTemplatePreview.thePreviewUpdatesAsYou","入力に合わせて自動更新します。")+"</p><p class=\"help\" id=\"previewWarnings\" hidden></p>")+saveFooter('template')+'</div>';
 }
 function hourSelect(id,label,value){return '<div><label for="'+id+'">'+label+'</label><select id="'+id+'">'+Array.from({length:24},(_,i)=>'<option value="'+i+'"'+(Number(value)===i?' selected':'')+'>'+String(i).padStart(2,'0')+':00–'+String(i).padStart(2,'0')+':59</option>').join('')+'</select></div>';}
 function renderRecipients(){
@@ -1519,7 +1520,7 @@ function formatSourceLine(source){if(!source||typeof source!=='object')return St
 function parseSourceLine(line){const match=String(line).trim().match(/^(.+?)\s*\|\s*([A-Za-z0-9_-]+)\s*$/);return match?{url:match[1].trim(),courseId:match[2]}:{url:String(line).trim()};}
 function updateDirtyStatus(){const sections=dirtySections().map(id=>steps.find(s=>s.id===id).title);if(publicationDirty())sections.push(ui("setting.postMaterials","資料を投稿"));$('draftStatus').removeAttribute?.('data-copy');$('draftStatus').textContent=sections.length?ui("setting.updateDirtyStatus.unsaved","未保存：")+sections.join(!japanese()?', ':'、')+ui("setting.updateDirtyStatus.inputIsKeptWhenSwitching","（画面の切り替え・状態の更新でも入力を保持）"):state.data?.placeholderConfig?ui("setting.placeholderConfig","設定を読み取れません。表示中の仮の値は保存済みの設定ではありません。"):ui("setting.updateDirtyStatus.showingSavedSettings","保存済みの設定を表示しています");}
 function requireSaved(except){const pending=dirtySections().filter(s=>s!==except);if(pending.length){status(ui("setting.requireSaved.saveTheseStepsFirstOr","先に未保存の手順を保存するか「入力を戻す」を選んでください：")+pending.map(id=>steps.find(s=>s.id===id).title).join(!japanese()?', ':'、')+("\n"+ui("setting.requireSaved.yourInputIsStillHere","入力内容は保持しています。")),'error');return false;}return true;}
-async function refresh(initial,adminData){
+async function refresh(initial,adminData,watchPublications=true){
  state.formsStale=true;
  state.headersRevision=null;
  const hadDiagnostic=!!state.diagnostic;state.diagnostic=null;if(hadDiagnostic&&state.data)render();
@@ -1539,7 +1540,7 @@ async function refresh(initial,adminData){
  else if(forms)state.formsError=failureText(forms.reason);
   if(initial){state.panel=['maintenance','manual'].includes(state.data.initialPanel)?'maintenance':'setup';state.step=(steps.find(s=>visibleProgress(s.id).state!=='complete')||steps[steps.length-1]).id;}
  render();
- if(!forms&&showsFormData())await refreshFormsInBackground();
+ if(!forms&&showsFormData())await refreshFormsInBackground(watchPublications);
  if(state.panel==='setup'&&state.step==='fields')await refreshHeadersInBackground();
  if(automation.status==='rejected')throw automation.reason?.safe?automation.reason:adminFailure(automation.reason);
 }
@@ -1618,7 +1619,11 @@ async function runAction(action){
   const accepted=await confirmAction(({send:ui("setting.runAction.postToStudents","生徒への送信"),clearEval:ui("setting.runAction.clearLegacyGrades","評価データの削除"),clearSend:ui("setting.runAction.clearFeedbackRows","送信シートのクリア"),clearErrors:ui("setting.runAction.clearErrorLog","エラーログの削除")})[action],actionSummary(action));
   if(!accepted)return;confirmation={confirmed:true,revision:actionRevision};
  }
- await task(async()=>{const result=await rpc('runAdminAction',action,confirmation,revision);await refresh(false,result.data);status(result.message||ui("setting.runAction.done","処理が完了しました。"),'success');});
+ await task(async()=>{
+  const result=await rpc('runAdminAction',action,confirmation,revision);
+  await refresh(false,result.data,action!=='sheetNotes');
+  status(result.message||ui("setting.runAction.done","処理が完了しました。"),'success');
+ });
 }
 async function configureSchedule(stop){
  readCurrent();if(!stop&&!requireSaved('automation'))return;
@@ -1736,7 +1741,10 @@ async function handleClick(event){
  else if(b.dataset.addFieldGrade!==undefined){readCurrent();const c=draftValue('fields'),i=Number(b.dataset.addFieldGrade);c.fields[i].gradeScale.push({from:'',to:''});state.openGrades=[i];putDraft('fields',c);render();$('field-grade-'+i+'-'+(c.fields[i].gradeScale.length-1)+'-from').focus();}
  else if(b.dataset.removeFieldGrade!==undefined){readCurrent();const c=draftValue('fields'),i=Number(b.dataset.removeFieldGrade);c.fields[i].gradeScale.splice(Number(b.dataset.gradeRow),1);state.openGrades=[i];putDraft('fields',c);render();}
  else if(b.dataset.removeGrade!==undefined){readCurrent();const c=draftValue('fields');c.gradeScale.splice(Number(b.dataset.removeGrade),1);putDraft('fields',c);render();}
- else if(b.dataset.token){const area=$('messageTemplate'),start=area.selectionStart,end=area.selectionEnd,token='{'+b.dataset.token+'}';area.setRangeText(token,start,end,'end');area.focus();readCurrent();scheduleTemplatePreview();}
+ else if(b.dataset.token||b.dataset.replyExample){
+  const area=$('messageTemplate'),text=b.dataset.token?'{'+b.dataset.token+'}':state.data.replyExample;
+  area.setRangeText(text,area.selectionStart,area.selectionEnd,'end');area.focus();readCurrent();scheduleTemplatePreview();
+ }
  else if(b.dataset.command)await command(b.dataset.command,b.dataset.exportKind||state.exportKind);
 }
 function updateNotesLabel(){return ui("setting.updateNotes","シートの説明を更新");}
@@ -2754,11 +2762,11 @@ function acceptFormConsoleData(data){
   });
  if(data.returnHistory)state.formPage=data.returnHistory.page;
 }
-function refreshFormsInBackground(){
+function refreshFormsInBackground(watchPublications=true){
  if(state.formsLoadingPromise)return state.formsLoadingPromise;
  state.formsLoading=true;state.formsError='';renderUpdatedForms();
  const version=state.formsVersion,overview=state.panel==='maintenance';
- state.formsLoadingPromise=rpc('getFormConsoleData',{returnPage:state.formPage||0,watchPublications:true,...(overview?{overview:true}:{})}).then(async data=>{
+ state.formsLoadingPromise=rpc('getFormConsoleData',{returnPage:state.formPage||0,watchPublications,...(overview?{overview:true}:{})}).then(async data=>{
   if(version!==state.formsVersion)return;
   if(!overview&&state.panel==='maintenance'&&!data.overview){
    const summary=await rpc('getFormConsoleData',{overview:true,overviewOnly:true});
@@ -3361,7 +3369,7 @@ function gradeColumns(b){
  const labels=b.leading.map(h=>h.startsWith('field:')?h.slice(6):({
   'roster:number':ui("setting.grades.number","出席番号"),
   'roster:name':ui("setting.grades.name","名前"),
-  'roster:email':ui("setting.grades.email","メールアドレス"),'roster:no':'No'
+  'roster:email':ui("setting.grades.email","メールアドレス"),'roster:no':ui("setting.grades.no","No")
  })[h]||h);
  const example=[...labels,'09/10','09/17','09/24'];
  const samples=[0,1].map(i=>b.leading.map(h=>({'roster:number':'0'+(i+1),'roster:name':[ui("setting.export.alexLee","青木 葵"),ui("setting.export.samRivera","佐伯 悠")][i],'roster:email':'sample'+(i+1)+'@example.com','roster:no':String(i+1)})[h]||ui("setting.export.sampleResponse","回答例")).concat(i?['','4',ui("setting.export.review","要確認")]:['3','','4']));

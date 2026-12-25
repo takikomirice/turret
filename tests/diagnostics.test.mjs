@@ -40,10 +40,10 @@ test('ambiguous recipients and duplicate mappings are blocked with corrective gu
 
 test('pending send queue uses its saved body and does not duplicate source preview',()=>{
   const e=environment();e.source.rows[1][2]='準備〇';
-  e.sheets.set('Feedback posts',new AdminSheet('Feedback posts',[
-    ['Source spreadsheet ID','Source sheet','Source row','No','Email address','Name','Class name','Course ID','studentId','Posting status','点数','返信本文'],
-    [sourceId,'回答1',2,7,'student@example.invalid','生徒','授業','course-1','student-1','','B','保存済みの文面']
-  ]));
+  e.c.ScriptApp.getScriptId=()=> 'test';
+  const config=e.c.getConfig_(),sheet=e.c.ensureSendSheet_(config);
+  const row=[sourceId,'回答1',2,7,'student@example.invalid','生徒','授業','course-1','student-1','','B','保存済みの文面'];
+  e.c.savePreparedGreetings_(sheet,[row],e.c.deliveryHeaderMap_('send',sheet.rows[0],e.c.operationSchema_()),config,'en',[]);
   const r=e.run();assert.equal(r.counts.eligible,1);assert.equal(r.samples[0].stage,'送信待ち');
   assert.match(r.samples[0].body,/保存済みの文面/);assert.doesNotMatch(r.samples[0].body,/評価：A/);
 });

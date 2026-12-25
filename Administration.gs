@@ -188,7 +188,7 @@ function gradeBuild_(data, profile, splitGroups) {
     if(base.sort==='name')students.sort(function(a,b){return a.name.localeCompare(b.name,'ja',{numeric:true})||a.email.localeCompare(b.email);});
     if(base.sort==='number')students.sort(function(a,b){return Number(!a.number)-Number(!b.number)||a.number.localeCompare(b.number,'ja',{numeric:true})||a.name.localeCompare(b.name,'ja');});
     const labels={'roster:name':text_(language,'sheet.name'),'roster:number':text_(language,'sheet.gradeNumber'),
-      'roster:email':text_(language,'sheet.email'),'roster:no':'No'};
+      'roster:email':text_(language,'sheet.email'),'roster:no':text_(language,'setting.grades.no')};
     const rows=[base.leading.map(function(h){return labels[h] || h.slice(6);}).concat(columns.map(function(c){return c.label;}))];
     students.forEach(function(s){
       const leading=base.leading.map(function(h){if(h.startsWith('roster:'))return gradeText_(s[h.slice(7)]);
@@ -455,7 +455,7 @@ function gradeSave(payload) {
 function gradeReadPreview_(profile,sheets,language) {
   // 表示言語はプレビューの版に含める。設定や採否IDには含めない。
   const source=gradeReadData_(profile.base,true,null,sheets,undefined,language);
-  const data=['ja','en'].includes(language)?{...source,language}:source;
+  const data=language?{...source,language:effectiveLanguage_(language)}:source;
   // 不採用・期間外の保存状態は版に含めず、採用分を出力直前にも gradeBuild_ で調べる。
   const responses=data.responses.map(({savePending,...response})=>response);
   return {data:data,revision:gradeDigest_([profile,{...data,responses}])};
@@ -648,7 +648,7 @@ function gradeDownload(profile, expected, storeRevision, language) {
   if(pending)throw new Error(pending.message);
   if(result.issues.length)throw new Error('未解決の確認事項があります。先に確認してください。');
   const files=result.classes.map((c,i)=>Utilities.newBlob(gradeCsv_(c.rows),'text/csv',gradeCsvName_(c,i,snapshot.data.language)));
-  const file=files.length===1?files[0]:Utilities.zip(files,snapshot.data.language==='en'?'grades.zip':'成績出力.zip');
+  const file=files.length===1?files[0]:Utilities.zip(files,text_(snapshot.data.language,'sheet.gradeArchive')+'.zip');
   return {filename:file.getName(),mime:files.length===1?'text/csv':'application/zip',base64:Utilities.base64Encode(file.getBytes())};
 }
 function gradeConfigurationKind_(kind) { return ['grade-all','grade-layout','grade-rules'].includes(kind); }
@@ -795,6 +795,14 @@ function loadManagedRecord_(id, revision, records = getManagedRecords_()) {
   return record;
 }
 
+function managedRecordRow_(record,operationId,scriptId=ScriptApp.getScriptId()){
+  Object.assign(record, { schema: 1, ownerSpreadsheetId: operationId, ownerScriptId: scriptId,
+    revision: Utilities.getUuid(), updatedAt: new Date().toISOString() });
+  const json = JSON.stringify(record);
+  if (json.length > 40000) throw recoveryError_('RECORD_SIZE', '管理情報が大きすぎます。説明文・対象を短くしてください。');
+  return [record.kind,record.id,json];
+}
+
 /** 呼び出し元はアプリ共通ロックを保持する。削除を含む外部変更より先に保存する。 */
 function saveManagedRecord_(record, cache) {
   const operation=cache?.operation||getAppSpreadsheet_(),operationId=operation.getId();
@@ -802,10 +810,7 @@ function saveManagedRecord_(record, cache) {
   const records = cache && !cache.failed && !cache.positions ? cache.records : cache?.positions?[record]:getManagedRecords_(operation);
   const at = records.findIndex(function(item) { return item.id === record.id; });
   if (at >= 0) assertManagedOwner_(records[at],operationId);
-  Object.assign(record, { schema: 1, ownerSpreadsheetId: operationId, ownerScriptId: ScriptApp.getScriptId(),
-    revision: Utilities.getUuid(), updatedAt: new Date().toISOString() });
-  const json = JSON.stringify(record);
-  if (json.length > 40000) throw recoveryError_('RECORD_SIZE', '管理情報が大きすぎます。説明文・対象を短くしてください。');
+  const cells=managedRecordRow_(record,operationId);
   try {
     const sheet = cache && cache.sheet || managedSheet_(true,operation);
     if(cache)cache.sheet=sheet;
@@ -814,11 +819,54 @@ function saveManagedRecord_(record, cache) {
       row=cache.positions.get(record.id);
       if(!row||sheet.getRange(row,2).getDisplayValues()[0][0]!==record.id)throw recoveryError_('PREVIEW_STALE', 'システム管理の記録位置が変更されました。');
     }
-    sheet.getRange(row, 1, 1, 3).setValues([[record.kind, record.id, json]]);
+    sheet.getRange(row, 1, 1, 3).setValues([cells]);
     if(!cache || !cache.flushWithSendStatus)SpreadsheetApp.flush();
     if(cache&&!cache.positions){if(at<0)records.push(record);else records[at]=record;cache.records=records;cache.failed=false;}
   } catch(error){if(cache)cache.failed=true;throw error;}
   return record;
+}
+
+// 先に送信行を追加する。宛名の保存が中断した行は再生成せず、照合不能として保留する。
+function savePreparedGreetings_(sheet,rows,h,config,language,managed){
+  const ss=getAppSpreadsheet_(),operationId=ss.getId(),scriptId=ScriptApp.getScriptId();
+  const ids=new Set(managed.map(r=>r.id));
+  const entries=rows.map(row=>{
+    const sourceKey=makeResponseKey_(row[h['Source spreadsheet ID']],row[h['Source sheet']],row[h['Source row']]);
+    const id='greeting:'+sourceKey,greeting=individualGreeting_(language,row[h.Name]);
+    if(!sourceKey||ids.has(id))throw recoveryError_('RETURN_MATCH');
+    ids.add(id);
+    const fingerprint=returnContent_(row.map(String),h,config,greeting);
+    return managedRecordRow_({kind:'greeting',id,sourceKey,greeting,fingerprint},operationId,scriptId);
+  });
+  const registry=managedSheet_(true,ss);
+  if(registry.getLastRow()!==managed.length+1)throw recoveryError_('RECORD_READ');
+  appendRows_(sheet,rows);
+  appendRows_(registry,entries);
+}
+
+// 管理記録はシート順の全件、送信行は見出し込みの表示値を渡す。キーは送信シートの行番号。
+// 移行時も宛名記録を再生成しない。未投稿行で対応が取れないものは保留する。
+function preparedPosts_(managed,values,h,config){
+  const posts=new Map(),greetings=new Map();
+  managed.forEach((record,i)=>{
+    if(record.kind!=='greeting')return;
+    const key=record.sourceKey;
+    greetings.set(key,greetings.has(key)?null:{record,index:i+2});
+  });
+  if(!greetings.size)return posts;
+  const operationId=getAppSpreadsheet_().getId(),scriptId=ScriptApp.getScriptId();
+  for(let i=1;i<values.length;i++){
+    const row=values[i];
+    if(readStatus_(h.schema,row[h['Posting status']],'send')==='posted')continue;
+    const key=makeResponseKey_(row[h['Source spreadsheet ID']],row[h['Source sheet']],row[h['Source row']]);
+    const entry=greetings.get(key);
+    if(!entry)continue;
+    const {id,greeting,fingerprint,ownerSpreadsheetId,ownerScriptId}=entry.record;
+    if(id!=='greeting:'+key||ownerSpreadsheetId!==operationId||ownerScriptId!==scriptId||
+      typeof greeting!=='string'||!greeting.trim()||fingerprint!==returnContent_(row,h,config,greeting))continue;
+    posts.set(i+1,{...entry,text:individualPostText_(greeting,row[h.fields[config.replyBodyHeader]])});
+  }
+  return posts;
 }
 
 /** 一定のクライアント要求キーを使い、再試行でひな形が重複作成されるのを防ぐ。 */
@@ -842,12 +890,15 @@ function createTemplateForm(requestKey) {
       }
       throw recoveryError_('TEMPLATE_FIND', 'ひな形の作成結果を確認できません。二重作成を防ぐため停止しました。マイドライブの「turret ひな形」を確認し、作成済みなら編集URLを入力してください。');
     }
-    const parents = DriveApp.getFileById(getAppSpreadsheet_().getId()).getParents();
+    const ss=getAppSpreadsheet_(),language=distributionLanguage_(ss);
+    const parents = DriveApp.getFileById(ss.getId()).getParents();
     if (!parents.hasNext()) throw recoveryError_('FOLDER_ACCESS', 'turretスプレッドシートの保存先フォルダを取得できません。Driveの配置とアクセス権を確認してください。');
-    const record = { id: id, kind: 'template', stage: 'creating', folderId: parents.next().getId() };
+    // 再開時に共有言語やパックが変わっても、作成を始めた時の文面を使う。
+    const record = { id: id, kind: 'template', stage: 'creating', folderId: parents.next().getId(),
+      dateTitle:text_(language,'sheet.dateQuestion'),dateHelp:text_(language,'sheet.dateHelp'),description:text_(language,'sheet.formDescription') };
     saveManagedRecord_(record);
     // 公開しない。確認済みメールアドレスの収集はフォームエディタで設定する必要がある。
-    const form = FormApp.create(text_(operationSchema_().language,'sheet.formTemplate'), false);
+    const form = FormApp.create(text_(language,'sheet.formTemplate'), false);
     record.formId = form.getId();
     const editUrl = 'https://docs.google.com/forms/d/' + record.formId + '/edit';
     record.stage = 'initializing';
@@ -859,9 +910,10 @@ function createTemplateForm(requestKey) {
 
 /** 呼び出し元はロックを保持する。最初の日付項目の作成が中断された場合、重複させずに復旧する。 */
 function initializeTemplateForm_(record, form) {
-  const language=operationSchema_().language,title=text_(language,'sheet.dateQuestion');
+  const title=record.dateTitle||text_('en','sheet.dateQuestion');
   try {
     form = form || FormApp.openById(record.formId);
+    if(record.description&&!form.getDescription())form.setDescription(record.description);
     const items = form.getItems();
     let item;
     if (record.lessonDateItemId != null) {
@@ -877,7 +929,7 @@ function initializeTemplateForm_(record, form) {
     record.lessonDateItemId = item.getId();
     saveManagedRecord_(record);
     const dateItem = typeof item.asDateItem === 'function' ? item.asDateItem() : item;
-    dateItem.setTitle(title).setHelpText(text_(language,'sheet.dateHelp'))
+    dateItem.setTitle(title).setHelpText(record.dateHelp||text_('en','sheet.dateHelp'))
       .setIncludesYear(true).setRequired(true);
     record.stage = 'placing';
     saveManagedRecord_(record);
@@ -926,13 +978,13 @@ function formConsoleDataUnlocked_(options,shared={}) {
     const ss = getAppSpreadsheet_();
     const records = shared.records||getManagedRecords_(ss);
     // 開いたままの旧管理画面からの呼び出しには、従来の応答形式を維持する。
-    let visibleRecords=records.filter(function(r){return r.kind!=='column-plan' && !r.kind.startsWith('grade-');}), returnHistory;
+    let visibleRecords=records.filter(function(r){return r.kind!=='greeting' && r.kind!=='column-plan' && !r.kind.startsWith('grade-');}), returnHistory;
     if(options && options.returnPage != null) {
       if(!Number.isSafeInteger(options.returnPage) || options.returnPage<0)throw recoveryError_('ACTION_SELECT', '履歴のページ番号が不正です。');
       const history=records.filter(function(r){return r.kind==='announcement';}).reverse(), pageSize=50;
       const page=Math.min(options.returnPage,Math.max(0,Math.ceil(history.length/pageSize)-1));
       returnHistory={page:page,pageSize:pageSize,total:history.length};
-      visibleRecords=records.filter(function(r){return r.kind!=='announcement' && r.kind!=='column-plan' && !r.kind.startsWith('grade-');}).concat(history.slice(page*pageSize,(page+1)*pageSize).reverse());
+      visibleRecords=visibleRecords.filter(r=>r.kind!=='announcement').concat(history.slice(page*pageSize,(page+1)*pageSize).reverse());
     }
     let scheduleTimer=getManagedFormScheduleSummary_();
     if(options&&options.watchPublications===true&&!scheduleTimer.registered){
@@ -941,7 +993,8 @@ function formConsoleDataUnlocked_(options,shared={}) {
         scheduleTimer=ensureManagedPublicationTimer_();
       }
     }
-    const schema=operationSchema_(ss),defaultColumns={emailHeader:'Email Address',nameHeader:schema.headers.students[3],titlePattern:text_('en','setting.newReflection',{class_label:'{class_label}'})};
+    const schema=operationSchema_(ss),language=bookContentLanguage_(ss,schema.language);
+    const defaultColumns={emailHeader:'Email Address',nameHeader:schema.headers.students[3],titlePattern:text_(language,'setting.newReflection',{class_label:'{class_label}'})};
     const result = { records: visibleRecords, scheduleTimer: scheduleTimer, setupProgress: getFormSetupProgress_(config.formSources.length > 0 && config.formSheetNamePrefix.length > 0, records), classes: classes, classWarning: classWarning, configRevision: getConfigRevision_(config),
       spreadsheetId: ss.getId(), spreadsheetUrl: 'https://docs.google.com/spreadsheets/d/' + ss.getId() + '/edit',
       defaults: { titlePattern:defaultColumns.titlePattern||null, emailHeader: config.emailHeader||defaultColumns.emailHeader, nameHeader: config.studentNameHeader||defaultColumns.nameHeader, gradeHeader: config.scoreSourceHeader, scoreSourceHeader: config.scoreSourceHeader, statusHeader: config.formStatusHeader||schema.headers.send[9], templateUrl: currentTemplateFormUrl_(records) } };
@@ -1312,6 +1365,7 @@ function previewFormSetupUnlocked_(raw, expectedConfigRevision) {
     }
     return target;
   });
+  if(targets.some(t=>t.action==='create'))distributionLanguage_(ss);
   const preview = { input: input, targets: targets, configRevision: expectedConfigRevision,
     templateRevision: DriveApp.getFileById(input.templateId).getLastUpdated().toISOString(), ownerSpreadsheetId:ss.getId() };
   preview.fingerprint = adminDigest_(preview);
@@ -1396,6 +1450,7 @@ function prepareFormTarget(id, expectedRevision) {
     if (['registered','published','scheduled','draft','deleted'].includes(r.stage)) return r;
     if (r.stage === 'creating') throw recoveryError_('FORM_FIND', 'フォーム作成結果が未確認です。Driveを確認し、作成済みフォームIDを照合してください。');
     if (r.stage === 'pending') {
+      distributionLanguage_();
       r.templateItems = managedFormSyncItems_(FormApp.openById(r.input.templateId));
       r.stage='creating';saveManagedRecord_(r);
       const copy = Drive.Files.copy({name:r.title,parents:[r.input.folderId],appProperties:{turretRecord:r.id,turretScript:ScriptApp.getScriptId()}},r.input.templateId,{fields:'id'});
@@ -3434,8 +3489,10 @@ function getAdminConsoleDataUnlocked_(shared={}) {
   ['send', 'clearEval', 'clearSend', 'clearErrors'].forEach(function(action) { actionRevisions[action] = adminActionRevision_(action, config, snapshots); });
   const configParseError = PropertiesService.getScriptProperties().getProperty('APP_CONFIG_PARSE_ERROR') === '1';
   if (configParseError) warnings.push('保存済み設定の読み込みに失敗しました。内部バックアップから表示した設定と設定JSONを確認してから保存してください。');
+  const contentLanguage=prepared?bookContentLanguage_(ss,schema.language):null,score=resolveScoreField_(config);
   return { placeholderConfig,replyBodyHeader:schema.replyBody,sheetLanguage:schema.language,spreadsheetId:ss.getId(),spreadsheetName:ss.getName(),
-    contentLanguage:prepared?bookContentLanguage_(ss,schema.language):null,
+    contentLanguage,replyExample:score&&!config.messageTemplate&&availableLanguages_().includes(contentLanguage)?
+      text_(contentLanguage,'sheet.replyExample',{score:'{'+score.key+'}'}):'',
     managementHeader:schema.management,managementHeaders:Object.values(SHEET_SCHEMAS_).map(s=>s.management),
     statusHeader:schema.headers.send[9],sendName:schema.names.send,notPosted:schema.status.notPosted,config: config, revision: getConfigRevision_(config), progress: progress, counts: counts, sheets: sheets,
     health: buildAdminHealth_(values, recoveryRequired || configParseError),
@@ -3582,6 +3639,8 @@ function diagnoseSetup(expectedRevision, displayLanguage) {
     context.sendRecords = sendRecords;
     context.boundedRead = read;
     const posted = postedResponses_(context.managed);
+    const prepared=preparedPosts_(context.managed,sendValues,qh,config);
+    const contentLanguage=bookContentLanguage_(ss,schema.language);
     let guard;
     try { guard=scoringBuildReturnGuard_(cache,studentValues); }
     catch(error) {
@@ -3618,24 +3677,27 @@ function diagnoseSetup(expectedRevision, displayLanguage) {
       if(student.excluded){fail(text_(language,'setting.diagnose.thisStudentIsExcludedFrom'));return;}
       if (!student.studentId || !student.courseId || (item.studentId && item.studentId !== student.studentId)) { fail(text_(language,'setting.diagnose.checkTheStudentIDAnd')); return; }
       let name = item.saved ? item.name : (student.name || item.name);
-      let body = item.body;
+      let body = item.postText;
+      if(item.saved&&!body){fail(text_(language,'setting.blocked'));return;}
       if (!item.saved) {
+        if(!availableLanguages_().includes(contentLanguage)){fail(text_(language,'common.recovery.CONTENT_PACK'));return;}
         const context = { student_name: name, class_name: student.className, course_id: student.courseId, row_no: String(number++) };
         config.fields.forEach(function(field) { context[field.key] = item.fields[field.key]; });
-        body = renderTemplateWithSections_(config.messageTemplate, context, config, schema);
+        const reply=renderTemplateWithSections_(config.messageTemplate, context, config, contentLanguage);
+        body=reply&&individualPostText_(individualGreeting_(contentLanguage,name),reply);
       }
       if (!name || !String(body || '').trim()) { fail(text_(language,'setting.diagnose.theNameOrGeneratedMessage'),text_(language,'setting.diagnose.checkTheMessagePlaceholdersAnd')); return; }
       result.counts.previewed++;
       if (result.samples.length < 10) result.samples.push({ saved: !!item.saved, stage: item.stage, sourceSheet: item.sourceSheet, sourceRow: item.sourceRow,
         email: item.email, name: name, className: item.saved ? item.className : student.className, courseId: student.courseId,
-        body: individualPostText_(schema.language,name,String(body).slice(0, 8000)) + (String(body).length > 8000 ? '\n'+text_(language,'setting.truncated') : '') });
+        body: body.slice(0,8000) + (body.length>8000 ? '\n'+text_(language,'setting.truncated') : '') });
       return true;
     };
     const rowItem = function(row, headers, stage) {
       return { stage: stage, sourceId: row[headers['Source spreadsheet ID']], sourceSheet: row[headers['Source sheet']], sourceRow: Number(row[headers['Source row']]),
         email: String(row[headers['Email address']] || '').trim(), name: String(row[headers['Name']] || '').trim(), fields: {} };
     };
-    if (sendValid) sendValues.slice(1).forEach(function(row) {
+    if (sendValid) sendValues.slice(1).forEach(function(row,i) {
       if (!row.some(function(v) { return String(v).trim(); })) return;
       const status = readStatus_(schema,row[qh['Posting status']],'send');
       if (status==='posted' || posted.has(makeResponseKey_(row[qh['Source spreadsheet ID']],row[qh['Source sheet']],row[qh['Source row']]))) { result.counts.skipped++;return; }
@@ -3643,7 +3705,7 @@ function diagnoseSetup(expectedRevision, displayLanguage) {
       const item = rowItem(row, qh, text_(language,'setting.diagnose.readyToPost'));
       const key = makeResponseKey_(item.sourceId, item.sourceSheet, item.sourceRow);
       if (sendRecords.get(key)===null) { result.counts.blocked++; check('error', text_(language,'setting.diagnose.feedbackPosts'), text_(language,'setting.diagnose.multipleFeedbackRowsReferTo'), text_(language,'setting.diagnose.checkWhetherFeedbackWasPosted')); return; }
-      item.saved = true; item.body = row[qh.fields[config.replyBodyHeader]]; item.courseId = String(row[qh['Course ID']] || '').trim();
+      item.saved = true; item.postText = prepared.get(i+2)?.text; item.courseId = String(row[qh['Course ID']] || '').trim();
       item.studentId = String(row[qh.studentId] || '').trim(); item.className = row[qh['Class name']];
       if (!item.courseId || !item.studentId) { result.counts.blocked++; check('error', text_(language,'setting.diagnose.feedbackPosts'), text_(language,'setting.diagnose.theSavedRecipientIsIncomplete'), text_(language,'setting.diagnose.checkCourseAndStudentIDs')); return; }
       candidate(item);
@@ -3828,9 +3890,9 @@ function previewReplyTemplate(payload,displayLanguage) {
   });
   const context = {};
   tokens.forEach(function(token) { context[token.key] = token.example; });
-  const schema=operationSchema_();
-  const body = renderTemplateWithSections_(config.messageTemplate, context, config, schema);
-  return { text: body ? individualPostText_(schema.language,context.student_name,body) : '', tokens: tokens, warnings: adminUnknownTokens_(config,language) };
+  const contentLanguage=distributionLanguage_();
+  const body = renderTemplateWithSections_(config.messageTemplate, context, config, contentLanguage);
+  return { text: body ? individualPostText_(individualGreeting_(contentLanguage,context.student_name),body) : '', tokens: tokens, warnings: adminUnknownTokens_(config,language) };
 }
 
 function exportSettingsProfile(includeConnections) {

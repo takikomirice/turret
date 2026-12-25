@@ -210,6 +210,12 @@ function bookContentLanguage_(ss,initial) {
     || initial || sheetLanguage_(ss) || 'en';
 }
 
+function distributionLanguage_(ss=getAppSpreadsheet_()) {
+  const language=bookContentLanguage_(ss,'en');
+  if(!availableLanguages_().includes(language))throw recoveryError_('CONTENT_PACK');
+  return language;
+}
+
 function saveBookContentLanguage_(ss,language) {
   const props=PropertiesService.getScriptProperties(),key='TURRET_CONTENT_LANG_'+ss.getId();
   if(props.getProperty(key)===language)return;
@@ -3065,12 +3071,12 @@ function processConfiguredFieldValue_(field, rawValue, displayValue, config) {
   return String(rawValue == null ? '' : rawValue).trim();
 }
 
-function buildTemplateLabelMap_(config, schema) {
+function buildTemplateLabelMap_(config, language) {
   const labels = {
-    student_name: schema.headers.students[3],
-    class_name: schema.headers.students[4],
-    course_id: schema.headers.students[5],
-    row_no: 'No'
+    student_name: text_(language,'sheet.name'),
+    class_name: text_(language,'sheet.className'),
+    course_id: text_(language,'sheet.courseId'),
+    row_no: text_(language,'setting.grades.no')
   };
 
   (config && config.fields || []).forEach(function(field) {
@@ -3096,8 +3102,8 @@ function replaceFriendlyPlaceholdersOnly_(text) {
   });
 }
 
-function convertFriendlyTemplateToSections_(template, config, schema = sheetSchema_('en')) {
-  const labels = buildTemplateLabelMap_(config, schema);
+function convertFriendlyTemplateToSections_(template, config, language='en') {
+  const labels = buildTemplateLabelMap_(config, language);
   const normalized = normalizeMultiline_(template || '').trim();
   if (!normalized) return '';
 
@@ -3145,7 +3151,7 @@ function convertFriendlyTemplateToSections_(template, config, schema = sheetSche
           return '{{' + key + '}}';
         }
         const label = labels[key];
-        const content = label ? (label + (schema.language==='en'?': {{':'：{{') + key + '}}') : ('{{' + key + '}}');
+        const content = label ? (label + (language==='ja'?'：{{':': {{') + key + '}}') : ('{{' + key + '}}');
         return '{{#' + key + '}}' + content + '{{/' + key + '}}';
       }
 
@@ -3166,12 +3172,12 @@ function convertFriendlyTemplateToSections_(template, config, schema = sheetSche
   }).join('\n\n');
 }
 
-function renderTemplateWithSections_(template, context, config, schema) {
+function renderTemplateWithSections_(template, context, config, language) {
   let result = normalizeMultiline_(template || '');
   if (result.indexOf('{{') >= 0) {
     result = replaceFriendlyPlaceholdersOnly_(result);
   } else {
-    result = convertFriendlyTemplateToSections_(result, config, schema);
+    result = convertFriendlyTemplateToSections_(result, config, language);
   }
   const sectionPattern = /{{#([A-Za-z_][A-Za-z0-9_]*)}}([\s\S]*?){{\/\1}}/g;
 
@@ -3763,6 +3769,7 @@ function writePreparationStatuses_(config,cache,updates) {
 }
 
 function prepareSendDataUnlocked_() {
+  const language=distributionLanguage_();
   const managed=typeof assertNoManagedFormUpdate_==='function' ? assertNoManagedFormUpdate_() : undefined;
   // 準備中の宛先選択と重複判定を同じ名簿・対応表に揃える。送信時は名簿を読み直す。
   const studentSheet = getStudentSheet_();
@@ -3862,7 +3869,7 @@ function prepareSendDataUnlocked_() {
       context[field.key] = String(item.fields[field.key] == null ? '' : item.fields[field.key]).trim();
     });
 
-    const replyBody = renderTemplateWithSections_(config.messageTemplate, context, config, schema);
+    const replyBody = renderTemplateWithSections_(config.messageTemplate, context, config, language);
     if (!replyBody) { fail('CONFIG',text_(schema.language,'sheet.failure.blank'),'body');continue; }
     if (item.retryCell) {
       // 送信行を確定する前に再試行の印を外す。送信行消失を準備失敗と誤認しない。
@@ -3898,8 +3905,10 @@ function prepareSendDataUnlocked_() {
     stateUpdates.push({ legacyRow: item.legacyRow, state: 'prepared', srcState: 'waiting', expectedEmail: email, srcSsId: srcSsId, srcSheetName: srcSheetName, srcRow: srcRow });
   }
 
-  appendRows_(sendSheet, sendRows);
-  if (sendRows.length > 0) SpreadsheetApp.flush();
+  if (sendRows.length) {
+    savePreparedGreetings_(sendSheet,sendRows,sendHeaderMap,config,language,managed);
+    SpreadsheetApp.flush();
+  }
 
   stateUpdates.forEach(function(update) {
     if (update.legacyRow) input.legacy.sheet.getRange(update.legacyRow, input.legacy.headerMap['Processing status'] + 1).setValue(writeStatus_(schema,update.state,'evaluation'));
@@ -3907,15 +3916,20 @@ function prepareSendDataUnlocked_() {
   writePreparationStatuses_(config,formStatusCache,stateUpdates);
 }
 
-// 投稿の固定部分は運用ブックに従い、先生の本文や差し込み済みの氏名を再解釈しない。
-function individualPostText_(language,name,body){
-  return text_(language,'sheet.greeting',{name})+'\n\n'+body;
+// 新規の準備とそのプレビューにだけ使う。準備後の宛名は管理記録から読み取る。
+function individualGreeting_(language,name){
+  return text_(language,'sheet.greeting',{name});
 }
 
-function postAnnouncementIndividual_(courseId, studentId, name, text, budget, canRetry, language='ja') {
+// 送信行には本文だけを残す。準備後は宛名も本文も翻訳や差し込みをやり直さない。
+function individualPostText_(greeting,body){
+  return greeting+'\n\n'+body;
+}
+
+function postAnnouncementIndividual_(courseId, studentId, text, budget, canRetry) {
   const data = {
     courseId: String(courseId),
-    text: individualPostText_(language,name,text),
+    text,
     assigneeMode: 'INDIVIDUAL_STUDENTS',
     individualStudentsOptions: { studentIds: [String(studentId)] },
     state: 'PUBLISHED'
@@ -3993,6 +4007,11 @@ function readCurrentReturn_(expected,phase){
   const note=expected.withEvidence?sendSheet.getRange(index,column+1).getNote():'';
   if(expected.withEvidence&&!same(returnEvidence_(note),expected.trial))
     return changed('投稿の試行が変わりました。',true);
+  if(expected.prepared){
+    const {index,record}=expected.prepared;
+    const cells=read.operation.getSheetByName(read.schema.names.system).getRange(index,1,1,3).getDisplayValues()[0];
+    if(!same(cells,[record.kind,record.id,JSON.stringify(record)]))return changed('GREETING_CHANGED',true);
+  }
   if(phase==='send')return {ok:true,note};
   if(assigned!==read.mappings.get(lookup)?.courseId||assigned&&assigned!==courseId||review?.courseId&&review.courseId!==courseId)
     return changed('クラスの対応が変更されました。');
@@ -4035,8 +4054,12 @@ function returnEvidence_(text){
   if(!line)return null;
   try{return JSON.parse(line.slice(returnNotePrefix_(line).length));}catch(error){return {invalid:true};}
 }
-function returnContent_(row,h,config){
-  return scoringDigest_(['Source spreadsheet ID','Source sheet','Source row','Email address','Name','Course ID','studentId'].map(k=>row[h[k]]).concat(row[(h.fields||h)[config.replyBodyHeader]]));
+function returnContent_(row,h,config,greeting){
+  const values=['Source spreadsheet ID','Source sheet','Source row','Email address','Name','Course ID','studentId'].map(k=>row[h[k]]);
+  values.push(row[(h.fields||h)[config.replyBodyHeader]]);
+  // 既存の投稿試行メモは従来の形式を保ち、新規の宛名記録だけに確定した宛名を含める。
+  if(greeting!==undefined)values.push(greeting);
+  return scoringDigest_(values);
 }
 function returnHistoryKey_(){return 'TURRET_RECOVERY_'+getAppSpreadsheet_().getId();}
 function returnHistory_(){
@@ -4069,12 +4092,13 @@ function previousSendErrors_(){
   });
   return errors;
 }
-function returnIssues_(sheet,values,managed,config,records,schema=operationSchema_()){
+function returnIssues_(sheet,values,managed,config,records,schema=operationSchema_(),prepared){
   const issues=new Map(),posts=new Map(),owners=new Map(),conflicts=new Set();
   if(values.length<2)return issues;
   const h=deliveryHeaderMap_('send',values[0],schema);
   if(h['Posting status']==null)throw recoveryError_('RETURN_HEADER', '送信シートに「送信状態」列が必要です。');
   records=records||indexSendRowsByResponse_(values,h);
+  prepared=prepared||preparedPosts_(managed,values,h,config);
   for(const post of managed){
     if(post.kind!=='announcement'||!post.postId||!post.sourceKey)continue;
     const id=JSON.stringify([post.courseId,post.postId]),other=owners.get(id);
@@ -4091,10 +4115,13 @@ function returnIssues_(sheet,values,managed,config,records,schema=operationSchem
   let old;
   for(let i=1;i<values.length;i++){
     const row=values[i],index=i+1,get=k=>String(row[h[k]]||'').trim();
+    if(!row.some(v=>String(v).trim()))continue;
     const key=makeResponseKey_(get('Source spreadsheet ID'),get('Source sheet'),get('Source row'));
     const status=readStatus_(schema,row[column],'send'),post=posts.get(key),courseId=get('Course ID'),email=get('Email address');
     let conflict=conflicts.has(key)||!!(post&&String(post.courseId)!==courseId);
     if(!conflict&&status==='posted')continue;
+    const postText=prepared.get(index)?.text;
+    if(!postText)conflict=true;
     const note=returnEvidence_(notes[i-1]?.[0]||'');
     if(post&&note&&(post.attempt&&note.attempt!==post.attempt||post.identity&&note.identity!==post.identity))conflict=true;
     if(note&&(note.reason==='MISMATCH'||note.invalid||note.fingerprint!==returnContent_(row,h,config)))conflict=true;
@@ -4118,11 +4145,11 @@ function returnIssues_(sheet,values,managed,config,records,schema=operationSchem
     const invalid=!key||!courseId||!email||!get('studentId')||!body||!records.get(key);
     let kind=conflict?'conflict':invalid||status==='unknown'?'blocked':id?'verify':status==='error'?'error':
       reason==='SEND_RECORD_ERROR'?'record':reason&&reason!=='SEND_RESULT_UNKNOWN'?'blocked':'unknown';
-    const revision=scoringDigest_([index,values[0],row,note,id,kind]);
+    const revision=scoringDigest_([index,values[0],row,note,id,kind,postText]);
     const sourceSheet=get('Source sheet'),sourceRow=get('Source row');
     issues.set(index,{row:index,key,revision,kind,trial:note,postId:id,reason,courseId,email,studentId:get('studentId'),
       name:get('Name'),className:get('Class name')||get('Source sheet'),sourceSheet,sourceRow,source:sourceSheet+' ／ '+text_('ja','setting.rowSuffix',{row:sourceRow}),
-      identity:note?.identity||post?.identity,at:note?.at||'',body});
+      identity:note?.identity||post?.identity,at:note?.at||'',body,postText:postText||''});
   }
   for(const item of issues.values())if(conflicts.has(item.key))item.kind='conflict';
   return issues;
@@ -4134,11 +4161,11 @@ function returnSnapshot_(config,managed,ss,grids){
   const issues=returnIssues_(sheet,values,managed,config,records,schema);
   const countsByCause=new Map();
   const overview=returnOverview_(config,managed,records,issues,countsByCause,grids);
-  return {overview,issues,countsByCause,language:schema.language};
+  return {overview,issues,countsByCause};
 }
 function returnDashboard_(config,managed,ss,grids){
-  const {overview,issues,language}=returnSnapshot_(config,managed,ss,grids);
-  const items=Array.from(issues.values(),({key,studentId,identity,trial,...item})=>({...item,postText:individualPostText_(language,item.name,item.body)}));
+  const {overview,issues}=returnSnapshot_(config,managed,ss,grids);
+  const items=Array.from(issues.values(),({key,studentId,identity,trial,...item})=>item);
   return {overview,recovery:{items,history:returnHistory_()}};
 }
 // キュー全体を送る経路とは分離し、現在の行が画面を開いた時と一致したときだけ処理する。
@@ -4159,11 +4186,8 @@ function recoverReturn(request,displayLanguage){
     return result;
   });
 }
-function notificationLanguage_(bookLanguage){
-  const saved=savedDisplayLanguage_();
-  if(saved)return saved;
-  if(bookLanguage==='ja'||bookLanguage==='en')return bookLanguage;
-  try{return operationSchema_().language;}catch(error){return 'ja';}
+function notificationLanguage_(){
+  return savedDisplayLanguage_()||'en';
 }
 
 function notificationTime_(language){
@@ -4172,14 +4196,14 @@ function notificationTime_(language){
   return text_(language,'notification.asOf',{time});
 }
 
-function alertReturnOwner_(code,bookLanguage){
+function alertReturnOwner_(code){
   try{
     const properties=PropertiesService.getUserProperties(),key='TURRET_RETURN_ALERT_'+code;
     const now=Date.now();
     if(now-Number(properties.getProperty(key)||0)<86400000)return;
     const to=Session.getEffectiveUser().getEmail();
     if(!to)return;
-    const language=notificationLanguage_(bookLanguage);
+    const language=notificationLanguage_();
     const messageKey=code==='CONFLICT'?'notification.CONFLICT':code==='MISMATCH'?'notification.MISMATCH':'notification.failed';
     const body=[text_(language,messageKey),text_(language,'notification.ownerNext'),notificationTime_(language)];
     GmailApp.sendEmail(to,text_(language,'notification.alertSubject'),body.join('\n'));
@@ -4193,6 +4217,8 @@ function confirmedAnnouncement_(issue){
   const ids=p?.individualStudentsOptions?.studentIds;
   if(String(p?.courseId)!==issue.courseId||String(p?.id)!==issue.postId||p.state!=='PUBLISHED'||
     p.assigneeMode!=='INDIVIDUAL_STUDENTS'||ids?.length!==1||String(ids[0])!==issue.studentId)return {status:'mismatch'};
+  if(typeof p.text!=='string')return {status:'pending'};
+  if(p.text!==issue.postText)return {status:'mismatch'};
   return {status:'matched',post:p};
 }
 
@@ -4237,14 +4263,15 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
   let reviewCount = 0;
   const postRegistry = typeof getManagedRecords_ === 'function' ? {records:managed || getManagedRecords_(),sheet:null,flushWithSendStatus:true} : null;
   const records = indexSendRowsByResponse_(values,headerMap);
-  const issues=postRegistry?returnIssues_(sendSheet,values,postRegistry.records,config,records,schema):new Map();
+  const prepared=preparedPosts_(postRegistry?.records,values,headerMap,config);
+  const issues=postRegistry?returnIssues_(sendSheet,values,postRegistry.records,config,records,schema,prepared):new Map();
   const target=single&&issues.get(request.row);
   if(single&&(!target||target.revision!==request.revision||
     !(target.kind==='unknown'||['record','verify'].includes(target.kind)&&request.action==='sent'))){
     throw recoveryError_('RETURN_RESELECT', '確認対象が変更されました。情報を更新してください。');
   }
   if(scheduled&&Array.from(issues.values()).some(x=>x.kind==='conflict')){
-    alertReturnOwner_('CONFLICT',schema.language);
+    alertReturnOwner_('CONFLICT');
   }
   let repaired=0;
   const mappings = readMappingEntries_(true);
@@ -4263,7 +4290,7 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
     const row=values[i],id=row[headerMap['Source spreadsheet ID']],name=row[headerMap['Source sheet']],n=Number(row[headerMap['Source row']]);
     const review=scoringGuard?.bySource.get(makeResponseKey_(id,name,n));
     const tab=review?formStatusCache.read.snapshots.get(review.target.key):formStatusCache.targets.get(JSON.stringify([id,name,config.formStatusHeader]));
-    return [row,issues.get(i+1)?.revision,tab?.sheet.getSheetId?.(),tab?.values[n-1]];
+    return [row,prepared.get(i+1)?.text,issues.get(i+1)?.revision,tab?.sheet.getSheetId?.(),tab?.values[n-1]];
   }));
   let roster,rosterValues,initialRoster;
   if(todo.size){
@@ -4309,7 +4336,7 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
     const mapping=mappings.get(makeMappingLookupKey_(srcSsId,srcSheetName));
     const expected={cache:formStatusCache,config,sendSheet,headers,row,index:r+1,column:headerMap['Posting status'],
       id:srcSsId,name:srcSheetName,number:srcRow,email,courseId,review,withEvidence:!!postRegistry,
-      identity:issue?.identity,trial:issue?.trial||null};
+      identity:issue?.identity,trial:issue?.trial||null,prepared:prepared.get(r+1)};
     const matches=phase=>readCurrentReturn_(expected,phase).ok;
     // 元回答・宛先・状態を一緒に再取得した直後に限り、同じセルの再読を省く。
     const finishSource=phase=>{
@@ -4323,7 +4350,7 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
         const current=readCurrentReturn_(expected,'send');
         if(current.ok)returnNote_(statusCell,{...expected.trial,postId:issue.postId,
           reason:'MISMATCH',fingerprint:returnContent_(row,headerMap,config)},current.note,schema.language);
-        if(scheduled)alertReturnOwner_('MISMATCH',schema.language);
+        if(scheduled)alertReturnOwner_('MISMATCH');
         if(single)throw new Error('投稿先との矛盾があるため、記録を変更できません。');
         reviewCount++;continue;
       }
@@ -4380,6 +4407,7 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
       continue;
     }
 
+    if(!expected.prepared){reviewCount++;continue;}
     if(single){
       const legacy=formStatusCache.targets.get(JSON.stringify([srcSsId,srcSheetName,config.formStatusHeader]));
       const resolved=mapping?.courseId||review?.courseId;
@@ -4466,7 +4494,7 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
     }
     let announcement;
     try {
-      announcement = postAnnouncementIndividual_(courseId, studentId, name, body,budget,()=>matches('attempt')&&recipientMatches(),schema.language);
+      announcement = postAnnouncementIndividual_(courseId,studentId,expected.prepared.text,budget,()=>matches('attempt')&&recipientMatches());
       if(!announcement?.id)throw new Error('投稿IDが返されず、結果を確認できません。');
     } catch (e) {
       let errType = 'SEND_RESULT_UNKNOWN';
@@ -4561,7 +4589,7 @@ function remindUngradedAndErrorsUnlocked_(config,record,rows){
   const snapshot=returnSnapshot_(config,getManagedRecords_(),ss);
   snapshot.deliveryActive=record.active.some(t=>t.kind==='delivery'&&rows.some(row=>row.id===t.id&&row.kind===t.kind));
   const runs=automationRuns_();
-  const message=reminderMessage_(snapshot,runs,record.activeSchedule.reminderDetails!==false,notificationLanguage_(snapshot.language));
+  const message=reminderMessage_(snapshot,runs,record.activeSchedule.reminderDetails!==false);
   if(!message)return {status:'empty',count:0};
   // Gmailの応答を失った場合もその日の試行を繰り返さない。
   const attempt={date,status:'uncertain',count:1};
@@ -4574,7 +4602,7 @@ function remindUngradedAndErrorsUnlocked_(config,record,rows){
 }
 
 // メールには固定文と件数だけを使う。送信行や記録の自由記述は流用しない。
-function reminderMessage_(snapshot,runs,details=true,language=savedDisplayLanguage_()||snapshot.language||'ja') {
+function reminderMessage_(snapshot,runs,details=true,language=notificationLanguage_()) {
   const {overview,countsByCause}=snapshot;
   const prefix='notification.',t=(key,args)=>text_(language,prefix+key,args);
   const delivery=runs.find(r=>r.kind==='delivery');
@@ -4673,8 +4701,7 @@ function returnOverview_(config,managed,sendRecords,issues=new Map(),countsByCau
         const record=records.get(key),issue=byKey.get(key);
         const status=review ? review.returnCode : returnStatus_(record,email,sourceStatus,posted.has(key),mapping && mapping.courseId);
         if(issue?.kind==='conflict'||record&&(record.email!==email.toLowerCase()||mapping?.courseId&&mapping.courseId!==record.courseId))return count('conflict');
-        if(issue?.kind==='verify')return count('verify');
-        if(issue&&['unknown','record'].includes(issue.kind))return count('unknown');
+        if(['verify','record','unknown'].includes(issue?.kind))return count(issue.kind);
         if(review?.state==='excluded'&&!posted.has(key)&&(!issue||issue.kind==='error'||['SOURCE_CHANGED','ROSTER_RECIPIENT_CHANGED'].includes(issue.reason)))return;
         if(issue?.kind==='error')return count('error');
         if(issue&&sourceStatus==='posted'||sourceStatus==='posted'&&record?.formStatus==='waiting')return count('conflict');
@@ -5965,7 +5992,7 @@ const MESSAGE_ROWS_ = [
   ["setting.newStatus","Posting status"],
   ["notification.alertSubject","[Turret] Check student feedback"],
   ["notification.CONFLICT","Post IDs or records conflict. Turret stopped posting the affected rows. Do not resend."],
-  ["notification.MISMATCH","The post ID, publication state or recipient could not be verified. Check the recipient in Classroom. Do not resend."],
+  ["notification.MISMATCH","The post ID, publication state, recipient or message did not match. Check the post in Classroom. Do not resend."],
   ["notification.failed","The same automated task failed repeatedly."],
   ["notification.ownerNext","In Manage, review the automation history and feedback records."],
   ["notification.asOf","Checked at {time} JST"],
@@ -5983,6 +6010,8 @@ const MESSAGE_ROWS_ = [
   ["notification.action.conflict","Do not resend. Review feedback records in Manage."],
   ["notification.verify","Post IDs awaiting verification"],
   ["notification.action.verify","In Manage, select Recheck post IDs. This does not resend feedback."],
+  ["notification.record","Post records needing correction"],
+  ["notification.action.record","Do not resend. Check Classroom, then open Manage → Check post. Choose “Mark as posted” only if the recipient and message match. Otherwise choose “Decide later.”"],
   ["notification.unknown","Posting unconfirmed"],
   ["notification.action.unknown","Check Classroom, then open Manage → Check post. If the post exists, choose “Mark as posted” to update the record without sending. If you’ve confirmed there is no post, choose “Resend this post only.” If unsure, choose “Decide later” and return to Manage → Check post. Turret won’t resend automatically."],
   ["notification.error","Posting errors"],
@@ -6057,6 +6086,8 @@ const MESSAGE_ROWS_ = [
   ["setting.grades.number","Student number"],
   ["setting.grades.name","Name"],
   ["setting.grades.email","Email address"],
+  ["setting.grades.no","No"],
+  ["sheet.gradeArchive","grades"],
   ["scoring.newerEdits","Newer edits were not included in this save."],
   ["scoring.write","Write failed."],
   ["setting.grades.importName","Imported "],
@@ -6840,6 +6871,8 @@ const MESSAGE_ROWS_ = [
   ["sheet.dateQuestion","Enter the class date"],
   ["setting.fixedColumns","Turret creates and manages {management} / {status}. The message column is {body}. These column names are fixed."],
   ["sheet.formTemplate","Turret template"],
+  ["sheet.formDescription","Reflect on what you learned in class."],
+  ["sheet.replyExample","Feedback: {score}"],
   ["sheet.dateHelp","Enter the date of the class you are reflecting on, even if you are responding on a different day."],
   ["sheet.importColumns","Check the destination columns. Update the column settings for any headings that differ. Check {names}."],
   ["setting.next","Next: {step}"],

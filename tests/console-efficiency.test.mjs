@@ -14,7 +14,10 @@ function queued(){
  const e=scoringEnvironment(),sheet=e.c.ensureSendSheet_(e.c.getConfig_());
  e.sheets.set('Students',new AdminSheet('Students',[e.c.sheetSchema_('en').headers.students,[1,'student@example.com','','生徒','授業','100','kid','']]));
  const headers=sheet.rows[0];
- const add=(row,status='未')=>sheet.rows.push(headers.map(h=>({'Source spreadsheet ID':sourceId,'Source sheet':'回答 1','Source row':row,'Email address':'student@example.com','Name':'生徒','Course ID':'100','studentId':'kid','返信本文':'本文','Posting status':status}[h]??'')));
+ const add=(row,status='未')=>{
+  const data=headers.map(h=>({'Source spreadsheet ID':sourceId,'Source sheet':'回答 1','Source row':row,'Email address':'student@example.com','Name':'生徒','Course ID':'100','studentId':'kid','返信本文':'本文','Posting status':status}[h]??''));
+  e.c.savePreparedGreetings_(sheet,[data],e.c.deliveryHeaderMap_('send',headers,e.c.operationSchema_()),e.c.getConfig_(),'en',e.c.getManagedRecords_());
+ };
  return {...e,sheet,add};
 }
 test('sent, review and blank rows do not build the answer guard; review count is preserved',()=>{
@@ -79,7 +82,7 @@ for(const failure of ['none','registry','status','flush','lost'])test('投稿前
   if(posts!==1 || failed)return;
   // 投稿後の書き込みが両方失われても、投稿前に確定した状態だけは残る。
   if(failure==='lost'){
-   registry.rows.length=1;
+   registry.rows=registry.rows.filter(row=>row[0]!=='announcement');
    e.sheet.rows[1][status]='Posting unconfirmed';
    stop('lost');
   }
@@ -97,11 +100,11 @@ for(const failure of ['none','registry','status','flush','lost'])test('投稿前
  const missingId=['registry','lost'].includes(failure);
  e.c.Classroom.Courses.Announcements.get=(courseId,id)=>{
   if(missingId)throw Error('照会失敗');
-  return {courseId,id,state:'PUBLISHED',assigneeMode:'INDIVIDUAL_STUDENTS',individualStudentsOptions:{studentIds:['kid']}};
+  return {courseId,id,text:'To 生徒 (private message)\n\n本文',state:'PUBLISHED',assigneeMode:'INDIVIDUAL_STUDENTS',individualStudentsOptions:{studentIds:['kid']}};
  };
  e.c.sendMessagesUnlocked_();
  assert.equal(posts,2);
- assert.deepEqual(Array.from(e.c.getManagedRecords_(),r=>r.postId),missingId?['post-2']:['post-1','post-2']);
+ assert.deepEqual(Array.from(e.c.getManagedRecords_().filter(r=>r.kind==='announcement'),r=>r.postId),missingId?['post-2']:['post-1','post-2']);
  assert.equal(e.sheet.rows[1][status],missingId?'Posting unconfirmed':'Posted');
  assert.equal(e.sheet.rows[2][status],'Posted');
 });

@@ -224,7 +224,7 @@ function returnAndRepair(e,fixture,target,ui){
   assert.equal(posts[0].courseId,course);
   assert.equal(posts[0].body.assigneeMode,'INDIVIDUAL_STUDENTS');
   assert.deepEqual(posts[0].body.individualStudentsOptions.studentIds,[student]);
-  assert.equal(posts[0].body.text,f.expected);
+  assert.equal(posts[0].body.text,ui==='ja'&&f===fields.en?'Averyさんへ(個別メッセージ)\n\nFeedback: 0':f.expected);
   assert.equal(queue.rows[1][9],status.unconfirmed);
   assert.match(queue.getRange(2,10).getNote(),/post-1/);
   action(c,'send',ui);

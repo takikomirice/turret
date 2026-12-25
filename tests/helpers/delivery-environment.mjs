@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import {adminEnvironment,sourceId,validConfig} from './admin-environment.mjs';
 
-export function setup(lang,config=validConfig()){
- const env=adminEnvironment({config}),{c,ss,sheets,userProps}=env;
+export function setup(lang,config=validConfig(),options={}){
+ const env=adminEnvironment({...options,config}),{c,ss,sheets,userProps}=env;
  ss.getId=()=>sourceId;
  ss.getName=()=>'運用';
  c.SpreadsheetApp.openById=id=>{assert.equal(id,sourceId);return ss;};

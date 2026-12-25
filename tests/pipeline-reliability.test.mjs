@@ -1,4 +1,5 @@
 import {assertRecovery} from './helpers/assert-recovery.mjs';
+import {attachGreetingStore} from './backend-harness.mjs';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { test } from 'node:test';
@@ -71,6 +72,7 @@ function environment() {
   const posts = [], messages = [];
   let locked = false, flushes = 0;
   const book = {
+    getId: () => 'test-backend',
     getSheetByName: name => sheets.get(name),
     insertSheet: name => { const s = new Sheet(name); sheets.set(name, s); return s; },
     deleteSheet: sheet => sheets.delete(sheet.name)
@@ -90,6 +92,7 @@ function environment() {
   });
   vm.runInContext(code, c);
   vm.runInContext(ja, c, {filename:'Ja.gs'});
+  attachGreetingStore(c,sheets);
   const clear=c.clearSendSheet;c.clearSendSheet=()=>{c.getManagedRecords_=()=>[];return clear();};
   return { c, config, sheets, source, posts, messages, isLocked: () => locked, flushes: () => flushes };
 }
@@ -146,7 +149,7 @@ test('duplicate evaluation rows in one preparation produce only one send row', (
 
 test('posted message is not posted again when recording success fails', () => {
   const e = environment(), send = e.sheets.get('Feedback posts');
-  send.rows.push([...sendRow]);
+  e.c.prepareSendData();
   send.beforeWrite = ({ value }) => { if (value === 'Posted') throw Error('Internal spreadsheet write failure'); };
   e.c.sendMessages();
   send.beforeWrite = null;
@@ -157,7 +160,7 @@ test('posted message is not posted again when recording success fails', () => {
 });
 
 test('ambiguous Classroom failure is not automatically retried or resubmitted', () => {
-  const e = environment(); e.sheets.get('Feedback posts').rows.push([...sendRow]);
+  const e = environment(); e.c.prepareSendData();
   let requests = 0;
   e.c.Classroom.Courses.Announcements.create = () => { requests++; throw Error('Internal error: response lost'); };
   e.c.sendMessages(); e.c.sendMessages();
@@ -166,7 +169,7 @@ test('ambiguous Classroom failure is not automatically retried or resubmitted', 
 });
 
 test('failed send checkpoint cannot call Classroom', () => {
-  const e = environment(), send = e.sheets.get('Feedback posts'); send.rows.push([...sendRow]);
+  const e = environment(), send = e.sheets.get('Feedback posts'); e.c.prepareSendData();
   send.beforeWrite = () => { throw Error('checkpoint failed'); };
   assertRecovery(e.c,() => e.c.sendMessages(),/checkpoint failed/,'RETURN_CHECK');
   assert.equal(e.posts.length, 0);
@@ -174,7 +177,7 @@ test('failed send checkpoint cannot call Classroom', () => {
 });
 
 test('failed checkpoint flush cannot call Classroom and releases the lock', () => {
-  const e = environment(); e.sheets.get('Feedback posts').rows.push([...sendRow]);
+  const e = environment(); e.c.prepareSendData();
   e.c.SpreadsheetApp.flush = () => { throw Error('flush failed'); };
   assertRecovery(e.c,() => e.c.sendMessages(),/flush failed/,'RETURN_CHECK');
   assert.equal(e.posts.length, 0);
@@ -182,7 +185,7 @@ test('failed checkpoint flush cannot call Classroom and releases the lock', () =
 });
 
 test('another entrypoint cannot mutate sheets during a send', () => {
-  const e = environment(); e.sheets.get('Feedback posts').rows.push([...sendRow]);
+  const e = environment(); e.c.prepareSendData();
   e.c.Classroom.Courses.Announcements.create = () => {
     assert.throws(() => e.c.importFromFormsToEval(), /実行中/);
     return { id: 'post-1' };
@@ -250,7 +253,7 @@ test('an existing review row remains visible in the completion summary without p
 });
 
 test('a number in an ambiguous API message is not mistaken for an HTTP rejection', () => {
-  const e = environment(); e.sheets.get('Feedback posts').rows.push([...sendRow]);
+  const e = environment(); e.c.prepareSendData();
   let requests = 0;
   e.c.Classroom.Courses.Announcements.create = () => { requests++; throw Error('Internal failure for request 429'); };
   e.c.sendMessages();
@@ -259,7 +262,7 @@ test('a number in an ambiguous API message is not mistaken for an HTTP rejection
 });
 
 test('an explicit HTTP rate rejection keeps the bounded retry and later resend behavior', () => {
-  const e = environment(); e.sheets.get('Feedback posts').rows.push([...sendRow]);
+  const e = environment(); e.c.prepareSendData();
   let requests = 0;
   e.c.Classroom.Courses.Announcements.create = () => { requests++; throw Error('HTTP 429: RESOURCE_EXHAUSTED'); };
   e.c.sendMessages();
@@ -272,7 +275,7 @@ test('an explicit HTTP rate rejection keeps the bounded retry and later resend b
 });
 
 test('permission rejection remains an error and is not automatically resent', () => {
-  const e = environment(); e.sheets.get('Feedback posts').rows.push([...sendRow]);
+  const e = environment(); e.c.prepareSendData();
   let requests = 0;
   e.c.Classroom.Courses.Announcements.create = () => { requests++; throw Error('HTTP 403: PERMISSION_DENIED'); };
   e.c.sendMessages(); e.c.sendMessages();
@@ -282,7 +285,7 @@ test('permission rejection remains an error and is not automatically resent', ()
 });
 
 test('source update and even its logging failure cannot roll back a successful send', () => {
-  const e = environment(); e.sheets.get('Feedback posts').rows.push([...sendRow]);
+  const e = environment(); e.c.prepareSendData();
   e.source.beforeWrite = () => { throw Error('source failed'); };
   e.c.ensureErrorSheet_().appendRow = () => { throw Error('log failed'); };
   assertRecovery(e.c,() => e.c.sendMessages(),/log failed/,'RETURN_CHECK');
@@ -302,9 +305,9 @@ test('prepare deduplication preserves a later sent source status', () => {
 });
 
 test('different response rows from the same student are still independent sends', () => {
-  const e = environment(), second = [...sendRow]; second[2] = 3;
+  const e = environment();
   e.source.rows.push([...e.source.rows[1]]);
-  e.sheets.get('Feedback posts').rows.push([...sendRow], second);
+  e.c.prepareSendData();
   e.c.sendMessages();
   assert.equal(e.posts.length, 2);
   assert.deepEqual(e.sheets.get('Feedback posts').rows.slice(1).map(r => r[9]), ['Posted', 'Posted']);
@@ -318,7 +321,8 @@ for (const [entrypoint, sheetName, row] of [
   test(`${entrypoint} confirms before locking and blocks a competing writer`, () => {
     const e = environment();
     e.c.ensureErrorSheet_();
-    e.sheets.get(sheetName).rows.push([...row]);
+    if(entrypoint==='clearSendSheet')e.c.prepareSendData();
+    else e.sheets.get(sheetName).rows.push([...row]);
     const before = JSON.stringify(e.sheets.get(sheetName).rows);
     let prompts = 0;
     e.c.SpreadsheetApp.getUi = () => ({ ButtonSet: { OK_CANCEL: 'buttons' }, Button: { OK: 'ok' }, alert: (...args) => {
@@ -350,7 +354,7 @@ test('cleared reminder recipients cannot send to the cached recipients', () => {
 });
 
 test('failed success flush and failed error log never permit another post', () => {
-  const e = environment(); e.sheets.get('Feedback posts').rows.push([...sendRow]);
+  const e = environment(); e.c.prepareSendData();
   let flushes = 0;
   e.c.SpreadsheetApp.flush = () => { if (++flushes === 2) throw Error('success flush failed'); };
   e.c.ensureErrorSheet_().appendRow = () => { throw Error('log failed'); };
@@ -374,14 +378,14 @@ test('empty intermediate rows do not block preparation or become send errors', (
 
 for (const [error,count,state] of [[{details:{code:429}},2,'Posted'],[{code:403},1,'Error'],[new Error('HTTP 429 timeout'),1,'Posting unconfirmed'],[{code:500,message:'HTTP 429'},1,'Posting unconfirmed'],[{code:429,details:{code:403}},1,'Posting unconfirmed'],[new Error('HTTP 500: RESOURCE_EXHAUSTED'),1,'Posting unconfirmed']]){
  test('明示的な拒否だけ再試行 '+(error.message||JSON.stringify(error)),()=>{
-  const e=environment(),send=e.sheets.get('Feedback posts');send.rows.push([...sendRow]);let calls=0;
+  const e=environment(),send=e.sheets.get('Feedback posts');e.c.prepareSendData();let calls=0;
   e.c.Classroom.Courses.Announcements.create=()=>{if(++calls===1)throw error;return {id:'ok'};};
   e.c.sendMessages();assert.equal(calls,count);assert.equal(send.rows[1][9],state);
  });
 }
 test('継続する429で後続行の開始を止める',()=>{
- const e=environment(),send=e.sheets.get('Feedback posts');const next=sendRow.slice();next[2]=3;
- e.source.rows.push([...e.source.rows[1]]);send.rows.push([...sendRow],next);let calls=0;
+ const e=environment(),send=e.sheets.get('Feedback posts');
+ e.source.rows.push([...e.source.rows[1]]);e.c.prepareSendData();let calls=0;
  e.c.Classroom.Courses.Announcements.create=()=>{calls++;throw Error('HTTP 429');};
  e.c.sendMessages();assert.equal(calls,3);assert.equal(send.rows[2][9],'');
 });

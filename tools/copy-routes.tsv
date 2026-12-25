@@ -390,7 +390,6 @@ e773eb7e33ab68a7	Administration.gs	エラー	finish	1	1a7926ea50f8dccc	訳済	�
 177259c1b482b2d3	Administration.gs	エラー	gradeDownload	1	9987f8067e946a47	訳済	gradeDownload。成績出力S3467→gradeDownload→adminFailure S616のsetting.grades.downloadFailure。出力前チェックの情報更新と採否・保存の確認を日英で案内。
 6cbc0aabf94a2256	Administration.gs	エラー	gradeDownload	1	9ebf0eea7cddf08c	訳済	gradeDownload。成績出力S3467→gradeDownload→adminFailure S616のsetting.grades.downloadFailure。出力前チェックの情報更新と採否・保存の確認を日英で案内。
 b8e143aaadbb79e0	Administration.gs	エラー	gradeDownload	1	aca9261ff96ad7cc	訳済	gradeDownload。成績出力S3467→gradeDownload→adminFailure S616のsetting.grades.downloadFailure。出力前チェックの情報更新と採否・保存の確認を日英で案内。
-fb3aa94b045ec7ad	Administration.gs	文字列	gradeDownload	1	8902a575c8ef56c0	訳済	gradeDownload Setting.html が gradeLanguage() を gradeDownload に渡し gradeReadData_ が採用。複数クラスの英語ZIPは grades.zip、単一は gradeCsvName_ のCSV。
 f392604455413695	Administration.gs	エラー	gradeExportConfiguration_	1	0f57fb30bbbad8c8	訳済	日本語の旧診断。復旧先 common.recovery.GRADE_SPLIT
 4ccb779583f6f156	Administration.gs	エラー	gradeParseConfiguration_	1	ab7b7cc4e38714b1	訳済	gradeParseConfiguration_。成績JSONのgradeInspectConfiguration_・gradeApplyConfiguration_→設定JSONのinspectConfigurationFile・applyConfigurationFile。grade系メソッド別処理外。管理RPCではadminFailure→legacyFailureCode推定IMPORT→setting.importFailed。S1449は読込前に1MiB上限を案内し、種類と内容の見直しを促す。
 b693e86f52f509db	Administration.gs	文字列	gradeParseConfiguration_	1	d0a5ede7a5faf831	訳済	gradeParseConfiguration_ profileKeys_・requireProfileObject_ の不正設定例外を組み立てるラベル。成績画面の rpc は adminFailure、メニュー実行の gradeSheetMenu_ は menuMessage または sheet.menu.gradeUnknown。正常な出力には入らない。
@@ -409,7 +408,7 @@ f2bad1dfe7ef1a13	Administration.gs	文字列	getManagedRecords_	1	c9da3e95a9309e
 fe890841a4c22659	Administration.gs	エラー	assertManagedOwner_	1	35169ca796e677d9	訳済	日本語の旧診断。復旧先 common.recovery.OWNER_SCOPE
 256e0ce713a1c76c	Administration.gs	エラー	loadManagedRecord_, previewManagedFormSettings, saveManagedPublishingSettings	3	4804092d3d228cee	訳済	日本語の旧診断。復旧先 common.recovery.RECORD_READ
 14babedec5524d2e	Administration.gs	エラー	loadManagedRecord_, saveManagedPublishingSettings	2	bc057abf3b558061	訳済	日本語の旧診断。復旧先 common.recovery.PREVIEW_STALE
-2a07e091c944f5c2	Administration.gs	エラー	saveManagedRecord_	1	9825838c920191c3	訳済	日本語の旧診断。復旧先 common.recovery.RECORD_SIZE
+2a07e091c944f5c2	Administration.gs	エラー	managedRecordRow_	1	6cf78916537a3731	訳済	管理記録と宛名記録の共通容量検査。日本語の旧診断の復旧先は common.recovery.RECORD_SIZE。
 3389429ab66f7e85	Administration.gs	エラー	saveManagedRecord_	1	dfc1d1e4d11b014a	訳済	日本語の旧診断。復旧先 common.recovery.PREVIEW_STALE
 6acfe897930433c2	Administration.gs	エラー	createTemplateForm	1	f6e70526c6f697d7	訳済	日本語の旧診断。復旧先 common.recovery.TEMPLATE_SESSION
 71c6cd5976d6dd7b	Administration.gs	エラー	createTemplateForm	1	faa506da53098f96	訳済	日本語の旧診断。復旧先 common.recovery.TEMPLATE_FIND
