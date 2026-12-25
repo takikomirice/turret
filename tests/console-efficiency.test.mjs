@@ -74,7 +74,7 @@ for(const failure of ['none','registry','status','flush','lost'])test('投稿前
  let posts=0,flushes=0,failed=false;
  const stop=stage=>{if(stage===failure&&!failed){failed=true;throw Error(stage);}};
  const registry=e.c.managedSheet_(true);
- registry.beforeWrite=()=>stop('registry');
+ registry.beforeWrite=values=>{if(values[0][0]==='announcement')stop('registry');};
  e.sheet.beforeWrite=values=>{if(values[0][0]==='Posted')stop('status');};
  const status=e.sheet.rows[0].indexOf('Posting status');
  e.c.SpreadsheetApp.flush=()=>{

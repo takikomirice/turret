@@ -139,6 +139,16 @@ test('opening the console only reads answer headers and response details validat
  assert.throws(()=>e.c.gradeResponseDetails(response.id,response.fingerprint),/回答が変更/);
 });
 
+test('第三言語の成績プレビューで重複回答を区切る記号は英語本体に揃える',()=>{
+ const {c,base,rules}=setup(),data=dataset();
+ c.turretLanguagePack_=()=>({language:'fr',label:'Français',messages:{'sheet.name':'Nom'}});
+ Object.assign(data.responses[0].fields,{回答:'one',感想:'two'});
+ data.responses.push({...data.responses[0],id:'r3',fingerprint:'f3'});
+ c.gradeReadData_=()=>data;
+ const result=c.gradePreparePreview_({base,rules,calendar:[]},true,null,null,'fr');
+ assert.equal(result.language,'fr');assert.equal(result.responses[0].excerpt,'one / two');
+});
+
 test('任意パックと英語本体のプレビュー・CSVは固定ラベルだけを訳し、列順・先頭ゼロ・日本語・0点を保つ',()=>{
  const {c,answer,sheets}=scoringEnvironment({withJa:false});
  c.turretLanguagePack_=()=>({language:'fr',label:'Français',messages:{

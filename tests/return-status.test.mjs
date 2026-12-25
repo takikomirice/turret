@@ -261,7 +261,7 @@ test('本文変更・宛先変更・権限不一致・他の未送信行を巻�
 test('保存中断で残ったIDのみ照合する。API失敗時は保留、次回修復し以後は再照合しない',()=>{
  const {c,posts,answer,queue}=setup();
  c.prepareSendData();const registry=c.managedSheet_(true);
- registry.beforeWrite=()=>{throw Error('lost')};
+ registry.beforeWrite=values=>{if(values[0][0]==='announcement')throw Error('lost');};
  c.sendMessagesUnlocked_();registry.beforeWrite=null;
  const api=c.Classroom.Courses.Announcements;let n=0;
  api.get=(course,id)=>{
@@ -314,7 +314,7 @@ test('状態だけ未に戻しても不明・記録中断の行を再投稿し�
  queue().rows[1][9]='未';c.sendMessagesUnlocked_();
  assert.equal(posts.length,0);assert.equal(list().items[0].kind,'unknown');
  const e=setup();e.c.prepareSendData();
- const registry=e.c.managedSheet_(true);registry.beforeWrite=()=>{throw Error('lost')};
+ const registry=e.c.managedSheet_(true);registry.beforeWrite=values=>{if(values[0][0]==='announcement')throw Error('lost');};
  e.c.sendMessagesUnlocked_();registry.beforeWrite=null;e.queue().rows[1][9]='Not posted';
  e.run();assert.equal(e.posts.length,1);
 });

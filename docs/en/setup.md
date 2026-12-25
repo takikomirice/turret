@@ -93,6 +93,10 @@ If setup stops partway through, select **Review copy** and verify that its file 
 
 ## Update Turret
 
+**Check feedback before replacing files, even with English tabs.** Stop automation. In the old version, review all prepared feedback, unconfirmed posts and errors. Match each recipient, message and post ID with Classroom. Send only correct feedback you have confirmed was never posted. Do not resend anything with an unknown outcome. Postpone the update until you have finished all prepared feedback and resolved every outstanding issue.
+
+**If you find old rows after updating**, keep automation and posting off. Turret holds rows whose original greetings it cannot verify. Preserve the rows, notes and history. Follow the [feedback checks](returns.md#check-feedback-before-and-after-an-update). Restore the old version only if the original spreadsheet and settings still match that version. If migration has started, first follow [Resume or restore](#resume-or-restore).
+
 1. Keep a copy of grading drafts and save them in the old version. Go to **Settings → Automation** and stop automation. Before migration, pause edits and resolve follow-up runs, scheduled materials and form opening or closing times. Have every account that created triggers for this project record and remove them. Your trigger list cannot show other creators’ triggers.
 2. **Before replacing any files**, manually back up the old scripts, HTML files and manifest (`appsscript.json`). Check that you can read them back. Back up the settings JSON, script properties and posting records privately. Record form connections. Update the five core files and any pack from the same release. Leave out the old `Automation.gs` and `SettingsDialog`.
 3. Whenever you add or remove `Ja.gs`, redeploy the web app too. In Apps Script, choose **Deploy → Manage deployments**. Edit the existing deployment, select a new version, verify that only you have access, and deploy. Reopen the spreadsheet and web app.

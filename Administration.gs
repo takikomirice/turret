@@ -480,7 +480,7 @@ function gradePreparePreview_(profile,compact,courseId,sheets,language) {
     summary.value=gradeText_(fields[profile.base.valueHeader]);
     if(detailIds.has(response.id)){
       const keys=Object.keys(fields).filter(k=>k!==profile.base.valueHeader&&k!==profile.base.dateHeader&&/振り返|回答|感想|考察|記述|学ん|わかった|分かった|理由|気づ|内容|質問/.test(k));
-      summary.excerpt=keys.map(k=>fields[k]).filter(Boolean).join(result.language==='en'?' / ':' ／ ').slice(0,140);
+      summary.excerpt=keys.map(k=>fields[k]).filter(Boolean).join(result.language==='ja'?' ／ ':' / ').slice(0,140);
     }
     return summary;
   }
@@ -826,44 +826,65 @@ function saveManagedRecord_(record, cache) {
   return record;
 }
 
+// 管理記録をシート順に受け取る。重複や所有者の不一致は未作成と区別して保留する。
+function greetingIndex_(managed){
+  const greetings=new Map();
+  let operationId,scriptId;
+  managed.forEach((record,i)=>{
+    if(record.kind!=='greeting'&&!record.id.startsWith('greeting:'))return;
+    if(!operationId){operationId=getAppSpreadsheet_().getId();scriptId=ScriptApp.getScriptId();}
+    const key=record.sourceKey;
+    if(record.kind!=='greeting'||record.id!=='greeting:'+key){
+      greetings.set(record.id.slice('greeting:'.length),null);
+      if(key)greetings.set(key,null);
+      return;
+    }
+    const valid=record.ownerSpreadsheetId===operationId&&record.ownerScriptId===scriptId&&
+      typeof record.greeting==='string'&&record.greeting.trim()&&record.fingerprint;
+    greetings.set(key,valid&&!greetings.has(key)?{record,index:i+2}:null);
+  });
+  return greetings;
+}
+
 // 先に送信行を追加する。宛名の保存が中断した行は再生成せず、照合不能として保留する。
-function savePreparedGreetings_(sheet,rows,h,config,language,managed){
+function savePreparedGreetings_(sheet,rows,h,config,language,managed,replacements=new Map()){
   const ss=getAppSpreadsheet_(),operationId=ss.getId(),scriptId=ScriptApp.getScriptId();
-  const ids=new Set(managed.map(r=>r.id));
-  const entries=rows.map(row=>{
+  const entries=[],updates=[];
+  rows.forEach(row=>{
     const sourceKey=makeResponseKey_(row[h['Source spreadsheet ID']],row[h['Source sheet']],row[h['Source row']]);
     const id='greeting:'+sourceKey,greeting=individualGreeting_(language,row[h.Name]);
-    if(!sourceKey||ids.has(id))throw recoveryError_('RETURN_MATCH');
-    ids.add(id);
     const fingerprint=returnContent_(row.map(String),h,config,greeting);
-    return managedRecordRow_({kind:'greeting',id,sourceKey,greeting,fingerprint},operationId,scriptId);
+    const values=managedRecordRow_({kind:'greeting',id,sourceKey,greeting,fingerprint,firstAttempt:''},operationId,scriptId);
+    const index=replacements.get(sourceKey);
+    if(index)updates.push({index,values});
+    else entries.push(values);
   });
   const registry=managedSheet_(true,ss);
   if(registry.getLastRow()!==managed.length+1)throw recoveryError_('RECORD_READ');
-  appendRows_(sheet,rows);
+  appendRows_(sheet,rows,h['Posting status']+1);
+  for(const block of managedRowBlocks_(updates)){
+    const range=registry.getRange(block.index,1,block.values.length,3);
+    const current=range.getDisplayValues();
+    if(current.some(([kind,id,json],i)=>kind!=='greeting'||id!==block.values[i][1]||
+      json!==JSON.stringify(managed[block.index+i-2])))throw recoveryError_('PREVIEW_STALE');
+    range.setValues(block.values);
+  }
   appendRows_(registry,entries);
 }
 
 // 管理記録はシート順の全件、送信行は見出し込みの表示値を渡す。キーは送信シートの行番号。
 // 移行時も宛名記録を再生成しない。未投稿行で対応が取れないものは保留する。
 function preparedPosts_(managed,values,h,config){
-  const posts=new Map(),greetings=new Map();
-  managed.forEach((record,i)=>{
-    if(record.kind!=='greeting')return;
-    const key=record.sourceKey;
-    greetings.set(key,greetings.has(key)?null:{record,index:i+2});
-  });
+  const posts=new Map(),greetings=greetingIndex_(managed);
   if(!greetings.size)return posts;
-  const operationId=getAppSpreadsheet_().getId(),scriptId=ScriptApp.getScriptId();
   for(let i=1;i<values.length;i++){
     const row=values[i];
     if(readStatus_(h.schema,row[h['Posting status']],'send')==='posted')continue;
     const key=makeResponseKey_(row[h['Source spreadsheet ID']],row[h['Source sheet']],row[h['Source row']]);
     const entry=greetings.get(key);
     if(!entry)continue;
-    const {id,greeting,fingerprint,ownerSpreadsheetId,ownerScriptId}=entry.record;
-    if(id!=='greeting:'+key||ownerSpreadsheetId!==operationId||ownerScriptId!==scriptId||
-      typeof greeting!=='string'||!greeting.trim()||fingerprint!==returnContent_(row,h,config,greeting))continue;
+    const {greeting,fingerprint}=entry.record;
+    if(fingerprint!==returnContent_(row,h,config,greeting))continue;
     posts.set(i+1,{...entry,text:individualPostText_(greeting,row[h.fields[config.replyBodyHeader]])});
   }
   return posts;
@@ -3995,9 +4016,9 @@ function diagnoseSetup(expectedRevision, displayLanguage) {
     };
     const requireHeaders = function(values, required, name, ordered) {
       const headers = new Set(values[0] || []), missing = required.filter(function(h) { return !headers.has(h); });
-      if (missing.length) { check('error', name + text_(language,'setting.diagnose.columns'), text_(language,'setting.diagnose.missingColumns') + missing.join(language==='en'?', ':'、'), text_(language,'setting.diagnose.checkYourColumnSettingsOr')); return false; }
+      if (missing.length) { check('error', name + text_(language,'setting.diagnose.columns'), text_(language,'setting.diagnose.missingColumns') + missing.join(language==='ja'?'、':', '), text_(language,'setting.diagnose.checkYourColumnSettingsOr')); return false; }
       const duplicates = (values[0] || []).filter(function(h, i, all) { return h && all.indexOf(h) !== i; });
-      if (duplicates.length) { check('error', name + text_(language,'setting.diagnose.columns'), text_(language,'setting.diagnose.duplicateColumns') + duplicates.join(language==='en'?', ':'、'), text_(language,'setting.diagnose.resolveDuplicateColumnNames')); return false; }
+      if (duplicates.length) { check('error', name + text_(language,'setting.diagnose.columns'), text_(language,'setting.diagnose.duplicateColumns') + duplicates.join(language==='ja'?'、':', '), text_(language,'setting.diagnose.resolveDuplicateColumnNames')); return false; }
       if (ordered && ((values[0] || []).length !== required.length || required.some(function(h, i) { return values[0][i] !== h; }))) {
         check('error', name + text_(language,'setting.diagnose.columnOrder'), text_(language,'setting.diagnose.theColumnOrderOrCount'), text_(language,'setting.diagnose.backUpDataFirstThen')); return false;
       }
@@ -4261,7 +4282,7 @@ function runAdminAction(action, confirmed, expectedRevision, displayLanguage) {
         const budget={deadline:Date.now()+270000};
         message=sendMessagesUnlocked_(null,false,budget);
         if(budget.rateLimited&&budget.remaining>0)message=text_(language,'setting.rateLimit',{remaining:budget.remaining,limited:1,pending:budget.remaining-1});
-        else if(language==='en')message=deliverySummary_(budget);
+        else if(language!=='ja')message=deliverySummary_(budget,language);
         break;
       }
       default:
@@ -4492,7 +4513,7 @@ function inspectConfigurationFile(kind, json, displayLanguage) {
       if (p.includesConnections) changed.push(text_(language,'setting.import.responseSpreadsheetURL'));
       if (p.templateFormUrl) changed.push(text_(language,'setting.import.formTemplateURL'));
       if (p.includesConnections || Object.prototype.hasOwnProperty.call(p.config, 'reminderTo')) changed.push(text_(language,'setting.import.reminderRecipients'));
-      lines.push(text_(language,'setting.import.replaceManagementSettingsFields') + p.config.fields.length + text_(language,'setting.import.messageLength') + p.config.messageTemplate.length + text_(language,'setting.import.characters') + (changed.length ? changed.join(language==='en'?', ':'・') + text_(language,'setting.import.willAlsoBeReplaced') : text_(language,'setting.import.formURLsAndReminderRecipients')));
+      lines.push(text_(language,'setting.import.replaceManagementSettingsFields') + p.config.fields.length + text_(language,'setting.import.messageLength') + p.config.messageTemplate.length + text_(language,'setting.import.characters') + (changed.length ? changed.join(language==='ja'?'・':', ') + text_(language,'setting.import.willAlsoBeReplaced') : text_(language,'setting.import.formURLsAndReminderRecipients')));
       warnings.push(text_(language,'setting.import.stopAutomationBeforeApplyingImporting'));
     }
     if (parsed.scoring) {

@@ -1,7 +1,7 @@
 ID	ファイル	種類	使用箇所	件数	照合値	区分	根拠
 b817d074c10dd1fa	Code.gs	文字列	global	1	80d1106e938e821e	内部	sheetDefinitions_ で旧表示タブを判別。initializeSheetSchema_ の復旧ガードと migrateConfigStorageUnlocked_ の移行対象。新規タブ名には使わない。
 4ca8bf43e60945fc	Code.gs	文字列	global	1	c8a1e99e6e204a86	内部	sheetDefinitions_ と inspectSheetLanguage_ が旧入力タブを認識し readSettingsInputSheet_ と migrateConfigStorageUnlocked_ が旧設定を取得する。
-b9764eae5742f899	Code.gs	文字列	global	1	8dd3d623914a8abf	内部	previousSendErrors_ が旧エラー履歴の送信元を英語タブ名と併せて照合。新規履歴は sendMessagesUnlocked_ が schema.names.send で書く。 buildSheetSchema_ でも旧日本語ブックの固定値として使用。
+b9764eae5742f899	Code.gs	文字列	global	1	daf8d5bb9ffd53d1	内部	旧日本語ブックの固定タブ名。previousSendErrors_ が英語名と併せて旧送信履歴を特定し、再準備前の試行確認と投稿照合に使う。新規履歴には schema.names.send を使う。
 3990602661100d3b	Code.gs	文字列	global	1	2a9769539c008d0b	内部	名簿の旧タブ識別定数。sortRosterSheet_ は対象シート不在時、名簿には common.recovery.ROSTER_FETCH、クラスには common.recovery.CLASS_FETCH を返す。 buildSheetSchema_ でも旧日本語ブックの固定値として使用。
 86548aed866cdb9c	Code.gs	文字列	global×2, buildSheetSchema_×3, buildLegacyDefaultConfig_	6	39b248e768ac30e1	内部	日本語の固定列キー。sheetHeaderMap_ で実列を選び、本文は buildTemplateLabelMap_ が物理ブックの見出しを使用。 buildSheetSchema_ でも旧日本語ブックの固定値として使用。
 3f0552145d176458	Code.gs	文字列	global×2, buildSheetSchema_×2, buildLegacyDefaultConfig_	5	3bb2edef6e0a7a12	内部	日本語の固定列キー。sheetHeaderMap_ で実列を選び、本文は buildTemplateLabelMap_ が物理ブックの見出しを使用。 buildSheetSchema_ でも旧日本語ブックの固定値として使用。

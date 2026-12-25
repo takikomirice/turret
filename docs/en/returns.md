@@ -19,7 +19,7 @@ Choose **Settings → Automation → Check saved settings**, then **Show results
 ## Post feedback in bulk
 
 1. Open **Manage → Maintenance → Bulk actions and migration**. Under **Prepare feedback**, select **Prepare**. Turret processes any remaining rows from the old **Grade data** sheet first. If the messages are already prepared, go to the next step.
-2. **Check the class, recipient, and message for every unsent row in Feedback posts.** If anything is wrong, hold off on posting. Stop automation if it’s running.
+2. **Check the class, recipient, and message for every unsent row in Feedback posts.** Editing the recipient or message here puts the post on hold. If anything is wrong, stop automation and posting and [check how to correct prepared feedback](#correct-prepared-feedback).
 3. Under **Post to students**, select **Review posts** and check the candidate counts. Opening the review doesn’t send anything. Check the confirmation box, then select **Continue** to post all eligible unsent messages. To resend just one, [check that post](#check-an-unconfirmed-post).
 4. Choose **Manage → Refresh** and check **Feedback status**. On the response tab, **Ready to post** means the message is prepared. **Posted** means it’s been sent. For **Needs review**, check the reason.
 
@@ -57,7 +57,21 @@ Switching languages or removing a pack preserves prepared greetings and messages
 
 **Manage → Maintenance → System status → Error history** includes resolved issues. `FORM_UPDATE_ERROR` means Turret couldn’t write the result back to the original response.
 
-Turret won’t automatically rebuild missing or duplicate posting rows. Back up the records, then match the spreadsheet ID, response tab, and row number to the posting history. For duplicates, identify and keep one correct record per response. If already posted, make sure that record shows **Posted**. Only if there’s no posting row, no Classroom post, and no record of success should you clear the status on the response tab and prepare again. If unsure, leave it unchanged.
+Turret won’t automatically rebuild missing or duplicate posting rows. Back up the records, then match the spreadsheet ID, response tab, and row number to the posting history. Leave duplicate or conflicting rows and their statuses intact.
+
+### Correct prepared feedback
+
+1. Stop automation. Back up the original responses, posting rows, cell notes, system records and error history. Check Classroom and the records. Proceed only if you can confirm there has never been a post or an attempt to send it. Otherwise leave the rows and statuses intact.
+2. Correct the original response, roster or message settings. If someone edited a posting row directly, restore its exact prepared values only if you can verify them from the backup. Stop if you cannot verify them.
+3. [Clearing Feedback posts](#before-clearing-feedback-posts) affects everyone. Use it only after backing up all rows, resolving all outstanding posts and checking that other feedback will be unaffected. Only when there is no posting row, no Classroom post and no record of an attempt or success may you clear the status on the response tab and prepare again. Verify the new recipient and message before posting. If the hold remains, keep all notes and records.
+
+### Check feedback before and after an update
+
+Even with English tabs, stop automation and use the old version to review prepared feedback and resolve errors and unconfirmed posts. Send only correct feedback you have verified was never posted. Wait until all outstanding rows are resolved before updating.
+
+If Turret cannot verify a greeting after an update, stop posting and automation. Back up the current spreadsheet and settings. Restore the old version only if the original spreadsheet and settings still match it. Put back the saved code and manifest, redeploy and reopen the app. If migration has started, first follow [Resume or restore](setup.md#resume-or-restore). Stop if restoring could lose new responses or changes.
+
+Compare the original response, recipient, message, post ID and history with Classroom. If the post exists, correct only the record. Do not resend anything with an unknown outcome. Keep rows, statuses, notes and history intact. Avoid clearing or preparing again to bypass a hold.
 
 ### Check an unconfirmed post
 
@@ -69,7 +83,7 @@ Open **Manage → Check post** and select **Check Classroom**. If the Classroom 
 - **You confirmed the post is missing.** If **Resend this post only** is available, check the recipient and message again before confirming. When there’s a record of a successful post, you can only correct the record.
 - **You can’t tell yet.** Select **Decide later**. This closes the review without posting. Return to **Manage → Check post** when you’re ready.
 
-Conflicting class, post ID, publication status, or recipient details block both corrections and resends. If the connection drops or the result is unclear, select **Refresh** and check the records before trying again. **Manage → Manual and automatic repairs** lists the last 25 actions.
+Conflicting class, post ID, publication status, recipient or message details block both corrections and resends. The message check ignores only differences in line endings. If the connection drops or the result is unclear, select **Refresh** and check the records before trying again. **Manage → Manual and automatic repairs** lists the last 25 actions.
 
 ### If Classroom limits posting
 

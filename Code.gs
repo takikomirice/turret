@@ -3484,9 +3484,17 @@ function mappingLiteral_(value) {
   return typeof value==='string' && /^[=+\-@]/.test(value) ? "'"+value : value;
 }
 
-function appendRows_(sheet, rows) {
+function appendRows_(sheet, rows, statusColumn) {
   if (!rows || rows.length === 0) return;
-  const startRow = sheet.getLastRow() + 1;
+  let startRow = sheet.getLastRow() + 1;
+  // 値を消しても確認メモは残る。別の回答を重ねず、証拠を残したまま下へ追記する。
+  while(statusColumn){
+    const notes=sheet.getRange(startRow,statusColumn,rows.length,1).getNotes?.()||[];
+    let skip=0;
+    notes.forEach(([note],i)=>{if(returnEvidence_(note))skip=i+1;});
+    if(!skip)break;
+    startRow+=skip;
+  }
   // 回答・氏名・返信本文はデータとして転記し、先頭の「=」を数式にしない。
   sheet.getRange(startRow, 1, rows.length, rows[0].length).setValues(rows.map(function(row) { return row.map(scoringSheetLiteral_); }));
 }
@@ -3835,6 +3843,9 @@ function prepareSendDataUnlocked_() {
   const sendRecords = scoringGuard && scoringGuard.records || indexSendRowsByResponse_(sendSheet.getDataRange().getDisplayValues(), sendHeaderMap);
   const input = collectSendPreparationCandidates_(config, formStatusCache, scoringGuard, sendRecords);
   const existingResponses = new Set(sendRecords.keys());
+  const greetings=managed?greetingIndex_(managed):new Map(),replacements=new Map();
+  const announcements=new Set((managed||[]).filter(r=>r.kind==='announcement').map(r=>r.sourceKey));
+  let attemptedEmails;
 
   let nextNo = 1;
   if (sendSheet.getLastRow() > 1 && sendHeaderMap.No != null) {
@@ -3866,6 +3877,16 @@ function prepareSendDataUnlocked_() {
       stateUpdates.push({legacyRow:item.legacyRow,state:'failed',srcState:'review',srcSsId:srcSsId,srcSheetName:srcSheetName,srcRow:srcRow,expectedEmail:email,retry:!item.legacyRow&&cause});
     };
     if (!email) { fail('CONFIG',text_(schema.language,'sheet.failure.empty'));continue; }
+    // 送信行がなく、元回答が空欄か準備失敗で、未試行を確認できた宛名だけを再準備する。
+    // 旧記録・確認待ちを保留しても、別の生徒の再試行印や準備には影響させない。
+    if(greetings.has(responseKey)||announcements.has(responseKey)){
+      const old=greetings.get(responseKey);
+      if(!attemptedEmails){attemptedEmails=new Set();previousSendErrors_(attemptedEmails);}
+      if(old?.record.firstAttempt!==''||item.legacyRow||announcements.has(responseKey)||attemptedEmails.has(email.toLowerCase())){
+        fail('RETURN_MATCH',text_(schema.language,'setting.blocked'),false);continue;
+      }
+      replacements.set(responseKey,old.index);
+    }
     const mapping = mappingEntries.get(makeMappingLookupKey_(srcSsId,srcSheetName));
     const review=scoringGuard && scoringGuard.bySource.get(responseKey);
     const courseId = mapping && mapping.courseId || review && review.target.courseId;
@@ -3929,7 +3950,7 @@ function prepareSendDataUnlocked_() {
   }
 
   if (sendRows.length) {
-    savePreparedGreetings_(sendSheet,sendRows,sendHeaderMap,config,language,managed);
+    savePreparedGreetings_(sendSheet,sendRows,sendHeaderMap,config,language,managed,replacements);
     SpreadsheetApp.flush();
   }
 
@@ -3997,7 +4018,7 @@ function sendMessages() {
     const budget={deadline:Date.now()+270000},summary=sendMessagesUnlocked_(null,false,budget);
     const language=savedDisplayLanguage_()||operationSchema_().language;
     if(budget.rateLimited&&budget.remaining>0)return text_(language,'setting.rateLimit',{remaining:budget.remaining,limited:1,pending:budget.remaining-1});
-    return language==='en'?deliverySummary_(budget):summary;
+    return language==='ja'?summary:deliverySummary_(budget,language);
   });
   safeAlert_(message);
 }
@@ -4103,7 +4124,7 @@ function sendBoundary_(sheet,row){
   return scoringDigest_([sheet.getSheetId(),sheet.getRange(row,1,1,7).getValues()[0]]);
 }
 // 旧版は送信エラーにだけ投稿IDが残る場合がある。最新の同じ送信行・宛先の記録だけを参照する。
-function previousSendErrors_(){
+function previousSendErrors_(attemptedEmails){
   const ss=getAppSpreadsheet_(),sheet=ss.getSheetByName(operationSchema_(ss).names.errors),errors=new Map();
   const last=sheet?.getLastRow();
   if(!last||last<2)return errors;
@@ -4111,7 +4132,9 @@ function previousSendErrors_(){
   const row=Number(n);
   const start=Number.isSafeInteger(row)&&row>=2&&row<=last&&signature===sendBoundary_(sheet,row)?row+1:2;
   if(start<=last)sheet.getRange(start,1,last-start+1,6).getDisplayValues().forEach(row=>{
-    if([SEND_SHEET_NAME,sheetSchema_('en').names.send].includes(row[1]))errors.set(Number(row[2]),row);
+    if(![SEND_SHEET_NAME,sheetSchema_('en').names.send].includes(row[1]))return;
+    errors.set(Number(row[2]),row);
+    attemptedEmails?.add(row[3].trim().toLowerCase());
   });
   return errors;
 }
@@ -4200,11 +4223,11 @@ function recoverReturn(request,displayLanguage){
     const budget={deadline:Date.now()+270000};
     const result=sendMessagesUnlocked_(request,false,budget),language=adminLanguage_(displayLanguage);
     if(budget.rateLimited&&budget.remaining>0)result.message=text_(language,'setting.rateLimit',{remaining:budget.remaining,limited:1,pending:budget.remaining-1});
-    else if(language==='en'){
-      if(budget.remaining)result.message=deliverySummary_(budget);
-      else if(request.action==='check')result.message=text_('en','setting.repairSummary',{fixed:budget.completed||0,review:budget.reviewCount||0});
-      else if(request.action==='sent'&&result.status==='success')result.message=text_('en','setting.marked');
-      else result.message=result.status==='success'?text_('en','setting.postedOne'):text_('en','setting.checkAgain');
+    else if(language!=='ja'){
+      if(budget.remaining)result.message=deliverySummary_(budget,language);
+      else if(request.action==='check')result.message=text_(language,'setting.repairSummary',{fixed:budget.completed||0,review:budget.reviewCount||0});
+      else if(request.action==='sent'&&result.status==='success')result.message=text_(language,'setting.marked');
+      else result.message=text_(language,result.status==='success'?'setting.postedOne':'setting.checkAgain');
     }
     return result;
   });
@@ -4241,12 +4264,12 @@ function confirmedAnnouncement_(issue){
   if(String(p?.courseId)!==issue.courseId||String(p?.id)!==issue.postId||p.state!=='PUBLISHED'||
     p.assigneeMode!=='INDIVIDUAL_STUDENTS'||ids?.length!==1||String(ids[0])!==issue.studentId)return {status:'mismatch'};
   if(typeof p.text!=='string')return {status:'pending'};
-  if(p.text!==issue.postText)return {status:'mismatch'};
+  if(typeof issue.postText!=='string'||normalizeMultiline_(p.text)!==normalizeMultiline_(issue.postText))return {status:'mismatch'};
   return {status:'matched',post:p};
 }
 
-function deliverySummary_(budget){
-  return text_('en','setting.deliverySummary',{posted:budget.sentCount||0,errors:budget.errorCount||0,review:budget.reviewCount||0,remaining:budget.remaining||0});
+function deliverySummary_(budget,language){
+  return text_(language,'setting.deliverySummary',{posted:budget.sentCount||0,errors:budget.errorCount||0,review:budget.reviewCount||0,remaining:budget.remaining||0});
 }
 function remainingDeliveryText_({remaining,rateLimited}){
   return rateLimited?'再処理対象 '+remaining+'件（利用制限で未投稿 1件、未着手 '+(remaining-1)+'件）。':'未着手 '+remaining+'件。';
@@ -4431,6 +4454,14 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
     }
 
     if(!expected.prepared){reviewCount++;continue;}
+    // 送信行を失っても初回試行や手動で確認した投稿を忘れないよう、回答キーにも残す。
+    const rememberAttempt=attempt=>{
+      if(!postRegistry||expected.prepared.record.firstAttempt)return true;
+      try{
+        expected.prepared.record=saveManagedRecord_({...expected.prepared.record,firstAttempt:attempt},postRegistry);
+        return true;
+      }catch(error){return false;}
+    };
     if(single){
       const legacy=formStatusCache.targets.get(JSON.stringify([srcSsId,srcSheetName,config.formStatusHeader]));
       const resolved=mapping?.courseId||review?.courseId;
@@ -4442,7 +4473,7 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
         if(!finishSource('repair')){
           throw recoveryError_('RETURN_REPAIR');
         }
-        if(!matches('send'))throw recoveryError_('RETURN_REPAIR');
+        if(!matches('send')||!rememberAttempt('sent'))throw recoveryError_('RETURN_REPAIR');
         statusCell.setValue(schema.status.posted);
         SpreadsheetApp.flush();
         logReturnFix_(r+1,'記録修正','sent');
@@ -4493,6 +4524,7 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
       expected.trial={reason,postId,at:started,attempt,identity:expected.identity,fingerprint:returnContent_(row,headerMap,config)};
       returnNote_(statusCell,expected.trial,existing,schema.language);
     };
+    if(!rememberAttempt(attempt)){reviewCount++;continue;}
     if(postRegistry)mark('SEND_RESULT_UNKNOWN','',before.note);
     // 外部 API を呼ぶ前に処理位置を保存する。ここで停止した場合や結果が不明な場合、
     // 次の実行で再投稿してはならない。
