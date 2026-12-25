@@ -21,7 +21,7 @@ test('空の返信本文だけに共有言語の文例を提示し、実際の�
  await ui.handleClick({target:{closest:()=>({dataset:{replyExample:'true'}})}});
  assert.equal(ui.draftValue('template').messageTemplate,'評価：{my_score}');
  c.saveBookContentLanguage_(ss,'en');
- assert.equal(c.getAdminConsoleData().replyExample,'Feedback: {my_score}');
+ assert.equal(c.getAdminConsoleData().replyExample,'Grade: {my_score}');
  assert.equal(c.getConfig_().messageTemplate,'');
 });
 

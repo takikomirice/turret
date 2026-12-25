@@ -218,6 +218,12 @@ try {
       await shot('forms',1366,740);
       await page.click('[data-panel=maintenance]');
       await page.locator('.return-table').waitFor();
+      // 管理タブのメンテナンス、共有言語、移行のカードは同じ左右端に揃える。
+      const bounds=await page.evaluate(()=>['#returnTools','[data-action=sheetNotes]','[data-migration=preview]'].map(selector=>{
+        const {left,right}=document.querySelector(selector).closest('.card').getBoundingClientRect();
+        return [left,right];
+      }));
+      assert.deepEqual(bounds,[bounds[0],bounds[0],bounds[0]]);
       await shot('management',1280,1090);
       await page.click('[data-panel=grades]');
       for(let i=0;i<3;i++)await page.click('[data-grade-action=next]');

@@ -450,6 +450,10 @@ dialog .actions{justify-content:flex-end}
 .notice{background:var(--wash);border-left:3px solid var(--teal);border-radius:var(--radius-control);padding:var(--space-2) var(--space-3);margin:var(--space-3) 0;font-size:13px;overflow-wrap:anywhere}
 .profile-summary{white-space:pre-wrap;font-size:12px}
 .return-dash{max-width:1180px;margin:auto}
+.content-language{overflow-wrap:anywhere}
+.content-language .actions{margin-top:var(--space-2);gap:var(--space-3)}
+.content-language label{margin:0}
+.content-language select{width:auto;max-width:360px}
 .return-dash .return-row,.return-status,.return-case{display:flex;align-items:center;gap:var(--space-3)}
 .return-status{display:grid;grid-template-columns:minmax(320px,1.8fr) 1fr 1fr auto}
 .return-status>div:not(:first-child){border-left:1px solid var(--line);padding-left:var(--space-4)}
@@ -1132,7 +1136,7 @@ function render(languageChange=false) {
    $('rail').hidden=true;
    $('workspace').classList.toggle('setup-layout',false);
    $('content').classList.toggle('full-width',true);
-   $('content').innerHTML=migrationPanel();
+   $('content').innerHTML='<section class="return-dash">'+migrationPanel()+'</section>';
    return;
  }
  document.querySelectorAll('[data-panel]').forEach(b=>{if(b.dataset.panel===state.panel)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
@@ -1148,7 +1152,7 @@ function render(languageChange=false) {
   if(publishing&&$('publicationBoard'))mountPublicationBoard($('publicationBoard'));
  }else $('content').innerHTML=state.panel==='grades'?renderGrades():state.panel==='maintenance'?renderMaintenance():state.panel==='settings'?renderSettings():renderMaintenance();
  if(state.data.recoveryRequired||state.data.configParseError) $('content').insertAdjacentHTML('afterbegin',("<div class=\"notice\" role=\"alert\"><strong>"+ui("setting.pageStatus.restoreYourSettings","設定の復旧が必要です")+"</strong><p>")+esc((!japanese()?[ui("setting.recoveryWarning","設定を復旧してください。")]:state.data.warnings||[]).join('\n')||ui("setting.pageStatus.theLastSaveCouldnT","直前の保存を完全に復旧できませんでした。内部設定と設定JSONを確認してください。"))+("</p><p>"+ui("setting.pageStatus.toStopAutomationGoTo","「設定 → 自動実行」から自動実行を停止できます。")+"</p></div>"));
- if(state.panel==='maintenance'||state.data.recoveryRequired)$('content').insertAdjacentHTML('afterbegin',migrationPanel());
+ if(state.panel!=='maintenance'&&state.data.recoveryRequired)$('content').insertAdjacentHTML('afterbegin',migrationPanel());
  updateDirtyStatus();
  if(state.busy)document.querySelectorAll('#content button,#content input,#content select,#content textarea,#stepNav button').forEach(el=>{el.dataset.wasDisabled=String(el.disabled);el.disabled=true;});
  if(!languageChange){if(templatePreviewActive())scheduleTemplatePreview();else cancelTemplatePreview();}
@@ -1435,7 +1439,7 @@ function migrationText(key){
    confirm:ui("setting.migration.confirm","旧版コードの退避を確認し、すべてのトリガーを停止しました。このブックを移行します。"),
    current:ui("setting.migration.current","このブックは移行不要です。"),
    complete:ui("setting.migration.complete","移行が完了しました。編集前に再読込してください。自動実行は停止したままです。"),
-   restoreCheck:ui("setting.migration.restoreCheck","元のブックで移行による変更を戻します。退避したコードを戻して旧版を再デプロイしてから再読込し、フォーム接続とトリガーを手動で確認してください。"),
+   restoreCheck:ui("setting.migration.restoreCheck","元のブックで移行による変更を戻します。復元が完了したら、退避したコードを戻し、旧版を再デプロイしてから再読込してください。フォーム接続とトリガーは手動で確認してください。"),
    restored:ui("setting.migration.restored","ブックを復元しました。旧版コードを戻して再デプロイし、再読込してください。フォーム接続とトリガーは手動で確認してください。"),
    files:ui("setting.migration.files","退避先ID（ブック／設定）"),
  }[key];
@@ -1457,7 +1461,9 @@ function migrationPanel(){
    }
    if(['applying','restoring','complete'].includes(p.phase))actions+=action('restore');
  }
- return '<section class="card"><h3>'+esc(t('title'))+'</h3>'+body+'<div class="actions">'+actions+'</div></section>';
+ const title='<h3>'+esc(t('title'))+'</h3>';
+ return '<section class="card">'+(p?title+body+'<div class="actions">'+actions+'</div>':
+   '<div class="compact-heading">'+title+actions+'</div>')+'</section>';
 }
 async function migrationAction(action){
  const p=state.migration,t=migrationText;
@@ -1479,14 +1485,16 @@ async function migrationAction(action){
  render();
 }
 function renderMaintenance(){
- return '<section class="return-dash">'+renderReturnOverview()+
+ const recovery=state.data.recoveryRequired||state.data.configParseError||['applying','restoring'].includes(state.migration?.phase);
+ return '<section class="return-dash">'+(recovery?migrationPanel():'')+renderReturnOverview()+
  ("<details class=\"card\" id=\"returnTools\"><summary data-copy=\"setting.maintenance\">"+ui("setting.maintenance","メンテナンス")+"</summary>")+
  '<div class="actions">'+recoveryButton(ui("setting.maintenance.recheckPostIDs","投稿IDを再照合"),'check')+sheetButton('send',ui("setting.returnOverview.feedbackPosts","送信シート"))+sheetButton('errors',ui("setting.maintenance.errorHistory","エラー履歴"))+maintenanceSheetLinks()+button(ui("setting.maintenance.formAvailabilityAndMaterials","フォームの受付・資料投稿"),'data-step="publish"')+'</div>'+
  ("<p class=\"help\">"+ui("setting.maintenance.recheckingRepairsRecordsOnlyNothing","再照合は記録の修復だけを行います。Classroomへの投稿はありません。")+"</p>")+
  renderHealth()+renderReturnHistory()+renderOperationCopy()+
  ("<details class=\"card\"><summary>"+ui("setting.maintenance.bulkActionsAndMigration","一括操作・旧データの移行")+"</summary>")+renderBulkReturn()+'</details>'+
  ("<details class=\"card\"><summary>"+ui("setting.maintenance.clearData","データのクリア")+"</summary>")+(count('evalRows')?actionRow(ui("setting.maintenance.legacyGradesSource","旧評価データ（移行元）"),rowCount(count('evalRows'))+(ui("setting.migrationRemaining"," · 未移行")+" ")+count('legacyPending')+(" "+ui("setting.maintenance.migrateBeforeClearing","件。移行前にクリアしないでください。")),'clearEval',ui("setting.maintenance.clear","クリア"),true):'')+actionRow(ui("setting.returnOverview.feedbackPosts","送信シート"),rowCount(count('sendRows'))+(ui("setting.postRemaining"," · 未送信")+" ")+count('pendingSend')+(" "+ui("setting.maintenance.awaitingReview","件 · 確認待ち")+" ")+count('reviewSend')+(" "+unitCount()),'clearSend',ui("setting.maintenance.clear","クリア"),true)+actionRow(ui("setting.maintenance.errorLog","エラーログ"),rowCount(count('errorRows')),'clearErrors',ui("setting.maintenance.clear","クリア"),true)+'</details>'+
- '</details>'+contentSettings(state.data.contentLanguage)+'<dialog id="returnDialog" aria-labelledby="returnTitle"></dialog></section>';
+ '</details>'+contentSettings(state.data.contentLanguage)+(recovery?'':migrationPanel())+
+ '<dialog id="returnDialog" aria-labelledby="returnTitle"></dialog></section>';
 }
 function showReturnDialog(title,body,actions=''){
  const dialog=$('returnDialog');
@@ -1822,10 +1830,14 @@ function contentSettings(language){
  if(!language)return '';
  const labels=globalThis.turretDisplay.languageLabels;
  const options=Object.entries(labels).map(([code,label])=>'<option value="'+esc(code)+'"'+(code===language?' selected':'')+'>'+esc(label)+'</option>');
- const choice=options.length>1?'<select id="contentLanguage">'+options.join('')+'</select>':esc(labels.en);
+ const current='<span class="muted">'+esc(ui("setting.currentLanguage","現在の言語"))+'</span> <strong>'+esc(labels[language]||language)+'</strong>';
+ const target=esc(ui("setting.changeLanguageTo","変更先"));
+ const choice=options.length>1?'<label for="contentLanguage">'+target+'</label><select id="contentLanguage">'+options.join('')+'</select>':
+  language==='en'?'':'<span>'+target+'</span> <strong>'+esc(labels.en)+'</strong>';
  const missing=labels[language]?'':'<p role="alert">'+esc(ui("setting.contentPackMissing","{language} の言語パックがありません。新しい返却を準備する前に、パックを戻すか、利用できる言語への変更を確認してください。",{language}))+'</p>';
- return '<section class="card prepare-book"><label>'+esc(ui("setting.contentLanguage","説明・配付言語"))+' '+choice+'</label>'+missing+
-  '<p class="help">'+esc(contentImpact())+'</p><div class="actions">'+button(updateNotesLabel(),'data-action="sheetNotes"')+'</div></section>';
+ return '<section class="card content-language"><h3>'+esc(ui("setting.contentLanguage","説明・配付言語"))+'</h3>'+
+  '<div class="actions">'+current+'</div>'+missing+'<p class="help">'+esc(contentImpact())+'</p>'+
+  '<div class="actions">'+choice+button(updateNotesLabel(),'data-action="sheetNotes"')+'</div></section>';
 }
 function prepareBook(firstRun){
  const start='<section class="card prepare-book"><h2 data-copy="setting.step.prepare"></h2>';

@@ -2,6 +2,25 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { adminEnvironment, AdminSheet, plain, validConfig } from './helpers/admin-environment.mjs';
 
+test('日本語の名簿案内・ヘルプと復旧先を英語の実見出しで探せる',()=>{
+  const {c}=adminEnvironment(),ja=id=>c.text_('ja',id);
+  for(const id of ['setting.classesUpdated','setting.noSync'])assert.match(ja(id),/Classes.*Sync \(1\)/);
+  for(const id of ['GRADE_RESTORE','RECORD_READ'])assert.match(ja('common.recovery.'+id),/System records/);
+  assert.match(ja('common.recovery.FIELD_FIXED'),/Posting status.*Feedback message/);
+  assert.match(ja('templates.copy.templateNameSlots15Outputs'),/Template name.*Slot 1.*Output 1.*Show output 1.*Enabled/);
+});
+
+test('進捗と旧評価の修復案内が対象の固定タブと列を示す',()=>{
+  const {c}=adminEnvironment();
+  const progress=c.getAdminConsoleData().progress;
+  assert.match(progress.find(p=>p.id==='classes').detail,/Classes.*Sync \(1\)/);
+  assert.match(progress.find(p=>p.id==='mapping').detail,/Response mapping/);
+  const evaluation=[['Source spreadsheet ID','Source sheet','Source row','Email address','Name','Processing status'],
+    ['id','回答',2,'a@example.invalid','A','Preparation failed']];
+  const item=c.buildAdminHealth_({evaluation},false).items.find(x=>x.code==='PREPARE_ERROR');
+  assert.match(item.action,/Grade data.*Processing status/);
+});
+
 test('initial setup creates a send sheet before configuration and safely refreshes empty headers',()=>{
   const e=adminEnvironment({config:null});
   let data=e.c.getAdminConsoleData();

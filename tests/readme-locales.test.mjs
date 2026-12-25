@@ -47,6 +47,12 @@ for(const lang of ['en','ja']){
   assert.match(setup,en?/external response/i:/外部.*回答/);
   assert.match(setup,en?/protected ranges/i:/保護範囲/);
  });
+ test(lang+' 成績出力ガイドは旧管理タブを明示移行でのみ改名する手順を案内する',()=>{
+  const guide=read(docs.at(-1));
+  assert.match(guide,/System records/);
+  assert.match(guide,en?/only when .*migration/i:/フォーム管理.*移行.*ときだけ/);
+  assert.doesNotMatch(guide,/When setting up sheets or saving, it renames|保存・初期化時に履歴ごと改名/);
+ });
  test(lang+' READMEから対応する手順書ともう一方の言語へ進める',()=>{
   const intro=read(root);
   assert.ok(intro.includes(en?'(README.ja.md)':'(README.md)'));

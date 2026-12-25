@@ -1,6 +1,6 @@
 # Turret 日英の文言台帳
 
-原稿一致 18/18場面・用語 22/22、辞書 2363キー・2384対訳、出典照合済み 879件・970箇所、未翻訳候補 0件、辞書の未監査 67件
+原稿一致 18/18場面・用語 22/22、辞書 2365キー・2386対訳、出典照合済み 879件・970箇所、未翻訳候補 0件、辞書の未監査 75件
 
 ## 読み方
 
@@ -354,7 +354,7 @@
 |templates.copy.showBackupJSON|Code.gs 6111a19bda3280c4|templates.copy.showBackupJSON|退避用JSONを表示|—|退避用JSONを表示|Show backup JSON|88bf523|承認|承認|採用|
 |templates.copy.backUpAllCurrentEdits|Code.gs 38ffc73edff8c228|templates.copy.backUpAllCurrentEdits|編集中の全内容を退避|—|編集中の全内容を退避|Back up all current edits|88bf523|承認|承認|採用|
 |templates.copy.aRowWithNoConditionsAlways|Code.gs 3ab4b7b8d056f358|templates.copy.aRowWithNoConditionsAlways|全条件が空欄の行は常に一致します。出力別に上から最初の空欄でない文言を使い、一致しない出力は空欄にします。制限なしの枠がある場合、検査は条件の重なりなどに限られ、すべての点数の網羅性は保証しません。|—|全条件が空欄の行は常に一致します。出力別に上から最初の空欄でない文言を使い、一致しない出力は空欄にします。制限なしの枠がある場合、検査は条件の重なりなどに限られ、すべての点数の網羅性は保証しません。|A row with no conditions always matches. Each output uses the first matching nonblank text, or stays blank. When scores are unrestricted, checks can identify issues such as overlaps but cannot guarantee full coverage.|88bf523|承認|承認|採用|
-|templates.copy.templateNameSlots15Outputs|Code.gs b686569fb87a1deb|templates.copy.templateNameSlots15Outputs|テンプレート名、枠1〜5、出力1〜3、出力1を表示、出力2を表示、出力3を表示、使用する、の13列です。表示と使用は 1 がはい、0 がいいえ、空欄ははい。表示を外しても文言の生成・保存は続けます。入力制限はシートの列には置かず、この画面で設定し、テンプレJSONに含めて持ち出せます。|—|テンプレート名、枠1〜5、出力1〜3、出力1を表示、出力2を表示、出力3を表示、使用する、の13列です。表示と使用は 1 がはい、0 がいいえ、空欄ははい。表示を外しても文言の生成・保存は続けます。入力制限はシートの列には置かず、この画面で設定し、テンプレJSONに含めて持ち出せます。|Template name, slots 1–5, outputs 1–3, three display flags and an enabled flag. For flags, 1 or blank means yes and 0 means no. Hidden outputs are still generated and saved. Set score restrictions here. They are included in template JSON, outside the sheet columns.|88bf523|承認|承認|採用|
+|templates.copy.templateNameSlots15Outputs|Code.gs abcf7479ad7da0a3|templates.copy.templateNameSlots15Outputs|Grading templates はテンプレート名（Template name）、条件（Slot 1〜5）、出力（Output 1〜3）、表示（Show output 1〜3）、使用（Enabled）の計13列です。表示と使用は 1 がはい、0 がいいえ、空欄ははい。表示を外しても文言の生成・保存は続けます。入力制限はシートの列には置かず、この画面で設定し、テンプレJSONに含めて持ち出せます。|—|Grading templates はテンプレート名（Template name）、条件（Slot 1〜5）、出力（Output 1〜3）、表示（Show output 1〜3）、使用（Enabled）の計13列です。表示と使用は 1 がはい、0 がいいえ、空欄ははい。表示を外しても文言の生成・保存は続けます。入力制限はシートの列には置かず、この画面で設定し、テンプレJSONに含めて持ち出せます。|Grading templates has 13 columns. They are Template name, Slot 1–5, Output 1–3, Show output 1–3 and Enabled. For flags, 1 or blank means yes and 0 means no. Hidden outputs are still generated and saved. Set score restrictions here. They are included in template JSON, outside the sheet columns.|—|未|未|未監査|
 |templates.copy.13SheetColumns|Code.gs ff039d3556f0ed70|templates.copy.13SheetColumns|シートの13列|—|シートの13列|13 sheet columns|88bf523|承認|承認|採用|
 |templates.copy.copyTheInstructionsCompleteTheBlanks|Code.gs 3158bdd55bd41e03|templates.copy.copyTheInstructionsCompleteTheBlanks|説明をコピーし、「依頼内容」「枠と出力の指定」の「　　　」を埋めてAIに渡してください。|—|説明をコピーし、「依頼内容」「枠と出力の指定」の「　　　」を埋めてAIに渡してください。|Copy the instructions, complete the blanks under Request and Slots and outputs, then send the prompt to your AI tool.|88bf523|承認|承認|採用|
 |templates.copy.instructionsForAI|Code.gs 134c0213caed557b|templates.copy.instructionsForAI|AI向けの記述ルール|—|AI向けの記述ルール|Instructions for AI|88bf523|承認|承認|採用|
@@ -879,27 +879,29 @@
 |sheet.assignmentNote|Code.gs 549ce02230f11c8b|sheet.assignmentNote|このタブの回答を返却するクラスを選択します。同名のクラスは ID で確認してください。|—|このタブの回答を返却するクラスを選択します。同名のクラスは ID で確認してください。|Select the class that should receive feedback for this tab. If names repeat, check the course ID.|—|未|未|未監査|
 |sheet.mappedCourseNote|Code.gs 4ee578aa0052ffdc|sheet.mappedCourseNote|Class name の選択に応じて ID が入ります。クラスは Class name で変更し、この列の数式は上書きしないでください。|—|Class name の選択に応じて ID が入ります。クラスは Class name で変更し、この列の数式は上書きしないでください。|The formula fills in the course ID. Change Class name to select a different class. Do not overwrite the formula.|—|未|未|未監査|
 |sheet.memoNote|Code.gs d93dc8cf945abcde|sheet.memoNote|学期など、教員用のメモを任意で入力できます。返却先の判定には使いません。|—|学期など、教員用のメモを任意で入力できます。返却先の判定には使いません。|Optional notes for teachers, such as the term. These notes do not determine the recipient.|—|未|未|未監査|
-|sheet.postsNote|Code.gs 785137d61149e839|sheet.postsNote|個別返却の宛先と本文を投稿前に確認するシートです。元の回答を示す情報は変更しないでください。|—|個別返却の宛先と本文を投稿前に確認するシートです。元の回答を示す情報は変更しないでください。|Review each recipient and message here before posting individual feedback. Keep the source information intact.|—|未|未|未監査|
-|sheet.statusNote|Code.gs 14c1a3e034f65ec8|sheet.statusNote|Posting status は手動で変更しないでください。Posting unconfirmed の場合は再送前に Classroom の投稿と Turret の送信記録を照合してください。|—|Posting status は手動で変更しないでください。Posting unconfirmed の場合は再送前に Classroom の投稿と Turret の送信記録を照合してください。|Do not edit Posting status by hand. For Posting unconfirmed, check Classroom and review the posting record in Turret before retrying.|—|未|未|未監査|
+|sheet.postsNote|Code.gs 91f55504db5c99e2|sheet.postsNote|個別返却の宛先と本文を投稿前に確認するシートです。ここで宛先や本文を直接変更すると送信を保留します。元の回答を示す情報は変更しないでください。|—|個別返却の宛先と本文を投稿前に確認するシートです。ここで宛先や本文を直接変更すると送信を保留します。元の回答を示す情報は変更しないでください。|Review each recipient and message before posting individual feedback. Editing a recipient or message here puts the post on hold. Keep the source information intact.|—|未|未|未監査|
+|sheet.statusNote|Code.gs b6673a264ffa0ba0|sheet.statusNote|手順書に沿って Error の行を Not posted に戻す場合を除き、Posting status は手動で変更しないでください。Posting unconfirmed の場合は状態を戻さず、Classroom の投稿と Turret の送信記録を照合してください。|—|手順書に沿って Error の行を Not posted に戻す場合を除き、Posting status は手動で変更しないでください。Posting unconfirmed の場合は状態を戻さず、Classroom の投稿と Turret の送信記録を照合してください。|Do not edit Posting status by hand, except to reset an Error row to Not posted as described in the guide. For Posting unconfirmed, check Classroom and compare the post with Turret’s records. Do not reset the status.|—|未|未|未監査|
 |sheet.errorsNote|Code.gs fd3ca52d0d860403|sheet.errorsNote|エラーの履歴です。Error message を読み、Sheet name と Row number で該当行を確認してください。履歴を消しても原因は解消されません。|—|エラーの履歴です。Error message を読み、Sheet name と Row number で該当行を確認してください。履歴を消しても原因は解消されません。|Error history. Check Error message, then use Sheet name and Row number to locate the affected row. Clearing this log does not fix the error.|—|未|未|未監査|
 |sheet.systemNote|Code.gs 38f1fa660b8fe089|sheet.systemNote|フォーム・採点・投稿に使う Turret の内部記録です。編集しないでください。行やシートも削除しないでください。|—|フォーム・採点・投稿に使う Turret の内部記録です。編集しないでください。行やシートも削除しないでください。|Internal Turret records for forms, grading and posts. Do not edit or delete these records.|—|未|未|未監査|
 |sheet.gradesNote|Code.gs e927327da177ed30|sheet.gradesNote|旧版の評価データから返却を準備するシートです。再処理の前に元の回答と Feedback posts を照合してください。|—|旧版の評価データから返却を準備するシートです。再処理の前に元の回答と Feedback posts を照合してください。|Legacy grade data used to prepare feedback. Check the source response and Feedback posts before processing a row again.|—|未|未|未監査|
-|sheet.processingNote|Code.gs 03e73e2a03ee0108|sheet.processingNote|準備に失敗した場合は Errors を確認してください。状態を変える前に、既存の送信行と投稿の有無を確認します。|—|準備に失敗した場合は Errors を確認してください。状態を変える前に、既存の送信行と投稿の有無を確認します。|Check Errors for preparation failures. Check for an existing post before changing this status.|—|未|未|未監査|
-|setting.migration.title|Code.gs 1fee0a32aabf4f13|setting.migration.title|旧ブックの移行|—|旧ブックの移行|Book migration|—|未|未|未監査|
+|sheet.processingNote|Code.gs 2dc8b4668459c46c|sheet.processingNote|準備に失敗した場合は Errors を確認してください。状態を変える前に、Feedback posts の送信行と Classroom の投稿の有無を確認します。|—|準備に失敗した場合は Errors を確認してください。状態を変える前に、Feedback posts の送信行と Classroom の投稿の有無を確認します。|Check Errors for preparation failures. Check for an existing Feedback posts row and Classroom post before changing this status.|—|未|未|未監査|
+|setting.migration.title|Code.gs c64e9f3539092845|setting.migration.title|旧ブックの移行|—|旧ブックの移行|Spreadsheet migration|—|未|未|未監査|
 |setting.migration.preview|Code.gs b98182530c0b7ed8|setting.migration.preview|移行を診断|—|移行を診断|Check migration|—|未|未|未監査|
 |setting.migration.apply|Code.gs baea94505d2e8217|setting.migration.apply|退避して移行|—|退避して移行|Back up and migrate|—|未|未|未監査|
 |setting.migration.resume|Code.gs 22a9cb06168e906b|setting.migration.resume|移行を再開|—|移行を再開|Resume migration|—|未|未|未監査|
-|setting.migration.restore|Code.gs 8fd3237f706cb96b|setting.migration.restore|元のブックを復元|—|元のブックを復元|Restore the original book|—|未|未|未監査|
+|setting.migration.restore|Code.gs f1167b96ba1ed958|setting.migration.restore|元のブックを復元|—|元のブックを復元|Restore the original spreadsheet|—|未|未|未監査|
 |setting.migration.check|Code.gs 00ef805e7a345300|setting.migration.check|旧版コードとマニフェストを手動で退避し、内容を確認してください。全アカウントの自動実行とトリガーを止め、下書きを控えて移行中の編集を中止してください。|—|旧版コードとマニフェストを手動で退避し、内容を確認してください。全アカウントの自動実行とトリガーを止め、下書きを控えて移行中の編集を中止してください。|Save and verify a copy of the old code and manifest yourself. Stop automation and triggers for every account. Keep drafts and pause edits until migration finishes.|—|未|未|未監査|
-|setting.migration.backup|Code.gs 2ad27996a96fda75|setting.migration.backup|マイドライブにブックの複製と設定ファイルを保存します。複製は別IDです。元のブックで操作を続けてください。複製からトリガーやフォーム接続は復元できません。|—|マイドライブにブックの複製と設定ファイルを保存します。複製は別IDです。元のブックで操作を続けてください。複製からトリガーやフォーム接続は復元できません。|Turret saves a book copy and a settings file in My Drive. The copy has a different ID. Keep using the original book. The copy does not restore triggers or form connections.|—|未|未|未監査|
-|setting.migration.changes|Code.gs 271428ff138cf5be|setting.migration.changes|管理シート名、固定見出し、既知の状態、名前補完式、設定を更新します。説明・配付言語を引き継ぎます。送信は行いません。|—|管理シート名、固定見出し、既知の状態、名前補完式、設定を更新します。説明・配付言語を引き継ぎます。送信は行いません。|Turret will rename management sheets and update fixed headers, known statuses, name lookup formulas and settings. The content language stays the same. No messages will be sent.|—|未|未|未監査|
-|setting.migration.confirm|Code.gs 47df94dfd7e87779|setting.migration.confirm|旧版コードの退避を確認し、すべてのトリガーを停止しました。このブックを移行します。|—|旧版コードの退避を確認し、すべてのトリガーを停止しました。このブックを移行します。|I verified the old code backup and stopped all triggers. Migrate this book.|—|未|未|未監査|
-|setting.migration.current|Code.gs 51d212b035d77818|setting.migration.current|このブックは移行不要です。|—|このブックは移行不要です。|This book does not need migration.|—|未|未|未監査|
+|setting.migration.backup|Code.gs f68737e244858926|setting.migration.backup|マイドライブにブックの複製と設定ファイルを保存します。複製は別IDです。元のブックで操作を続けてください。複製からトリガーやフォーム接続は復元できません。|—|マイドライブにブックの複製と設定ファイルを保存します。複製は別IDです。元のブックで操作を続けてください。複製からトリガーやフォーム接続は復元できません。|Turret saves a copy of the spreadsheet and a settings file in My Drive. The copy has a different ID. Keep using the original spreadsheet. The copy does not restore triggers or form connections.|—|未|未|未監査|
+|setting.migration.changes|Code.gs bc9f7fc2bc877603|setting.migration.changes|管理シート名、固定見出し、既知の状態、名前補完式、設定を更新します。説明・配付言語を引き継ぎます。送信は行いません。|—|管理シート名、固定見出し、既知の状態、名前補完式、設定を更新します。説明・配付言語を引き継ぎます。送信は行いません。|Turret will rename management sheets and update fixed headers, known statuses, name lookup formulas and settings. The language for sheet notes and distribution stays the same. No messages will be sent.|—|未|未|未監査|
+|setting.migration.confirm|Code.gs 644287d555de7aac|setting.migration.confirm|旧版コードの退避を確認し、すべてのトリガーを停止しました。このブックを移行します。|—|旧版コードの退避を確認し、すべてのトリガーを停止しました。このブックを移行します。|I verified the old code backup and stopped all triggers. Migrate this spreadsheet.|—|未|未|未監査|
+|setting.migration.current|Code.gs 2d68279ab191ce6a|setting.migration.current|このブックは移行不要です。|—|このブックは移行不要です。|This spreadsheet does not need migration.|—|未|未|未監査|
 |setting.migration.complete|Code.gs 49938cebb745e6fa|setting.migration.complete|移行が完了しました。編集前に再読込してください。自動実行は停止したままです。|—|移行が完了しました。編集前に再読込してください。自動実行は停止したままです。|Migration complete. Reload the page before editing. Automation remains off.|—|未|未|未監査|
-|setting.migration.restoreCheck|Code.gs 97cc9507f30e7b0a|setting.migration.restoreCheck|元のブックで移行による変更を戻します。退避したコードを戻して旧版を再デプロイしてから再読込し、フォーム接続とトリガーを手動で確認してください。|—|元のブックで移行による変更を戻します。退避したコードを戻して旧版を再デプロイしてから再読込し、フォーム接続とトリガーを手動で確認してください。|Revert the migration changes in the original book. Restore the saved code and redeploy the old version before reloading. Check form connections and triggers manually.|—|未|未|未監査|
-|setting.migration.restored|Code.gs 9a3b3d30dbbc57ae|setting.migration.restored|ブックを復元しました。旧版コードを戻して再デプロイし、再読込してください。フォーム接続とトリガーは手動で確認してください。|—|ブックを復元しました。旧版コードを戻して再デプロイし、再読込してください。フォーム接続とトリガーは手動で確認してください。|Book restored. Restore the old code, redeploy and reload. Check form connections and triggers manually.|—|未|未|未監査|
-|setting.migration.files|Code.gs 8be2f9af1ece5060|setting.migration.files|退避先ID（ブック／設定）|—|退避先ID（ブック／設定）|Backup IDs (book / settings)|—|未|未|未監査|
+|setting.migration.restoreCheck|Code.gs 4a185094a488880f|setting.migration.restoreCheck|元のブックで移行による変更を戻します。復元が完了したら、退避したコードを戻し、旧版を再デプロイしてから再読込してください。フォーム接続とトリガーは手動で確認してください。|—|元のブックで移行による変更を戻します。復元が完了したら、退避したコードを戻し、旧版を再デプロイしてから再読込してください。フォーム接続とトリガーは手動で確認してください。|Revert the migration changes in the original spreadsheet. After restoration finishes, restore the saved code and redeploy the old version before reloading. Check form connections and triggers manually.|—|未|未|未監査|
+|setting.migration.restored|Code.gs 9dc17d5dd3b6d0a7|setting.migration.restored|ブックを復元しました。旧版コードを戻して再デプロイし、再読込してください。フォーム接続とトリガーは手動で確認してください。|—|ブックを復元しました。旧版コードを戻して再デプロイし、再読込してください。フォーム接続とトリガーは手動で確認してください。|Spreadsheet restored. Restore the old code, redeploy and reload. Check form connections and triggers manually.|—|未|未|未監査|
+|setting.migration.files|Code.gs e58ae19c8dd9d588|setting.migration.files|退避先ID（ブック／設定）|—|退避先ID（ブック／設定）|Backup IDs (spreadsheet / settings)|—|未|未|未監査|
 |setting.contentLanguage|Code.gs cdcc56636f39d792|setting.contentLanguage|説明・配付言語|—|説明・配付言語|Language for sheet notes and distribution|—|未|未|未監査|
+|setting.currentLanguage|Code.gs d62a83b99cdc5077|setting.currentLanguage|現在の言語|—|現在の言語|Current language|—|未|未|未監査|
+|setting.changeLanguageTo|Code.gs 68f9fb7c8a327a4c|setting.changeLanguageTo|変更先|—|変更先|Change to|—|未|未|未監査|
 |setting.updateNotes|Code.gs febd9c7ac8c16259|setting.updateNotes|シートの説明を更新|—|シートの説明を更新|Update sheet notes|—|未|未|未監査|
 |setting.contentImpact|Code.gs fd6623e33ef13c5d|setting.contentImpact|このブックを使う全員に反映されます。見出しの標準説明を更新し、新規フォームと今後準備する返却の定型文に使います。独自メモ、既存フォーム、準備済みの返却文は変更しません。|—|このブックを使う全員に反映されます。見出しの標準説明を更新し、新規フォームと今後準備する返却の定型文に使います。独自メモ、既存フォーム、準備済みの返却文は変更しません。|This setting is shared by everyone using this spreadsheet. It updates standard header notes and sets the language for new forms and new feedback. Custom notes, existing forms and prepared feedback stay unchanged.|—|未|未|未監査|
 |setting.contentPackMissing|Code.gs 374e2cfcd74b600a|setting.contentPackMissing|{language} の言語パックがありません。新しい返却を準備する前に、パックを戻すか、利用できる言語への変更を確認してください。|language|{language} の言語パックがありません。新しい返却を準備する前に、パックを戻すか、利用できる言語への変更を確認してください。|The language pack for {language} is unavailable. Restore it or confirm a switch to an available language before preparing new feedback.|—|未|未|未監査|
@@ -976,7 +978,7 @@
 |setting.fixedColumns|Code.gs 46072e79d798ab42|setting.fixedColumns|システム専用列：{management} / {status}（自動作成・列名変更不可）　本文の保存列：{body}（固定）|body, management, status|システム専用列：{management} / {status}（自動作成・列名変更不可）　本文の保存列：{body}（固定）|Turret creates and manages {management} / {status}. The message column is {body}. These column names are fixed.|43462b8|承認|承認|採用|
 |sheet.formTemplate|Code.gs bea4e1128bbcea9d|sheet.formTemplate|turret ひな形|—|turret ひな形|Turret template|43462b8|承認|承認|採用|
 |sheet.formDescription|Code.gs 9ed98d823e77498b|sheet.formDescription|授業で学んだことを振り返ってください。|—|授業で学んだことを振り返ってください。|Reflect on what you learned in class.|—|未|未|未監査|
-|sheet.replyExample|Code.gs 373624eed0f74bb1|sheet.replyExample|評価：{score}|score|評価：{score}|Feedback: {score}|—|未|未|未監査|
+|sheet.replyExample|Code.gs 294d4da743eca356|sheet.replyExample|評価：{score}|score|評価：{score}|Grade: {score}|—|未|未|未監査|
 |sheet.dateHelp|Code.gs 182e5a9113f087c4|sheet.dateHelp|回答する日ではなく、振り返りの対象となる授業の日付を入力してください。|—|回答する日ではなく、振り返りの対象となる授業の日付を入力してください。|Enter the date of the class you are reflecting on, even if you are responding on a different day.|43462b8|承認|承認|採用|
 |sheet.importColumns|Code.gs fdb4e24feac14b0b|sheet.importColumns|読み込み先の列を確認し、異なる見出しは列の設定で指定し直してください。対象：{names}|names|読み込み先の列を確認し、異なる見出しは列の設定で指定し直してください。対象：{names}|Check the destination columns. Update the column settings for any headings that differ. Check {names}.|43462b8|承認|承認|採用|
 |setting.next|Code.gs bb18caeaf590c433|setting.next|次へ：{step}|step|次へ：{step}|Next: {step}|43462b8|承認|承認|採用|
@@ -2083,14 +2085,14 @@
 |setting.formNotice|Code.gs 09a346091fe67d55|setting.formNotice|各フォームの「設定 → 回答 → メールアドレスを収集する」が「確認済み」になっていることを確認してください。収集方式の自動判定はできません。|—|各フォームの「設定 → 回答 → メールアドレスを収集する」が「確認済み」になっていることを確認してください。収集方式の自動判定はできません。|Check Settings → Responses → Collect email addresses in each form. It must be set to Verified. Turret can’t detect this method.|43462b8|承認|承認|採用|
 |setting.staleConfig|Code.gs f91a8a5ae8abca88|setting.staleConfig|画面を開いた後に設定が変更されました。再読込して確認してください。|—|画面を開いた後に設定が変更されました。再読込して確認してください。|Settings changed. Refresh and check again.|43462b8|承認|承認|採用|
 |setting.staleRows|Code.gs f4eb33a893eae591|setting.staleRows|確認対象のデータが変更されました。再読込して件数と内容を確認してください。|—|確認対象のデータが変更されました。再読込して件数と内容を確認してください。|The selected data changed. Refresh and check the count and content.|43462b8|承認|承認|採用|
-|setting.classesUpdated|Code.gs 0b96bdb6df41d988|setting.classesUpdated|クラス一覧を更新しました。シートで同期対象に1を入力してください。|—|クラス一覧を更新しました。シートで同期対象に1を入力してください。|Classes updated. Enter 1 in the sync column for each class to include.|43462b8|承認|承認|採用|
+|setting.classesUpdated|Code.gs 65a0857e0856e1f0|setting.classesUpdated|Classes を更新しました。対象クラスごとに「Sync (1)」に 1 を入力してください。|—|Classes を更新しました。対象クラスごとに「Sync (1)」に 1 を入力してください。|Classes updated. Enter 1 under Sync (1) for each class to include.|—|未|未|未監査|
 |setting.classesSorted|Code.gs cfc4cbf95715256f|setting.classesSorted|クラス一覧を整列しました。|—|クラス一覧を整列しました。|Classes sorted.|43462b8|承認|承認|採用|
 |setting.studentsSorted|Code.gs c3a154ebd3af8935|setting.studentsSorted|Students を並べ替えました。転退学者は「Exclude (1)」に 1 を入力すると再取得後も除外します。|—|Students を並べ替えました。転退学者は「Exclude (1)」に 1 を入力すると再取得後も除外します。|Students sorted. Enter 1 under Exclude (1) to keep students excluded after a refresh.|—|未|未|未監査|
 |setting.prepared|Code.gs e4c6d86e54759266|setting.prepared|送信データの準備が終了しました。まだ投稿していません。送信シートとエラーを確認してください。|—|送信データの準備が終了しました。まだ投稿していません。送信シートとエラーを確認してください。|Preparation complete. Check the Feedback posts sheet and errors. No feedback was posted.|88bf523|承認|承認|採用|
 |setting.dataCleared|Code.gs 25abff191d91931c|setting.dataCleared|「{name}」のデータ行をクリアしました。|name|「{name}」のデータ行をクリアしました。|Cleared the data rows in “{name}”.|43462b8|承認|承認|採用|
 |setting.mappingUpdated|Code.gs 432e9821385d1fd4|setting.mappingUpdated|対応表を更新しました（{count}件）。既存の割り当てとメモは保持しています。|count|対応表を更新しました（{count}件）。既存の割り当てとメモは保持しています。|Mappings updated: {count}. Existing assignments and notes are kept.|43462b8|承認|承認|採用|
 |setting.emptyClasses|Code.gs c10f14abbb412b23|setting.emptyClasses|クラス一覧が空です。既存の生徒一覧は保持しています。|—|クラス一覧が空です。既存の生徒一覧は保持しています。|No classes. Existing students are kept.|43462b8|承認|承認|採用|
-|setting.noSync|Code.gs 709a3976978f37d3|setting.noSync|同期対象クラスがありません。クラス一覧の同期対象に1を入力してください。既存の生徒一覧は保持しています。|—|同期対象クラスがありません。クラス一覧の同期対象に1を入力してください。既存の生徒一覧は保持しています。|No classes selected. Enter 1 in the sync column. Existing students are kept.|43462b8|承認|承認|採用|
+|setting.noSync|Code.gs b81e9bf4f279db45|setting.noSync|同期対象クラスがありません。Classes の「Sync (1)」に 1 を入力してください。既存の生徒一覧は保持しています。|—|同期対象クラスがありません。Classes の「Sync (1)」に 1 を入力してください。既存の生徒一覧は保持しています。|No classes selected. In Classes, enter 1 under Sync (1) for each class to include. The existing roster is unchanged.|—|未|未|未監査|
 |setting.rosterUpdated|Code.gs 8347569c4991cad4|setting.rosterUpdated|生徒一覧を更新しました（対象{included}名、除外{excluded}名）。|excluded, included|生徒一覧を更新しました（対象{included}名、除外{excluded}名）。|Roster updated. Included: {included}. Excluded: {excluded}.|43462b8|承認|承認|採用|
 |setting.deliverySummary|Code.gs 3673bfec0b88a2c3|setting.deliverySummary|投稿済み {posted}、エラー {errors}、要確認 {review}、残り {remaining}。管理で記録を確認してください。|errors, posted, remaining, review|投稿済み {posted}、エラー {errors}、要確認 {review}、残り {remaining}。管理で記録を確認してください。|Posted: {posted}. Errors: {errors}. Review: {review}. Remaining: {remaining}. Check the records in Manage.|43462b8|承認|承認|採用|
 |setting.repairSummary|Code.gs 351efbd96d6ef3b3|setting.repairSummary|照合結果　修復 {fixed} 件、保留 {review} 件。投稿はしていません。|fixed, review|照合結果　修復 {fixed} 件、保留 {review} 件。投稿はしていません。|Records repaired: {fixed}. On hold: {review}. Nothing posted.|88bf523|承認|承認|採用|
@@ -2186,17 +2188,17 @@
 |common.recovery.ACCESS_ROSTER|Code.gs 2ccf9762d8d7c022|common.recovery.ACCESS_ROSTER|生徒全員の権限を確認できません。名簿と回答許可の範囲を照合してください。|—|生徒全員の権限を確認できません。名簿と回答許可の範囲を照合してください。|Some students may lack access. Compare the roster with the allowed audience.|5d3c034|承認|承認|採用|
 |common.recovery.ACTION_CONFIRM|Code.gs 3e0fcb0a66293ebc|common.recovery.ACTION_CONFIRM|操作が未確認です。対象と内容を確認して承認してください。|—|操作が未確認です。対象と内容を確認して承認してください。|Confirmation pending. Check the target and confirm the action.|5d3c034|承認|承認|採用|
 |common.recovery.ACTION_SELECT|Code.gs 7bd6c861092d7147|common.recovery.ACTION_SELECT|操作が無効です。状態を更新し、利用できる操作を選んでください。|—|操作が無効です。状態を更新し、利用できる操作を選んでください。|Action unavailable. Refresh and select an available action.|5d3c034|承認|承認|採用|
-|common.recovery.MIGRATION_ACTIVE|Code.gs 83ee369410b1c05f|common.recovery.MIGRATION_ACTIVE|ブックの移行が途中です。「管理」で移行状況を診断し、再開または復元してください。|—|ブックの移行が途中です。「管理」で移行状況を診断し、再開または復元してください。|Book migration is incomplete. In Administration, check the migration and resume or restore the book.|—|未|未|未監査|
+|common.recovery.MIGRATION_ACTIVE|Code.gs 767a0a69a0eb6b42|common.recovery.MIGRATION_ACTIVE|ブックの移行が途中です。「管理」で移行状況を診断し、再開または復元してください。|—|ブックの移行が途中です。「管理」で移行状況を診断し、再開または復元してください。|Spreadsheet migration is incomplete. In Manage, check the migration and resume or restore the spreadsheet.|—|未|未|未監査|
 |common.recovery.MIGRATION_RELOAD|Code.gs bf3ed42488d34a4e|common.recovery.MIGRATION_RELOAD|移行前の画面です。下書きを控えて再読込し、採点列を確認してください。|—|移行前の画面です。下書きを控えて再読込し、採点列を確認してください。|This page predates migration. Keep a copy of your draft, reload, and check the grade columns.|—|未|未|未監査|
-|common.recovery.MIGRATION_CHANGED|Code.gs 4b914afb752c0070|common.recovery.MIGRATION_CHANGED|ブック、設定、退避内容を照合できません。元のブックと退避先を確認してから、再度診断してください。|—|ブック、設定、退避内容を照合できません。元のブックと退避先を確認してから、再度診断してください。|The book, settings or backup could not be verified. Check the original and backup before running the migration check again.|—|未|未|未監査|
-|common.recovery.MIGRATION_STOP|Code.gs ffa5afe6afc28bfe|common.recovery.MIGRATION_STOP|自動実行と予約処理を停止してください。各管理者のApps Scriptでトリガーを確認し、残っているものを削除してから移行してください。|—|自動実行と予約処理を停止してください。各管理者のApps Scriptでトリガーを確認し、残っているものを削除してから移行してください。|Stop automation and scheduled tasks. Check each owner’s Apps Script triggers and remove any remaining triggers before migration.|—|未|未|未監査|
-|common.recovery.MIGRATION_PROTECTED|Code.gs e9397737919e97c3|common.recovery.MIGRATION_PROTECTED|保護されたシートまたは範囲があります。ブックの所有者と保護設定を確認してください。|—|保護されたシートまたは範囲があります。ブックの所有者と保護設定を確認してください。|A sheet or range is protected. Check the protection settings with the book owner.|—|未|未|未監査|
+|common.recovery.MIGRATION_CHANGED|Code.gs 5bb28ad6b287a561|common.recovery.MIGRATION_CHANGED|ブック、設定、退避内容を照合できません。元のブックと退避先を確認してから、再度診断してください。|—|ブック、設定、退避内容を照合できません。元のブックと退避先を確認してから、再度診断してください。|The spreadsheet, settings or backup could not be verified. Check the original and backup before running the migration check again.|—|未|未|未監査|
+|common.recovery.MIGRATION_STOP|Code.gs 8904f95834d8bccc|common.recovery.MIGRATION_STOP|自動実行と予約処理を停止してください。各管理者のApps Scriptでトリガーを確認し、残っているものを削除してから移行してください。|—|自動実行と予約処理を停止してください。各管理者のApps Scriptでトリガーを確認し、残っているものを削除してから移行してください。|Stop automation and scheduled tasks. Check the Apps Script triggers for every account that manages Turret and remove any that remain before migration.|—|未|未|未監査|
+|common.recovery.MIGRATION_PROTECTED|Code.gs 708d4f594803df82|common.recovery.MIGRATION_PROTECTED|保護されたシートまたは範囲があります。ブックの所有者と保護設定を確認してください。|—|保護されたシートまたは範囲があります。ブックの所有者と保護設定を確認してください。|A sheet or range is protected. Check the protection settings with the spreadsheet owner.|—|未|未|未監査|
 |common.recovery.MIGRATION_LAYOUT|Code.gs 5062ac8aebe0d8f0|common.recovery.MIGRATION_LAYOUT|シート名の重複、言語の混在、見出しの違いを確認してください。回答シートの接続は維持してください。|—|シート名の重複、言語の混在、見出しの違いを確認してください。回答シートの接続は維持してください。|Check for duplicate sheet names, mixed languages and unexpected headers. Keep response sheets connected.|—|未|未|未監査|
-|common.recovery.MIGRATION_SOURCE|Code.gs d992d2dd77450101|common.recovery.MIGRATION_SOURCE|回答の参照先、クラスの対応、宛先を確認してください。自動移行できるのはこのブック内の回答だけです。|—|回答の参照先、クラスの対応、宛先を確認してください。自動移行できるのはこのブック内の回答だけです。|Check the response links, class mapping and recipients. Automatic migration only supports responses in this book.|—|未|未|未監査|
-|common.recovery.MIGRATION_PENDING|Code.gs d5302a3a350ac3d2|common.recovery.MIGRATION_PENDING|旧版で更新途中の処理、予約、採点、投稿結果を確認してください。宛名や本文を照合できない投稿は保留し、再送しないでください。|—|旧版で更新途中の処理、予約、採点、投稿結果を確認してください。宛名や本文を照合できない投稿は保留し、再送しないでください。|Check unfinished updates, schedules, grading and unconfirmed posts in the old version. Keep posts on hold if the greeting or message cannot be verified. Do not resend.|—|未|未|未監査|
+|common.recovery.MIGRATION_SOURCE|Code.gs 1b681384284dddf9|common.recovery.MIGRATION_SOURCE|回答の参照先、クラスの対応、宛先を確認してください。自動移行できるのはこのブック内の回答だけです。|—|回答の参照先、クラスの対応、宛先を確認してください。自動移行できるのはこのブック内の回答だけです。|Check the response links, class mapping and recipients. Automatic migration only supports responses in this spreadsheet.|—|未|未|未監査|
+|common.recovery.MIGRATION_PENDING|Code.gs 4dc86ac69d274e98|common.recovery.MIGRATION_PENDING|旧版で更新途中の処理、予約、採点、投稿結果を確認してください。準備済みで未送信の返却は、旧版で送信または整理してください。宛名・本文・投稿結果を照合できない場合は保留し、再送しないでください。|—|旧版で更新途中の処理、予約、採点、投稿結果を確認してください。準備済みで未送信の返却は、旧版で送信または整理してください。宛名・本文・投稿結果を照合できない場合は保留し、再送しないでください。|Check unfinished updates, schedules, grading and unconfirmed posts in the old version. Send or clear prepared but unsent feedback in the old version. If you cannot verify the greeting, message or posting result, keep the post on hold. Do not resend it.|—|未|未|未監査|
 |common.recovery.MIGRATION_STATUS|Code.gs 3923da9736a7b987|common.recovery.MIGRATION_STATUS|判定できない状態があります。旧版で回答、評価、投稿の記録を確認してください。|—|判定できない状態があります。旧版で回答、評価、投稿の記録を確認してください。|A status is unknown. Check the response, grade and posting records in the old version.|—|未|未|未監査|
 |common.recovery.MIGRATION_FORMULA|Code.gs ac0381d7c336fc1b|common.recovery.MIGRATION_FORMULA|改名予定のシートを参照する数式や間接参照を確認してください。独自の数式は変更しません。|—|改名予定のシートを参照する数式や間接参照を確認してください。独自の数式は変更しません。|Check formulas that reference sheets to be renamed, including indirect references. Turret will leave custom formulas intact.|—|未|未|未監査|
-|common.recovery.MIGRATION_BACKUP|Code.gs 85dbd89850f49638|common.recovery.MIGRATION_BACKUP|退避結果を確認できません。マイドライブのブック複製と設定ファイルを確認してください。|—|退避結果を確認できません。マイドライブのブック複製と設定ファイルを確認してください。|Could not verify the backup. Check the book copy and settings file in My Drive.|—|未|未|未監査|
+|common.recovery.MIGRATION_BACKUP|Code.gs 61c2bd1b6fab07ee|common.recovery.MIGRATION_BACKUP|退避結果を確認できません。マイドライブのブック複製と設定ファイルを確認してください。|—|退避結果を確認できません。マイドライブのブック複製と設定ファイルを確認してください。|Could not verify the backup. Check the spreadsheet copy and settings file in My Drive.|—|未|未|未監査|
 |common.recovery.APP_BUSY|Code.gs 219eedea9b0b8ccf|common.recovery.APP_BUSY|別の処理が実行中です。終了を待ち、最新状態を確認してください。|—|別の処理が実行中です。終了を待ち、最新状態を確認してください。|Another operation is running. Wait, then check the latest status.|5d3c034|承認|承認|採用|
 |common.recovery.APP_FILES|Code.gs c58bd19b236de591|common.recovery.APP_FILES|画面の一部が見つかりません。Apps Script で Scoring.html と Setting.html を同じ版に更新してください。|—|画面の一部が見つかりません。Apps Script で Scoring.html と Setting.html を同じ版に更新してください。|Some parts of the page are missing. In Apps Script, update Scoring.html and Setting.html to the same release.|88bf523|承認|承認|採用|
 |common.recovery.AUTOMATION_READ|Code.gs dee3f6f60670b2e8|common.recovery.AUTOMATION_READ|自動実行の保存情報が読めません。自動実行の担当アカウントと既存のトリガーを確認してください。|—|自動実行の保存情報が読めません。自動実行の担当アカウントと既存のトリガーを確認してください。|Turret couldn’t read the automation settings. Check the account that manages automation and its existing triggers.|88bf523|承認|承認|採用|
@@ -2231,7 +2233,7 @@
 |common.recovery.CONNECT|Code.gs 426dd62b830ab6a0|common.recovery.CONNECT|運用スプレッドシートが未接続です。既存のスプレッドシートで「操作画面 → 管理画面を開く」を選んでください。まだない場合だけ新規作成してください。|—|運用スプレッドシートが未接続です。既存のスプレッドシートで「操作画面 → 管理画面を開く」を選んでください。まだない場合だけ新規作成してください。|No Turret spreadsheet is connected. In the existing spreadsheet, choose Turret → Open settings. Create a new spreadsheet only if you don’t have one.|88bf523|承認|承認|採用|
 |common.recovery.EMAIL_COLLECTION|Code.gs 51213b28a1b5666f|common.recovery.EMAIL_COLLECTION|メール収集が無効です。該当フォームで「確認済み」を手動で選び、設定を確認してください。|—|メール収集が無効です。該当フォームで「確認済み」を手動で選び、設定を確認してください。|Email collection is off. Manually select Verified in the relevant form and check the setting.|5d3c034|承認|承認|採用|
 |common.recovery.EXPORT_SIZE|Code.gs 970d061b3abbb7d0|common.recovery.EXPORT_SIZE|一括出力には大きすぎます。個別に出力するか設定を整理してください。|—|一括出力には大きすぎます。個別に出力するか設定を整理してください。|Export too large. Export sections separately or reduce the content.|5d3c034|承認|承認|採用|
-|common.recovery.FIELD_FIXED|Code.gs 3431d2cb7cb39e40|common.recovery.FIELD_FIXED|固定列名が変更されています。送信状態と返信本文の列には元の見出しを使ってください。|—|固定列名が変更されています。送信状態と返信本文の列には元の見出しを使ってください。|Fixed column names have changed. Keep the original headers for Posting status and Feedback message.|88bf523|承認|承認|採用|
+|common.recovery.FIELD_FIXED|Code.gs 1db7469a3f64a3ea|common.recovery.FIELD_FIXED|固定列名が変更されています。送信状態（Posting status）と返信本文（Feedback message）の列には元の見出しを使ってください。|—|固定列名が変更されています。送信状態（Posting status）と返信本文（Feedback message）の列には元の見出しを使ってください。|Fixed column names have changed. Keep the original headers for Posting status and Feedback message.|—|未|未|未監査|
 |common.recovery.FIELD_KEY|Code.gs 13f201a814ea0c37|common.recovery.FIELD_KEY|項目キーが無効です。英字か下線で始まる一意の英数字・下線にし、予約語を避けてください。|—|項目キーが無効です。英字か下線で始まる一意の英数字・下線にし、予約語を避けてください。|Invalid field key. Use a unique, nonreserved key starting with a letter or underscore, followed by letters, digits or underscores.|5d3c034|承認|承認|採用|
 |common.recovery.FIELD_REQUIRED|Code.gs 5900ef9aa12cc595|common.recovery.FIELD_REQUIRED|必要な列名、取り込み項目の型とフォーム側ヘッダを確認してください。|—|必要な列名、取り込み項目の型とフォーム側ヘッダを確認してください。|Check the required column names, field types and response headers.|5d3c034|承認|承認|採用|
 |common.recovery.FIELD_SCORE|Code.gs 5a323534eec2c1f9|common.recovery.FIELD_SCORE|採点済みを判定する列が未登録です。「列の設定」の「各列のメッセージへの取り込みルール」に追加してください。|—|採点済みを判定する列が未登録です。「列の設定」の「各列のメッセージへの取り込みルール」に追加してください。|The column that marks work as graded is missing. In Set up columns, add it under Fields to include in feedback.|88bf523|承認|承認|採用|
@@ -2253,7 +2255,7 @@
 |common.recovery.GRADE_DATES|Code.gs 0a1a89a0806091ef|common.recovery.GRADE_DATES|授業日の指定が不正です。日付列・期間・授業回数と各日付を照合してください。|—|授業日の指定が不正です。日付列・期間・授業回数と各日付を照合してください。|Invalid class dates. Check the date column, date range, number of sessions and each class date.|88bf523|承認|承認|採用|
 |common.recovery.GRADE_DUP|Code.gs 825ca359245d90a7|common.recovery.GRADE_DUP|重複回答の判断が不正です。採用する回答を選び直してください。|—|重複回答の判断が不正です。採用する回答を選び直してください。|Invalid duplicate decision. Reselect the response to use.|5d3c034|承認|承認|採用|
 |common.recovery.GRADE_PRESET|Code.gs ff7bc1e89043e8c0|common.recovery.GRADE_PRESET|プリセット名が不正です。1〜100文字で入力してください。|—|プリセット名が不正です。1〜100文字で入力してください。|Invalid preset name. Use 1–100 characters.|5d3c034|承認|承認|採用|
-|common.recovery.GRADE_RESTORE|Code.gs 7fb5abc41d103683|common.recovery.GRADE_RESTORE|成績出力の設定が不完全です。出力を止め、システム管理シートをバックアップと照合してください。復旧後、必要に応じて成績出力設定のJSONを読み込んでください。|—|成績出力の設定が不完全です。出力を止め、システム管理シートをバックアップと照合してください。復旧後、必要に応じて成績出力設定のJSONを読み込んでください。|Grade export settings are incomplete. Stop exporting and compare the System records sheet with your backup. Once the records are readable, import your grade export settings JSON if needed.|88bf523|承認|承認|採用|
+|common.recovery.GRADE_RESTORE|Code.gs 74bfd93a1b093e4a|common.recovery.GRADE_RESTORE|成績出力の設定が不完全です。出力を止め、システム管理シート（System records）をバックアップと照合してください。復旧後、必要に応じて成績出力設定のJSONを読み込んでください。|—|成績出力の設定が不完全です。出力を止め、システム管理シート（System records）をバックアップと照合してください。復旧後、必要に応じて成績出力設定のJSONを読み込んでください。|Grade export settings are incomplete. Stop exporting and compare the System records sheet with your backup. Once the records are readable, import your grade export settings JSON if needed.|—|未|未|未監査|
 |common.recovery.GRADE_ROSTER|Code.gs 88ec66e7a5a5aded|common.recovery.GRADE_ROSTER|補正するクラスが生徒一覧にありません。対象クラスを確認し、「生徒を取得・更新」を押してください。|—|補正するクラスが生徒一覧にありません。対象クラスを確認し、「生徒を取得・更新」を押してください。|This class isn’t in the roster. Select Get or refresh students before adjusting its grades.|88bf523|承認|承認|採用|
 |common.recovery.GRADE_SPACE|Code.gs c249e98feffb74a8|common.recovery.GRADE_SPACE|保存容量不足です。不要なプリセットをJSONに退避してから削除してください。|—|保存容量不足です。不要なプリセットをJSONに退避してから削除してください。|Storage full. Export unused presets to JSON before deleting them.|5d3c034|承認|承認|採用|
 |common.recovery.GRADE_SPLIT|Code.gs edc57ca22a6dd6b0|common.recovery.GRADE_SPLIT|成績設定が大きすぎます。期間別にプリセットを分けてください。|—|成績設定が大きすぎます。期間別にプリセットを分けてください。|Grade settings too large. Split presets by period.|5d3c034|承認|承認|採用|
@@ -2309,7 +2311,7 @@
 |common.recovery.QUESTION_MANUAL|Code.gs c509a70962d88f38|common.recovery.QUESTION_MANUAL|自動更新の対象外です。対象項目や画像を各フォームで編集してください。|—|自動更新の対象外です。対象項目や画像を各フォームで編集してください。|Automatic update unsupported. Edit the affected item or image in each form.|5d3c034|承認|承認|採用|
 |common.recovery.QUESTION_TYPE|Code.gs 0a3b2f9ecd927352|common.recovery.QUESTION_TYPE|質問の種類が変わりました。ひな形で別の質問として追加してください。|—|質問の種類が変わりました。ひな形で別の質問として追加してください。|Question type changed. Add it as a new question in the template.|5d3c034|承認|承認|採用|
 |common.recovery.QUIZ_MODE|Code.gs e3af41d178064214|common.recovery.QUIZ_MODE|テスト設定を自動更新できません。採点履歴を保護し、各フォームで設定を確認してください。|—|テスト設定を自動更新できません。採点履歴を保護し、各フォームで設定を確認してください。|Quiz settings can’t be updated automatically. Keep the grading history and check the settings in each form.|88bf523|承認|承認|採用|
-|common.recovery.RECORD_READ|Code.gs 656b351f0ed75c37|common.recovery.RECORD_READ|システム管理の記録を確認できません。既存タブは削除せず、見出し・ID・重複を照合してください。|—|システム管理の記録を確認できません。既存タブは削除せず、見出し・ID・重複を照合してください。|Turret couldn’t verify the System records sheet. Keep the existing tabs and check the headers, record IDs and any duplicates.|88bf523|承認|承認|採用|
+|common.recovery.RECORD_READ|Code.gs 24b33d6193d1d5d0|common.recovery.RECORD_READ|システム管理シート（System records）の記録を確認できません。既存タブは削除せず、見出し・ID・重複を照合してください。|—|システム管理シート（System records）の記録を確認できません。既存タブは削除せず、見出し・ID・重複を照合してください。|Turret couldn’t verify the System records sheet. Keep the existing tabs and check the headers, record IDs and any duplicates.|—|未|未|未監査|
 |common.recovery.RECORD_SIZE|Code.gs b30625eddd123739|common.recovery.RECORD_SIZE|記録が大きすぎます。説明文を短くするか、対象を減らしてください。|—|記録が大きすぎます。説明文を短くするか、対象を減らしてください。|The Turret record is too large. Shorten the descriptions or select fewer items.|88bf523|承認|承認|採用|
 |common.recovery.REPLY_BODY|Code.gs d712c7c60786665e|common.recovery.REPLY_BODY|メッセージの本文がありません。「設定 → メッセージ」で本文を入力してください。|—|メッセージの本文がありません。「設定 → メッセージ」で本文を入力してください。|No message template. Enter the message text under Settings → Message.|88bf523|承認|承認|採用|
 |common.recovery.RESPONDERS|Code.gs 0a945cc3f7dfe31c|common.recovery.RESPONDERS|回答者の指定が不正です。学校ドメインか個別メールを指定してください。|—|回答者の指定が不正です。学校ドメインか個別メールを指定してください。|Invalid audience. Enter a school domain or individual emails.|5d3c034|承認|承認|採用|
@@ -2401,7 +2403,7 @@
 |setting.runTicket|Code.gs 447bdd81bb5d1722|setting.runTicket|再開予約に失敗しました。|—|再開予約に失敗しました。|Turret couldn’t schedule the next attempt.|5d3c034|承認|承認|採用|
 |setting.runChanged|Code.gs ff32172499086d0b|setting.runChanged|未送信の回答・送信状態または本文が変わったため停止しました。残りの送信行を確認してください。|—|未送信の回答・送信状態または本文が変わったため停止しました。残りの送信行を確認してください。|Posting stopped because a pending response, posting status or message changed. Check the remaining rows in Feedback posts.|88bf523|承認|承認|採用|
 |setting.savedReload|Code.gs 8b0c2684d27d4ee7|setting.savedReload|自動実行を設定しました。画面を更新できません。「状態を更新」で稼働状況を確認してください。|—|自動実行を設定しました。画面を更新できません。「状態を更新」で稼働状況を確認してください。|Automation settings saved, but the screen couldn’t be refreshed. Select Refresh status to check whether automation is running.|88bf523|承認|承認|採用|
-|common.recovery.INIT_CHECK|Code.gs 84def7cd82188012|common.recovery.INIT_CHECK|シートの準備結果を確認できません。既存タブを残し、英語のタブ名と見出し、保存済み設定、説明・配付言語を確認してください。|—|シートの準備結果を確認できません。既存タブを残し、英語のタブ名と見出し、保存済み設定、説明・配付言語を確認してください。|Setup is unconfirmed. Keep the existing tabs and check their English names and headers, saved settings and content language.|—|未|未|未監査|
+|common.recovery.INIT_CHECK|Code.gs 6566463d25dae1d5|common.recovery.INIT_CHECK|シートの準備結果を確認できません。既存タブを残し、英語のタブ名と見出し、保存済み設定、説明・配付言語を確認してください。|—|シートの準備結果を確認できません。既存タブを残し、英語のタブ名と見出し、保存済み設定、説明・配付言語を確認してください。|Setup is unconfirmed. Keep the existing tabs and check their English names and headers, saved settings and the language for sheet notes and distribution.|—|未|未|未監査|
 |common.recovery.PREPARE_CHECK|Code.gs 1fe98ef738303554|common.recovery.PREPARE_CHECK|準備の結果を確認できません。送信前に元の回答と送信シートを照合してください。|—|準備の結果を確認できません。送信前に元の回答と送信シートを照合してください。|Preparation is unconfirmed. Compare the original responses with Feedback posts before posting.|5d3c034|承認|承認|採用|
 |common.recovery.RETURN_CHECK|Code.gs c8976c6cdd417618|common.recovery.RETURN_CHECK|送信の結果を確認できません。再送せず、Classroomの投稿・宛先・送信記録を照合してください。|—|送信の結果を確認できません。再送せず、Classroomの投稿・宛先・送信記録を照合してください。|Posting is unconfirmed. Do not resend. Check Classroom posts, recipients and posting records.|5d3c034|承認|承認|採用|
 |common.recovery.ROSTER_CHECK|Code.gs 6bc1c047b01fdd21|common.recovery.ROSTER_CHECK|名簿の更新結果を確認できません。送信前に対象クラスと名簿を照合してください。|—|名簿の更新結果を確認できません。送信前に対象クラスと名簿を照合してください。|Roster update unconfirmed. Check the selected classes and roster before posting.|5d3c034|承認|承認|採用|
@@ -3093,7 +3095,7 @@
 |b08b4f21053dbba5|Administration.gs:3893|最初に管理用シートを準備します|
 |b8c8173a0ba3c4a6|Administration.gs:3894|クラスの選択|
 |6a43c38612c0366f|Administration.gs:3894|クラスを選択中|
-|e8bae553aca41cbc|Administration.gs:3894|一覧を取得し、同期対象に1を入力します|
+|e5e979dbf8faa6c2|Administration.gs:3894|一覧を取得し、Classes の「Sync (1)」に 1 を入力します|
 |c0181288eaa79801|Administration.gs:3895|生徒の取得|
 |aa2b6354c5107d98|Administration.gs:3895|名の名簿を取得済み|
 |f2ac23f8ddfb61d4|Administration.gs:3895|対象クラスの生徒一覧を取得・確認してください|
@@ -3101,10 +3103,10 @@
 |0b6aed2beeeb2690|Administration.gs:3896|回答先を登録済みです。|
 |dbe409764a54dcb9|Administration.gs:3896|「フォームを準備」で回答先を自動接続します|
 |57f8b1220a713bf9|Administration.gs:3897|クラスとの対応|
-|8f5d72017ef792f7|Administration.gs:3897|生徒一覧を取得すると、対応表が必要か確認できます|
+|824fb75f96638838|Administration.gs:3897|生徒一覧を取得すると、対応表（Response mapping）が必要か確認できます|
 |2e55b31425d6db12|Administration.gs:3897|任意。同じ生徒が複数クラスにいなければ省略できます|
 |28203fddd083dc4c|Administration.gs:3897|件を割り当て済み|
-|23419af4c2277718|Administration.gs:3897|対応表で各フォームの送信先クラスを選んでください|
+|e532b37c919f3e47|Administration.gs:3897|対応表（Response mapping）で各フォームの送信先クラスを選んでください|
 |b56cb4626d7d5a90|Administration.gs:3898|列と取り込み項目|
 |0919f7ed6cfa8307|Administration.gs:3898|項目を登録済み|
 |1d2b7869e6dff6e8|Administration.gs:3898|フォームの列と、その用途を指定します|
@@ -3128,8 +3130,8 @@
 |b11372b00b5b4bdb|Administration.gs:3938|宛先や権限などの確認が必要です。|
 |36980f1fa009d43b|Administration.gs:3938|エラーシートの原因を解消し、宛先・本文と未投稿を確認してから対象の送信状態を「未」に戻します。|
 |39246d968c2569de|Administration.gs:3940|旧評価データの移行で準備できなかった行|
-|61a8e8d9e16ab171|Administration.gs:3941|生徒・対応表・本文を確認してください。|
-|316215acce62654a|Administration.gs:3941|設定診断で原因を確認し、修正後に対象の評価データの処理状態を空欄にして本文を再生成します。既存の送信行がある場合は先に照合してください。|
+|881b4b43e730c7b9|Administration.gs:3941|生徒・対応表（Response mapping）・本文を確認してください。|
+|1a0ea094426dc075|Administration.gs:3941|設定診断で原因を確認し、修正してください。既存の送信行がある場合は先に照合し、旧評価データ（Grade data）の該当行の処理状態（Processing status）を空欄にして本文を再生成します。|
 |ee671edcdf2a8aa6|Administration.gs:3944|元フォームへの書き戻しの記録|
 |f295891f808df539|Administration.gs:3945|過去の失敗ログです。すでに復旧済みの場合も残ります。|
 |fc4d3d41d741db8d|Administration.gs:3945|元フォームのシート名・状態列・アクセス権を確認し、「送信データを準備」を実行すると、照合できた送信行の状態を回答タブに反映します。|
@@ -3246,39 +3248,39 @@
 |1f99c33186f0fa44|Administration.gs:5216|再試行の予約に失敗しました。|
 |52c0f2437f652aca|Administration.gs:5256|ロック競合のため未実行です。|
 |e47d5b48038cc3cd|Administration.gs:5262|再試行の上限です。|
-|ae688e698ef2e8b1|Setting.html:4,656|自動送信の設定と管理|
-|109eedce84479c2c|Setting.html:656|管理メニュー|
-|bb710d142533955a|Setting.html:666|設定の手順|
-|bd59fed4c8b6f93c|Setting.html:656|採点画面|
-|97c6f76da6139ed4|Setting.html:656|運用スプレッドシート|
-|eb01ce50cc5e7f37|Setting.html:656|設定を保存・出力|
-|ef0fd13e9febbea3|Setting.html:656|状態を更新|
-|d877170afe2ed7b0|Setting.html:656,694|閉じる|
-|94ce03a76a42502a|Setting.html:656|設定|
-|e825b1e8bf4f9cb0|Setting.html:656|管理|
-|29ce302d5ded9bd8|Setting.html:656|成績出力|
-|7942e7d5f0ab8cf0|Setting.html:666|セットアップガイド|
-|45a44a97b0267f10|Setting.html:667|途中まででも保存できます。|
-|bc448723894df06f|Setting.html:667|毎日の操作は必要ありません。|
-|9698cce069ffba92|Setting.html:667|設定とシートの状態を読み込んでいます…|
-|99c5e181bf314fc4|Setting.html:670|保存済みの設定を確認しています|
-|abbbaccd430d2c1d|Setting.html:674|MIT License|
-|ab61888e2947d9a4|Setting.html:684|The above copyright notice and this permission notice shall be included in all|
-|707713f571bab8b6|Setting.html:687|THE SOFTWARE IS PROVIDED|
-|770367c2693d0d3d|Setting.html:692|OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE|
-|c495f0cbd7f91da3|Setting.html:696|対象と影響を確認しました|
-|3e5d3a2e05e82412|Setting.html:696|キャンセル|
-|2666097d471d80da|Setting.html:696|実行する|
-|ea51e254519fde46|Setting.html:712|件|
-|87231cffee496a9f|Setting.html:819|回答表示を修復|
-|d9c4c7a8c74d4f61|Setting.html:819|自動修復|
-|960729f2fc7d4221|Setting.html:819|記録修正|
-|1569009e26b00719|Setting.html:819|再送完了|
-|18868e560caa358f|Setting.html:1101|管理|
-|7dd9d69176577dbb|Setting.html:2457|Classroom|
-|3713e51325227102|Setting.html:2604|年|
-|277b2bbd65a358db|Setting.html:2604|月|
-|778bc4aca5b4b82a|Setting.html:3326|日付不明|
+|ae688e698ef2e8b1|Setting.html:4,660|自動送信の設定と管理|
+|109eedce84479c2c|Setting.html:660|管理メニュー|
+|bb710d142533955a|Setting.html:670|設定の手順|
+|bd59fed4c8b6f93c|Setting.html:660|採点画面|
+|97c6f76da6139ed4|Setting.html:660|運用スプレッドシート|
+|eb01ce50cc5e7f37|Setting.html:660|設定を保存・出力|
+|ef0fd13e9febbea3|Setting.html:660|状態を更新|
+|d877170afe2ed7b0|Setting.html:660,698|閉じる|
+|94ce03a76a42502a|Setting.html:660|設定|
+|e825b1e8bf4f9cb0|Setting.html:660|管理|
+|29ce302d5ded9bd8|Setting.html:660|成績出力|
+|7942e7d5f0ab8cf0|Setting.html:670|セットアップガイド|
+|45a44a97b0267f10|Setting.html:671|途中まででも保存できます。|
+|bc448723894df06f|Setting.html:671|毎日の操作は必要ありません。|
+|9698cce069ffba92|Setting.html:671|設定とシートの状態を読み込んでいます…|
+|99c5e181bf314fc4|Setting.html:674|保存済みの設定を確認しています|
+|abbbaccd430d2c1d|Setting.html:678|MIT License|
+|ab61888e2947d9a4|Setting.html:688|The above copyright notice and this permission notice shall be included in all|
+|707713f571bab8b6|Setting.html:691|THE SOFTWARE IS PROVIDED|
+|770367c2693d0d3d|Setting.html:696|OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE|
+|c495f0cbd7f91da3|Setting.html:700|対象と影響を確認しました|
+|3e5d3a2e05e82412|Setting.html:700|キャンセル|
+|2666097d471d80da|Setting.html:700|実行する|
+|ea51e254519fde46|Setting.html:716|件|
+|87231cffee496a9f|Setting.html:823|回答表示を修復|
+|d9c4c7a8c74d4f61|Setting.html:823|自動修復|
+|960729f2fc7d4221|Setting.html:823|記録修正|
+|1569009e26b00719|Setting.html:823|再送完了|
+|18868e560caa358f|Setting.html:1105|管理|
+|7dd9d69176577dbb|Setting.html:2469|Classroom|
+|3713e51325227102|Setting.html:2616|年|
+|277b2bbd65a358db|Setting.html:2616|月|
+|778bc4aca5b4b82a|Setting.html:3338|日付不明|
 |40f6b1492564f1df|Scoring.html:6|採点くん|
 |fb441611fc99c53f|Scoring.html:483|講評・改善点|
 |ec6fb211a4351d2f|Scoring.html:1968,3330|出力|
@@ -5144,12 +5146,10 @@
 |setting.formNotice|09a346091fe67d55|43462b8|承認|承認|採用|
 |setting.staleConfig|f91a8a5ae8abca88|43462b8|承認|承認|採用|
 |setting.staleRows|f4eb33a893eae591|43462b8|承認|承認|採用|
-|setting.classesUpdated|0b96bdb6df41d988|43462b8|承認|承認|採用|
 |setting.classesSorted|cfc4cbf95715256f|43462b8|承認|承認|採用|
 |setting.dataCleared|25abff191d91931c|43462b8|承認|承認|採用|
 |setting.mappingUpdated|432e9821385d1fd4|43462b8|承認|承認|採用|
 |setting.emptyClasses|c10f14abbb412b23|43462b8|承認|承認|採用|
-|setting.noSync|709a3976978f37d3|43462b8|承認|承認|採用|
 |setting.rosterUpdated|8347569c4991cad4|43462b8|承認|承認|採用|
 |setting.deliverySummary|3673bfec0b88a2c3|43462b8|承認|承認|採用|
 |setting.marked|d824749a5284efb7|43462b8|承認|承認|採用|
@@ -5378,7 +5378,6 @@
 |templates.copy.showBackupJSON|6111a19bda3280c4|88bf523|承認|承認|採用|
 |templates.copy.backUpAllCurrentEdits|38ffc73edff8c228|88bf523|承認|承認|採用|
 |templates.copy.aRowWithNoConditionsAlways|3ab4b7b8d056f358|88bf523|承認|承認|採用|
-|templates.copy.templateNameSlots15Outputs|b686569fb87a1deb|88bf523|承認|承認|採用|
 |templates.copy.13SheetColumns|ff039d3556f0ed70|88bf523|承認|承認|採用|
 |templates.copy.copyTheInstructionsCompleteTheBlanks|3158bdd55bd41e03|88bf523|承認|承認|採用|
 |templates.copy.instructionsForAI|134c0213caed557b|88bf523|承認|承認|採用|
@@ -5502,7 +5501,6 @@
 |common.recovery.CONFIG_READ|36e01abba6d25977|88bf523|承認|承認|採用|
 |common.recovery.CONFIG_SIZE|12018c339891befd|88bf523|承認|承認|採用|
 |common.recovery.CONNECT|426dd62b830ab6a0|88bf523|承認|承認|採用|
-|common.recovery.FIELD_FIXED|3431d2cb7cb39e40|88bf523|承認|承認|採用|
 |common.recovery.FIELD_SCORE|5a323534eec2c1f9|88bf523|承認|承認|採用|
 |common.recovery.FORM_EXTERNAL|6e1f4bce504e6e52|88bf523|承認|承認|採用|
 |common.recovery.FORM_FIND|4f0c3326c962b86e|88bf523|承認|承認|採用|
@@ -5510,7 +5508,6 @@
 |common.recovery.GRADE_ADJUST|309d67c2d8c46fa7|88bf523|承認|承認|採用|
 |common.recovery.GRADE_CLASS|507cfa1f0e978641|88bf523|承認|承認|採用|
 |common.recovery.GRADE_DATES|0a1a89a0806091ef|88bf523|承認|承認|採用|
-|common.recovery.GRADE_RESTORE|7fb5abc41d103683|88bf523|承認|承認|採用|
 |common.recovery.GRADE_ROSTER|88ec66e7a5a5aded|88bf523|承認|承認|採用|
 |common.recovery.IMPORT_FILE|d87ae19b0b8b4576|88bf523|承認|承認|採用|
 |common.recovery.IMPORT_SIZE|79ab71b35baa3a97|88bf523|承認|承認|採用|
@@ -5532,7 +5529,6 @@
 |common.recovery.PREP_WAIT|ceff116de5988b1c|88bf523|承認|承認|採用|
 |common.recovery.QUESTION_LINK|d1cac6bff7b48e09|88bf523|承認|承認|採用|
 |common.recovery.QUIZ_MODE|e3af41d178064214|88bf523|承認|承認|採用|
-|common.recovery.RECORD_READ|656b351f0ed75c37|88bf523|承認|承認|採用|
 |common.recovery.RECORD_SIZE|b30625eddd123739|88bf523|承認|承認|採用|
 |common.recovery.REPLY_BODY|d712c7c60786665e|88bf523|承認|承認|採用|
 |common.recovery.RETURN_HEADER|513ebf01f8ccfd32|88bf523|承認|承認|採用|

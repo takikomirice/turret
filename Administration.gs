@@ -3891,10 +3891,10 @@ function getAdminConsoleDataUnlocked_(shared={}) {
   const prepared = !conflict && !!managedSheet_(false) && ['classes', 'students', 'send'].every(function(key) { return sheets.some(function(sheet) { return sheet.key === key && sheet.exists; }); });
   const progress = [
     { id: 'prepare', title: 'シートの準備', state: prepared ? 'complete' : 'pending', detail: prepared ? '必要なシートを作成済み' : '最初に管理用シートを準備します' },
-    { id: 'classes', title: 'クラスの選択', state: selected.length ? 'complete' : 'pending', detail: selected.length ? selected.length + 'クラスを選択中' : '一覧を取得し、同期対象に1を入力します' },
+    { id: 'classes', title: 'クラスの選択', state: selected.length ? 'complete' : 'pending', detail: selected.length ? selected.length + 'クラスを選択中' : '一覧を取得し、Classes の「Sync (1)」に 1 を入力します' },
     { id: 'students', title: '生徒の取得', state: studentsReady ? 'complete' : (students.length ? 'attention' : 'pending'), detail: studentsReady ? students.length + '名の名簿を取得済み' : '対象クラスの生徒一覧を取得・確認してください' },
     { id: 'sources', title: '回答先', state: sourceReady ? 'complete' : 'pending', detail: sourceReady ? '回答先を登録済みです。' : '「フォームを準備」で回答先を自動接続します' },
-    { id: 'mapping', title: 'クラスとの対応', state: !studentsReady ? 'pending' : (mappingOptional || mappingReady ? 'complete' : 'attention'), detail: !studentsReady ? '生徒一覧を取得すると、対応表が必要か確認できます' : (mappingOptional ? '任意。同じ生徒が複数クラスにいなければ省略できます' : (mappingReady ? mappings.length + '件を割り当て済み' : '対応表で各フォームの送信先クラスを選んでください')) },
+    { id: 'mapping', title: 'クラスとの対応', state: !studentsReady ? 'pending' : (mappingOptional || mappingReady ? 'complete' : 'attention'), detail: !studentsReady ? '生徒一覧を取得すると、対応表（Response mapping）が必要か確認できます' : (mappingOptional ? '任意。同じ生徒が複数クラスにいなければ省略できます' : (mappingReady ? mappings.length + '件を割り当て済み' : '対応表（Response mapping）で各フォームの送信先クラスを選んでください')) },
     { id: 'fields', title: '列と取り込み項目', state: fieldsReady ? 'complete' : 'pending', detail: fieldsReady ? config.fields.length + '項目を登録済み' : 'フォームの列と、その用途を指定します' },
     { id: 'template', title: '返信本文', state: templateReady ? 'complete' : (config.messageTemplate.trim() ? 'attention' : 'pending'), detail: templateReady ? '本文を登録済み。プレビューで内容を確認できます' : (templateWarnings[0] || '送る文面を作成します') },
     { id: 'automation', title: '自動実行', state: automation.enabled ? 'complete' : 'pending', detail: automation.enabled ? '管理トリガーを設定済み。自動実行画面で稼働状態を確認してください' : '希望の時間帯を選び、確認して開始します' }
@@ -3938,7 +3938,7 @@ function buildAdminHealth_(values, recoveryRequired) {
   add('SEND_ERROR', '送信できなかった行', countStatus('error'), '宛先や権限などの確認が必要です。', 'エラーシートの原因を解消し、宛先・本文と未投稿を確認してから対象の送信状態を「未」に戻します。', 'send');
   const evaluation = values.evaluation || [], evalMap = deliveryHeaderMap_('evaluation',evaluation[0] || [],schema);
   add('PREPARE_ERROR', '旧評価データの移行で準備できなかった行', adminNonemptyRows_(evaluation).filter(function(row) { return ['failed','unknown'].includes(readStatus_(schema,row[evalMap['Processing status']],'evaluation')); }).length,
-    '生徒・対応表・本文を確認してください。', '設定診断で原因を確認し、修正後に対象の評価データの処理状態を空欄にして本文を再生成します。既存の送信行がある場合は先に照合してください。', 'evaluation');
+    '生徒・対応表（Response mapping）・本文を確認してください。', '設定診断で原因を確認し、修正してください。既存の送信行がある場合は先に照合し、旧評価データ（Grade data）の該当行の処理状態（Processing status）を空欄にして本文を再生成します。', 'evaluation');
   const errors = adminNonemptyRows_(values.errors || []);
   const liveCount=items.length;
   add('FORM_UPDATE_ERROR', '元フォームへの書き戻しの記録', errors.filter(function(row) { return row[5] === 'FORM_UPDATE_ERROR'; }).length,

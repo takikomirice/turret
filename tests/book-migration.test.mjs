@@ -316,6 +316,28 @@ test('移行後は旧画面の設定・採点の版を失効し管理メモを�
   assert.equal(e.answer.getRange(1,6).getNote(),note);
 });
 
+test('移行前の未送信分とトリガー、復元後に旧版コードを戻す順序を案内する',()=>{
+  const {c}=book('ja',true);
+  assert.match(c.text_('ja','common.recovery.MIGRATION_PENDING'),/準備済み.*未送信.*旧版/);
+  assert.match(c.text_('en','common.recovery.MIGRATION_PENDING'),/prepared.*feedback.*old version/i);
+  assert.match(c.text_('en','common.recovery.MIGRATION_STOP'),/every account/i);
+  assert.match(c.text_('ja','setting.migration.restoreCheck'),/復元が完了.*コード/);
+  assert.match(c.text_('en','setting.migration.restoreCheck'),/After restoration finishes.*code/);
+});
+
+test('英語の移行と復旧は管理タブと説明・配付言語の実際の表示名を案内する',()=>{
+  const {c}=book('ja',false),text=id=>c.text_('en',id);
+  assert.ok(text('common.recovery.MIGRATION_ACTIVE').includes(text('common.manage')));
+  for(const key of ['setting.migration.changes','common.recovery.INIT_CHECK'])
+    assert.ok(text(key).toLowerCase().includes(text('setting.contentLanguage').toLowerCase()),key);
+  const labels=[...['title','restore','backup','confirm','current','restoreCheck','restored','files'].map(k=>'setting.migration.'+k),
+    ...['ACTIVE','CHANGED','PROTECTED','SOURCE','BACKUP'].map(k=>'common.recovery.MIGRATION_'+k)];
+  for(const key of labels){
+    assert.match(text(key),/spreadsheet/i,key);
+    assert.doesNotMatch(text(key),/\bbook\b|\bAdministration\b/i,key);
+  }
+});
+
 for(const lang of ['ja','en'])test(lang+' 管理の事前診断→確認取消→移行→復元で対象と退避先を表示する',async()=>{
   const e=book('ja',lang==='ja'),calls=[],client=vm.createContext({structuredClone,console,
     turretDisplay:{language:lang,text:(key,args)=>e.c.text_(lang,key,args)}});

@@ -37,7 +37,10 @@ for(const withJa of [true,false])test('準備時の表示言語を保存し、�
   assert.match(note('Students',8),withJa?/1.*除外/:/1.*exclude/i);
   assert.match(note('Response mapping',1),/Source sheet/);
   assert.match(note('Response mapping',4),withJa?/選/:/select/i);
+  assert.match(note('Feedback posts',1),withJa?/直接.*保留/:/edit.*on hold/i);
   assert.match(note('Feedback posts',10),withJa?/手.*変更しない/:/do not edit/i);
+  assert.match(note('Feedback posts',10),/Error.*Not posted/);
+  assert.match(note('Feedback posts',10),/Posting unconfirmed/);
   assert.match(note('Errors',1),/Error message/);
   assert.match(note('System records',1),withJa?/編集しない/:/do not edit/i);
   assert.deepEqual(sheets.get('Grading templates').notes[0],legacyLanguageFixture(language).templateNotes);
@@ -89,6 +92,7 @@ test('既存のGrade dataと標準メモだけを更新し、独自メモ・回�
   assert.match(tab('classes').notes[0][2],/同期するクラス/);
   assert.equal(tab('templates').notes[0][4],'  独自  ');
   assert.match(grade.notes[0][0],/旧/);
+  assert.match(grade.notes[0][5],/Feedback posts.*Classroom/);
   assert.equal(grade.notes[0][6],'任意列');
   assert.equal(queue.notes[0][10],'任意列');
   assert.deepEqual(unchanged(),before);

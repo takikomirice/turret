@@ -54,4 +54,4 @@ Turret saves a working draft automatically. Under **Presets and settings**, choo
 
 JSON files can include class names and email addresses. Protect them like grade files and verify the classes and columns at the destination.
 
-Turret saves these settings in **System records**. When setting up sheets or saving, it renames the older **Form records** tab and keeps its history. If both tabs exist, Turret stops the automatic merge. If records are incomplete, JSON import can also stop. Back up the tabs and compare them with a known good copy first.
+Turret saves these settings in **System records**. Turret renames the old Japanese form management tab to **System records** and keeps its history only when you confirm and run the [spreadsheet migration](setup.md#update-turret) in **Manage**. Saving settings or setting up sheets leaves the tab name unchanged. If both tabs exist, migration stops. If records are incomplete, JSON import can also stop. Back up the tabs and compare them with a known good copy first.

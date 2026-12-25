@@ -241,6 +241,7 @@ test('準備後の共有言語は表示設定とは別に確認し、キャン�
  vm.runInContext("Object.assign(state.data,{spreadsheetId:'book',spreadsheetName:'運用A',contentLanguage:'ja'});refresh=async()=>{}",c);
  const html=c.renderMaintenance();
  assert.match(html,/説明・配付言語/);
+ assert.match(html,/現在の言語[^]*日本語[^]*変更先/);
  assert.match(html,/シートの説明を更新/);
  assert.match(html,/value="ja" selected/);
  await vm.runInContext("let summary;confirmAction=async(t,s)=>{summary=s;return false;};runAction('sheetNotes')",c);
@@ -258,8 +259,35 @@ test('英語本体だけなら選択肢を隠し、保存済み言語のパッ�
  const html=c.renderMaintenance();
  assert.doesNotMatch(html,/id="contentLanguage"|[ぁ-ん一-龯]/);
  assert.match(html,/pack/);
+ assert.match(html,/Current language[^]*?ja[^]*?Change to[^]*?English/);
  assert.match(html,/English/);
  assert.match(html,/Update sheet notes/);
+});
+
+test('英語のみの現在値とパック差替え時の変更先を区別し、ラベルは文字列として扱う',()=>{
+ const c=interactiveModel();
+ c.turretDisplay=client('en-US','Setting',null,{withJa:false}).context.turretDisplay;
+ const en=c.contentSettings('en');
+ assert.match(en,/Current language[^]*English/);
+ assert.doesNotMatch(en,/Change to|<select|unavailable/);
+ c.turretDisplay=client('en-US','Setting',null,{pack:{language:'fr',label:'<Français>',messages:{'setting.title':'Réglages'}}}).context.turretDisplay;
+ const html=c.contentSettings('ja');
+ assert.match(html,/Current language[^]*?ja[^]*?Change to[^]*?<select[^]*?English[^]*?&lt;Français&gt;/);
+ assert.doesNotMatch(html,/value="ja"|<Français>/);
+});
+
+test('管理では返却状況を先に、復旧や移行の中断時は診断を先に1回だけ表示する',()=>{
+ const c=interactiveModel();
+ c.turretDisplay=client('en-US').context.turretDisplay;
+ for(const phase of ['normal','recovery','applying','restoring']){
+  vm.runInContext("state.data.recoveryRequired="+(phase==='recovery')+";state.migration="+
+   (['applying','restoring'].includes(phase)?JSON.stringify({phase,changes:[]}):'null'),c);
+  const html=c.renderMaintenance();
+  assert.equal(html.match(/data-migration="preview"/g)?.length,1,phase);
+  assert.equal(html.indexOf('data-migration="preview"')<html.indexOf('setting.feedbackStatus'),phase!=='normal',phase);
+  if(phase==='applying')assert.match(html,/Resume migration/);
+  if(phase==='restoring')assert.match(html,/Restore the original spreadsheet/);
+ }
 });
 
 test('初期化はブックIDと版を確認し、RPCと成績プレビューには現在の表示言語を渡す',async()=>{
