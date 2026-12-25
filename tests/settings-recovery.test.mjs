@@ -6,7 +6,7 @@ import {setup} from './helpers/delivery-environment.mjs';
 import {adminEnvironment,sourceId,validConfig} from './helpers/admin-environment.mjs';
 
 const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
-const source={'Code.gs':read('Code.gs'),'Administration.gs':read('Administration.gs')};
+const source={'Code.gs':read('Code.gs'),'Administration.gs':read('Administration.gs'),'Ja.gs':read('Ja.gs')};
 const script=read('Setting.html')
   .match(/<script>([\s\S]*?)<\/script>/)[1].replace(/boot\(\);\s*$/,'');
 const raw='内部診断原文 PRIVATE_204 teacher@example.invalid';

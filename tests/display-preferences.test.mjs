@@ -13,14 +13,14 @@ test('本人だけが表示設定を読み書きでき、未設定・壊れた�
   const {c,userProps}=owner();
   assert.equal(typeof c.getDisplayPreferences,'function');
   assert.equal(c.getDisplayPreferences(),null);
-  for(const broken of ['{','null','[]','{"language":"fr","theme":"dark"}','{"language":"ja","theme":"custom"}']) {
+  for(const broken of ['{','null','[]','{"language":"fr!","theme":"dark"}','{"language":"ja","theme":"custom"}']) {
     userProps.set(key,broken);
     assert.equal(c.getDisplayPreferences(),null);
   }
   c.saveDisplayPreferences({...ja,other:'ignore'});
   assert.deepEqual(JSON.parse(userProps.get(key)),ja);
   assert.deepEqual(plain(c.getDisplayPreferences()),ja);
-  for(const value of [null,{}, {language:'en-US',theme:'light'}, {language:'ja',theme:'auto'}])
+  for(const value of [null,{}, {language:'en-US',theme:'light'}, {language:'fr',theme:'dark'}, {language:'ja',theme:'auto'}])
     assert.throws(()=>c.saveDisplayPreferences(value));
   for(const user of ['','someone@example.invalid']) {
     c.Session.getActiveUser=()=>({getEmail:()=>user});

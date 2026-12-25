@@ -10,9 +10,9 @@ const source=Object.fromEntries(files.map(file=>[file,read(file)]));
 const license=read('LICENSE').trim();
 const version=JSON.parse(read('package.json')).version;
 
-// LICENSE と package.json は期待値専用。配信は手動配置の5ファイルだけで完結する。
+// LICENSE と package.json は期待値専用。英語版には追加のファイルを渡さない。
 function serve(language){
- const {c}=adminEnvironment({source});
+ const {c}=adminEnvironment({source:language==='ja'?{...source,'Ja.gs':read('Ja.gs')}:source});
  c.HtmlService={createHtmlOutputFromFile(name){
    assert.equal(name,'Setting');
    return {html:source[name+'.html'],getContent(){return this.html;},setContent(html){this.html=html;return this;}};
@@ -21,8 +21,8 @@ function serve(language){
  c.PropertiesService=null;
  return c.createAppHtmlOutput_('Setting',{language,theme:'light'}).getContent();
 }
-test('5ファイルにMITの著作権表示、許諾条件、免責を全文保持する',()=>{
- assert.deepEqual(read('.claspignore').trim().split('\n').filter(s=>s.startsWith('!')).map(s=>s.slice(1)).sort(),[...files].sort());
+test('本体5ファイルにMITの全文を保持し、追加の配置対象は日本語パックのみ',()=>{
+ assert.deepEqual(read('.claspignore').trim().split('\n').filter(s=>s.startsWith('!')).map(s=>s.slice(1)).sort(),[...files,'Ja.gs'].sort());
  const comment=source['Code.gs'].match(/^\/\*([\s\S]*?)\*\//)?.[1];
  assert.ok(comment);
  assert.match(comment,/Copyright \(c\) 2026 takikomirice/);
@@ -36,6 +36,8 @@ for(const language of ['ja','en']){
   const initial=JSON.parse(html.match(/id="turret-initial">([\s\S]*?)<\/script>/)[1]);
   const messages=JSON.parse(html.match(/id="turret-messages">([\s\S]*?)<\/script>/)[1])[language];
   assert.equal(initial.version,version);
+  assert.deepEqual(initial.languages,language==='ja'?['en','ja']:['en']);
+  assert.equal(initial.languageLabels[language],language==='ja'?'日本語':'English');
   assert.equal(messages['setting.license'],'MIT License');
   assert.equal(messages['common.close'],language==='ja'?'閉じる':'Close');
   const nav=html.match(/<nav class="top-nav"[^>]*>([\s\S]*?)<\/nav>/)[1];

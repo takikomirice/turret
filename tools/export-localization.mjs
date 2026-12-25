@@ -3,7 +3,7 @@ import {readRows, checkRows} from './check-copy.mjs';
 
 const read = path => readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
 const code = read('Code.gs');
-const rows = readRows(code);
+const rows = readRows(code,read('Ja.gs'));
 checkRows(rows);
 const uses = new Map(rows.map(([id]) => [id, new Set()]));
 

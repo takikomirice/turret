@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 
 const code = readFileSync(new URL('../Code.gs', import.meta.url), 'utf8');
+const ja = readFileSync(new URL('../Ja.gs', import.meta.url), 'utf8');
 const sourceId = 'abcdefghijklmnopqrstuv';
 const sourceUrl = `https://docs.google.com/spreadsheets/d/${sourceId}/edit`;
 const plain = (value) => JSON.parse(JSON.stringify(value));
@@ -71,6 +72,7 @@ function harness(inputRows, cachedOverrides = {}, { cache = true } = {}) {
     }
   });
   vm.runInContext(code, context, { filename: 'Code.gs' });
+  vm.runInContext(ja, context, { filename: 'Ja.gs' });
   const cached = {
     ...plain(context.buildDefaultConfig_()),
     reminderTo: ['previous@example.com'],

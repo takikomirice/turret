@@ -20,7 +20,7 @@ test('AI向け資料は辞書の全ID・原文・単複・変数を保持し、�
   const code=read('Code.gs');
   const data=read('docs/localization/messages.jsonl').trimEnd().split('\n').map(line=>JSON.parse(line));
   assert.equal(new Set(data.map(r=>r.id)).size,data.length);
-  assert.deepEqual(data.map(({id,ja,en})=>[id,ja,en]),readRows(code));
+  assert.deepEqual(data.map(({id,ja,en})=>[id,ja,en]),readRows(code,read('Ja.gs')));
   const source=Object.fromEntries(['Setting.html','Scoring.html','Code.gs','Administration.gs'].map(f=>[f,read(f).split('\n')]));
   const start=source['Code.gs'].findIndex(l=>l.startsWith('const MESSAGE_ROWS_ = '));
   const end=source['Code.gs'].indexOf('];',start);
@@ -35,4 +35,17 @@ test('AI向け資料は辞書の全ID・原文・単複・変数を保持し、�
     }
   }
   assert.ok(data.find(r=>r.id==='sheet.greeting').references.some(s=>s.startsWith('Code.gs:')));
+});
+
+test('対訳はIDで照合し、パックの並べ替えを許しつつ重複・欠落・未知IDを検出する',()=>{
+  const code=read('Code.gs'),ja=read('Ja.gs');
+  const entry=ja.match(/^ *"common\.grading": *"採点",$/m)?.[0];
+  assert.ok(entry);
+  const other=ja.match(/^ *"common\.refresh": *"[^"]+",$/m)[0];
+  const rows=readRows(code,ja);
+  assert.deepEqual(readRows(code,ja.replace(entry,'@@@').replace(other,entry).replace('@@@',other)),rows);
+  assert.throws(()=>readRows(code,ja.replace(entry,entry+'\n'+entry)),/重複/);
+  assert.throws(()=>readRows(code,ja.replace(entry,'')),/日本語欠落.*common\.grading/);
+  assert.throws(()=>readRows(code,ja.replace(entry,entry+'\n'+entry.replace('grading','unknown'))),/英語欠落.*common\.unknown/);
+  assert.throws(()=>readRows(code,''),/Ja\.gs/);
 });

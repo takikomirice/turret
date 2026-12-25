@@ -1,11 +1,11 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {checkRoutes,inspectCopy,readRows} from '../tools/check-copy.mjs';
+import {checkRoutes,inspectCopy} from '../tools/check-copy.mjs';
 const read=f=>readFileSync(f,'utf8');
-const source=Object.fromEntries(['Code.gs','Administration.gs','Setting.html','Scoring.html'].map(f=>[f,read(f)]));
+const source=Object.fromEntries(['Code.gs','Administration.gs','Setting.html','Scoring.html','Ja.gs'].map(f=>[f,read(f)]));
 const report=read('docs/reports/i18n-copy.md');
-const inspect=code=>inspectCopy({...source,'Code.gs':code},report,readRows(code),true);
+const inspect=code=>inspectCopy({...source,'Code.gs':code},report,undefined,true);
 test('行ずれだけを許容し、利用箇所、用途、個数、原文と削除済み記録の違いを拒否する',()=>{
  const s=source['Code.gs'],match=s.match(/^const .+?= '生徒一覧';/m)?.[0];
  assert.ok(match);
