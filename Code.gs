@@ -528,9 +528,13 @@ function scoringRefreshNames(target) {
 }
 
 function scoringGetConfig() { assertWebOperator_(); return scoringLegacyApiGetConfig_(); }
-function scoringSetConfig(config) {
+// 採点設定だけを保存する場合も、バックアップを作る前に運用先を確認する。
+function withScoringConfigLock_(operation) {
   assertWebOperator_();
-  return withAppLock_(function() {
+  return withAppLock_(()=>{operationSchema_();return operation();});
+}
+function scoringSetConfig(config) {
+  return withScoringConfigLock_(function() {
     scoringValidateConfigInput_(config);
     const copy=Object.assign({},config,{sheetName:''});
     return scoringLegacyApiSetConfig_(copy);
@@ -810,7 +814,7 @@ function scoringExportConfig() { assertWebOperator_(); return scoringLegacyApiEx
 function scoringExportTemplatePack() { assertWebOperator_(); return withAppLock_(scoringBuildTemplatePack_); }
 // 管理画面の一括出力は既にロック済みなので、内部の共通生成処理を使う。
 function scoringBuildTemplatePack_() { return {meta:{type:'turret-grading-template-pack',version:2},templates:scoringReadTemplateTable_().templates}; }
-function scoringSetSlotLabels(labels) { assertWebOperator_(); return withAppLock_(function(){return scoringLegacyApiSetSlotLabels_(labels);}); }
+function scoringSetSlotLabels(labels) { return withScoringConfigLock_(()=>scoringLegacyApiSetSlotLabels_(labels)); }
 function scoringEnsureRuleSheets() { assertWebOperator_(); return withAppLock_(function(){scoringEnsureTemplateTable_();return {ok:true};}); }
 // 設定取込時は衝突したファイル内の順番だけを伝え、教員の入力や例外原文を画面に渡さない。
 function checkTemplateNamesForImport_(incoming,existing=[]) {
@@ -832,15 +836,14 @@ function scoringImportTemplatePack(payload) {
   });
 }
 function scoringImportConfig(payload) {
-  assertWebOperator_();
-  return withAppLock_(function(){
+  return withScoringConfigLock_(function(){
     const copy=JSON.parse(JSON.stringify(payload));
     (copy.config || copy).sheetName='';
     scoringValidateConfigInput_(copy.config || copy);
     return scoringLegacyApiImportConfig_(copy);
   });
 }
-function scoringRestoreLatestConfigBackup() { assertWebOperator_(); return withAppLock_(scoringLegacyApiRestoreLatestConfigBackup_); }
+function scoringRestoreLatestConfigBackup() { return withScoringConfigLock_(scoringLegacyApiRestoreLatestConfigBackup_); }
 
 // ルールは13列の表、入力制限は運用ブックとテンプレート名ごとの内部設定に保存する。
 function scoringTemplateHeaders_(schema=sheetSchema_('en')) {
@@ -2804,10 +2807,14 @@ function loadConfig_(operation) {
   const json = props.getProperty('APP_CONFIG');
   if (json) {
     try { return normalizeSavedConfig_(parseStoredConfig_(json), overrides); }
-    catch (error) { props.setProperty('APP_CONFIG_PARSE_ERROR', '1'); }
+    catch (error) { /* 旧設定かバックアップの読取を試す。 */ }
+  }
+  if (json || internal) {
+    // 通常操作では旧ブックの解析エラーを記録する前にも移行状態を確認する。
+    if (operationBook_) operationSchema_(operation);
+    props.setProperty('APP_CONFIG_PARSE_ERROR', '1');
   }
   if (internal) {
-    props.setProperty('APP_CONFIG_PARSE_ERROR', '1');
     const backup = props.getProperty('APP_CONFIG_BACKUP');
     if (backup) return normalizeSavedConfig_(parseStoredConfig_(backup), {});
     throw recoveryError_('CONFIG_READ', '内部設定を読み取れません。設定JSONまたは内部バックアップから復旧してください。');
@@ -6861,6 +6868,7 @@ const MESSAGE_ROWS_ = [
   ["setting.migration.confirm","I verified the old code backup and stopped all triggers. Migrate this spreadsheet."],
   ["setting.migration.current","This spreadsheet does not need migration."],
   ["setting.migration.complete","Migration complete. Reload the page before editing. Automation remains off."],
+  ["setting.migration.unavailable","Migration is complete. Turret can’t restore this spreadsheet in its current state. You don’t need to migrate again."],
   ["setting.migration.restoreCheck","Revert the migration changes in the original spreadsheet. After restoration finishes, restore the saved code and redeploy the old version before reloading. Check form connections and triggers manually."],
   ["setting.migration.restored","Spreadsheet restored. Restore the old code, redeploy and reload. Check form connections and triggers manually."],
   ["setting.migration.files","Backup IDs (spreadsheet / settings)"],

@@ -106,20 +106,24 @@ Removing the pack hides the language switch and displays English. Your Japanese 
 
 Optional background on past versions is available in the [release notes (Japanese)](../releases/).
 
-### Book migration
+### Spreadsheet migration
 
-1. As the spreadsheet owner, open **Manage → Book migration → Check migration** for the original spreadsheet. If you see a settings recovery warning, use **Check migration** at the top first. The check makes no changes. Leave old settings tabs in place and avoid adding English tabs manually.
-2. Check the spreadsheet name, ID and affected tabs. Turret updates management tab names, fixed headers, known statuses, name lookup formulas and settings. It keeps the shared language, response tab names and past messages. Migration sends no messages.
-3. When **Back up and migrate** appears, verify the old code backup and confirm all triggers have stopped. Select the button, tick **I checked the targets and what will change**, then select **Back up and migrate** again. Turret saves two items in My Drive, a spreadsheet copy and a settings file. It verifies both before changing the original. Record **Backup IDs (book / settings)** and keep both files private.
+1. As the spreadsheet owner, open **Manage → Spreadsheet migration → Check migration** for the original spreadsheet. If you see a settings recovery warning, use **Check migration** at the top first. The check makes no changes. Leave old settings tabs in place and avoid adding English tabs manually.
+2. Check the spreadsheet name, ID and affected tabs. Turret updates management tab names, fixed headers, known statuses, name lookup formulas and settings. It keeps the language for sheet notes and distribution, response tab names and past messages. Migration sends no messages.
+3. When **Back up and migrate** appears, verify the old code backup and confirm all triggers have stopped. Select the button, tick **I checked the targets and what will change**, then select **Back up and migrate** again. Turret saves two items in My Drive, a spreadsheet copy and a settings file. It verifies both before changing the original. Record **Backup IDs (spreadsheet / settings)** and keep both files private.
 4. After completion, reload the spreadsheet and web app before editing. Avoid saving from old pages. Check response counts, rosters, formulas, form connections, grading columns, recipients, post IDs and statuses. Automation stays off.
 
 **If the check stops**, automatic migration supports responses in this spreadsheet only. Review external response sources, duplicate tabs, mixed languages, unexpected headers, protected ranges and custom formulas referencing renamed tabs with the owner. Keep protections and connections intact. Before migration starts, use the old version to investigate unfinished schedules, column changes, grading saves, unknown statuses or mismatched recipients. Keep [unconfirmed posts](returns.md#check-an-unconfirmed-post) on hold without resending.
 
+**If you see a tab name and row number**, compare that record with the original response. Check prepared but unsent feedback in the old version using the [update instructions](#update-turret). Migration stops if Turret cannot trace an old feedback row, grade, class mapping or post to its response, or if a registered response tab was deleted. This applies even to published posts. Review your backups with the owner and postpone migration until you can verify the original tab ID and response. Do not delete records, change IDs, recreate tabs by name or resend feedback.
+
 ### Resume or restore
 
 - If the connection drops, reopen the original spreadsheet’s management screen and select **Check migration**. Keep edits and posting paused. Verify the target and backup IDs. If **Resume migration** appears, review and confirm to finish the remaining changes.
-- To roll back during migration or immediately after completion, select **Restore the original book** when available. Confirm the target. If restoration stops, repeat the check and use the same restore button. After Turret restores the original spreadsheet and settings, put back the manually saved code and manifest, redeploy the old version and reload. Check form connections and triggers manually.
+- If the form connections and existing rows are unchanged, responses appended by forms remain in place when you resume or restore. Keep responses from forms that aren’t registered in Turret and responses with a blank email address.
+- To roll back during migration or immediately after completion, select **Restore the original spreadsheet** when available. Confirm the target. If restoration stops, repeat the check and use the same restore button. After Turret restores the original spreadsheet and settings, put back the manually saved code and manifest, redeploy the old version and reload. Check form connections and triggers manually.
 - If Turret cannot verify existing cells or backups, stop. Protect new responses and compare the original with both backups. The copy has a different ID. It cannot restore triggers or form connections. Keep using the original spreadsheet.
+- Editing the spreadsheet or restarting automation after migration can disable restoration. If the check says migration is complete, you don’t need to stop automation or migrate again.
 
 ## Recover settings
 

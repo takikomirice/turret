@@ -3227,7 +3227,10 @@ function rememberWebConsoleUrl_() {
   if (!isPublishedWebConsoleUrl_(url)) return;
   const props = PropertiesService.getScriptProperties();
   const entry = JSON.stringify({ scriptId: ScriptApp.getScriptId(), url: url });
-  if (props.getProperty('TURRET_WEB_ENTRY') !== entry) props.setProperty('TURRET_WEB_ENTRY', entry);
+  if (props.getProperty('TURRET_WEB_ENTRY') === entry) return;
+  try { migrationRevision_(); }
+  catch (error) { if (recoveryCode_(error)==='MIGRATION_ACTIVE') return; throw error; }
+  props.setProperty('TURRET_WEB_ENTRY', entry);
 }
 
 function isPublishedWebConsoleUrl_(url) {
@@ -3397,8 +3400,11 @@ function adminActionRevision_(action, config, snapshots) {
 
 // 旧ブックは、新規作成・初期化から独立した明示操作で移行する。
 // プロパティには短い進捗だけを置く。逆変換に必要な差分は本人のDriveに保存し、照合してから使う。
-function migrationCheck_(condition,code='MIGRATION_CHANGED') {
-  if(!condition)throw recoveryError_(code);
+function migrationCheck_(condition,code='MIGRATION_CHANGED',sheet,row) {
+  if(condition)return;
+  const error=recoveryError_(code);
+  if(sheet)error.migrationLocation={sheet,row};
+  throw error;
 }
 
 function migrationProperties_(){
@@ -3506,20 +3512,21 @@ function migrationPlan_(ss,book){
   const schema=byKey.system?{...ja,names:{...ja.names,system:byKey.system.meta.name}}:ja;
   const records=getManagedRecords_(ss,null,schema),forms=new Map(),posts=new Map(),postIds=new Set();
   assertNoPendingColumns_(records);
-  for(const r of records){
+  for(const [i,r] of records.entries()){
+    const check=(ok,code)=>migrationCheck_(ok,code,schema.names.system,i+2);
     assertManagedOwner_(r,id,book.script);
     if(r.kind==='form'){
-      migrationCheck_(['registered','published','draft','deleted'].includes(r.stage)&&!r.columnSetup&&!r.formUpdate&&!r.settingsUpdate&&
+      check(['registered','published','draft','deleted'].includes(r.stage)&&!r.columnSetup&&!r.formUpdate&&!r.settingsUpdate&&
         r.openState!=='waiting'&&r.closeState!=='scheduled'&&!r.openError&&!r.closeError,'MIGRATION_PENDING');
-      migrationCheck_(!forms.has(String(r.responseSheetId)),'TAB_ID');
-      forms.set(String(r.responseSheetId),r);
+      check(!forms.has(String(r.responseSheetId)),'TAB_ID');
+      forms.set(String(r.responseSheetId),{form:r,row:i+2});
     }else if(r.kind==='announcement'){
-      migrationCheck_(r.postId&&r.sourceKey&&['published','deleted'].includes(r.stage),'MIGRATION_PENDING');
+      check(r.postId&&r.sourceKey&&['published','deleted'].includes(r.stage),'MIGRATION_PENDING');
       const post=JSON.stringify([r.courseId,r.postId]);
-      migrationCheck_(!posts.has(r.sourceKey)&&!postIds.has(post),'MIGRATION_PENDING');
+      check(!posts.has(r.sourceKey)&&!postIds.has(post),'MIGRATION_PENDING');
       posts.set(r.sourceKey,r);
       postIds.add(post);
-    }else migrationCheck_(['greeting','column-plan','grade-part','grade-head'].includes(r.kind)||
+    }else check(['greeting','column-plan','grade-part','grade-head'].includes(r.kind)||
       r.kind==='template'&&r.stage==='created'||r.kind==='batch'&&r.stage==='prepared'||r.kind==='copy'&&r.stage==='ready','MIGRATION_PENDING');
   }
   function edit(tab,r,c,to,formula=false){
@@ -3529,14 +3536,14 @@ function migrationPlan_(ss,book){
   }
   function status(tab,r,c,kind){
     const code=readStatus_(ja,tab.grid.cells[r][c],kind);
-    migrationCheck_(code!=='unknown','MIGRATION_STATUS');
+    migrationCheck_(code!=='unknown','MIGRATION_STATUS',tab.meta.name,r+1);
     edit(tab,r,c,writeStatus_(en,code,kind));
     return code;
   }
   for(const tab of tabs){
-    const {meta,grid,item,sheet}=tab,form=forms.get(String(meta.id)),headers=grid.cells[0];
+    const {meta,grid,item,sheet}=tab,registration=forms.get(String(meta.id)),form=registration?.form,headers=grid.cells[0];
     if(form){
-      migrationCheck_(meta.formId&&meta.formId===form.formId&&meta.name===form.sheetName,'TAB_ID');
+      migrationCheck_(meta.formId&&meta.formId===form.formId&&meta.name===form.sheetName,'TAB_ID',schema.names.system,registration.row);
       forms.delete(String(meta.id));
     }
     if(item.to!==item.name||!form&&!sheetMatchesPrefixes_(meta.name,config.formSheetNamePrefix))continue;
@@ -3560,14 +3567,18 @@ function migrationPlan_(ss,book){
     item.answer={state,management,email,course:form?.courseId};
     for(let r=1;r<grid.cells.length;r++){
       const row=grid.cells[r];
-      if(management>=0)migrationCheck_(scoringParseManagement_(row[management]).save?.state!=='pending','MIGRATION_PENDING');
+      if(management>=0)migrationCheck_(scoringParseManagement_(row[management]).save?.state!=='pending','MIGRATION_PENDING',meta.name,r+1);
       const code=status(tab,r,state,'response');
       const key=makeResponseKey_(id,meta.name,r+1);
-      answers.set(key,{email:String(row[email]).trim().toLowerCase(),course:form?.courseId,code,
+      answers.set(key,{email:String(row[email]).trim().toLowerCase(),course:form?.courseId,code,sheet:meta.name,row:r+1,
         scoreKey:scoringResponseKey_({spreadsheetId:id,sheetId:meta.id},r+1)});
     }
   }
-  migrationCheck_(!forms.size,'TAB_ID');
+  // 削除済みの記録も元の回答を確認できること。行番号は残っている管理タブの行を示す。
+  for(const [i,r] of records.entries()){
+    if(r.kind==='form')migrationCheck_(!forms.has(String(r.responseSheetId)),'TAB_ID',schema.names.system,i+2);
+    if(r.kind==='announcement'||r.kind==='greeting')migrationCheck_(answers.has(r.sourceKey),'MIGRATION_SOURCE',schema.names.system,i+2);
+  }
   // 独自の参照式は手作業で照合する。自動で書き直すのは登録済みの名前補完式だけ。
   const renames=plan.tabs.filter(t=>t.to!==t.name);
   for(const tab of tabs)tab.grid.cells.forEach((row,r)=>row.forEach(({formula},c)=>{
@@ -3579,11 +3590,12 @@ function migrationPlan_(ss,book){
   if(mapping.length)byKey.mapping.item.mapping=adminDigest_(mapping.slice(1));
   if(mapping.length)mapping[0]=en.headers.mapping;
   const assigned=readMappingEntries_(true,ss,mapping,en);
-  for(const row of mapping.slice(1)){
+  for(let r=1;r<mapping.length;r++){
+    const row=mapping[r];
     if(row.every(v=>!v))continue;
     const target=tabs.find(t=>t.meta.name===row[2]&&t.item.answer);
     const course=target?.item.answer.course;
-    migrationCheck_(row[0]===id&&target&&row[4]&&(!course||course===row[4]),'MIGRATION_SOURCE');
+    migrationCheck_(row[0]===id&&target&&row[4]&&(!course||course===row[4]),'MIGRATION_SOURCE',byKey.mapping.meta.name,r+1);
   }
   for(const kind of ['send','evaluation']){
     const tab=byKey[kind];
@@ -3597,21 +3609,22 @@ function migrationPlan_(ss,book){
     for(let r=1;r<values.length;r++){
       const row=values[r];
       if(row.every(v=>!v))continue;
+      const check=(ok,code)=>migrationCheck_(ok,code,tab.meta.name,r+1);
       const key=makeResponseKey_(...row.slice(0,3)),answer=answers.get(key);
-      migrationCheck_(answer&&!seen.has(answer.scoreKey)&&answer.email&&answer.email===row[h['Email address']].trim().toLowerCase(),'MIGRATION_SOURCE');
+      check(answer&&!seen.has(answer.scoreKey)&&answer.email&&answer.email===row[h['Email address']].trim().toLowerCase(),'MIGRATION_SOURCE');
       seen.add(answer.scoreKey);
       if(kind==='evaluation'){status(tab,r,5,kind);continue;}
       const code=status(tab,r,9,kind),course=assigned.get(makeMappingLookupKey_(id,row[1]))?.courseId;
-      migrationCheck_(row[7]&&(!answer.course||answer.course===row[7])&&(!course||course===row[7]),'MIGRATION_SOURCE');
-      if(code==='posted')migrationCheck_(answer.code==='posted'&&(!posts.has(key)||posts.get(key).courseId===row[7]),'MIGRATION_PENDING');
-      else migrationCheck_(['empty','notPosted'].includes(code)&&prepared.has(r+1)&&!posts.has(key)&&answer.code==='waiting'&&
+      check(row[7]&&(!answer.course||answer.course===row[7])&&(!course||course===row[7]),'MIGRATION_SOURCE');
+      if(code==='posted')check(answer.code==='posted'&&(!posts.has(key)||posts.get(key).courseId===row[7]),'MIGRATION_PENDING');
+      else check(['empty','notPosted'].includes(code)&&prepared.has(r+1)&&!posts.has(key)&&answer.code==='waiting'&&
         !returnEvidence_(tab.grid.notes[r][9]),'MIGRATION_PENDING');
       answer.queued=true;
     }
   }
   for(const [key,answer] of answers){
-    migrationCheck_(answer.code!=='waiting'||answer.queued,'MIGRATION_PENDING');
-    if(posts.has(key))migrationCheck_(answer.code==='posted'&&(!answer.course||posts.get(key).courseId===answer.course),'MIGRATION_PENDING');
+    migrationCheck_(answer.code!=='waiting'||answer.queued,'MIGRATION_PENDING',answer.sheet,answer.row);
+    if(posts.has(key))migrationCheck_(answer.code==='posted'&&(!answer.course||posts.get(key).courseId===answer.course),'MIGRATION_PENDING',answer.sheet,answer.row);
   }
   return plan;
 }
@@ -3632,6 +3645,8 @@ function migrationVerify_(book,plan,side,propertySide=side){
   const expected=(before,after,current,mode)=>mode==='from'?before:mode==='to'?after:current===after?after:before;
   for(const key of new Set([...Object.keys(book.props),...Object.keys(plan.props),...Object.keys(plan.updates)])){
     const a=plan.props[key],b=plan.updates[key]??a,value=book.props[key];
+    // メニューから元のブックを初めて開くと、同じIDが接続先として保存される。
+    if(a===undefined&&value===book.id&&['TURRET_WEB_TARGET','TURRET_BOUND_TEMPLATE'].includes(key))continue;
     migrationCheck_(value===expected(a,b,value,propertySide));
   }
   plan.tabs.forEach((item,i)=>{
@@ -3641,7 +3656,9 @@ function migrationVerify_(book,plan,side,propertySide=side){
     const {cells,notes,formats}=grid;
     for(let r=item.rows;r<meta.rows;r++){
       const a=item.answer;
-      migrationCheck_(a&&meta.url&&cells[r][a.email]&&!cells[r][a.state]&&!cells[r][a.management]);
+      // 未登録のフォームやメール空欄の回答も、同じ接続先への末尾追加ならそのまま残す。
+      migrationCheck_(meta.url&&meta.formId&&(!a||cells[r][a.state]===''&&(a.management<0||cells[r][a.management]==='')),
+        'MIGRATION_CHANGED',meta.name,r+1);
     }
     const original=cells.slice(0,item.rows).map(row=>row.slice());
     for(const edit of item.edits){
@@ -3789,7 +3806,11 @@ function migrationRequest_(action,spreadsheetId,revision,confirmed){
       return result();
     }catch(error){
       const reason=recoveryCode_(error)||(error.sheetConflict?'MIGRATION_LAYOUT':'MIGRATION_CHANGED');
-      if(action==='preview')return {...result(),phase:'blocked',reason};
+      if(info.phase==='complete'&&state.phase==='complete'){
+        if(action==='preview')return {...result(),canRestore:false};
+        throw recoveryError_('PREVIEW_STALE');
+      }
+      if(action==='preview')return {...result(),phase:'blocked',reason,location:error.migrationLocation};
       throw recoveryError_(reason);
     }
   });
@@ -4740,6 +4761,7 @@ function assertManagedFormScheduleOwner_() {
 
 /** 呼び出し元はアプリ共通ロックを保持する。確定済みの ID だけ実行を許可する。 */
 function ensureManagedFormScheduleTrigger_() {
+  operationSchema_();
   const owner=assertManagedFormScheduleOwner_(),old=readManagedFormSchedule_();
   const triggers=ScriptApp.getProjectTriggers().filter(function(t){return t.getHandlerFunction()===FORM_SCHEDULE_HANDLER_&&t.getEventType()===ScriptApp.EventType.CLOCK;});
   if(old&&triggers.some(function(t){return String(t.getUniqueId())===old.id;}))return old;
@@ -5258,12 +5280,14 @@ function runManagedAutomation_(kind, event, resume=false) {
     const owner=PropertiesService.getUserProperties().getProperty(AUTOMATION_OWNER_KEY_);
     const id=record.active.find(t=>t.kind===kind)?.id;
     if(!record.enabled||!id||!owner||record.owner!==owner||day!==automationDay_())return;
-    const book=getAppSpreadsheet_().getId();
+    const ss=getAppSpreadsheet_(),book=ss.getId();
     if(record.spreadsheetId&&record.spreadsheetId!==book)return;
     if(resume){
       if(!ticket||ticket.uid!==uid||ticket.kind!==kind||ticket.id!==id||ticket.day!==day||
         ticket.book!==book||ticket.owner!==owner||ticket.revision!==record.revision)return;
     }else if(id!==uid||ticket?.day===day&&ticket.id===id&&(ticket.uid||ticket.retried))return;
+    // 旧ブックでは実行履歴も、ロック競合時の続行予約も作らない。
+    try{operationSchema_(ss);}catch(error){if(error.sheetConflict)return;throw error;}
     return {record,ticket:resume?ticket:{kind,day,book,id,owner,revision:record.revision,count:0}};
   }
   // スクリプトロックの取得に失敗したときは、所有者の別ロックで予約だけを直列化する。

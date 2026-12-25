@@ -866,6 +866,7 @@ function turretLanguagePack_() {
       "setting.migration.confirm": "旧版コードの退避を確認し、すべてのトリガーを停止しました。このブックを移行します。",
       "setting.migration.current": "このブックは移行不要です。",
       "setting.migration.complete": "移行が完了しました。編集前に再読込してください。自動実行は停止したままです。",
+      "setting.migration.unavailable": "このブックは移行済みです。現在の状態では復元できません。再移行は不要です。",
       "setting.migration.restoreCheck": "元のブックで移行による変更を戻します。復元が完了したら、退避したコードを戻し、旧版を再デプロイしてから再読込してください。フォーム接続とトリガーは手動で確認してください。",
       "setting.migration.restored": "ブックを復元しました。旧版コードを戻して再デプロイし、再読込してください。フォーム接続とトリガーは手動で確認してください。",
       "setting.migration.files": "退避先ID（ブック／設定）",

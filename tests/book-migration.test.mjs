@@ -23,6 +23,7 @@ function book(kind='ja',withJa=false){
     };
   }
   ss.getSheets().forEach(setFormats);
+  e.setFormats=setFormats;
   c.DriveApp={
     getRootFolder:()=>({}),
     getFileById(key){
@@ -240,6 +241,145 @@ for(const complete of [false,true])test('途中で届いた回答を保持し元
   assert.equal(e.copies,1);
 });
 
+function otherSurvey(e){
+  const sheet=e.ss.insertSheet('保護者アンケート');
+  sheet.rows=[['Timestamp','ご意見'],['2026-09-01','a']];
+  e.setFormats(sheet);
+  sheet.getProtections=()=>[];
+  sheet.getFormUrl=()=> 'https://docs.google.com/forms/d/form-other/edit';
+  const open=e.c.FormApp.openByUrl;
+  e.c.FormApp.openByUrl=url=>url===sheet.getFormUrl()?{getId:()=> 'form-other',getDestinationId:()=>e.ss.getId()}:open(url);
+  return sheet;
+}
+
+for(const other of [true,false])for(const when of ['中断から復元','再開後に復元','完了後に追記して復元']){
+  test((other?'未登録フォーム':'メール空欄')+'の新着を残す '+when,()=>{
+    const e=book(),sheet=other?otherSurvey(e):e.answer;
+    const row=other?['2026-12-25','b']:['','','','','2026-12-25','',''];
+    const original=structuredClone(sheet.rows);
+    if(when==='完了後に追記して復元')e.apply();
+    else pause(e);
+    sheet.appendRow(row);
+    if(when==='再開後に復元')assert.equal(e.apply().phase,'complete');
+    assert.equal(e.restore().phase,'restored');
+    assert.deepEqual(sheet.rows,[...original,row]);
+    assert.equal(e.copies,1);
+  });
+}
+
+for(const [label,edit] of [
+  ['接続の変更',(_e,s)=>{s.getFormUrl=()=>null;}],
+  ['既存回答の編集',(_e,s)=>{s.rows[1][1]='編集';}],
+  ['通常タブへの追記',e=>e.tab('classes').appendRow(['B','course-b',2])],
+  ['管理列の追記',e=>e.answer.appendRow(['','','','','','記録',''])],
+  ['送信状態の追記',e=>e.answer.appendRow(['','','','','','','済'])],
+  ['送信状態の数値の追記',e=>e.answer.appendRow(['','','','','','',0])]
+])test(label+'は新着回答として扱わない',()=>{
+  const e=book(),survey=otherSurvey(e);
+  pause(e);
+  edit(e,survey);
+  const before=snapshotBook(e);
+  assert.equal(e.preview().phase,'blocked');
+  assert.throws(()=>e.apply());
+  assert.throws(()=>e.restore());
+  assert.deepEqual(snapshotBook(e),before);
+});
+
+for(const [label,reason,key,row,change] of [
+  ['旧版の未送信','MIGRATION_PENDING','send',3,e=>{
+    e.answer.appendRow(['s3@example.invalid','生徒丙',5,'','2026-10-01','','送信待ち']);
+    e.queue.appendRow([e.ss.getId(),'回答 1',3,3,'s3@example.invalid','生徒丙','A','course-a','student-3','未',5,'評価：5']);
+  }],
+  ['投稿エラー','MIGRATION_PENDING','send',2,e=>{e.queue.rows[1][9]='エラー';}],
+  ['削除した回答タブの登録','TAB_ID','system',4,e=>{
+    const sheet=e.tab('system'),r={...JSON.parse(sheet.rows[1][2]),id:'form:past',formId:'form-past',sheetName:'回答 0',responseSheetId:9999};
+    sheet.appendRow([r.kind,r.id,JSON.stringify(r)]);
+  }],
+  ['投稿済みの過去行','MIGRATION_SOURCE','send',2,e=>{e.queue.rows[1][1]='回答 0';}],
+  ['過去の対応表','MIGRATION_SOURCE','mapping',2,e=>{e.tab('mapping').rows[1][2]='回答 0';}],
+  ['過去の宛名記録','MIGRATION_SOURCE','system',4,e=>{
+    const sourceKey=JSON.stringify([e.ss.getId(),'回答 0',2]);
+    e.tab('system').appendRow(e.c.managedRecordRow_({kind:'greeting',id:'greeting:'+sourceKey,sourceKey},e.ss.getId()));
+  }],
+  ['過去の投稿記録','MIGRATION_SOURCE','system',3,e=>{
+    const row=e.tab('system').rows[2];
+    row[2]=JSON.stringify({...JSON.parse(row[2]),sourceKey:JSON.stringify([e.ss.getId(),'回答 0',2])});
+  }]
+])test(label+'は移行せず該当タブと行番号だけを案内する',()=>{
+  const e=book();
+  change(e);
+  const before=snapshotBook(e),p=e.preview();
+  assert.equal(p.phase,'blocked');
+  assert.equal(p.reason,reason);
+  assert.deepEqual(p.location,{sheet:e.tab(key).name,row});
+  assert.doesNotMatch(JSON.stringify(p),/@example|生徒甲|生徒丙/);
+  assert.throws(()=>e.apply(p));
+  assert.deepEqual(snapshotBook(e),before);
+  assert.equal(e.copies,0);
+});
+
+for(const [label,change] of [
+  ['採点後',e=>{e.answer.rows[1][2]=3;}],
+  ['自動実行の再開後',e=>e.triggers.push({getHandlerFunction:()=> 'managedAutomationImport_'})],
+  ['別ブックへの接続後',e=>e.props.set('TURRET_WEB_TARGET','different')],
+  ['退避内容が不一致の時',e=>{e.archive+='!';}]
+])test(label+'は移行済みとして扱い復元は許可しない',()=>{
+  const e=book(),done=e.apply();
+  change(e);
+  const before=snapshotBook(e),p=e.preview();
+  assert.equal(p.phase,'complete');
+  assert.equal(p.canRestore,false);
+  assert.equal(p.reason,undefined);
+  assert.equal(p.archiveId,done.archiveId);
+  assert.throws(()=>e.restore(done));
+  assert.deepEqual(snapshotBook(e),before);
+});
+
+test('完了後にメニューから同一の接続先を保存しても復元できる',()=>{
+  const e=book(),{c}=e;
+  e.apply();
+  c.HtmlService={createHtmlOutput:()=>({setWidth(){return this;},setHeight(){return this;}})};
+  c.SpreadsheetApp.getUi=()=>({showModelessDialog(){},alert(){}});
+  c.connectWebConsole();
+  for(const key of ['TURRET_WEB_TARGET','TURRET_BOUND_TEMPLATE'])assert.equal(e.props.get(key),e.ss.getId());
+  assert.equal(e.restore().phase,'restored');
+});
+
+for(const [label,action] of [
+  ['予約タイマー修復',c=>c.repairFormScheduleTimer()],
+  ['採点設定の保存',c=>c.scoringSetConfig({})],
+  ['採点ラベルの保存',c=>c.scoringSetSlotLabels([])],
+  ['採点設定の取込',c=>c.scoringImportConfig(c.scoringGetConfig())],
+  ['採点設定の復元',c=>c.scoringRestoreLatestConfigBackup()]
+])test('未移行の旧ブックでは'+label+'を書込前に止める',()=>{
+  const config=book('en').c.scoringSetConfig({startRow:3,scoreCols:['D','','','','']});
+  for(const kind of ['ja','noLanguage']){
+    const e=book(kind),{c}=e;
+    e.props.set('TURRET_SCORING_CONFIG',JSON.stringify(config));
+    e.props.set('TURRET_SCORING_CONFIG_BACKUP',JSON.stringify({...config,startRow:4}));
+    const before=snapshotBook(e);
+    let attempts=0;
+    c.ScriptApp.newTrigger=()=>{attempts++;throw Error('作成');};
+    assert.throws(()=>action(c),err=>err.sheetConflict===true);
+    assert.equal(attempts,0);
+    assert.deepEqual(snapshotBook(e),before);
+  }
+});
+
+for(const busy of [false,true])test('未移行の旧ブックで既存の日次処理の履歴・続行予約も作らない 競合='+busy,()=>{
+  const e=book(),{c}=e;
+  c.Utilities.formatDate=()=> '2026-12-25';
+  e.userProps.set('APP_AUTOMATION_OWNER','owner');
+  e.props.set('APP_AUTOMATION_STATE',JSON.stringify({...c.readAutomationRecord_(),owner:'owner',enabled:true,active:[{kind:'delivery',id:'1'}]}));
+  if(busy)c.LockService.getScriptLock=()=>({tryLock:()=>false});
+  let attempts=0;
+  c.ScriptApp.newTrigger=()=>{attempts++;throw Error('作成');};
+  const before=snapshotBook(e);
+  c.managedAutomationDelivery_({triggerUid:'1'});
+  assert.equal(attempts,0);
+  assert.deepEqual(snapshotBook(e),before);
+});
+
 for(const direction of ['apply','restore'])test(direction+' の各書込直前に停止しても、読戻し後に残りだけ再開する',()=>{
   function run(stop){
     const e=book(),before=snapshotBook(e);
@@ -338,6 +478,13 @@ test('英語の移行と復旧は管理タブと説明・配付言語の実際�
   }
 });
 
+for(const lang of ['ja','en'])test(lang+' 導入手順に実際の操作名と元回答を確認できない場合の対応を記載する',()=>{
+  const {c}=book('ja',true);
+  const doc=readFileSync(lang==='ja'?'docs/setup.md':'docs/en/setup.md','utf8');
+  for(const key of ['title','files','restore'])assert.ok(doc.includes(c.text_(lang,'setting.migration.'+key)),key);
+  assert.match(doc,lang==='ja'?/タブ名と行番号.*元回答/:/tab name and row number.*original response/i);
+});
+
 for(const lang of ['ja','en'])test(lang+' 管理の事前診断→確認取消→移行→復元で対象と退避先を表示する',async()=>{
   const e=book('ja',lang==='ja'),calls=[],client=vm.createContext({structuredClone,console,
     turretDisplay:{language:lang,text:(key,args)=>e.c.text_(lang,key,args)}});
@@ -361,6 +508,19 @@ for(const lang of ['ja','en'])test(lang+' 管理の事前診断→確認取消�
   await client.migrationAction('restore');
   assert.match(client.migrationPanel(),lang==='ja'?/再読込/:/reload/i);
   assert.equal(e.tab('classes').name,'クラス一覧');
+  e.queue.rows[1][1]='回答 0';
+  await client.migrationAction('preview');
+  const blocked=client.migrationPanel();
+  assert.ok(blocked.includes(e.queue.name));
+  assert.ok(blocked.includes(e.c.text_(lang,'setting.rowSuffix',{row:2})));
+  assert.doesNotMatch(blocked,/data-migration="apply"/);
+  e.queue.rows[1][1]='回答 1';
+  e.apply();
+  e.triggers.push({});
+  await client.migrationAction('preview');
+  const done=client.migrationPanel();
+  assert.match(done,lang==='ja'?/移行済み/:/migration (is )?complete/i);
+  assert.doesNotMatch(done,/role="alert"|data-migration="(apply|restore)"|停止|automation remains off/i);
 });
 
 test('コピー元の管理記録がある別IDのブックでは自動実行を登録しない',()=>{
@@ -393,6 +553,27 @@ test('管理画面を開いても旧版の壊れた設定に解析フラグを�
   const before=snapshotBook(e);
   e.c.getAdminConsoleSnapshot({overview:true,watchPublications:true});
   assert.equal(e.preview().phase,'blocked');
+  assert.deepEqual(snapshotBook(e),before);
+});
+
+test('未移行なら旧設定の解析に失敗しても、通常操作で解析フラグを書き込まない',()=>{
+  for(const kind of ['ja','noLanguage']){
+    const e=book(kind);
+    e.props.set('APP_CONFIG','broken');
+    const before=snapshotBook(e);
+    assert.throws(()=>e.c.getSettingsDialogData(),err=>err.sheetConflict===true);
+    assert.deepEqual(snapshotBook(e),before);
+  }
+});
+
+test('中断中の管理画面の読込で公開URLを書き換えない',()=>{
+  const e=book(),{c}=e;
+  pause(e);
+  const before=snapshotBook(e);
+  c.ScriptApp.getService=()=>({getUrl:()=> 'https://script.google.com/macros/s/current/exec'});
+  const html={getContent:()=>'<script></script>',setContent(){return this;},setTitle(){return this;},addMetaTag(){return this;}};
+  c.HtmlService={createHtmlOutputFromFile:()=>html};
+  assert.equal(c.doGet(),html);
   assert.deepEqual(snapshotBook(e),before);
 });
 

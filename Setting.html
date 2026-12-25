@@ -1439,6 +1439,7 @@ function migrationText(key){
    confirm:ui("setting.migration.confirm","旧版コードの退避を確認し、すべてのトリガーを停止しました。このブックを移行します。"),
    current:ui("setting.migration.current","このブックは移行不要です。"),
    complete:ui("setting.migration.complete","移行が完了しました。編集前に再読込してください。自動実行は停止したままです。"),
+   unavailable:ui("setting.migration.unavailable","このブックは移行済みです。現在の状態では復元できません。再移行は不要です。"),
    restoreCheck:ui("setting.migration.restoreCheck","元のブックで移行による変更を戻します。復元が完了したら、退避したコードを戻し、旧版を再デプロイしてから再読込してください。フォーム接続とトリガーは手動で確認してください。"),
    restored:ui("setting.migration.restored","ブックを復元しました。旧版コードを戻して再デプロイし、再読込してください。フォーム接続とトリガーは手動で確認してください。"),
    files:ui("setting.migration.files","退避先ID（ブック／設定）"),
@@ -1451,15 +1452,18 @@ function migrationPanel(){
  if(p){
    body='<p><strong>'+esc(p.spreadsheetName)+'</strong> · '+esc(p.spreadsheetId)+'</p>';
    if(p.backupId)body+='<p>'+esc(t('files'))+'<br>'+esc(p.backupId)+' / '+esc(p.archiveId)+'</p>';
-   if(p.reason)body+='<p role="alert">'+esc(failureText({code:p.reason}))+'</p>';
-   if(['complete','restored','current'].includes(p.phase))body+='<p role="status">'+esc(t(p.phase))+'</p>';
+   if(p.reason){
+     const where=p.location?p.location.sheet+' / '+ui("setting.rowSuffix","{row}行",{row:p.location.row}):'';
+     body+='<p role="alert">'+esc(failureText({code:p.reason}))+(where?'<br>'+esc(where):'')+'</p>';
+   }
+   if(['complete','restored','current'].includes(p.phase))body+='<p role="status">'+esc(t(p.canRestore===false?'unavailable':p.phase))+'</p>';
    if(['applying','restoring'].includes(p.phase))body+='<p role="alert">'+esc(failureText({code:'MIGRATION_ACTIVE'}))+'</p>';
    if(['ready','applying'].includes(p.phase)){
      body+='<p>'+esc(t('check'))+'</p><p>'+esc(t('backup'))+'</p><p>'+esc(t('changes'))+'</p><ul>'+
        p.changes.map(x=>'<li>'+esc(x.from)+(x.from===x.to?'':' → '+esc(x.to))+'</li>').join('')+'</ul>';
      actions+=action(p.phase==='ready'?'apply':'resume',true);
    }
-   if(['applying','restoring','complete'].includes(p.phase))actions+=action('restore');
+   if(['applying','restoring','complete'].includes(p.phase)&&p.canRestore!==false)actions+=action('restore');
  }
  const title='<h3>'+esc(t('title'))+'</h3>';
  return '<section class="card">'+(p?title+body+'<div class="actions">'+actions+'</div>':
