@@ -5,10 +5,10 @@ import {schedulingEnvironment} from './helpers/scheduling-environment.mjs';
 
 const scheduled={scheduledTime:'2026-10-01T10:00:00+09:00'};
 
-test('scheduled material is a draft with a UTC deadline, while its form is already accepting',()=>{
+test('scheduled material is a draft with a UTC deadline, and waits for publication to accept responses',()=>{
  const e=schedulingEnvironment(),r=e.run('schedule',scheduled);
  assert.equal(r.stage,'scheduled');assert.equal(r.scheduledTime,'2026-10-01T01:00:00.000Z');
- assert.equal(e.form.accepting,true);assert.equal(e.form.published,true);
+ assert.equal(e.form.accepting,false);assert.equal(e.form.published,false);
  assert.deepEqual(e.calls.find(c=>c[0]==='create')[1],{title:'資料',description:'回答してください',state:'DRAFT',scheduledTime:'2026-10-01T01:00:00.000Z',materials:[{link:{url:e.form.getPublishedUrl()}}]});
  assert.throws(()=>e.run('schedule',scheduled),/投稿|予約|確認/);assert.equal(e.calls.filter(c=>c[0]==='create').length,1);
 });
@@ -31,13 +31,13 @@ test('a changed preview time or time that expired during confirmation cannot pub
  assert.equal(e.form.published,false);
 });
 
-test('schedule changes and cancellation reuse the draft; cancellation leaves responses open',()=>{
+test('schedule changes and cancellation reuse the draft; cancellation does not open intake',()=>{
  const e=schedulingEnvironment(),r=e.run('schedule',scheduled);
  e.run('reschedule',{scheduledTime:'2026-10-01T11:00:00+09:00'});
  assert.equal(e.posts.get(r.materialId).scheduledTime,'2026-10-01T02:00:00.000Z');
  const cancelled=e.run('cancel-schedule');assert.equal(cancelled.stage,'draft');assert.equal(e.posts.get(r.materialId).scheduledTime,undefined);
- assert.equal(e.form.accepting,true);assert.equal(e.calls.filter(c=>c[0]==='remove').length,0);
- const published=e.run('publish');assert.equal(published.materialId,r.materialId);assert.equal(published.stage,'published');
+ assert.equal(e.form.accepting,false);assert.equal(e.calls.filter(c=>c[0]==='remove').length,0);
+ const published=e.run('publish');assert.equal(published.materialId,r.materialId);assert.equal(published.stage,'published');assert.equal(e.form.accepting,true);
  assert.equal(e.calls.filter(c=>c[0]==='create').length,1);
 });
 
@@ -81,7 +81,7 @@ test('unknown public state and failed journal writes never trigger another creat
 });
 
 test('posting relocates and checks the journal when rows move during external requests',()=>{
- const e=schedulingEnvironment(),{c,sheets}=e,other=c.saveManagedRecord_({...e.read(),id:'other'}),sheet=sheets.get('システム管理');
+ const e=schedulingEnvironment(),{c,sheets}=e,other=c.saveManagedRecord_({...e.read(),id:'other'}),sheet=sheets.get('System records');
  const moveRows=()=>{[sheet.rows[1],sheet.rows[2]]=[sheet.rows[2],sheet.rows[1]];};
  const list=c.Drive.Permissions.list;
  const preview=e.preview('publish');
@@ -122,7 +122,7 @@ test('bulk execution rechecks permissions and preserves other successes after a 
  c.Drive.Permissions.list=id=>id==='f1'?{permissions:[{type:'anyone',role:'reader',view:'published'}]}:permissions(id);
  const create=e.service.create;e.service.create=(body,course)=>{const post=create(body,course);if(body.title==='資料 f2')throw Error('応答消失');return post;};
  const result=c.runManagedFormPostingBatch(targets.map((t,i)=>({...t,fingerprint:preview.results[i].preview.fingerprint})),true);
- assert.match(result.results[0].error,/回答/);assert.match(result.results[1].error,/応答消失/);assert.equal(result.results[2].record.stage,'published');
+ assert.match(result.results[0].error,/回答/);assert.equal(result.results[1].error,'[TURRET:POST_CHECK] '+c.text_('ja','common.recovery.POST_CHECK'));assert.equal(result.results[2].record.stage,'published');
  assert.equal(c.loadManagedRecord_('f1').stage,'registered');const waiting=c.loadManagedRecord_('f2');assert.equal(waiting.stage,'publish_review');
  assert.equal(c.reconcileManagedPost('f2',waiting.revision).stage,'published');assert.equal(e.calls.filter(call=>call[0]==='create').length,2);
 });

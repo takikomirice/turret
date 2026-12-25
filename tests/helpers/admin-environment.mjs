@@ -61,7 +61,7 @@ export class AdminSheet {
   insertColumnsAfter(start,count) { this.maxColumns+=count; return this; }
   insertColumnBefore(col) { this.rows.forEach(r=>r.splice(col-1,0,''));this.maxColumns++;return this; }
   deleteColumn(col) { this.rows.forEach(r=>r.splice(col-1,1));this.maxColumns--;return this; }
-  moveColumns(range,to) {const from=range.getColumn()-1,count=range.getNumColumns(),width=this.getLastColumn();for(const rows of [this.rows,this.notes])for(const row of rows){while(row.length<width)row.push('');const values=row.splice(from,count);row.splice(to-1-(from<to-1?count:0),0,...values);}return this;}
+  moveColumns(range,to) {const from=range.getColumn()-1,count=range.getNumColumns(),width=this.getLastColumn();for(const rows of [this.rows,this.notes,this.validations])for(const row of rows){if(!row)continue;while(row.length<width)row.push('');const values=row.splice(from,count);row.splice(to-1-(from<to-1?count:0),0,...values);}return this;}
   setFrozenRows() { return this; }
   setColumnWidths() { return this; }
   insertRowsAfter(start,count) { return this; }
@@ -71,28 +71,30 @@ export class AdminSheet {
   isSheetHidden() { return !!this.hidden; }
 }
 
-export function adminEnvironment({config = validConfig(), includeAdmin = true, actualAutomation = false, source} = {}) {
+export function adminEnvironment({config = validConfig(), includeAdmin = true, actualAutomation = false, source, withJa = true} = {}) {
   const props = new Map(), userProps = new Map(), sheets = new Map();
   if (config) props.set('APP_CONFIG', JSON.stringify(config));
   const propertyApi = map => ({ getProperty:key=>map.get(key)??null, setProperty:(key,value)=>{map.set(key,String(value));}, deleteProperty:key=>map.delete(key), getProperties:()=>Object.fromEntries(map) });
   let locked = false, activeSheet = null, uuid = 0;
   const triggers = [];
-  const ss = { getSheetByName:name=>sheets.get(name)||null, getSheets:()=>[...sheets.values()],
+  const ss = { getName:()=> 'Test workbook', getSheetByName:name=>sheets.get(name)||null, getSheets:()=>[...sheets.values()],
     insertSheet:name=>{const sheet=new AdminSheet(name);sheets.set(name,sheet);return sheet;},
     deleteSheet:sheet=>sheets.delete(sheet.name), setActiveSheet:sheet=>{activeSheet=sheet.name;}, getId:()=> 'test-admin-sheet', getSpreadsheetTimeZone:()=> 'Asia/Tokyo' };
   const insert=ss.insertSheet;ss.insertSheet=name=>{const s=insert(name);s.setName=next=>{sheets.delete(s.name);s.name=next;sheets.set(next,s);return s;};return s;};
   const c=vm.createContext({console,Logger:{log(){}},Date,PropertiesService:{getScriptProperties:()=>propertyApi(props),getUserProperties:()=>propertyApi(userProps)},
     SpreadsheetApp:{getActiveSpreadsheet:()=>ss,flush(){},getUi:()=>({alert(){throw Error('unexpected native alert');}}),newDataValidation:()=>{let values,allowInvalid=true;return {requireValueInList(v){values=[...v];return this;},setAllowInvalid(v){allowInvalid=v;return this;},build(){return {values,allowInvalid};}};}},
-    LockService:{getScriptLock:()=>({tryLock:()=>{if(locked)return false;locked=true;return true;},releaseLock:()=>{locked=false;}})},
-    Session:{getScriptTimeZone:()=> 'Asia/Tokyo'},
+    LockService:{getUserLock:()=>({tryLock:()=>true,releaseLock(){}}),getScriptLock:()=>({tryLock:()=>{if(locked)return false;locked=true;return true;},releaseLock:()=>{locked=false;}})},
+    Session:{getScriptTimeZone:()=> 'Asia/Tokyo',getActiveUserLocale:()=> 'ja-JP'},
     Utilities:{DigestAlgorithm:{SHA_256:'sha256'},Charset:{UTF_8:'utf8'},computeDigest:(algorithm,value)=>Array.from(createHash('sha256').update(value).digest()),getUuid:()=> 'test-uuid-'+(++uuid),sleep(){} },
     ScriptApp:{AuthMode:{FULL:'FULL'},requireScopes(){},EventType:{CLOCK:'CLOCK'},getProjectTriggers:()=>triggers,deleteTrigger:trigger=>{const index=triggers.indexOf(trigger);if(index>=0)triggers.splice(index,1);},newTrigger(){throw Error('unexpected real trigger creation boundary');}}
   });
-  vm.runInContext(source ? source['Code.gs'] : readFileSync('Code.gs','utf8'),c,{filename:'Code.gs'});
-  if(includeAdmin && (source || existsSync('Administration.gs'))) {
-    vm.runInContext(source ? source['Administration.gs'] : readFileSync('Administration.gs','utf8'),c,{filename:'Administration.gs'});
+  // 指定版の検証には作業ツリーのファイルを混ぜず、渡された順に読み込む。
+  const files=source?Object.keys(source):['Code.gs','Administration.gs','Ja.gs'].filter(existsSync);
+  for(const filename of files){
+    if(!filename.endsWith('.gs')||(!includeAdmin&&filename==='Administration.gs')||(!withJa&&filename==='Ja.gs'))continue;
+    vm.runInContext(source?source[filename]:readFileSync(filename,'utf8'),c,{filename});
   }
-  const schedule={importHour:5,deliveryHour:8,reminderHour:16,reminderEnabled:true};
+  const schedule={importHour:5,deliveryHour:8,reminderHour:16,reminderEnabled:true,reminderDetails:true};
   const realAutomation = {};
   if(!actualAutomation) {
   for (const key of ['getAutomationSchedule_', 'getAutomationSummary_', 'getAutomationStateUnlocked_', 'saveAutomationScheduleDraft_']) {

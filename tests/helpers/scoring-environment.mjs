@@ -15,3 +15,13 @@ export function scoringEnvironment(options={}) {
  const configure=patch=>e.props.set('APP_CONFIG',JSON.stringify({...validConfig(),...patch}));
  return {...e,books,source,answer,target,addBook,configure};
 }
+
+// 保存RPCと同じ対象を画面で読み、各入力に読込時の版を添える。
+export function gradedPayload(c,payload,init=c.scoringGetInitData({target:payload.target,reviewMode:'summary'})){
+ const loaded=new Map(init.rows.map(row=>[row.rowNumber,row]));
+ return {...payload,rows:payload.rows.map(row=>{
+   const original=loaded.get(row.rowNumber);
+   return {configRevision:init.configRevision,answerRevision:original?.answerRevision,gradeRevision:original?.gradeRevision,...row};
+ })};
+}
+export function saveLoaded(c,payload,init){return c.scoringSaveRows(gradedPayload(c,payload,init));}

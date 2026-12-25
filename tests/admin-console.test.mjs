@@ -2,29 +2,48 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { adminEnvironment, AdminSheet, plain, validConfig } from './helpers/admin-environment.mjs';
 
+test('日本語の名簿案内・ヘルプと復旧先を英語の実見出しで探せる',()=>{
+  const {c}=adminEnvironment(),ja=id=>c.text_('ja',id);
+  for(const id of ['setting.classesUpdated','setting.noSync'])assert.match(ja(id),/Classes.*Sync \(1\)/);
+  for(const id of ['GRADE_RESTORE','RECORD_READ'])assert.match(ja('common.recovery.'+id),/System records/);
+  assert.match(ja('common.recovery.FIELD_FIXED'),/Posting status.*Feedback message/);
+  assert.match(ja('templates.copy.templateNameSlots15Outputs'),/Template name.*Slot 1.*Output 1.*Show output 1.*Enabled/);
+});
+
+test('進捗と旧評価の修復案内が対象の固定タブと列を示す',()=>{
+  const {c}=adminEnvironment();
+  const progress=c.getAdminConsoleData().progress;
+  assert.match(progress.find(p=>p.id==='classes').detail,/Classes.*Sync \(1\)/);
+  assert.match(progress.find(p=>p.id==='mapping').detail,/Response mapping/);
+  const evaluation=[['Source spreadsheet ID','Source sheet','Source row','Email address','Name','Processing status'],
+    ['id','回答',2,'a@example.invalid','A','Preparation failed']];
+  const item=c.buildAdminHealth_({evaluation},false).items.find(x=>x.code==='PREPARE_ERROR');
+  assert.match(item.action,/Grade data.*Processing status/);
+});
+
 test('initial setup creates a send sheet before configuration and safely refreshes empty headers',()=>{
   const e=adminEnvironment({config:null});
   let data=e.c.getAdminConsoleData();
   const result=e.c.runAdminAction('initialize',false,data.revision);
-  assert.match(result.message,/送信シート/);
-  const send=e.sheets.get('送信シート');assert.ok(send);
+  assert.match(result.message,/Feedback posts/);
+  const send=e.sheets.get('Feedback posts');assert.ok(send);
   assert.deepEqual(send.rows[0],plain(e.c.getConfiguredSendHeaders_(e.c.getConfig_())));
-  assert.equal(e.sheets.has('評価データ'),false);
+  assert.equal(e.sheets.has('Grade data'),false);
   e.props.set('APP_CONFIG',JSON.stringify(validConfig()));
   e.c.initializeSheetsUnlocked_();
   assert.deepEqual(send.rows[0],plain(e.c.getConfiguredSendHeaders_(e.c.getConfig_())));
-  const row=send.rows[0].map((h,i)=>h==='送信状態'?'済':'保存値'+i);send.rows.push(row);
+  const row=send.rows[0].map((h,i)=>h==='Posting status'?'済':'保存値'+i);send.rows.push(row);
   e.c.initializeSheetsUnlocked_();assert.deepEqual(send.rows[1],row);
   const config=e.c.getConfig_();config.replyBodyHeader='別の本文';e.props.set('APP_CONFIG',JSON.stringify(config));
   const before=plain(send.rows);
-  assert.throws(()=>e.c.initializeSheetsUnlocked_(),/送信シート.*構成/);
-  assert.deepEqual(send.rows,before);assert.equal(e.sheets.has('評価データ'),false);
+  assert.throws(()=>e.c.initializeSheetsUnlocked_(),/Feedback posts/);
+  assert.deepEqual(send.rows,before);assert.equal(e.sheets.has('Grade data'),false);
 });
 
 test('setup completion requires the send sheet to exist',()=>{
   const e=adminEnvironment();e.c.initializeSheetsUnlocked_();
   assert.equal(e.c.getAdminConsoleData().progress.find(p=>p.id==='prepare').state,'complete');
-  e.sheets.delete('送信シート');
+  e.sheets.delete('Feedback posts');
   assert.equal(e.c.getAdminConsoleData().progress.find(p=>p.id==='prepare').state,'pending');
 });
 
@@ -39,8 +58,8 @@ test('new empty setup does not claim any completed business setup',()=>{
 });
 
 test('only allowlisted sheet navigation is accepted',()=>{
-  const e=adminEnvironment(); e.sheets.set('生徒一覧',new AdminSheet('生徒一覧',[['名前']]));
-  e.c.openAdminSheet('students'); assert.equal(e.activeSheet(),'生徒一覧');
+  const e=adminEnvironment(); e.sheets.set('Students',new AdminSheet('Students',[e.c.sheetSchema_('en').headers.students]));
+  e.c.openAdminSheet('students'); assert.equal(e.activeSheet(),'Students');
   assert.throws(()=>e.c.openAdminSheet('Config'),/対象|操作/);
   assert.throws(()=>e.c.openAdminSheet('__proto__'),/対象|操作/);
 });
@@ -61,9 +80,9 @@ test('setup distinguishes connected forms, interrupted preparation, and material
 });
 
 test('console provides exact tab URLs including gid zero without activating any sheet',()=>{
-  const e=adminEnvironment();const classes=new AdminSheet('クラス一覧',[['クラス名']]);classes.getSheetId=()=>0;
-  const students=new AdminSheet('生徒一覧',[['名前']]);students.getSheetId=()=>42;
-  e.sheets.set('クラス一覧',classes);e.sheets.set('生徒一覧',students);
+  const e=adminEnvironment();const classes=new AdminSheet('Classes',[e.c.sheetSchema_('en').headers.classes]);classes.getSheetId=()=>0;
+  const students=new AdminSheet('Students',[e.c.sheetSchema_('en').headers.students]);students.getSheetId=()=>42;
+  e.sheets.set('Classes',classes);e.sheets.set('Students',students);
   const data=e.c.getAdminConsoleData();
   assert.equal(data.sheets.find(s=>s.key==='classes').url,'https://docs.google.com/spreadsheets/d/test-admin-sheet/edit#gid=0');
   assert.equal(data.sheets.find(s=>s.key==='students').url,'https://docs.google.com/spreadsheets/d/test-admin-sheet/edit#gid=42');
@@ -81,17 +100,17 @@ test('send requires current explicit confirmation; unconfirmed and stale confirm
 });
 
 test('clear rejects a snapshot after a new row appears and preserves all data',()=>{
-  const e=adminEnvironment(),sheet=new AdminSheet('評価データ',[['元SS_ID'],['first']]); e.sheets.set('評価データ',sheet);
+  const e=adminEnvironment(),sheet=new AdminSheet('Grade data',[e.c.sheetSchema_('en').headers.evaluation,['first']]); e.sheets.set('Grade data',sheet);
   const data=e.c.getAdminConsoleData(); sheet.rows.push(['new']);
   assert.throws(()=>e.c.runAdminAction('clearEval',{confirmed:true,revision:data.actionRevisions.clearEval},data.revision),/変更|確認/);
   assert.equal(sheet.rows.length,3);
 });
 
 test('current confirmed clear keeps the header and does not use native alerts',()=>{
-  const e=adminEnvironment(),sheet=new AdminSheet('評価データ',[['元SS_ID'],['first']]); e.sheets.set('評価データ',sheet);
+  const e=adminEnvironment(),sheet=new AdminSheet('Grade data',[e.c.sheetSchema_('en').headers.evaluation,['first']]); e.sheets.set('Grade data',sheet);
   const data=e.c.getAdminConsoleData();
   e.c.runAdminAction('clearEval',{confirmed:true,revision:data.actionRevisions.clearEval},data.revision);
-  assert.equal(sheet.rows[0][0],'元SS_ID'); assert.equal(sheet.getLastRow(),1);
+  assert.equal(sheet.rows[0][0],'Source spreadsheet ID'); assert.equal(sheet.getLastRow(),1);
 });
 
 test('unknown action and changed settings cannot call application workers',()=>{
@@ -128,11 +147,11 @@ test('management refresh uses one lock and retains the automation result when th
   assert.equal(first.admin.value.recoveryRequired,true);
   assert.equal(first.automation.value.legacyCount,1);
   assert.equal(flushes,1);
-  const send=new AdminSheet('送信シート',[['送信状態']]);
+  const send=new AdminSheet('Feedback posts',[['送信状態']]);
   send.getRange=()=>{throw Error('送信シート読込失敗');};
-  e.sheets.set('送信シート',send);
+  e.sheets.set('Feedback posts',send);
   const second=e.c.getAdminConsoleSnapshot();
-  assert.deepEqual(plain(second.admin),{status:'rejected',reason:'送信シート読込失敗'});
+  assert.deepEqual(plain(second.admin),{status:'rejected',reason:'[TURRET:READ] '+e.c.text_('ja','setting.readFailed')});
   assert.equal(second.automation.value.legacyCount,1);
   assert.equal(flushes,2);
   assert.equal(e.isLocked(),false);
@@ -146,7 +165,7 @@ test('management refresh still returns the management display when the trigger l
   const result=e.c.getAdminConsoleSnapshot();
   assert.equal(result.admin.status,'fulfilled');
   assert.equal(result.admin.value.counts.pendingSend,0);
-  assert.deepEqual(plain(result.automation),{status:'rejected',reason:'トリガー読込失敗'});
+  assert.deepEqual(plain(result.automation),{status:'rejected',reason:'[TURRET:READ] '+e.c.text_('ja','setting.readFailed')});
   assert.equal(e.isLocked(),false);
 });
 
@@ -168,13 +187,23 @@ test('starting automation rejects a changed sending configuration before creatin
 
 test('readiness derives actual roster selection and becomes incomplete when classes change',()=>{
   const e=adminEnvironment();
-  e.sheets.set('設定シート',new AdminSheet('設定シート',[['KEY','VALUE','NOTE']]));
-  e.sheets.set('クラス一覧',new AdminSheet('クラス一覧',[['クラス名','コースID','同期対象(1)'],['授業','course-1',1]]));
-  e.sheets.set('生徒一覧',new AdminSheet('生徒一覧',[['No','メールアドレス','名前','クラス名','コースID','studentId'],[1,'student@example.invalid','生徒','授業','course-1','student-1']]));
+  e.sheets.set('Classes',new AdminSheet('Classes',[['Class name','Course ID','Sync (1)'],['授業','course-1',1]]));
+  e.sheets.set('Students',new AdminSheet('Students',[['No','Email address','Student number (optional)','Name','Class name','Course ID','studentId','Exclude (1)'],[1,'student@example.invalid','','生徒','授業','course-1','student-1','']]));
   e.props.set('TURRET_ROSTER_SELECTION',JSON.stringify(['course-1']));
   e.c.ensureSendSheet_(e.c.getConfig_());
   e.c.managedSheet_(true);
   assert.equal(e.c.getAdminConsoleData().ready,true);
-  e.sheets.get('クラス一覧').rows.push(['新しい授業','course-2',1]);
+  e.sheets.get('Classes').rows.push(['新しい授業','course-2',1]);
   assert.equal(e.c.getAdminConsoleData().ready,false);
+});
+
+test('個別復旧の画面更新後に完了だけを成功色で表示する',async()=>{
+ const html=(await import('node:fs')).readFileSync('Setting.html','utf8');
+ const body=html.slice(html.indexOf('async function recoveryAction('),html.indexOf('function renderSettings()'));
+ const styles=[];let refreshes=0;
+ for(const result of ['success','pending','error']){
+  const action=Function('state','$','task','rpc','refresh','status',body+';return recoveryAction;')({forms:{}},()=>({}),fn=>fn(),async()=>({status:result,message:'結果'}),async()=>refreshes++,(msg,style)=>styles.push(style==='success'));
+  await action('check');
+ }
+ assert.equal(refreshes,3);assert.deepEqual(styles,[true,false,false]);
 });

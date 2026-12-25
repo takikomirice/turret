@@ -1,8 +1,8 @@
 .claude/settings.local.json
 .vscode/settings.json
-node_modules/
+node_modules
 .local/
 .clasp.json
 .clasp.test.json
 .clasprc.json
-node_modules
+/debug.log

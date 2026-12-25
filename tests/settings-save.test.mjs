@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {harness,sheet,plain,completeConfig} from './backend-harness.mjs';
 test('new configuration is vanilla and explicit empty values stay empty',()=>{const {context:c}=harness();const d=plain(c.buildDefaultConfig_());for(const key of ['emailHeader','studentNameHeader','formStatusHeader','scoreSourceHeader','messageTemplate'])assert.equal(d[key],'');for(const key of ['fields','formSources','reminderTo','formSheetNamePrefix'])assert.deepEqual(d[key],[]);assert.deepEqual(plain(c.normalizeAppConfig_({fields:[]})).fields,[]);});
 test('legacy saved config gets missing historical defaults but preserves empty fields',()=>{const {context:c,properties:p}=harness();p.set('APP_CONFIG',JSON.stringify({messageTemplate:'legacy'}));assert.equal(c.getConfig_().emailHeader,'メールアドレス');assert.equal(c.getConfig_().fields.length,5);p.set('APP_CONFIG',JSON.stringify({fields:[],emailHeader:'',messageTemplate:''}));assert.equal(c.getConfig_().fields.length,0);assert.equal(c.getConfig_().emailHeader,'');});
-test('body-only save keeps evaluation and send rows and returns revision',()=>{const h=harness(),c=h.context,config=completeConfig(c);h.properties.set('APP_CONFIG',JSON.stringify(config));for(const[name,headers]of [['評価データ',c.getConfiguredEvalHeaders_(config)],['送信シート',c.getConfiguredSendHeaders_(config)]])h.sheets.set(name,sheet([plain(headers),Array(headers.length).fill('keep')]));const before=plain([...h.sheets].map(([n,s])=>[n,s.rows]));const out=c.saveSetupSection('template',{messageTemplate:'New ＜grade＞'},c.getConfigRevision_(config));assert.equal(out.ok,true);assert.ok(out.revision);for(const[n,r]of before)assert.deepEqual(h.sheets.get(n).rows,r);});
-test('schema conflict rejects before config writes',()=>{const h=harness(),c=h.context,config=completeConfig(c);h.properties.set('APP_CONFIG',JSON.stringify(config));h.sheets.set('評価データ',sheet([plain(c.getConfiguredEvalHeaders_(config)),['keep']]));const before=h.properties.get('APP_CONFIG');assert.throws(()=>c.saveSetupSection('fields',{fields:[]},c.getConfigRevision_(config)),/保守|構成|列/);assert.equal(h.properties.get('APP_CONFIG'),before);assert.equal(h.sheets.has('Config'),false);});
+test('body-only save keeps evaluation and send rows and returns revision',()=>{const h=harness(),c=h.context,config=completeConfig(c);h.properties.set('APP_CONFIG',JSON.stringify(config));for(const[name,headers]of [['Grade data',c.getConfiguredEvalHeaders_(config)],['Feedback posts',c.getConfiguredSendHeaders_(config)]])h.sheets.set(name,sheet([plain(headers),Array(headers.length).fill('keep')]));const before=plain([...h.sheets].map(([n,s])=>[n,s.rows]));const out=c.saveSetupSection('template',{messageTemplate:'New ＜grade＞'},c.getConfigRevision_(config));assert.equal(out.ok,true);assert.ok(out.revision);for(const[n,r]of before)assert.deepEqual(h.sheets.get(n).rows,r);});
+test('schema conflict rejects before config writes',()=>{const h=harness(),c=h.context,config=completeConfig(c);h.properties.set('APP_CONFIG',JSON.stringify(config));h.sheets.set('Grade data',sheet([plain(c.getConfiguredEvalHeaders_(config)),['keep']]));const before=h.properties.get('APP_CONFIG');assert.throws(()=>c.saveSetupSection('fields',{fields:[]},c.getConfigRevision_(config)),/保守|構成|列/);assert.equal(h.properties.get('APP_CONFIG'),before);assert.equal(h.sheets.has('Config'),false);});
 test('stale revision catches direct settings sheet edits',()=>{const h=harness(),c=h.context,config=completeConfig(c);h.properties.set('APP_CONFIG',JSON.stringify(config));const rev=c.getConfigRevision_(config);h.sheets.set('設定シート',sheet([['KEY','VALUE'],['FORM_SHEET_PREFIX','Changed']]));assert.throws(()=>c.saveSetupSection('template',{messageTemplate:'new'},rev),/変更|再読込/);});
 test('incomplete draft saves but runtime refuses it',()=>{const {context:c}=harness();const out=c.saveSetupSection('template',{messageTemplate:''},c.getConfigRevision_(c.getConfig_()));assert.equal(out.ok,true);assert.throws(()=>c.validateAppConfig_(out.config));});
 for(const patch of [{fields:[{key:'student_name',sourceHeader:'X',type:'text'}]},{fields:[{key:'x',sourceHeader:'X',type:'invalid'}]},{reminderTo:['broken']},{formSources:['https://evil.invalid/spreadsheets/d/abcdefghijklmnopqrstuv/edit']},{fields:'wrong'},{emailHeader:42}])test('invalid draft rejects '+JSON.stringify(patch),()=>{const {context:c}=harness();assert.throws(()=>c.applyConfigDraft_({...plain(c.buildDefaultConfig_()),...patch},c.getConfigRevision_(c.getConfig_())));});
@@ -21,9 +21,9 @@ test('full legacy dialog save preserves populated queues even with old reset con
   h.properties.set('APP_CONFIG', JSON.stringify(config));
   const headers = plain(c.getConfiguredSendHeaders_(config));
   const original = [headers, Array(headers.length).fill('keep')];
-  h.sheets.set('送信シート', sheet(original));
+  h.sheets.set('Feedback posts', sheet(original));
   assert.equal(c.saveSettingsFromDialog({ messageTemplate: 'new' }, true).ok, true);
-  assert.deepEqual(h.sheets.get('送信シート').rows, original);
+  assert.deepEqual(h.sheets.get('Feedback posts').rows, original);
 });
 
 test('failed rollback is explicit and prevents pipeline use of a mixed configuration', () => {
@@ -48,7 +48,7 @@ test('incompatible send schema fails before updating an existing Config-only sto
   const h = harness(), c = h.context, config = completeConfig(c);
   h.sheets.set('Config', sheet([[JSON.stringify(config)]]));
   const headers = plain(c.getConfiguredSendHeaders_(config));
-  h.sheets.set('送信シート', sheet([headers, Array(headers.length).fill('keep')]));
+  h.sheets.set('Feedback posts', sheet([headers, Array(headers.length).fill('keep')]));
   const revision = c.getConfigRevision_(config);
   assert.throws(() => c.applyConfigDraft_({ ...plain(config), replyBodyHeader: 'Different' }, revision), /構成/);
   assert.equal(h.properties.has('APP_CONFIG'), false);
@@ -106,7 +106,7 @@ test('all setup sections save atomically under one lock without touching queues 
   h.properties.set('TURRET_AUTOMATION_OWNER', 'unchanged owner');
   const headers = plain(c.getConfiguredSendHeaders_(config));
   const original = [headers, Array(headers.length).fill('keep')];
-  h.sheets.set('送信シート', sheet(original));
+  h.sheets.set('Feedback posts', sheet(original));
   let locks = 0, releases = 0;
   c.LockService.getScriptLock = () => ({ tryLock: () => (++locks, true), releaseLock: () => releases++ });
   const out = c.saveSetupSections({ sources: { reminderTo: [' teacher@example.com '] }, fields: { gradeScale: [{ from: '1', to: 'A' }] }, template: { messageTemplate: 'Updated ＜grade＞' } }, c.getConfigRevision_(config));
@@ -115,7 +115,7 @@ test('all setup sections save atomically under one lock without touching queues 
   assert.deepEqual(plain(out.config.gradeScale), [{ from: '1', to: 'A' }]);
   assert.equal(out.revision, c.getConfigRevision_(c.getConfig_()));
   assert.equal(locks, 1); assert.equal(releases, 1);
-  assert.deepEqual(h.sheets.get('送信シート').rows, original);
+  assert.deepEqual(h.sheets.get('Feedback posts').rows, original);
   assert.equal(h.properties.get('TURRET_AUTOMATION_SCHEDULE'), 'unchanged schedule');
   assert.equal(h.properties.get('TURRET_AUTOMATION_OWNER'), 'unchanged owner');
 });

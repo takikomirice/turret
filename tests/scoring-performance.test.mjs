@@ -1,12 +1,29 @@
+import {saveLoaded} from './helpers/scoring-environment.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {scoringWorkload} from './helpers/scoring-workload.mjs';
 import {AdminSheet} from './helpers/scoring-environment.mjs';
 
-test('summary loading reads each answer grid once and does not hash every unique response',()=>{
+test('採点一覧・回答読込・成績画面と詳細は候補外の管理タブの見出しを読まない',()=>{
+ const e=scoringWorkload(1,1),{c,target}=e;
+ const internal=new AdminSheet('Classes',[['Class name','Course ID','Sync (1)']]);
+ e.source.sheets.set(internal.name,internal);
+ const getRange=internal.getRange.bind(internal);
+ let reads=0;
+ internal.getRange=(...args)=>{reads++;return getRange(...args);};
+ assert.equal(c.scoringGetTargets().length,1);
+ assert.equal(c.scoringGetInitData({target,reviewMode:'summary'}).rows.length,1);
+ assert.ok(c.gradeGetConsole().data.headers.includes('点数'));
+ const id=JSON.stringify([target.spreadsheetId,target.sheetId,2]);
+ const fingerprint=c.gradeResponseFingerprint_(id,e.answer.rows[1],e.answer.rows[0],'状態');
+ assert.equal(c.gradeResponseDetails(id,fingerprint)['点数'],'3');
+ assert.equal(reads,0);
+});
+
+test('summary loading reads each answer grid once and computes only the two required revisions per unique response',()=>{
  const e=scoringWorkload(5000),result=e.c.scoringGetInitData({target:e.target,reviewMode:'summary'});
  assert.equal(result.rows.length,1000);assert.equal(result.review.detailsDeferred,true);
- assert.equal(e.metrics.opens,1);assert.equal(e.metrics.valueReads,1);assert.equal(e.metrics.timezones,1);assert.ok(e.metrics.cells<11000);assert.ok(e.metrics.digests<10);
+ assert.equal(e.metrics.opens,1);assert.equal(e.metrics.valueReads,1);assert.equal(e.metrics.timezones,1);assert.ok(e.metrics.cells<11000);assert.ok(e.metrics.digests<2*result.rows.length+10);
  assert.ok(Buffer.byteLength(JSON.stringify(result))<2000000);
  assert.equal(result.review.rows[2].state,'single');assert.equal(result.review.rows[2].answers,undefined);
 });
@@ -65,10 +82,10 @@ test('comparison batches display reads per sheet even for many duplicate submiss
 });
 
 test('focused review includes same-course and unresolved tabs while ignoring only proven different courses',()=>{
- const e=scoringWorkload(10),mapping=e.sheets.get('対応表');
- mapping.rows[2][3]='course-0';mapping.rows[3][3]='';
- e.sheets.set('生徒一覧',new AdminSheet('生徒一覧',[
-  ['メールアドレス','コースID'],['student-0@example.invalid','course-0'],['student-1@example.invalid','course-0']
+ const e=scoringWorkload(10),mapping=e.sheets.get('Response mapping');
+ mapping.rows[2][4]='course-0';mapping.rows[3][4]='';
+ e.sheets.set('Students',new AdminSheet('Students',[
+  ['Email address','Course ID'],['student-0@example.invalid','course-0'],['student-1@example.invalid','course-0']
  ]));
  const result=e.c.scoringGetInitData({target:e.target,reviewMode:'summary'});
  assert.equal(result.review.rows[2].duplicateCount,3);assert.equal(result.review.rows[2].state,'pending');
@@ -79,20 +96,76 @@ test('focused review includes same-course and unresolved tabs while ignoring onl
 });
 
 test('an unresolved selected class keeps the full review and mapping changes take effect on the next load',()=>{
- const e=scoringWorkload(10),mapping=e.sheets.get('対応表');mapping.rows[1][3]='';
+ const e=scoringWorkload(10),mapping=e.sheets.get('Response mapping');mapping.rows[1][4]='';
  e.c.scoringGetInitData({target:e.target,reviewMode:'summary'});assert.equal(e.metrics.valueReads,5);
- mapping.rows[1][3]='course-1';e.resetMetrics();
+ mapping.rows[1][4]='course-1';e.resetMetrics();
  const result=e.c.scoringGetInitData({target:e.target,reviewMode:'summary'});
  assert.equal(e.metrics.valueReads,2);assert.equal(result.review.rows[2].duplicateCount,2);
+});
+
+test('採点保存は保存先以外のタブの構成や別ブックを読まず、運用設定は1回だけ読む',()=>{
+ const e=scoringWorkload(300,1),{c,target}=e;
+ const other='other_12345678901234567890';
+ e.addBook(other);
+ e.configure({formSources:[{id:target.spreadsheetId},{id:other}]});
+ const internal=new AdminSheet('Classes',[['Class name','Course ID','Sync (1)']]);
+ e.source.sheets.set(internal.name,internal);
+ c.scoringManagementColumn_(e.answer,true);
+ const init=c.scoringGetInitData({target,reviewMode:'summary'});
+ let headers=0,configs=0;
+ const getRange=internal.getRange.bind(internal),getConfig=c.getConfig_;
+ internal.getRange=(...args)=>{headers++;return getRange(...args);};
+ c.getConfig_=(...args)=>{configs++;return getConfig(...args);};
+ e.resetMetrics();
+ const result=saveLoaded(c,{target,rows:[{rowNumber:2,scores:[4,'','','',''],comment:'変更'}]},init);
+ assert.equal(result.ok,true);
+ assert.deepEqual({headers,configs,opens:e.metrics.opens},{headers:0,configs:1,opens:1});
+});
+
+test('保存の直前に対象の登録・接頭辞・内部タブの構成を再確認する',()=>{
+ const e=scoringWorkload(10,1),{c,target}=e;
+ const init=c.scoringGetInitData({target,reviewMode:'summary'});
+ const save=()=>saveLoaded(c,{target,rows:[{rowNumber:2,scores:[4,'','','',''],comment:'変更'}]},init);
+ e.configure({formSources:[]});
+ assert.throws(save,/採点対象/);
+ e.configure({formSheetNamePrefix:['別の回答']});
+ assert.throws(save,/採点対象/);
+ e.configure({formSheetNamePrefix:['クラス']});
+ e.answer.name='Classes';
+ e.answer.rows[0]=['Class name','Course ID','Sync (1)'];
+ e.answer.rows[1]=['1A','100',1];
+ e.answer.rows.length=2;
+ assert.throws(save,/採点対象/);
+ assert.deepEqual(e.answer.rows[1],['1A','100',1]);
 });
 
 test('saving 1, 25 or 100 rows reads and verifies only the affected management range',()=>{
  for(const size of [1,25,100]) {
    const e=scoringWorkload(1000,1);e.c.scoringManagementColumn_(e.answer,true);
-   const column=e.answer.rows[0].indexOf('管理')+1,getRange=e.answer.getRange.bind(e.answer),reads=[];
+   const column=e.answer.rows[0].indexOf('Turret records')+1,getRange=e.answer.getRange.bind(e.answer),reads=[];
    e.answer.getRange=(...args)=>{const range=getRange(...args),getValues=range.getValues;range.getValues=()=>{if(args[0]>1&&args[1]===column&&args[3]===1)reads.push(args.slice(0,3));return getValues();};return range;};
    const rows=Array.from({length:size},(_,i)=>({rowNumber:502+i,scores:[4,'','','',''],comment:'変更'}));
-   const result=e.c.scoringSaveRows({target:e.target,rows});
+   const result=saveLoaded(e.c,{target:e.target,rows});
    assert.equal(result.ok,true);assert.deepEqual(reads,Array(3).fill([502,column,size]));
  }
+});
+
+test('500件の採点保存で同一アドレスの回答を全て照合し他の生徒の長文を読まない',t=>{
+ const e=scoringWorkload(500,1),init=e.c.scoringGetInitData({target:e.target,reviewMode:'summary'});
+ e.resetMetrics();
+ const read=e.c.getManagedRecords_;let kinds;
+ e.c.getManagedRecords_=(ss,cache)=>{kinds=cache?.kinds;return read(ss,cache);};
+ const result=saveLoaded(e.c,{target:e.target,rows:[{rowNumber:2,scores:[4,'','','',''],comment:'講評'}]},init);
+ assert.deepEqual([...kinds],['form','column-plan']);
+ assert.equal(result.ok,true);t.diagnostic('保存時の回答セル '+e.metrics.cells);assert.ok(e.metrics.cells<2000);
+});
+
+test('比較と採用は同じクラスと未確定だけ読み、他クラスを開かない',t=>{
+ const e=scoringWorkload(10),mapping=e.sheets.get('Response mapping');
+ mapping.rows[2][4]='course-0';mapping.rows[3][4]='';
+ const summary=e.c.scoringGetInitData({target:e.target,reviewMode:'summary'});e.resetMetrics();
+ const group=e.c.scoringGetComparison({target:e.target,groupId:summary.review.rows[2].groupId});
+ const comparison=e.metrics.valueReads;e.resetMetrics();
+ e.c.scoringChooseResponses({target:e.target,groupId:group.id,fingerprint:group.fingerprint,accepted:[group.responses[0].key]});
+ t.diagnostic(JSON.stringify({comparison,choose:e.metrics.valueReads}));assert.equal(comparison,3);assert.equal(e.metrics.valueReads,7,'回答タブ3回と管理列の変更確認4回');
 });

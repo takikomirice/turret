@@ -106,7 +106,7 @@ test('fixtures regenerate the same response IDs and can preview one class and on
 
 test('opening grades and previewing 300 students each read the roster display values once', () => {
   const {env, profile} = createPerformanceFixture();
-  const roster = env.sheets.get('生徒一覧'), getDataRange = roster.getDataRange.bind(roster);
+  const roster = env.sheets.get('Students'), getDataRange = roster.getDataRange.bind(roster);
   const reads = [];
   roster.getDataRange = () => {
     const range = getDataRange(), getDisplayValues = range.getDisplayValues;
@@ -130,35 +130,32 @@ test('daily preparation and reminder preserve recipients, zero scores and pendin
     const {env, profile, expected} = createPerformanceFixture(scenario);
     const duplicates = scenario === 'resubmission' || scenario === 'same-day';
     assert.equal(expected.delivery.posts, postCount);
-    assert.equal(expected.delivery.initialReminder.duplicateReview, duplicates ? 50 : 0);
+    assert.equal(expected.delivery.initialReminder.duplicateReview, duplicates ? 25 : 0);
     if (expected.corrections.length) {
       applyCorrections(env, profile, env.c.gradePreview(profile, true), expected.corrections);
     }
-    env.c.remindUngradedAndErrors();
-    checkReminder(env.emails, expected.delivery.initialReminder);
+    checkOverview(env, expected.delivery.initialReminder);
 
     env.c.prepareSendData();
-    const rows = env.sheets.get('送信シート').rows;
+    const rows = env.sheets.get('Feedback posts').rows;
     const [headers] = rows;
-    const fields = ['元シート名', '元行番号', 'メールアドレス', '名前', 'コースID', 'studentId', '返信本文'];
+    const fields = ['Source sheet', 'Source row', 'Email address', 'Name', 'Course ID', 'studentId', '返信本文'];
     const indexes = fields.map(field => headers.indexOf(field));
     assert.deepEqual(rows.slice(1).map(row => indexes.map(index => String(row[index]))),
       expected.delivery.recipients.map(({sourceSheet, sourceRow, email, name, courseId, studentId, body}) =>
         [sourceSheet, String(sourceRow), email, name, courseId, studentId, body]));
-    env.c.remindUngradedAndErrors();
-    checkReminder(env.emails.slice(1), expected.delivery.afterPrepareReminder);
+    checkOverview(env, expected.delivery.afterPrepareReminder);
     env.c.prepareSendData();
-    assert.equal(env.sheets.get('送信シート').rows.length, expected.delivery.recipients.length + 1);
+    assert.equal(env.sheets.get('Feedback posts').rows.length, expected.delivery.recipients.length + 1);
   }
 });
 
-function checkReminder(emails, expected) {
-  assert.equal(emails.length, expected.messages);
-  const [message] = emails;
-  assert.equal(message.to, expected.to);
-  const totals = message.body.split('【全体集計】\n')[1];
-  for (const [label, count] of [['未採点', expected.ungraded], ['未送信', expected.pending],
-    ['エラー', expected.errors], ['重複の確認待ち', expected.duplicateReview]]) {
-    assert.ok(totals.includes(`・${label}　：${count}件`), label);
-  }
+function checkOverview(env, expected) {
+  env.c.remindUngradedAndErrors();
+  assert.equal(env.emails.length, 0);
+  const summary = env.c.returnOverview_(env.c.getConfig_(),env.c.getManagedRecords_());
+  assert.equal(summary.ungraded, expected.ungraded);
+  assert.equal(summary.waiting, expected.pending);
+  assert.equal(summary.review, expected.errors + expected.duplicateReview);
+  assert.equal(summary.duplicates, expected.duplicateReview);
 }

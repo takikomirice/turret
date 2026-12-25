@@ -30,14 +30,23 @@ test('body header is preserved from saved settings when collecting a field draft
  assert.equal(vm.runInContext("draftValue('fields').replyBodyHeader",c),'旧本文');
 });
 
-test('adding evaluation columns offers names only and submits no input domain',async()=>{
- const c=model();vm.runInContext("state.forms={records:[{id:'r',kind:'form',stage:'registered',responseSheetId:1}],classes:[],defaults:{},configRevision:'r1'};state.columnDraft={recordIds:['r'],additionalColumns:[{header:'評価',choices:'1,2,3,4,5'}]};",c);
- const markup=vm.runInContext('renderResponseColumns()',c);
- assert.doesNotMatch(markup,/data-extra-choices|入力用プルダウン|選択肢・/);
- vm.runInContext("readCurrent=()=>{};readColumnDraft=()=>{};requireSaved=()=>true;task=async f=>f();render=()=>{};status=()=>{};const calls=[];rpc=async(method,...args)=>{calls.push({method,args});return method==='getFormConsoleData'?state.forms:{targets:[],additionalColumns:[{header:'評価',choices:[]}],configRevision:'r1'};};confirmAction=async()=>false;",c);
- await vm.runInContext("formCommand('preview-columns')",c);
- const raw=JSON.parse(vm.runInContext("JSON.stringify(calls.find(c=>c.method==='previewResponseColumns').args[0])",c));
- assert.equal(raw.columnNamesOnly,true);assert.deepEqual(raw.additionalColumns,[{header:'評価'}]);
+test('末尾の1行から新規作成を選び、入力中はシートを変更しない',()=>{
+ const c=model();
+ const html=vm.runInContext('renderFields()',c);
+ assert.equal((html.match(/id="field-blank"/g)||[]).length,1);
+ assert.doesNotMatch(html,/data-command="add-field"|data-column-target/);
+ assert.match(html,/新規作成/);assert.match(html,/draggable="true"/);
+ vm.runInContext("const d=draftValue('fields');appendField(d,'',true);putDraft('fields',d)",c);
+ assert.match(vm.runInContext('renderFields()',c),/作成予定/);
+ assert.equal(vm.runInContext('state.data.config.fields.length',c),1);
+});
+
+test('JSON由来の列は欠落と作成予定を区別し、復旧操作を案内する',()=>{
+ const c=model();
+ vm.runInContext("state.columns={count:2,missing:{評価:2},known:[],outputs:[],legacy:[]};state.headers=['メール','名前']",c);
+ assert.match(vm.runInContext('renderFields()',c),/見つかりません|未確認|不足/);
+ vm.runInContext("state.columns.outputs=['評価'];state.columns.pending='p'",c);
+ const m=vm.runInContext('renderFields()',c);assert.match(m,/作成予定/);assert.match(m,/列の設定を再開/);
 });
 
 test('header loading is deduplicated, waits for form requests and preserves unsaved selections',async()=>{
@@ -61,4 +70,20 @@ test('stale or failed header responses keep saved selections and allow retry',as
  assert.match(vm.runInContext('state.headersError',c),/permission denied/);
  vm.runInContext("rpc=async()=>({headers:['再取得した列']})",c);await vm.runInContext('refreshHeadersInBackground()',c);
  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(state.headers)',c)),['再取得した列']);
+});
+
+test('保存先の指定欄を廃止し、旧評価列と同じ回答列の本文見出しを維持する',()=>{
+ const c=model();
+ vm.runInContext("Object.assign(state.data.config.fields[0],{messageLabel:'返却評価',evalHeader:'旧評価'});state.step='fields';state.data.counts.legacyPending=1",c);
+ assert.doesNotMatch(vm.runInContext('renderFields()',c),/保存先の列名|data-field-prop="(?:sendHeader|evalHeader)"/);
+ const row={dataset:{fieldIndex:'0'},querySelectorAll:()=>Object.entries({key:'changed',sourceHeader:'評価',type:'text'}).map(([fieldProp,value])=>({dataset:{fieldProp},value}))};
+ c.document={getElementById:()=>({value:'評価'}),querySelectorAll:s=>s==='[data-field-index]'?[row]:[]};
+ vm.runInContext('readCurrent()',c);
+ const f=vm.runInContext("draftValue('fields').fields[0]",c);
+ assert.equal(f.key,'changed');assert.equal(f.sendHeader,undefined);assert.equal(f.evalHeader,'旧評価');
+ assert.equal(f.messageLabel,'返却評価');
+ assert.equal(vm.runInContext("tokenItems().at(-1).label",c),'返却評価');
+ row.querySelectorAll=()=>[{dataset:{fieldProp:'sourceHeader'},value:'別の列'}];
+ vm.runInContext('readCurrent()',c);
+ assert.equal(vm.runInContext("draftValue('fields').fields[0].messageLabel",c),undefined);
 });

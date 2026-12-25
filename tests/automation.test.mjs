@@ -1,13 +1,16 @@
+import {assertRecovery} from './helpers/assert-recovery.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { adminEnvironment } from './helpers/admin-environment.mjs';
 
+const {c:catalog} = adminEnvironment();
 const administration = readFileSync('Administration.gs', 'utf8');
 const automationStart = administration.indexOf('const AUTOMATION_STATE_KEY_');
 assert.notEqual(automationStart, -1, 'automation implementation must be present');
 const code = administration.slice(automationStart);
-const schedule = { importHour: 5, deliveryHour: 8, reminderHour: 16, reminderEnabled: false };
+const schedule = { reminderDetails:true, importHour: 5, deliveryHour: 8, reminderHour: 16, reminderEnabled: false };
 const plain = value => JSON.parse(JSON.stringify(value));
 
 function environment() {
@@ -27,8 +30,9 @@ function environment() {
   const config = { reminderTo: [] };
   const worker = kind => () => { assert.equal(locked, true); calls.push(kind); if (faults.logOnWorker === kind) faults.errorRows++; if (faults.worker === kind) throw Error('private student content'); return faults.result?.[kind]; };
   const c = vm.createContext({
-    console, Logger: { log() {} }, Utilities: { getUuid: () => 'uuid-' + (++serial) },
-    SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: () => ({ getLastRow: () => { if (faults.errorInventory) throw Error('read error'); return faults.errorRows + 1; } }) }) },
+    text_: catalog.text_, operationFailure_:catalog.operationFailure_, recoveryError_: catalog.recoveryError_,
+    console, Logger: { log() {} }, Utilities: { formatDate:date=>date.toISOString().slice(0,10), getUuid: () => 'uuid-' + (++serial) },
+    SpreadsheetApp: { getActiveSpreadsheet: () => ({ getId:()=> 'book', getSheetByName: () => ({ getLastRow: () => { if (faults.errorInventory) throw Error('read error'); return faults.errorRows + 1; } }) }) },
     PropertiesService: { getScriptProperties: () => store(props), getUserProperties: () => {
       if (!users.has(user)) users.set(user, new Map()); return store(users.get(user));
     } },
@@ -49,6 +53,7 @@ function environment() {
     sendMessagesUnlocked_: worker('send'), remindUngradedAndErrorsUnlocked_: worker('reminder')
   });
   c.getAppSpreadsheet_ = () => c.SpreadsheetApp.getActiveSpreadsheet();
+  c.operationSchema_ = ss => { assert.equal(ss.getId(),'book'); return {names:{errors:'エラー'}}; };
   vm.runInContext(code, c);
   return { c, props, triggers, calls, faults, config, add, switchUser: value => { user = value; }, isLocked: () => locked,
     state: () => plain(c.getAutomationState()), start: (s = schedule, replace = false) => c.configureAutomation(s, c.getAutomationState().revision, replace),
@@ -165,10 +170,10 @@ test('profile draft changes desired schedule without altering actual trigger gen
 
 test('preparation failure records an error without sending; invalid config prevents work', () => {
   const e = environment(); e.start(); const delivery = e.triggers.find(t => t.hour === 8);
-  e.calls.length = 0; e.faults.worker = 'prepare'; assert.throws(() => e.fire(e.triggers.find(t => t.hour === 5)), /private student/);
+  e.calls.length = 0; e.faults.worker = 'prepare'; assertRecovery(e.c,() => e.fire(e.triggers.find(t => t.hour === 5)),/private student/,'DAILY_CHECK');
   assert.deepEqual(e.calls, ['validate', 'prepare']); assert.equal(e.state().lastRuns[0].status, 'error');
   assert.ok(!JSON.stringify(e.state().lastRuns).includes('student'));
-  e.calls.length = 0; e.faults.config = true; assert.throws(() => e.fire(delivery), /incomplete/);
+  e.calls.length = 0; e.faults.config = true; assertRecovery(e.c,() => e.fire(delivery),/incomplete/,'DAILY_CHECK');
   assert.deepEqual(e.calls, ['validate']);
 });
 
@@ -180,13 +185,15 @@ test('partial legacy deletion never activates new managed triggers and reports m
   e.calls.length = 0; e.triggers.filter(t => t !== second).forEach(t => e.fire(t)); assert.deepEqual(e.calls, []);
 });
 
-test('valid reminder gets its own handler; invalid recipients at execution prevent sending', () => {
+test('明示的な有効化後だけ通知し、旧トリガーは停止', () => {
   const e = environment(); e.config.reminderTo = ['teacher@example.invalid'];
   assert.equal(e.c.getAutomationSchedule_().reminderEnabled, false);
-  e.start({ ...schedule, reminderEnabled: true }); const reminder = e.triggers.find(t => t.hour === 16);
-  e.calls.length = 0; e.fire(reminder); assert.deepEqual(e.calls, ['validate', 'reminder']);
-  e.calls.length = 0; e.config.reminderTo = []; assert.throws(() => e.fire(reminder), /通知先/);
-  assert.deepEqual(e.calls, ['validate']);
+  e.start();assert.equal(e.triggers.length,2);
+  e.start({ ...schedule, reminderEnabled: true });assert.equal(e.triggers.length,3);
+  e.calls.length = 0; e.c.managedAutomationReminder_({triggerUid:'legacy'});
+  assert.deepEqual(e.calls, []);
+  e.fire(e.triggers[2]);assert.deepEqual(e.calls,['validate','reminder']);
+  e.start();assert.equal(e.triggers.length,2);
 });
 
 test('missing, mismatched and fabricated trigger UIDs never execute a worker', () => {
@@ -202,6 +209,9 @@ test('stop preserves legacy without explicit include and reports failed legacy r
   e.faults.delete = t => t === legacy;
   const state = e.c.stopAutomation(e.state().revision, true);
   assert.equal(state.legacyCount, 1); assert.ok(state.warnings.some(w => /旧処理が動く/.test(w)));
+  const legacyIndex=state.warnings.findIndex(w=>/旧処理が動く/.test(w));
+  assert.equal(state.warningKeys[legacyIndex],'setting.warning.legacyStop');
+  assert.match(e.c.text_('en',state.warningKeys[legacyIndex]),/stop the remaining legacy triggers/);
 });
 
 test('failed commit after legacy removal explains unrecoverable old schedule', () => {
@@ -252,11 +262,22 @@ test('unknown commit outcome preserves triggers for readback and still gates exa
   e.fire(e.triggers.find(t => t.hour === 4)); assert.deepEqual(e.calls, ['validate', 'prepare']);
 });
 
+test('同じ自動処理が連続して失敗した場合だけ本人への障害通知を依頼する',()=>{
+  const e=environment();e.start();
+  const delivery=e.triggers.find(t=>t.hour===8), alerts=[];
+  e.c.alertReturnOwner_=code=>alerts.push(code);
+  e.faults.worker='send';
+  assertRecovery(e.c,()=>e.fire(delivery),/private student content/,'DAILY_CHECK');
+  assert.equal(alerts.length,0);
+  assertRecovery(e.c,()=>e.fire(delivery),/private student content/,'DAILY_CHECK');
+  assert.deepEqual(alerts,['FAILED_delivery']);
+});
+
 test('run history write failure does not rerun or hide the pipeline outcome', () => {
   const e = environment(); e.start(); const delivery = e.triggers.find(t => t.hour === 8);
   e.faults.property = key => key === 'APP_AUTOMATION_RUNS'; e.calls.length = 0;
   e.fire(delivery); assert.deepEqual(e.calls, ['validate', 'send']);
-  e.faults.worker = 'send'; assert.throws(() => e.fire(delivery), /private student content/);
+  e.faults.worker = 'send'; assertRecovery(e.c,() => e.fire(delivery),/private student content/,'DAILY_CHECK');
   assert.equal(e.isLocked(), false);
 });
 

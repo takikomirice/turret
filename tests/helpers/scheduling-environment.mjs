@@ -5,7 +5,7 @@ export function schedulingEnvironment() {
   let now=Date.parse('2026-10-01T00:00:00Z'), serial=0;
   c.Date=class extends Date { constructor(...args){super(...(args.length?args:[now]));} static now(){return now;} };
   c.ScriptApp.getScriptId=()=> 'script-one';
-  sheets.set('生徒一覧',new AdminSheet('生徒一覧',[['メールアドレス','名前','コースID'],['kid@example.com','生徒','100']]));
+  sheets.set('Students',new AdminSheet('Students',[['Email address','Name','Course ID'],['kid@example.com','生徒','100']]));
   const form={published:false,accepting:false,isPublished(){return this.published;},isAcceptingResponses(){return this.accepting;},collectsEmail:()=>true,isQuiz:()=>false,
     setPublished(v){this.published=v;this.accepting=v;},setAcceptingResponses(v){this.accepting=v;},getPublishedUrl:()=> 'https://docs.google.com/forms/d/f/viewform'};
   c.FormApp={openById:()=>form};

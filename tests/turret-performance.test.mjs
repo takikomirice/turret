@@ -52,6 +52,13 @@ test('指定した版の GAS を代替環境の両ファイルに読み込む', 
   assert.equal(adminEnvironment({source}).c.adminVersionProbe(), '基準');
 });
 
+test('ベンチは作業ツリーと指定版でそれぞれの日本語辞書を使用できる',()=>{
+  const current=sourceAt('WORKTREE');
+  assert.ok(current['Ja.gs']);
+  assert.equal(adminEnvironment({source:current}).c.text_('ja','common.grading'),'採点');
+  assert.equal(adminEnvironment({source:sourceAt('HEAD')}).c.text_('ja','common.grading'),'採点');
+});
+
 test('ZIP と単一クラス CSV を回答を再集計する実入口で検算する', () => {
   function createFixture() {
     const env = scoringEnvironment();
@@ -61,16 +68,16 @@ test('ZIP と単一クラス CSV を回答を再集計する実入口で検算�
       {id: 'a', name: 'クラス A', email: 'a@example.invalid', score: 0, sheet: env.answer},
       {id: 'b', name: 'クラス B', email: 'b@example.invalid', score: 2, sheet: new AdminSheet('回答 2')}
     ];
-    const roster = [['No', 'メールアドレス', '名前', 'クラス名', 'コースID', 'studentId']];
-    const mapping = [['元SS_ID', '元シート名', 'クラス名', 'courseId', 'メモ']];
+    const roster = [['No', 'Email address', 'Name', 'Class name', 'Course ID', 'studentId']];
+    const mapping = [['Source spreadsheet ID', 'Source sheet', 'Class name', 'courseId', 'Notes']];
     for (const {id, name, email, score, sheet} of course) {
       sheet.rows = [[...env.answer.rows[0].slice(0, 7)], [email, '架空,生徒', '', score, '', date, '日本語']];
       roster.push([roster.length, email, '架空,生徒', name, id, 'student-' + id]);
       mapping.push([book, sheet.name, name, id, '']);
       env.source.sheets.set(sheet.name, sheet);
     }
-    env.sheets.set('生徒一覧', new AdminSheet('生徒一覧', roster));
-    env.sheets.set('対応表', new AdminSheet('対応表', mapping));
+    env.sheets.set('Students', new AdminSheet('Students', roster));
+    env.sheets.set('Response mapping', new AdminSheet('Response mapping', mapping));
     const profile = {base: {classIds: [], start: date, end: date, dateHeader: '授業の日付を入力してください',
       valueHeader: '点数', leading: ['roster:name'], sort: 'roster', mapping: {}},
     calendar: [], rules: {answers: [], dates: [], duplicates: [], fields: [], lessons: []}};

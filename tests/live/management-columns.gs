@@ -25,7 +25,9 @@ function aaVerifyManagementColumns() {
   const index=function(){return scoringBuildReviewIndex_(null,{summary:true});};
   const group=function(){return Array.from(index().groups.values())[0];};
   const choose=function(sheet,row){const g=group();return scoringChooseResponses({target:target(answer),groupId:g.id,fingerprint:g.fingerprint,accepted:sheet?[scoringResponseKey_(target(sheet),row)]:null});};
-  const save=function(sheet,row,score,comment,revision){return scoringSaveRows({target:target(sheet),rows:[{rowNumber:row,scores:[score,'','','',''],comment:comment,configRevision:revision}]});};
+  const save=function(sheet,row,score,comment,revision){
+    const init=scoringGetInitData({target:target(sheet),reviewMode:'summary'}),original=init.rows.find(r=>r.rowNumber===row);
+    return scoringSaveRows({target:target(sheet),rows:[{answerRevision:original.answerRevision,gradeRevision:original.gradeRevision,rowNumber:row,scores:[score,'','','',''],comment:comment,configRevision:revision||init.configRevision}]});};
   const prepare=function(){return withAppLock_(initializeSheetsUnlocked_);};
   getAppSpreadsheet_=function(){return book;};getConfig_=function(){return cfg;};
   scoringLegacyApiGetConfig_=function(){return JSON.parse(JSON.stringify(scoring));};migrateConfigStorageUnlocked_=function(){};
@@ -84,7 +86,7 @@ function aaVerifyManagementColumns() {
     const send=book.getSheetByName('送信シート'),sendRows=send.getDataRange().getValues(),sendHeaders=sendRows[0];
     check(sendRows.length===2&&sendRows[1][sendHeaders.indexOf('元SS_ID')]===book.getId()&&sendRows[1][sendHeaders.indexOf('元行番号')]===2,'採用かつ保存完了の1回答だけ送信準備');
     check(sendRows[1][sendHeaders.indexOf('返信本文')]==='確認：5','最新の採点値から返信本文を生成');
-    check(cell(answer,2,'送信状態').getValue()==='準備〇'&&cell(answer,2,'管理').getValue()===beforePrepare,'送信準備による状態更新が管理JSONを変えない');
+    check(cell(answer,2,'送信状態').getValue()==='送信待ち'&&cell(answer,2,'管理').getValue()===beforePrepare,'送信準備による状態更新が管理JSONを変えない');
     prepareSendData();prepare();check(send.getLastRow()===2&&[book,second].every(function(b){return !b.getSheetByName('_scoring_saves')&&!b.getSheetByName('_scoring_decisions');}),'再実行でも送信行や旧内部シートを増やさない');
     check([answer,other].every(function(s){return headers(s).filter(function(h){return h==='管理';}).length===1;}),'処理を重ねても管理列は1列だけ');
     const after=props.getProperties();check(Object.keys(before).length===Object.keys(after).length&&Object.keys(before).every(function(k){return before[k]===after[k];}),'既存のScriptPropertiesを保持');

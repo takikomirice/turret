@@ -17,35 +17,30 @@
         "key": "lesson_date",
         "sourceHeader": "授業の日付を入力してください。",
         "evalHeader": "授業日付",
-        "sendHeader": "授業日付",
         "type": "date"
       },
       {
         "key": "submission",
         "sourceHeader": "改行除去",
         "evalHeader": "提出内容",
-        "sendHeader": "提出内容",
         "type": "text"
       },
       {
         "key": "score",
         "sourceHeader": "評価",
         "evalHeader": "評価",
-        "sendHeader": "評価",
         "type": "score_grade"
       },
       {
         "key": "reason",
         "sourceHeader": "評価理由",
         "evalHeader": "評価理由",
-        "sendHeader": "評価理由",
         "type": "text"
       },
       {
         "key": "advice",
         "sourceHeader": "改善点",
         "evalHeader": "改善点",
-        "sendHeader": "改善点",
         "type": "text"
       }
     ]

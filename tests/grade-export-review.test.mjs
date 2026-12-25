@@ -10,6 +10,17 @@ function setup() {
  return {c,profile,data,response};
 }
 
+test('unreadable dates require a decision per answer, including after old class corrections',()=>{
+ const {c,profile,data,response}=setup();
+ data.responses=[response('r1','a@x',''),response('r2','b@x','')];
+ const unresolved=()=>plain(c.gradeBuild_(data,profile)).issues.filter(x=>x.type==='date').map(x=>x.responses.map(r=>r.id));
+ assert.deepEqual(unresolved(),[['r1'],['r2']]);
+ profile.rules.dates=[{courseId:'a',from:'',to:'2026-09-24',mode:'planned'}];
+ profile.rules.answers=[{id:'r1',fingerprint:'r1',to:'2026-09-25',mode:'planned'}];
+ data.responses.push(response('later','a@x',''));
+ assert.deepEqual(unresolved(),[['r2'],['later']]);
+});
+
 test('explicit unknown-date extra rule resolves confirmation and retains its value',()=>{
  const {c,profile,data,response}=setup();data.responses=[response('r1','a@x','')];
  profile.rules.dates=[{courseId:'a',from:'',to:'',mode:'extra'}];

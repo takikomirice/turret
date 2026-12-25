@@ -13,6 +13,19 @@ function configured() {
 const inspect = (e,kind,json) => e.c.inspectConfigurationFile(kind,json);
 const apply = (e,kind,json) => e.c.applyConfigurationFile(kind,json,inspect(e,kind,json).revision);
 
+test('旧設定の送信別名を本文の見出しとして取り込み、設定の再出力でも維持する',()=>{
+  const e=configured(),file=JSON.parse(e.c.exportConfigurationFile('settings',false).json);
+  file.config.fields=[{key:'comment',sourceHeader:'内部列',sendHeader:'先生より',evalHeader:'旧評価',type:'text'}];
+  file.config.scoreSourceHeader='内部列';
+  file.config.messageTemplate='＜comment＞';
+  apply(e,'settings',JSON.stringify(file));
+  const exported=e.c.exportConfigurationFile('settings',false).json;
+  const field=e.c.parseSettingsProfile_(exported).config.fields[0];
+  assert.equal(field.messageLabel,'先生より');
+  assert.equal(field.sendHeader,undefined);
+  assert.equal(field.sourceHeader,'内部列');
+});
+
 test('automatic inspection recognizes all four exports and legacy management and unwrapped scoring without writes',()=>{
   const source=configured(),target=scoringEnvironment(),before=plain([...target.props]);
   for(const kind of ['settings','scoring','templates','bundle']) {
@@ -148,17 +161,17 @@ test('individual packs append, refuse duplicates and preserve grading configurat
 });
 
 test('inspection is read only and rejects wrong kinds, missing bundle sections, invalid rules and unresolved templates',()=>{
-  const e=configured(),file=e.c.exportConfigurationFile('bundle',false),before=plain([...e.props]),rows=plain(e.sheets.get('採点テンプレ').rows);
+  const e=configured(),file=e.c.exportConfigurationFile('bundle',false),before=plain([...e.props]),rows=plain(e.sheets.get('Grading templates').rows);
   assert.throws(()=>inspect(e,'scoring',file.json),/形式|項目|許可/);
   for(const modify of [p=>delete p.scoring,p=>p.schemaVersion=99,p=>p.templates.templates[0].rules[0].conditions[0]='oops',p=>p.scoring.config.ruleTemplateId='不存在',p=>p.scoring.config.scoreCols=['D','D','','','']]) {
     const p=JSON.parse(file.json);modify(p);assert.throws(()=>inspect(e,'bundle',JSON.stringify(p)));
   }
   assert.throws(()=>inspect(e,'bundle','あ'.repeat(350000)),/1MiB|1024KB/);
-  assert.deepEqual(plain([...e.props]),before);assert.deepEqual(e.sheets.get('採点テンプレ').rows,rows);
+  assert.deepEqual(plain([...e.props]),before);assert.deepEqual(e.sheets.get('Grading templates').rows,rows);
 });
 
 test('file inspection is bound to its content and catches changes to all destination sections',()=>{
-  for(const change of [e=>e.c.scoringSetConfig({scoreCols:['E','','','','']}),e=>e.sheets.get('採点テンプレ').rows[1][7]='別の編集',e=>e.props.set('APP_CONFIG',JSON.stringify({...e.c.getConfig_(),messageTemplate:'別の編集'})),e=>e.schedule.deliveryHour=9,e=>e.ss.getId=()=> 'other-operation']) {
+  for(const change of [e=>e.c.scoringSetConfig({scoreCols:['E','','','','']}),e=>e.sheets.get('Grading templates').rows[1][7]='別の編集',e=>e.props.set('APP_CONFIG',JSON.stringify({...e.c.getConfig_(),messageTemplate:'別の編集'})),e=>e.schedule.deliveryHour=9,e=>e.ss.getId=()=> 'other-operation']) {
     const e=configured(),json=e.c.exportConfigurationFile('bundle',false).json,preview=inspect(e,'bundle',json);change(e);
     assert.throws(()=>e.c.applyConfigurationFile('bundle',json,preview.revision),/変更|再.*込/);assert.equal(e.isLocked(),false);
   }
@@ -168,14 +181,14 @@ test('file inspection is bound to its content and catches changes to all destina
 
 test('bundle requires automation stopped and preflights incompatible queues before any changes',()=>{
   const e=configured(),p=JSON.parse(e.c.exportConfigurationFile('bundle',false).json);p.management.config.messageTemplate='新本文';
-  const before=plain([...e.props]),templates=plain(e.sheets.get('採点テンプレ').rows);
+  const before=plain([...e.props]),templates=plain(e.sheets.get('Grading templates').rows);
   e.c.getAutomationStateUnlocked_=()=>({enabled:true,legacyCount:0});
   assert.throws(()=>apply(e,'bundle',JSON.stringify(p)),/停止/);
   e.c.getAutomationStateUnlocked_=()=>({enabled:false,legacyCount:1});assert.throws(()=>apply(e,'bundle',JSON.stringify(p)),/停止/);
   e.c.getAutomationStateUnlocked_=()=>({enabled:false,legacyCount:0});
-  e.sheets.set('送信シート',new AdminSheet('送信シート',[['違う構成'],['保持する送信行']]));
+  e.sheets.set('Feedback posts',new AdminSheet('Feedback posts',[['違う構成'],['保持する送信行']]));
   assert.throws(()=>apply(e,'bundle',JSON.stringify(p)),/列構成/);
-  assert.deepEqual(plain([...e.props]),before);assert.deepEqual(e.sheets.get('採点テンプレ').rows,templates);
+  assert.deepEqual(plain([...e.props]),before);assert.deepEqual(e.sheets.get('Grading templates').rows,templates);
 });
 
 test('bundle restores every section when an external write fails, including a write that succeeded then threw',()=>{
@@ -184,12 +197,12 @@ test('bundle restores every section when an external write fails, including a wr
     p.management.schemaVersion=4;p.management.includesConnections=false;delete p.management.config.formSources;
     p.management.templateFormUrl='https://docs.google.com/forms/d/template_12345678901234567890/edit';
     p.management.config.messageTemplate='新本文';p.management.schedule.deliveryHour=10;p.scoring.config.startRow=9;p.templates.templates=[template('新テンプレ')];p.scoring.config.ruleTemplateId='新テンプレ';
-    const before=plain([...e.props]),rows=plain(e.sheets.get('採点テンプレ').rows),schedule=plain(e.schedule);
+    const before=plain([...e.props]),rows=plain(e.sheets.get('Grading templates').rows),schedule=plain(e.schedule);
     let once=true;
-    if(failure==='templates') {const sheet=e.sheets.get('採点テンプレ'),get=sheet.getRange.bind(sheet);sheet.getRange=(...args)=>{const range=get(...args),set=range.setValues;range.setValues=values=>{set(values);if(once){once=false;throw Error('injected write failure');}return range;};return range;};}
+    if(failure==='templates') {const sheet=e.sheets.get('Grading templates'),get=sheet.getRange.bind(sheet);sheet.getRange=(...args)=>{const range=get(...args),set=range.setValues;range.setValues=values=>{set(values);if(once){once=false;throw Error('injected write failure');}return range;};return range;};}
     else {const props=e.c.PropertiesService.getScriptProperties(),set=props.setProperty;props.setProperty=(key,value)=>{set(key,value);if(key===failure&&once){once=false;throw Error('injected write failure');}};e.c.PropertiesService.getScriptProperties=()=>props;}
     assert.throws(()=>apply(e,'bundle',JSON.stringify(p)),/injected/);
-    assert.deepEqual(Object.fromEntries(e.props),Object.fromEntries(before));assert.deepEqual(e.sheets.get('採点テンプレ').rows,rows);assert.deepEqual(e.schedule,schedule);assert.equal(e.isLocked(),false);
+    assert.deepEqual(Object.fromEntries(e.props),Object.fromEntries(before));assert.deepEqual(e.sheets.get('Grading templates').rows,rows);assert.deepEqual(e.schedule,schedule);assert.equal(e.isLocked(),false);
   }
 });
 
@@ -202,7 +215,7 @@ test('configuration file endpoints enforce the deployed operator identity',()=>{
 });
 
 test('failed template import restores trusted sheet formulas as formulas and preserves literal equals text',()=>{
-  const e=configured(),sheet=e.sheets.get('採点テンプレ');
+  const e=configured(),sheet=e.sheets.get('Grading templates');
   sheet.rows[1][6]='="数式の講評"';sheet.rows[1][7]="'=文字の講評";
   const get=sheet.getRange.bind(sheet);let once=true;
   sheet.getRange=(...args)=>{
@@ -219,7 +232,7 @@ test('failed template import restores trusted sheet formulas as formulas and pre
 
 test('a concurrent direct template edit during property saves is rejected and never rolled back',()=>{
   const e=configured(),json=e.c.exportConfigurationFile('bundle',false).json,preview=inspect(e,'bundle',json);
-  const before=plain([...e.props]),sheet=e.sheets.get('採点テンプレ'),props=e.c.PropertiesService.getScriptProperties(),set=props.setProperty;
+  const before=plain([...e.props]),sheet=e.sheets.get('Grading templates'),props=e.c.PropertiesService.getScriptProperties(),set=props.setProperty;
   let edited=false;
   props.setProperty=(key,value)=>{set(key,value);if(key==='TURRET_SCORING_CONFIG'&&!edited){edited=true;sheet.rows[1][6]='同時編集した講評';}};
   e.c.PropertiesService.getScriptProperties=()=>props;
@@ -256,4 +269,20 @@ test('unrecoverable partial configuration writes report recovery needed and prev
   };e.c.PropertiesService.getScriptProperties=()=>props;
   assert.throws(()=>apply(e,'bundle',JSON.stringify(p)),/復旧も完了していません/);
   assert.ok(e.props.get('APP_CONFIG_SAVE_ERROR'));assert.throws(()=>e.c.getConfig_(),/復旧が未完了/);assert.equal(e.isLocked(),false);
+});
+
+for(const withJa of [false,true])test('日本語パック '+withJa+' で一括JSONから旧トークンと採点規則を復元する',()=>{
+  const source=scoringEnvironment({withJa}),target=scoringEnvironment({withJa});
+  const item=template('化学');
+  item.rules[0].outputs[0]='合計{合計}／{枠1}';
+  source.c.scoringSaveTemplateTable({revision:source.c.scoringGetTemplateTable().revision,templates:[item]});
+  source.c.scoringSetConfig({scoreCols:['D','','','',''],commentCol:'E',ruleTemplateId:item.name});
+  source.configure({messageTemplate:'＜student_name＞さんの評価は＜grade＞'});
+  const file=source.c.exportConfigurationFile('bundle',false);
+  apply(target,'bundle',file.json);
+  assert.equal(target.c.getConfig_().messageTemplate,'＜student_name＞さんの評価は＜grade＞');
+  assert.equal(target.c.scoringGetConfig().ruleTemplateId,item.name);
+  const restored=target.c.scoringGetTemplateTable().templates[0];
+  assert.equal(target.c.scoringPreviewTemplate({template:restored,scores:[2,'','','','']}).outputs[0],'合計2／2');
+  assert.ok(target.sheets.has('Grading templates'));
 });

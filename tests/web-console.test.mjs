@@ -33,29 +33,29 @@ test('standalone bootstrap creates one JST workbook and never starts delivery',(
  ss.setSpreadsheetTimeZone=value=>{timezone=value;};
  const result=c.createWebOperation('新しい運用');
  assert.equal(result.connected,true);assert.equal(result.web,true);assert.equal(timezone,'Asia/Tokyo');
- assert.equal(props.get('TURRET_WEB_TARGET'),ss.getId());assert.equal(sheets.has('クラス一覧'),true);assert.equal(triggers.length,0);
+ assert.equal(props.get('TURRET_WEB_TARGET'),ss.getId());assert.equal(sheets.has('Classes'),true);assert.equal(triggers.length,0);
  assert.throws(()=>c.createWebOperation('別の運用'),/接続済み/);assert.equal(created,1);
 });
 test('next-period copy keeps settings and roster but never changes the source or copies queues',()=>{
  const {c,ss,sheets}=adminEnvironment();let copies=0;const copied=new Map();
  c.ScriptApp.getScriptId=()=> 'script-one';
- sheets.set('クラス一覧',new AdminSheet('クラス一覧',[['クラス名','コースID','同期対象(1)'],['テスト','100','1']]));
- sheets.set('送信シート',new AdminSheet('送信シート',[['送信状態'],['未']]));
+ sheets.set('Classes',new AdminSheet('Classes',[['Class name','Course ID','Sync (1)'],['テスト','100','1']]));
+ sheets.set('Feedback posts',new AdminSheet('Feedback posts',[['送信状態'],['未']]));
  sheets.set('回答 1',new AdminSheet('回答 1',[['回答'],['元回答']]));
  c.DriveApp={getFolderById:()=>({getName:()=> 'folder'})};
  c.Drive={Files:{copy:()=>{copies++;for(const [name,s]of sheets)copied.set(name,new AdminSheet(name,s.rows));return {id:'new-copy'};}}};
- c.SpreadsheetApp.openById=id=>{assert.equal(id,'new-copy');return {getSheets:()=>[...copied.values()],getSheetByName:n=>copied.get(n),deleteSheet:s=>copied.delete(s.name),insertSheet:n=>{const s=new AdminSheet(n);copied.set(n,s);return s;}};};
+ c.SpreadsheetApp.openById=id=>{assert.equal(id,'new-copy');for(const sheet of copied.values())sheet.getParent=()=>({getId:()=>id});return {getId:()=>id,getSheets:()=>[...copied.values()],getSheetByName:n=>copied.get(n),deleteSheet:s=>copied.delete(s.name),insertSheet:n=>{const s=new AdminSheet(n);copied.set(n,s);return s;}};};
  const p=c.previewNextOperation('次の期間','folder_12345678901234567890');
  const result=c.createNextOperation(p.name,p.folderId,p.fingerprint);
  assert.equal(result.stage,'ready');assert.equal(copies,1);
- assert.equal(copied.has('送信シート'),false);assert.equal(copied.has('回答 1'),false);assert.equal(copied.has('フォーム管理'),false);
- assert.equal(copied.has('クラス一覧'),true);assert.equal(copied.has('Config'),false);assert.equal(copied.has('設定シート'),false);
+ assert.equal(copied.has('Feedback posts'),false);assert.equal(copied.has('回答 1'),false);assert.equal(copied.has('フォーム管理'),false);
+ assert.equal(copied.has('Classes'),true);assert.equal(copied.has('Config'),false);assert.equal(copied.has('設定シート'),false);
  const profile=JSON.parse(result.settingsProfile.json);assert.deepEqual(profile.config.formSources,[]);assert.equal(profile.includesConnections,true);assert.equal(profile.config.messageTemplate,'評価：＜score＞');assert.doesNotThrow(()=>c.parseSettingsProfile_(result.settingsProfile.json));
- assert.equal(sheets.get('送信シート').rows[1][0],'未');assert.equal(sheets.get('回答 1').rows[1][0],'元回答');
+ assert.equal(sheets.get('Feedback posts').rows[1][0],'未');assert.equal(sheets.get('回答 1').rows[1][0],'元回答');
  c.createNextOperation(p.name,p.folderId,p.fingerprint);assert.equal(copies,1);
  const second=c.previewNextOperation('さらに次の期間',p.folderId),save=c.saveManagedRecord_;
  c.saveManagedRecord_=r=>{if(r.kind==='copy'&&r.stage==='ready')throw Error('final write lost');return save(r);};
- assert.throws(()=>c.createNextOperation(second.name,second.folderId,second.fingerprint),/final write lost/);
+ assert.throws(()=>c.createNextOperation(second.name,second.folderId,second.fingerprint),{code:'COPY_SAVE',message:/^\[TURRET:COPY_SAVE\] https:\/\/docs.google.com\/spreadsheets\/d\/[\w-]+\/edit\n複製先の初期化後、完了記録の保存を確認できません。再複製せず、複製先と記録を確認してください。$/});
  c.saveManagedRecord_=save;
  copied.set('新しい回答',new AdminSheet('新しい回答',[['回答'],['新データ']]));
  assert.throws(()=>c.createNextOperation(second.name,second.folderId,second.fingerprint),/確認/);
@@ -75,7 +75,8 @@ for(const url of ['https://script.google.com/macros/s/test/exec',null])test('web
 test('spreadsheet menu opens both independent web screens',()=>{
  const {c}=adminEnvironment();const entries=[];const menu={addItem(label,handler){entries.push([label,handler]);return this;},addToUi(){}};
  c.SpreadsheetApp.getUi=()=>({createMenu:()=>menu});c.onOpen();
- assert.deepEqual(entries,[['管理画面を開く','connectWebConsole'],['採点画面を開く','connectScoringConsole'],['採点テンプレ作成画面へ','openScoringRuleEditor']]);
+ assert.deepEqual(entries.slice(0,3),[['管理画面を開く','connectWebConsole'],['採点画面を開く','connectScoringConsole'],['採点テンプレ作成画面へ','openScoringRuleEditor']]);
+ assert.deepEqual(entries.slice(3).map(([,fn])=>fn),['gradeRecheckSheet','gradeAdoptRow','gradeKeepExtraRow']);
 });
 
 for(const [page,file] of [[undefined,'Setting'],['settings','Setting'],['scoring','Scoring'],['templates','Scoring'],['../../Code','Setting']])test('web routing validates page and keeps operator authorization: '+page,()=>{
@@ -84,10 +85,13 @@ for(const [page,file] of [[undefined,'Setting'],['settings','Setting'],['scoring
  const html={content:fs.readFileSync(file+'.html','utf8'),getContent(){return this.content;},setContent(value){this.content=value;return this;},setTitle(){return this;},addMetaTag(){return this;}};
  c.HtmlService={createHtmlOutputFromFile:name=>{if(name==='Setting'&&file==='Scoring')return {getContent:()=>fs.readFileSync('Setting.html','utf8')};assert.equal(name,file);return html;}};
  assert.equal(c.doGet({parameter:{page}}),html);
+ assert.equal(html.content.includes('<dialog id="licenseDialog"'),file==='Setting');
+ const initial=JSON.parse(html.content.match(/id="turret-initial">([\s\S]*?)<\/script>/)[1]);
+ assert.equal(initial.version,file==='Setting'?JSON.parse(fs.readFileSync('package.json','utf8')).version:undefined);
  c.Session.getActiveUser=()=>({getEmail:()=> 'other@example.com'});assert.throws(()=>c.doGet({parameter:{page}}),/本人/);
 });
 
-test('scoring and standalone template editor share HTML and palette without a sidebar',()=>{
+test('scoring and the template editor receive the common styles in each document',()=>{
  const {c}=adminEnvironment();c.ScriptApp.getScriptId=()=> 'current';
  c.Session.getActiveUser=c.Session.getEffectiveUser=()=>({getEmail:()=> 'owner@example.com'});
  c.HtmlService={createHtmlOutputFromFile:name=>({content:fs.readFileSync(name+'.html','utf8'),getContent(){return this.content;},setContent(value){this.content=value;return this;},setTitle(){return this;}})};
@@ -103,7 +107,7 @@ test('scoring and standalone template editor share HTML and palette without a si
  assert.equal(dedicated.split(theme).length-1,1);assert.match(dedicated,/採点テンプレ作成/);assert.match(dedicated,/id="templateSelect"/);assert.doesNotMatch(dedicated,/<iframe|id="sheetSelect"|rule-sidebar/);
  assert.doesNotMatch(fs.readFileSync('Administration.gs','utf8'),/showSidebar/);
  c.HtmlService.createHtmlOutputFromFile=()=>({getContent:()=>'<head></head>'});
- assert.throws(()=>c.createAppHtmlOutput_('Scoring'),/共通配色/);
+ assert.throws(()=>c.createAppHtmlOutput_('Scoring'),/共通スタイル/);
 });
 
 test('scoring menu preserves the verified deployment and adds the scoring route',()=>{
@@ -225,4 +229,18 @@ test('template menu launches the verified web editor route with a usable popup f
  assert.equal(label,'採点テンプレ作成画面');assert.match(html,/exec\?page=templates/);assert.doesNotMatch(html,/docs\.google\.com|↗/);
  const status={};vm.runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)[1],{window:{open:()=>null},document:{getElementById:()=>status}});
  assert.match(status.textContent,/採点テンプレ作成画面/);
+});
+
+for(const wrongBook of [false,true])test('次期コピーの対象と削除失敗を確認し再実行で新回答を消さない '+wrongBook,()=>{
+ const {c,ss,sheets}=adminEnvironment();c.ScriptApp.getScriptId=()=> 'script-one';
+ sheets.set('回答 1',new AdminSheet('回答 1',[['回答'],['元回答']]));
+ const answer=new AdminSheet('回答 1',[['回答'],['旧回答']]),classes=new AdminSheet('Classes',[['クラス名']]);
+ answer.getParent=()=>({getId:()=> 'copy-x'});
+ let copies=0,deletes=0;c.DriveApp={getFolderById:()=>({getName:()=> 'folder'})};
+ c.Drive={Files:{copy:()=>{copies++;return {id:'copy-x'};}}};
+ c.SpreadsheetApp.openById=()=>({getId:()=>wrongBook?ss.getId():'copy-x',getSheetByName:n=>n==='Classes'?classes:answer,getSheets:()=>[classes,answer],deleteSheet:()=>{deletes++;throw Error('denied');}});
+ const p=c.previewNextOperation('次の期間','folder_12345678901234567890'),run=()=>c.createNextOperation(p.name,p.folderId,p.fingerprint);
+ assert.throws(run,wrongBook?/複製先.*ID/:{code:"BOOK_COPY",editUrl:"https://docs.google.com/spreadsheets/d/copy-x/edit",message:/^\[TURRET:BOOK_COPY\] https:.*copy-x\/edit\n次期コピーの初期化を停止しました。複製先の名簿・残ったタブ・新回答を確認してください。$/});
+ answer.rows.push(['新回答']);assert.throws(run,/確認/);
+ assert.equal(copies,1);assert.equal(deletes,wrongBook?0:1);assert.equal(answer.rows.at(-1)[0],'新回答');assert.equal(sheets.get('回答 1').rows[1][0],'元回答');
 });

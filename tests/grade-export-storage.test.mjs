@@ -4,7 +4,7 @@ import {scoringEnvironment,AdminSheet} from './helpers/scoring-environment.mjs';
 import {plain} from './helpers/admin-environment.mjs';
 
 const kinds=['grade-all','grade-layout','grade-rules'];
-const headers=['種別','ID','内容(JSON)'];
+const headers=['Type','ID','Content (JSON)'];
 function setup() {
  const e=scoringEnvironment(),p=plain(e.c.gradeDefault_());
  p.base.valueHeader='点数';p.base.classIds=['course-a'];p.base.mapping={'course-a':'授業A'};
@@ -27,22 +27,50 @@ function addSheet(e,name,rows) {
  e.sheets.set(name,sheet);return sheet;
 }
 
-test('grade saving reuses the initial management rows and reads back both write stages',()=>{
+test('成績保存は管理記録を1回取得し、分割行と確定行だけを書いて順に照合する',()=>{
  const {e,p}=setup();
- const original=save(e,p),sheet=e.sheets.get('システム管理'),reads=[];
+ save(e,p);
+ const original=save(e,p),sheet=e.sheets.get('System records'),events=[];
+ const history=Array.from({length:2999},(_,i)=>['announcement','post:'+i,JSON.stringify({schema:1,kind:'announcement',id:'post:'+i})]);
+ sheet.rows.push(...history);
  const getRange=sheet.getRange.bind(sheet);
- sheet.getRange=(...args)=>{
-  const range=getRange(...args),read=range.getDisplayValues;
-  range.getDisplayValues=()=>{if(args[0]===2)reads.push(sheet.rows.find(row=>row[1]==='grade:head')?.[2]);return read();};
+ sheet.getRange=(row,col,height=1,width=1)=>{
+  const range=getRange(row,col,height,width);
+  for(const method of ['getDisplayValues','setValues']){
+   const call=range[method];
+   range[method]=(...args)=>{events.push([method,row,height*width]);return call(...args);};
+  }
   return range;
  };
  p.base.sort='number';
  const next=e.c.gradeSave({action:'draft',profile:p,revision:original.revision});
- assert.equal(reads.length,3);
- assert.equal(JSON.parse(reads[0]).generation,original.revision);
- assert.equal(JSON.parse(reads[1]).generation,original.revision);
- assert.equal(JSON.parse(reads[2]).generation,next.revision);
+ const writes=events.filter(([m])=>m==='setValues');
+ assert.deepEqual(writes,[['setValues',2,3],['setValues',3,3]]);
+ // 管理3,002行と、見出し2回・対象2行の前後確認。
+ assert.equal(events.filter(([m])=>m==='getDisplayValues').reduce((n,x)=>n+x[2],0),9006+6+12);
+ for(const write of writes){
+  const index=events.indexOf(write),limit=write===writes[0]?events.indexOf(writes[1]):events.length;
+  assert.ok(events.slice(index+1,limit).some(([m,r,size])=>m==='getDisplayValues'&&r===write[1]&&size===3));
+ }
+ assert.deepEqual(sheet.rows.slice(4),history);
  assert.equal(next.value.draft.base.sort,'number');
+ assert.equal(state(e).revision,next.revision);
+});
+
+test('保存直前に行が移動しても別の管理記録を上書きしない',()=>{
+ const {e,p}=setup();save(e,p);const current=save(e,p);
+ const sheet=e.sheets.get('System records'),records=e.c.getManagedRecords_();
+ sheet.rows.reverse();sheet.rows.unshift(sheet.rows.pop());
+ const before=plain(sheet.rows);
+ assert.throws(()=>e.c.gradeWriteStore_(current.value,current.revision,e.ss,records),/変更|移動/);
+ assert.deepEqual(sheet.rows,before);
+});
+
+test('分割行の書き込み後に値が違えば確定行は切り替えない',()=>{
+ const {e,p}=setup();save(e,p);const before=state(e);
+ const sheet=e.sheets.get('System records');
+ sheet.beforeWrite=rows=>{for(const row of rows)if(row[0]==='grade-part'&&row[1]==='grade:part:b:0')row[2]=JSON.stringify({...JSON.parse(row[2]),text:'{}'});};
+ assert.throws(()=>save(e,p),/確認|一致/);assert.deepEqual(state(e),before);
 });
 
 for(const kind of kinds)test(kind+' export auto-detects and round trips without including answer data',()=>{
@@ -93,33 +121,36 @@ test('malformed grade files and schema mismatches do not create storage or alter
 
 test('failed import write leaves committed draft and presets readable',()=>{
  const {e,p}=setup();save(e,p,'preset');const incoming=plain(p);incoming.base.sort='number';const source=scoringEnvironment();save(source,incoming);const json=source.c.exportConfigurationFile('grade-all').json,review=e.c.inspectConfigurationFile('auto',json),before=state(e);
- let writes=0;e.sheets.get('システム管理').beforeWrite=()=>{if(++writes===2)throw Error('head denied');};
+ let writes=0;e.sheets.get('System records').beforeWrite=()=>{if(++writes===2)throw Error('head denied');};
  assert.throws(()=>e.c.applyConfigurationFile('grade-all',json,review.revision),/head denied/);assert.deepEqual(state(e),before);assert.equal(e.isLocked(),false);
 });
 
 test('multi-part failure keeps the committed bank and a later retry can replace it',()=>{
  const {e,p}=setup();save(e,p,'preset');const before=state(e),large=plain(p);
  large.rules.answers=Array.from({length:500},(_,i)=>({id:'answer-'+i,fingerprint:'fingerprint-'+i,to:'2026-09-24',mode:'planned'}));
- let writes=0;const sheet=e.sheets.get('システム管理');sheet.beforeWrite=()=>{if(++writes===2)throw Error('second chunk denied');};
+ let writes=0;const sheet=e.sheets.get('System records');sheet.beforeWrite=()=>{if(++writes===2)throw Error('second chunk denied');};
  assert.throws(()=>save(e,large),/second chunk denied/);assert.deepEqual(state(e),before);
  sheet.beforeWrite=null;save(e,large);assert.deepEqual(state(e).value.draft,large);assert.equal(state(e).value.presets.length,1);assert.deepEqual(state(e).value.presets[0].profile,p);
 });
 
-test('legacy managed sheet read is nonmutating and locked save renames it without losing history',()=>{
+const oldHeaders=['種別','ID','内容(JSON)'];
+test('旧フォーム管理のIDと記録を明示移行まで保持し、成績保存でも改名しない',()=>{
  const {e,p}=setup(),record={schema:1,id:'existing',kind:'form',ownerSpreadsheetId:e.ss.getId(),ownerScriptId:e.c.ScriptApp.getScriptId(),revision:'old'};
- const rows=[headers,['form','existing',JSON.stringify(record)]],sheet=addSheet(e,'フォーム管理',rows),id=sheet.sheetId;
- assert.deepEqual(plain(e.c.getManagedRecords_()),[record]);assert.equal(e.sheets.has('システム管理'),false);
- save(e,p);assert.equal(e.sheets.has('フォーム管理'),false);assert.equal(e.sheets.get('システム管理'),sheet);assert.equal(sheet.sheetId,id);assert.deepEqual(sheet.rows.slice(0,2),rows);assert.deepEqual(state(e).value.draft,p);
+ const rows=[oldHeaders,['form','existing',JSON.stringify(record)]],sheet=addSheet(e,'フォーム管理',rows),id=sheet.sheetId;
+ assert.equal(e.c.inspectSheetLanguage_(e.ss).language,'ja');
+ assert.throws(()=>save(e,p),/フォーム管理/);
+ assert.equal(e.sheets.has('System records'),false);assert.equal(e.sheets.get('フォーム管理'),sheet);
+ assert.equal(sheet.sheetId,id);assert.deepEqual(sheet.rows,rows);
 });
 
 for(const currentRows of [[headers],[headers,['manual','x','{}']]])test('coexisting old and new managed sheets block reads and saves without editing either',()=>{
- const {e,p}=setup(),oldRows=[headers,['form','old','{"schema":1,"id":"old","kind":"form"}']];addSheet(e,'フォーム管理',oldRows);addSheet(e,'システム管理',currentRows);
- const before=plain([...e.sheets].map(([name,s])=>[name,s.rows]));assert.throws(()=>e.c.gradeReadStore_(),/両方/);assert.throws(()=>e.c.gradeSave({revision:'',action:'draft',profile:p}),/両方/);assert.deepEqual(plain([...e.sheets].map(([name,s])=>[name,s.rows])),before);
+ const {e,p}=setup(),oldRows=[oldHeaders,['form','old','{"schema":1,"id":"old","kind":"form"}']];addSheet(e,'フォーム管理',oldRows);addSheet(e,'System records',currentRows);
+ const before=plain([...e.sheets].map(([name,s])=>[name,s.rows]));assert.throws(()=>e.c.gradeReadStore_(),/フォーム管理/);assert.throws(()=>e.c.gradeSave({revision:'',action:'draft',profile:p}),/フォーム管理/);assert.deepEqual(plain([...e.sheets].map(([name,s])=>[name,s.rows])),before);
 });
 
 test('malformed legacy managed sheet is never renamed or replaced',()=>{
  const {e,p}=setup(),rows=[['ユーザー列'],['残す']];const old=addSheet(e,'フォーム管理',rows);
- assert.throws(()=>save(e,p),/構成/);assert.equal(e.sheets.get('フォーム管理'),old);assert.equal(e.sheets.has('システム管理'),false);assert.deepEqual(old.rows,rows);
+ assert.throws(()=>save(e,p),/構成/);assert.equal(e.sheets.get('フォーム管理'),old);assert.equal(e.sheets.has('System records'),false);assert.deepEqual(old.rows,rows);
 });
 
 test('rescheduled calendar event with the same UID requires a choice instead of adding a second lesson',()=>{

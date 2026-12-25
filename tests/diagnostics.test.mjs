@@ -4,9 +4,9 @@ import { adminEnvironment, AdminSheet, sourceId, plain } from './helpers/admin-e
 
 function environment() {
   const e=adminEnvironment();
-  e.sheets.set('生徒一覧',new AdminSheet('生徒一覧',[
-    ['No','メールアドレス','名前','クラス名','コースID','studentId'],
-    [1,'student@example.invalid','生徒','授業','course-1','student-1']
+  e.sheets.set('Students',new AdminSheet('Students',[
+    ['No','Email address','Student number (optional)','Name','Class name','Course ID','studentId','Exclude (1)'],
+    [1,'student@example.invalid','','生徒','授業','course-1','student-1','']
   ]));
   const source=new AdminSheet('回答1', [['メール','名前','状態','点数'],['student@example.invalid','回答名','',5]]);
   e.c.SpreadsheetApp.openById=id=>{assert.equal(id,sourceId);return {getName:()=> 'フォーム',getSheets:()=>[source]};};
@@ -19,7 +19,7 @@ test('diagnosis resolves actual recipient and template without changing sheets, 
   const e=environment(),before=e.snapshot(),r=e.run();
   assert.equal(r.status,'ok');assert.equal(r.counts.eligible,1);assert.equal(r.counts.previewed,1);
   assert.equal(r.samples[0].email,'student@example.invalid');assert.equal(r.samples[0].courseId,'course-1');
-  assert.match(r.samples[0].body,/生徒さんへ\(個別メッセージ\)/);assert.match(r.samples[0].body,/評価：A/);
+  assert.match(r.samples[0].body,/To 生徒 \(private message\)/);assert.match(r.samples[0].body,/評価：A/);
   assert.equal(e.snapshot(),before);
 });
 
@@ -31,27 +31,27 @@ test('diagnosis reports missing columns and inaccessible sources without partial
 });
 
 test('ambiguous recipients and duplicate mappings are blocked with corrective guidance',()=>{
-  const e=environment();e.sheets.get('生徒一覧').rows.push([2,'student@example.invalid','生徒','別授業','course-2','student-1']);
+  const e=environment();e.sheets.get('Students').rows.push([2,'student@example.invalid','','生徒','別授業','course-2','student-1','']);
   let r=e.run();assert.equal(r.counts.blocked,1);assert.ok(r.checks.some(c=>/対応表/.test(c.action)));
   const row=[sourceId,'フォーム','回答1','授業','course-1',''];
-  e.sheets.set('対応表',new AdminSheet('対応表',[['元SS_ID','元SS名','元シート名','クラス名','courseId','メモ'],row,row]));
+  e.sheets.set('Response mapping',new AdminSheet('Response mapping',[['Source spreadsheet ID','Source spreadsheet','Source sheet','Class name','courseId','Notes'],row,row]));
   r=e.run();assert.equal(r.status,'error');assert.ok(r.checks.some(c=>/重複/.test(c.detail)));
 });
 
 test('pending send queue uses its saved body and does not duplicate source preview',()=>{
   const e=environment();e.source.rows[1][2]='準備〇';
-  e.sheets.set('送信シート',new AdminSheet('送信シート',[
-    ['元SS_ID','元シート名','元行番号','No','メールアドレス','名前','クラス名','コースID','studentId','送信状態','点数','返信本文'],
-    [sourceId,'回答1',2,7,'student@example.invalid','生徒','授業','course-1','student-1','','B','保存済みの文面']
-  ]));
+  e.c.ScriptApp.getScriptId=()=> 'test';
+  const config=e.c.getConfig_(),sheet=e.c.ensureSendSheet_(config);
+  const row=[sourceId,'回答1',2,7,'student@example.invalid','生徒','授業','course-1','student-1','','B','保存済みの文面'];
+  e.c.savePreparedGreetings_(sheet,[row],e.c.deliveryHeaderMap_('send',sheet.rows[0],e.c.operationSchema_()),config,'en',[]);
   const r=e.run();assert.equal(r.counts.eligible,1);assert.equal(r.samples[0].stage,'送信待ち');
   assert.match(r.samples[0].body,/保存済みの文面/);assert.doesNotMatch(r.samples[0].body,/評価：A/);
 });
 
 test('pending evaluation renders stored converted values, not a changed conversion scale',()=>{
   const e=environment();e.source.rows[1][2]='反映〇';
-  e.sheets.set('評価データ',new AdminSheet('評価データ',[
-    ['元SS_ID','元シート名','元行番号','メールアドレス','名前','処理状態','点数'],
+  e.sheets.set('Grade data',new AdminSheet('Grade data',[
+    ['Source spreadsheet ID','Source sheet','Source row','Email address','Name','Processing status','点数'],
     [sourceId,'回答1',2,'student@example.invalid','生徒','','以前の評価']
   ]));
   const r=e.run();assert.equal(r.counts.eligible,1);assert.equal(r.samples[0].stage,'旧評価データの移行待ち');assert.match(r.samples[0].body,/評価：以前の評価/);
@@ -73,10 +73,10 @@ test('diagnosis counts 500 candidates but bounds returned personal samples',()=>
 test('diagnosis enforces runtime column order and all mapping columns',()=>{
   const e=environment(),headers=plain(e.c.getConfiguredSendHeaders_(e.c.getConfig_()));
   [headers[0],headers[1]]=[headers[1],headers[0]];
-  e.sheets.set('送信シート',new AdminSheet('送信シート',[headers,['保存行']]));
+  e.sheets.set('Feedback posts',new AdminSheet('Feedback posts',[headers,['保存行']]));
   assert.equal(e.run().status,'error');
-  e.sheets.delete('送信シート');
-  e.sheets.set('対応表',new AdminSheet('対応表',[['元SS_ID','元シート名','courseId'],[sourceId,'回答1','course-1']]));
+  e.sheets.delete('Feedback posts');
+  e.sheets.set('Response mapping',new AdminSheet('Response mapping',[['Source spreadsheet ID','Source sheet','courseId'],[sourceId,'回答1','course-1']]));
   assert.equal(e.run().status,'error');
 });
 
@@ -90,8 +90,8 @@ test('empty send sheet from initial setup can adapt to later settings without a 
 
 test('diagnosis rejects ambiguous legacy field mappings before migration',()=>{
   const e=environment(),config=e.c.getConfig_();
-  e.sheets.set('評価データ',new AdminSheet('評価データ',[plain(e.c.getConfiguredEvalHeaders_(config)),[sourceId,'回答1',2,'student@example.invalid','生徒','','A']]));
-  config.fields.push({...config.fields[0],key:'raw',sendHeader:'元点数',type:'text'});
+  e.sheets.set('Grade data',new AdminSheet('Grade data',[plain(e.c.getConfiguredEvalHeaders_(config)),[sourceId,'回答1',2,'student@example.invalid','生徒','','A']]));
+  config.fields.push({...config.fields[0],key:'raw',sourceHeader:'元点数',type:'text'});
   e.props.set('APP_CONFIG',JSON.stringify(config));
   const result=e.run();assert.equal(result.status,'error');
   assert.ok(result.checks.some(c=>/旧評価データ/.test(c.title)&&/重複/.test(c.detail)));
@@ -100,9 +100,9 @@ test('diagnosis rejects ambiguous legacy field mappings before migration',()=>{
 test('diagnosis matches last-row numbering and deduplicates pending evaluations',()=>{
   const e=environment(),config=e.c.getConfig_();config.messageTemplate='番号＜row_no＞';e.props.set('APP_CONFIG',JSON.stringify(config));
   const row=[sourceId,'回答1',2,'student@example.invalid','生徒','','A'];
-  e.sheets.set('評価データ',new AdminSheet('評価データ',[plain(e.c.getConfiguredEvalHeaders_(config)),row,row]));
+  e.sheets.set('Grade data',new AdminSheet('Grade data',[plain(e.c.getConfiguredEvalHeaders_(config)),row,row]));
   const queue=n=>[sourceId,'回答1',n+10,n,'student@example.invalid','生徒','授業','course-1','student-1','済','A','保存本文'];
-  e.sheets.set('送信シート',new AdminSheet('送信シート',[plain(e.c.getConfiguredSendHeaders_(config)),queue(9),queue(3)]));
+  e.sheets.set('Feedback posts',new AdminSheet('Feedback posts',[plain(e.c.getConfiguredSendHeaders_(config)),queue(9),queue(3)]));
   const r=e.run();assert.equal(r.counts.previewed,1);assert.match(r.samples[0].body,/番号4/);
 });
 
@@ -148,12 +148,12 @@ test('health surfaces latest failure per automation type and supersedes recovere
 });
 
 test('health distinguishes unresolved queue rows from historical logs and supplies recovery actions',()=>{
-  const e=environment();e.sheets.set('送信シート',new AdminSheet('送信シート',[
-    ['送信状態'],['済'],['送信確認待ち'],['エラー'],['未'],['']
-  ]));e.sheets.set('エラー',new AdminSheet('エラー',[['日時','シート','行','メール','状態','種別','内容'],['today','回答1',2,'','','FORM_UPDATE_ERROR','missing column']]));
+  const e=environment();e.sheets.set('Feedback posts',new AdminSheet('Feedback posts',[
+    e.c.sheetSchema_('en').headers.send,...['Posted','Posting unconfirmed','Error','Not posted',''].map(status=>[...Array(9).fill(''),status])
+  ]));e.sheets.set('Errors',new AdminSheet('Errors',[['Timestamp','Sheet name','Row number','Email address','Posting status','Error type','Error message'],['today','回答1',2,'','','FORM_UPDATE_ERROR','missing column']]));
   const health=plain(e.c.getAdminConsoleData().health);
   assert.equal(health.status,'attention');assert.equal(health.items.find(i=>i.code==='SEND_REVIEW').count,1);
   assert.ok(health.items.find(i=>i.code==='SEND_REVIEW').action.includes('投稿'));
-  assert.ok(health.items.find(i=>i.code==='FORM_UPDATE_ERROR').action.includes('列'));
-  assert.ok(health.items.find(i=>i.code==='ERROR_LOG').detail.includes('過去'));
+  assert.ok(health.history.find(i=>i.code==='FORM_UPDATE_ERROR').action.includes('列'));
+  assert.ok(health.history.find(i=>i.code==='ERROR_LOG').detail.includes('過去'));
 });

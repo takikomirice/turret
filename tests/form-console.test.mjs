@@ -11,7 +11,7 @@ function env(){
  e.ss.getUrl=()=> 'https://docs.google.com/spreadsheets/d/test-admin-sheet/edit';
  const folder={getId:()=> 'turret-parent'};
  e.c.DriveApp={getFolderById:()=>folder,getFileById:()=>({getParents:()=>({hasNext:()=>true,next:()=>folder}),moveTo:()=>{}})};
- e.sheets.set('クラス一覧',new AdminSheet('クラス一覧',[['クラス名','コースID','同期対象(1)'],['テストクラス','100','1']]));
+ e.sheets.set('Classes',new AdminSheet('Classes',[['Class name','Course ID','Sync (1)'],['テストクラス','100','1']]));
  return e;
 }
 
@@ -24,21 +24,55 @@ test('form preparation defers posting settings and starts with an unsaved materi
  assert.equal(e.c.loadManagedRecord_(records[0].id).materialSettingsSaved,false);
 });
 
+test('新規ひな形は共有言語で作成し、中断後も同じ説明・質問で再開して既存の設問を変更しない',()=>{
+ const {c,ss}=env(),created=[],form=new NativeForm('new-template');
+ c.saveBookContentLanguage_(ss,'ja');
+ c.FormApp={create:(title,published)=>{created.push([title,published]);return form;},openById:()=>form};
+ form.onChange=action=>{if(action==='title')throw Error('lost');};
+ assert.equal(c.getFormConsoleData().defaults.titlePattern,'{class_label} 授業の振り返り');
+ assert.throws(()=>c.createTemplateForm('request-1234567890'),{code:'TEMPLATE_INIT'});
+ form.onChange=null;c.saveBookContentLanguage_(ss,'en');
+ c.createTemplateForm('request-1234567890');
+ assert.deepEqual(created,[['turret ひな形',false]]);
+ assert.match(form.getDescription(),/授業/);
+ assert.equal(form.items.length,1);assert.equal(form.items[0].title,'授業の日付を入力してください');
+ assert.match(form.items[0].getHelpText(),/振り返り/);
+ const before=form.mutations;
+ c.createTemplateForm('request-1234567890');assert.equal(form.mutations,before);
+ assert.equal(c.getFormConsoleData().defaults.titlePattern,'{class_label} Lesson reflection');
+});
+
+test('希望パック欠落中はひな形作成と新規コピーを開始しない',()=>{
+ const {c,ss}=env();c.saveBookContentLanguage_(ss,'fr');
+ let creates=0;c.FormApp={create:()=>{creates++;return new NativeForm('new-template');}};
+ assert.throws(()=>c.createTemplateForm('request-1234567890'),{code:'CONTENT_PACK'});
+ assert.equal(creates,0);assert.equal(c.getManagedRecords_().length,0);
+ const fresh=provisioningEnv(),before=fresh.preview();
+ fresh.c.saveBookContentLanguage_(fresh.ss,'fr');
+ assert.throws(()=>fresh.c.beginFormSetup(fresh.raw,before.configRevision,before.fingerprint),{code:'CONTENT_PACK'});
+ assert.equal(fresh.c.getManagedRecords_().length,0);
+ const e=provisioningEnv(),p=e.preview(),[record]=e.c.beginFormSetup(e.raw,p.configRevision,p.fingerprint);
+ e.c.saveBookContentLanguage_(e.ss,'fr');
+ assert.throws(()=>e.c.prepareFormTarget(record.id,record.revision),{code:'CONTENT_PACK'});
+ assert.equal(e.c.loadManagedRecord_(record.id).stage,'pending');
+});
+
 test('template includes one required lesson date with year, stays unpublished and retries reuse it',()=>{
  const {c,props}=env();let creates=0;const before=JSON.stringify([...props]);
  const form=new NativeForm('new-template-form-id');
  const addDate=form.addDateItem.bind(form);
  // FormApp.addDateItem returns DateItem, which has no Item.asDateItem cast method.
  form.addDateItem=()=>new Proxy(addDate(),{get:(item,key)=>key==='asDateItem'?undefined:Reflect.get(item,key)});
- c.FormApp={create:(title,published)=>{creates++;assert.match(title,/ひな形/);assert.equal(published,false);return form;}};
+ c.FormApp={create:(title,published)=>{creates++;assert.match(title,/Turret template/);assert.equal(published,false);return form;}};
  const result=c.createTemplateForm('request-1234567890');
  assert.equal(result.editUrl,'https://docs.google.com/forms/d/new-template-form-id/edit');
  assert.deepEqual(plain(c.createTemplateForm('request-1234567890')),plain(result));
  assert.equal(creates,1);assert.equal(JSON.stringify([...props]),before);
+ assert.match(form.getDescription(),/class/);
  assert.equal(form.items.length,1);const date=form.items[0];
- assert.equal(date.getType(),'DATE');assert.equal(date.getTitle(),'授業の日付を入力してください');
+ assert.equal(date.getType(),'DATE');assert.equal(date.getTitle(),'Enter the class date');
  assert.equal(date.isRequired(),true);assert.equal(date.includesYear(),true);
- assert.match(date.getHelpText(),/回答する日ではなく/);
+ assert.match(date.getHelpText(),/responding on a different day/);
  assert.equal(c.getManagedRecords_()[0].lessonDateItemId,date.getId());
 });
 
@@ -49,7 +83,7 @@ for(const failure of ['add','title','required'])test('template setup retry repai
  assert.throws(()=>c.createTemplateForm('request-1234567890'),/再試行/);
  assert.match(c.createTemplateForm('request-1234567890').editUrl,/partial-template/);
  assert.equal(creates,1);assert.equal(form.items.length,1);
- assert.equal(form.items[0].getTitle(),'授業の日付を入力してください');assert.equal(form.items[0].isRequired(),true);assert.equal(form.items[0].includesYear(),true);
+ assert.equal(form.items[0].getTitle(),'Enter the class date');assert.equal(form.items[0].isRequired(),true);assert.equal(form.items[0].includesYear(),true);
 });
 
 test('retry does not replace a manually edited date question or change email collection',()=>{
@@ -194,12 +228,12 @@ test('personal responders explicitly allow only the test student and owner',()=>
 test('deletion preview and execution are scoped; successful deletion cannot re-send',()=>{
  const {c,sheets}=env();let removed=0;
  c.Classroom={Courses:{Announcements:{get:()=>({id:'post',text:'本文',state:'PUBLISHED'}),remove:(course,id)=>{assert.equal(course,'100');assert.equal(id,'post');removed++;}}}};
- const send=new AdminSheet('送信シート',[['送信状態'],['済']]);sheets.set('送信シート',send);
+ const send=new AdminSheet('Feedback posts',[['Posting status'],['Posted']]);sheets.set('Feedback posts',send);
  const record=c.saveManagedRecord_({id:'announcement:post',kind:'announcement',courseId:'100',postId:'post',stage:'published',title:'テスト返却'});
  const p=c.previewManagedFormAction(record.id,'delete');
  assert.throws(()=>c.runManagedFormAction(record.id,'delete','wrong'),/確認|更新/);
  const done=c.runManagedFormAction(record.id,'delete',p.fingerprint);
- assert.equal(done.stage,'deleted');assert.equal(removed,1);assert.equal(send.rows[1][0],'済');
+ assert.equal(done.stage,'deleted');assert.equal(removed,1);assert.equal(send.rows[1][0],'Posted');
  assert.throws(()=>c.runManagedFormAction(record.id,'delete',p.fingerprint),/削除|更新|確認/);
  assert.equal(removed,1);
 });
@@ -218,7 +252,7 @@ function provisioningEnv(){
  ss.getName=()=> 'turret test';
  for(const sheet of sheets.values())sheet.getSheetId=()=> ++next;
  const originalInsert=ss.insertSheet;ss.insertSheet=name=>{const sheet=originalInsert(name),id=++next;sheet.getSheetId=()=>id;sheet.getFormUrl=()=>null;return sheet;};
- sheets.set('生徒一覧',new AdminSheet('生徒一覧',[['メールアドレス','名前','コースID'],['kid@example.com','生徒','100']]));
+ sheets.set('Students',new AdminSheet('Students',[['Email address','Name','Course ID'],['kid@example.com','生徒','100']]));
  for(const sheet of sheets.values()){const id=++next;sheet.getSheetId=()=>id;sheet.getFormUrl=()=>null;}
  c.DriveApp={getFolderById:()=>({getName:()=> 'folder'}),getFileById:()=>({getLastUpdated:()=>new Date('2026-09-29T00:00:00Z')})};
  function form(id){const state={published:false,accepting:false,destination:null};return {state,getId:()=>id,supportsAdvancedResponderPermissions:()=>true,
@@ -311,7 +345,7 @@ test('optional columns allow no comments or grades without changing the existing
  const e=provisioningEnv();flexibleInput(e);
  const [r]=e.begin();const done=e.c.prepareFormTarget(r.id,r.revision);
  assert.equal(done.stage,'registered');
- assert.deepEqual(e.sheets.get('回答 1-1').rows[0],['メール','質問','名前','管理','状態']);
+ assert.deepEqual(e.sheets.get('回答 1-1').rows[0],['メール','質問','名前','Turret records','状態']);
  assert.equal(e.c.getConfig_().scoreSourceHeader,'点数');
  assert.equal(e.c.getConfig_().fields.length,1);
 });
@@ -322,7 +356,7 @@ test('multiple custom columns use independent optional dropdowns and preserve ex
  e.c.SpreadsheetApp.newDataValidation=()=>{let values;return {requireValueInList(v){values=plain(v);return this;},setAllowInvalid(v){assert.equal(v,false);return this;},build(){return values;}};};
  const insert=e.ss.insertSheet;e.ss.insertSheet=name=>{const sheet=insert(name),getRange=sheet.getRange.bind(sheet);sheet.getRange=(...args)=>{const range=getRange(...args);range.setDataValidation=rule=>{validations.push({args,rule});return range;};return range;};return sheet;};
  const old=plain(e.c.getConfig_().fields[0]);const [r]=e.begin();e.c.prepareFormTarget(r.id,r.revision);
- assert.deepEqual(e.sheets.get('回答 1-1').rows[0],['メール','質問','名前','点数','思考','補足','管理','状態']);
+ assert.deepEqual(e.sheets.get('回答 1-1').rows[0],['メール','質問','名前','点数','思考','補足','Turret records','状態']);
  assert.deepEqual(validations.map(v=>v.args[1]),[4,5,4]);
  assert.deepEqual(validations.map(v=>v.rule),[['1','2','3'],['A','B','C'],['テストクラス']]);
  const config=e.c.getConfig_();assert.deepEqual(plain(config.fields[0]),old);
@@ -360,22 +394,22 @@ test('legacy pending records keep the original four-column layout and completion
  // Simulate records persisted before additionalColumns existed.
  const stored=e.c.loadManagedRecord_(r.id);delete stored.input.additionalColumns;e.c.saveManagedRecord_(stored);
  e.c.prepareFormTarget(stored.id,stored.revision);
- assert.deepEqual(e.sheets.get('回答 1-1').rows[0],['メール','質問','名前','点数','コメント','管理','状態']);
+ assert.deepEqual(e.sheets.get('回答 1-1').rows[0],['メール','質問','名前','点数','コメント','Turret records','状態']);
  assert.equal(e.c.getConfig_().scoreSourceHeader,'点数');
 });
 
 test('missing selected classes return actionable diagnostics instead of an unexplained empty list',()=>{
- const e=provisioningEnv();e.sheets.get('クラス一覧').rows[1][2]='';
+ const e=provisioningEnv();e.sheets.get('Classes').rows[1][2]='';
  const data=e.c.getFormConsoleData();assert.equal(data.classes.length,0);assert.match(data.classWarning,/同期対象/);
 });
 
 test('new field layout conflicts stop before Drive copies when existing evaluation data would be affected',()=>{
  const e=provisioningEnv();flexibleInput(e,[{header:'新しい観点',choices:[]}]);
  const headers=plain(e.c.getConfiguredEvalHeaders_(e.c.getConfig_()));
- e.sheets.set('評価データ',new AdminSheet('評価データ',[headers,headers.map(()=> '保持する')]));
- const before=plain(e.sheets.get('評価データ').rows);
+ e.sheets.set('Grade data',new AdminSheet('Grade data',[headers,headers.map(()=> '保持する')]));
+ const before=plain(e.sheets.get('Grade data').rows);
  assert.throws(()=>e.preview(),/既存データ/);assert.equal(e.calls.copies,0);
- assert.deepEqual(e.sheets.get('評価データ').rows,before);
+ assert.deepEqual(e.sheets.get('Grade data').rows,before);
 });
 
 test('one class provisions, links, registers and posts only on explicit action; deletion permits explicit repost',()=>{
@@ -393,8 +427,8 @@ function sevenClassProvisioningEnv(){
  const e=provisioningEnv();
  // 実際のコースIDと同じく、整数インデックスとして自動整列されない桁数を使う。
  const ids=['710000000007','710000000002','710000000006','710000000001','710000000005','710000000003','710000000004'];
- e.sheets.get('クラス一覧').rows=[['クラス名','コースID','同期対象(1)'],...ids.map((id,i)=>['第'+(i+1)+'組',id,'1'])];
- e.sheets.get('生徒一覧').rows=[['メールアドレス','名前','コースID'],...ids.map((id,i)=>['kid'+i+'@example.com','生徒'+i,id])];
+ e.sheets.get('Classes').rows=[['Class name','Course ID','Sync (1)'],...ids.map((id,i)=>['第'+(i+1)+'組',id,'1'])];
+ e.sheets.get('Students').rows=[['Email address','Name','Course ID'],...ids.map((id,i)=>['kid'+i+'@example.com','生徒'+i,id])];
  e.raw.labels=Object.fromEntries(ids.map((id,i)=>[id,'1-'+(i+1)]));
  return e;
 }
@@ -421,8 +455,8 @@ test('ten new forms open only their own response tabs even with ten historical t
  const e=sevenClassProvisioningEnv(),{c,ss,forms,sheets}=e;
  for(let i=8;i<=10;i++){
   const id=String(710000000000+i);
-  sheets.get('クラス一覧').rows.push(['第'+i+'組',id,'1']);
-  sheets.get('生徒一覧').rows.push(['kid'+i+'@example.com','生徒'+i,id]);
+  sheets.get('Classes').rows.push(['第'+i+'組',id,'1']);
+  sheets.get('Students').rows.push(['kid'+i+'@example.com','生徒'+i,id]);
  }
  for(let i=0;i<10;i++){
   const id='historical-'+i,s=ss.insertSheet(id);s.getFormUrl=()=>id;forms.set(id,{getId:()=>id});
@@ -444,7 +478,7 @@ test('a delayed response tab resumes with the same form and ignores an unrelated
   };return result;
  };
  const waiting=c.prepareFormTarget(pending.id,pending.revision);
- assert.equal(waiting.stage,'linked');assert.match(waiting.lastError,/生成待ち/);assert.deepEqual(opened,['unrelated']);
+ assert.equal(waiting.stage,'linked');assert.equal(waiting.lastError,"WAIT_RESPONSE_TAB");assert.deepEqual(opened,['unrelated']);
  sheets.set(delayed.name,delayed);
  const ready=c.prepareFormTarget(waiting.id,waiting.revision);
  assert.equal(ready.stage,'registered');assert.equal(ready.formId,waiting.formId);assert.equal(ready.responseSheetId,delayed.getSheetId());
@@ -476,8 +510,8 @@ for(const change of ['label','roster','classes','template','config','columns'])t
  flexibleInput(e,[{header:'観点A',choices:[]},{header:'観点B',choices:[]}]);
  const p=e.preview();
  if(change==='label')e.raw.labels['710000000007']='別の表記';
- if(change==='roster')e.sheets.get('生徒一覧').rows[1][0]='changed@example.com';
- if(change==='classes')e.sheets.get('クラス一覧').rows[1][2]='';
+ if(change==='roster')e.sheets.get('Students').rows[1][0]='changed@example.com';
+ if(change==='classes')e.sheets.get('Classes').rows[1][2]='';
  if(change==='template')c.DriveApp.getFileById=()=>({getLastUpdated:()=>new Date('2026-09-30T00:00:00Z')});
  if(change==='config'){const cfg=plain(c.getConfig_());cfg.messageTemplate='変更した本文';e.props.set('APP_CONFIG',JSON.stringify(cfg));}
  if(change==='columns')e.raw.additionalColumns.reverse();
@@ -507,7 +541,7 @@ test('zero copy matches offers explicit recovery without automatically creating 
  const e=failedCopyEnv(),{c,record}=e;
  const missing=c.reconcileManagedForm(record.id,record.revision);
  assert.equal(missing.stage,'creating');assert.equal(missing.copyNotFound,true);
- assert.match(missing.lastError,/見つかりません/);
+ assert.equal(missing.lastError,"FORM_NOT_FOUND");
  assert.equal(c.loadManagedRecord_(record.id).copyNotFound,true);
  assert.throws(()=>c.prepareFormTarget(missing.id,missing.revision),/未確認/);
  assert.equal(e.calls.copies,0);assert.equal(e.isLocked(),false);
@@ -633,7 +667,7 @@ test('fully completed setup is a skip-only preview without creating another batc
 
 test('adding a selected class prepares only the new class and keeps the existing managed form',()=>{
  const e=provisioningEnv(),{c}=e,[r]=e.begin();c.prepareFormTarget(r.id,r.revision);
- e.sheets.get('クラス一覧').rows.push(['追加クラス','200','1']);e.sheets.get('生徒一覧').rows.push(['new@example.com','追加生徒','200']);
+ e.sheets.get('Classes').rows.push(['追加クラス','200','1']);e.sheets.get('Students').rows.push(['new@example.com','追加生徒','200']);
  const p=e.preview();assert.deepEqual(plain(p.targets.map(t=>t.action)),['skip','create']);
  const records=c.beginFormSetup(e.raw,p.configRevision,p.fingerprint);
  assert.equal(records[0].id,r.id);c.prepareFormTarget(records[1].id,records[1].revision);
@@ -658,7 +692,7 @@ for(const changed of ['untracked','other-course','other-sheet','multiple-records
 test('skipping prepared forms preserves their individual settings even when the draft or roster changed',()=>{
  const e=provisioningEnv(),{c}=e,[r]=e.begin();let ready=c.prepareFormTarget(r.id,r.revision);
  ready.title='個別に編集した題名';ready.input.templateId='previous-template';ready=c.saveManagedRecord_(ready);
- e.sheets.get('生徒一覧').rows=[['メールアドレス','名前','コースID']];
+ e.sheets.get('Students').rows=[['Email address','Name','Course ID']];
  const before=plain(c.getManagedRecords_()),p=e.preview();
  assert.equal(p.targets[0].action,'skip');assert.equal(p.targets[0].title,'個別に編集した題名');
  assert.equal(c.beginFormSetup(e.raw,p.configRevision,p.fingerprint)[0].id,r.id);
@@ -705,7 +739,7 @@ test('publication verifies updated permissions; no call occurs on stale preview'
 });
 test('posting reads settings only and scans the managed sheet once per phase',()=>{
  const e=provisioningEnv(),{c,forms}=e;const [pending]=e.begin(),r=c.prepareFormTarget(pending.id,pending.revision);
- let questions=0,reads=0,writes=0;const form=forms.get(r.formId),sheet=e.sheets.get('システム管理');
+ let questions=0,reads=0,writes=0;const form=forms.get(r.formId),sheet=e.sheets.get('System records');
  form.getItems=()=>{questions++;return [];};
  const getRange=sheet.getRange.bind(sheet);
  sheet.getRange=(...args)=>{const range=getRange(...args),read=range.getDisplayValues,write=range.setValues;
@@ -724,7 +758,7 @@ test('name column collision is rejected without overwriting response headers',()
 });
 test('a partially persisted batch recovers missing class records before creating forms',()=>{
  const e=provisioningEnv(),{c,sheets}=e;
- sheets.get('クラス一覧').rows.push(['もう一組','200','1']);sheets.get('生徒一覧').rows.push(['second@example.com','生徒2','200']);
+ sheets.get('Classes').rows.push(['もう一組','200','1']);sheets.get('Students').rows.push(['second@example.com','生徒2','200']);
  const save=c.saveManagedRecord_;let count=0;
  c.saveManagedRecord_=r=>{if(r.kind==='form'&&++count===2)throw Error('storage');return save(r);};
  const p=e.preview();assert.throws(()=>c.beginFormSetup(e.raw,p.configRevision,p.fingerprint),/storage/);
@@ -740,24 +774,25 @@ test('500 tracked return IDs use one registry read per execution with cache',()=
 test('deployed send path records IDs and preserves uncertain journal outcomes without resending',()=>{
  for(const fails of [false,true]){
   const {c,sheets,ss}=env();let posts=0;
-  sheets.set('生徒一覧',new AdminSheet('生徒一覧',[['メールアドレス','名前','コースID','studentId'],['kid@example.com','生徒','100','student-1']]));
+  sheets.set('Students',new AdminSheet('Students',[['Email address','Name','Course ID','studentId'],['kid@example.com','生徒','100','student-1']]));
   const config=c.getConfig_(),headers=plain(c.getConfiguredSendHeaders_(config));
-  const row=headers.map(h=>({'元SS_ID':'source_12345678901234567890','元シート名':'回答 1','元行番号':'2','No':'1','メールアドレス':'kid@example.com','名前':'生徒','コースID':'100','studentId':'student-1','送信状態':'未','返信本文':'確認用','点数':'5'}[h]||''));
-  const send=new AdminSheet('送信シート',[headers,row]);sheets.set('送信シート',send);
+  const row=headers.map(h=>({'Source spreadsheet ID':'source_12345678901234567890','Source sheet':'回答 1','Source row':'2','No':'1','Email address':'kid@example.com','Name':'生徒','Course ID':'100','studentId':'student-1','Posting status':'未','返信本文':'確認用','点数':'5'}[h]||''));
+  const send=new AdminSheet('Feedback posts',[headers]);sheets.set('Feedback posts',send);
   c.Classroom={Courses:{Announcements:{create:()=>{posts++;return {id:'sent-1'};}}}};
-  const source=new AdminSheet('回答 1',[['状態'],['']]);
+  const source=new AdminSheet('回答 1',[['メール','状態'],['kid@example.com','送信待ち']]);
   c.SpreadsheetApp.openById=()=>({getSheets:()=>[source],getSheetByName:()=>source});
-  if(fails){const original=ss.insertSheet;ss.insertSheet=name=>{const sheet=original(name);if(name==='システム管理')sheet.beforeWrite=values=>{if(values[0][0]==='announcement')throw Error('registry storage unavailable');};return sheet;};}
+  if(fails){const original=ss.insertSheet;ss.insertSheet=name=>{const sheet=original(name);if(name==='System records')sheet.beforeWrite=values=>{if(values[0][0]==='announcement')throw Error('registry storage unavailable');};return sheet;};}
+  c.savePreparedGreetings_(send,[row],c.deliveryHeaderMap_('send',headers,c.operationSchema_()),config,'en',c.getManagedRecords_());
   c.sendMessages();assert.equal(posts,1);
-  assert.equal(send.rows[1][headers.indexOf('送信状態')],fails?'送信確認待ち':'済');
-  if(!fails)assert.equal(c.getManagedRecords_()[0].postId,'sent-1');
+  assert.equal(send.rows[1][headers.indexOf('Posting status')],fails?'Posting unconfirmed':'Posted');
+  if(!fails)assert.equal(c.getManagedRecords_().find(r=>r.kind==='announcement').postId,'sent-1');
   c.sendMessages();assert.equal(posts,1);
  }
 });
 test('regular import leaves unmigrated answer names blank and preserves grades',()=>{
  const {c,sheets}=env();
  const answer=new AdminSheet('回答 1',[['メール','名前','点数','状態'],['kid@example.com','','5','済']]);answer.getSheetId=()=>99;
- sheets.set('回答 1',answer);sheets.set('生徒一覧',new AdminSheet('生徒一覧',[['メールアドレス','名前','コースID','クラス名','studentId'],['kid@example.com','生徒','100','クラス','kid']]));
+ sheets.set('回答 1',answer);sheets.set('Students',new AdminSheet('Students',[['Email address','Name','Course ID','Class name','studentId'],['kid@example.com','生徒','100','クラス','kid']]));
  c.saveManagedRecord_({id:'form:100',kind:'form',courseId:'100',responseSheetId:99,stage:'published',input:{emailHeader:'メール',nameHeader:'名前'}});
  for(const s of sheets.values())if(!s.getSheetId)s.getSheetId=()=>1;
  c.SpreadsheetApp.openById=()=>({getSheets:()=>[]});
@@ -775,9 +810,9 @@ test('failed material publication can still close response intake',()=>{
 test('self-source excludes internal tabs but preserves matching names in external workbooks',()=>{
  const {c,ss}=env();
  assert.equal(c.isManagedInternalSheet_('フォーム管理',ss.getId()),true);
- assert.equal(c.isManagedInternalSheet_('評価データ',ss.getId()),true);
+ assert.equal(c.isManagedInternalSheet_('Grade data',ss.getId()),true);
  assert.equal(c.isManagedInternalSheet_('回答 1',ss.getId()),false);
- assert.equal(c.isManagedInternalSheet_('評価データ','external-workbook'),false);
+ assert.equal(c.isManagedInternalSheet_('Grade data','external-workbook'),false);
 });
 test('material response without an ID remains uncertain and never auto-posts again',()=>{
  const e=provisioningEnv(),{c}=e;let [r]=e.begin();r=c.prepareFormTarget(r.id,r.revision);
@@ -827,4 +862,12 @@ test('publishing requires a fresh human confirmation and closing never needs ema
  c.formMetadata_=()=>{throw Error('unavailable metadata');};
  p=c.previewManagedFormAction(r.id,'close');c.runManagedFormAction(r.id,'close',p.fingerprint);
  assert.equal(e.forms.get(r.formId).state.accepting,false);
+});
+
+test('新しいクラスは共通の追加列を継承し、取り込み対象外の採点列を返却項目に増やさない',()=>{
+ const e=provisioningEnv();flexibleInput(e);
+ e.c.saveManagedRecord_({id:'columns:common',kind:'column-plan',headers:['点数','採点メモ']});
+ const [r]=e.begin();e.c.prepareFormTarget(r.id,r.revision);
+ assert.deepEqual(e.sheets.get('回答 1-1').rows[0],['メール','質問','名前','点数','採点メモ','Turret records','状態']);
+ assert.deepEqual(plain(e.c.getConfig_().fields.map(f=>f.sourceHeader)),['点数']);
 });

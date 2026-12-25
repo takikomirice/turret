@@ -33,6 +33,15 @@ test('recorded answer tab survives a prefix mismatch but reports that return is 
  assert.equal(found.spreadsheetId,e.ss.getId());assert.equal(found.returnEnabled,false);assert.match(found.warning,/接頭辞|返却/);
 });
 
+test('接頭辞が一致しなくても登録済みタブの同名差し替えを検出する',()=>{
+ const e=scoringEnvironment(),sheet=e.ss.insertSheet('授業A');
+ e.ss.getId=()=>sourceId;
+ e.c.saveManagedRecord_({kind:'form',id:'a',sheetName:sheet.name,responseSheetId:sheet.sheetId});
+ assert.equal(e.c.scoringGetTargets()[0].sheetId,sheet.sheetId);
+ e.ss.deleteSheet(sheet);e.ss.insertSheet('授業A');
+ assert.throws(()=>e.c.scoringGetTargets(),{code:'TAB_ID'});
+});
+
 test('deleted, unregistered, missing and internal target selectors are rejected without fallback',()=>{
  const e=scoringEnvironment();
  for(const target of [null,{},'回答 1',{spreadsheetId:'other',sheetId:e.answer.sheetId}])assert.throws(()=>e.c.resolveScoringTarget_(target),/対象|登録/);

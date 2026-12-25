@@ -1,24 +1,31 @@
+import {mountBoard} from './helpers/publication-host.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {adminEnvironment, AdminSheet} from './helpers/admin-environment.mjs';
+import {client} from './helpers/display-client.mjs';
 const html = readFileSync('Setting.html', 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
 test('managed forms show intake stop while publication result is unknown',()=>{
  const c=model();
  vm.runInContext("state.forms={classes:[],defaults:{},records:[{id:'r1',kind:'form',stage:'publish_review',label:'<script>bad</script>',materialTitle:'資料'}]};",c);
- const rendered=vm.runInContext("renderForms('publish')",c);
- assert.match(rendered,/<option value="close">/);
- assert.doesNotMatch(rendered,/<option value="open">/);
- assert.match(rendered,/&lt;script&gt;bad&lt;\/script&gt;/);
- assert.match(rendered,/投稿結果を照合/);
+ const html=mountBoard(c).node('list').innerHTML;
+ const options=vm.runInContext('individualOperations(state.forms.records[0])',c);
+ assert.ok(options.some(o=>o.value==='close'));assert.ok(!options.some(o=>o.value==='open'));
+ assert.match(html,/&lt;script&gt;bad&lt;\/script&gt;/);
+ assert.match(html,/要確認/);assert.ok(options.some(o=>o.value==='reconcile-post'));
 });
 test('new console entrypoints retain explicit destructive confirmation',()=>{
  assert.match(html,/previewManagedFormAction/);assert.match(html,/runManagedFormAction/);
  assert.match(html,/preview\.fingerprint/);assert.match(html,/投稿ID：/);
- assert.match(html,/getWebConsoleBootstrap/);assert.match(html,/別GASへ5ファイル/);
+ assert.match(html,/getWebConsoleBootstrap/);
+ const {c}=adminEnvironment();
+ const copy=JSON.parse(c.appMessagesJson_('setting').match(/>(.*)<\/script>/)[1]);
+ assert.match(html,/data-copy="setting\.separateProject"/);
+ assert.match(copy.ja['setting.separateProject'],/5ファイル.*6ファイル/);
+ assert.match(copy.en['setting.separateProject'],/five files.*six files/);
 });
 function model() {
   const context = vm.createContext({ console, structuredClone });
@@ -41,24 +48,20 @@ test('adding or reordering columns keeps the expanded creation form open after a
  assert.match(vm.runInContext("renderForms('prepare')",c),/<details id="formCreateDetails" open>/);
 });
 
-test('extra column up/down moves keep dropdown choices with their header and enforce boundaries',async()=>{
+test('列順の変更で変換表と値の扱いが項目から外れない',()=>{
  const c=model();
-  vm.runInContext("readColumnDraft=()=>{};render=()=>{};state.columnDraft={additionalColumns:[{header:'評価',choices:'1,2,3'},{header:'コメント',choices:''},{header:'観点',choices:'A,B'}]};",c);
- await vm.runInContext("formCommand('column-up','2')",c);
-  assert.equal(vm.runInContext('JSON.stringify(state.columnDraft.additionalColumns)',c),JSON.stringify([{header:'評価',choices:'1,2,3'},{header:'観点',choices:'A,B'},{header:'コメント',choices:''}]));
- await vm.runInContext("formCommand('column-down','0')",c);
- await vm.runInContext("formCommand('column-up','0')",c);
-  assert.equal(vm.runInContext('state.columnDraft.additionalColumns[0].header',c),'観点');
+ vm.runInContext("state.data={config:{fields:[{key:'a',gradeScale:[{from:'1',to:'A'}],type:'score_grade'},{key:'b'}]}};readCurrent=()=>{};render=()=>{};moveField(0,1);moveField(1,2)",c);
+ assert.deepEqual(JSON.parse(vm.runInContext("JSON.stringify(draftValue('fields').fields)",c)),[{key:'b'},{key:'a',gradeScale:[{from:'1',to:'A'}],type:'score_grade'}]);
 });
 
 test('form update and resume controls distinguish finished forms from interrupted updates',()=>{
  const c=model();
  vm.runInContext("state.forms={classes:[],defaults:{},records:[{id:'r1',kind:'form',stage:'published',label:'テスト',materialId:'m1'}]};",c);
- assert.match(vm.runInContext("renderForms('publish')",c),/<option value="update-form">/);
+ const choices=()=>vm.runInContext("individualOperations(state.forms.records[0]).map(o=>o.value)",c);
+ assert.ok(choices().includes('update-form'));
  vm.runInContext("state.forms.records[0].formUpdate={phase:'columns'}",c);
- const markup=vm.runInContext("renderForms('publish')",c);
- assert.match(markup,/<option value="resume-update">/);
- assert.doesNotMatch(markup,/<option value="(?:update-form|delete|open)">/);
+ assert.ok(choices().includes('resume-update'));
+ assert.ok(!choices().some(op=>['update-form','delete','open'].includes(op)));
 });
 
 test('web setup sheet controls link directly to the exact tab and disable absent tabs',()=>{
@@ -69,6 +72,15 @@ test('web setup sheet controls link directly to the exact tab and disable absent
  assert.match(markup,/<a[^>]+href="https:\/\/docs.google.com\/spreadsheets\/d\/test\/edit#gid=42"/);
  assert.doesNotMatch(markup,/data-sheet=/);assert.match(vm.runInContext("sheetButton('mapping','対応表')",c),/disabled/);
  vm.runInContext('state.bootstrap.web=false;',c);assert.match(vm.runInContext("sheetButton('classes','クラス一覧')",c),/href="https:/);
+});
+
+test('日本語のクラス選択と対応表には実際のタブ名と英語の見出しを併記する',()=>{
+ const c=interactiveModel();
+ vm.runInContext("state.data.sheets=[{key:'classes',label:'Classes'},{key:'students',label:'Students'},{key:'mapping',label:'Response mapping'}]",c);
+ const classes=c.renderStep('classes');
+ assert.match(classes,/Classes/);assert.match(classes,/Sync \(1\)/);
+ assert.match(classes,/Students/);assert.match(classes,/Exclude \(1\)/);
+ assert.match(c.renderMapping(),/Response mapping/);
 });
 
 function backgroundModel(){
@@ -139,7 +151,7 @@ test('console is modeless so sheet tables can be edited', () => {
   assert.equal(existsSync('Sidebar.html'), false);
 });
 test('guided console offers every step, local JSON files, and accessible confirmation', () => {
-  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(steps.map(s=>s.id))', model())), ['prepare','classes','forms','columns','sources','fields','template','publish','automation']);
+  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(steps.map(s=>s.id))', model())), ['prepare','classes','forms','fields','sources','template','publish','automation']);
   assert.match(html,/data-panel="setup"[^>]*>設定<\/button>/);
   assert.doesNotMatch(html,/data-panel="forms"/);
   assert.match(html, /<dialog[^>]+id="confirmDialog"/);
@@ -172,7 +184,6 @@ test('destructive summaries include target counts and recipients', () => {
   assert.match(vm.runInContext("actionSummary('send')", c), /7/);
   assert.match(vm.runInContext("actionSummary('send')", c), /2/);
   assert.match(vm.runInContext("actionSummary('clearSend')", c), /12/);
-  assert.match(vm.runInContext("actionSummary('remind')", c), /teacher@example.test/);
 });
 test('automation requires complete server-confirmed preconditions', () => {
   const c = model();
@@ -210,13 +221,109 @@ function interactiveModel() {
  return c;
 }
 
-test('confirmed admin actions render the server result without a second management grid read',async()=>{
+for(const action of ['create-operation','reuse-operation'])test(action+' でシート言語を指定せず、確認した運用名で作成する',async()=>{
+ const c=interactiveModel(),name='架空の授業';
+ c.document={getElementById:id=>id==='operationName'?{value:name}:id==='content'?{replaceChildren(){}}:null,querySelectorAll:()=>[]};
+ const welcome=c.prepareBook(true);
+ assert.doesNotMatch(welcome,/sheetLanguage|data-sheet-language/);
+ assert.match(welcome,/operationName/);
+ await vm.runInContext(`let summary;confirmAction=async(title,detail)=>{summary=detail;return true;};
+   refresh=async()=>{};formCommand('${action}')`,c);
+ assert.deepEqual(structuredClone(vm.runInContext('calls',c)),[{method:'createWebOperation',args:[name]}]);
+ assert.match(vm.runInContext('summary',c),/架空の授業/);
+ assert.equal(vm.runInContext('state.panel',c),action==='reuse-operation'?'settings':'setup');
+});
+
+test('準備後の共有言語は表示設定とは別に確認し、キャンセル時は更新しない',async()=>{
+ const p=client('ja-JP'),c=interactiveModel();
+ c.turretDisplay=p.context.turretDisplay;
+ c.document={getElementById:id=>id==='contentLanguage'?{value:'en'}:null};
+ vm.runInContext("Object.assign(state.data,{spreadsheetId:'book',spreadsheetName:'運用A',contentLanguage:'ja'});refresh=async()=>{}",c);
+ const html=c.renderMaintenance();
+ assert.match(html,/説明・配付言語/);
+ assert.match(html,/現在の言語[^]*日本語[^]*変更先/);
+ assert.match(html,/シートの説明を更新/);
+ assert.match(html,/value="ja" selected/);
+ await vm.runInContext("let summary;confirmAction=async(t,s)=>{summary=s;return false;};runAction('sheetNotes')",c);
+ assert.equal(vm.runInContext('calls.length',c),0);
+ for(const term of ['運用A','日本語','English','独自','フォーム','返却'])assert.ok(vm.runInContext('summary',c).includes(term),term);
+ await vm.runInContext("confirmAction=async()=>true;runAction('sheetNotes')",c);
+ assert.deepEqual(structuredClone(vm.runInContext('calls',c)),[{method:'runAdminAction',args:['sheetNotes',
+   {confirmed:true,spreadsheetId:'book',previousLanguage:'ja',language:'en'},'r1']}]);
+});
+
+test('英語本体だけなら選択肢を隠し、保存済み言語のパックがなければ明示切替を案内する',()=>{
+ const c=interactiveModel();
+ c.turretDisplay=client('ja-JP','Setting',null,{withJa:false}).context.turretDisplay;
+ vm.runInContext("state.data.contentLanguage='ja'",c);
+ const html=c.renderMaintenance();
+ assert.doesNotMatch(html,/id="contentLanguage"|[ぁ-ん一-龯]/);
+ assert.match(html,/pack/);
+ assert.match(html,/Current language[^]*?ja[^]*?Change to[^]*?English/);
+ assert.match(html,/English/);
+ assert.match(html,/Update sheet notes/);
+});
+
+test('英語のみの現在値とパック差替え時の変更先を区別し、ラベルは文字列として扱う',()=>{
+ const c=interactiveModel();
+ c.turretDisplay=client('en-US','Setting',null,{withJa:false}).context.turretDisplay;
+ const en=c.contentSettings('en');
+ assert.match(en,/Current language[^]*English/);
+ assert.doesNotMatch(en,/Change to|<select|unavailable/);
+ c.turretDisplay=client('en-US','Setting',null,{pack:{language:'fr',label:'<Français>',messages:{'setting.title':'Réglages'}}}).context.turretDisplay;
+ const html=c.contentSettings('ja');
+ assert.match(html,/Current language[^]*?ja[^]*?Change to[^]*?<select[^]*?English[^]*?&lt;Français&gt;/);
+ assert.doesNotMatch(html,/value="ja"|<Français>/);
+});
+
+test('管理では返却状況を先に、復旧や移行の中断時は診断を先に1回だけ表示する',()=>{
+ const c=interactiveModel();
+ c.turretDisplay=client('en-US').context.turretDisplay;
+ for(const phase of ['normal','recovery','applying','restoring']){
+  vm.runInContext("state.data.recoveryRequired="+(phase==='recovery')+";state.migration="+
+   (['applying','restoring'].includes(phase)?JSON.stringify({phase,changes:[]}):'null'),c);
+  const html=c.renderMaintenance();
+  assert.equal(html.match(/data-migration="preview"/g)?.length,1,phase);
+  assert.equal(html.indexOf('data-migration="preview"')<html.indexOf('setting.feedbackStatus'),phase!=='normal',phase);
+  if(phase==='applying')assert.match(html,/Resume migration/);
+  if(phase==='restoring')assert.match(html,/Restore the original spreadsheet/);
+ }
+});
+
+test('初期化はブックIDと版を確認し、RPCと成績プレビューには現在の表示言語を渡す',async()=>{
+ const p=client('fr-FR','Setting',null,{pack:{language:'fr',label:'Français',messages:{'setting.title':'Réglages'}},preferences:{language:'fr',theme:'light'}});
+ const c=model();
+ Object.assign(c,{turretDisplay:p.context.turretDisplay,google:p.context.google});
+ const pending=vm.runInContext(`state.data={revision:'v1',spreadsheetId:'book'};readCurrent=status=()=>{};task=f=>f();refresh=async()=>{};runAction('initialize')`,c);
+ const request=p.calls.at(-1);
+ assert.equal(request.method,'runAdminAction');
+ assert.deepEqual(request.args,['initialize',{spreadsheetId:'book'},'v1','fr']);
+ request.ok({message:'OK'});await pending;
+ assert.equal(c.gradeLanguage(),'fr');
+});
+
+test('未設定の英語本体では案内・初期入力・復旧・確認が英語で、入力済みの日本語列名は保持する',()=>{
+ const p=client('ja-JP','Setting',null,{withJa:false});
+ const c=interactiveModel();c.turretDisplay=p.context.turretDisplay;
+ const fields=c.renderFields();
+ assert.match(fields,/Posting status/);assert.match(fields,/Feedback message/);assert.match(fields,/Turret records/);
+ const draft=c.defaultFormDraft();
+ assert.equal(draft.statusHeader,'Posting status');
+ assert.doesNotMatch([fields,JSON.stringify(draft),c.actionSummary('send'),c.adminFailure(Error('非公開'),'runAdminAction').message].join(' '),/[ぁ-んァ-ヶ一-龯]/);
+ vm.runInContext("state.data.config.emailHeader='連絡用メール';state.data.config.fields=[{sourceHeader:'授業の感想'}]",c);
+ assert.match(c.renderFields(),/連絡用メール/);
+ assert.match(c.renderFields(),/授業の感想/);
+});
+
+test('管理操作後の再集計は送信シートを1回だけ追加で読み、評価データを読み直さない',async()=>{
  const c=interactiveModel(),e=adminEnvironment(),reads={};
+ // 移行完了後の再集計だけを計測する。投稿判定に使わない簡易ログを置く。
+ e.props.set('APP_CONFIG_STORAGE','properties-v1');
  e.c.ScriptApp.getScriptId=()=> 'test-admin-script';
  for(const [name,rows] of [
-  ['送信シート',[['送信状態','返信本文'],['未','本文1'],['送信確認待ち','本文2'],['エラー','本文3']]],
-  ['評価データ',[['処理状態','名前'],['準備〇','移行済み'],['','未移行']]],
-  ['エラー',[['ログ'],['エラー1']]]
+  ['Feedback posts',[['Posting status','Feedback message'],['Not posted','本文1'],['Posting unconfirmed','本文2'],['Error','本文3']]],
+  ['Grade data',[['Processing status','Name'],['Prepared','移行済み'],['','未移行']]],
+  ['Errors',[['Error message'],['エラー1']]]
  ]){
   const sheet=new AdminSheet(name,rows);e.sheets.set(name,sheet);
   const getRange=sheet.getRange.bind(sheet);
@@ -229,13 +336,14 @@ test('confirmed admin actions render the server result without a second manageme
  c.initialData=e.c.getAdminConsoleData();
  const originalRevision=c.initialData.actionRevisions.clearErrors;
  for(const name of Object.keys(reads))reads[name]=0;
+ e.c.Session.getActiveUser=e.c.Session.getEffectiveUser=()=>({getEmail:()=> 'owner@example.org'});
  c.server=e.c;
  c.document={getElementById:()=>null,querySelectorAll:()=>[]};
  vm.runInContext(`state.panel='maintenance';acceptData(initialData);state.diagnostic={status:'attention'};renderUpdatedForms=()=>{};
  rpc=async(method,...args)=>{calls.push({method,args});return server[method](...args);};`,c);
  await vm.runInContext("runAction('clearErrors')",c);
  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls.map(c=>c.method))',c)),['runAdminAction','getAutomationState','getFormConsoleData']);
- assert.deepEqual(reads,{'送信シート':1,'評価データ':1,'エラー':2});
+ assert.deepEqual(reads,{'Feedback posts':2,'Grade data':1,'Errors':2});
  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(state.data.counts)',c)),{
   classes:0,selectedClasses:0,students:0,mappings:0,evalRows:2,sendRows:3,legacyPending:1,pendingSend:1,reviewSend:1,errorRows:0
  });
@@ -250,7 +358,7 @@ test('management exports every configuration kind through the shared file endpoi
  const c=interactiveModel();
  vm.runInContext("const files=[];document={getElementById:id=>({checked:id==='includeTemplateFormUrl'})};offerSettingsDownload=file=>files.push(file);",c);
  for(const kind of ['settings','scoring','templates','bundle'])await vm.runInContext(`command('export','${kind}')`,c);
- assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls)',c)),['settings','scoring','templates','bundle'].map(kind=>({method:'exportConfigurationFile',args:[kind,{templateFormUrl:true,reminderTo:false}]})));
+ assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls)',c)),['settings','scoring','templates','bundle'].map(kind=>({method:'exportConfigurationFile',args:[kind,{templateFormUrl:true}]})));
  assert.equal(vm.runInContext('files.length',c),4);
 });
 
@@ -264,7 +372,7 @@ test('configuration files use one export selector and one automatic import arran
  assert.match(markup,/data-profile-kind="auto"/);assert.match(markup,/判定結果：全部まとめて/);
  assert.equal((markup.match(/data-command="apply-profile"/g)||[]).length,1);
  assert.match(markup,/id="includeTemplateFormUrl"/);assert.match(markup,/ひな形フォームのURLを含める/);
- assert.match(markup,/id="includeReminderTo"/);assert.match(markup,/通知先メールを含める/);
+ assert.match(markup,/id="includeReminderTo"/);assert.doesNotMatch(markup,/id="includeReminderTo" checked/);
  assert.match(markup,/&lt;運用&gt;/);assert.match(markup,/全部まとめて/);assert.match(markup,/名簿・回答・採点結果・送信履歴/);
 });
 
@@ -289,7 +397,7 @@ test('export selection survives rerender and only changes the exported type',asy
  vm.runInContext("state.exportKind='templates';state.profile={kind:'scoring',inspection:{summary:'採点設定',warnings:[]}};document={getElementById:()=>({checked:true})};offerSettingsDownload=()=>{};",c);
  assert.match(vm.runInContext('renderSettings()',c),/<option value="templates" selected/);
  await vm.runInContext("command('export')",c);
- assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls[0])',c)),{method:'exportConfigurationFile',args:['templates',{templateFormUrl:true,reminderTo:true}]});
+ assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls[0])',c)),{method:'exportConfigurationFile',args:['templates',{templateFormUrl:true}]});
  assert.equal(vm.runInContext('state.profile.kind',c),'scoring');
 });
 
@@ -310,10 +418,10 @@ test('file inspection keeps the kind and server revision; failed file selection 
  assert.equal(vm.runInContext('state.profile',c),null);assert.equal(vm.runInContext('calls.length',c),1);
 });
 
-test('manual return has prepare and send actions without an evaluation step',()=>{
+test('management keeps advanced preparation and send actions',()=>{
  const c=model();
  vm.runInContext("state.data={config:{},counts:{evalRows:0,pendingSend:0,reviewSend:0},sheets:[]};",c);
- const markup=vm.runInContext('renderManual()',c);
+ const markup=vm.runInContext('renderMaintenance()',c);
  assert.match(markup,/送信データを準備/);assert.match(markup,/data-action="prepare"/);
  assert.doesNotMatch(markup,/data-action="import"|評価データ/);
 });
@@ -321,7 +429,7 @@ test('manual return has prepare and send actions without an evaluation step',()=
 test('legacy migration is shown only while old evaluation rows exist',()=>{
  const c=model();
  vm.runInContext("state.data={config:{},counts:{evalRows:2,legacyPending:1,pendingSend:0,reviewSend:0},sheets:[]};",c);
- const markup=vm.runInContext('renderManual()',c);
+ const markup=vm.runInContext('renderMaintenance()',c);
  assert.match(markup,/旧評価データ/);assert.match(markup,/未移行/);
 });
 
@@ -359,10 +467,10 @@ test('refresh and background loading retain the requested history page',async()=
  `,c);
  await vm.runInContext('refresh(false)',c);
  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls)',c)),[
-  {method:'getAdminConsoleSnapshot',args:[]},{method:'getFormConsoleData',args:[{returnPage:2,watchPublications:true}]}
+  {method:'getAdminConsoleSnapshot',args:[{overview:true,watchPublications:true,returnPage:2}]},{method:'getFormConsoleData',args:[{returnPage:2,watchPublications:true,overview:true}]}
  ]);
  await vm.runInContext('refreshFormsInBackground()',c);
- assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls.at(-1))',c)),{method:'getFormConsoleData',args:[{returnPage:1,watchPublications:true}]});
+ assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls.at(-1))',c)),{method:'getFormConsoleData',args:[{returnPage:1,watchPublications:true,overview:true}]});
 });
 
 test('new template autofills its URL while preserving form inputs and unrelated drafts',async()=>{
@@ -471,7 +579,7 @@ test('a failed snapshot request still tries automation independently so initial 
  const c=interactiveModel();
  vm.runInContext(`const running={...state.automation,enabled:true,legacyCount:1};state.data=null;state.automation=null;
  rpc=async method=>{calls.push({method});if(method==='getAutomationState')return running;throw Error('管理データを読めません');};`,c);
- await assert.rejects(vm.runInContext('refresh(true)',c),/管理データを読めません/);
+ await assert.rejects(vm.runInContext('refresh(true)',c),/処理結果を確認できません/);
  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls.map(c=>c.method))',c)),['getAdminConsoleSnapshot','getAutomationState']);
  assert.equal(vm.runInContext('state.data.recoveryRequired',c),true);
  assert.equal(vm.runInContext('state.step',c),'automation');
@@ -575,12 +683,13 @@ test('file inspection is read only and apply cannot discard pending edits',async
 
 test('local file apply is explicit and uses inspection revision',async()=>{
  const c=interactiveModel();
+ c.turretDisplay=client('fr-FR','Setting',null,{pack:{language:'fr',label:'Français',messages:{'setting.title':'Réglages'}}}).context.turretDisplay;
  vm.runInContext("state.profile={json:'{}',inspection:{summary:'確認'},revision:'r1'};confirmAction=async()=>false;",c);
  await vm.runInContext('applyProfile()',c);
  assert.equal(vm.runInContext('calls.length',c),0);
  vm.runInContext('confirmAction=async()=>true;',c);
  await vm.runInContext('applyProfile()',c);
-  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls[0])',c)),{method:'applyConfigurationFile',args:['settings','{}','r1']});
+ assert.deepEqual(structuredClone(vm.runInContext('calls[0]',c)),{method:'applyConfigurationFile',args:['settings','{}','r1',{},'fr']});
 });
 
 test('server-provided strings and template payload are escaped in markup',()=>{
@@ -630,7 +739,7 @@ test('grade conversion draft preserves empty and custom scales, with legacy migr
 
 test('grade scale is saved with the fields section and used in token examples',async()=>{
  const c=interactiveModel();
- vm.runInContext("state.data.config.gradeScale=[];const fields=draftValue('fields');fields.gradeScale=[{from:'1',to:'再提出'}];fields.fields=[{key:'grade',sourceHeader:'結果',type:'score_grade'}];putDraft('fields',fields);",c);
+ vm.runInContext("state.columns={legacy:[],outputs:[],known:[],revision:'layout'};state.headersRevision=state.data.revision;state.data.config.gradeScale=[];const fields=draftValue('fields');fields.gradeScale=[{from:'1',to:'再提出'}];fields.fields=[{key:'grade',sourceHeader:'結果',type:'score_grade'}];putDraft('fields',fields);",c);
  assert.equal(vm.runInContext("tokenItems().find(t=>t.key==='grade').example",c),'再提出');
  await vm.runInContext("saveSection('fields')",c);
  assert.equal(vm.runInContext('calls[0].args[1].gradeScale[0].to',c),'再提出');
@@ -712,7 +821,7 @@ test('diagnostic and recovery cards are reachable from their intended panels',()
  const c=interactiveModel();
  vm.runInContext("state.data.health={status:'ok',items:[]};",c);
  assert.match(vm.runInContext("renderStep('automation')",c),/data-command="diagnose"/);
- assert.match(vm.runInContext('renderManual()',c),/data-command="diagnose"/);
+ assert.doesNotMatch(vm.runInContext('renderMaintenance()',c),/data-command="diagnose"/);
  assert.match(vm.runInContext('renderMaintenance()',c),/healthTitle/);
  assert.match(vm.runInContext('renderFields()',c),/gradeScaleRows/);
 });
@@ -782,8 +891,8 @@ test('form preparation and Classroom publishing render distinct actions and reta
  const forms=vm.runInContext("renderStep('forms')",c),publish=vm.runInContext("renderStep('publish')",c);
  assert.match(forms,/data-form-command="create-template"/);assert.match(forms,/data-form-command="prepare"/);
  assert.doesNotMatch(forms,/data-form-command="publish"/);assert.match(forms,/対応表シートへ/);assert.doesNotMatch(forms,/通知先と対応表へ/);
- assert.match(publish,/<option value="publish">/);assert.doesNotMatch(publish,/id="form-templateId"/);
- assert.match(publish,/<option value="prepare-form">/);
+ assert.match(publish,/id="publicationBoard"/);assert.doesNotMatch(publish,/id="form-templateId"/);
+ assert.ok(vm.runInContext("individualOperations(state.forms.records[1]).some(o=>o.value==='prepare-form')",c));
 });
 
 test('form drafts survive leaving the integrated step and publishing navigation only reads',async()=>{
@@ -823,17 +932,34 @@ test('management keeps return history and period copying outside form preparatio
  assert.doesNotMatch(forms,/次の期間用に複製|個別返却の履歴|data-form-command="delete"/);
 });
 
-test('sources show notification recipients and help without connection or prefix editors',()=>{
+test('sources allow recipient editing and protect prefix settings',()=>{
  const c=interactiveModel();
  vm.runInContext("state.data.config.formSources=[{url:'first'},{url:'second'}];state.data.config.reminderTo=['one@example.test','two@example.test'];",c);
  const markup=vm.runInContext("renderStep('sources')",c);
  assert.doesNotMatch(markup,/data-source-entry="formSources"|data-add-entry="formSources"|formSheetNamePrefix|フォーム回答スプレッドシートのURL|対象シート名の先頭文字/);
- assert.equal((markup.match(/input type="email" data-source-entry="reminderTo"/g)||[]).length,2);
- assert.match(markup,/未採点リマインダー\/エラーの通知先メールアドレス/);
- assert.match(markup,/aria-label="未採点リマインダー\/エラーの通知先メールアドレスの説明"/);
- assert.match(markup,/id="reminderOptOutConfirmed"/);
+ assert.match(markup,/one@example.test/);assert.match(markup,/two@example.test/);
  const form=vm.runInContext("state.forms={classes:[],defaults:{},records:[]};renderForms('prepare')",c);
  assert.doesNotMatch(form,/id="form-prefix"|回答タブの先頭文字/);
+});
+
+test('管理で通常の集計と投稿確認を分離し、ID照合待ちには再送を出さない',async()=>{
+ const c=interactiveModel();
+ vm.runInContext(`state.forms={records:[],overview:{review:2,tabs:[{className:'A',label:'回答 A',reasons:[],review:2}]},
+ recovery:{items:[{kind:'unknown',name:'<青木>',courseId:'a',row:2},{kind:'verify',name:'佐伯',row:3}],history:[]}};state.formsStale=false;`,c);
+ const markup=vm.runInContext('renderMaintenance()',c);
+ assert.doesNotMatch(html,/data-panel="manual"/);
+ assert.match(markup,/クラス別の返却状況/);assert.match(markup,/&lt;青木&gt;/);
+ assert.equal((markup.match(/data-recover="open"/g)||[]).length,2);
+ c.document={getElementById:()=>({})};
+ vm.runInContext("let actions;showReturnDialog=(_,body,buttons)=>actions=buttons",c);
+ await vm.runInContext("recoveryAction('open',0)",c);
+ assert.match(vm.runInContext('actions',c),/data-recover="resend"/);
+ await vm.runInContext("recoveryAction('open',1)",c);
+ assert.doesNotMatch(vm.runInContext('actions',c),/data-recover="resend"/);
+ assert.match(vm.runInContext('actions',c),/data-recover="sent"/);
+ assert.match(markup,/照合待ち/);
+ assert.doesNotMatch(markup,/data-action="remind"|data-command="diagnose"/);
+ assert.doesNotMatch(vm.runInContext("renderStep('automation')",c),/担当者に通知|data-action="remind"/);
 });
 
 test('top settings panel owns export and import; management keeps only operational controls',()=>{
@@ -907,28 +1033,14 @@ test('form columns start empty and class guidance disables preparation until sel
  const markup=vm.runInContext('renderForms()',c);
  assert.match(markup,/クラスを選択してください/);assert.match(markup,/data-step="classes"/);
  assert.match(markup,/data-form-command="preview"[^>]*disabled/);
- assert.match(markup,/data-step="columns"/);
- assert.match(vm.runInContext('renderResponseColumns()',c),/総合/);
+ assert.match(markup,/data-step="fields"/);
  assert.doesNotMatch(markup,/id="form-gradeHeader"|id="form-commentHeader"|id="form-gradeChoices"/);
 });
 
-test('custom columns render escaped names without input-domain controls',()=>{
- const c=model();vm.runInContext("state.forms={classes:[{courseId:'1',className:'化学'}],defaults:{},records:[]};state.columnDraft=defaultColumnDraft();state.columnDraft.additionalColumns=[{header:'<観点>',choices:'1,2,3'}]",c);
- const markup=vm.runInContext('renderResponseColumns()',c);
- assert.match(markup,/&lt;観点&gt;/);assert.match(markup,/data-extra-header/);assert.doesNotMatch(markup,/data-extra-choices/);
- assert.match(markup,/data-form-command="add-column"/);assert.match(markup,/data-form-command="remove-column"/);
+test('フォーム作成画面から統合した列設定を開ける',()=>{
+ const c=model();vm.runInContext("state.forms={classes:[{courseId:'1',className:'化学'}],defaults:{},records:[]}",c);
  assert.match(vm.runInContext('renderForms()',c),/data-class-label="1"/);
-});
-
-test('add and remove custom columns preserve current inputs without invoking a server mutation',async()=>{
- const c=interactiveModel();
- vm.runInContext("state.forms={defaults:{},classes:[],records:[]};state.columnDraft=defaultColumnDraft();state.columnDraft.additionalColumns=[{header:'理解',choices:'1,2'},{header:'表現',choices:''}];readColumnDraft=()=>{};const focused=[];document={getElementById:id=>({focus:()=>focused.push(id)})}",c);
- await vm.runInContext("formCommand('add-column')",c);
- assert.equal(vm.runInContext('state.columnDraft.additionalColumns.length',c),3);
- assert.equal(vm.runInContext('focused[0]',c),'extra-header-2');
- await vm.runInContext("formCommand('remove-column','1')",c);
- assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(state.columnDraft.additionalColumns)',c)),[{header:'理解',choices:'1,2'},{header:''}]);
- assert.equal(vm.runInContext('calls.length',c),0);
+ assert.doesNotMatch(vm.runInContext('renderForms()',c),/data-extra-header|data-column-target/);
 });
 
 test('form draft collects labels and leaves evaluation columns for the separate step',()=>{
@@ -970,32 +1082,22 @@ test('visible individual grade rules are collected without leaking into the shar
 });
 
 
-test('adding a notification entry renders a blank email input and preserves connection settings',async()=>{
+test('回答先は接続状況と任意の定期メール宛先を表示する',()=>{
  const c=interactiveModel();
- c.document={querySelectorAll:()=>[{focus(){}}]};
- vm.runInContext("state.data.config.formSources=[{url:'https://docs.google.com/spreadsheets/d/123/edit'}];const event={target:{closest:()=>({disabled:false,dataset:{addEntry:'reminderTo'}})}};",c);
- await vm.runInContext('handleClick(event)',c);
- assert.equal(vm.runInContext("draftValue('sources').reminderTo.length",c),2);
- assert.equal(vm.runInContext("draftValue('sources').reminderTo[1]",c),'');
- assert.equal(vm.runInContext("draftValue('sources').formSources.length",c),1);
  const markup=vm.runInContext("renderStep('sources')",c);
- assert.doesNotMatch(markup,/\[object Object\]/);
- assert.match(markup,/type="email"[^>]+aria-label="メールアドレス2" value=""/);
+ assert.match(markup,/回答先の接続/);
+ assert.match(markup,/type="email"/);assert.match(markup,/宛先を追加/);
  assert.equal(vm.runInContext("formatSourceLine('legacy-source')",c),'legacy-source');
  assert.equal(vm.runInContext("formatSourceLine({id:'123',courseId:'456'})",c),'123 | 456');
 });
 
-test('notification drafts preserve hidden connections and require saving before showing complete',()=>{
- const c=model(),optOut={checked:true},nodes={reminderOptOutConfirmed:optOut,draftStatus:{}};
- c.document={getElementById:id=>nodes[id],querySelectorAll:selector=>selector==='[data-source-entry="reminderTo"]'?[{value:''}]:[]};
+test('回答先の表示だけでは旧接続設定を変更しない',()=>{
+ const c=model();
+ c.document={getElementById:id=>id==='draftStatus'?{}:null,querySelectorAll:()=>[]};
  vm.runInContext("state.data={config:{formSources:[{url:'legacy',courseId:'course'}],formSheetNamePrefix:['旧回答'],reminderTo:[]},revision:'r1',counts:{},progress:[{id:'sources',state:'pending'}]};state.step='sources';readCurrent();",c);
- assert.equal(vm.runInContext("draftValue('sources').reminderOptOutConfirmed",c),true);
  assert.equal(vm.runInContext("draftValue('sources').formSources[0].courseId",c),'course');
  assert.equal(vm.runInContext("draftValue('sources').formSheetNamePrefix[0]",c),'旧回答');
- assert.equal(vm.runInContext("visibleProgress('sources').state",c),'pending');
- c.document.querySelectorAll=selector=>selector==='[data-source-entry="reminderTo"]'?[{value:'teacher@example.test'}]:[];vm.runInContext('readCurrent()',c);
- assert.equal(vm.runInContext("draftValue('sources').reminderOptOutConfirmed",c),false);
- assert.equal(optOut.checked,false);assert.equal(optOut.disabled,true);
+ assert.equal(vm.runInContext("dirtySections().length",c),0);
 });
 
 test('closing the web console preserves unsaved-input confirmation and only guides closing the tab',async()=>{
@@ -1009,4 +1111,18 @@ test('maintenance always links to the connected workbook and handles no connecti
  const c=model();vm.runInContext("state.bootstrap={spreadsheetId:'book'}",c);
  assert.match(vm.runInContext('maintenanceSheetLinks()',c),/https:\/\/docs.google.com\/spreadsheets\/d\/book\/edit/);
  vm.runInContext('state.bootstrap=null',c);assert.match(vm.runInContext('maintenanceSheetLinks()',c),/未接続/);
+});
+
+test('フォーム読込中に管理へ移動したら不足集計を1回だけ追加する',async()=>{
+ const c=backgroundModel();
+ vm.runInContext("const sent=[];rpc=(m,x)=>{sent.push(x);return x.overview?Promise.resolve({records:[],overview:{waiting:3}}):new Promise(r=>finish=r)};state.panel='setup';state.step='forms';refreshFormsInBackground();state.panel='maintenance';refreshFormsInBackground();refreshFormsInBackground();finish({records:[]});",c);
+ await vm.runInContext('state.formsLoadingPromise',c);
+ assert.equal(vm.runInContext('sent.length',c),2);assert.equal(vm.runInContext('state.forms.overview.waiting',c),3);
+});
+
+test('進行中の古い取得で更新済みの管理集計を置き換えない',async()=>{
+ const c=backgroundModel();
+ const pending=vm.runInContext("state.panel='maintenance';refreshFormsInBackground()",c);
+ vm.runInContext("acceptFormConsoleData({records:[],overview:{waiting:7}});finish({records:[],overview:{waiting:2}})",c);
+ await pending;assert.equal(vm.runInContext('state.forms.overview.waiting',c),7);
 });

@@ -11,7 +11,7 @@ function env(){
 test('mapping controls belong to form preparation and notifications remain independently accessible',()=>{
  const c=env(),forms=vm.runInContext("renderStep('forms')",c),sources=vm.runInContext("renderStep('sources')",c);
  assert.match(forms,/対応表シートへ/);assert.match(forms,/data-action="mapping"/);assert.doesNotMatch(forms,/通知先と対応表へ/);
- assert.doesNotMatch(sources,/data-action="mapping"|回答シートとクラスの対応表/);assert.match(sources,/通知先メールアドレス/);
+ assert.doesNotMatch(sources,/data-action="mapping"|回答シートとクラスの対応表/);assert.doesNotMatch(sources,/通知先メールアドレス/);
  assert.equal(vm.runInContext("visibleProgress('sources').state",c),'complete');
  assert.equal(vm.runInContext("visibleProgress('forms').state",c),'attention');
 });

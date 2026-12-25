@@ -32,15 +32,16 @@ export function createPerformanceFixture(scenario = 'normal', {source} = {}) {
       dateHeader, valueHeader: '点数', leading: ['roster:number', 'roster:name'], sort: 'roster', mapping: {}},
     calendar: [], rules: {dates: [], answers: [], duplicates: [], fields: [], lessons: []}
   };
-  const roster = [['No', '出席番号（任意）', 'メールアドレス', '名前', 'クラス名', 'コースID', 'studentId', '除外(1)']];
-  const mapping = [['元SS_ID', '元シート名', 'クラス名', 'courseId', 'メモ']];
-  const classList = [['クラス名', 'コースID', '同期対象(1)']];
+  const roster = [['No', 'Email address', 'Student number (optional)', 'Name', 'Class name', 'Course ID', 'studentId', 'Exclude (1)']];
+  const mapping = [['Source spreadsheet ID', 'Source spreadsheet', 'Source sheet', 'Class name', 'courseId', 'Notes']];
+  const classList = [['Class name', 'Course ID', 'Sync (1)']];
   const expected = {
     counts: {students: classCount * studentsPerClass, lessons: dates.length, dates: 0, responses: 0, classResponses: {}},
     initial: {classes: [], issues: []}, corrected: {classes: [], issues: []},
     corrections: [], responses: [], delivery: {recipients: []}
   };
-  let duplicateReview = 0, ungraded = 0;
+  const duplicateGroups=new Set();
+  let ungraded = 0;
 
   for (let classNumber = 1; classNumber <= classCount; classNumber++) {
     const courseId = `course-${classNumber}`, className = `クラス${pad(classNumber)}`;
@@ -53,13 +54,13 @@ export function createPerformanceFixture(scenario = 'normal', {source} = {}) {
       env.target = {spreadsheetId: sourceId, sheetId: sheet.sheetId};
     }
     classList.push([className, courseId, 1]);
-    mapping.push([sourceId, sheet.name, className, courseId, '']);
+    mapping.push([sourceId, env.source.book.getName(), sheet.name, className, courseId, '']);
 
     const students = Array.from({length: studentsPerClass}, (_, index) => {
       const number = index + 1, no = (classNumber - 1) * studentsPerClass + number;
       const studentId = `student-${pad(no, 3)}`;
       const email = `${studentId}@example.invalid`, name = `架空の生徒${pad(no, 3)}`;
-      roster.push([no, number, email, name, className, courseId, studentId, '']);
+      roster.push([no, email, number, name, className, courseId, studentId, '']);
       return {number, no, studentId, email, name, answers: []};
     });
     const split = classNumber === 1 && scenario === 'same-day';
@@ -73,7 +74,7 @@ export function createPerformanceFixture(scenario = 'normal', {source} = {}) {
       expected.responses.push(response);
       student.answers.push({...response, initialSlot: needsChoice ? 0 : 1});
       // 成績出力の補正は返却判断を変えない。採点側の重複は元の日付で確認待ちになる。
-      if (needsChoice) duplicateReview++;
+      if (needsChoice) duplicateGroups.add(JSON.stringify([courseId,student.email,date]));
       else if (score === '') ungraded++;
       else expected.delivery.recipients.push({id, sourceSheet: sheet.name, sourceRow, email: student.email,
         courseId, studentId: student.studentId, name: student.name, body: `評価：${score}`});
@@ -125,14 +126,14 @@ export function createPerformanceFixture(scenario = 'normal', {source} = {}) {
     expected.counts.classResponses[courseId] = sheet.rows.length - 1;
   }
 
-  for (const [name, rows] of [['生徒一覧', roster], ['対応表', mapping], ['クラス一覧', classList]]) {
+  for (const [name, rows] of [['Students', roster], ['Response mapping', mapping], ['Classes', classList]]) {
     env.sheets.set(name, new AdminSheet(name, rows));
   }
   expected.counts.responses = expected.responses.length;
   expected.counts.dates = new Set(expected.responses.map(response => response.rawDate)).size;
   const {delivery} = expected;
   delivery.posts = delivery.recipients.length;
-  delivery.initialReminder = {to: reminderTo, messages: 1, ungraded, pending: 0, errors: 0, duplicateReview};
+  delivery.initialReminder = {to: reminderTo, messages: 1, ungraded, pending: 0, errors: 0, duplicateReview:duplicateGroups.size};
   delivery.afterPrepareReminder = {...delivery.initialReminder, pending: delivery.posts};
   delivery.afterSendReminder = {...delivery.initialReminder};
   return {env, profile, expected};

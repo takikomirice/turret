@@ -1,5 +1,7 @@
 # 設計書：設定ストレージをPropertiesServiceへ移行 + サイドバー完結化
 
+For current recovery steps, see [Recover settings](../../en/setup.md#recover-settings).
+
 **日付:** 2026-03-24
 **対象ファイル:** `Code.gs`, `Sidebar.html`
 

@@ -9,6 +9,7 @@ function loadCodeGs() {
   const sandbox = { console };
   vm.createContext(sandbox);
   vm.runInContext(code, sandbox, { filename: 'Code.gs' });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'Ja.gs'), 'utf8'), sandbox, { filename: 'Ja.gs' });
   return sandbox;
 }
 
@@ -23,7 +24,7 @@ test('assertUniqueScoreCols_ は trim と大文字化後の重複列名を日本
 
   assert.throws(
     () => gas.scoringLegacyAssertUniqueScoreCols_(['AA', ' ab ', 'aa', 'AB', '']),
-    { message: '採点値入力列が重複しています: AA, AB' }
+    { code:'SCORE_OVERLAP', message: '[TURRET:SCORE_OVERLAP] 採点値入力列が重複しています: AA, AB' }
   );
 });
 
@@ -35,6 +36,6 @@ test('validateImportedConfigStrict_ は採点値入力列の重複を拒否す�
 
   assert.throws(
     () => gas.scoringLegacyValidateImportedConfigStrict_(cfg),
-    { message: '採点値入力列が重複しています: AA' }
+    { code:'SCORE_OVERLAP', message: '[TURRET:SCORE_OVERLAP] 採点値入力列が重複しています: AA' }
   );
 });

@@ -43,7 +43,7 @@ test('posting-title validation still rejects empty and oversized titles before w
  assert.equal(JSON.stringify(e.read()),before);assert.equal(e.calls.length,0);
 });
 test('failed saves remain unconfirmed and a lost response resumes without creating another post',()=>{
- const e=environment(),sheet=e.sheets.get('システム管理');sheet.beforeWrite=()=>{throw Error('storage failed');};
+ const e=environment(),sheet=e.sheets.get('System records');sheet.beforeWrite=()=>{throw Error('storage failed');};
  assert.throws(()=>e.save(),/storage failed/);sheet.beforeWrite=null;assert.equal(e.read().materialSettingsSaved,false);
  e.save();e.run('publish');const patch=e.service.patch;e.service.patch=(...args)=>{patch(...args);throw Error('response lost');};
  assert.throws(()=>e.save({description:'新本文'}),/response lost/);assert.ok(e.read().settingsUpdate);

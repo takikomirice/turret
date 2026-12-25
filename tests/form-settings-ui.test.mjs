@@ -1,3 +1,5 @@
+import {mountBoard} from './helpers/publication-host.mjs';
+import {owner} from './helpers/display-client.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -11,17 +13,28 @@ function environment(){
  {id:'b',kind:'form',stage:'published',revision:'r2',courseId:'200',label:'2A',sheetName:'回答2',input:{titlePattern:'{class_label} 別の名前',materialTitlePattern:'{class_label} 独自資料',description:'独自本文',policy:{domains:['other.example'],emails:['kid@example.net']}}}
  ]};`,c);return c;
 }
+test('ひな形の確認欄の直前に手動設定の案内を日英で表示する',()=>{
+ const {c:server}=owner();
+ for(const language of ['ja','en']){
+  const c=environment(),messages=server.messages_(language,'setting');
+  c.turretDisplay={language,text:key=>messages[key]};
+  const html=vm.runInContext('templateFormInput({})',c);
+  const before=html.split('id="form-verifiedEmailConfirmed"')[0];
+  assert.match(before,language==='ja'?/>[^<>]*「確認済み」を手動で[^<>]*</:/>[^<>]*Manually select Verified[^<>]*</);
+  assert.doesNotMatch(html,/id="form-verifiedEmailConfirmed" checked/);
+ }
+});
 test('reopening creation uses persisted settings and each prepared record offers editing',()=>{
  const c=environment(),html=vm.runInContext("renderForms('prepare')",c);
- assert.match(vm.runInContext("renderForms('publish')",c),/保存済み本文/);assert.match(html,/folder-1234567890/);assert.match(html,/data-form-command="edit-settings" data-record="a"/);
+ assert.match(mountBoard(c).model.rows[0].body,/保存済み本文/);assert.match(html,/folder-1234567890/);assert.match(html,/data-form-command="edit-settings" data-record="a"/);
  assert.doesNotMatch(html,/id="form-verifiedEmailConfirmed" checked/);
 });
 test('publishing hides form settings editing while preserving posting fields and preparation drafts',()=>{
  const c=environment();vm.runInContext("startFormSettingsEdit(state.forms.records[0]);state.formSettingsEdit.values.titlePattern='編集中のフォーム名';",c);
  const html=vm.runInContext("renderForms('publish')",c);
  assert.doesNotMatch(html,/data-form-command="edit-settings"|id="formSettingsEditor"|data-form-command="save-settings"/);
- assert.match(html,/data-form-command="save-material-settings"/);
- assert.match(html,/保存済み本文/);
+ assert.match(html,/id="publicationBoard"/);
+ assert.equal(mountBoard(c).model.rows[0].body,'保存済み本文');
  const prepare=vm.runInContext("renderForms('prepare')",c);
  assert.match(prepare,/data-form-command="edit-settings" data-record="a"/);
  assert.match(prepare,/id="formSettingsEditor"/);
@@ -42,7 +55,7 @@ test('publishing cannot open or save the form settings editor through stale acti
 
 test('editor loads all editable values and emits only changed fields including explicit blanks',()=>{
  const c=environment();vm.runInContext("startFormSettingsEdit(state.forms.records[0]);",c);
- let html=vm.runInContext("renderForms('prepare')",c);assert.match(vm.runInContext("renderForms('publish')",c),/保存済み本文/);assert.match(html,/example.com/);assert.match(html,/回答タブ名/);
+ let html=vm.runInContext("renderForms('prepare')",c);assert.match(mountBoard(c).model.rows[0].body,/保存済み本文/);assert.match(html,/example.com/);assert.match(html,/回答タブ名/);
  vm.runInContext("state.formSettingsEdit.values.description='';state.formSettingsEdit.recordIds.push('b');",c);
  const patch=JSON.parse(vm.runInContext('JSON.stringify(formSettingsPatch())',c));assert.deepEqual(patch,{description:''});
  vm.runInContext("acceptFormConsoleData({...state.forms,defaults:{emailHeader:'changed'}})",c);
@@ -70,7 +83,7 @@ test('refresh reads editor input before rerender and interrupted settings offer 
  vm.runInContext('readCurrent()',c);assert.equal(vm.runInContext('state.formSettingsEdit.values.description',c),'入力中');
  vm.runInContext('state.forms.records[0].settingsUpdate={};',c);
  assert.match(vm.runInContext("renderFormRecords('prepare')",c),/data-form-command="resume-settings"/);
- assert.doesNotMatch(vm.runInContext("renderFormRecords('publish')",c),/data-form-command="update-form" data-record="a"/);
+ assert.equal(vm.runInContext("individualOperations(state.forms.records[0]).some(op=>op.value==='update-form')",c),false);
 });
 test('saved creation settings can be reloaded in the same session without silently replacing a draft',async()=>{
  const c=environment();vm.runInContext(`state.formDraft=defaultFormDraft();state.formDraft.description='新規作成用の下書き';

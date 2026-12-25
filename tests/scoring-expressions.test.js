@@ -36,65 +36,39 @@ function loadClientHooks() {
   return windowObj.__scoringToolTestHooks;
 }
 
-// Literal expectations preserve the supported language without a second production evaluator.
-test('whenExpr preserves arithmetic, logical operators, precedence and missing variables', () => {
+// v7.1.0 のサーバーが返す表形式を使い、画面での判定とプレビューを照合する。
+async function templateRules() {
+  const {scoringEnvironment}=await import('./helpers/scoring-environment.mjs');
+  const {c}=scoringEnvironment();
+  const rule=(conditions,outputs)=>({conditions,outputs,enabled:true,outputVisible:[true,false,true]});
+  const template={name:'判定',scorePolicy:Array.from({length:5},()=>({mode:'any'})),rules:[
+    rule(['>=3','<4','0','>-2','<=5'],['良好 {枠1}','','=1+2']),
+    rule(['','','','',''],['予備','{枠2} / {枠3} / {合計}','{枠4} / {枠5}'])
+  ]};
+  // Sheets は文字列を示す先頭のアポストロフィを読み戻し時に除く。
+  c.scoringEnsureTemplateTable_().beforeWrite=rows=>{
+    for(const row of rows)for(let i=0;i<row.length;i++)if(String(row[i]).startsWith("'="))row[i]=row[i].slice(1);
+  };
+  c.scoringSaveTemplateTable({revision:c.scoringGetTemplateTable().revision,templates:[template]});
+  const result=c.scoringGetRules({templateId:template.name});
   const client=loadClientHooks();
-  const vars=client.buildEvalVars(client.buildRuleVars_(['4','3','3','5','5']));
-  for(const [expr,expected] of [
-    ['score1 + score2 >= 7',true],
-    ['score1 + score2 >= 7 and score3 >= 3',true],
-    ['score1 >= 3 or score2 >= 3',true],
-    ['not(score1 == 0)',true],['total >= 20',true],
-    ['score1 + score2 >= 8',false],['total > 20',false],
-    ['score1 >= 3 && score2 >= 3',true],['score1 >= 3 || score2 >= 3',true],
-    ['score1 < 3 || score2 >= 3',true],['!(score1 == 0)',true],
-    ['missingValue == null',true],['true or false and false',true],
-    ['(true or false) and false',false],['score1 != 4',false],
-    ['score1 <= 4 and score2 < 4',true]
-  ]) {
-    const result=client.evaluateWhenExprSafe(expr,vars);
-    assert.equal(result.ok,true,expr);assert.equal(result.result,expected,expr);
-  }
-});
+  return {evaluate:scores=>client.evaluateRulesLocallyMulti_(result.rules,scores,[1,2,3].map(i=>({target:'出力'+i}))),
+    preview:scores=>Array.from(c.scoringPreviewTemplate({template,scores}).outputs)};
+}
 
-test('non-numeric scores count as zero in total and arithmetic',()=>{
-  const client=loadClientHooks(),vars=client.buildEvalVars(client.buildRuleVars_(['3a','','','','']));
-  for(const expr of ['score1 + score2 == 0','total == 0'])assert.equal(client.evaluateWhenExprSafe(expr,vars).result,true);
+for(const scores of [[3,3,0,-1,5],[3,3,'',-1,5],[3,4,0,-1,5],[3,3,0,-2,5],[3,3,0,-1,6],[2,3,0,-1,5],['.5','1e-7','','','']]) {
+  test('5枠の比較・空欄・0・合計がサーバーと一致 '+JSON.stringify(scores),async()=>{
+    const {evaluate,preview}=await templateRules();
+    assert.deepEqual(Array.from(evaluate(scores).outputs),preview(scores));
+  });
+}
+test('出力ごとの先勝ちと非表示の講評、等号で始まる本文を保持する',async()=>{
+  const {evaluate}=await templateRules();
+  const result=evaluate([3,3,0,-1,5]);
+  assert.deepEqual(Array.from(result.outputs),['良好 3','3 / 0 / 10','=1+2']);
+  assert.deepEqual({...result.matchedRowsByTarget},{出力1:2,出力2:3,出力3:2});
 });
-
-test('numeric score normalization keeps empty values absent and computes the sum',()=>{
-  const client=loadClientHooks(),vars=client.buildEvalVars(client.buildRuleVars_(['3','3a','',null,2]));
-  assert.deepEqual(Array.from({length:5},(_,i)=>vars['score'+(i+1)]),[3,null,null,null,2]);
-  assert.equal(client.evaluateWhenExprSafe('total == 5',vars).result,true);
-});
-
-test('unterminated string conditions remain errors',()=>{
-  const client=loadClientHooks();
-  const result=client.evaluateWhenExprSafe('score1 == "3',{score1:3});
-  assert.equal(result.ok,false);assert.match(result.error,/string|文字列|unterminated/i);
-});
-
-test('rule headers prefer message over the legacy text column',()=>{
-  const client=loadClientHooks();assert.equal(client.findRuleMessageKey_(['text','message']),'message');
-  assert.equal(client.findRuleMessageKey_(['text']),'text');
-});
-
-test('message expressions preserve labels, score sums, maps and literal escaping',()=>{
-  const client=loadClientHooks(),vars=client.buildEvalVars(client.buildRuleVars_(['3','2','','','']));
-  for(const [message,expected] of [
-    ['=label1 & "：" & map(score1,"1=×,2=△,3=○")','観点1：○'],
-    ['=score1+score2','5'],['通常メッセージ','通常メッセージ'],["'=式にしない",'=式にしない']
-  ])assert.equal(client.evaluateRuleMessageLocal_(message,vars,['観点1','観点2','','','']),expected,message);
-});
-
-test('multiple outputs use the first matching rule per target and retain slot order',()=>{
-  const client=loadClientHooks();
-  const result=client.evaluateRulesLocallyMulti_([
-    {target:'改善点',whenExpr:'score1 >= 3',message:'次の課題へ',enabled:1,_rowNumber:2},
-    {target:'講評',whenExpr:'score1 >= 3',message:'=map(score1,"3=良好")',enabled:1,_rowNumber:3},
-    {target:'講評',whenExpr:'',message:'予備コメント',enabled:1,_rowNumber:4}
-  ],['target','whenExpr','message','enabled'],client.buildEvalVars(client.buildRuleVars_(['3','','','',''])),[
-    {target:'講評',enabled:true},{target:'改善点',enabled:true},{target:'',enabled:false}
-  ]);
-  assert.deepEqual(JSON.parse(JSON.stringify(result)),{outputs:['良好','次の課題へ',''],matchedRowNumberForSlot1:3,matchedRowsByTarget:{改善点:2,講評:3},error:null});
+test('不正な点数を条件なしとして処理しない',async()=>{
+  const {evaluate}=await templateRules();
+  assert.match(evaluate(['3a']).error,/数値/);
 });

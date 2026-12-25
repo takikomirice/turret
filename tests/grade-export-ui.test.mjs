@@ -39,6 +39,17 @@ test('class selection distinguishes all selected from no classes and captures pe
  e.selectors.set('[data-grade-class]:checked',[]);e.c.gradeReadInputs();assert.deepEqual(plain(e.g.profile.base.classIds),['__none__']);assert.equal(e.g.profile.base.start,'2026-09-01');
 });
 
+test('switching classes refreshes options for grades and leading fields without a reload',()=>{
+ const e=client();e.g.step=2;e.g.data.headers.push('発表点');
+ e.g.data.classes[0].headers=['授業日','点数'];e.g.data.classes[1].headers=['授業日','発表点'];
+ e.g.profile.base.classIds=['a'];
+ assert.doesNotMatch(e.c.renderGrades(),/発表点/);
+ e.g.profile.base.classIds=['b'];
+ const html=e.c.renderGrades();
+ assert.match(html,/value="発表点"/);assert.match(html,/value="field:発表点"/);
+ assert.doesNotMatch(html,/value="field:点数"/);assert.equal(e.calls.length,0);
+});
+
 test('failed autosave retains current inputs, dirty state and revision, then retry succeeds',async()=>{
  const e=client();e.g.profile.base.sort='number';e.c.gradeChanged();e.c.rpc=async()=>{throw Error('offline');};
  await assert.rejects(e.c.gradePersist(),/offline/);assert.equal(e.g.dirty,true);assert.equal(e.g.store.revision,'');assert.equal(e.g.profile.base.sort,'number');
@@ -56,9 +67,27 @@ test('autosave response cannot mark edits made during a pending request as saved
 test('named preset excludes scope by default while preserving the current working scope',async()=>{
  const e=client();e.g.profile.base.classIds=['a'];e.g.profile.base.start='2026-09-01';e.g.profile.base.end='2026-09-30';e.g.profile.base.sort='number';e.c.gradeChanged();e.element('gradePresetName','年間');
  await e.c.gradeAction('save-as',{});const saved=plain(e.backend.c.gradeReadStore_().value);
+ assert.equal(e.calls.length,1);assert.equal(e.g.dirty,false);
  assert.equal(saved.presets.length,1);assert.equal(saved.presets[0].name,'年間');assert.deepEqual(saved.presets[0].profile.base.classIds,[]);assert.equal(saved.presets[0].profile.base.start,'');
  assert.deepEqual(saved.draft.base.classIds,['a']);assert.equal(saved.draft.base.start,'2026-09-01');assert.equal(saved.presets[0].profile.base.sort,'number');
  e.g.profile.base.sort='name';e.c.gradeChanged();await e.c.gradePersist();assert.equal(e.backend.c.gradeReadStore_().value.presets[0].profile.base.sort,'number');
+});
+
+test('saving a scoped preset keeps the scope in both records',async()=>{
+ const e=client();e.g.remember=true;e.g.profile.base.classIds=['b'];e.element('gradePresetName','B組');
+ await e.c.gradeAction('save-as',{});
+ const saved=plain(e.backend.c.gradeReadStore_().value);
+ assert.deepEqual(saved.presets[0].profile.base.classIds,['b']);assert.deepEqual(saved.presets[0].profile,saved.draft);
+});
+
+test('empty lesson dates share the individual answer key and never create a class correction',async()=>{
+ const e=client(),r={courseId:'a',date:'',id:'row',fingerprint:'f'},issue={courseId:'a',type:'date',date:'',responses:[r]};
+ e.g.course='a';e.g.result={issues:[issue],responses:[r]};
+ assert.equal(e.c.gradeCorrectionKey('date-rule',issue),e.c.gradeCorrectionKey('answer-rule',r));
+ const draft={date:'2026-09-24',mode:'planned'};
+ assert.deepEqual(plain(e.c.gradeCorrectionRule('date-rule',issue,draft)),['answers',{id:'row',fingerprint:'f',to:draft.date,mode:'planned'}]);
+ const details={open:true,dataset:{},hasAttribute:()=>true,lastElementChild:{}};
+ await e.c.gradeOpenDetails(details);assert.equal(details.lastElementChild.innerHTML,'');
 });
 
 test('load preset makes an independent draft and saves it without changing the preset',async()=>{
@@ -82,7 +111,7 @@ test('all class mappings are read together and persist as one draft',async()=>{
 
 test('editing a duplicate choice selects it and incomplete or conflicting choices never save',async()=>{
  const e=client(),result={issues:[{type:'duplicate',courseId:'a',key:'group',fingerprint:'fp',responses:[{id:'a'},{id:'b'}]}],responses:[]};
- Object.assign(e.g,{result,course:'a',step:5});
+ Object.assign(e.g,{result,course:'a',step:3});
  const first=e.element('gradeAssignment0_0','0'),second=e.element('gradeAssignment0_1',''),checkbox={checked:false},row={dataset:{gradeCorrection:'duplicate-rule',index:'0'},querySelector:()=>checkbox};
  first.matches=second.matches=()=>false;first.closest=second.closest=()=>row;
  await e.c.gradeChange({target:first});assert.equal(checkbox.checked,true);
@@ -138,7 +167,7 @@ test('an invalid visible grade date blocks navigation and cannot save the previo
 });
 
 test('a class batch applies 25 lesson choices with one save and preview request',async()=>{
- const e=client();e.g.course='a';e.g.step=5;
+ const e=client();e.g.course='a';e.g.step=3;
  const date='2026-09-24',students=Array.from({length:26},(_,i)=>({email:'student'+i+'@example.invalid',name:'生徒'+i,number:String(i+1)}));
  const classes=[{id:'a',name:'A',students:students.slice(0,25)},{id:'b',name:'B',students:students.slice(25)}];
  const responses=students.map((s,i)=>({id:'r'+i,fingerprint:'f'+i,email:s.email,date,fields:{'点数':'1'},courseId:i<25?'a':'b'}));
@@ -157,7 +186,7 @@ test('a class batch applies 25 lesson choices with one save and preview request'
 });
 
 test('a date batch validates all selected edits before applying class and individual rules',async()=>{
- const e=client();e.g.course='a';e.g.step=4;
+ const e=client();e.g.course='a';e.g.step=3;
  e.g.result={issues:[{type:'date',courseId:'a',date:'2026-09-25',key:'day'}],responses:[{courseId:'a',id:'r1',fingerprint:'f1'}],classes:[]};
  const dayKey=JSON.stringify(['dates','day','']),answerKey=JSON.stringify(['answers','r1','f1']);
  e.g.corrections.set(dayKey,{selected:true,date:'2026-09-24',mode:'planned'});
@@ -177,7 +206,7 @@ test('a date batch validates all selected edits before applying class and indivi
 
 test('a competing save cannot overwrite a newer draft or discard pending corrections',async()=>{
  const e=client(),answer={courseId:'a',id:'r1',fingerprint:'f1'},result={issues:[],responses:[answer]};
- Object.assign(e.g,{course:'a',step:4});
+ Object.assign(e.g,{course:'a',step:3});
  e.c.gradeAcceptPreview(result);
  const key=e.c.gradeCorrectionKey('answer-rule',answer),edit={selected:true,date:'2026-09-24',mode:'planned'};
  e.g.corrections.set(key,edit);
@@ -200,7 +229,7 @@ test('a scoped preview replaces only the applied class and preserves edits by re
  const otherIssue={type:'date',courseId:'b',key:'date-b',date:day,responses:[other],message:'Bの日付'};
  const globalIssue={type:'mapping',message:'クラス対応なし'};
  const oldClass={id:'a',rows:[['古いA']]},newClass={id:'a',rows:[['新しいA']]},otherClass={id:'b',rows:[['元のB']]};
- Object.assign(e.g,{course:'a',step:4,result:{revision:'old',issues:[globalIssue,oldIssue,otherIssue],responses:[first,removed,other],classes:[oldClass,otherClass]}});
+ Object.assign(e.g,{course:'a',step:3,result:{revision:'old',issues:[globalIssue,oldIssue,otherIssue],responses:[first,removed,other],classes:[oldClass,otherClass]}});
  const applyKey=e.c.gradeCorrectionKey('date-rule',oldIssue),otherKey=e.c.gradeCorrectionKey('answer-rule',other);
  const pending={selected:true,date:'2026-09-25',mode:'extra'};
  e.g.corrections.set(applyKey,{selected:true,date:day,mode:'planned'});
@@ -226,7 +255,7 @@ test('a scoped preview replaces only the applied class and preserves edits by re
  assert.match(details.lastElementChild.innerHTML,/data-grade-include checked/);
 });
 
-for(const [step,type,expectedStep] of [[4,'assignment',5],[5,'date',4]]){
+for(const [step,type,expectedStep] of [[3,'assignment',3],[3,'date',3]]){
  test(`entering final preview from step ${step} rechecks all classes and opens the live ${type} issue`,async()=>{
   const e=client(),day='2026-09-24',answer={courseId:'b',id:'b1',fingerprint:'fb',date:day};
   const issue={type,courseId:'b',key:'new',fingerprint:'group',date:day,slots:2,responses:[answer]};
@@ -239,7 +268,7 @@ for(const [step,type,expectedStep] of [[4,'assignment',5],[5,'date',4]]){
    return {revision:'fresh',issues:[{type:'mapping',message:'クラス対応なし'},issue],responses:[answer],classes:[]};
   };
   await e.c.gradeAction('next',{});
-  assert.deepEqual(calls,[{method:'gradePreview',args:[plain(e.g.profile),true]}]);
+  assert.deepEqual(calls,[{method:'gradePreview',args:[plain(e.g.profile),true,'']}]);
   assert.equal(e.g.step,expectedStep);
   assert.equal(e.g.course,'b');
   assert.equal(e.g.result.revision,'fresh');
@@ -249,33 +278,33 @@ for(const [step,type,expectedStep] of [[4,'assignment',5],[5,'date',4]]){
 
 test('an unavailable full preview keeps the class review open so the final check can be retried',async()=>{
  const e=client(),partial={partialCourseId:'a',issues:[],responses:[],classes:[]};
- Object.assign(e.g,{step:5,course:'a',result:partial});
+ Object.assign(e.g,{step:3,course:'a',result:partial});
  e.c.rpc=async()=>{throw Error('offline');};
  await assert.rejects(e.c.gradeAction('next',{}),/offline/);
- assert.equal(e.g.step,5);
+ assert.equal(e.g.step,3);
  assert.equal(e.g.result,partial);
  e.c.rpc=e.server;
  await e.c.gradeAction('next',{});
- assert.equal(e.g.step,6);
+ assert.equal(e.g.step,4);
  assert.equal(e.g.result.revision,'preview');
  assert.deepEqual(e.calls.map(call=>call.method),['gradePreview']);
 });
 
 test('download cannot use a scoped snapshot or bypass issues found by the full preview',async()=>{
  const e=client(),issue={type:'date',courseId:'b',date:'2026-09-24',key:'new',responses:[]};
- Object.assign(e.g,{step:6,course:'a',result:{partialCourseId:'a',issues:[],responses:[],classes:[]}});
+ Object.assign(e.g,{step:4,course:'a',result:{partialCourseId:'a',issues:[],responses:[],classes:[]}});
  assert.doesNotMatch(e.c.renderGradeReview(),/data-grade-action="download"/);
  const calls=[];
  e.c.rpc=async method=>{calls.push(method);return {revision:'fresh',issues:[issue],responses:[],classes:[]};};
  await e.c.gradeAction('download',{});
  assert.deepEqual(calls,['gradePreview']);
- assert.equal(e.g.step,4);
+ assert.equal(e.g.step,3);
  assert.equal(e.g.course,'b');
 });
 
 test('an apply response cannot revive its preview after a newer profile edit',async()=>{
  const e=client(),response={courseId:'a',id:'a1',fingerprint:'fa',date:'2026-09-24'};
- Object.assign(e.g,{step:4,course:'a',result:{revision:'old',issues:[],responses:[response],classes:[]}});
+ Object.assign(e.g,{step:3,course:'a',result:{revision:'old',issues:[],responses:[response],classes:[]}});
  const key=e.c.gradeCorrectionKey('answer-rule',response),input={selected:true,date:'2026-09-25',mode:'extra'};
  e.g.corrections.set(key,input);
  let finish,started;
@@ -294,7 +323,7 @@ test('an apply response cannot revive its preview after a newer profile edit',as
 for(const scenario of ['resubmission','same-day','date-correction']){
  test(`${scenario}: 25 corrections reconcile every grade with one save and redraw only the review`,async()=>{
   const {env,profile,expected}=createPerformanceFixture(scenario),e=client(env),date=scenario==='date-correction';
-  Object.assign(e.g,{profile,course:'course-1',step:date?4:5,data:plain(env.c.gradeGetConsole().data)});
+  Object.assign(e.g,{profile,course:'course-1',step:3,data:plain(env.c.gradeGetConsole().data)});
   const initial=plain(env.c.gradePreview(profile,true));
   assert.deepEqual(initial.classes,expected.initial.classes);
   // 表示順の変更と、補正先の回答IDの一致を同時に確認する。
@@ -405,3 +434,61 @@ for(const scenario of ['resubmission','same-day','date-correction']){
   assert.deepEqual(plain(e.g.result.classes),expected.corrected.classes);
  });
 }
+test('four steps combine all classes, sheet links and adoption, and block outstanding dates',async()=>{
+ const e=client(),g=e.g;
+ const r={courseId:'a',id:'["book",12,18]',date:'2026-09-24',excerpt:'<答え>',fingerprint:'fp'};
+ const dup={type:'duplicate',key:'k',courseId:'a',fingerprint:'group',date:r.date,responses:[r,{...r,id:'["book",12,19]'}]};
+ const live={revision:'first',issues:[dup,{type:'date',reason:'future',courseId:'b',responses:[{...r,id:'["other",42,10]',courseId:'b'}]}],classes:[],responses:[r]};
+ e.c.rpc=async(name,payload)=>{
+  if(name==='gradePreview')return live;
+  e.calls.push({method:name,args:[payload]});
+  return {revision:'saved',preview:{partialCourseId:'a',issues:[],responses:[],classes:[]}};
+ };
+ await e.c.gradeAction('next',{});
+ await e.c.gradeAction('next',{});
+ assert.equal(g.step,3);
+ const html=e.c.renderGrades();
+ assert.match(html,/出力前チェック/);
+ assert.match(html,/other\/edit#gid=42/);
+ assert.match(html,/&lt;答え&gt;/);
+ assert.match(html,/提出日より後/);
+ await e.c.gradeAction('next',{});
+ assert.equal(g.step,3);
+ await e.c.gradeAction('quick-adopt',{dataset:{index:'0',response:'1'}});
+ assert.deepEqual(plain(g.profile.rules.duplicates[0].assignments),{[r.id]:0,[dup.responses[1].id]:1});
+ assert.equal(e.calls.at(-1).args[0].mark,true);
+ assert.equal(e.calls.at(-1).args[0].previewCourseId,'a');
+ assert.equal(g.result.issues.length,1);
+ assert.equal(g.result.issues[0].courseId,'b');
+ assert.equal(g.result.revision,undefined);
+});
+
+test('inline split assigns the other students too',async()=>{
+ const e=client(),date='2026-09-24';
+ const groups=[['r1','r2'],['r3']].map((ids,i)=>({date,courseId:'a',ids,key:'k'+i,fingerprint:'fp'}));
+ Object.assign(e.g,{step:3,course:'a',result:{issues:[{type:'duplicate',courseId:'a',date}],splitGroups:groups,responses:[],classes:[]}});
+ e.c.rpc=async(name,payload)=>{
+  assert.equal(payload.previewCourseId,'a');
+  return {revision:'saved',preview:{partialCourseId:'a',issues:[],responses:[],classes:[]}};
+ };
+ e.element('gradeSplit0_0','1');e.element('gradeSplit0_1','2');e.element('gradeSplit1_0','2');
+ await e.c.gradeAction('apply-split',{dataset:{index:'0'}});
+ assert.deepEqual(plain(e.g.profile.rules.duplicates.map(x=>x.assignments)),[{r1:1,r2:2},{r3:2}]);
+});
+
+test('opening and closing an unmapped calendar leaves the preview profile intact',async()=>{
+ const e=client(),before=plain(e.g.profile);
+ e.g.step=3;e.selectors.set('[data-grade-mapping]',[{dataset:{gradeMapping:'a'},value:''}]);
+ await e.c.gradeAction('calendar',{});
+ assert.deepEqual(plain(e.g.profile),before);
+});
+
+test('a split decision can be undone as a class day without deleting another class',async()=>{
+ const e=client(),keys=['a','a','b'].map((course,i)=>JSON.stringify([course,'student'+i,'2026-09-24',false]));
+ e.g.step=3;
+ e.g.profile.rules.duplicates=keys.map((key,i)=>({key,fingerprint:'fp',assignments:{['r'+i]:i+1}}));
+ e.g.result={issues:[],classes:[],responses:[],revision:'rev'};
+ assert.match(e.c.renderGradeReview(),/対応済みの判断/);
+ await e.c.gradeAction('undo-split',{dataset:{index:'0'}});
+ assert.deepEqual(plain(e.g.profile.rules.duplicates.map(x=>x.key)),[keys[2]]);
+});

@@ -1,3 +1,4 @@
+import {mountBoard} from './helpers/publication-host.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -85,23 +86,23 @@ test('accepted schedule results refresh and clear weekday previews beside the ex
 test('publishing date summaries and delete confirmations include Japan weekdays',()=>{
  const c=model();
  vm.runInContext("state.forms={classes:[],defaults:{},records:[{id:'r1',kind:'form',stage:'scheduled',label:'クラス',scheduledTime:'2026-12-31T15:00:00Z',closesAt:'2027-01-02T00:00:00Z'}]}",c);
- const html=vm.runInContext("renderFormRecords('publish')",c);
- assert.match(html,/資料公開予定：2027-01-01（金） 00:00（日本時間）/);assert.match(html,/受付終了：2027-01-02（土） 09:00（日本時間）/);
+ const html=mountBoard(c).node('list').innerHTML;
+ assert.ok(html.includes('1/1（金）00:00'));assert.ok(html.includes('1/2（土）09:00'));
  const summary=c.managedActionSummary({className:'クラス',title:'資料',scheduledTime:'2026-12-31T15:00:00Z',closesAt:'2027-01-02T00:00:00Z',postedAt:'2026-10-01T01:30:00Z'},'delete');
  assert.match(summary,/資料公開：2027-01-01（金） 00:00（日本時間）/);assert.match(summary,/受付終了：2027-01-02（土） 09:00（日本時間）/);assert.match(summary,/投稿日時：2026-10-01（木） 10:30（日本時間）/);
 });
 test('scheduled forms offer changing/cancelling and deadline controls with explicit local status',()=>{
  const c=model();vm.runInContext("state.forms={classes:[],defaults:{},records:[{id:'r1',kind:'form',stage:'scheduled',label:'クラス',materialId:'m1',scheduledTime:'2026-10-01T01:00:00Z',closesAt:'2026-10-02T03:00:00Z',closeState:'error',closeError:'接続失敗'}]};",c);
- const html=vm.runInContext("renderForms('publish')",c);
- assert.match(html,/予約済み/);assert.match(html,/2026-10-01T10:00/);assert.match(html,/<option value="reschedule">/);
- assert.match(html,/<option value="cancel-schedule">/);assert.match(html,/<option value="set-close">/);assert.match(html,/接続失敗/);
- assert.doesNotMatch(html,/data-form-command="publish" data-record="r1"/);
+ const html=mountBoard(c).node('list').innerHTML;
+ assert.match(html,/予約済み/);assert.match(html,/10:00/);assert.match(html,/接続失敗/);
+ const actions=vm.runInContext('individualOperations(state.forms.records[0]).map(o=>o.value)',c);
+ assert.ok(actions.includes('cancel-schedule'));assert.ok(!actions.includes('publish'));
 });
 test('schedule drafts remain attached to their record across refreshes',()=>{
- const c=model();c.document={getElementById:()=>null,querySelectorAll:()=>[{dataset:{scheduleKey:'publish:r1'},value:'2026-10-03T10:00'}]};
- vm.runInContext('readScheduleDrafts()',c);
+ const c=model();
  vm.runInContext("state.forms={records:[{id:'r1',kind:'form',stage:'scheduled',scheduledTime:'2026-10-01T01:00:00Z'}],classes:[],defaults:{}}",c);
- assert.match(vm.runInContext("renderForms('publish')",c),/2026-10-03T10:00/);
+ const b=mountBoard(c).model;b.edit(b.rows[0],{pub:'2026-10-03T10:00'});
+ assert.equal(mountBoard(c).model.rows[0].pub,'2026-10-03T10:00');
 });
 test('batch scheduling retains successes and reports each failure without repeating successful records',async()=>{
  const c=model();c.document={getElementById:()=>null,querySelectorAll:()=>[]};

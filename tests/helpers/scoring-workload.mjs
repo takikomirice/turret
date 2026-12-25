@@ -7,12 +7,12 @@ export function scoringWorkload(total=500, sheetCount=5) {
   e.c.scoringSetConfig({nameCol:'B',displayCols:['G'],scoreCols:['D','','','',''],commentCol:'E'});
   const headers=['メール','名前','状態','点数','講評','授業の日付を入力してください','回答','参考1','参考2','参考3'];
   const text='今日の振り返りをもとに考えた内容を説明します。'.repeat(20);
-  const mapping=new AdminSheet('対応表',[['元SS_ID','元シート名','クラス名','courseId','メモ']]);e.sheets.set('対応表',mapping);
+  const mapping=new AdminSheet('Response mapping',[['Source spreadsheet ID','Source spreadsheet','Source sheet','Class name','courseId','Notes']]);e.sheets.set('Response mapping',mapping);
   for(let s=0;s<sheetCount;s++) {
     const rows=[headers],count=Math.floor(total/sheetCount)+(s<total%sheetCount?1:0);
     for(let i=0;i<count;i++)rows.push([`student-${i%100}@example.invalid`,'架空の生徒','','3','',`2026-09-${String(1+Math.floor(i/100)%28).padStart(2,'0')}`,text,text,text,text]);
     const sheet=new AdminSheet('回答 '+(s+1),rows);e.source.sheets.set(sheet.name,sheet);
-    mapping.rows.push([sourceId,sheet.name,'クラス'+s,'course-'+s,'']);
+    mapping.rows.push([sourceId,'回答ブック',sheet.name,'クラス'+s,'course-'+s,'']);
     if(s===0){e.answer=sheet;e.target={spreadsheetId:sourceId,sheetId:sheet.sheetId};}
   }
   for(const book of e.books.values()) {

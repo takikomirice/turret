@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {adminEnvironment,AdminSheet,plain} from './helpers/admin-environment.mjs';
 import {NativeForm} from './helpers/native-forms.mjs';
+import {saveLoaded,scoringEnvironment} from './helpers/scoring-environment.mjs';
 
-function env(){
- const e=adminEnvironment(),{c,sheets}=e;c.ScriptApp.getScriptId=()=> 'script';c.ScriptApp.getOAuthToken=()=> 'fake';
+function env(options){
+ const e=adminEnvironment(options),{c,sheets}=e;c.ScriptApp.getScriptId=()=> 'script';c.ScriptApp.getOAuthToken=()=> 'fake';
  const source=new NativeForm('template',['A','B','C','D']),target=new NativeForm('target',['A','B','C','D']);
  // Copied forms may use different IDs.
  target.items.forEach(i=>i.id+=1000);target.next+=1000;
@@ -21,6 +22,34 @@ function env(){
  const setup=()=>{raw.templateItems=c.formMetadata_('template').items;raw.formSync=c.captureManagedFormSync_(raw,c.formMetadata_('target').items,s.rows[0]);delete raw.templateItems;return c.saveManagedRecord_(raw);};
  return {...e,source,target,s,setup};
 }
+
+test('英語本体で既存の日本語設問・説明・ID・回答を維持して更新する',()=>{
+ const {c,source,target,s,setup}=env({withJa:false});
+ for(const form of [source,target]){
+  form.items[0].setTitle('授業の日付を入力してください');
+  form.items[1].setTitle('学んだこと {score}');
+  form.setDescription('授業の記録');
+ }
+ const record=setup(),ids=target.items.map(item=>item.id);
+ source.addTextItem().setTitle('次の目標');
+ const preview=c.previewManagedFormUpdate(record.id,'en');
+ assert.match(preview.changes.join(' '),/Add: 次の目標/);
+ c.runManagedFormUpdate(record.id,preview.fingerprint);
+ assert.deepEqual(target.items.slice(0,4).map(item=>item.id),ids);
+ assert.deepEqual(target.items.slice(0,2).map(item=>item.title),['授業の日付を入力してください','学んだこと {score}']);
+ assert.equal(target.getDescription(),'授業の記録');assert.equal(s.rows[1][3],'b');
+});
+
+test('英語本体だけで日本語の回答を採点しても原文と保存済みの差し込み記法を保持する',()=>{
+ const {c,answer,target}=scoringEnvironment({withJa:false});
+ c.scoringSetConfig({nameCol:'B',displayCols:['G'],scoreCols:['D','','','',''],commentCol:'E'});
+ const init=c.scoringGetInitData({target,reviewMode:'summary'});
+ const saved=saveLoaded(c,{target,rows:[{rowNumber:2,scores:[0,'','','',''],comment:'よい'}]},init);
+ const value=header=>answer.rows[1][answer.rows[0].indexOf(header)];
+ assert.equal(saved.ok,true);assert.equal(value('点数'),0);assert.equal(value('講評'),'よい');
+ assert.equal(value('授業の日付を入力してください'),'2026-09-29');assert.equal(value('回答'),'回答内容');
+ assert.equal(c.getConfig_().messageTemplate,'評価：＜score＞');
+});
 
 test('native metadata reads ordered items and distinguishes email collection from verified identity without REST',()=>{
  const e=env(),meta=e.c.formMetadata_('template');

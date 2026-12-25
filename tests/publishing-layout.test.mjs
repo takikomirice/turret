@@ -1,3 +1,4 @@
+import {mountBoard} from './helpers/publication-host.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -14,25 +15,24 @@ function model(){
  if(method==='previewManagedFormAction')return {fingerprint:'fp',title:args[0]};const record={...state.forms.records.find(r=>r.id===args[0]),stage:'published'};return args[5]?{record}:record;};`,c);
  return c;
 }
-test('publishing groups common settings above two individual columns with compact controls',()=>{
- const c=model(),html=vm.runInContext("renderForms('publish')",c);
- assert.match(html,/<details[^>]*id="batchSchedules"[^>]* open/);
- for(const label of ['一括設定','クラスルーム投稿の一括登録','公開日時/受付終了日時の一括登録','各クラスに反映','一括投稿（2クラス）','個別登録','個別操作'])assert.ok(html.includes(label),label);
- assert.doesNotMatch(html,/一番上のクラスから読み込む|各クラスの入力欄に反映|data-form-command="reload-material-settings"/);
- assert.match(html,/data-help-body="[^"]*フォームを準備[^"]*読み方/);
- assert.match(html,/<summary>投稿タイトル・投稿文/);assert.match(html,/class="schedule-row"/);
- assert.match(html,/<select[^>]*data-form-operation="a"/);assert.match(html,/data-form-command="execute-operation" data-record="a"/);
- assert.ok(html.indexOf('data-form-command="publish-all"')<html.indexOf('配布するフォーム'));
- assert.doesNotMatch(html,/<details[^>]*id="materialSettings-a"[^>]* open/);
+test('posting panel renders two-line rows with a separate body editor and live statuses',()=>{
+ const c=model(),{root,node,model:b}=mountBoard(c);
+ assert.equal(root.theme.id,'app-theme');
+ const html=node('list').innerHTML;
+ assert.match(root.innerHTML,/設定を保存/);assert.match(root.innerHTML,/クラスに投稿/);assert.match(root.innerHTML,/適用を取り消す/);
+ assert.equal(node('batch').hidden,true);assert.equal(node('next').disabled,true);
+ assert.match(html,/本文を編集/);assert.match(html,/未投稿/);assert.match(html,/受付前/);
+ node('only').onclick();assert.equal(node('batch').hidden,false);assert.match(node('batch').innerHTML,/選択行に適用/);
+ assert.equal(b.rows.filter(r=>r.pick).length,2);assert.equal(node('next').disabled,false);
 });
-test('registration buttons use save before posting and apply after posting or scheduling',()=>{
+test('only registered forms and drafts are selected for a new post',()=>{
  const c=model();
  for(const stage of ['registered','draft','deleted','scheduled','published']){
   vm.runInContext(`state.forms.records[0].stage='${stage}';`,c);
-  const html=vm.runInContext('renderMaterialSettings(state.forms.records[0])+renderScheduleControls(state.forms.records[0])',c);
-  const label=['scheduled','published'].includes(stage)?'反映':'保存';
-  assert.match(html,new RegExp('data-form-command="save-material-settings"[^>]*>'+label+'<'));
-  assert.match(html,/data-form-command="save-close-date"[^>]*>保存</);
+  const {node,model:b}=mountBoard(c);
+  node('only').onclick();
+  assert.equal(b.rows[0].pick,['registered','draft'].includes(stage));
+  assert.equal(b.rows[1].pick,true);
  }
 });
 test('common text is previewed once and saved to all editable forms',async()=>{
@@ -74,29 +74,29 @@ test('individual execution validates available actions and unsaved text',async()
  vm.runInContext("state.forms.records[0].stage='registered';",c);
  await vm.runInContext("formCommand('execute-operation','a')",c);assert.equal(vm.runInContext("calls.some(c=>c[0]==='runManagedFormAction')",c),true);
 });
-test('saved individual text is marked without comparing against unregistered batch edits',async()=>{
- const c=model();vm.runInContext("renderForms('publish');materialSettingsDraft(state.forms.records[0]).description='個別の本文';",c);
- await vm.runInContext("formCommand('save-material-settings','a')",c);
- assert.match(vm.runInContext('renderMaterialSettings(state.forms.records[0])',c),/data-individual-material="a">個別設定あり/);
- assert.match(vm.runInContext('renderMaterialSettings(state.forms.records[1])',c),/data-individual-material="b" hidden/);
- vm.runInContext("state.batchMaterialDraft.description='一括欄で編集中';",c);
- assert.match(vm.runInContext('renderMaterialSettings(state.forms.records[1])',c),/data-individual-material="b" hidden/);
+test('typing in the bulk row leaves saved individual text alone until applied',()=>{
+ const c=model();vm.runInContext("state.forms.records[0].input.description='個別の本文'",c);
+ const {model:b,node}=mountBoard(c);node('only').onclick();
+ b.batch.body='一括欄で編集中';
+ const view=mountBoard(c);
+ assert.equal(view.model.rows[0].body,'個別の本文');
+ assert.notEqual(view.model.rows[1].body,b.batch.body);
+ assert.equal(view.node('next').disabled,true);
 });
-test('registration details keep both opened and closed states after a save',async()=>{
- const c=model(),details=[{id:'batchSchedules',open:false},{id:'materialSettings-a',open:true},{id:'formClose-a',open:true}];
- c.document.querySelectorAll=selector=>selector==='[data-publish-details]'?details:[];
- await vm.runInContext("formCommand('save-material-settings','a')",c);
- const html=vm.runInContext("renderForms('publish')",c);
- assert.doesNotMatch(html,/<details[^>]*id="batchSchedules"[^>]* open/);
- assert.match(html,/<details[^>]*id="materialSettings-a"[^>]* open/);
- assert.match(html,/<details[^>]*id="formClose-a"[^>]* open/);
+test('selection, undo and edits survive redraw without applying drafts to other classes',()=>{
+ const c=model(),{model:b}=mountBoard(c);b.rows[0].pick=true;
+ b.apply(b.rows.slice(0,1),{title:'個別の資料'});
+ const redrawn=mountBoard(c);assert.equal(redrawn.model.rows[0].pick,true);
+ assert.match(redrawn.node('list').innerHTML,/個別の資料/);
+ redrawn.node('undo').onclick();
+ assert.equal(redrawn.model.rows[0].title,'{class_label} 資料');
+ assert.equal(redrawn.model.rows[1].title,'{class_label} 資料');
 });
-test('reopening the screen restores common text rather than the latest individually edited class',()=>{
- const c=model();vm.runInContext("state.forms.records.forEach(r=>{r.materialSettingsBaseline={materialTitlePattern:'{class_label} 資料',description:'元の本文'};});state.forms.records[1].input.description='最新クラスの個別本文';",c);
- vm.runInContext("renderForms('publish')",c);
- assert.equal(vm.runInContext('state.batchMaterialDraft.description',c),'元の本文');
- assert.match(vm.runInContext('renderMaterialSettings(state.forms.records[1])',c),/data-individual-material="b">個別設定あり/);
- assert.match(vm.runInContext('renderMaterialSettings(state.forms.records[0])',c),/data-individual-material="a" hidden/);
+test('reopening uses each saved class text without applying the common baseline',()=>{
+ const c=model();vm.runInContext("state.forms.records[1].input.description='最新クラスの個別本文';",c);
+ const {model:b}=mountBoard(c);
+ assert.equal(b.rows[1].body,'最新クラスの個別本文');
+ assert.equal(b.rows[0].body,'元の本文');
 });
 test('common text preview batches at most 100 classes per request',async()=>{
  const c=model();vm.runInContext("state.forms.records=Array.from({length:101},(_,i)=>({...copy(state.forms.records[0]),id:'class-'+i,revision:'r1'}));state.batchMaterialDraft={materialTitlePattern:'{class_label} 共通',description:'共通本文'};const normalRpc=rpc;rpc=async(method,...args)=>{if(method==='previewManagedFormSettings'&&args[0].targets.length>100)throw Error('100件上限');return normalRpc(method,...args);};",c);
