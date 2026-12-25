@@ -54,18 +54,34 @@ test('パックを外した実行では新規準備を止め、保存済みの�
  c.sendMessages();assert.deepEqual(posts,[['course-a','id',preparedText]]);
 });
 
-test('送信行の書込後に管理記録の保存が中断したら、再準備でも宛名を作り直さない',()=>{
- const {c,ss,tab,queue,posts}=setup('ja'),append=c.appendRows_;
- c.appendRows_=(sheet,rows)=>{
-  if(sheet===tab('system'))throw Error('interrupted');
-  append(sheet,rows);
- };
+for(const stop of ['system','send'])test(stop+' への書込中断後、次の準備で40人全員に重複なく返却する',()=>{
+ const {c,tab,queue,posts,answer}=setup('ja');
+ for(let i=1;i<40;i++){
+  const email='s'+i+'@example.invalid';
+  tab('students').rows.push([i+1,email,'','S'+i,'A','course-a','id-'+i,'']);
+  answer.rows.push([email,'S'+i,'',4,'2026-09-29','']);
+ }
+ const target=stop==='system'?tab('system'):queue;
+ target.beforeWrite=()=>{throw Error('interrupted');};
  assert.throws(()=>c.prepareSendData(),{code:'PREPARE_CHECK'});
- c.appendRows_=append;
- c.saveBookContentLanguage_(ss,'en');c.prepareSendData();c.sendMessages();
- assert.equal(queue.rows.length,2);assert.equal(c.getManagedRecords_().length,0);
- assert.equal(c.getFormConsoleData({overview:true}).recovery.items[0].kind,'conflict');
- assert.deepEqual(posts,[]);
+ target.beforeWrite=null;
+ assert.equal(queue.rows.length,1);
+ assert.equal(c.getManagedRecords_().length,stop==='system'?0:40);
+ c.prepareSendData();c.prepareSendData();c.sendMessages();c.sendMessages();
+ assert.equal(queue.rows.length,41);assert.equal(posts.length,40);
+ assert.deepEqual(posts.map(p=>p[1]),tab('students').rows.slice(1).map(row=>row[6]));
+});
+
+test('旧評価の移行も宛名確定後の中断なら同じ未処理行から復旧する',()=>{
+ const {c,ss,schema,status,queue,run,email,posts}=setup('en');
+ const legacy=ss.insertSheet(schema.names.evaluation);
+ legacy.rows=[[...schema.headers.evaluation,'点数'],[sourceId,'回答 1',2,email,'S','',4]];
+ queue.beforeWrite=()=>{throw Error('interrupted');};
+ assert.throws(()=>c.prepareSendData(),{code:'PREPARE_CHECK'});
+ queue.beforeWrite=null;
+ assert.equal(c.getManagedRecords_().length,1);
+ run();run();
+ assert.equal(legacy.rows[1][5],status.prepared);assert.equal(posts.length,1);
 });
 
 for(const fault of ['宛名記録なし','宛名変更','本文変更','投稿直前の消失'])test(fault+'は自動投稿も個別再送も禁止する',()=>{

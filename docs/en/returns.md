@@ -51,7 +51,7 @@ Switching languages or removing a pack preserves prepared greetings and messages
 | --- | --- |
 | Preparation stopped | Check the roster, class assignments, dates, repeat submissions, saved grades, and message. Keep cell notes intact. Once you fix the cause, prepare again. Turret rechecks rows with a note recording a failure before preparation and older rows marked **Preparation failed**. |
 | Posting unconfirmed | Leave the status unchanged. Follow the steps below. |
-| **Error** in Feedback posts and posting definitely failed | Check the **Errors** sheet and fix permission or recipient problems. Only after confirming there’s no post in Classroom and the recipient, message, and records are correct, set **Posting status** on **that row in Feedback posts** to **Not posted**. This makes it eligible for the next run. |
+| **Error** in Feedback posts and posting definitely failed | Check the **Errors** sheet and fix permission or recipient problems. If the recipient changes, [correct the prepared feedback](#correct-prepared-feedback). Only after confirming there’s no post in Classroom and the recipient, message, and records are correct, set **Posting status** on **that row in Feedback posts** to **Not posted**. This makes it eligible for the next run. |
 | Conflicting post IDs or recipients, duplicate or missing rows | Hold off on resending. Compare the original response and posting records with Classroom. Keep the rows and statuses intact until you have verified them. |
 | Feedback posts says **Posted** but the response tab is out of date | Check the source tab, status column, and editing permissions. The next preparation run can correct the display. There’s no need to repost. |
 
@@ -61,9 +61,9 @@ Turret won’t automatically rebuild missing or duplicate posting rows. Back up 
 
 ### Correct prepared feedback
 
-1. Stop automation. Back up the original responses, posting rows, cell notes, system records and error history. Check Classroom and the records. Proceed only if you can confirm there has never been a post or an attempt to send it. Otherwise leave the rows and statuses intact.
+1. Stop automation. Back up the original responses, posting rows, cell notes, system records and error history. Check Classroom and the records. Confirm there’s no post. Proceed only if nobody tried to post the feedback or the first attempt was explicitly rejected and nobody tried again. If any outcome is uncertain or you can’t verify the records, leave the rows and statuses intact.
 2. Correct the original response, roster or message settings. If someone edited a posting row directly, restore its exact prepared values only if you can verify them from the backup. Stop if you cannot verify them.
-3. [Clearing Feedback posts](#before-clearing-feedback-posts) affects everyone. Use it only after backing up all rows, resolving all outstanding posts and checking that other feedback will be unaffected. Only when there is no posting row, no Classroom post and no record of an attempt or success may you clear the status on the response tab and prepare again. Verify the new recipient and message before posting. If the hold remains, keep all notes and records.
+3. [Clearing Feedback posts](#before-clearing-feedback-posts) affects everyone. Use it only after backing up all rows, resolving all outstanding posts and checking that other feedback will be unaffected. If the first rejection left the row in **Error**, set it to **Not posted** immediately before clearing. Don’t run posting in between. Once the posting row is gone, clear the status on the response tab only for the response you verified in step 1 and prepare again. Verify the new recipient and message before posting. If the hold remains, keep all notes and records.
 
 ### Check feedback before and after an update
 
@@ -87,7 +87,9 @@ Conflicting class, post ID, publication status, recipient or message details blo
 
 ### If Classroom limits posting
 
-Only an explicit rate-limit refusal (HTTP 429) lets Turret try up to three times in total. If the limit persists, Turret stops posting and changes that row back to **Not posted**. For example, if 4 posts are left, 1 hit the limit and 3 weren’t attempted. Keep the **Feedback posts** sheet intact. Wait a while, check the recipients and messages in that sheet, then send the remaining **Not posted** items under **Manage → Maintenance → Bulk actions and migration → Review posts**. Completed posts aren’t repeated. The count at the time of the interruption can differ from the current count. If automation is on, you can wait for the next scheduled run.
+Only an explicit rate-limit refusal (HTTP 429) lets Turret try up to three times in one run. If the limit persists, Turret stops posting. A row tried for the first time returns to **Not posted**. A row with a prior attempt stays on hold as **Posting unconfirmed**. Don’t resend it. [Check the post and the records](#check-an-unconfirmed-post).
+
+For example, if 4 posts are left, 1 hit the limit and 3 weren’t attempted. Keep the **Feedback posts** sheet intact. Wait a while, check the recipients and messages in that sheet, then send the remaining **Not posted** items under **Manage → Maintenance → Bulk actions and migration → Review posts**. Completed posts aren’t repeated. The count at the time of the interruption can differ from the current count. If automation is on, you can wait for the next scheduled run.
 
 ### Before clearing Feedback posts
 

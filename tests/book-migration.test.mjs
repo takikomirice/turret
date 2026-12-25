@@ -197,6 +197,18 @@ function pause(e){
   assert.equal(e.preview().phase,'applying');
 }
 
+for(const tab of ['answer','classes'])test('中断中の既存データの変更を検出したタブを示す '+tab,()=>{
+  const e=book();
+  pause(e);
+  const sheet=tab==='answer'?e.answer:e.tab(tab);
+  sheet.rows[1][tab==='answer'?4:0]='編集';
+  const before=snapshotBook(e),p=e.preview();
+  assert.equal(p.phase,'blocked');
+  assert.equal(p.reason,'MIGRATION_CHANGED');
+  assert.equal(p.location?.sheet,sheet.name);
+  assert.deepEqual(snapshotBook(e),before);
+});
+
 test('中断中は通常操作・予約・日次・自動処理・送信を停止し、本人にだけ退避IDを返す',()=>{
   const e=book(),{c}=e;
   pause(e);
@@ -366,18 +378,21 @@ for(const [label,action] of [
   }
 });
 
-for(const busy of [false,true])test('未移行の旧ブックで既存の日次処理の履歴・続行予約も作らない 競合='+busy,()=>{
-  const e=book(),{c}=e;
-  c.Utilities.formatDate=()=> '2026-12-25';
-  e.userProps.set('APP_AUTOMATION_OWNER','owner');
-  e.props.set('APP_AUTOMATION_STATE',JSON.stringify({...c.readAutomationRecord_(),owner:'owner',enabled:true,active:[{kind:'delivery',id:'1'}]}));
-  if(busy)c.LockService.getScriptLock=()=>({tryLock:()=>false});
-  let attempts=0;
-  c.ScriptApp.newTrigger=()=>{attempts++;throw Error('作成');};
-  const before=snapshotBook(e);
-  c.managedAutomationDelivery_({triggerUid:'1'});
-  assert.equal(attempts,0);
-  assert.deepEqual(snapshotBook(e),before);
+for(const busy of [false,true])for(const kind of ['import','delivery','reminder'])test('未移行の旧ブックで日次処理は書き込まずに失敗する '+kind+' 競合='+busy,()=>{
+  for(const version of ['ja','noLanguage']){
+    const e=book(version),{c}=e;
+    c.Utilities.formatDate=()=> '2026-12-25';
+    e.userProps.set('APP_AUTOMATION_OWNER','owner');
+    e.props.set('APP_AUTOMATION_STATE',JSON.stringify({...c.readAutomationRecord_(),owner:'owner',enabled:true,active:[{kind,id:'1'}]}));
+    if(busy)c.LockService.getScriptLock=()=>({tryLock:()=>false});
+    let attempts=0;
+    e.beforeWrite=c.ScriptApp.newTrigger=c.ScriptApp.deleteTrigger=()=>{attempts++;throw Error('書込');};
+    const before=snapshotBook(e);
+    c.runManagedAutomation_(kind,{triggerUid:'wrong'});
+    assert.throws(()=>c.runManagedAutomation_(kind,{triggerUid:'1'}),{code:'DAILY_CHECK'});
+    assert.equal(attempts,0);
+    assert.deepEqual(snapshotBook(e),before);
+  }
 });
 
 for(const direction of ['apply','restore'])test(direction+' の各書込直前に停止しても、読戻し後に残りだけ再開する',()=>{
@@ -514,6 +529,9 @@ for(const lang of ['ja','en'])test(lang+' 管理の事前診断→確認取消�
   assert.ok(blocked.includes(e.queue.name));
   assert.ok(blocked.includes(e.c.text_(lang,'setting.rowSuffix',{row:2})));
   assert.doesNotMatch(blocked,/data-migration="apply"/);
+  run("state.migration.location={sheet:'Changed tab'}");
+  const changed=client.migrationPanel();
+  assert.match(changed,/Changed tab/);assert.doesNotMatch(changed,/Changed tab \/|undefined/);
   e.queue.rows[1][1]='回答 1';
   e.apply();
   e.triggers.push({});

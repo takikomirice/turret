@@ -846,22 +846,22 @@ function greetingIndex_(managed){
   return greetings;
 }
 
-// 先に送信行を追加する。宛名の保存が中断した行は再生成せず、照合不能として保留する。
-function savePreparedGreetings_(sheet,rows,h,config,language,managed,replacements=new Map()){
+// 宛名を先に確定する。途中で停止しても、送信行がない未試行の記録は次の準備で照合し直せる。
+function savePreparedGreetings_(sheet,rows,h,config,language,managed,preparations=new Map()){
   const ss=getAppSpreadsheet_(),operationId=ss.getId(),scriptId=ScriptApp.getScriptId();
   const entries=[],updates=[];
   rows.forEach(row=>{
     const sourceKey=makeResponseKey_(row[h['Source spreadsheet ID']],row[h['Source sheet']],row[h['Source row']]);
     const id='greeting:'+sourceKey,greeting=individualGreeting_(language,row[h.Name]);
     const fingerprint=returnContent_(row.map(String),h,config,greeting);
-    const values=managedRecordRow_({kind:'greeting',id,sourceKey,greeting,fingerprint,firstAttempt:''},operationId,scriptId);
-    const index=replacements.get(sourceKey);
+    const {index,legacyRow}=preparations.get(sourceKey)||{};
+    const rejectedAttempt=index?managed[index-2].rejectedAttempt:undefined;
+    const values=managedRecordRow_({kind:'greeting',id,sourceKey,greeting,fingerprint,legacyRow,firstAttempt:'',rejectedAttempt},operationId,scriptId);
     if(index)updates.push({index,values});
     else entries.push(values);
   });
   const registry=managedSheet_(true,ss);
   if(registry.getLastRow()!==managed.length+1)throw recoveryError_('RECORD_READ');
-  appendRows_(sheet,rows,h['Posting status']+1);
   for(const block of managedRowBlocks_(updates)){
     const range=registry.getRange(block.index,1,block.values.length,3);
     const current=range.getDisplayValues();
@@ -870,6 +870,8 @@ function savePreparedGreetings_(sheet,rows,h,config,language,managed,replacement
     range.setValues(block.values);
   }
   appendRows_(registry,entries);
+  SpreadsheetApp.flush();
+  appendRows_(sheet,rows,h['Posting status']+1);
 }
 
 // 管理記録はシート順の全件、送信行は見出し込みの表示値を渡す。キーは送信シートの行番号。
@@ -3652,7 +3654,7 @@ function migrationVerify_(book,plan,side,propertySide=side){
   plan.tabs.forEach((item,i)=>{
     const {meta,grid,sheet}=book.tabs[i];
     migrationCheck_(meta.id===item.id&&meta.name===expected(item.name,item.to,meta.name,side)&&meta.hidden===item.hidden&&
-      meta.url===item.url&&meta.formId===item.formId&&meta.width===item.width&&meta.rows>=item.rows);
+      meta.url===item.url&&meta.formId===item.formId&&meta.width===item.width&&meta.rows>=item.rows,'MIGRATION_CHANGED',meta.name);
     const {cells,notes,formats}=grid;
     for(let r=item.rows;r<meta.rows;r++){
       const a=item.answer;
@@ -3663,17 +3665,18 @@ function migrationVerify_(book,plan,side,propertySide=side){
     const original=cells.slice(0,item.rows).map(row=>row.slice());
     for(const edit of item.edits){
       const value=cells[edit.r][edit.c];
-      migrationCheck_(side?migrationMatches_(value,edit,side):migrationMatches_(value,edit,'from')||migrationMatches_(value,edit,'to'));
-      if(side&&edit.formula)migrationCheck_(!managedNameFormulaError_(sheet.getRange(edit.r+1,edit.c+1).getDisplayValues()[0][0]),'NAME_FORMULA');
+      migrationCheck_(side?migrationMatches_(value,edit,side):migrationMatches_(value,edit,'from')||migrationMatches_(value,edit,'to'),
+        'MIGRATION_CHANGED',meta.name,edit.r+1);
+      if(side&&edit.formula)migrationCheck_(!managedNameFormulaError_(sheet.getRange(edit.r+1,edit.c+1).getDisplayValues()[0][0]),'NAME_FORMULA',meta.name,edit.r+1);
       original[edit.r][edit.c]=edit.formula?{formula:edit.from}:edit.from;
     }
-    migrationCheck_(adminDigest_({cells:original,notes:notes.slice(0,item.rows),formats:formats.slice(0,item.rows)})===item.digest);
-    if(side&&item.mapping)migrationCheck_(adminDigest_(sheet.getDataRange().getDisplayValues().slice(1))===item.mapping,'MIGRATION_SOURCE');
+    migrationCheck_(adminDigest_({cells:original,notes:notes.slice(0,item.rows),formats:formats.slice(0,item.rows)})===item.digest,'MIGRATION_CHANGED',meta.name);
+    if(side&&item.mapping)migrationCheck_(adminDigest_(sheet.getDataRange().getDisplayValues().slice(1))===item.mapping,'MIGRATION_SOURCE',meta.name);
     if(side==='to'&&item.delivery){
       const schema=sheetSchema_('en'),config={replyBodyHeader:item.reply};
       const values=sheet.getDataRange().getDisplayValues(),h=deliveryHeaderMap_('send',values[0],schema);
       const prepared=preparedPosts_(getManagedRecords_(sheet.getParent(),null,schema),values,h,config);
-      migrationCheck_(migrationDeliveryDigest_(values,h,config,prepared)===item.delivery,'MIGRATION_PENDING');
+      migrationCheck_(migrationDeliveryDigest_(values,h,config,prepared)===item.delivery,'MIGRATION_PENDING',meta.name);
     }
   });
 }
@@ -5286,8 +5289,8 @@ function runManagedAutomation_(kind, event, resume=false) {
       if(!ticket||ticket.uid!==uid||ticket.kind!==kind||ticket.id!==id||ticket.day!==day||
         ticket.book!==book||ticket.owner!==owner||ticket.revision!==record.revision)return;
     }else if(id!==uid||ticket?.day===day&&ticket.id===id&&(ticket.uid||ticket.retried))return;
-    // 旧ブックでは実行履歴も、ロック競合時の続行予約も作らない。
-    try{operationSchema_(ss);}catch(error){if(error.sheetConflict)return;throw error;}
+    // 未移行なら実行履歴や続行予約を書き込む前に、トリガーを明示的に失敗させる。
+    operationSchema_(ss);
     return {record,ticket:resume?ticket:{kind,day,book,id,owner,revision:record.revision,count:0}};
   }
   // スクリプトロックの取得に失敗したときは、所有者の別ロックで予約だけを直列化する。

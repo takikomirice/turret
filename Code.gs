@@ -3266,7 +3266,8 @@ function updateFormStatus_(config, ssId, sheetName, rowIndex, status, invocation
     if (retry && cell.getNote) {
       const responseKey=makeResponseKey_(ssId,sheetName,rowIndex),marker=preparationMarker_(responseKey,expectedEmail,schema.language);
       const lines=cell.getNote().split('\n').filter(line=>line&&preparationCause_(line,responseKey,expectedEmail)===null);
-      if(status!=='empty')lines.push(marker+(typeof retry==='string'?' '+retry:''));
+      // 送信行の確定後は、直後の中断から復旧した場合も準備再試行の印だけを外す。
+      if(status==='review')lines.push(marker+(typeof retry==='string'?' '+retry:''));
       cell.setNote(lines.join('\n'));
     }
     cell.setValue(stored);
@@ -3494,8 +3495,11 @@ function mappingLiteral_(value) {
 function appendRows_(sheet, rows, statusColumn) {
   if (!rows || rows.length === 0) return;
   let startRow = sheet.getLastRow() + 1;
-  // 値を消しても確認メモは残る。別の回答を重ねず、証拠を残したまま下へ追記する。
-  while(statusColumn){
+  while(true){
+    const max=sheet.getMaxRows(),last=startRow+rows.length-1;
+    if(last>max)sheet.insertRowsAfter(max,last-max);
+    if(!statusColumn)break;
+    // 値を消しても確認メモは残る。別の回答を重ねず、証拠を残したまま下へ追記する。
     const notes=sheet.getRange(startRow,statusColumn,rows.length,1).getNotes?.()||[];
     let skip=0;
     notes.forEach(([note],i)=>{if(returnEvidence_(note))skip=i+1;});
@@ -3745,7 +3749,7 @@ function collectSendPreparationCandidates_(config, cache, guard, sendRecords) {
             srcState:value,expectedEmail:email,retry:retry,repairRow:value==='posted'&&sendRecords.get(key)?.sendRow});
         };
         if (sendRecords.has(key) || posted.has(key) || sourceStatus==='posted') {
-          if(!['unknown','failed'].includes(sourceStatus)||status==='posted')change(status);
+          if(!['unknown','failed'].includes(sourceStatus)||status==='posted')change(status,sourceStatus==='review'&&status==='waiting');
           return;
         }
         if (seen.has(key)) return;
@@ -3806,6 +3810,17 @@ function writePreparationStatuses_(config,cache,updates) {
   if(repaired.length)logReturnFix_(repaired,'回答表示を修復','response');
 }
 
+// 送信行を手で削除しても、未解決の試行や別の履歴が残る回答を再準備しない。
+function canReplaceGreeting_(record,legacyRow,errors,schema){
+  if(record?.firstAttempt!==''||record.legacyRow!==legacyRow)return false;
+  if(!errors.length)return true;
+  const rejection=record.rejectedAttempt;
+  if(!rejection||errors.length!==1)return false;
+  const [,,row,,status,type]=errors[0];
+  return Number(row)===rejection.row&&type===rejection.type&&
+    readStatus_(schema,status,'send')===(type==='RETRYABLE'?'notPosted':'error');
+}
+
 function prepareSendDataUnlocked_() {
   const language=distributionLanguage_();
   const managed=typeof assertNoManagedFormUpdate_==='function' ? assertNoManagedFormUpdate_() : undefined;
@@ -3850,9 +3865,9 @@ function prepareSendDataUnlocked_() {
   const sendRecords = scoringGuard && scoringGuard.records || indexSendRowsByResponse_(sendSheet.getDataRange().getDisplayValues(), sendHeaderMap);
   const input = collectSendPreparationCandidates_(config, formStatusCache, scoringGuard, sendRecords);
   const existingResponses = new Set(sendRecords.keys());
-  const greetings=managed?greetingIndex_(managed):new Map(),replacements=new Map();
+  const greetings=managed?greetingIndex_(managed):new Map(),preparations=new Map();
   const announcements=new Set((managed||[]).filter(r=>r.kind==='announcement').map(r=>r.sourceKey));
-  let attemptedEmails;
+  let sendHistory;
 
   let nextNo = 1;
   if (sendSheet.getLastRow() > 1 && sendHeaderMap.No != null) {
@@ -3884,15 +3899,15 @@ function prepareSendDataUnlocked_() {
       stateUpdates.push({legacyRow:item.legacyRow,state:'failed',srcState:'review',srcSsId:srcSsId,srcSheetName:srcSheetName,srcRow:srcRow,expectedEmail:email,retry:!item.legacyRow&&cause});
     };
     if (!email) { fail('CONFIG',text_(schema.language,'sheet.failure.empty'));continue; }
-    // 送信行がなく、元回答が空欄か準備失敗で、未試行を確認できた宛名だけを再準備する。
+    // 送信行がなく、元回答が空欄か準備失敗で、未試行か初回の拒否を確認できた宛名だけを再準備する。
     // 旧記録・確認待ちを保留しても、別の生徒の再試行印や準備には影響させない。
     if(greetings.has(responseKey)||announcements.has(responseKey)){
       const old=greetings.get(responseKey);
-      if(!attemptedEmails){attemptedEmails=new Set();previousSendErrors_(attemptedEmails);}
-      if(old?.record.firstAttempt!==''||item.legacyRow||announcements.has(responseKey)||attemptedEmails.has(email.toLowerCase())){
+      if(!sendHistory){sendHistory=new Map();previousSendErrors_(sendHistory);}
+      const errors=sendHistory.get(email.toLowerCase())||[];
+      if(announcements.has(responseKey)||!canReplaceGreeting_(old?.record,item.legacyRow,errors,schema)){
         fail('RETURN_MATCH',text_(schema.language,'setting.blocked'),false);continue;
       }
-      replacements.set(responseKey,old.index);
     }
     const mapping = mappingEntries.get(makeMappingLookupKey_(srcSsId,srcSheetName));
     const review=scoringGuard && scoringGuard.bySource.get(responseKey);
@@ -3922,14 +3937,6 @@ function prepareSendDataUnlocked_() {
 
     const replyBody = renderTemplateWithSections_(config.messageTemplate, context, config, language);
     if (!replyBody) { fail('CONFIG',text_(schema.language,'sheet.failure.blank'),'body');continue; }
-    if (item.retryCell) {
-      // 送信行を確定する前に再試行の印を外す。送信行消失を準備失敗と誤認しない。
-      if (item.retryCell.getNote) {
-        const note=item.retryCell.getNote();
-        item.retryCell.setNote(note.split('\n').filter(function(line){return preparationCause_(line,responseKey,email)===null;}).join('\n'));
-      }
-      item.retryCell.setValue(schema.status.review);
-    }
 
     const sendRow = new Array(sendHeaders.length).fill('');
     sendRow[sendHeaderMap['Source spreadsheet ID']] = srcSsId;
@@ -3952,12 +3959,13 @@ function prepareSendDataUnlocked_() {
     });
 
     sendRows.push(sendRow);
+    if(item.legacyRow||greetings.has(responseKey))preparations.set(responseKey,{index:greetings.get(responseKey)?.index,legacyRow:item.legacyRow});
     existingResponses.add(responseKey);
-    stateUpdates.push({ legacyRow: item.legacyRow, state: 'prepared', srcState: 'waiting', expectedEmail: email, srcSsId: srcSsId, srcSheetName: srcSheetName, srcRow: srcRow });
+    stateUpdates.push({ legacyRow: item.legacyRow, retry:!!item.retryCell, state: 'prepared', srcState: 'waiting', expectedEmail: email, srcSsId: srcSsId, srcSheetName: srcSheetName, srcRow: srcRow });
   }
 
   if (sendRows.length) {
-    savePreparedGreetings_(sendSheet,sendRows,sendHeaderMap,config,language,managed,replacements);
+    savePreparedGreetings_(sendSheet,sendRows,sendHeaderMap,config,language,managed,preparations);
     SpreadsheetApp.flush();
   }
 
@@ -4130,9 +4138,9 @@ function sendBoundaryKey_(ss){return 'TURRET_SEND_CLEAR_'+ss.getId();}
 function sendBoundary_(sheet,row){
   return scoringDigest_([sheet.getSheetId(),sheet.getRange(row,1,1,7).getValues()[0]]);
 }
-// 旧版は送信エラーにだけ投稿IDが残る場合がある。最新の同じ送信行・宛先の記録だけを参照する。
-function previousSendErrors_(attemptedEmails){
-  const ss=getAppSpreadsheet_(),sheet=ss.getSheetByName(operationSchema_(ss).names.errors),errors=new Map();
+// 旧版は送信エラーにだけ投稿IDが残る場合がある。送信時は行ごとの最新記録、再準備時は宛先ごとの未解決履歴も照合する。
+function previousSendErrors_(history){
+  const ss=getAppSpreadsheet_(),schema=operationSchema_(ss),sheet=ss.getSheetByName(schema.names.errors),errors=new Map();
   const last=sheet?.getLastRow();
   if(!last||last<2)return errors;
   const [n,signature]=(PropertiesService.getScriptProperties().getProperty(sendBoundaryKey_(ss))||'').split(':');
@@ -4141,7 +4149,11 @@ function previousSendErrors_(attemptedEmails){
   if(start<=last)sheet.getRange(start,1,last-start+1,6).getDisplayValues().forEach(row=>{
     if(![SEND_SHEET_NAME,sheetSchema_('en').names.send].includes(row[1]))return;
     errors.set(Number(row[2]),row);
-    attemptedEmails?.add(row[3].trim().toLowerCase());
+    if(history&&readStatus_(schema,row[4],'send')!=='posted'){
+      const email=row[3].trim().toLowerCase();
+      if(!history.has(email))history.set(email,[]);
+      history.get(email).push(row);
+    }
   });
   return errors;
 }
@@ -4186,7 +4198,7 @@ function returnIssues_(sheet,values,managed,config,records,schema=operationSchem
         reason=log[5];
         // 行番号とメールだけでは元回答や試行を特定できない。旧ログのIDを確定には使わない。
       }
-      if(!conflict&&status!=='unconfirmed'&&!['SEND_RECORD_ERROR','SEND_RESULT_UNKNOWN'].includes(reason))continue;
+      if(!conflict&&status!=='unconfirmed'&&!prepared.get(index)?.record.firstAttempt&&!['SEND_RECORD_ERROR','SEND_RESULT_UNKNOWN'].includes(reason))continue;
     }
     if(id){
       const identity=JSON.stringify([courseId,id]),other=owners.get(identity);
@@ -4462,13 +4474,14 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
 
     if(!expected.prepared){reviewCount++;continue;}
     // 送信行を失っても初回試行や手動で確認した投稿を忘れないよう、回答キーにも残す。
-    const rememberAttempt=attempt=>{
-      if(!postRegistry||expected.prepared.record.firstAttempt)return true;
+    const prior=expected.prepared.record;
+    const saveAttempt=record=>{
       try{
-        expected.prepared.record=saveManagedRecord_({...expected.prepared.record,firstAttempt:attempt},postRegistry);
+        expected.prepared.record=saveManagedRecord_(record,postRegistry);
         return true;
       }catch(error){return false;}
     };
+    const rememberAttempt=attempt=>!postRegistry||prior.firstAttempt||saveAttempt({...prior,firstAttempt:attempt});
     if(single){
       const legacy=formStatusCache.targets.get(JSON.stringify([srcSsId,srcSheetName,config.formStatusHeader]));
       const resolved=mapping?.courseId||review?.courseId;
@@ -4548,6 +4561,7 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
     }
     if(Date.now()>=budget.deadline){
       // 照合済みの試行だけを取り消す。単独再送なら元の結果不明を引き続き保護する。
+      if(postRegistry&&!prior.firstAttempt&&!saveAttempt({...prior})){reviewCount++;continue;}
       if(postRegistry)returnNote_(statusCell,previousTrial,undefined,schema.language);
       statusCell.setValue(row[expected.column]);
       SpreadsheetApp.flush();
@@ -4570,7 +4584,17 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
       }
       if(!matches('attempt')){reviewCount++;continue;}
       if (errType!=='SEND_RESULT_UNKNOWN') {
-        if(postRegistry)returnNote_(statusCell,null);
+        // 明確な拒否でも、以前の試行や結果不明の記録があれば再準備・自動再送を許さない。
+        if(postRegistry){
+          const first=!single&&!previousTrial&&prior.firstAttempt===''&&!prior.rejectedAttempt;
+          if(first&&saveAttempt({...prior,rejectedAttempt:{attempt,row:r+1,type:errType}})){
+            returnNote_(statusCell,null);
+          }else{
+            newStatus=schema.status.unconfirmed;
+            // 前回の証拠を保ち、同じ確認画面からの再実行も止める。
+            if(previousTrial)returnNote_(statusCell,{...previousTrial,rejectedAttempt:attempt},undefined,schema.language);
+          }
+        }
         statusCell.setValue(newStatus);
       }else if(postRegistry)mark(errType);
       errorSheet.appendRow([
@@ -4584,9 +4608,10 @@ function sendMessagesUnlocked_(request, scheduled=false, budget={deadline:Date.n
       ]);
       updateFormStatus_(config, srcSsId, srcSheetName, srcRow, formStatusForSendStatus_(schema,newStatus), formStatusCache, email);
       if(errType==='RETRYABLE'){
-        budget.rateLimited=true;
+        budget.rateLimited=newStatus===schema.status.notPosted;
         budget.reason='Classroomの利用制限が続いています。時間をおいて再実行してください。';
-        todo.add(r);
+        if(budget.rateLimited)todo.add(r);
+        else reviewCount++;
         break;
       }
       if(errType==='SEND_RESULT_UNKNOWN')reviewCount++;

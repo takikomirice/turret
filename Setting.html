@@ -1453,7 +1453,8 @@ function migrationPanel(){
    body='<p><strong>'+esc(p.spreadsheetName)+'</strong> · '+esc(p.spreadsheetId)+'</p>';
    if(p.backupId)body+='<p>'+esc(t('files'))+'<br>'+esc(p.backupId)+' / '+esc(p.archiveId)+'</p>';
    if(p.reason){
-     const where=p.location?p.location.sheet+' / '+ui("setting.rowSuffix","{row}行",{row:p.location.row}):'';
+     let where=p.location?.sheet||'';
+     if(p.location?.row)where+=' / '+ui("setting.rowSuffix","{row}行",{row:p.location.row});
      body+='<p role="alert">'+esc(failureText({code:p.reason}))+(where?'<br>'+esc(where):'')+'</p>';
    }
    if(['complete','restored','current'].includes(p.phase))body+='<p role="status">'+esc(t(p.canRestore===false?'unavailable':p.phase))+'</p>';

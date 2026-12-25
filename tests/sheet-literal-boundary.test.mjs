@@ -38,7 +38,7 @@ test('append boundary quotes formula-like text without mutating values or types'
   const values = [['=1+1', '=A1', '通常の回答', "'=1+1", "'Alice", 0, -2, false, date, '']];
   const before = values[0].slice();
   let written;
-  c.appendRows_({ getLastRow: () => 2, getRange: (r, col, h, w) => {
+  c.appendRows_({ getLastRow: () => 2, getMaxRows: () => 3, getRange: (r, col, h, w) => {
     assert.deepEqual([r, col, h, w], [3, 1, 1, values[0].length]);
     return { setValues: rows => { written = rows; } };
   } }, values);

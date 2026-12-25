@@ -18,6 +18,7 @@ const sendRow = [...origin, 1, 'student@example.invalid', '生徒', '授業', 'c
 class Sheet {
   constructor(name, rows = []) { this.notes=new Map(); this.name = name; this.rows = rows.map(r => [...r]); }
   getName() { return this.name; }
+  getMaxRows() { return 1000; }
   getLastRow() { return this.rows.length; }
   getLastColumn() { return Math.max(0, ...this.rows.map(r => r.length)); }
   getDataRange() { return this.getRange(1, 1, this.getLastRow(), this.getLastColumn()); }
