@@ -362,18 +362,18 @@ function isReturnSheet_(read,id,sheet,prefixes) {
   return sheetMatchesPrefixes_(name,prefixes);
 }
 
-function getScoringTargets_(books,read) {
+function getScoringTargets_(books,read,only) {
   read=read || scoringReadContext_(books);
   if(read.targets)return read.targets;
-  const config = read.app, operation = read.operation;
-  const records = managedResponseTabs_(read);
-  const sources = new Map();
-  (config.formSources || []).forEach(function(source) { sources.set(source.id, source); });
+  const {app:config,operation} = read;
+  const records = managedResponseTabs_(read), targets = [];
+  const sources = new Map((config.formSources || []).map(source=>[source.id,source]));
   if (records.size && !sources.has(operation.getId())) sources.set(operation.getId(), {id:operation.getId()});
-  const targets = [];
   sources.forEach(function(source, id) {
+    if (only && id !== only.spreadsheetId) return; // 保存時も登録元から絞り込む。
     const book=scoringBook_(read,id),bookName=book.getName();
     scoringSheets_(read,id).forEach(function(sheet) {
+      if (only && String(sheet.getSheetId()) !== String(only.sheetId)) return;
       const name = sheet.getName();
       if (scoringIsInternalSheet_(name,sheet,read)) return;
       const record = id === operation.getId() && records.get(String(sheet.getSheetId()));
@@ -387,16 +387,17 @@ function getScoringTargets_(books,read) {
         url:'https://docs.google.com/spreadsheets/d/' + id + '/edit#gid=' + sheet.getSheetId()});
     });
   });
-  read.targets=targets;return targets;
+  if(!only)read.targets=targets;
+  return targets;
 }
 
-function resolveScoringTarget_(target,read) {
+function resolveScoringTarget_(target,read,{forSave=false}={}) {
   read=read || scoringReadContext_();
   if (typeof target === 'string') {
     try { const pair=JSON.parse(target); target={spreadsheetId:pair[0],sheetId:pair[1]}; } catch(error) { target=null; }
   }
   if (!target || !target.spreadsheetId || target.sheetId == null) throw recoveryError_('SCORE_TARGET', '採点対象の回答シートを選択してください。');
-  const found=getScoringTargets_(null,read).find(function(t) {return t.spreadsheetId === target.spreadsheetId && String(t.sheetId) === String(target.sheetId);});
+  const found=getScoringTargets_(null,read,forSave?target:null).find(function(t) {return t.spreadsheetId === target.spreadsheetId && String(t.sheetId) === String(target.sheetId);});
   if (!found) throw recoveryError_('SCORE_TARGET', '登録された採点対象ではありません。対象一覧を読み直してください。');
   const book=scoringBook_(read,found.spreadsheetId);
   const sheet=scoringSheets_(read,found.spreadsheetId).find(function(s) { return String(s.getSheetId()) === String(found.sheetId); });
@@ -533,7 +534,7 @@ function scoringSaveRows(payload) {
   return withAppLock_(function() {
     const records=typeof assertNoManagedFormUpdate_ === 'function' ? assertNoManagedFormUpdate_({kinds:['form','column-plan']}) : undefined;
     const read=scoringReadContext_(null,records);
-    const context=resolveScoringTarget_(payload.target || payload.sheetName,read), sheet=context.sheet;
+    const context=resolveScoringTarget_(payload.target || payload.sheetName,read,{forSave:true}), sheet=context.sheet;
     const config=scoringLegacyApiGetConfig_();
     const templateId=String(config.ruleTemplateId||payload.templateId||'').trim();
     const template=templateId&&scoringReadTemplateTable_().templates.find(t=>t.name===templateId);
@@ -542,7 +543,7 @@ function scoringSaveRows(payload) {
     const headers=sheet.getRange(config.headerRow||1,1,1,sheet.getLastColumn()).getValues()[0];
     const record=context.target.spreadsheetId===read.operation.getId()&&managedResponseTabs_(read).get(String(sheet.getSheetId()));
     const questions=record?.baseHeaders||[];
-    const layout=scoringValidateResolvedConfig_(config,sheet,true,headers,questions);
+    const layout=scoringValidateResolvedConfig_(config,sheet,true,headers,questions,read.app);
     // 管理ヘッダは常に1行目にある。採点見出しが1行目なら検証済みのメモを使う。
     let previousRevision=(config.headerRow || 1)===1?layout && layout.writeRevision:undefined;
     const displayColumnsBeforeSave=config.displayCols.filter(function(col){return col && col.trim();});
@@ -605,8 +606,8 @@ function scoringSaveRows(payload) {
     const validEntries=candidates.filter(entry=>entry.save);
     let journal;
     if(validEntries.length) {
-      journal=scoringManagementColumn_(sheet,true,undefined,validEntries.map(function(entry){return entry.result.rowNumber;}));
-      scoringValidateResolvedConfig_(config,sheet,true,undefined,questions);
+      journal=scoringManagementColumn_(sheet,true,read.app.formStatusHeader,validEntries.map(function(entry){return entry.result.rowNumber;}));
+      scoringValidateResolvedConfig_(config,sheet,true,undefined,questions,read.app);
       const plan=scoringColumnPlan_(config);
       validEntries.forEach(function(entry){entry.cells=scoringRowCells_(plan,entry.normalized);});
     }
@@ -1111,7 +1112,7 @@ function scoringValidateConfigInput_(cfg) {
 }
 function scoringWriteRevision_(cfg) {return scoringDigest_([cfg.headerRow,cfg.startRow,cfg.scoreCols,cfg.commentCol,(cfg.ruleOutputSlots || []).map(function(s){return s.col;})]);}
 function scoringSheetLiteral_(value) {return typeof value==='string' && value.charAt(0)==='=' ? "'"+value : value;}
-function scoringValidateResolvedConfig_(cfg,sheet,writing,headerValues,questions=[]) {
+function scoringValidateResolvedConfig_(cfg,sheet,writing,headerValues,questions=[],app) {
   const width=sheet.getLastColumn(),headers=headerValues || (width ? sheet.getRange(cfg.headerRow || 1,1,1,width).getDisplayValues()[0] : []);
   const layout=scoringApplyLayoutBindings_(cfg,scoringManagementLayout_(sheet,headers));
   const meta=scoringLegacyBuildHeaderMeta_(headers);
@@ -1129,8 +1130,7 @@ function scoringValidateResolvedConfig_(cfg,sheet,writing,headerValues,questions
   scoringLegacyAssertUniqueScoreCols_(cfg.scoreCols);
   const columns=(cfg.scoreCols || []).concat([cfg.commentCol],(cfg.ruleOutputSlots || []).map(function(s){return s.col;})).filter(Boolean);
   if(!writing)return;
-  const app=getConfig_(),schema=operationSchema_();
-  const bound=scoringResponseColumns_(schema,headers,app);
+  const bound=scoringResponseColumns_(operationSchema_(),headers,app||getConfig_());
   const protectedHeaders=[...questions,...Object.values(bound).map(i=>headers[i]),SCORING_MANAGEMENT_HEADER,sheetSchema_('en').management,scoringDateHeader_(cfg,headers),'タイムスタンプ','Timestamp'].filter(Boolean);
   const dateIndex=scoringLegacyResolveColIndexByHeaderLabel_(scoringDateHeader_(cfg,headers),meta.map);
   const scoreCols=new Set(cfg.scoreCols.filter(Boolean)),outputCols=new Set();

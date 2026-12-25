@@ -87,6 +87,42 @@ test('an unresolved selected class keeps the full review and mapping changes tak
  assert.equal(e.metrics.valueReads,2);assert.equal(result.review.rows[2].duplicateCount,2);
 });
 
+test('採点保存は保存先以外のタブの構成や別ブックを読まず、運用設定は1回だけ読む',()=>{
+ const e=scoringWorkload(300,1),{c,target}=e;
+ const other='other_12345678901234567890';
+ e.addBook(other);
+ e.configure({formSources:[{id:target.spreadsheetId},{id:other}]});
+ const internal=new AdminSheet('クラス一覧',[['クラス名','コースID','同期対象(1)']]);
+ e.source.sheets.set(internal.name,internal);
+ c.scoringManagementColumn_(e.answer,true);
+ const init=c.scoringGetInitData({target,reviewMode:'summary'});
+ let headers=0,configs=0;
+ const getRange=internal.getRange.bind(internal),getConfig=c.getConfig_;
+ internal.getRange=(...args)=>{headers++;return getRange(...args);};
+ c.getConfig_=(...args)=>{configs++;return getConfig(...args);};
+ e.resetMetrics();
+ const result=saveLoaded(c,{target,rows:[{rowNumber:2,scores:[4,'','','',''],comment:'変更'}]},init);
+ assert.equal(result.ok,true);
+ assert.deepEqual({headers,configs,opens:e.metrics.opens},{headers:0,configs:1,opens:1});
+});
+
+test('保存の直前に対象の登録・接頭辞・内部タブの構成を再確認する',()=>{
+ const e=scoringWorkload(10,1),{c,target}=e;
+ const init=c.scoringGetInitData({target,reviewMode:'summary'});
+ const save=()=>saveLoaded(c,{target,rows:[{rowNumber:2,scores:[4,'','','',''],comment:'変更'}]},init);
+ e.configure({formSources:[]});
+ assert.throws(save,/採点対象/);
+ e.configure({formSheetNamePrefix:['別の回答']});
+ assert.throws(save,/採点対象/);
+ e.configure({formSheetNamePrefix:['クラス']});
+ e.answer.name='クラス一覧';
+ e.answer.rows[0]=['クラス名','コースID','同期対象(1)'];
+ e.answer.rows[1]=['1A','100',1];
+ e.answer.rows.length=2;
+ assert.throws(save,/採点対象/);
+ assert.deepEqual(e.answer.rows[1],['1A','100',1]);
+});
+
 test('saving 1, 25 or 100 rows reads and verifies only the affected management range',()=>{
  for(const size of [1,25,100]) {
    const e=scoringWorkload(1000,1);e.c.scoringManagementColumn_(e.answer,true);
