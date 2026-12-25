@@ -670,7 +670,8 @@ e2f63fd5b8520238	Administration.gs	エラー	createNextOperation	1	d691cf891ba40
 b43cb9df2732cc08	Administration.gs	エラー	createNextOperation	1	f9f752826c4d781e	訳済	日本語の旧診断。復旧先 common.recovery.BOOK_COPY
 7271ccb5d39484a4	Administration.gs	エラー	createNextOperation	1	0e70f8a988c9cb80	訳済	createNextOperation。次期複製createNextOperation→adminFailure S636で定型の先頭＋Googleスプレッドシート編集URLを抽出、setting.verifyCopyとURLのみ。S2840でリンク化。A3232はA3242で包む。正規ID・通常のGAS例外接頭辞で日英対応。抽出失敗は汎用案内。
 d0261dcb6fcdbb7d	Administration.gs	エラー	createNextOperation	1	299baeeffeb2d8c1	訳済	日本語の旧診断。復旧先 common.recovery.BOOK_COPY
-462daede90da7006	Administration.gs	文字列	status	1	cabd6d6259a62b78	内部	migrationPlan_ の status が v7.1.0 の回答に残る送信エラーを判別し、移行を止める。画面には MIGRATION_PENDING の訳と回答タブ・行番号を表示する。
+462daede90da7006	Administration.gs	文字列	status	1	18fa9e78e2b76828	内部	migrationPlan_ の status が v7.1.0 の回答に残る送信エラーを判別し、移行を止める。画面には MIGRATION_PENDING の訳と回答タブ・行番号を表示する。
+81bb733657b2a250	Administration.gs	文字列	status	1	0d8092ab011d2c5c	内部	migrationPlan_ の status が旧評価データに取り込んだ回答を判別し、移行を止める。画面には MIGRATION_PENDING の訳と回答タブ・行番号を表示する。
 ad42a63341ace44b	Administration.gs	文字列	getAdminConsoleDataUnlocked_	1	04d33eba1ac805be	訳済	getAdminConsoleDataUnlocked_ getAdminConsoleDataUnlocked_ の復旧用 warnings。render は recoveryRequired または configParseError のとき英語で setting.recoveryWarning を使用、詳細の原文は日本語時のみ。
 045f7110dbd7f1cb	Administration.gs	文字列	getAdminConsoleDataUnlocked_	1	332ab82e7062580d	内部	getAdminConsoleDataUnlocked_ getAdminConsoleDataUnlocked_ が validateAppConfig_ 用の一時コピーに仮本文を設定し fieldsReady だけ取得。保存値・プレビュー・返却本文には使わない。
 2b122699b383f61c	Administration.gs	文字列	getAdminConsoleDataUnlocked_	1	088aadb0f8e59767	訳済	getAdminConsoleDataUnlocked_ getAdminConsoleDataUnlocked_ の復旧用 warnings。render は recoveryRequired または configParseError のとき英語で setting.recoveryWarning を使用、詳細の原文は日本語時のみ。

@@ -297,7 +297,7 @@ for(const [label,edit] of [
   assert.deepEqual(snapshotBook(e),before);
 });
 
-for(const [response,send] of [['送信エラー','エラー'],['送信エラー',null],['準備〇',''],['準備〇',null],['準備〇','済']]){
+for(const [response,send] of [['反映〇',null],['送信エラー','エラー'],['送信エラー',null],['準備〇',''],['準備〇',null],['準備〇','済']]){
   test('v7.1.0 回答の'+response+'は移行を保留する 送信行='+send,()=>{
     const e=book();
     e.answer.rows[1][6]=response;
@@ -598,7 +598,10 @@ test('管理画面を開いても旧版の壊れた設定に解析フラグを�
   e.props.set('APP_CONFIG','broken');
   const before=snapshotBook(e);
   e.c.getAdminConsoleSnapshot({overview:true,watchPublications:true});
-  assert.equal(e.preview().phase,'blocked');
+  const preview=e.preview();
+  assert.equal(preview.phase,'blocked');
+  assert.equal(preview.reason,'CONFIG_READ');
+  assert.equal(preview.location,undefined);
   assert.deepEqual(snapshotBook(e),before);
 });
 

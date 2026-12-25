@@ -3470,7 +3470,10 @@ function migrationPlan_(ss,book){
   const {id,props,tabs}=book,ja=sheetSchema_('ja'),en=sheetSchema_('en');
   function checkHeader(sheet,read,reason='MIGRATION_LAYOUT'){
     try{return read();}
-    catch(error){migrationCheck_(false,error instanceof SyntaxError?'CONFIG_READ':recoveryCode_(error)||reason,sheet,1);}
+    catch(error){
+      const code=error instanceof SyntaxError?'CONFIG_READ':recoveryCode_(error)||reason;
+      migrationCheck_(false,code,code==='CONFIG_READ'?null:sheet,1);
+    }
   }
   const internal=props.APP_CONFIG_STORAGE==='properties-v1';
   const saved=props.APP_CONFIG?checkHeader(ja.names.send,()=>parseStoredConfig_(props.APP_CONFIG),'RETURN_HEADER'):!internal&&readConfigSheet_(ss);
@@ -3574,7 +3577,7 @@ function migrationPlan_(ss,book){
   function status(tab,r,c,kind){
     const value=tab.grid.cells[r][c],code=readStatus_(ja,value,kind);
     // v7.1.0 の回答は投稿後に「済」になる。評価データ側の「準備〇」は処理済み。
-    if(kind==='response')migrationCheck_(code!=='prepared'&&String(value).trim()!=='送信エラー','MIGRATION_PENDING',tab.meta.name,r+1);
+    if(kind==='response')migrationCheck_(code!=='prepared'&&!['送信エラー','反映〇'].includes(String(value).trim()),'MIGRATION_PENDING',tab.meta.name,r+1);
     migrationCheck_(code!=='unknown','MIGRATION_STATUS',tab.meta.name,r+1);
     edit(tab,r,c,writeStatus_(en,code,kind));
     return code;
