@@ -1,5 +1,7 @@
 # Settings Sheet Architecture Implementation Plan
 
+For current installations, see [Transfer settings using JSON](../../en/setup.md#transfer-settings-using-json).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 設定シートを REMINDER_TO・FORM_SS・PREFIX の権威的ソースにし、サイドバーを開かずに対応表を作成できるようにする。学期コピー時に設定がそのまま引き継がれるアーキテクチャへ移行する。

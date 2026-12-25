@@ -93,7 +93,7 @@ If setup stops partway through, select **Review copy** and verify that its file 
 
 ## Update Turret
 
-**Upgrading from v7.1.0** Leave the Japanese tabs and headers in place. After the backups and checks below, update the five core files. For Japanese, add `Ja.gs` from the same release as the sixth file. Redeploy and run [Spreadsheet migration](#spreadsheet-migration) on the original spreadsheet.
+**Upgrading from Turret 7.1.0** Leave the Japanese tabs and headers in place. After the backups and checks below, update the five core files. For Japanese, add `Ja.gs` from the same release as the sixth file. Redeploy and run [Spreadsheet migration](#spreadsheet-migration) on the original spreadsheet.
 
 - If the roster still has six or seven columns, back up your files and prepare the required sheets in the old version. Check the optional student numbers in column 3, the exclusion flags in column 8, and the roster formulas.
 - If the posting sheet's column names and order match the saved settings, migration replaces each custom import label with its response header. For example, a column labeled Result for the response field Score becomes Score. Previous scores and messages stay intact. The old evaluation sheet keeps its import labels.

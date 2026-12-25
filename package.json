@@ -1,6 +1,7 @@
 {
   "name": "turret",
-  "version": "7.1.0",
+  "version": "8.0.0",
+  "description": "Grade Google Forms responses, send individual feedback in Google Classroom, and export class grades as CSV files with Google Apps Script.",
   "private": true,
   "packageManager": "pnpm@10.33.0",
   "engines": {

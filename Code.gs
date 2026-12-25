@@ -31,7 +31,7 @@ SOFTWARE.
  ******************************************************/
 
 // package.json の製品版と合わせる。設定ファイルの形式番号とは独立。
-const TURRET_VERSION_ = '7.1.0';
+const TURRET_VERSION_ = '8.0.0';
 
 const SETTINGS_SHEET_NAME = '設定(編集不可)';
 const INPUT_SETTINGS_SHEET_NAME = '設定シート';

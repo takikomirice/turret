@@ -55,6 +55,8 @@ In **Grading**, select the gear icon and choose **Dark** under **Display setting
 
 ## Updates and recovery
 
+**[What’s new in v8.0.0](docs/releases/v8.0.0.md)** · If you use an older Japanese spreadsheet, [check the upgrade steps](docs/en/setup.md#update-turret) before replacing the code. Leave the tab names and headers in place for migration.
+
 Select the information icon at the right end of the management tabs to check the installed version and read the MIT license.
 
 [Update Turret](docs/en/setup.md#update-turret) / [Recover settings](docs/en/setup.md#recover-settings) / [Resolve posting problems](docs/en/returns.md#resolve-posting-problems)

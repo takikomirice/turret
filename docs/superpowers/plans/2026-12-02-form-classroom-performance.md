@@ -1,5 +1,7 @@
 # フォーム作成・Classroom投稿の高速化 実装計画書
 
+[Current guide to sharing forms and scheduling posts](../../en/forms.md)
+
 > 実装時は Superpowers の `executing-plans` と `test-driven-development`、Ponytail（full）を使用する。各タスクのチェック欄は実装・検証後に記録する。
 
 **目的**　フォーム作成、Classroomへの個別投稿、一括投稿の待ち時間を、フォーム・スプレッドシート・画面間の重複した読み取りと通信を減らして短縮する。
