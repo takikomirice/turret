@@ -6,7 +6,7 @@ Each class gets an unpublished form and a response tab. Use **Post materials** w
 
 ## Create class forms
 
-1. Under **Settings → Prepare forms**, enter the template’s edit URL or select **Create a form template**. The required question **Enter the class date** on a new template includes the year. Ask for the date the class met, even if students submit their responses later.
+1. Under **Settings → Prepare forms**, enter the template’s edit URL or select **Create a form template**. New templates use the shared language in **Manage**. In English, the required question **Enter the class date** includes the year. Ask for the date the class met, even if students submit their responses later.
 2. Select **Edit template**. **Before you create the class forms, open the form template in Google Forms. Under Settings → Responses, manually set “Collect email addresses” to “Verified.”** Add your questions, then check the confirmation box in Turret. Copies inherit this setting. Turret can detect whether email collection is on, but you need to check the collection method yourself.
 3. Choose a destination folder, name the forms, and specify who can respond. Use your school’s email domain (the part after @) or individual addresses. Include `{class_label}` in the form name to insert the short label you enter, such as 10A. If you leave the label blank, Turret uses the Classroom class name. The older `{class}` also works. You can use the placeholder in material titles too.
 4. Select **Review creation**. Check the classes, form names, and response tabs, then select **Prepare**. Turret connects the response destination and assigns each tab to its class. Select **Open Response mapping** to check the assignments.
@@ -25,7 +25,7 @@ Saving adds missing columns across the classes you’ve set up and reorders grad
 
 In **Responses and reminders**, check whether a response destination is connected. Turret retains saved external spreadsheet URLs and response tab prefixes. For a manually connected response tab, add score and comment columns in the spreadsheet. Make sure the headers for email, name, posting status, and other source columns match your settings exactly. In **Prepare forms**, select **Refresh mappings**, then **Open Response mapping**. Assign any new tabs to classes. Refreshing updates class choices and formulas while retaining assignments and notes.
 
-Google may create columns in a different language from your sheet. If a column is missing or more than one matches, check the original headers and select the right column in **Set up columns**. Leave **Turret records** and **Posting status** at the right of the response tab intact. An existing setup may use a different status header.
+The English core can grade an existing Japanese form. Keep the original Japanese class date question and email header. If a column is missing or more than one matches, check the original headers and select the right column in **Set up columns**. Leave **Turret records** and **Posting status** at the right of the response tab intact. An existing setup may use a different status header.
 
 ## Post materials in Classroom
 

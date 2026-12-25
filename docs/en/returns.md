@@ -8,7 +8,7 @@ Saving grades, preparing feedback, and posting it in Classroom are separate step
 
 1. In **Settings → Set up columns**, choose the email and name columns. For **Column that marks work as graded**, choose a column you always fill in when grading. A score of 0 counts as graded. An email address and a blank grading column count as ungraded.
 2. Under **Fields to include in feedback**, choose the response column and placeholder for each field, then select **Save this step**. For example, name the score field `score`. A conversion of `5 → A` displays 5 as A. Unlisted values stay as entered. Choose **Text (as entered)** for fields you want to keep unchanged. Removing a field with **×** leaves the response column intact.
-3. Check the connection in **Responses and reminders**. Open **Message** and enter your text. For example, “Your grade is {score}.” Turret adds a greeting with the student’s name in the spreadsheet language when it posts. You can leave the greeting out of the message. Built-in placeholders include `{student_name}`, `{class_name}`, `{course_id}`, and `{row_no}`. For an optional field, put its placeholder on a line of its own so Turret can omit it when blank. Preview the message with sample data and save it.
+3. Check the connection in **Responses and reminders**. Open **Message** and enter your text. For example, “Your grade is {score}.” Turret saves a greeting with the student’s name at preparation time using **Language for sheet notes and distribution**. You can leave the greeting out of the message. Built-in placeholders include `{student_name}`, `{class_name}`, `{course_id}`, and `{row_no}`. For an optional field, put its placeholder on a line of its own so Turret can omit it when blank. Preview the message with sample data and save it.
 
 After importing JSON, check the proposed columns and reselect any questions that have changed. **Feedback posts** uses the same field names. If the columns conflict with posting history or older data awaiting migration, Turret stops the save. Finish migration and back up your posting records before changing those columns.
 
@@ -43,13 +43,15 @@ Under **Manage → Run history**, check the result and remaining count. Turret w
 
 ## Resolve posting problems
 
-These instructions use the names and status values for English sheets. Existing spreadsheets keep their original language. Use **Manage → Maintenance → Feedback posts** to open the right sheet. If you can’t identify a status with certainty, leave it unchanged and check the post in Classroom.
+The **Feedback posts** tab and its **Posting status** values stay in English. Open it through **Manage → Maintenance → Feedback posts**. If a status is unclear, leave it unchanged and check Classroom.
+
+Switching languages or removing a pack preserves prepared greetings and messages. If Turret cannot reconstruct a prepared post, leave it on hold and compare the records with Classroom. For new feedback, restore the missing pack or explicitly change the shared language to English in [Manage](setup.md#choose-your-language-and-appearance).
 
 | What happened | What to do |
 | --- | --- |
 | Preparation stopped | Check the roster, class assignments, dates, repeat submissions, saved grades, and message. Keep cell notes intact. Once you fix the cause, prepare again. Turret rechecks rows with a note recording a failure before preparation and older rows marked **Preparation failed**. |
 | Posting unconfirmed | Leave the status unchanged. Follow the steps below. |
-| **Error** in Feedback posts and posting definitely failed | Check the **Errors** sheet and fix permission or recipient problems. Only after confirming there’s no post in Classroom and the recipient, message, and records are correct, set **Posting status** on **that row in Feedback posts** to **Not posted** in the sheet’s language. This makes it eligible for the next run. |
+| **Error** in Feedback posts and posting definitely failed | Check the **Errors** sheet and fix permission or recipient problems. Only after confirming there’s no post in Classroom and the recipient, message, and records are correct, set **Posting status** on **that row in Feedback posts** to **Not posted**. This makes it eligible for the next run. |
 | Conflicting post IDs or recipients, duplicate or missing rows | Hold off on resending. Compare the original response and posting records with Classroom. Keep the rows and statuses intact until you have verified them. |
 | Feedback posts says **Posted** but the response tab is out of date | Check the source tab, status column, and editing permissions. The next preparation run can correct the display. There’s no need to repost. |
 

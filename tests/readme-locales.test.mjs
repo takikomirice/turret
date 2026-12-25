@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
 import {dirname,join} from 'node:path';
+import {adminEnvironment} from './helpers/admin-environment.mjs';
 
 const read=file=>readFileSync(file,'utf8');
 const version=JSON.parse(read('package.json')).version;
@@ -12,6 +13,28 @@ for(const lang of ['en','ja']){
  const en=lang==='en',root=en?'README.md':'README.ja.md';
  const folder=en?'docs/en/':'docs/';
  const docs=[root,...guides.map(n=>folder+n+'.md')];
+ test(lang+' 手動配置のリンクから英語5ファイルと日本語追加の6ファイルを読み込める',()=>{
+  const setup=read(docs[1]);
+  const files=[...setup.matchAll(/\[([\w]+\.(?:gs|html|json))\]\(([^)]+)\)/g)];
+  assert.deepEqual(files.map(m=>m[1]),['Code.gs','Administration.gs','Setting.html','Scoring.html','appsscript.json','Ja.gs']);
+  for(const count of [5,6]){
+   const source=Object.fromEntries(files.slice(0,count).map(([,name,path])=>[name,read(join(folder,path))]));
+   const {c}=adminEnvironment({source});
+   assert.deepEqual(Array.from(c.availableLanguages_()),count===5?['en']:['en','ja']);
+  }
+  assert.match(read(root),/Ja\.gs/);
+  assert.match(setup,en?/add or remove .*Ja\.gs.*redeploy/i:/Ja\.gs.*追加・削除.*再デプロイ/);
+ });
+ test(lang+' 表示と共有言語の切替、固定タブ、旧版の退避と復元を案内する',()=>{
+  const setup=read(docs[1]);
+  const {c}=adminEnvironment();
+  for(const id of ['setting.contentLanguage','setting.updateNotes'])assert.ok(setup.includes(c.text_(lang,id)),id);
+  for(const name of ['Classes','Students','Response mapping','Grading templates','Feedback posts','Errors','System records','Sync (1)','Exclude (1)'])assert.ok(setup.includes(name),name);
+  assert.match(setup,en?/display language/i:/表示言語/);
+  assert.match(setup,en?/back up.*script properties/i:/スクリプトプロパティ.*退避/);
+  assert.match(setup,en?/restore.*original spreadsheet/i:/元のブック.*復元/);
+  assert.match(read(docs[2]),en?/manually.*Verified/:/確認済み.*手動/);
+ });
  test(lang+' READMEから対応する手順書ともう一方の言語へ進める',()=>{
   const intro=read(root);
   assert.ok(intro.includes(en?'(README.ja.md)':'(README.md)'));

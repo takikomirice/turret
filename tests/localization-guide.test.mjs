@@ -4,9 +4,20 @@ import {existsSync,readFileSync} from 'node:fs';
 import {dirname,join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {readRows} from '../tools/check-copy.mjs';
+import {adminEnvironment} from './helpers/admin-environment.mjs';
 
 const read = path => readFileSync(path, 'utf8').replaceAll('\r\n','\n');
 const guide = 'docs/localization/README.md';
+
+test('ガイドの追加パック例だけで英語とフランス語を選べ、欠訳は英語になる',()=>{
+  const example=read(guide).match(/```js\n([\s\S]+?)\n```/);
+  assert.ok(example,'追加パックの実行例');
+  const source={'Code.gs':read('Code.gs'),'Administration.gs':read('Administration.gs'),'Fr.gs':example[1]};
+  const {c}=adminEnvironment({source});
+  assert.deepEqual(Array.from(c.availableLanguages_()),['en','fr']);
+  assert.equal(c.text_('fr','common.grading'),'Évaluation');
+  assert.equal(c.text_('fr','common.refresh'),c.text_('en','common.refresh'));
+});
 
 test('両方のREADMEから他言語ガイドと再生成可能な対訳へ進める',()=>{
   for(const root of ['README.md','README.ja.md']) assert.ok(read(root).includes('('+guide+')'));

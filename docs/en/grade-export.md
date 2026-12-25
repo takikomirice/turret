@@ -11,7 +11,7 @@ Use **Grade export** to create a gradebook for each class. Turret uses Japan Sta
 3. Run **Check grades**. Review dates and repeat submissions. If you edit a sheet, select **Refresh**.
 4. In **Preview export**, review each class table and file name. Choose **Review CSV export** or **Review ZIP export**, check the student counts, tick the confirmation box, and download the file. One class gives you a UTF-8 CSV with a byte order mark. Multiple classes give you a ZIP containing one CSV per class.
 
-Resolve all issues before exporting. If responses, rosters, or settings change, choose **Back to checks → Refresh**. If you switch display languages, select **Refresh** and check the headers in **Preview export** again.
+Resolve all issues before exporting. If responses, rosters, or settings change, choose **Back to checks → Refresh**. Fixed CSV headers use your display language. Names, class dates and grades keep their original values. If you switch display languages, select **Refresh** and check the headers in **Preview export** again.
 
 The export includes everyone on the selected rosters except [excluded students](setup.md#manage-rosters-and-class-assignments). Their past responses are omitted too. Review responses from anyone missing from the roster, including students whose rows you deleted. Turret uses displayed grades and adds an apostrophe before values that could be read as formulas.
 

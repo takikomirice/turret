@@ -16,8 +16,8 @@ Read a response, enter up to five scores, and edit the comments your grading tem
 
 ## Get started
 
-1. Follow the [setup guide](docs/en/setup.md) to add five files and connect your spreadsheet. When you deploy the web app, set “Execute as” to “Me” and “Who has access” to “Only myself.”
-2. Choose the sheet language before creating your first sheets. This choice is permanent. Existing spreadsheets keep their tab names and column headers. Use the globe at the right end of the tabs in the management screen to switch between English and Japanese.
+1. Follow the [setup guide](docs/en/setup.md) to install the five English files or add `Ja.gs` as a sixth file for Japanese and connect your spreadsheet. When you deploy the web app, set “Execute as” to “Me” and “Who has access” to “Only myself.”
+2. Set up the sheets. Turret uses English tab names and headers even with Japanese forms. With the pack installed, use the globe for your display language. In **Manage**, choose **Language for sheet notes and distribution** separately for shared notes and new student messages.
 3. In **Settings**, get your classes and rosters. Set the template to collect **Verified** email addresses in Google Forms before creating class forms. Save the columns and message you’ll use for feedback, then check the recipients and messages.
 
 **Before you turn on email reminders**

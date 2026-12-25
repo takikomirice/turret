@@ -2,7 +2,7 @@
 
 [README](../../README.md) / [Japanese](../scoring.md) / [Feedback](returns.md) / [Grade export](grade-export.md)
 
-Select **Grading** in the web app or **Turret → Open grading** in the spreadsheet. You can also open `/exec?page=scoring` on your deployment. Select the gear icon to change the language and appearance under **Display settings**. **Save all** records scores and comments in the sheet. Posting to students is a separate step, either manual or scheduled.
+Select **Grading** in the web app or **Turret → Open grading** in the spreadsheet. You can also open `/exec?page=scoring` on your deployment. Select the gear icon to change appearance under **Display settings**. With a pack installed, you can also switch languages. Japanese questions and saved comments keep their original wording. **Save all** records scores and comments in the sheet. Posting to students is a separate step, either manual or scheduled.
 
 ## Grade a response
 
