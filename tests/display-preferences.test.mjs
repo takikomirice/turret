@@ -59,10 +59,12 @@ test('各文書にある固定の表示キーを配信辞書だけで日英表�
   const {c}=owner();
   for(const page of ['Setting','Scoring','Templates']) {
     const docs=c.createAppHtmlOutput_(page).getContent().split('<template id="ruleBuilderTemplate">');
+    let parent;
     for(const doc of docs) {
       const data=JSON.parse(doc.match(/id="turret-messages">([\s\S]*?)<\/script>/)[1]);
+      parent??=data;
       const keys=[...doc.matchAll(/data-(?:copy(?:-aria|-title)?|display-title)="([a-zA-Z.0-9]+)"/g)].map(m=>m[1]);
-      for(const key of keys)for(const lang of ['ja','en'])assert.ok(data[lang][key],page+' '+lang+' '+key);
+      for(const key of keys)for(const lang of ['ja','en'])assert.ok((key.startsWith('common.')?parent:data)[lang][key],page+' '+lang+' '+key);
       assert.ok(keys.includes('common.language')&&keys.includes('common.theme'));
       if(page==='Setting') {
         assert.equal((doc.match(/<span data-display-controls/g)||[]).length,1);
@@ -142,7 +144,10 @@ test('埋込テンプレートは親の表示設定と保存キューを共有�
   p.calls[0].ok(ja);await turn();
   const child=client('en','Scoring',p);
   assert.equal(child.doc.documentElement.lang,'ja');
+  assert.equal(child.context.turretDisplay.text('common.grading'),'採点');
   child.choose('language','en');
+  assert.equal(child.context.turretDisplay.text('common.grading'),'Grading');
+  assert.equal(child.context.turretDisplay.text('templates.unknown'),p.context.turretDisplay.text('common.error'));
   assert.equal(p.doc.documentElement.lang,'en');
   assert.equal(child.controls[0].value,'en');
   assert.equal(child.calls.length,0);

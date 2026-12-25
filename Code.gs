@@ -365,18 +365,21 @@ function isReturnSheet_(read,id,sheet,prefixes) {
 function getScoringTargets_(books,read,only) {
   read=read || scoringReadContext_(books);
   if(read.targets)return read.targets;
-  const {app:config,operation} = read;
-  const records = managedResponseTabs_(read), targets = [];
+  const {app:config,operation} = read, records = managedResponseTabs_(read);
+  const registeredNames = new Set(Array.from(records.values(),r=>r.sheetName)), targets = [];
   const sources = new Map((config.formSources || []).map(source=>[source.id,source]));
   if (records.size && !sources.has(operation.getId())) sources.set(operation.getId(), {id:operation.getId()});
   sources.forEach(function(source, id) {
     if (only && id !== only.spreadsheetId) return; // 保存時も登録元から絞り込む。
+    const local = id === operation.getId();
     const book=scoringBook_(read,id),bookName=book.getName();
     scoringSheets_(read,id).forEach(function(sheet) {
       if (only && String(sheet.getSheetId()) !== String(only.sheetId)) return;
       const name = sheet.getName();
+      const record = local && records.get(String(sheet.getSheetId()));
+      // 登録名だけ一致するタブも残し、同名の差し替えを isReturnSheet_ で検出する。
+      if (!record && !(local && registeredNames.has(name)) && !sheetMatchesPrefixes_(name,config.formSheetNamePrefix)) return;
       if (scoringIsInternalSheet_(name,sheet,read)) return;
-      const record = id === operation.getId() && records.get(String(sheet.getSheetId()));
       const returnEnabled = (config.formSources || []).some(function(s) { return s.id === id; }) && isReturnSheet_(read,id,sheet,config.formSheetNamePrefix);
       if (!returnEnabled && !record) return;
       targets.push({key:JSON.stringify([id, sheet.getSheetId()]), spreadsheetId:id, sheetId:sheet.getSheetId(),
@@ -749,9 +752,6 @@ function scoringRestoreLatestConfigBackup() { assertWebOperator_(); return withA
 // ルールは13列の表、入力制限は運用ブックとテンプレート名ごとの内部設定に保存する。
 function scoringTemplateHeaders_(schema=sheetSchema_('ja')) {
   return schema.headers.templates.slice();
-}
-function scoringTemplateHeaderNotes_(schema=sheetSchema_('ja')) {
-  return schema.templateNotes.slice();
 }
 function scoringTemplateOldFormatError_() {
   return recoveryError_('RULE_TABLE', '採点テンプレは旧形式、またはヘッダ構成が異なります。元のシートと設定JSONをバックアップした後、採点テンプレシートを別名で保管し、新しい13列の表を作り直してください。旧パックはバージョン2の形式で作り直してください。自動変換は行いません。');
@@ -8218,10 +8218,10 @@ const STATUS_CODES_=new Map(Object.values(SHEET_SCHEMAS_).flatMap(schema=>
   Object.entries(schema.status).map(([code,value])=>[value,code])));
 const SHEET_DEFINITIONS_ = sheetDefinitions_();
 
-function messages_(lang, section) {
+function messages_(lang, section, includeCommon=true) {
   const result = Object.create(null);
   for (const [key, ja, en] of MESSAGE_ROWS_) {
-    if (key.startsWith('common.') || key.startsWith(section + '.')) {
+    if ((includeCommon && key.startsWith('common.')) || key.startsWith(section + '.')) {
       result[key] = (lang === 'ja' && ja) || en;
     }
   }

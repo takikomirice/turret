@@ -3437,10 +3437,10 @@ function initHelpPopovers_() {
         select.value=value;
       }
       function openRuleBuilder_() {
-        var frame=$('ruleBuilderFrame'),content=$('ruleBuilderTemplate').innerHTML;
-        content=content.replace(/google\.script\.run/g,'parent.google.script.run');
-        if(frame.srcdoc){$('ruleBuilderDialog').showModal();return;}
-        frame.srcdoc=content;
+        var frame=$('ruleBuilderFrame');
+        if(!frame.srcdoc){
+          frame.srcdoc=$('ruleBuilderTemplate').innerHTML.replace(/google\.script\.run/g,'parent.google.script.run');
+        }
         $('ruleBuilderDialog').showModal();
       }
       function bindIntegrationEvents_() {

@@ -55,6 +55,8 @@ The `ja` field is a string. The `en` field holds a string or an object with `by`
 | [Setting.html](../../Setting.html) | The shared `turret-display` script also runs in Grading. Check `createPreferences`, browser locale detection, `text`, `paint`, `nextDisplay`, `paintPreferences` and `refreshAdminLanguage`. Replace the two-language toggle with an explicit choice for three languages. Cover tabs, help, dialogs, tooltips, accessible names, structured failures, dates, grade export and CSV confirmation. |
 | [Scoring.html](../../Scoring.html) | Update gear settings, `ui`, comparisons, draft recovery, import warnings and both standalone and embedded template editors. Preserve focus, in-progress input and unsaved drafts. Test keyboard controls and input composition. |
 
+The embedded template editor gets `common.*` messages from its parent grading page. The standalone editor receives its own copy. Check both when adding a language, including error messages and template tokens after switching languages.
+
 The globe and the grading gear share one preference. The sheet picker currently follows the initial display language. Limit that picker to supported book languages and explicitly map a display-only locale to a supported default. Decide how teacher reminders should behave before accepting a third preference. `notificationLanguage_` currently reads the saved display language first. For display-only work, keep an existing supported notification language. Verify that changing the display never starts automation or posts feedback.
 
 ## New spreadsheets and outbound text

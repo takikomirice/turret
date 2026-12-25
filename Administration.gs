@@ -3031,8 +3031,8 @@ function appDataScript_(id,value) {
   return '<script type="application/json" id="' + id + '">' + safe + '</script>';
 }
 
-function appMessagesJson_(section) {
-  return appDataScript_('turret-messages',{ja:messages_('ja',section), en:messages_('en',section)});
+function appMessagesJson_(section, includeCommon=true) {
+  return appDataScript_('turret-messages',{ja:messages_('ja',section,includeCommon), en:messages_('en',section,includeCommon)});
 }
 
 /** 管理・採点・採点テンプレで同じ部品スタイルを配信する。 */
@@ -3054,7 +3054,7 @@ function createAppHtmlOutput_(name, preferences) {
     if (!theme) throw recoveryError_('APP_FILES', '共通スタイルが見つかりません。Setting.html を更新してください。');
     html.setContent(html.getContent().replace(/<head>/g, () => '<head>\n' + theme[0]));
   }
-  // 採点画面の2番目の文書は、別のウィンドウとして開く埋め込みテンプレート。
+  // 採点画面の2番目の文書は埋め込み編集画面。共通文言は親から取得する。
   let section = name.toLowerCase();
   // 本文の解析前に表示設定を適用する。保存値がなければブラウザの言語を画面側で選ぶ。
   const content = html.getContent().replace(/<title>[^<]*<\/title>/,'');
@@ -3063,7 +3063,7 @@ function createAppHtmlOutput_(name, preferences) {
       language:prefs?.language, theme:prefs?.theme||'system', title:section+'.title',
       version:name==='Setting'?TURRET_VERSION_:undefined
     });
-    const messages = appMessagesJson_(section);
+    const messages = appMessagesJson_(section,section===name.toLowerCase());
     section = 'templates';
     return initial + messages + displayScript + '</head>';
   }));

@@ -52,7 +52,7 @@ test('未登録訳は英語を使い、両言語の欠落・引数不足・継�
 });
 
 for(const [page,sections] of [['Setting',['setting']],['Scoring',['scoring','templates']],['Templates',['templates']]]) {
-  test(page+' の各文書で共通と画面専用の辞書だけをJSONとして復元できる',()=>{
+  test(page+' は共通辞書を一度だけ配信し各文書の専用辞書をJSONとして復元できる',()=>{
     const {c,props}=adminEnvironment();
     c.ScriptApp.getScriptId=()=> 'local';
     props.set('APP_CONFIG','private-name@example.invalid');
@@ -68,10 +68,10 @@ for(const [page,sections] of [['Setting',['setting']],['Scoring',['scoring','tem
       const data=JSON.parse(match[1]);
       assert.deepEqual(Object.keys(data).sort(),['en','ja']);
       for(const lang of ['en','ja']) {
-        assert.deepEqual(new Set(Object.keys(data[lang]).map(k=>k.split('.')[0])),new Set(['common',sections[i]]));
-        assert.equal(data[lang]['common.grading'],lang==='ja'?'採点':'Grading');
+        assert.deepEqual(new Set(Object.keys(data[lang]).map(k=>k.split('.')[0])),new Set(i===0?['common',sections[i]]:[sections[i]]));
+        if(i===0)assert.equal(data[lang]['common.grading'],lang==='ja'?'採点':'Grading');
       }
-      assert.equal(data.ja['common.error'],attack);
+      if(i===0)assert.equal(data.ja['common.error'],attack);
     }
   });
 }

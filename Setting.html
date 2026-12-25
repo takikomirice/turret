@@ -98,8 +98,8 @@
  if(!data)return;
  const messages=JSON.parse(data.textContent);
  const initial=JSON.parse(document.getElementById('turret-initial').textContent);
- const embedded=window.frameElement?.id==='ruleBuilderFrame';
- const model=embedded?window.parent.turretDisplay.model:createPreferences({
+ const parentDisplay=window.frameElement?.id==='ruleBuilderFrame'?window.parent.turretDisplay:null;
+ const model=parentDisplay?.model??createPreferences({
    language:initial.language||(/^ja(?:-|$)/i.test(navigator.language||'')?'ja':'en'),theme:initial.theme
  });
  const root=document.documentElement;
@@ -113,19 +113,19 @@
    let prefs,warning,loaded,composing=false,returnTo=null,sheetChoice=null;
    const each=(selector,fn)=>document.querySelectorAll(selector).forEach(fn);
    function text(key,args={}){
+     if(parentDisplay && key.startsWith('common.'))return parentDisplay.text(key,args);
      if(['templates.copy.usePlainTextWithoutTabsInsert','templates.copy.aBlankOutputSkipsToThe','sheet.outputNote'].includes(key)){
        args={...args,firstSlot:'{'+text('common.firstSlot')+'}',lastSlot:'{'+text('common.lastSlot')+'}',totalToken:'{'+text('common.totalToken')+'}'};
      }
-     const error=messages[prefs.language]['common.error']||messages.en['common.error'];
-     let message=messages[prefs.language][key]||messages.en[key];
-     if(!message)return error;
+     const error=()=>parentDisplay?.text('common.error')||messages[prefs.language]['common.error']||messages.en['common.error'];
+     let message=messages[prefs.language][key]||messages.en[key],missing=false;
+     if(!message)return error();
      if(typeof message!=='string')message=message.forms[message.by.map(name=>args[name]===1?'one':'other').join('_')];
-     let missing=false;
      const result=message.replace(/\{([A-Za-z_]\w*)\}/g,(_,name)=>{
        if(!Object.prototype.hasOwnProperty.call(args,name)||args[name]==null){missing=true;return '';}
        return String(args[name]);
      });
-     return missing?error:result;
+     return missing?error():result;
    }
    // 表示用の葉だけを書き換え、業務用フォームや編集領域は作り直さない。
    function paint(){
@@ -200,7 +200,7 @@
      else if(!composing)paintPreferences();
    }
    const unsubscribe=model.subscribe(sync);
-   if(embedded){
+   if(parentDisplay){
      window.addEventListener('pagehide',()=>{detach();unsubscribe();});
      window.addEventListener('pageshow',event=>{
        if(event.persisted){model.attach(root);model.subscribe(sync);}

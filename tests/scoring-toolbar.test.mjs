@@ -61,6 +61,17 @@ test('行ごとの4操作は線画と行番号つきのラベルを持ち、複�
  e.get('undo').onclick();assert.equal(e.get('rules').children.length,2);
  e.get('redo').onclick();assert.equal(e.get('rules').children.length,1);
 });
+test('編集画面を開き直すときは元のHTMLを読み直さない',()=>{
+ const p=readyPage(),frame=p.elements.get('ruleBuilderFrame'),dialog=p.elements.get('ruleBuilderDialog');
+ let reads=0;
+ p.elements.set('ruleBuilderTemplate',{get innerHTML(){reads++;return 'google.script.run';}});
+ p.elements.get('openRuleBuilder').onclick();
+ assert.equal(frame.srcdoc,'parent.google.script.run');
+ dialog.close();
+ p.elements.get('openRuleBuilder').onclick();
+ assert.ok(dialog.open);
+ assert.equal(reads,1);
+});
 test('閉じる要求は埋込エディタからだけ受け付ける',()=>{
  const p=readyPage(),frame=p.elements.get('ruleBuilderFrame'),dialog=p.elements.get('ruleBuilderDialog');
  let closed=0;dialog.close=()=>closed++;frame.contentWindow={};

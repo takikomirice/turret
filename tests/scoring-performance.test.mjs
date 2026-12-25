@@ -4,6 +4,22 @@ import assert from 'node:assert/strict';
 import {scoringWorkload} from './helpers/scoring-workload.mjs';
 import {AdminSheet} from './helpers/scoring-environment.mjs';
 
+test('採点一覧・回答読込・成績画面と詳細は候補外の管理タブの見出しを読まない',()=>{
+ const e=scoringWorkload(1,1),{c,target}=e;
+ const internal=new AdminSheet('クラス一覧',[['クラス名','コースID','同期対象(1)']]);
+ e.source.sheets.set(internal.name,internal);
+ const getRange=internal.getRange.bind(internal);
+ let reads=0;
+ internal.getRange=(...args)=>{reads++;return getRange(...args);};
+ assert.equal(c.scoringGetTargets().length,1);
+ assert.equal(c.scoringGetInitData({target,reviewMode:'summary'}).rows.length,1);
+ assert.ok(c.gradeGetConsole().data.headers.includes('点数'));
+ const id=JSON.stringify([target.spreadsheetId,target.sheetId,2]);
+ const fingerprint=c.gradeResponseFingerprint_(id,e.answer.rows[1],e.answer.rows[0],'状態');
+ assert.equal(c.gradeResponseDetails(id,fingerprint)['点数'],'3');
+ assert.equal(reads,0);
+});
+
 test('summary loading reads each answer grid once and computes only the two required revisions per unique response',()=>{
  const e=scoringWorkload(5000),result=e.c.scoringGetInitData({target:e.target,reviewMode:'summary'});
  assert.equal(result.rows.length,1000);assert.equal(result.review.detailsDeferred,true);
