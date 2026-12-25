@@ -5,15 +5,81 @@ import {tmpdir} from 'node:os';
 import {dirname,join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {readRows} from '../tools/check-copy.mjs';
-import {adminEnvironment} from './helpers/admin-environment.mjs';
+import {adminEnvironment,validConfig} from './helpers/admin-environment.mjs';
+import {client} from './helpers/display-client.mjs';
 
 const read = path => readFileSync(path, 'utf8').replaceAll('\r\n','\n');
 const guide = 'docs/localization/README.md';
 const aiGuide = 'docs/localization/ai-language-pack.md';
 const indexPath = 'docs/localization/messages.jsonl';
 const data = read(indexPath).trimEnd().split('\n').map(JSON.parse);
-const exampleRows = read(aiGuide).match(/```jsonl\n([\s\S]+?)\n```/)[1];
-const exampleJson = read(aiGuide).match(/```json\n([\s\S]+?)\n```/)[1];
+const [exampleRows,linkRow] = Array.from(read(aiGuide).matchAll(/```jsonl\n([\s\S]+?)\n```/g),m=>m[1]);
+const [exampleJson,linkJson] = Array.from(read(aiGuide).matchAll(/```json\n([\s\S]+?)\n```/g),m=>m[1]);
+
+// 配布ひな形の外枠をそのままに、ガイドの手順どおりローカルで Fr.gs を組み立てる。
+function frenchPack(messages){
+  const fr=read('Ja.gs').replace('"language": "ja"','"language": "fr"').replace('"label": "日本語"','"label": "Français"')
+    .replace(/"messages": \{[\s\S]*?\n    \}/,()=>'"messages": '+JSON.stringify(messages));
+  const {c}=adminEnvironment({source:{'Code.gs':read('Code.gs'),'Administration.gs':read('Administration.gs'),'Fr.gs':fr}});
+  assert.deepEqual(Array.from(c.availableLanguages_()),['en','fr']);
+  return c.turretLanguagePack_();
+}
+
+test('掲載の3件を選択・保存して再表示し、取り外し後も希望を保持して再追加できる',async()=>{
+  const pack=frenchPack(JSON.parse(exampleJson));
+  const open=(pack,preferences)=>client('en-US','Setting',null,{withJa:false,pack,preferences});
+  const page=open(pack,{language:'en',theme:'system'});
+  page.calls[0].ok(page.server.getDisplayPreferences());
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.match(page.cycle.title,/Français/);
+  page.host.click({target:{closest:()=>page.cycle}});
+  const save=page.calls[1];
+  assert.equal(save.method,'saveDisplayPreferences');
+  save.ok(page.server.saveDisplayPreferences(...save.args));
+  const saved=page.server.getDisplayPreferences();
+  assert.equal(saved.language,'fr');
+  const next=open(pack,saved);
+  assert.equal(next.doc.documentElement.lang,'fr');
+  assert.equal(next.context.turretDisplay.text('common.grading'),'Évaluation');
+  assert.equal(next.context.turretDisplay.text('common.refresh'),'Refresh');
+  const removed=open(null,saved);
+  assert.equal(removed.cycle.hidden,true);
+  assert.equal(removed.context.turretDisplay.text('common.grading'),'Grading');
+  const restored=open(pack,removed.server.getDisplayPreferences());
+  assert.equal(restored.context.turretDisplay.text('common.grading'),'Évaluation');
+});
+
+test('掲載の宛名と本文の間に空行を置き、未採点だけの通知は0件で抑止、1・2件で件名と本文に表示する',()=>{
+  const pack=frenchPack(JSON.parse(exampleJson));
+  const {server:c}=client('en-US','Setting',null,{pack,preferences:{language:'fr',theme:'system'}});
+  const payload={...validConfig(),messageTemplate:'Bravo !'};
+  assert.equal(c.previewReplyTemplate(payload,'fr').text,'To Alex Sample (private message)\n\nBravo !');
+  c.saveBookContentLanguage_(c.getAppSpreadsheet_(),'fr');
+  assert.equal(c.previewReplyTemplate(payload,'fr').text,'À Alex Sample (message privé)\n\nBravo !');
+  for(const count of [0,1,2]){
+    const label='Réponses non évaluées : '+count;
+    assert.equal(c.text_('fr','notification.ungraded',{count}),label);
+    const tab={className:'Science',ungraded:count,waiting:0,review:0};
+    const message=c.reminderMessage_({overview:{...tab,tabs:[tab]},countsByCause:new Map([[tab,new Map()]])},[]);
+    if(!count){assert.equal(message,null);continue;}
+    assert.equal(message.subject,'[Turret] '+label);
+    assert.ok(message.body.includes(label+' → Grade these responses in Grading.'));
+  }
+});
+
+test('別バッチを加えると Settings の採点リンクも仏語になる',()=>{
+  assert.ok(linkJson,'採点リンクの追加例');
+  const key=read('Setting.html').match(/id="scoringScreenLink"[^>]*data-copy="([^"]+)"/)[1];
+  for(const [extra,expected] of [[{},'Grading'],[JSON.parse(linkJson),'Évaluation']]){
+    const pack=frenchPack({...JSON.parse(exampleJson),...extra});
+    const link={dataset:{copy:key}};
+    client('fr-FR','Setting',null,{pack,beforeReady(doc){
+      const query=doc.querySelectorAll;
+      doc.querySelectorAll=selector=>selector==='[data-copy]'?[...query(selector),link]:query(selector);
+    }});
+    assert.equal(link.textContent,expected);
+  }
+});
 
 test('ガイドの追加パック例だけで英語とフランス語を選べ、欠訳は英語になる',()=>{
   const example=read(guide).match(/```js\n([\s\S]+?)\n```/);
@@ -27,7 +93,7 @@ test('ガイドの追加パック例だけで英語とフランス語を選べ�
 });
 
 test('両方のREADMEから他言語ガイドと再生成可能な対訳へ進める',()=>{
-  for(const root of ['README.md','README.ja.md']) assert.ok(read(root).includes('('+guide+')'));
+  for(const root of ['README.md','README.ja.md'])for(const path of [guide,aiGuide])assert.ok(read(root).includes('('+path+')'),root+' → '+path);
   assert.match(read(guide),/\]\(messages\.jsonl\)/);
   for(const doc of [guide,aiGuide])for(const [,path] of read(doc).matchAll(/\]\(([^)]+)\)/g))assert.ok(existsSync(join(dirname(doc),path)),path);
   const check=spawnSync(process.execPath,['tools/export-localization.mjs','--check'],{encoding:'utf8'});
@@ -126,6 +192,14 @@ test('配布用の検品コマンドは掲載例と分割した翻訳を原文�
     const result=check(source,...inputs);
     assert.equal(result.status,0,result.stderr);
     assert.match(result.stdout,/3 messages/);
+  }
+  assert.ok(linkRow&&linkJson,'追加バッチの原文と訳文');
+  const selected=save('selected.jsonl',exampleRows+'\n'+linkRow);
+  const merged=JSON.stringify({...JSON.parse(exampleJson),...JSON.parse(linkJson)});
+  for(const inputs of [[exampleJson,linkJson],[merged]]){
+    const combined=check(selected,...inputs);
+    assert.equal(combined.status,0,combined.stderr);
+    assert.match(combined.stdout,/4 messages/);
   }
   const full=Object.fromEntries(data.filter(r=>r.translatable).map(r=>[r.id,r.ja]));
   const result=check(indexPath,JSON.stringify(full));

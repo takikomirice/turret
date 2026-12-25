@@ -61,6 +61,6 @@ Google フォームの回答を採点し、評価や講評を生徒ごとに Goo
 
 開発用テストは Node.js 22 以降で `pnpm test` または `node --test` を実行します。
 
-[他言語を追加する手順（英語）](docs/localization/README.md) · [AI向け日英対訳データ](docs/localization/messages.jsonl)
+[他言語を追加する手順（英語）](docs/localization/README.md) · [生成AIで言語パックを作る手順（英語）](docs/localization/ai-language-pack.md) · [AI向け日英対訳データ](docs/localization/messages.jsonl)
 
 [開発手順（日本語）](docs/development.md) · [テスト手順（日本語）](docs/testing.md) · [MIT License](LICENSE)
