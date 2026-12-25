@@ -1,6 +1,6 @@
 # 成績出力ダッシュボードの実装計画
 
-承認済みの [操作モック](../../ui-redesign/grade-date-check.html) を基に、Superpowers の executing-plans で進める。GAS、HTML、Node.js を使用する。4画面で同じ下書きと採否判定を使い、CSV出力前に再検証する。
+承認済みの操作モック（`a64f79e`）を基に、Superpowers の executing-plans で進める。GAS、HTML、Node.js を使用する。4画面で同じ下書きと採否判定を使い、CSV出力前に再検証する。現在の操作は[成績CSV出力](../../grade-export.md)を参照。
 
 ## 共通条件とレビュー観点
 
