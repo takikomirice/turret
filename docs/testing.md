@@ -1,5 +1,9 @@
 # 専用クラスでの実機テスト
 
+## 言語パックの検証（2026-12-25）
+
+[個人用Driveでの実機検証と速度比較](reports/turret-language-packs-live.md)に、英語本体と日本語パックの着脱、PC画面、CSV、未公開フォームを接続した旧ブックの中断・再開・復元と、架空回答300件の測定結果を記録した。[独立監査](reports/turret-language-packs-audit.md)には対訳の判定と返却時の保留条件をまとめた。
+
 ## 言語パック移行前のローカル基準（2026-12-25）
 
 基点 `24c7b896e8c30b585122062b303d745c714f342c` を Node.js 24.22.1 で検証した。`node --test` は1,739件すべて成功。`node tools/check-copy.mjs --strict` は2,310キー・2,331対訳で未翻訳候補と未監査が各0件、`node tools/export-localization.mjs --check` も2,310キーで差分なし。架空データと模擬APIだけを使った。
