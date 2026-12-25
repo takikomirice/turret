@@ -159,14 +159,14 @@ for (const withJa of [false, true]) {
 **対象**　`README.md`、`README.ja.md`、`docs/{setup,forms,scoring,returns,grade-export}.md` と `docs/en/` の同名5文書、`docs/localization/README.md`、`docs/images/{en,ja}/`、`tests/readme-locales.test.mjs`、`tests/localization-guide.test.mjs`。配置案の合意後、親が `AGENTS.md` のプロジェクト固有の配置対象だけを更新する。
 
 - [x] 5ファイルと6ファイルの手動導入、パック着脱後の再デプロイ、既存ブックのバックアップと復旧、UI言語と共有言語の違いを日英の導入試験に追加。`node --test tests/readme-locales.test.mjs tests/localization-guide.test.mjs` で案内不足を確認。
-- [ ] 実際の英語タブと見出しを両ガイドで使う。シート説明の更新手順、既存フォームが日本語の例、確認済みメール収集の手動設定を示す。対訳の生成元と第三言語追加時の変更点を更新。H後に実画面と照合し、古い画像だけをPCで再撮影する。
-- [ ] 同じ試験を再実行。両構成で空のプロジェクトから手順だけで起動できることをKの実機項目に渡し、ガイドをコミット。
+- [x] 実際の英語タブと見出しを両ガイドで使う。シート説明の更新手順、既存フォームが日本語の例、確認済みメール収集の手動設定を示す。対訳の生成元と第三言語追加時の変更点を更新。H後に実画面と照合し、古い画像だけをPCで再撮影する。
+- [x] 同じ試験を再実行。両構成で空のプロジェクトから手順だけで起動できることをKの実機項目に渡し、ガイドをコミット。
 
 ## J1・J2　同じ版を独立監査する
 
 **対象**　親が `docs/reports/turret-language-packs-audit.md` に集約。監査者は実装ファイルを変更しない。
 
-- [ ] 親がHとIを統合し、`node tools/check-copy.mjs --write` と `node tools/export-localization.mjs` を実行。`docs/reports/i18n-copy.md`、`docs/localization/messages.jsonl`、`tools/copy-routes.tsv` を照合し、変更文と新規文を区別。対象SHAを固定する。
+- [x] 親がHとIを統合し、`node tools/check-copy.mjs --write` と `node tools/export-localization.mjs` を実行。`docs/reports/i18n-copy.md`、`docs/localization/messages.jsonl`、`tools/copy-routes.tsv` を照合し、変更文と新規文を区別。対象SHAを固定する。
 - [ ] **J1**　Gemini 4 Neon が英語のみ・日本語追加・取り外しの順で導入手順を追い、メモと実ヘッダーの対応、UI・確認・復旧案内、説明と通知・宛名の自然さ、未翻訳、見切れを確認。文言ID・画面・操作・期待と実際・推奨文を返す。
 - [ ] **J2**　Claude Code Opus 5.6 が同じ新規・変更文の意味と数量も独立に確認。併せて旧ブックの衝突、二重実行、途中停止、パック欠落、確認待ちと再送、連動数式、配布漏れを追う。再現入力、該当ファイルと関数、失敗する試験、影響範囲を返す。
 - [ ] 親が両報告の指摘を再現し、採否と理由を記録。修正は担当工程に戻し、修正後のSHAで該当監査を再依頼。未監査を承認済み扱いにしない。誤送信・データ破損・起動不能の未解決がゼロであることを確認し、監査記録をコミットする。
