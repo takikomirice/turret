@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -478,7 +478,7 @@
     (function () {
       'use strict';
   function ui(key,ja,args={}){return window.turretDisplay?.text(key,args)??ja.replace(/\{(\w+)\}/g,(token,k)=>args[k]??token);}
-  function english(){return window.turretDisplay?.language==='en';}
+  function japanese(){return (window.turretDisplay?.language||'ja')==='ja';}
 
       const DEFAULT_COMMENT_TARGET='講評・改善点';
       var state = {
@@ -1119,7 +1119,7 @@ function initHelpPopovers_() {
           });
         }catch(error){found.push(ui("scoring.copy.couldntReadDrafts","下書きを読み取れません"));}
         var notice=$('otherDrafts');
-        if(notice)notice.textContent=found.length?ui("scoring.copy.unsavedDraftsRemainSelectTheSheet","未反映の下書きがあります。シートを選び直してください。")+found.join(english()?', ':'、'):'';
+        if(notice)notice.textContent=found.length?ui("scoring.copy.unsavedDraftsRemainSelectTheSheet","未反映の下書きがあります。シートを選び直してください。")+found.join(!japanese()?', ':'、'):'';
         return found.length;
       }
       function afterDraftSave_(proceed){
@@ -1173,7 +1173,7 @@ function initHelpPopovers_() {
           .withFailureHandler(function (err) {
             if(requestId!==state.setupRequestId)return;
             restore();
-            setStatus(ui("scoring.copy.couldntSaveTheStartRow","開始行を保存できません。")+(window.turretDisplay?.language==="en"?" ":"")+scoringError_(err),'error');
+            setStatus(ui("scoring.copy.couldntSaveTheStartRow","開始行を保存できません。")+(!japanese()?" ":"")+scoringError_(err),'error');
           })
           .scoringSetConfig(cfg);
       }
@@ -1720,7 +1720,7 @@ function initHelpPopovers_() {
         function showUnavailable(text) {
           var option = document.createElement('option');
           option.value = current;
-          option.textContent = current ? current + (english()?' (':'（') + text + (english()?')':'）') : text;
+          option.textContent = current ? current + (!japanese()?' (':'（') + text + (!japanese()?')':'）') : text;
           els.ruleTemplateSelect.replaceChildren(option);
           els.ruleTemplateSelect.value = current;
           els.ruleTemplateSelect.disabled = true;
@@ -1816,7 +1816,7 @@ function initHelpPopovers_() {
           }
         }
         const title = label && label !== templateId ? templateId + ' / ' + label : templateId;
-        els.rulesPanelTitle.textContent = ui("scoring.copy.currentRules","現在のテンプレ条件（") + title + (english()?')':'）');
+        els.rulesPanelTitle.textContent = ui("scoring.copy.currentRules","現在のテンプレ条件（") + title + (!japanese()?')':'）');
       }
 
       // enabled判定（1/0 または '1'/'0'）
@@ -1838,8 +1838,8 @@ function initHelpPopovers_() {
           var row=rows.get(rule._rowNumber);
           if(!row){
             var when=rule._tableConditions.map(function(c,i){
-              return c.op==='any'?'':(english()?ui("scoring.copy.slot","枠")+(i+1)+': ':'①②③④⑤'[i]+':')+(c.op==='='?'':c.op)+String(c.value);
-            }).filter(Boolean).join(english()?' / ':'・');
+              return c.op==='any'?'':(!japanese()?ui("scoring.copy.slot","枠")+(i+1)+': ':'①②③④⑤'[i]+':')+(c.op==='='?'':c.op)+String(c.value);
+            }).filter(Boolean).join(!japanese()?' / ':'・');
             row={rowNumber:rule._rowNumber,when:when || ui("scoring.copy.noCondition","条件なし"),outputs:[]};
             rows.set(rule._rowNumber,row);
           }
@@ -1860,14 +1860,14 @@ function initHelpPopovers_() {
         if(!rows.length){els.rulesSummary.textContent=(res.rules || []).length?ui("scoring.copy.noVisibleRules","（表示対象のルールがありません）"):ui("scoring.copy.noRules","（ルール未設定）");return;}
         rows.forEach(function(row,index){
           var line=document.createElement('div');line.className='rule-line';
-          line.title=row.when+(english()?': ':'：')+row.outputs.map(function(output){return outputLabel_(output,Number(output.target?.slice(-1))-1)+(english()?': ':'：')+output.text;}).join(' / ');
+          line.title=row.when+(!japanese()?': ':'：')+row.outputs.map(function(output){return outputLabel_(output,Number(output.target?.slice(-1))-1)+(!japanese()?': ':'：')+output.text;}).join(' / ');
           if(row.rowNumber!=null)line.setAttribute('data-row-number',String(row.rowNumber));
           var number=document.createElement('span');number.className='rule-num';number.textContent=(index+1)+'. ';line.appendChild(number);
           var when=document.createElement('span');when.className='rule-when';when.textContent=row.when;line.appendChild(when);
-          line.appendChild(document.createTextNode((english()?': ':'：')));
+          line.appendChild(document.createTextNode((!japanese()?': ':'：')));
           row.outputs.forEach(function(output,i){
             if(i)line.appendChild(document.createTextNode(' / '));
-            var text=document.createElement('span');text.className='rule-msg rule-output';text.textContent=output.text;text.title=outputLabel_(output,Number(output.target?.slice(-1))-1)+(english()?': ':'：')+output.text;
+            var text=document.createElement('span');text.className='rule-msg rule-output';text.textContent=output.text;text.title=outputLabel_(output,Number(output.target?.slice(-1))-1)+(!japanese()?': ':'：')+output.text;
             text.setAttribute('data-output-target',output.target);text.setAttribute('data-row-number',row.rowNumber==null?'':String(row.rowNumber));line.appendChild(text);
           });
           els.rulesSummary.appendChild(line);
@@ -2505,7 +2505,7 @@ function initHelpPopovers_() {
                 var message=failures ? ui("scoring.copy.failed","保存失敗 ")+failures+ui("scoring.copy.saved2","件（成功 ")+successes+ui("scoring.copy.draftsForFailedRowsAreIntact","件）。下書きを保持しています。") : ui("scoring.copy.savedToSheet","シートへ保存しました（")+successes+ui("scoring.copy.total2","件）");
                 if(savedRows.length)message+=' '+saveRowLabel_(savedRows.join(', '));
                 if(generation!==state.inputGeneration)message+=' '+ui("scoring.newerEdits","保存中の追加入力は今回の保存に含まれていません。");
-                if(reasons.length)message+=' '+reasons.map(format=>format()).join(english()?' / ':'、');
+                if(reasons.length)message+=' '+reasons.map(format=>format()).join(!japanese()?' / ':'、');
                 if(displayRefreshFailed)message+=ui("scoring.copy.couldntUpdateTheDisplaySelectLoad"," 表示データを更新できませんでした。「適用」で読み直してください。");
                 return message;
               }, failures || displayRefreshFailed?'error':'ok');
@@ -3113,10 +3113,10 @@ function initHelpPopovers_() {
               if (!preserveCurrentEdit_()) { showFailure(ui("scoring.copy.couldntKeepUnsavedGradesSaveGrades","未保存の採点を保持できません。先に採点を保存してください。")); return; }
               show(ui("scoring.copy.importing","インポート中..."));
               google.script.run.withSuccessHandler(function (result) {
-                show(!english()&&result.message || ui("scoring.copy.importComplete","インポート完了"), 'var(--teal)'); onApplied();
-              }).withFailureHandler(failed).applyConfigurationFile(kind, text, inspection.revision);
+                show(japanese()&&result.message || ui("scoring.copy.importComplete","インポート完了"), 'var(--teal)'); onApplied();
+              }).withFailureHandler(failed).applyConfigurationFile(kind,text,inspection.revision,...(window.turretDisplay?[{},window.turretDisplay.language]:[]));
             })
-            .withFailureHandler(failed).inspectConfigurationFile(kind,text,...(window.turretDisplay?[english()?'en':'ja']:[]));
+            .withFailureHandler(failed).inspectConfigurationFile(kind,text,...(window.turretDisplay?[window.turretDisplay.language]:[]));
         };
         reader.onerror = function () { showFailure(ui("scoring.copy.couldntReadTheFile","ファイルを読み込めませんでした")); };
         reader.readAsText(file, 'UTF-8');
@@ -3289,7 +3289,7 @@ function initHelpPopovers_() {
       }
       function characterCount_(value){
         const n=countCharsNoWhitespace_(String(value??''));
-        return (english()?' (':'(')+n+(english()&&n===1?ui("scoring.oneCharacter","字)"):ui("scoring.copy.characters","字)"));
+        return (!japanese()?' (':'(')+n+(!japanese()&&n===1?ui("scoring.oneCharacter","字)"):ui("scoring.copy.characters","字)"));
       }
       function refreshScoringCopy_(){
         state.repaintStatus?.();
@@ -3346,11 +3346,11 @@ function initHelpPopovers_() {
         date.title=ui("scoring.copy.classDate2","授業日: ")+(timing.lessonDate || ui("scoring.copy.unknown","不明"))+ui("scoring.copy.submitted2"," / 提出日時: ")+(timing.submittedAt || ui("scoring.copy.notRecorded","記録なし"))+(known?' / '+(days>0?ui("scoring.copy.daysLate","{count}日遅れ",{count:days}):days<0?ui("scoring.copy.daysEarly","{count}日前の提出",{count:Math.abs(days)}):ui("scoring.copy.onTime","当日提出")):'');
         date.setAttribute('aria-label',date.title);
         date.tabIndex=0;
-        if(timing.lessonDate)date.appendChild(document.createTextNode(timing.lessonDate.replace(/-/g,'/')+(english()?' (':'（')));
+        if(timing.lessonDate)date.appendChild(document.createTextNode(timing.lessonDate.replace(/-/g,'/')+(!japanese()?' (':'（')));
         var status=document.createElement('span');status.textContent=label;
         if(known && days>0)status.className='status-warning';
         date.appendChild(status);
-        if(timing.lessonDate)date.appendChild(document.createTextNode((english()?')':'）')));
+        if(timing.lessonDate)date.appendChild(document.createTextNode((!japanese()?')':'）')));
         return date;
       }
       function renderReviewStatus_() {
@@ -3580,7 +3580,7 @@ dialog{width:min(700px,calc(100vw - var(--space-6)))}
 (function(){
   'use strict';
   function ui(key,ja,args={}){return window.turretDisplay?.text(key,args)??ja.replace(/\{(\w+)\}/g,(token,k)=>args[k]??token);}
-  function english(){return window.turretDisplay?.language==='en';}
+  function japanese(){return (window.turretDisplay?.language||'ja')==='ja';}
 // 各画面で独立して動作し、説明の開閉では入力や保存処理に触れない。
 function initHelpPopovers_() {
   var active=null,tip=null,pinned=false,timer=null;
@@ -3622,7 +3622,15 @@ function initHelpPopovers_() {
   const csvHeaders={ja:['枠1','枠2','枠3','枠4','枠5','出力1','出力2','出力3'],en:['Slot 1','Slot 2','Slot 3','Slot 4','Slot 5','Output 1','Output 2','Output 3']};
   // 従来の英語シートからコピーした8列も見出しとして認識する。
   const pasteHeaders=[csvHeaders.ja,csvHeaders.en,[...Array.from({length:5},(_,i)=>'Score '+(i+1)),...csvHeaders.en.slice(5)]];
-  var tableHeader=english()?csvHeaders.en:csvHeaders.ja,pasteDraft=null,fileGeneration=0;
+  function editorHeaders(){
+    const headers=[ui("templates.copy.slot1","枠1"),ui("templates.copy.slot22","枠2"),ui("templates.copy.slot3","枠3"),
+      ui("templates.copy.slot4","枠4"),ui("templates.copy.slot5","枠5"),ui("templates.copy.output1","出力1"),
+      ui("templates.copy.output2","出力2"),ui("templates.copy.output3","出力3")];
+    // 言語を切り替える前にコピーした表でも見出しをデータ行にしない。
+    if(!pasteHeaders.some(row=>row.every((name,i)=>name===headers[i])))pasteHeaders.push(headers);
+    return headers;
+  }
+  var editorLanguage=window.turretDisplay?.language,tableHeader=editorHeaders(),pasteDraft=null,fileGeneration=0;
   var selection={row:0,col:0,anchorRow:0,anchorCol:0},editing=null,composing=false,cellElements=[],histories=new WeakMap(),policyDrafts=new WeakMap();
   function $(id){return document.getElementById(id);}
   function current(){return data.templates[selected];}
@@ -3630,8 +3638,9 @@ function initHelpPopovers_() {
   function message(text,error){$('status').textContent=text;$('status').className=error?'error':'';}
   var validationResult=null,trialResult=null,pasteError=false;
   function paintEditor(){
-    const next=english()?csvHeaders.en:csvHeaders.ja;
-    if(tableHeader===next)return;
+    if(editorLanguage===window.turretDisplay.language)return;
+    editorLanguage=window.turretDisplay.language;
+    const next=editorHeaders();
     if(document.dispatchEvent)document.dispatchEvent(new Event('turret-language-change'));
     if($('pasteText').value===tableHeader.join(',')+'\n'&&document.activeElement!==$('pasteText'))$('pasteText').value=next.join(',')+'\n';
     tableHeader=next;
@@ -3776,7 +3785,7 @@ function initHelpPopovers_() {
   function paintSelection(focus){var b=bounds();cellElements.forEach(function(row,r){row.forEach(function(el,c){var active=r===selection.row&&c===selection.col,inRange=r>=b.top&&r<=b.bottom&&c>=b.left&&c<=b.right,isEditing=editing&&editing.row===r&&editing.col===c;
     el.parentNode.className='grid-cell'+(inRange?' is-selected':'')+(active?' is-active':'')+(isEditing?' is-editing':'');el.parentNode.setAttribute('aria-selected',String(inRange));el.tabIndex=active?0:-1;
   });});var el=cellElements[selection.row]&&cellElements[selection.row][selection.col];if(focus&&el){el.focus();if(!editing)el.select();}
-    $('gridPosition').textContent=current()&&current().rules.length?ui("templates.copy.position","{row}行 {column}",{row:selection.row+1,column:tableHeader[selection.col]})+(b.top!==b.bottom||b.left!==b.right?(english()?' (':'（')+(b.bottom-b.top+1)+ui("templates.copy.detail3","行×")+(b.right-b.left+1)+ui("templates.copy.selected","列を選択）"):''):'';
+    $('gridPosition').textContent=current()&&current().rules.length?ui("templates.copy.position","{row}行 {column}",{row:selection.row+1,column:tableHeader[selection.col]})+(b.top!==b.bottom||b.left!==b.right?(!japanese()?' (':'（')+(b.bottom-b.top+1)+ui("templates.copy.detail3","行×")+(b.right-b.left+1)+ui("templates.copy.selected","列を選択）"):''):'';
   }
   function selectCell(row,col,extend,focus){if(!current()||!current().rules.length)return;commitEdit();row=Math.max(0,Math.min(row,current().rules.length-1));col=Math.max(0,Math.min(col,7));selection.row=row;selection.col=col;if(!extend){selection.anchorRow=row;selection.anchorCol=col;}paintSelection(focus!==false);}
   function startEdit(replace){if(editing||!current()||!current().rules.length)return;var el=cellElements[selection.row][selection.col];editing={row:selection.row,col:selection.col,original:getCell(selection.row,selection.col),before:snapshot()};selection.anchorRow=selection.row;selection.anchorCol=selection.col;paintSelection(false);if(replace)el.select();else el.setSelectionRange(el.value.length,el.value.length);}
@@ -3882,7 +3891,7 @@ function initHelpPopovers_() {
   }catch(e){pasteError=true;message(e.message,true);}}
   function paintPasteSummary(result){
     const format=result.csv?'CSV':ui("templates.copy.spreadsheetTabSeparated","スプシのコピー（タブ区切り）");
-    $('pasteSummary').textContent=format+(english()?' • ':'：')+ui("templates.copy.rowsHeadersSkipped","{count}行（見出し{headers}行を除外）。確認後「末尾に追加」を押してください。",{count:result.rows.length,headers:result.headers});
+    $('pasteSummary').textContent=format+(!japanese()?' • ':'：')+ui("templates.copy.rowsHeadersSkipped","{count}行（見出し{headers}行を除外）。確認後「末尾に追加」を押してください。",{count:result.rows.length,headers:result.headers});
   }
   async function readCsvFile(){invalidatePaste();var file=$('csvFile').files[0];if(!file)return;var ticket=fileGeneration,target=current(),encoding=$('csvEncoding').value || 'utf-8';try{
     if(file.size>5*1024*1024)throw Error(ui("templates.copy.chooseACSVFileUpTo","CSVファイルは5MB以内で指定してください。"));
@@ -3911,7 +3920,7 @@ function initHelpPopovers_() {
   $('reload').onclick=function(){commitEdit();if(dirty && !window.confirm(ui("templates.copy.discardUnsavedChangesAndReloadFrom","未保存の編集を破棄して、シートから読み直しますか？")))return;load();};
   $('save').onclick=function(){if(!prepareAction())return;message(ui("templates.copy.saving","保存しています…"));api('scoringSaveTemplateTable',data,function(r){receive(r);message(ui("templates.copy.savedToTheSheet","シートに保存しました。"));parent.postMessage({type:'template-table-saved'},'*');});};
   function validationMessage(issue){
-    if(!english())return issue.message;
+    if(japanese())return issue.message;
     const labels={
       syntax:ui("templates.syntax","数値と比較記号を確認してください。"),
       impossible:ui("templates.impossible","設定した点数では成立しません。"),
@@ -3925,7 +3934,7 @@ function initHelpPopovers_() {
     };
     return [issue.template,issue.rule&&ui("templates.copy.rule","ルール")+issue.rule,issue.otherRule&&ui("templates.copy.rule","ルール")+issue.otherRule,issue.output&&tableHeader[4+issue.output],labels[issue.code]||ui("common.error","メッセージを表示できません。")].filter(Boolean).join(' • ');
   }
-  function paintValidation(r){validationResult=r;$('issues').replaceChildren();r.issues.forEach(function(issue){var li=document.createElement('li');li.className=issue.severity;li.textContent=validationMessage(issue)+(issue.sheetRow?ui("templates.copy.sheetRow","（シート")+issue.sheetRow+ui("templates.copy.detail","行）"):'')+(issue.example?ui("templates.copy.example"," 例: ")+issue.example.map(function(v,i){return ui("templates.copy.slot","枠")+(i+1)+'='+ (v==null?ui("templates.copy.blank2","未入力"):v);}).join(english()?', ':'、'):'');$('issues').appendChild(li);});message((r.complete?ui("templates.copy.checkComplete","検査完了"):ui("templates.copy.partialCheck","一部のみ検査"))+(english()?': ':'：')+r.issues.length+ui("templates.copy.total","件")+(r.issues.length?ui("templates.copy.fixErrorsBeforeSavingWarningsDo","。エラーは保存前に修正してください。警告は保存できます。"):ui("templates.copy.noIssuesFound","。問題は見つかりませんでした。")),!r.ok);}
+  function paintValidation(r){validationResult=r;$('issues').replaceChildren();r.issues.forEach(function(issue){var li=document.createElement('li');li.className=issue.severity;li.textContent=validationMessage(issue)+(issue.sheetRow?ui("templates.copy.sheetRow","（シート")+issue.sheetRow+ui("templates.copy.detail","行）"):'')+(issue.example?ui("templates.copy.example"," 例: ")+issue.example.map(function(v,i){return ui("templates.copy.slot","枠")+(i+1)+'='+ (v==null?ui("templates.copy.blank2","未入力"):v);}).join(!japanese()?', ':'、'):'');$('issues').appendChild(li);});message((r.complete?ui("templates.copy.checkComplete","検査完了"):ui("templates.copy.partialCheck","一部のみ検査"))+(!japanese()?': ':'：')+r.issues.length+ui("templates.copy.total","件")+(r.issues.length?ui("templates.copy.fixErrorsBeforeSavingWarningsDo","。エラーは保存前に修正してください。警告は保存できます。"):ui("templates.copy.noIssuesFound","。問題は見つかりませんでした。")),!r.ok);}
   $('validate').onclick=function(){if(!prepareAction())return;message(ui("templates.copy.checking","検査しています…"));api('scoringValidateTemplateTable',{templates:data.templates},paintValidation);};
   function paintTrial(r){trialResult=r;$('previewResult').textContent=r.outputs.map(function(v,i){return ui("templates.copy.output","出力")+(i+1)+': '+(v===''?ui("templates.copy.blank","（空欄）"):v);}).join('\n');message(ui("templates.copy.previewReady","試算しました。"));}
   $('preview').onclick=function(){if(!prepareAction())return;var scores=[0,1,2,3,4].map(function(i){return $('previewScore'+i).value;});api('scoringPreviewTemplate',{template:current(),scores:scores},paintTrial);};

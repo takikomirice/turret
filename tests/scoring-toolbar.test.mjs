@@ -3,6 +3,74 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {editor,readyPage} from './helpers/grading-pages.cjs';
 import {scoringEnvironment} from './helpers/scoring-environment.mjs';
+import {client} from './helpers/display-client.mjs';
+
+test('採点の設定ファイル検査と適用の両方でパックの言語コードを渡す',()=>{
+ const view=client('fr-FR','Scoring',null,{pack:{language:'fr',label:'Français',messages:{'common.grading':'Évaluation'}}});
+ const p=readyPage(view.context.turretDisplay),input=p.elements.get('importConfigFileInput');
+ p.window.confirm=()=>true;
+ p.c.FileReader=class {readAsText(){this.onload({target:{result:'{}'}});}};
+ input.files=[{size:2}];input.onchange({target:input});
+ const inspection=p.calls.at(-1);
+ assert.equal(inspection.method,'inspectConfigurationFile');assert.deepEqual(inspection.args,['scoring','{}','fr']);
+ inspection.success({summary:'OK',warnings:[],revision:'v'});
+ assert.equal(p.calls.at(-1).method,'applyConfigurationFile');
+ assert.deepEqual(structuredClone(p.calls.at(-1).args),['scoring','{}','v',{},'fr']);
+});
+
+test('本文の解析中に起動する単独エディタの初期CSV・ヘルプも英語本体を使う',()=>{
+ client('ja-JP','Templates',null,{withJa:false,beforeReady(doc,display){
+  const {e,h}=editor(display);
+  assert.match(e.get('pasteText').value,/^Slot 1,Slot 2,.*Output 3/);
+  assert.match(h.aiText(),/\{slot1\}.*\{sum\}/);
+  assert.doesNotMatch(h.aiText(),/[ぁ-んァ-ヶ一-龯]/);
+ }});
+});
+
+test('IME中の採点に遅れて言語が届いても、確定後に表示だけ更新し、0点と回答を保持する',async()=>{
+ const pack={language:'fr',label:'Français',messages:{'scoring.copy.student2':'Élève '}},
+   view=client('en','Scoring',null,{pack}),p=readyPage(view.context.turretDisplay);
+ const {els,markDirty,flushPendingEdits}=p.h,input=els.scoreInputs[0];
+ input.value='0';p.document.activeElement=input;markDirty();
+ const before=p.calls.length;
+ view.events.compositionstart();view.calls[0].ok({language:'fr',theme:'dark'});
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(view.doc.documentElement.lang,'en');
+ assert.equal(view.context.turretDisplay.language,'en');
+ view.events.compositionend();
+ assert.equal(els.studentName.textContent,'Élève 生徒');
+ assert.equal(p.document.activeElement,input);
+ assert.equal(input.value,'0');
+ assert.equal(p.calls.length,before);
+ flushPendingEdits(false);
+ assert.equal(p.calls.at(-1).payload.rows[0].scores[0],'0');
+});
+
+for(const embedded of [false,true])test('テンプレートの再表示で任意言語の検査案内と下書きが両立する embedded='+embedded,async()=>{
+ const pack={language:'fr',label:'Français',messages:{'templates.copy.rule':'Règle ','templates.copy.output1':'Sortie 1'}};
+ const parent=embedded?client('en','Scoring',null,{pack}):null;
+ const view=client('en',embedded?'Scoring':'Templates',parent,{pack});
+ const {e,h,calls}=editor(view.context.turretDisplay,embedded);
+ e.get('newTemplate').onclick();
+ const cell=e.get('rules').children[0].children[6].children[0];
+ cell.onfocus();cell.value='原文';cell.oninput({target:cell});cell.focus();cell.setSelectionRange(0,1);
+ const n=calls.length;
+ (parent||view).calls[0].ok({language:'fr',theme:'dark'});
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(cell.value,'原文');assert.equal(cell.selectionEnd,1);
+ assert.match(cell.attributes['aria-label'],/Règle 1 Sortie 1/);
+ assert.equal(calls.length,n);
+ assert.equal(h.isDirty(),true);
+ e.get('validate').onclick();
+ calls.at(-1).success({complete:true,ok:false,issues:[{code:'overlap',rule:1,message:'古い日本語の説明',template:'原文'}]});
+ assert.match(e.get('issues').children[0].textContent,/原文.*Overlapping/);
+ assert.doesNotMatch(e.get('issues').children[0].textContent,/古い日本語の説明/);
+ const csv=h.tableText(h.getData().templates[0]);
+ assert.match(csv,/Sortie 1/);
+ assert.equal(h.parseTable(csv)[0].outputs[0],'原文');
+ (parent||view).choose('language','en');
+ assert.equal(h.parseTable(csv)[0].outputs[0],'原文');
+});
 
 const [grading,templates]=readFileSync('Scoring.html','utf8').split('<template id="ruleBuilderTemplate">');
 test('表示設定は歯車の先頭だけに置き、テンプレートは単独でも埋込でも継承する',()=>{

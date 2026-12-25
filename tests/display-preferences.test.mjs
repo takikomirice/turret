@@ -8,6 +8,73 @@ import {plain} from './helpers/admin-environment.mjs';
 const key='TURRET_DISPLAY_V1';
 const en={language:'en',theme:'system'},ja={language:'ja',theme:'dark'};
 const turn=()=>new Promise(resolve=>setImmediate(resolve));
+const pack={language:'fr',label:'Français <test>',messages:{'common.grading':'Évaluation','setting.title':'Réglages'}};
+
+for(const page of ['Setting','Scoring','Templates']){
+ test(page+' は日本語パックを外した間もテーマ変更で希望を失わず、再追加で戻る',async()=>{
+  const p=client('ja-JP',page,null,{withJa:false,preferences:ja});
+  assert.equal(p.doc.documentElement.lang,'en');
+  p.calls[0].ok(p.server.getDisplayPreferences());await turn();
+  assert.equal(p.context.turretDisplay.language,'en');
+  assert.equal(p.status.textContent,'');
+  assert.equal(p.calls.length,1);
+  if(page==='Setting')assert.equal(p.cycle.hidden,true);
+  if(page==='Scoring')assert.doesNotMatch(p.host.innerHTML,/data-display="language"|value="ja"/);
+  p.choose('theme','light');
+  assert.deepEqual(p.calls[1].args,[{language:'ja',theme:'light'}]);
+  const preferences=p.server.saveDisplayPreferences(...p.calls[1].args);
+  p.calls[1].ok(preferences);await turn();
+  assert.equal(p.doc.documentElement.lang,'en');
+  const restored=client('en-US',page,null,{preferences});
+  assert.equal(restored.doc.documentElement.lang,'ja');
+  assert.equal(restored.doc.documentElement.dataset.theme,'light');
+ });
+}
+
+test('任意のパックをブラウザで選び、保存・再起動・管理画面の切替でも同じコードと表示名を使う',async()=>{
+ const p=client('fr-FR','Setting',null,{pack});
+ assert.equal(p.doc.title,'Réglages');
+ p.calls[0].ok(null);await turn();
+ assert.deepEqual(p.calls[1].args,[{language:'fr',theme:'system'}]);
+ const preferences=p.server.saveDisplayPreferences(...p.calls[1].args);
+ const next=client('en-US','Setting',null,{pack,preferences});
+ next.calls[0].ok(preferences);await turn();
+ assert.equal(next.doc.documentElement.lang,'fr');
+ assert.equal(next.cycle.hidden,false);
+ assert.match(next.cycle['aria-label'],/English/);
+ next.host.click({target:{closest:()=>next.cycle}});
+ assert.equal(next.doc.documentElement.lang,'en');
+ assert.ok(next.cycle.title.includes(pack.label));
+ next.host.click({target:{closest:()=>next.cycle}});
+ assert.equal(next.doc.documentElement.lang,'fr');
+});
+
+test('採点の選択肢は配信された表示名をテキストとして使い、埋込では共通辞書と保存待ちを親と共有する',async()=>{
+ const p=client('fr-FR','Scoring',null,{pack});
+ assert.deepEqual(p.select.options.map(o=>[o.value,o.textContent,o.lang]),[['en','English','en'],['fr',pack.label,'fr']]);
+ assert.doesNotMatch(p.host.innerHTML,/<test>/);
+ p.calls[0].ok(en);await turn();
+ const child=client('en-US','Scoring',p,{pack});
+ p.events.focus();
+ p.choose('language','fr');
+ p.calls[1].ok(en);await turn();
+ assert.equal(child.context.turretDisplay.text('common.grading'),'Évaluation');
+ assert.equal(child.context.turretDisplay.text('templates.copy.slot1'),'Slot 1');
+ assert.equal(child.calls.length,0);
+ assert.deepEqual(p.calls[2].args,[{language:'fr',theme:'system'}]);
+});
+
+test('英語のみでの初回保存と、後から受け取った未導入の希望言語を区別する',async()=>{
+ const p=client('ja-JP','Setting',null,{withJa:false});
+ p.calls[0].ok(null);await turn();
+ assert.deepEqual(p.calls[1].args,[en]);
+ p.calls[1].ok(en);await turn();
+ p.events.focus();p.calls[2].ok(ja);await turn();
+ assert.equal(p.context.turretDisplay.language,'en');
+ assert.equal(p.doc.documentElement.dataset.theme,'dark');
+ p.choose('theme','light');
+ assert.deepEqual(p.calls[3].args,[{language:'ja',theme:'light'}]);
+});
 
 test('本人だけが表示設定を読み書きでき、未設定・壊れた値・不正な選択を区別する',()=>{
   const {c,userProps}=owner();

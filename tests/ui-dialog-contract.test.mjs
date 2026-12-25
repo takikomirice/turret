@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {adminEnvironment, AdminSheet} from './helpers/admin-environment.mjs';
+import {client} from './helpers/display-client.mjs';
 const html = readFileSync('Setting.html', 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
@@ -71,6 +72,15 @@ test('web setup sheet controls link directly to the exact tab and disable absent
  assert.match(markup,/<a[^>]+href="https:\/\/docs.google.com\/spreadsheets\/d\/test\/edit#gid=42"/);
  assert.doesNotMatch(markup,/data-sheet=/);assert.match(vm.runInContext("sheetButton('mapping','対応表')",c),/disabled/);
  vm.runInContext('state.bootstrap.web=false;',c);assert.match(vm.runInContext("sheetButton('classes','クラス一覧')",c),/href="https:/);
+});
+
+test('日本語のクラス選択と対応表には実際のタブ名と英語の見出しを併記する',()=>{
+ const c=interactiveModel();
+ vm.runInContext("state.data.sheets=[{key:'classes',label:'Classes'},{key:'students',label:'Students'},{key:'mapping',label:'Response mapping'}]",c);
+ const classes=c.renderStep('classes');
+ assert.match(classes,/Classes/);assert.match(classes,/Sync \(1\)/);
+ assert.match(classes,/Students/);assert.match(classes,/Exclude \(1\)/);
+ assert.match(c.renderMapping(),/Response mapping/);
 });
 
 function backgroundModel(){
@@ -210,6 +220,44 @@ function interactiveModel() {
  `,c);
  return c;
 }
+
+for(const action of ['create-operation','reuse-operation'])test(action+' でシート言語を指定せず、確認した運用名で作成する',async()=>{
+ const c=interactiveModel(),name='架空の授業';
+ c.document={getElementById:id=>id==='operationName'?{value:name}:id==='content'?{replaceChildren(){}}:null,querySelectorAll:()=>[]};
+ const welcome=c.prepareBook(true);
+ assert.doesNotMatch(welcome,/sheetLanguage|data-sheet-language/);
+ assert.match(welcome,/operationName/);
+ await vm.runInContext(`let summary;confirmAction=async(title,detail)=>{summary=detail;return true;};
+   refresh=async()=>{};formCommand('${action}')`,c);
+ assert.deepEqual(structuredClone(vm.runInContext('calls',c)),[{method:'createWebOperation',args:[name]}]);
+ assert.match(vm.runInContext('summary',c),/架空の授業/);
+ assert.equal(vm.runInContext('state.panel',c),action==='reuse-operation'?'settings':'setup');
+});
+
+test('初期化はブックIDと版を確認し、RPCと成績プレビューには現在の表示言語を渡す',async()=>{
+ const p=client('fr-FR','Setting',null,{pack:{language:'fr',label:'Français',messages:{'setting.title':'Réglages'}},preferences:{language:'fr',theme:'light'}});
+ const c=model();
+ Object.assign(c,{turretDisplay:p.context.turretDisplay,google:p.context.google});
+ const pending=vm.runInContext(`state.data={revision:'v1',spreadsheetId:'book'};readCurrent=status=()=>{};task=f=>f();refresh=async()=>{};runAction('initialize')`,c);
+ const request=p.calls.at(-1);
+ assert.equal(request.method,'runAdminAction');
+ assert.deepEqual(request.args,['initialize',{spreadsheetId:'book'},'v1','fr']);
+ request.ok({message:'OK'});await pending;
+ assert.equal(c.gradeLanguage(),'fr');
+});
+
+test('未設定の英語本体では案内・初期入力・復旧・確認が英語で、入力済みの日本語列名は保持する',()=>{
+ const p=client('ja-JP','Setting',null,{withJa:false});
+ const c=interactiveModel();c.turretDisplay=p.context.turretDisplay;
+ const fields=c.renderFields();
+ assert.match(fields,/Posting status/);assert.match(fields,/Feedback message/);assert.match(fields,/Turret records/);
+ const draft=c.defaultFormDraft();
+ assert.equal(draft.statusHeader,'Posting status');
+ assert.doesNotMatch([fields,JSON.stringify(draft),c.actionSummary('send'),c.adminFailure(Error('非公開'),'runAdminAction').message].join(' '),/[ぁ-んァ-ヶ一-龯]/);
+ vm.runInContext("state.data.config.emailHeader='連絡用メール';state.data.config.fields=[{sourceHeader:'授業の感想'}]",c);
+ assert.match(c.renderFields(),/連絡用メール/);
+ assert.match(c.renderFields(),/授業の感想/);
+});
 
 test('管理操作後の再集計は送信シートを1回だけ追加で読み、評価データを読み直さない',async()=>{
  const c=interactiveModel(),e=adminEnvironment(),reads={};
@@ -577,12 +625,13 @@ test('file inspection is read only and apply cannot discard pending edits',async
 
 test('local file apply is explicit and uses inspection revision',async()=>{
  const c=interactiveModel();
+ c.turretDisplay=client('fr-FR','Setting',null,{pack:{language:'fr',label:'Français',messages:{'setting.title':'Réglages'}}}).context.turretDisplay;
  vm.runInContext("state.profile={json:'{}',inspection:{summary:'確認'},revision:'r1'};confirmAction=async()=>false;",c);
  await vm.runInContext('applyProfile()',c);
  assert.equal(vm.runInContext('calls.length',c),0);
  vm.runInContext('confirmAction=async()=>true;',c);
  await vm.runInContext('applyProfile()',c);
-  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(calls[0])',c)),{method:'applyConfigurationFile',args:['settings','{}','r1']});
+ assert.deepEqual(structuredClone(vm.runInContext('calls[0]',c)),{method:'applyConfigurationFile',args:['settings','{}','r1',{},'fr']});
 });
 
 test('server-provided strings and template payload are escaped in markup',()=>{
