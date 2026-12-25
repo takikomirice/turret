@@ -93,6 +93,16 @@ If setup stops partway through, select **Review copy** and verify that its file 
 
 ## Update Turret
 
+**Upgrading from v7.1.0** Leave the Japanese tabs and headers in place. After the backups and checks below, update the five core files. For Japanese, add `Ja.gs` from the same release as the sixth file. Redeploy and run [Spreadsheet migration](#spreadsheet-migration) on the original spreadsheet.
+
+- If the roster still has six or seven columns, back up your files and prepare the required sheets in the old version. Check the optional student numbers in column 3, the exclusion flags in column 8, and the roster formulas.
+- If the posting sheet's column names and order match the saved settings, migration replaces each custom import label with its response header. For example, a column labeled Result for the response field Score becomes Score. Previous scores and messages stay intact. The old evaluation sheet keeps its import labels.
+- Automatic headings in feedback keep their old labels. If you change a source column after migration, check the message before posting. If the posting sheet contains only headers from an earlier configuration, the next preparation updates the columns.
+- Migration stops if two fields use the same response column or a response header conflicts with a fixed column such as `Name`. Check the settings and posting history in the old version. A mapping may leave both class name and course ID blank. Check any mapping that references a deleted response tab or lists a class without its course ID.
+- Keep old deployments and triggers idle throughout migration. They can recreate old tabs and block resume or restore. Check that custom cell validation allows English status values. If you removed the trigger that repairs the name formula, check names on new rows until you prepare another form.
+- For responses marked as prepared or with a posting error, compare the feedback row and the Classroom post in the old version. If the row is missing or the outcome is unclear, postpone the update. Keep the status intact and do not resend.
+- Before upgrading, check the names in the first and last response rows on each tab that fills names automatically. If you see `#REF!`, select that tab in the old grading screen and use the automatic name display control to repair the formula. Check the names again. If a custom formula or a roster mismatch prevents repair, investigate before overwriting any cells.
+
 **Check feedback before replacing files, even with English tabs.** Stop automation. In the old version, review all prepared feedback, unconfirmed posts and errors. Match each recipient, message and post ID with Classroom. Send only correct feedback you have confirmed was never posted. Do not resend anything with an unknown outcome. Postpone the update until you have finished all prepared feedback and resolved every outstanding issue.
 
 **If you find old rows after updating**, keep automation and posting off. Turret holds rows whose original greetings it cannot verify. Preserve the rows, notes and history. Follow the [feedback checks](returns.md#check-feedback-before-and-after-an-update). Restore the old version only if the original spreadsheet and settings still match that version. If migration has started, first follow [Resume or restore](#resume-or-restore).

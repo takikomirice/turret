@@ -13,6 +13,19 @@ function configured() {
 const inspect = (e,kind,json) => e.c.inspectConfigurationFile(kind,json);
 const apply = (e,kind,json) => e.c.applyConfigurationFile(kind,json,inspect(e,kind,json).revision);
 
+test('旧設定の送信別名を本文の見出しとして取り込み、設定の再出力でも維持する',()=>{
+  const e=configured(),file=JSON.parse(e.c.exportConfigurationFile('settings',false).json);
+  file.config.fields=[{key:'comment',sourceHeader:'内部列',sendHeader:'先生より',evalHeader:'旧評価',type:'text'}];
+  file.config.scoreSourceHeader='内部列';
+  file.config.messageTemplate='＜comment＞';
+  apply(e,'settings',JSON.stringify(file));
+  const exported=e.c.exportConfigurationFile('settings',false).json;
+  const field=e.c.parseSettingsProfile_(exported).config.fields[0];
+  assert.equal(field.messageLabel,'先生より');
+  assert.equal(field.sendHeader,undefined);
+  assert.equal(field.sourceHeader,'内部列');
+});
+
 test('automatic inspection recognizes all four exports and legacy management and unwrapped scoring without writes',()=>{
   const source=configured(),target=scoringEnvironment(),before=plain([...target.props]);
   for(const kind of ['settings','scoring','templates','bundle']) {

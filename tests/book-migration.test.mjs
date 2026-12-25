@@ -789,6 +789,7 @@ for(const explicit of [true,false])test('v7.1.0 既定の送信・評価列を�
   assert.deepEqual(e.queue.rows[1].slice(10,-1),values);
   assert.deepEqual(e.tab('evaluation').rows[1].slice(6),values);
   assert.equal(e.c.getConfig_().messageTemplate,config.messageTemplate);
+  assert.equal(e.c.buildTemplateLabelMap_(e.c.getConfig_(),'ja').submission,'提出内容');
   e.restore();
   assert.deepEqual(snapshotBook(e),before);
 });
@@ -994,4 +995,92 @@ test('改名によって送信行の表示上の本文が変わる場合は完�
   assert.equal(e.preview().phase,'applying');
   assert.equal(e.restore().phase,'restored');
   assert.deepEqual(snapshotBook(e),before);
+});
+test('回答列名を送信列に使い、返却本文の自動見出しには旧版の別名を残す',()=>{
+  const e=book('ja',true),config=JSON.parse(e.props.get('APP_CONFIG'));
+  config.fields.push({key:'comment',sourceHeader:'講評（内部用）',sendHeader:'先生より',evalHeader:'旧評価',type:'text'});
+  config.messageTemplate='＜comment＞\n＜score＞';
+  e.props.set('APP_CONFIG',JSON.stringify(config));
+  e.queue.rows[0].splice(11,0,'先生より');
+  e.queue.rows[1].splice(11,0,'よい');
+  const before=snapshotBook(e);
+  assert.equal(e.apply().phase,'complete');
+  const current=e.c.getConfig_();
+  assert.equal(e.queue.rows[0][11],'講評（内部用）');
+  assert.equal(e.c.renderTemplateWithSections_(current.messageTemplate,{comment:'よい',score:'4'},current,'ja'),'先生より：よい\n4');
+  assert.equal(current.fields[1].sendHeader,undefined);
+  e.restore();
+  assert.deepEqual(snapshotBook(e),before);
+});
+
+for(const stage of ['published','deleted'])test('同じコースに再返却した履歴を両方保持し、投稿を繰り返さない '+stage,()=>{
+  const e=book('ja',true),system=e.tab('system'),prior=JSON.parse(system.rows[2][2]);
+  system.rows[2][2]=JSON.stringify({...prior,stage});
+  const id='announcement:course-a:post-new';
+  system.appendRow(['announcement',id,JSON.stringify({...prior,id,postId:'post-new'})]);
+  const before=snapshotBook(e);
+  assert.equal(e.apply().phase,'complete');
+  assert.deepEqual(plain(e.c.getManagedRecords_().slice(1).map(r=>[r.postId,r.stage])),[['post-old',stage],['post-new','published']]);
+  e.restore();
+  assert.deepEqual(snapshotBook(e),before);
+  e.apply();
+  e.c.prepareSendData();
+  e.c.sendMessages();
+  assert.deepEqual(e.posts,[]);
+});
+
+for(const [name,change] of [['異なるコース',{courseId:'course-b',postId:'post-new'}],['同じ投稿ID',{postId:'post-old'}]])test('再返却を照合できなければ移行しない '+name,()=>{
+  const e=book(),system=e.tab('system'),prior=JSON.parse(system.rows[2][2]),id='announcement:other';
+  system.appendRow(['announcement',id,JSON.stringify({...prior,id,...change})]);
+  const before=snapshotBook(e);
+  assert.equal(e.preview().phase,'blocked');
+  assert.deepEqual(snapshotBook(e),before);
+});
+
+test('対応表でクラスが未選択でも割当を増やさず移行し、復元できる',()=>{
+  const e=book(),row=e.tab('mapping').rows[1];
+  row[3]=row[4]='';
+  const before=snapshotBook(e);
+  assert.equal(e.apply().phase,'complete');
+  assert.deepEqual(plain(e.tab('mapping').rows[1].slice(3,5)),['','']);
+  e.restore();
+  assert.deepEqual(snapshotBook(e),before);
+});
+
+test('対応表でクラス名だけ設定されコースIDがなければ移行しない',()=>{
+  const e=book();
+  e.tab('mapping').rows[1][4]='';
+  assert.equal(e.preview().reason,'MIGRATION_SOURCE');
+});
+
+test('回答列を重複指定した旧設定では送信シート1行目を案内する',()=>{
+  const e=book(),config=JSON.parse(e.props.get('APP_CONFIG'));
+  config.fields.push({...config.fields[0],key:'second',sendHeader:'別名'});
+  e.props.set('APP_CONFIG',JSON.stringify(config));
+  const p=e.preview();
+  assert.equal(p.reason,'RETURN_HEADER');
+  assert.deepEqual(p.location,{sheet:e.queue.name,row:1});
+});
+test('v7.1.0 の別名移行後に新着だけを返却し、準備と送信の再実行でも旧投稿を繰り返さない',()=>{
+  const e=book('ja',true),config=JSON.parse(e.props.get('APP_CONFIG'));
+  config.fields[0].sendHeader='評価';
+  config.fields[0].type='text';
+  config.messageTemplate='得点：＜score＞';
+  e.props.set('APP_CONFIG',JSON.stringify(config));
+  e.queue.rows[0][10]='評価';
+  const old=plain(e.queue.rows[1]);
+  assert.equal(e.apply().phase,'complete');
+  e.answer.appendRow(['student@example.invalid','生徒甲',4,'=C3+1','2026-09-30','','']);
+  e.c.prepareSendData();
+  e.c.prepareSendData();
+  assert.equal(e.queue.rows.length,3);
+  assert.deepEqual(plain(e.queue.rows[2].slice(10)),['4','得点：4']);
+  assert.deepEqual(e.posts,[]);
+  e.c.sendMessages();
+  e.c.sendMessages();
+  assert.deepEqual(e.posts,[['course-a','student-1','生徒甲さんへ(個別メッセージ)\n\n得点：4']]);
+  old[9]='Posted';
+  assert.deepEqual(plain(e.queue.rows[1]),old);
+  assert.equal(e.queue.rows[2][9],'Posted');
+  assert.equal(e.c.getManagedRecords_().filter(r=>r.postId==='post-old').length,1);
 });

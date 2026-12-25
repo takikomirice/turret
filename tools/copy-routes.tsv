@@ -772,7 +772,7 @@ fbc9544c72475ae4	Administration.gs	エラー	parseSettingsProfile_	1	1cbd34a9e1e
 1a12b72db0eb4cd1	Administration.gs	文字列	parseSettingsProfile_×2	2	02d208e5b4109d6e	訳済	parseSettingsProfile_ inspectConfigurationFile・applyConfigurationFile で形式・容量・キーを検査する例外のラベル。管理画面 rpc は adminFailure、採点画面は scoringError_ が置換。旧 inspectSettingsProfile・applySettingsProfile の直接呼出しは別。
 a50fffaa978d5fa7	Administration.gs	エラー	parseSettingsProfile_	1	9257e080c628ab58	訳済	日本語の旧診断。復旧先 common.recovery.IMPORT_FILE
 7235c8b3d30a8abf	Administration.gs	エラー	parseSettingsProfile_	1	9f615494e3c59df2	訳済	日本語の旧診断。復旧先 common.recovery.FIELD_REQUIRED
-e7d68a3a247aa61e	Administration.gs	文字列	parseSettingsProfile_×2	2	b61a7b813aefe96c	訳済	parseSettingsProfile_ inspectConfigurationFile・applyConfigurationFile で形式・容量・キーを検査する例外のラベル。管理画面 rpc は adminFailure、採点画面は scoringError_ が置換。旧 inspectSettingsProfile・applySettingsProfile の直接呼出しは別。
+e7d68a3a247aa61e	Administration.gs	文字列	parseSettingsProfile_×2	2	08409565e8437483	訳済	parseSettingsProfile_ inspectConfigurationFile・applyConfigurationFile で形式・容量・キーを検査する例外のラベル。管理画面 rpc は adminFailure、採点画面は scoringError_ が置換。旧 inspectSettingsProfile・applySettingsProfile の直接呼出しは別。
 548ecc95d648d7cd	Administration.gs	エラー	parseSettingsProfile_	1	1420afbd970bd67d	訳済	日本語の旧診断。復旧先 common.recovery.IMPORT_FILE
 344d1de0649944b9	Administration.gs	エラー	parseSettingsProfile_	1	64654f26533e85ad	訳済	日本語の旧診断。復旧先 common.recovery.IMPORT_FILE
 8b07a5f536d65076	Administration.gs	文字列	parseSettingsProfile_×2	2	2c983ae8ed460080	訳済	parseSettingsProfile_ inspectConfigurationFile・applyConfigurationFile で形式・容量・キーを検査する例外のラベル。管理画面 rpc は adminFailure、採点画面は scoringError_ が置換。旧 inspectSettingsProfile・applySettingsProfile の直接呼出しは別。

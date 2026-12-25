@@ -3470,15 +3470,19 @@ function migrationPlan_(ss,book){
   const {id,props,tabs}=book,ja=sheetSchema_('ja'),en=sheetSchema_('en');
   function checkHeader(sheet,read,reason='MIGRATION_LAYOUT'){
     try{return read();}
-    catch(error){migrationCheck_(false,recoveryCode_(error)||reason,sheet,1);}
+    catch(error){migrationCheck_(false,error instanceof SyntaxError?'CONFIG_READ':recoveryCode_(error)||reason,sheet,1);}
   }
   const internal=props.APP_CONFIG_STORAGE==='properties-v1';
-  const saved=props.APP_CONFIG?parseStoredConfig_(props.APP_CONFIG):!internal&&readConfigSheet_(ss);
+  const saved=props.APP_CONFIG?checkHeader(ja.names.send,()=>parseStoredConfig_(props.APP_CONFIG),'RETURN_HEADER'):!internal&&readConfigSheet_(ss);
   migrationCheck_(saved,'CONFIG_READ');
   const config=normalizeSavedConfig_(saved,internal?{}:readSettingsInputSheet_(ss));
   // v7.1.0 は送信別名を保存していた。fields 自体がない旧設定だけは評価列と同じ既定の別名を使う。
-  const legacySend=config.fields.map((field,i)=>saved.fields
-    ?saved.fields[i].sendHeader?.trim()||field.sourceHeader:getFieldEvalHeader_(field));
+  const legacySend=config.fields.map((field,i)=>{
+    if(saved.fields)return saved.fields[i].sendHeader?.trim()||field.sourceHeader;
+    const alias=getFieldEvalHeader_(field);
+    if(alias!==field.sourceHeader)field.messageLabel=alias;
+    return alias;
+  });
   migrationCheck_(config.formSources.every(source=>source.id===id),'MIGRATION_SOURCE');
   const next={...config,replyBodyHeader:config.replyBodyHeader===ja.replyBody?en.replyBody:config.replyBodyHeader};
   checkHeader(ja.names.send,()=>validateConfigDraft_(next,en),'RETURN_HEADER');
@@ -3554,7 +3558,9 @@ function migrationPlan_(ss,book){
     }else if(r.kind==='announcement'){
       check(r.postId&&r.sourceKey&&['published','deleted'].includes(r.stage),'MIGRATION_PENDING');
       const post=JSON.stringify([r.courseId,r.postId]);
-      check(!posts.has(r.sourceKey)&&!postIds.has(post),'MIGRATION_PENDING');
+      // 同じ回答を再返却した履歴は同一コースの別投稿だけ許可し、後で回答の投稿済み状態も照合する。
+      const previous=posts.get(r.sourceKey);
+      check((!previous||r.courseId&&previous.courseId===r.courseId)&&!postIds.has(post),'MIGRATION_PENDING');
       posts.set(r.sourceKey,r);
       postIds.add(post);
     }else check(['greeting','column-plan','grade-part','grade-head'].includes(r.kind)||
@@ -3628,7 +3634,8 @@ function migrationPlan_(ss,book){
     if(row.every(v=>!v))continue;
     const target=tabs.find(t=>t.meta.name===row[2]&&t.item.answer);
     const course=target?.item.answer.course;
-    migrationCheck_(row[0]===id&&target&&row[4]&&(!course||course===row[4]),'MIGRATION_SOURCE',byKey.mapping.meta.name,r+1);
+    const unassigned=!row[3]&&!row[4];
+    migrationCheck_(row[0]===id&&target&&(unassigned||row[4]&&(!course||course===row[4])),'MIGRATION_SOURCE',byKey.mapping.meta.name,r+1);
   }
   for(const kind of ['send','evaluation']){
     const tab=byKey[kind];
@@ -4687,7 +4694,7 @@ function parseSettingsProfile_(json) {
   if (!Array.isArray(profile.config.fields)) throw recoveryError_('FIELD_REQUIRED', '取り込み項目fieldsは配列で指定してください。');
   profile.config.fields.forEach(function(field) {
     requireProfileObject_(field, '取り込み項目');
-    profileKeys_(field, ['key', 'sourceHeader', 'evalHeader', 'sendHeader', 'type'].concat(profile.schemaVersion >= 3 ? ['gradeScale'] : []), '取り込み項目');
+    profileKeys_(field, ['key', 'sourceHeader', 'evalHeader', 'sendHeader', 'messageLabel', 'type'].concat(profile.schemaVersion >= 3 ? ['gradeScale'] : []), '取り込み項目');
   });
   if (profile.includesConnections && (!Array.isArray(profile.config.formSources) || !Array.isArray(profile.config.reminderTo))) {
     throw recoveryError_('IMPORT_FILE', 'フォームURLと通知先は配列で指定してください。');
@@ -4698,9 +4705,8 @@ function parseSettingsProfile_(json) {
   requireProfileObject_(profile.schedule, '自動実行時間');
   profileKeys_(profile.schedule, ['importHour', 'deliveryHour', 'reminderHour', 'reminderEnabled', 'reminderDetails'], '自動実行時間');
   profile.schedule=validateAutomationSchedule_(profile.schedule);
-  // v7.1.0の旧キーは読み込み時に破棄し、回答側の見出しをそのまま使う。
-  profile.config.fields.forEach(field=>{delete field.sendHeader;});
   validateConfigDraft_(profile.config);
+  profile.config.fields=profile.config.fields.map(normalizeFieldConfig_);
   return profile;
 }
 

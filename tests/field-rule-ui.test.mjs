@@ -72,13 +72,18 @@ test('stale or failed header responses keep saved selections and allow retry',as
  assert.deepEqual(JSON.parse(vm.runInContext('JSON.stringify(state.headers)',c)),['再取得した列']);
 });
 
-test('保存先の指定欄を廃止し、旧評価データの読み取り情報だけを維持する',()=>{
+test('保存先の指定欄を廃止し、旧評価列と同じ回答列の本文見出しを維持する',()=>{
  const c=model();
- vm.runInContext("Object.assign(state.data.config.fields[0],{sendHeader:'返却評価',evalHeader:'旧評価'});state.step='fields';state.data.counts.legacyPending=1",c);
+ vm.runInContext("Object.assign(state.data.config.fields[0],{messageLabel:'返却評価',evalHeader:'旧評価'});state.step='fields';state.data.counts.legacyPending=1",c);
  assert.doesNotMatch(vm.runInContext('renderFields()',c),/保存先の列名|data-field-prop="(?:sendHeader|evalHeader)"/);
  const row={dataset:{fieldIndex:'0'},querySelectorAll:()=>Object.entries({key:'changed',sourceHeader:'評価',type:'text'}).map(([fieldProp,value])=>({dataset:{fieldProp},value}))};
  c.document={getElementById:()=>({value:'評価'}),querySelectorAll:s=>s==='[data-field-index]'?[row]:[]};
  vm.runInContext('readCurrent()',c);
  const f=vm.runInContext("draftValue('fields').fields[0]",c);
  assert.equal(f.key,'changed');assert.equal(f.sendHeader,undefined);assert.equal(f.evalHeader,'旧評価');
+ assert.equal(f.messageLabel,'返却評価');
+ assert.equal(vm.runInContext("tokenItems().at(-1).label",c),'返却評価');
+ row.querySelectorAll=()=>[{dataset:{fieldProp:'sourceHeader'},value:'別の列'}];
+ vm.runInContext('readCurrent()',c);
+ assert.equal(vm.runInContext("draftValue('fields').fields[0].messageLabel",c),undefined);
 });

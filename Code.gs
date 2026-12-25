@@ -2535,6 +2535,10 @@ function normalizeFieldConfig_(field, fallbackIndex) {
   if (!normalized.key) {
     normalized.key = 'field_' + (fallbackIndex + 1);
   }
+  // 旧送信列の別名は、返却本文の自動見出しにだけ引き継ぐ。
+  const label = field?.messageLabel?.trim() || field?.sendHeader?.trim() ||
+    (field?.sendHeader !== undefined && normalized.evalHeader);
+  if (label && label !== normalized.sourceHeader) normalized.messageLabel = label;
   // 項目がない場合だけ旧式の共通対応表を使う。明示された空配列は未設定のままにする。
   if (field && Object.prototype.hasOwnProperty.call(field, 'gradeScale')) {
     normalized.gradeScale = normalizeGradeScale_(field.gradeScale);
@@ -2690,7 +2694,7 @@ function validateConfigDraft_(config,schema=operationSchema_()) {
   if (reply) sendHeaders.add(reply);
   (config.fields || []).forEach(function(field) {
     if (!field || typeof field !== 'object' || Array.isArray(field)) throw recoveryError_('FIELD_REQUIRED', '項目の形式が不正です。');
-    ['key', 'sourceHeader', 'evalHeader', 'sendHeader', 'type'].forEach(function(key) {
+    ['key', 'sourceHeader', 'evalHeader', 'sendHeader', 'messageLabel', 'type'].forEach(function(key) {
       if (field[key] !== undefined && typeof field[key] !== 'string') throw recoveryError_('FIELD_REQUIRED', "項目は文字列で入力してください。");
     });
     if (Object.prototype.hasOwnProperty.call(field, 'gradeScale')) validateGradeScaleDraft_(field.gradeScale);
@@ -3117,7 +3121,7 @@ function buildTemplateLabelMap_(config, language) {
 
   (config && config.fields || []).forEach(function(field) {
     if (!field || !field.key) return;
-    labels[field.key] = String(field.sourceHeader || field.key).trim();
+    labels[field.key] = String(field.messageLabel || field.sourceHeader || field.key).trim();
   });
 
   return labels;

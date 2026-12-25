@@ -2587,7 +2587,7 @@
 |5942d90b9ad764af|Code.gs:2227|生徒一覧のメールアドレス・コースIDが空欄です。|
 |ef7d4ee830583a19|Code.gs:2229|同じ生徒・クラスの行が重複しています。出席番号が一致する場合も重複行を整理してください。|
 |026ec8b17f026138|Code.gs:2263|整列対象が不正です。|
-|c4a28b88ec7d3d4a|Code.gs:2268,3579|クラス一覧の構成が一致しません。|
+|c4a28b88ec7d3d4a|Code.gs:2268,3583|クラス一覧の構成が一致しません。|
 |b6434aa054a976f0|Code.gs:2372|採点の保存を完了してください|
 |b461aeca3de9832e|Code.gs:2373|重複回答を採点画面で選んでください|
 |a1cb01158adb608e|Code.gs:2374|授業日を確認してください|
@@ -2603,145 +2603,145 @@
 |444cb82140062641|Code.gs:2492|【理由】\n＜reason＞\n\n|
 |07752cfc333ff554|Code.gs:2493|【改善】\n＜advice＞\n\n|
 |320ade7080f591da|Code.gs:2494|【提出内容（抜粋）】\n授業日付：＜lesson_date＞\n＜submission＞|
-|7dd05bc90b4cfb57|Code.gs:2600|回答先が未設定です。管理画面の「フォームを準備」で回答先を接続してください。|
-|5ca41831840fc484|Code.gs:2603|対象シート名の接頭辞が未設定です。「フォームを準備」で回答先を接続してください。|
-|0c6832ea6aa3c2f7|Code.gs:2606|返信本文の列名が送信シートの固定列名と重複しています。|
-|96e1d9eb5919bdd3|Code.gs:2609|取り込み項目を1件以上設定してください。|
-|aaf64a1de919b6ca|Code.gs:2616|番目の項目に評価変換表を1件以上設定してください。|
-|1e7eaf12db2b127b|Code.gs:2620|必要な列名が未設定です。|
-|8a8c6e16766907ed|Code.gs:2632|項目キーは半角英数字とアンダースコアで入力してください。|
-|a0c040d91017f750|Code.gs:2635,2702|フォーム側ヘッダを入力してください。|
-|cf9f73f3794ef369|Code.gs:2638|項目キーが重複しています。|
-|cbc38972373aa9e9|Code.gs:2641,2701|未対応の項目タイプです。|
-|15578535417a9a8e|Code.gs:2647|送信シートの列名が重複しています。|
-|f6194ff82fb9bcf5|Code.gs:2661|設定の形式が不正です。|
-|ffaf02f04fd37f7a|Code.gs:2662|メール通知を利用しない確認は真偽値で指定してください。|
-|24ac95fdee164837|Code.gs:2664|文字列で入力してください。|
-|bc3230ae142b0ee9|Code.gs:2666|「管理」はシステム専用列です。列の用途には指定できません。|
-|7373e59228c044a0|Code.gs:2668|配列で入力してください。|
-|3a818b22f90188a3|Code.gs:2672|通知先メールアドレスが不正です。|
-|6f96527057495a0c|Code.gs:2675|対象シート名の接頭辞が不正です。|
-|41b9437515e9fe78|Code.gs:2679,2681|参照元URLの形式が不正です。|
-|7aae19839ff7e0f6|Code.gs:2684|参照元URLが空です。|
-|38def93ac4954d81|Code.gs:2692|項目の形式が不正です。|
-|c49a471289152c13|Code.gs:2694|項目は文字列で入力してください。|
-|1840aab4e7d9ca1f|Code.gs:2698|項目キーが不正です。|
-|6b2205a1276183e2|Code.gs:2699|項目キーが重複または予約済みです。|
-|8b7a14272d722835|Code.gs:2703|「管理」はシステム専用列です。本文の項目には指定できません。|
-|cf0cf588278badae|Code.gs:2721|スプレッドシートURLまたはIDが空です。|
-|03f6ad67cf269c6d|Code.gs:2731|スプレッドシートURLまたはIDの形式が不正です。|
-|f9db9300595548ed|Code.gs:2759|旧Configの設定を読み取れません。旧シートを保持して復旧してください。|
-|ade1bc13b139f0ad|Code.gs:2826|内部設定を読み取れません。設定JSONまたは内部バックアップから復旧してください。|
-|502905eabce2e98a|Code.gs:2830|保存済み設定を読み取れません。旧設定を保持して復旧してください。|
-|40d9d5db67653059|Code.gs:2836|設定の形式が不正です。旧設定を残してバックアップと照合してください。|
-|43bb48e619e23b5a|Code.gs:2873|評価変換表は配列で入力してください。|
-|a364aab8e515512f|Code.gs:2878|評価変換表の変換前・変換後は空でない文字列を入力してください。|
-|cf115f3eb727b017|Code.gs:2881|評価変換表の変換前が重複しています。|
-|db48af9c513ab195|Code.gs:2889|設定データが大きすぎます（|
-|b10de91319b1c61f|Code.gs:2889|バイト）。フォーム回答スプレッドシートの件数や取り込み項目の数を減らしてください。|
-|91165149aa1f7cfe|Code.gs:2896|内部設定の保存を確認できません。|
-|f7d1a50fe1721340|Code.gs:2898|内部設定の移行を確認できません。|
-|9d1b820b98b02702|Code.gs:2907|復元値が一致しません|
-|b419ebf32b0673ef|Code.gs:2912|設定保存に失敗し、復旧も完了していません。自動実行を停止し、内部設定と設定JSONを確認してください。|
-|34b3e9e5a67a05dc|Code.gs:3025|送信シートなど既存シートの構成が設定と一致しません。先にデータを退避し、列を確認してください。|
-|b84da6826b2c515b|Code.gs:3040|「生徒一覧」の構成が一致しません。既存データを退避してから見出しを確認してください。|
-|2bc27959e026f462|Code.gs:3262|元回答シートが見つかりません:|
-|7a6cee08806b39e7|Code.gs:3263|元回答シートの状態列が見つかりません:|
-|b81847692e3df57d|Code.gs:3268|元回答と送信シートのメールアドレスが一致しません。|
-|caedef7471761acb|Code.gs:3298|生徒一覧シートが見つかりません。|
-|f42447255d1fbc00|Code.gs:3333|管理画面の「フォームを準備」で回答先スプレッドシートを接続してください。|
-|45f6cffb88bb7f40|Code.gs:3361|FORM_SS に対象シートがありません。接頭辞を確認してください。|
-|63dc0d32853221ad|Code.gs:3390|対応表の割り当てが重複しています。対象タブを1行に整理してください。|
-|bfe7481f45573377|Code.gs:3426|対応表が重複しています。同じ回答シートの行を1行に整理してください。|
-|e0f0e86aa519b695|Code.gs:3437|クラス一覧の名前の空欄・コースIDの重複を確認してください。|
-|c1ddaba3bd2c2d96|Code.gs:3463|対応表の|
-|00edd7e0254f53df|Code.gs:3463|行目のクラスを特定できません。同名クラスはコースIDを確認してください。|
-|86fa5468ed86040c|Code.gs:3529|クラス一覧の構成が一致しません。見出しを確認してください。|
-|fd644a615fa1396e|Code.gs:3536|クラス一覧の取得結果が不正です。|
-|385e6e6a30e37e4a|Code.gs:3541|取得したクラス一覧に空欄または重複があります。既存一覧は保持しています。|
-|450cf07996b97f6e|Code.gs:3547|クラス一覧を更新しました（|
-|fc1d735cd8132f1d|Code.gs:3547|件）。同期対象は保持しています。|
-|d30e0a23f0ad5b16|Code.gs:3597|取得した生徒一覧に空欄または重複があります。既存名簿は保持しています。|
-|d593ff6b56d0bc4b|Code.gs:3620|生徒一覧の取得結果が不正です。|
-|6fb78bf9905c1cff|Code.gs:3647|旧評価データの項目列が重複しています。移行を完了するか、旧列の対応を確認してください。|
-|ca212ef8cab0fa3e|Code.gs:3669|旧評価データの列名が重複または空欄です。移行前に列を確認してください。|
-|8e07d26654671ce4|Code.gs:3679|旧評価データの移行に必要な列がありません。旧設定・列を確認してください。|
-|49edac62ff97be7c|Code.gs:3687|turret:準備未完了|
-|d4cada801eac0047|Code.gs:3720|scoreSourceHeader に対応する項目が見つかりません。|
-|57e58fa8cf1d6fff|Code.gs:3816|回答表示を修復|
-|f38b73d44dcf6d4f|Code.gs:3848|生徒一覧にデータがありません。|
-|d5ccc42181703ec6|Code.gs:3855|生徒一覧のヘッダに必要な列がありません。|
-|34820518d6b24503|Code.gs:3893|旧評価データの元回答情報が不正です。行|
-|29668769d5fd461d|Code.gs:3893|の元SS_ID・元シート名・元行番号を確認してください。|
-|9080e445a0ac51ee|Code.gs:4071|送信行が変更されました。|
-|64cdec1dd4fd17e8|Code.gs:4074|投稿の試行が変わりました。|
-|0540c9e564270c9b|Code.gs:4082|クラスの対応が変更されました。|
-|f3b3b14eaec0b4be|Code.gs:4084|元回答タブ・行を確認してください。|
-|855bc17254fa5a64|Code.gs:4088|元回答タブが変更されました。|
-|52715e68b32efb8a|Code.gs:4090|元回答の見出しを確認してください。|
-|8714a684b37f8fd0|Code.gs:4097|元回答または状態・メール列を確認してください。|
-|9b8fb0134310258d|Code.gs:4102|元回答が投稿時から変わりました。|
-|57aa7d312ae6eaf5|Code.gs:4110|Turret返却確認|
-|bc4908ffd7479a89|Code.gs:4170|送信シートに「送信状態」列が必要です。|
-|a7a1f69e1db872de|Code.gs:4246|確認対象を選び直してください。|
-|9572d682de97bab7|Code.gs:4300|再処理対象|
-|f5e9f8e82e2fb217|Code.gs:4300|件（利用制限で未投稿 1件、未着手|
-|d9f1620e9bfd38c8|Code.gs:4300|件）。|
-|e632284d3b4fd771|Code.gs:4300|未着手|
-|2d304ce95890f90a|Code.gs:4300|件。|
-|5ea557eaa28abf92|Code.gs:4315|送信シートが変更されました。情報を更新してください。|
-|8b6c94cc6452ce26|Code.gs:4316|照合する送信行はありません。|
-|2872763ccf38f59b|Code.gs:4317|送信シートにデータがありません。|
-|aeb79965159e202d|Code.gs:4327|送信シートのヘッダに必要な列がありません。|
-|d9870d458401e131|Code.gs:4342|確認対象が変更されました。情報を更新してください。|
-|1353bc8400e617cf|Code.gs:4425|投稿先との矛盾があるため、記録を変更できません。|
-|d67cfe7ec5b88f5c|Code.gs:4440|自動修復|
-|8a9afd0e79198ad9|Code.gs:4496|元回答とクラスの対応を確認してください。|
-|ecb90e8eb461660b|Code.gs:4505|記録修正|
-|93cf5fed5e88d759|Code.gs:4506|送信済みに修正しました。再送はしていません。|
-|b8d35f1512fb6bc8|Code.gs:4580|投稿IDが返されず、結果を確認できません。|
-|f138768271b7a32b|Code.gs:4618|Classroomの利用制限が続いています。時間をおいて再実行してください。|
-|df0b170e82c82968|Code.gs:4650|再送完了|
-|5aa685ec5df9d353|Code.gs:4660|時間の上限に達しました。|
-|24a799223a07ea5b|Code.gs:4660|情報更新して続きを確認してください。|
-|9f6af28924af269b|Code.gs:4662|対象の1件を再送しました。|
-|7a49238e090850ea|Code.gs:4663|再送に失敗しました。権限・宛先とエラーを確認してください。|
-|a1393dc2206b7a5c|Code.gs:4664|再送を保留しました。投稿と送信記録を確認してください。|
-|64891d0a3b46a5a5|Code.gs:4665|送信処理が終了しました。\n|
-|d39b5c34264489c5|Code.gs:4666|送信成功：|
-|23e2f580a79713c4|Code.gs:4666|件\n|
-|776161cea8943b23|Code.gs:4667|エラー　：|
-|501cfe2dedf5cff6|Code.gs:4667|件（エラーシート参照）\n|
-|91ae1d846f80fe06|Code.gs:4668|要確認　：|
-|e10767e7cc55b89b|Code.gs:4668|件（送信確認待ち・エラーシート参照）|
-|a6639969d9ab0f11|Code.gs:4765|採点済み判定列を確認してください。|
-|5156fd9729f30a76|Code.gs:5044|列記号が空です|
-|289cf242522baf4e|Code.gs:5048|不正な列記号。|
-|342b121d5e4d8bd9|Code.gs:5057|列番号が不正です。|
-|5bc7f8f0c276b3b8|Code.gs:5249|採点値入力列が重複しています|
-|b40bf1d288883386|Code.gs:5267|旧設定キーが検出されました。現在の採点設定JSONと項目を照合してください。|
-|d4318937a01cc63b|Code.gs:5316|config が空です|
-|4e52d556039d3f4f|Code.gs:5733|row payload が空です|
-|a3d0246e467a8524|Code.gs:5736|rowNumber が不正です。|
-|70fcf1ace7f170d2|Code.gs:5741|scores の配列長が SCORE_COLS と一致しません|
-|714ba41a463bf5c5|Code.gs:5832|インポートデータが不正です:  は配列で指定してください|
-|6c8e486f504b3762|Code.gs:5835|インポートデータが不正です:  は長さ  で指定してください|
-|deab79f27d2a2e59|Code.gs:5839,5848,5891|インポートデータが不正です。設定JSONの項目・形式を確認してください。|
-|3e7d350c081afdd3|Code.gs:5855|インポートデータが不正です: mergeRules はオブジェクトで指定してください|
-|dddacf4e1c46049b|Code.gs:5860|インポートデータが不正です: mergeRules のキーは列記号で指定してください|
-|d2e0485e45fa4726|Code.gs:5870|インポートデータが不正です: ruleOutputSlots は配列で指定してください|
-|3a92017a4a4da937|Code.gs:5873|インポートデータが不正です: ruleOutputSlots は最大3件です|
-|ef6b5036467bd75c|Code.gs:5878|インポートデータが不正です: ruleOutputSlots[|
-|2ded30f36ac5efc1|Code.gs:5878|] はオブジェクトで指定してください|
-|f61d476579e85d5a|Code.gs:5898|インポートデータが不正です: commentTemplate はオブジェクトで指定してください|
-|414c0becac261096|Code.gs:5913|インポートデータが不正です: config はオブジェクトで指定してください|
-|b2beb8d6c6a84ae5|Code.gs:5948|インポートデータが不正です: config.colChecks は長さ5の配列で指定してください|
-|3ea53c07375707b4|Code.gs:5958|インポートデータが不正です: config.nameCol は列記号（A, AA など）で指定してください|
-|172861645d93e8d8|Code.gs:5961|インポートデータが不正です: config.commentCol は列記号（A, AA など）で指定してください|
-|4778b9b9f159ab18|Code.gs:5992|インポートデータが不正です|
-|9e482dfc3b6040fc|Code.gs:5998|インポートデータが不正です: meta はオブジェクトで指定してください|
-|76f4b47d8169fc4b|Code.gs:6012|config が見つかりません|
-|8fd946151867e3b8|Code.gs:6016|採点設定はUTF-8で8,000バイト以内にしてください。|
+|7dd05bc90b4cfb57|Code.gs:2604|回答先が未設定です。管理画面の「フォームを準備」で回答先を接続してください。|
+|5ca41831840fc484|Code.gs:2607|対象シート名の接頭辞が未設定です。「フォームを準備」で回答先を接続してください。|
+|0c6832ea6aa3c2f7|Code.gs:2610|返信本文の列名が送信シートの固定列名と重複しています。|
+|96e1d9eb5919bdd3|Code.gs:2613|取り込み項目を1件以上設定してください。|
+|aaf64a1de919b6ca|Code.gs:2620|番目の項目に評価変換表を1件以上設定してください。|
+|1e7eaf12db2b127b|Code.gs:2624|必要な列名が未設定です。|
+|8a8c6e16766907ed|Code.gs:2636|項目キーは半角英数字とアンダースコアで入力してください。|
+|a0c040d91017f750|Code.gs:2639,2706|フォーム側ヘッダを入力してください。|
+|cf9f73f3794ef369|Code.gs:2642|項目キーが重複しています。|
+|cbc38972373aa9e9|Code.gs:2645,2705|未対応の項目タイプです。|
+|15578535417a9a8e|Code.gs:2651|送信シートの列名が重複しています。|
+|f6194ff82fb9bcf5|Code.gs:2665|設定の形式が不正です。|
+|ffaf02f04fd37f7a|Code.gs:2666|メール通知を利用しない確認は真偽値で指定してください。|
+|24ac95fdee164837|Code.gs:2668|文字列で入力してください。|
+|bc3230ae142b0ee9|Code.gs:2670|「管理」はシステム専用列です。列の用途には指定できません。|
+|7373e59228c044a0|Code.gs:2672|配列で入力してください。|
+|3a818b22f90188a3|Code.gs:2676|通知先メールアドレスが不正です。|
+|6f96527057495a0c|Code.gs:2679|対象シート名の接頭辞が不正です。|
+|41b9437515e9fe78|Code.gs:2683,2685|参照元URLの形式が不正です。|
+|7aae19839ff7e0f6|Code.gs:2688|参照元URLが空です。|
+|38def93ac4954d81|Code.gs:2696|項目の形式が不正です。|
+|c49a471289152c13|Code.gs:2698|項目は文字列で入力してください。|
+|1840aab4e7d9ca1f|Code.gs:2702|項目キーが不正です。|
+|6b2205a1276183e2|Code.gs:2703|項目キーが重複または予約済みです。|
+|8b7a14272d722835|Code.gs:2707|「管理」はシステム専用列です。本文の項目には指定できません。|
+|cf0cf588278badae|Code.gs:2725|スプレッドシートURLまたはIDが空です。|
+|03f6ad67cf269c6d|Code.gs:2735|スプレッドシートURLまたはIDの形式が不正です。|
+|f9db9300595548ed|Code.gs:2763|旧Configの設定を読み取れません。旧シートを保持して復旧してください。|
+|ade1bc13b139f0ad|Code.gs:2830|内部設定を読み取れません。設定JSONまたは内部バックアップから復旧してください。|
+|502905eabce2e98a|Code.gs:2834|保存済み設定を読み取れません。旧設定を保持して復旧してください。|
+|40d9d5db67653059|Code.gs:2840|設定の形式が不正です。旧設定を残してバックアップと照合してください。|
+|43bb48e619e23b5a|Code.gs:2877|評価変換表は配列で入力してください。|
+|a364aab8e515512f|Code.gs:2882|評価変換表の変換前・変換後は空でない文字列を入力してください。|
+|cf115f3eb727b017|Code.gs:2885|評価変換表の変換前が重複しています。|
+|db48af9c513ab195|Code.gs:2893|設定データが大きすぎます（|
+|b10de91319b1c61f|Code.gs:2893|バイト）。フォーム回答スプレッドシートの件数や取り込み項目の数を減らしてください。|
+|91165149aa1f7cfe|Code.gs:2900|内部設定の保存を確認できません。|
+|f7d1a50fe1721340|Code.gs:2902|内部設定の移行を確認できません。|
+|9d1b820b98b02702|Code.gs:2911|復元値が一致しません|
+|b419ebf32b0673ef|Code.gs:2916|設定保存に失敗し、復旧も完了していません。自動実行を停止し、内部設定と設定JSONを確認してください。|
+|34b3e9e5a67a05dc|Code.gs:3029|送信シートなど既存シートの構成が設定と一致しません。先にデータを退避し、列を確認してください。|
+|b84da6826b2c515b|Code.gs:3044|「生徒一覧」の構成が一致しません。既存データを退避してから見出しを確認してください。|
+|2bc27959e026f462|Code.gs:3266|元回答シートが見つかりません:|
+|7a6cee08806b39e7|Code.gs:3267|元回答シートの状態列が見つかりません:|
+|b81847692e3df57d|Code.gs:3272|元回答と送信シートのメールアドレスが一致しません。|
+|caedef7471761acb|Code.gs:3302|生徒一覧シートが見つかりません。|
+|f42447255d1fbc00|Code.gs:3337|管理画面の「フォームを準備」で回答先スプレッドシートを接続してください。|
+|45f6cffb88bb7f40|Code.gs:3365|FORM_SS に対象シートがありません。接頭辞を確認してください。|
+|63dc0d32853221ad|Code.gs:3394|対応表の割り当てが重複しています。対象タブを1行に整理してください。|
+|bfe7481f45573377|Code.gs:3430|対応表が重複しています。同じ回答シートの行を1行に整理してください。|
+|e0f0e86aa519b695|Code.gs:3441|クラス一覧の名前の空欄・コースIDの重複を確認してください。|
+|c1ddaba3bd2c2d96|Code.gs:3467|対応表の|
+|00edd7e0254f53df|Code.gs:3467|行目のクラスを特定できません。同名クラスはコースIDを確認してください。|
+|86fa5468ed86040c|Code.gs:3533|クラス一覧の構成が一致しません。見出しを確認してください。|
+|fd644a615fa1396e|Code.gs:3540|クラス一覧の取得結果が不正です。|
+|385e6e6a30e37e4a|Code.gs:3545|取得したクラス一覧に空欄または重複があります。既存一覧は保持しています。|
+|450cf07996b97f6e|Code.gs:3551|クラス一覧を更新しました（|
+|fc1d735cd8132f1d|Code.gs:3551|件）。同期対象は保持しています。|
+|d30e0a23f0ad5b16|Code.gs:3601|取得した生徒一覧に空欄または重複があります。既存名簿は保持しています。|
+|d593ff6b56d0bc4b|Code.gs:3624|生徒一覧の取得結果が不正です。|
+|6fb78bf9905c1cff|Code.gs:3651|旧評価データの項目列が重複しています。移行を完了するか、旧列の対応を確認してください。|
+|ca212ef8cab0fa3e|Code.gs:3673|旧評価データの列名が重複または空欄です。移行前に列を確認してください。|
+|8e07d26654671ce4|Code.gs:3683|旧評価データの移行に必要な列がありません。旧設定・列を確認してください。|
+|49edac62ff97be7c|Code.gs:3691|turret:準備未完了|
+|d4cada801eac0047|Code.gs:3724|scoreSourceHeader に対応する項目が見つかりません。|
+|57e58fa8cf1d6fff|Code.gs:3820|回答表示を修復|
+|f38b73d44dcf6d4f|Code.gs:3852|生徒一覧にデータがありません。|
+|d5ccc42181703ec6|Code.gs:3859|生徒一覧のヘッダに必要な列がありません。|
+|34820518d6b24503|Code.gs:3897|旧評価データの元回答情報が不正です。行|
+|29668769d5fd461d|Code.gs:3897|の元SS_ID・元シート名・元行番号を確認してください。|
+|9080e445a0ac51ee|Code.gs:4075|送信行が変更されました。|
+|64cdec1dd4fd17e8|Code.gs:4078|投稿の試行が変わりました。|
+|0540c9e564270c9b|Code.gs:4086|クラスの対応が変更されました。|
+|f3b3b14eaec0b4be|Code.gs:4088|元回答タブ・行を確認してください。|
+|855bc17254fa5a64|Code.gs:4092|元回答タブが変更されました。|
+|52715e68b32efb8a|Code.gs:4094|元回答の見出しを確認してください。|
+|8714a684b37f8fd0|Code.gs:4101|元回答または状態・メール列を確認してください。|
+|9b8fb0134310258d|Code.gs:4106|元回答が投稿時から変わりました。|
+|57aa7d312ae6eaf5|Code.gs:4114|Turret返却確認|
+|bc4908ffd7479a89|Code.gs:4174|送信シートに「送信状態」列が必要です。|
+|a7a1f69e1db872de|Code.gs:4250|確認対象を選び直してください。|
+|9572d682de97bab7|Code.gs:4304|再処理対象|
+|f5e9f8e82e2fb217|Code.gs:4304|件（利用制限で未投稿 1件、未着手|
+|d9f1620e9bfd38c8|Code.gs:4304|件）。|
+|e632284d3b4fd771|Code.gs:4304|未着手|
+|2d304ce95890f90a|Code.gs:4304|件。|
+|5ea557eaa28abf92|Code.gs:4319|送信シートが変更されました。情報を更新してください。|
+|8b6c94cc6452ce26|Code.gs:4320|照合する送信行はありません。|
+|2872763ccf38f59b|Code.gs:4321|送信シートにデータがありません。|
+|aeb79965159e202d|Code.gs:4331|送信シートのヘッダに必要な列がありません。|
+|d9870d458401e131|Code.gs:4346|確認対象が変更されました。情報を更新してください。|
+|1353bc8400e617cf|Code.gs:4429|投稿先との矛盾があるため、記録を変更できません。|
+|d67cfe7ec5b88f5c|Code.gs:4444|自動修復|
+|8a9afd0e79198ad9|Code.gs:4500|元回答とクラスの対応を確認してください。|
+|ecb90e8eb461660b|Code.gs:4509|記録修正|
+|93cf5fed5e88d759|Code.gs:4510|送信済みに修正しました。再送はしていません。|
+|b8d35f1512fb6bc8|Code.gs:4584|投稿IDが返されず、結果を確認できません。|
+|f138768271b7a32b|Code.gs:4622|Classroomの利用制限が続いています。時間をおいて再実行してください。|
+|df0b170e82c82968|Code.gs:4654|再送完了|
+|5aa685ec5df9d353|Code.gs:4664|時間の上限に達しました。|
+|24a799223a07ea5b|Code.gs:4664|情報更新して続きを確認してください。|
+|9f6af28924af269b|Code.gs:4666|対象の1件を再送しました。|
+|7a49238e090850ea|Code.gs:4667|再送に失敗しました。権限・宛先とエラーを確認してください。|
+|a1393dc2206b7a5c|Code.gs:4668|再送を保留しました。投稿と送信記録を確認してください。|
+|64891d0a3b46a5a5|Code.gs:4669|送信処理が終了しました。\n|
+|d39b5c34264489c5|Code.gs:4670|送信成功：|
+|23e2f580a79713c4|Code.gs:4670|件\n|
+|776161cea8943b23|Code.gs:4671|エラー　：|
+|501cfe2dedf5cff6|Code.gs:4671|件（エラーシート参照）\n|
+|91ae1d846f80fe06|Code.gs:4672|要確認　：|
+|e10767e7cc55b89b|Code.gs:4672|件（送信確認待ち・エラーシート参照）|
+|a6639969d9ab0f11|Code.gs:4769|採点済み判定列を確認してください。|
+|5156fd9729f30a76|Code.gs:5048|列記号が空です|
+|289cf242522baf4e|Code.gs:5052|不正な列記号。|
+|342b121d5e4d8bd9|Code.gs:5061|列番号が不正です。|
+|5bc7f8f0c276b3b8|Code.gs:5253|採点値入力列が重複しています|
+|b40bf1d288883386|Code.gs:5271|旧設定キーが検出されました。現在の採点設定JSONと項目を照合してください。|
+|d4318937a01cc63b|Code.gs:5320|config が空です|
+|4e52d556039d3f4f|Code.gs:5737|row payload が空です|
+|a3d0246e467a8524|Code.gs:5740|rowNumber が不正です。|
+|70fcf1ace7f170d2|Code.gs:5745|scores の配列長が SCORE_COLS と一致しません|
+|714ba41a463bf5c5|Code.gs:5836|インポートデータが不正です:  は配列で指定してください|
+|6c8e486f504b3762|Code.gs:5839|インポートデータが不正です:  は長さ  で指定してください|
+|deab79f27d2a2e59|Code.gs:5843,5852,5895|インポートデータが不正です。設定JSONの項目・形式を確認してください。|
+|3e7d350c081afdd3|Code.gs:5859|インポートデータが不正です: mergeRules はオブジェクトで指定してください|
+|dddacf4e1c46049b|Code.gs:5864|インポートデータが不正です: mergeRules のキーは列記号で指定してください|
+|d2e0485e45fa4726|Code.gs:5874|インポートデータが不正です: ruleOutputSlots は配列で指定してください|
+|3a92017a4a4da937|Code.gs:5877|インポートデータが不正です: ruleOutputSlots は最大3件です|
+|ef6b5036467bd75c|Code.gs:5882|インポートデータが不正です: ruleOutputSlots[|
+|2ded30f36ac5efc1|Code.gs:5882|] はオブジェクトで指定してください|
+|f61d476579e85d5a|Code.gs:5902|インポートデータが不正です: commentTemplate はオブジェクトで指定してください|
+|414c0becac261096|Code.gs:5917|インポートデータが不正です: config はオブジェクトで指定してください|
+|b2beb8d6c6a84ae5|Code.gs:5952|インポートデータが不正です: config.colChecks は長さ5の配列で指定してください|
+|3ea53c07375707b4|Code.gs:5962|インポートデータが不正です: config.nameCol は列記号（A, AA など）で指定してください|
+|172861645d93e8d8|Code.gs:5965|インポートデータが不正です: config.commentCol は列記号（A, AA など）で指定してください|
+|4778b9b9f159ab18|Code.gs:5996|インポートデータが不正です|
+|9e482dfc3b6040fc|Code.gs:6002|インポートデータが不正です: meta はオブジェクトで指定してください|
+|76f4b47d8169fc4b|Code.gs:6016|config が見つかりません|
+|8fd946151867e3b8|Code.gs:6020|採点設定はUTF-8で8,000バイト以内にしてください。|
 |7101a73c91e6c116|Administration.gs:3|クラス一覧|
 |1e0cdf67d9633af5|Administration.gs:3|生徒一覧|
 |eecc5ff2ea9085e7|Administration.gs:4|対応表|
@@ -3088,168 +3088,168 @@
 |b43cb9df2732cc08|Administration.gs:3327|複製先のIDが一致しません。Driveで確認してください。|
 |7271ccb5d39484a4|Administration.gs:3346|複製先の対象タブが変更されました。|
 |d0261dcb6fcdbb7d|Administration.gs:3357|次期コピーの初期化を停止しました。複製先の名簿・残ったタブ・新回答を確認してください。|
-|462daede90da7006|Administration.gs:3571|送信エラー|
-|ad42a63341ace44b|Administration.gs:3897|現在の設定を表示できないため、入力欄は空です。空欄を保存済み設定とみなさないでください。|
-|045f7110dbd7f1cb|Administration.gs:3946|確認用|
-|2b122699b383f61c|Administration.gs:3956|自動実行の情報を読み取れません。Apps Scriptのトリガー画面で状態を確認してください。|
-|4ee12536b04ab6ce|Administration.gs:3969|シートの準備|
-|7e0d8a8963eeaf49|Administration.gs:3969|必要なシートを作成済み|
-|b08b4f21053dbba5|Administration.gs:3969|最初に管理用シートを準備します|
-|b8c8173a0ba3c4a6|Administration.gs:3970|クラスの選択|
-|6a43c38612c0366f|Administration.gs:3970|クラスを選択中|
-|e5e979dbf8faa6c2|Administration.gs:3970|一覧を取得し、Classes の「Sync (1)」に 1 を入力します|
-|c0181288eaa79801|Administration.gs:3971|生徒の取得|
-|aa2b6354c5107d98|Administration.gs:3971|名の名簿を取得済み|
-|f2ac23f8ddfb61d4|Administration.gs:3971|対象クラスの生徒一覧を取得・確認してください|
-|fac56ce4d598cdd3|Administration.gs:3972|回答先|
-|0b6aed2beeeb2690|Administration.gs:3972|回答先を登録済みです。|
-|dbe409764a54dcb9|Administration.gs:3972|「フォームを準備」で回答先を自動接続します|
-|57f8b1220a713bf9|Administration.gs:3973|クラスとの対応|
-|824fb75f96638838|Administration.gs:3973|生徒一覧を取得すると、対応表（Response mapping）が必要か確認できます|
-|2e55b31425d6db12|Administration.gs:3973|任意。同じ生徒が複数クラスにいなければ省略できます|
-|28203fddd083dc4c|Administration.gs:3973|件を割り当て済み|
-|e532b37c919f3e47|Administration.gs:3973|対応表（Response mapping）で各フォームの送信先クラスを選んでください|
-|b56cb4626d7d5a90|Administration.gs:3974|列と取り込み項目|
-|0919f7ed6cfa8307|Administration.gs:3974|項目を登録済み|
-|1d2b7869e6dff6e8|Administration.gs:3974|フォームの列と、その用途を指定します|
-|26c6a42a2b6fbac2|Administration.gs:3975|返信本文|
-|2630ed31c521819c|Administration.gs:3975|本文を登録済み。プレビューで内容を確認できます|
-|6970fa0034e15db0|Administration.gs:3975|送る文面を作成します|
-|c2f1808f3973b657|Administration.gs:3976|自動実行|
-|6dbc11eca1e38f87|Administration.gs:3976|管理トリガーを設定済み。自動実行画面で稼働状態を確認してください|
-|5390c2ba3780a693|Administration.gs:3976|希望の時間帯を選び、確認して開始します|
-|0f6e8d7c66c3b4b3|Administration.gs:3981|列の設定が途中です。列の設定を再開してください。|
-|949db127a43a3eab|Administration.gs:3986|フォームを準備|
-|2de1bcd2d8b7616b|Administration.gs:3986|資料を投稿|
-|b6ded5666ffe3130|Administration.gs:3986|フォームの履歴を確認できません。該当手順で再取得してください。|
-|0a1fca098e2b247b|Administration.gs:3991|保存済み設定の読み込みに失敗しました。内部バックアップから表示した設定と設定JSONを確認してから保存してください。|
-|a0e38a1de51431f9|Administration.gs:4012|設定の復旧が必要|
-|e45b272571b0a0b5|Administration.gs:4012|保存または読み取りに問題があります。|
-|9bb42a9ab3ab38be|Administration.gs:4013|投稿結果を確認する|
-|4a4ab7653ddb41d5|Administration.gs:4013|自動再送を止めている行です。|
-|de38a425c5e730f5|Administration.gs:4013|「管理」の送信記録から投稿を確認します。投稿済みなら記録だけ修正し、未投稿と確認できた場合だけ再送してください。|
-|4468db6a2567c678|Administration.gs:4014|送信できなかった行|
-|b11372b00b5b4bdb|Administration.gs:4014|宛先や権限などの確認が必要です。|
-|36980f1fa009d43b|Administration.gs:4014|エラーシートの原因を解消し、宛先・本文と未投稿を確認してから対象の送信状態を「未」に戻します。|
-|39246d968c2569de|Administration.gs:4016|旧評価データの移行で準備できなかった行|
-|881b4b43e730c7b9|Administration.gs:4017|生徒・対応表（Response mapping）・本文を確認してください。|
-|1a0ea094426dc075|Administration.gs:4017|設定診断で原因を確認し、修正してください。既存の送信行がある場合は先に照合し、旧評価データ（Grade data）の該当行の処理状態（Processing status）を空欄にして本文を再生成します。|
-|ee671edcdf2a8aa6|Administration.gs:4020|元フォームへの書き戻しの記録|
-|f295891f808df539|Administration.gs:4021|過去の失敗ログです。すでに復旧済みの場合も残ります。|
-|fc4d3d41d741db8d|Administration.gs:4021|元フォームのシート名・状態列・アクセス権を確認し、「送信データを準備」を実行すると、照合できた送信行の状態を回答タブに反映します。|
-|b154820153b50895|Administration.gs:4022|エラー履歴|
-|4a2c0e574d3ac04f|Administration.gs:4022|過去のログ件数です。現在の未解決件数とは異なります。|
-|629de0cd7cc43e0d|Administration.gs:4022|日時と対象行を照合してください。ログのクリアだけでは原因や送信状態は修復されません。|
-|dd976d430f238ee3|Administration.gs:4027|履歴の形式|
-|45f02c7a754e0e09|Administration.gs:4036|定期メールは要確認|
-|8b0a823052831330|Administration.gs:4036|自動実行で宛先・時間帯と直近の結果を確認してください。|
-|4fe2338f29e9f7c9|Administration.gs:4038|直近の自動実行を確認|
-|14398ccf7ea736ea|Administration.gs:4039|処理ごとの直近の実行に失敗・要確認の記録があります。|
-|a506c883beaee62a|Administration.gs:4039|自動実行画面の実行結果とApps Scriptの実行履歴を確認し、対象行とエラーを照合してください。|
-|6687bbd0288c71a3|Administration.gs:4041|実行履歴を読み取れません|
-|8676061bee69c3ba|Administration.gs:4041|履歴の保存内容を確認できません。|
-|1817a61c533e940f|Administration.gs:4041|Apps Scriptの実行履歴から直近の処理結果を確認してください。|
-|c06fae919f9ecac2|Administration.gs:4050|設定が変更されました。再読込してから診断してください。|
-|7f7773f1b01aa78f|Administration.gs:4276|自動実行を開始する準備ができていません。|
-|d2c7437cf9eff745|Administration.gs:4277|設定の復旧と確認が必要です。|
-|a2f343c679c5dbea|Administration.gs:4277|を確認してください。|
-|3fab6fa8ef0f751e|Administration.gs:4284|対象のシート操作が不正です。|
-|fc0cb58ab5221e26|Administration.gs:4286|シートがありません。先に該当手順で作成してください。|
-|31e36a2b1619062b|Administration.gs:4298|未対応の操作です。|
-|ac62a7b56258574d|Administration.gs:4304|操作内容の確認が必要です。|
-|797e182b6abaa2d3|Administration.gs:4414|保存済みのひな形フォームURLがありません。「フォームを準備」でひな形からフォームを作成してください。|
-|b34555898f1e818b|Administration.gs:4431|設定ファイルの種類を選んでください。|
-|3da42e222d6bc697|Administration.gs:4436|設定JSONは1MiB以内にしてください。|
-|6f62fe1f0cee3c7d|Administration.gs:4438,4518|JSONを読み取れません。書き出したファイルを選んでください。|
-|af554169f6ed5cd3|Administration.gs:4439,4519,4672,4673|設定JSON|
-|f8193279768d23dc|Administration.gs:4440|設定JSONの種類を判定できません。turretから書き出したファイルを選んでください。|
-|5e23d971e2e39b26|Administration.gs:4475|設定ファイルが大きすぎます。個別の出力、または内容の整理を行ってください。|
-|23a570ad812bd750|Administration.gs:4483,4486|採点設定|
-|ae8ed274ca2abc31|Administration.gs:4505,4506|採点テンプレパック|
-|40d570aa16ab41ee|Administration.gs:4516|管理設定JSONは128KiB以内にしてください。|
-|5db021c584f71b82|Administration.gs:4516|設定JSONは1MiB以内にしてください。|
-|9dfc81290a352972|Administration.gs:4522|一括設定JSON|
-|cae80611fe1dad10|Administration.gs:4523|未対応の一括設定JSONの形式またはバージョンです。|
-|caec117fcd05c380|Administration.gs:4528|採点設定で選択したテンプレートがパッケージにありません。|
-|e8cb23c8f6ec4f37|Administration.gs:4598|確認後にファイルまたは設定が変更されました。再読み込みしてから適用してください。|
-|d027c796ef5dbe53|Administration.gs:4604,4733|別の管理者が自動実行を管理しています。同じ管理者アカウントで設定を適用してください。|
-|5528bcf6635815e5|Administration.gs:4605,4735|設定JSONを適用する前に、自動実行を停止してください。|
-|9b56a9fe20820033|Administration.gs:4608|管理設定はUTF-8で8,000バイト以内にしてください。|
-|cb885c83ad3f9d7d|Administration.gs:4614|採点テンプレートに不正な条件があります。|
-|3501f60351e4f1ac|Administration.gs:4631,4748|ひな形フォームURLの保存を確認できません。|
-|7756281f0acdecba|Administration.gs:4637|採点設定の保存を確認できません。|
-|73509132ac62e55c|Administration.gs:4645|復元値が一致しません|
-|791f27aa68c451c3|Administration.gs:4650|設定JSONの適用に失敗し、復旧も完了していません。自動実行を停止し、設定JSONと内部設定を確認してください。|
-|abc8e391dbe65710|Administration.gs:4659|オブジェクトで指定してください。|
-|401075cb637834ed|Administration.gs:4664|設定に未対応の項目があります。|
-|34848f939b974f62|Administration.gs:4669|設定JSONは128KB以内のテキストで指定してください。|
-|0d3a30de682a6e6d|Administration.gs:4671|JSONを読み取れません。設定書き出しで作成したファイルを選んでください。|
-|fbc9544c72475ae4|Administration.gs:4675|未対応の設定ファイル、またはバージョンです。|
-|246c206e26524fd0|Administration.gs:4676|接続先を含む設定か指定されていません。|
-|55abd7f015caf2b2|Administration.gs:4677|新しい設定JSONでは接続先を個別に選んでください。|
-|1a12b72db0eb4cd1|Administration.gs:4679,4683|設定|
-|a50fffaa978d5fa7|Administration.gs:4685|設定の項目がありません:|
-|7235c8b3d30a8abf|Administration.gs:4687|取り込み項目fieldsは配列で指定してください。|
-|e7d68a3a247aa61e|Administration.gs:4689,4690|取り込み項目|
-|548ecc95d648d7cd|Administration.gs:4693|フォームURLと通知先は配列で指定してください。|
-|344d1de0649944b9|Administration.gs:4696|通知先メールは配列で指定してください。|
-|8b07a5f536d65076|Administration.gs:4698,4699|自動実行時間|
-|b170924697dad73d|Administration.gs:4717|フォーム回答スプレッドシートのURL|
-|7b8840a2a57105cd|Administration.gs:4718|ひな形フォームのURL|
-|d203795bd138adb5|Administration.gs:4719|通知先メール|
-|2fec3e3babe04d37|Administration.gs:4720|取り込み項目|
-|0385e0a155d0602b|Administration.gs:4720|件／本文|
-|be18541364516312|Administration.gs:4720|文字／|
-|5be164edd1178728|Administration.gs:4721|も置き換えます|
-|74a71d17ed3fd30e|Administration.gs:4721|フォームのURL・通知先メールは保持します|
-|478150f2e060ff34|Administration.gs:4723|適用しても自動実行は開始しません。実行中の自動処理がある場合は、先に停止してください。|
-|08e5a7e7147e6fc2|Administration.gs:4730|設定が変更されました。再読込してから適用してください。|
-|3dd9fc1e0a88ef22|Administration.gs:4754|ひな形フォームURLの復元にも失敗しました。設定を確認してください。|
-|b80c21d1e46e0f24|Administration.gs:4757|希望時刻の復元にも失敗しました。再読込して自動実行設定を確認してください。|
-|4a2a60337790ea19|Administration.gs:4761|設定JSONを適用しました。自動実行は開始していません。各手順の設定を確認してください。|
-|cbdebd84de490a29|Administration.gs:4785|受付終了タイマーの登録情報を読めません。|
-|dbe7dfcdd5c24357|Administration.gs:4786|受付終了タイマーの登録情報が不正です。|
-|4cbdc328ecccdeba|Administration.gs:4792|別の運用の受付終了タイマーです。|
-|8f6f606295cca51b|Administration.gs:4802|受付終了タイマーの作成結果が未確認です。Apps Scriptの未登録トリガーを確認してから修復してください。|
-|78b4b3ee11056417|Administration.gs:4808|受付終了タイマーの保存結果が未確認です。状態を更新してください。|
-|4fcb296d751b775c|Administration.gs:4853|フォームが受付中のままです。|
-|005a50667afbf401|Administration.gs:4899|別の運用の回答トリガーが登録されています。|
-|9a9cf76e5f418c6d|Administration.gs:4902|回答トリガーの作成結果を確認してください。Apps Scriptで残った未登録トリガーを確認・削除してから再実行してください。|
-|f7a8952ec6bc9906|Administration.gs:4941|自動実行の時刻設定が不正です。|
-|867f4d6cc58b20db|Administration.gs:4944|時刻は0〜23の整数で入力してください。|
-|bf5ea115cf5952e7|Administration.gs:4947|リマインダーの有効・無効を選択してください。|
-|139e8cd6b7e66485|Administration.gs:4949|時間帯は送信データ準備、送信、リマインダーの順に重ならないよう設定してください。|
-|1a76efc316eb1cce|Administration.gs:4951|通知詳細の設定が不正です。|
-|de98bceab960cf6a|Administration.gs:5000|自動実行の保存結果を確認できません。画面を再読込して状態を確認してください。|
-|e0ccbb1d7737c316|Administration.gs:5004|自動実行の設定を保存できませんでした。「状態を更新」で設定内容と稼働状況を確認してください。|
-|48935e6b42fce3e0|Administration.gs:5009|自動実行の設定が別の操作で変更されました。画面を再読込してください。|
-|cb7a5687d47e9b33|Administration.gs:5014|別の管理者が自動実行を管理しています。同じ管理者アカウントで操作してください。|
-|b2d1bd77e3c00023|Administration.gs:5038|通知先メールアドレスを確認してください。|
-|b7fc780743474352|Administration.gs:5136|画面を開いた後に送信設定が変更されました。再読込して内容を確認してください。|
-|4c2737f7b2bb28fe|Administration.gs:5145|通知の運用先を確認してください。|
-|30534be6aad2229e|Administration.gs:5148|旧トリガーの置換確認が必要です。対象を確認してから切り替えてください。|
-|0bf5d0d3d94be9f4|Administration.gs:5157|自動実行トリガーの作成に失敗しました。新しいトリガーは有効化していません。画面を再読込してください。|
-|9724e7713e831c8c|Administration.gs:5162|旧トリガーを一部削除できませんでした。新しい自動実行は有効化していません。削除済みの旧時間帯は復元できないため、残った旧トリガーを確認して切り替えを再実行してください。|
-|de36f97f39cdc0f2|Administration.gs:5220|処理が完了しました。処理対象の状態とエラーシートも確認してください。|
-|706bdc283f589702|Administration.gs:5220|処理に失敗しました。Apps Scriptの実行履歴とエラーシートを確認してください。|
-|3afc91603f964f1c|Administration.gs:5228|送信成功：|
-|e282d2ca65929154|Administration.gs:5228|件、エラー：|
-|f185d2427b14ca32|Administration.gs:5228|件、要確認：|
-|3d61117166f263c4|Administration.gs:5228|件。送信シートとエラーシートで確認してください。|
-|0ecb4a52135ff56e|Administration.gs:5233|定期メールを送信しました。|
-|a3dd893d36d97e45|Administration.gs:5233|通知対象なし（0件）。|
-|bf1675306a78a1e9|Administration.gs:5233|送信結果不明のため同日中の再送を止めています。|
-|d52ea9b751d2a041|Administration.gs:5236|ロック競合のため未実行です。|
-|6c63c13f1d6d2fca|Administration.gs:5238|完了|
-|a7d7baba28feb181|Administration.gs:5238|件、保留|
-|409c7d456bb86ddb|Administration.gs:5238|件、|
-|16b6009d04ef2ffa|Administration.gs:5239|当日の準備が未実行です。|
-|785946a7432d945a|Administration.gs:5270|日付が変わったため当日の再開を停止しました。未着手|
-|d50fbc7823a123de|Administration.gs:5270|件。|
-|09154ce479dae542|Administration.gs:5285|日付変更|
-|1f99c33186f0fa44|Administration.gs:5293|再試行の予約に失敗しました。|
-|52c0f2437f652aca|Administration.gs:5335|ロック競合のため未実行です。|
-|e47d5b48038cc3cd|Administration.gs:5341|再試行の上限です。|
+|462daede90da7006|Administration.gs:3577|送信エラー|
+|ad42a63341ace44b|Administration.gs:3904|現在の設定を表示できないため、入力欄は空です。空欄を保存済み設定とみなさないでください。|
+|045f7110dbd7f1cb|Administration.gs:3953|確認用|
+|2b122699b383f61c|Administration.gs:3963|自動実行の情報を読み取れません。Apps Scriptのトリガー画面で状態を確認してください。|
+|4ee12536b04ab6ce|Administration.gs:3976|シートの準備|
+|7e0d8a8963eeaf49|Administration.gs:3976|必要なシートを作成済み|
+|b08b4f21053dbba5|Administration.gs:3976|最初に管理用シートを準備します|
+|b8c8173a0ba3c4a6|Administration.gs:3977|クラスの選択|
+|6a43c38612c0366f|Administration.gs:3977|クラスを選択中|
+|e5e979dbf8faa6c2|Administration.gs:3977|一覧を取得し、Classes の「Sync (1)」に 1 を入力します|
+|c0181288eaa79801|Administration.gs:3978|生徒の取得|
+|aa2b6354c5107d98|Administration.gs:3978|名の名簿を取得済み|
+|f2ac23f8ddfb61d4|Administration.gs:3978|対象クラスの生徒一覧を取得・確認してください|
+|fac56ce4d598cdd3|Administration.gs:3979|回答先|
+|0b6aed2beeeb2690|Administration.gs:3979|回答先を登録済みです。|
+|dbe409764a54dcb9|Administration.gs:3979|「フォームを準備」で回答先を自動接続します|
+|57f8b1220a713bf9|Administration.gs:3980|クラスとの対応|
+|824fb75f96638838|Administration.gs:3980|生徒一覧を取得すると、対応表（Response mapping）が必要か確認できます|
+|2e55b31425d6db12|Administration.gs:3980|任意。同じ生徒が複数クラスにいなければ省略できます|
+|28203fddd083dc4c|Administration.gs:3980|件を割り当て済み|
+|e532b37c919f3e47|Administration.gs:3980|対応表（Response mapping）で各フォームの送信先クラスを選んでください|
+|b56cb4626d7d5a90|Administration.gs:3981|列と取り込み項目|
+|0919f7ed6cfa8307|Administration.gs:3981|項目を登録済み|
+|1d2b7869e6dff6e8|Administration.gs:3981|フォームの列と、その用途を指定します|
+|26c6a42a2b6fbac2|Administration.gs:3982|返信本文|
+|2630ed31c521819c|Administration.gs:3982|本文を登録済み。プレビューで内容を確認できます|
+|6970fa0034e15db0|Administration.gs:3982|送る文面を作成します|
+|c2f1808f3973b657|Administration.gs:3983|自動実行|
+|6dbc11eca1e38f87|Administration.gs:3983|管理トリガーを設定済み。自動実行画面で稼働状態を確認してください|
+|5390c2ba3780a693|Administration.gs:3983|希望の時間帯を選び、確認して開始します|
+|0f6e8d7c66c3b4b3|Administration.gs:3988|列の設定が途中です。列の設定を再開してください。|
+|949db127a43a3eab|Administration.gs:3993|フォームを準備|
+|2de1bcd2d8b7616b|Administration.gs:3993|資料を投稿|
+|b6ded5666ffe3130|Administration.gs:3993|フォームの履歴を確認できません。該当手順で再取得してください。|
+|0a1fca098e2b247b|Administration.gs:3998|保存済み設定の読み込みに失敗しました。内部バックアップから表示した設定と設定JSONを確認してから保存してください。|
+|a0e38a1de51431f9|Administration.gs:4019|設定の復旧が必要|
+|e45b272571b0a0b5|Administration.gs:4019|保存または読み取りに問題があります。|
+|9bb42a9ab3ab38be|Administration.gs:4020|投稿結果を確認する|
+|4a4ab7653ddb41d5|Administration.gs:4020|自動再送を止めている行です。|
+|de38a425c5e730f5|Administration.gs:4020|「管理」の送信記録から投稿を確認します。投稿済みなら記録だけ修正し、未投稿と確認できた場合だけ再送してください。|
+|4468db6a2567c678|Administration.gs:4021|送信できなかった行|
+|b11372b00b5b4bdb|Administration.gs:4021|宛先や権限などの確認が必要です。|
+|36980f1fa009d43b|Administration.gs:4021|エラーシートの原因を解消し、宛先・本文と未投稿を確認してから対象の送信状態を「未」に戻します。|
+|39246d968c2569de|Administration.gs:4023|旧評価データの移行で準備できなかった行|
+|881b4b43e730c7b9|Administration.gs:4024|生徒・対応表（Response mapping）・本文を確認してください。|
+|1a0ea094426dc075|Administration.gs:4024|設定診断で原因を確認し、修正してください。既存の送信行がある場合は先に照合し、旧評価データ（Grade data）の該当行の処理状態（Processing status）を空欄にして本文を再生成します。|
+|ee671edcdf2a8aa6|Administration.gs:4027|元フォームへの書き戻しの記録|
+|f295891f808df539|Administration.gs:4028|過去の失敗ログです。すでに復旧済みの場合も残ります。|
+|fc4d3d41d741db8d|Administration.gs:4028|元フォームのシート名・状態列・アクセス権を確認し、「送信データを準備」を実行すると、照合できた送信行の状態を回答タブに反映します。|
+|b154820153b50895|Administration.gs:4029|エラー履歴|
+|4a2c0e574d3ac04f|Administration.gs:4029|過去のログ件数です。現在の未解決件数とは異なります。|
+|629de0cd7cc43e0d|Administration.gs:4029|日時と対象行を照合してください。ログのクリアだけでは原因や送信状態は修復されません。|
+|dd976d430f238ee3|Administration.gs:4034|履歴の形式|
+|45f02c7a754e0e09|Administration.gs:4043|定期メールは要確認|
+|8b0a823052831330|Administration.gs:4043|自動実行で宛先・時間帯と直近の結果を確認してください。|
+|4fe2338f29e9f7c9|Administration.gs:4045|直近の自動実行を確認|
+|14398ccf7ea736ea|Administration.gs:4046|処理ごとの直近の実行に失敗・要確認の記録があります。|
+|a506c883beaee62a|Administration.gs:4046|自動実行画面の実行結果とApps Scriptの実行履歴を確認し、対象行とエラーを照合してください。|
+|6687bbd0288c71a3|Administration.gs:4048|実行履歴を読み取れません|
+|8676061bee69c3ba|Administration.gs:4048|履歴の保存内容を確認できません。|
+|1817a61c533e940f|Administration.gs:4048|Apps Scriptの実行履歴から直近の処理結果を確認してください。|
+|c06fae919f9ecac2|Administration.gs:4057|設定が変更されました。再読込してから診断してください。|
+|7f7773f1b01aa78f|Administration.gs:4283|自動実行を開始する準備ができていません。|
+|d2c7437cf9eff745|Administration.gs:4284|設定の復旧と確認が必要です。|
+|a2f343c679c5dbea|Administration.gs:4284|を確認してください。|
+|3fab6fa8ef0f751e|Administration.gs:4291|対象のシート操作が不正です。|
+|fc0cb58ab5221e26|Administration.gs:4293|シートがありません。先に該当手順で作成してください。|
+|31e36a2b1619062b|Administration.gs:4305|未対応の操作です。|
+|ac62a7b56258574d|Administration.gs:4311|操作内容の確認が必要です。|
+|797e182b6abaa2d3|Administration.gs:4421|保存済みのひな形フォームURLがありません。「フォームを準備」でひな形からフォームを作成してください。|
+|b34555898f1e818b|Administration.gs:4438|設定ファイルの種類を選んでください。|
+|3da42e222d6bc697|Administration.gs:4443|設定JSONは1MiB以内にしてください。|
+|6f62fe1f0cee3c7d|Administration.gs:4445,4525|JSONを読み取れません。書き出したファイルを選んでください。|
+|af554169f6ed5cd3|Administration.gs:4446,4526,4679,4680|設定JSON|
+|f8193279768d23dc|Administration.gs:4447|設定JSONの種類を判定できません。turretから書き出したファイルを選んでください。|
+|5e23d971e2e39b26|Administration.gs:4482|設定ファイルが大きすぎます。個別の出力、または内容の整理を行ってください。|
+|23a570ad812bd750|Administration.gs:4490,4493|採点設定|
+|ae8ed274ca2abc31|Administration.gs:4512,4513|採点テンプレパック|
+|40d570aa16ab41ee|Administration.gs:4523|管理設定JSONは128KiB以内にしてください。|
+|5db021c584f71b82|Administration.gs:4523|設定JSONは1MiB以内にしてください。|
+|9dfc81290a352972|Administration.gs:4529|一括設定JSON|
+|cae80611fe1dad10|Administration.gs:4530|未対応の一括設定JSONの形式またはバージョンです。|
+|caec117fcd05c380|Administration.gs:4535|採点設定で選択したテンプレートがパッケージにありません。|
+|e8cb23c8f6ec4f37|Administration.gs:4605|確認後にファイルまたは設定が変更されました。再読み込みしてから適用してください。|
+|d027c796ef5dbe53|Administration.gs:4611,4739|別の管理者が自動実行を管理しています。同じ管理者アカウントで設定を適用してください。|
+|5528bcf6635815e5|Administration.gs:4612,4741|設定JSONを適用する前に、自動実行を停止してください。|
+|9b56a9fe20820033|Administration.gs:4615|管理設定はUTF-8で8,000バイト以内にしてください。|
+|cb885c83ad3f9d7d|Administration.gs:4621|採点テンプレートに不正な条件があります。|
+|3501f60351e4f1ac|Administration.gs:4638,4754|ひな形フォームURLの保存を確認できません。|
+|7756281f0acdecba|Administration.gs:4644|採点設定の保存を確認できません。|
+|73509132ac62e55c|Administration.gs:4652|復元値が一致しません|
+|791f27aa68c451c3|Administration.gs:4657|設定JSONの適用に失敗し、復旧も完了していません。自動実行を停止し、設定JSONと内部設定を確認してください。|
+|abc8e391dbe65710|Administration.gs:4666|オブジェクトで指定してください。|
+|401075cb637834ed|Administration.gs:4671|設定に未対応の項目があります。|
+|34848f939b974f62|Administration.gs:4676|設定JSONは128KB以内のテキストで指定してください。|
+|0d3a30de682a6e6d|Administration.gs:4678|JSONを読み取れません。設定書き出しで作成したファイルを選んでください。|
+|fbc9544c72475ae4|Administration.gs:4682|未対応の設定ファイル、またはバージョンです。|
+|246c206e26524fd0|Administration.gs:4683|接続先を含む設定か指定されていません。|
+|55abd7f015caf2b2|Administration.gs:4684|新しい設定JSONでは接続先を個別に選んでください。|
+|1a12b72db0eb4cd1|Administration.gs:4686,4690|設定|
+|a50fffaa978d5fa7|Administration.gs:4692|設定の項目がありません:|
+|7235c8b3d30a8abf|Administration.gs:4694|取り込み項目fieldsは配列で指定してください。|
+|e7d68a3a247aa61e|Administration.gs:4696,4697|取り込み項目|
+|548ecc95d648d7cd|Administration.gs:4700|フォームURLと通知先は配列で指定してください。|
+|344d1de0649944b9|Administration.gs:4703|通知先メールは配列で指定してください。|
+|8b07a5f536d65076|Administration.gs:4705,4706|自動実行時間|
+|b170924697dad73d|Administration.gs:4723|フォーム回答スプレッドシートのURL|
+|7b8840a2a57105cd|Administration.gs:4724|ひな形フォームのURL|
+|d203795bd138adb5|Administration.gs:4725|通知先メール|
+|2fec3e3babe04d37|Administration.gs:4726|取り込み項目|
+|0385e0a155d0602b|Administration.gs:4726|件／本文|
+|be18541364516312|Administration.gs:4726|文字／|
+|5be164edd1178728|Administration.gs:4727|も置き換えます|
+|74a71d17ed3fd30e|Administration.gs:4727|フォームのURL・通知先メールは保持します|
+|478150f2e060ff34|Administration.gs:4729|適用しても自動実行は開始しません。実行中の自動処理がある場合は、先に停止してください。|
+|08e5a7e7147e6fc2|Administration.gs:4736|設定が変更されました。再読込してから適用してください。|
+|3dd9fc1e0a88ef22|Administration.gs:4760|ひな形フォームURLの復元にも失敗しました。設定を確認してください。|
+|b80c21d1e46e0f24|Administration.gs:4763|希望時刻の復元にも失敗しました。再読込して自動実行設定を確認してください。|
+|4a2a60337790ea19|Administration.gs:4767|設定JSONを適用しました。自動実行は開始していません。各手順の設定を確認してください。|
+|cbdebd84de490a29|Administration.gs:4791|受付終了タイマーの登録情報を読めません。|
+|dbe7dfcdd5c24357|Administration.gs:4792|受付終了タイマーの登録情報が不正です。|
+|4cbdc328ecccdeba|Administration.gs:4798|別の運用の受付終了タイマーです。|
+|8f6f606295cca51b|Administration.gs:4808|受付終了タイマーの作成結果が未確認です。Apps Scriptの未登録トリガーを確認してから修復してください。|
+|78b4b3ee11056417|Administration.gs:4814|受付終了タイマーの保存結果が未確認です。状態を更新してください。|
+|4fcb296d751b775c|Administration.gs:4859|フォームが受付中のままです。|
+|005a50667afbf401|Administration.gs:4905|別の運用の回答トリガーが登録されています。|
+|9a9cf76e5f418c6d|Administration.gs:4908|回答トリガーの作成結果を確認してください。Apps Scriptで残った未登録トリガーを確認・削除してから再実行してください。|
+|f7a8952ec6bc9906|Administration.gs:4947|自動実行の時刻設定が不正です。|
+|867f4d6cc58b20db|Administration.gs:4950|時刻は0〜23の整数で入力してください。|
+|bf5ea115cf5952e7|Administration.gs:4953|リマインダーの有効・無効を選択してください。|
+|139e8cd6b7e66485|Administration.gs:4955|時間帯は送信データ準備、送信、リマインダーの順に重ならないよう設定してください。|
+|1a76efc316eb1cce|Administration.gs:4957|通知詳細の設定が不正です。|
+|de98bceab960cf6a|Administration.gs:5006|自動実行の保存結果を確認できません。画面を再読込して状態を確認してください。|
+|e0ccbb1d7737c316|Administration.gs:5010|自動実行の設定を保存できませんでした。「状態を更新」で設定内容と稼働状況を確認してください。|
+|48935e6b42fce3e0|Administration.gs:5015|自動実行の設定が別の操作で変更されました。画面を再読込してください。|
+|cb7a5687d47e9b33|Administration.gs:5020|別の管理者が自動実行を管理しています。同じ管理者アカウントで操作してください。|
+|b2d1bd77e3c00023|Administration.gs:5044|通知先メールアドレスを確認してください。|
+|b7fc780743474352|Administration.gs:5142|画面を開いた後に送信設定が変更されました。再読込して内容を確認してください。|
+|4c2737f7b2bb28fe|Administration.gs:5151|通知の運用先を確認してください。|
+|30534be6aad2229e|Administration.gs:5154|旧トリガーの置換確認が必要です。対象を確認してから切り替えてください。|
+|0bf5d0d3d94be9f4|Administration.gs:5163|自動実行トリガーの作成に失敗しました。新しいトリガーは有効化していません。画面を再読込してください。|
+|9724e7713e831c8c|Administration.gs:5168|旧トリガーを一部削除できませんでした。新しい自動実行は有効化していません。削除済みの旧時間帯は復元できないため、残った旧トリガーを確認して切り替えを再実行してください。|
+|de36f97f39cdc0f2|Administration.gs:5226|処理が完了しました。処理対象の状態とエラーシートも確認してください。|
+|706bdc283f589702|Administration.gs:5226|処理に失敗しました。Apps Scriptの実行履歴とエラーシートを確認してください。|
+|3afc91603f964f1c|Administration.gs:5234|送信成功：|
+|e282d2ca65929154|Administration.gs:5234|件、エラー：|
+|f185d2427b14ca32|Administration.gs:5234|件、要確認：|
+|3d61117166f263c4|Administration.gs:5234|件。送信シートとエラーシートで確認してください。|
+|0ecb4a52135ff56e|Administration.gs:5239|定期メールを送信しました。|
+|a3dd893d36d97e45|Administration.gs:5239|通知対象なし（0件）。|
+|bf1675306a78a1e9|Administration.gs:5239|送信結果不明のため同日中の再送を止めています。|
+|d52ea9b751d2a041|Administration.gs:5242|ロック競合のため未実行です。|
+|6c63c13f1d6d2fca|Administration.gs:5244|完了|
+|a7d7baba28feb181|Administration.gs:5244|件、保留|
+|409c7d456bb86ddb|Administration.gs:5244|件、|
+|16b6009d04ef2ffa|Administration.gs:5245|当日の準備が未実行です。|
+|785946a7432d945a|Administration.gs:5276|日付が変わったため当日の再開を停止しました。未着手|
+|d50fbc7823a123de|Administration.gs:5276|件。|
+|09154ce479dae542|Administration.gs:5291|日付変更|
+|1f99c33186f0fa44|Administration.gs:5299|再試行の予約に失敗しました。|
+|52c0f2437f652aca|Administration.gs:5341|ロック競合のため未実行です。|
+|e47d5b48038cc3cd|Administration.gs:5347|再試行の上限です。|
 |ae688e698ef2e8b1|Setting.html:4,660|自動送信の設定と管理|
 |109eedce84479c2c|Setting.html:660|管理メニュー|
 |bb710d142533955a|Setting.html:670|設定の手順|
