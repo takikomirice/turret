@@ -179,7 +179,7 @@ function inspectSheetLanguage_(ss) {
     const {schema,key}=definition;
     candidates.push(name);
     // もう一方の言語の予約名は、実フォームとの紐付けがあれば回答タブとして扱う。
-    if(sheet.getFormUrl?.()||(registered??=registeredResponseIds_(ss)).has(String(sheet.getSheetId?.()))){
+    if(sheet.getFormUrl?.()||(registered=registered||registeredResponseIds_(ss)).has(String(sheet.getSheetId?.()))){
       forms.push(schema.language);
       continue;
     }
@@ -296,7 +296,7 @@ function operationSchema_(ss=getAppSpreadsheet_()) {
     if(!definition)continue;
     if(definition.schema===schema){
       if(sheet.getFormUrl?.())sheetLanguageConflict_([name]);
-    }else if(!sheet.getFormUrl?.()&&!(registered??=registeredResponseIds_(ss)).has(String(sheet.getSheetId?.()))){
+    }else if(!sheet.getFormUrl?.()&&!(registered=registered||registeredResponseIds_(ss)).has(String(sheet.getSheetId?.()))){
       sheetLanguageConflict_([name]);
     }
   }

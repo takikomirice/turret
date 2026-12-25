@@ -30,6 +30,12 @@ test('本体5ファイルにMITの全文を保持し、追加の配置対象は�
  assert.match(source['Code.gs'],/scoring_tool .*94ef234 \(MIT\)/);
 });
 
+test('Apps Script に配置する .gs で論理代入演算子を使わない',()=>{
+ for(const file of [...files,'Ja.gs'].filter(name=>name.endsWith('.gs'))){
+  read(file).split('\n').forEach((line,i)=>assert.doesNotMatch(line,/\?\?=|\|\|=|&&=/,file+':'+(i+1)));
+ }
+});
+
 for(const language of ['ja','en']){
  test(language+' タブ右端の情報ボタンから版と英語の原文を確認できる',()=>{
   const html=serve(language);
