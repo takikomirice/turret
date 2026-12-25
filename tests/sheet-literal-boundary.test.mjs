@@ -54,19 +54,19 @@ function preparation({ type = 'text', input = '=1+1', legacy = false, template =
     ...(type === 'score_grade' ? { gradeScale: [{ from: '5', to: conversion ? '=1+1' : '優' }] } : {}) });
   config.messageTemplate = template;
   e.properties.set('APP_CONFIG', JSON.stringify(config));
-  e.sheets.set('生徒一覧', sheet([
-    ['No', 'メールアドレス', '名前', 'クラス名', 'コースID', 'studentId'],
+  e.sheets.set('Students', sheet([
+    ['No', 'Email address', 'Name', 'Class name', 'Course ID', 'studentId'],
     [1, 'student@example.test', '生徒', 'テスト', 'course', 'student']
   ]));
   const source = sheet([['Email', 'Name', 'Status', 'Grade', 'Payload'], ['student@example.test', '生徒', '', 5, input]]);
   source.getName = () => 'Responses 1';
   c.SpreadsheetApp.openById = () => ({ getSheets: () => [source], getSheetByName: () => source });
-  if (legacy) e.sheets.set('評価データ', sheet([
+  if (legacy) e.sheets.set('Grade data', sheet([
     plain(c.getConfiguredEvalHeaders_(config)),
     [config.formSources[0].id, 'Responses 1', 2, 'student@example.test', '生徒', '', '5', input]
   ]));
   const target = formulaAwareSheet([plain(c.getConfiguredSendHeaders_(config))]);
-  e.sheets.set('送信シート', target);
+  e.sheets.set('Feedback posts', target);
   return { ...e, c, config, source, target };
 }
 
@@ -95,15 +95,15 @@ test('ordinary preparation retains the fixed reply and numeric score', () => {
   const headers = e.target.rows[0], row = e.target.rows[1];
   assert.equal(row[headers.indexOf('Reply')], '評価：5\n授業の振り返り');
   assert.equal(row[headers.indexOf('studentId')], 'student');
-  assert.equal(e.source.rows[1][2], '送信待ち');
+  assert.equal(e.source.rows[1][2], 'Ready to post');
 });
 
-const classHeaders = ['クラス名', 'コースID', '同期対象(1)'];
-const studentHeaders = ['No', 'メールアドレス', '出席番号（任意）', '名前', 'クラス名', 'コースID', 'studentId', '除外(1)'];
+const classHeaders = ['Class name', 'Course ID', 'Sync (1)'];
+const studentHeaders = ['No', 'Email address', 'Student number (optional)', 'Name', 'Class name', 'Course ID', 'studentId', 'Exclude (1)'];
 
 test('course sync keeps a formula-like course name literal across repeated syncs', () => {
   const e = harness(), target = formulaAwareSheet([classHeaders, ['以前のクラス', 'course', 1]]);
-  e.sheets.set('クラス一覧', target);
+  e.sheets.set('Classes', target);
   e.context.Classroom.Courses.list = () => ({ courses: [{ id: 'course', name: '=1+1' }] });
   for (let i = 0; i < 2; i++) {
     e.context.classroomdataUnlocked_();
@@ -117,8 +117,8 @@ test('student sync protects fetched names and retained excluded names', () => {
   const e = harness(), target = formulaAwareSheet([
     studentHeaders, [1, 'old@example.test', '01', '=A1', 'テスト', 'course', 'old', '1']
   ]);
-  e.sheets.set('クラス一覧', sheet([classHeaders, ['テスト', 'course', 1]]));
-  e.sheets.set('生徒一覧', target);
+  e.sheets.set('Classes', sheet([classHeaders, ['テスト', 'course', 1]]));
+  e.sheets.set('Students', target);
   e.context.Classroom.Courses.Students.list = () => ({ students: [
     { profile: { id: 'new', emailAddress: 'new@example.test', name: { fullName: ' \t=1+1' } } }
   ] });
@@ -133,9 +133,9 @@ test('student sync protects fetched names and retained excluded names', () => {
 test('failed roster replacement restores literal equals text and genuine formulas separately', () => {
   const e = harness(), target = formulaAwareSheet();
   target.getRange(1, 1, 2, 3).setValues([classHeaders, ["'=1+1", 'course', '=1+1']]);
-  e.sheets.set('クラス一覧', target);
+  e.sheets.set('Classes', target);
   target.setFrozenRows = () => { throw Error('freeze failed'); };
-  assert.throws(() => e.context.replaceRosterRows_('クラス一覧', classHeaders, [['更新', 'course', 1]]), /freeze failed/);
+  assert.throws(() => e.context.replaceRosterRows_('Classes', classHeaders, [['更新', 'course', 1]]), /freeze failed/);
   assert.equal(target.rows[1][0], '=1+1');
   assert.equal(target.getRange(2, 1).getFormulas()[0][0], '');
   assert.equal(target.getRange(2, 3).getFormulas()[0][0], '=1+1');
@@ -143,10 +143,10 @@ test('failed roster replacement restores literal equals text and genuine formula
 
 test('snapshot restore keeps literal values when formula metadata is unavailable', () => {
   const e = harness(), target = formulaAwareSheet([['名前'], ['=1+1']]);
-  e.sheets.set('生徒一覧', target);
+  e.sheets.set('Students', target);
   const get = target.getRange.bind(target);
   target.getRange = (...args) => { const r = get(...args); delete r.getFormulas; return r; };
-  const snapshot = e.context.snapshotSheetContents_(e.ss, '生徒一覧');
+  const snapshot = e.context.snapshotSheetContents_(e.ss, 'Students');
   target.getRange = get;
   e.context.restoreSheetContents_(e.ss, snapshot);
   assert.equal(target.rows[1][0], '=1+1');

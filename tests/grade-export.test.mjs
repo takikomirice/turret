@@ -28,11 +28,11 @@ test('grade export inherits exactly the reviewed single-slot group, with explici
 });
 test('a saved scoring choice drives preview and later changes invalidate the grade download',()=>{
  const e=scoringEnvironment(),c=e.c;
- e.sheets.set('生徒一覧',new AdminSheet('生徒一覧',[
-  ['メールアドレス','名前','コースID'],['student@example.com','生徒','course-a']
+ e.sheets.set('Students',new AdminSheet('Students',[
+  ['Email address','Name','Course ID'],['student@example.com','生徒','course-a']
  ]));
- e.sheets.set('対応表',new AdminSheet('対応表',[
-  ['元SS_ID','元シート名','クラス名','courseId','メモ'],[sourceId,e.answer.name,'授業A','course-a','']
+ e.sheets.set('Response mapping',new AdminSheet('Response mapping',[
+  ['Source spreadsheet ID','Source sheet','Class name','courseId','Notes'],[sourceId,e.answer.name,'授業A','course-a','']
  ]));
  c.scoringSetConfig({nameCol:'B',displayCols:['G'],scoreCols:['D','','','',''],commentCol:'E'});
  e.answer.rows[1][3]=4;
@@ -53,7 +53,7 @@ test('missing dates and unknown roster members cannot silently disappear',()=>{c
 test('ICS unfolds titles, reads floating school time, rejects unsupported recurrence',()=>{const {c}=setup();const s='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:a\r\nSUMMARY:生物\r\n 基礎(1)\r\nDTSTART:20260924T094000\r\nEND:VEVENT\r\nEND:VCALENDAR';assert.deepEqual(plain(c.gradeParseIcs_(s)),[{id:'a',title:'生物基礎(1)',date:'2026-09-24',time:'09:40'}]);assert.throws(()=>c.gradeParseIcs_(s.replace('END:VEVENT','RRULE:FREQ=WEEKLY\r\nEND:VEVENT')),/繰り返し|対応/);});
 test('CSV contains BOM, quotes multiline fields and preserves zero',()=>{const {c}=setup();assert.equal(c.gradeCsv_([['名前','評価'],['山田,"太郎"','A\nB'],['0','']]),'\ufeff名前,評価\r\n"山田,""太郎""","A\nB"\r\n0,\r\n');});
 test('grade settings reject invalid dates, columns and malicious shapes',()=>{const {c,base,rules}=setup();assert.throws(()=>c.gradeValidate_({base:{...base,start:'2026-02-30'},rules,calendar:[]}),/日付/);assert.throws(()=>c.gradeValidate_({base:{...base,leading:['bad']},rules,calendar:[]}),/列/);assert.throws(()=>c.gradeValidate_(JSON.parse('{"__proto__":{}}')),/形式|項目/);});
-test('split storage keeps committed version when the next write fails',()=>{const h=adminEnvironment(),c=h.c;c.ScriptApp.getScriptId=()=> 'script';c.gradeWriteStore_({draft:c.gradeDefault_(),presets:[]},'');const old=c.gradeReadStore_();const s=h.ss.getSheetByName('システム管理');let count=0;s.beforeWrite=()=>{if(++count===2)throw Error('disk fail');};assert.throws(()=>c.gradeWriteStore_({draft:c.gradeDefault_(),presets:[{id:'x',name:'new',profile:c.gradeDefault_()}]},old.revision),/disk fail/);assert.equal(c.gradeReadStore_().revision,old.revision);assert.equal(c.gradeReadStore_().value.presets.length,0);});
+test('split storage keeps committed version when the next write fails',()=>{const h=adminEnvironment(),c=h.c;c.ScriptApp.getScriptId=()=> 'script';c.gradeWriteStore_({draft:c.gradeDefault_(),presets:[]},'');const old=c.gradeReadStore_();const s=h.ss.getSheetByName('System records');let count=0;s.beforeWrite=()=>{if(++count===2)throw Error('disk fail');};assert.throws(()=>c.gradeWriteStore_({draft:c.gradeDefault_(),presets:[{id:'x',name:'new',profile:c.gradeDefault_()}]},old.revision),/disk fail/);assert.equal(c.gradeReadStore_().revision,old.revision);assert.equal(c.gradeReadStore_().value.presets.length,0);});
 test('storage refuses stale save revisions',()=>{const h=adminEnvironment(),c=h.c;c.ScriptApp.getScriptId=()=> 'script';c.gradeWriteStore_({draft:c.gradeDefault_(),presets:[]},'');assert.throws(()=>c.gradeWriteStore_({draft:c.gradeDefault_(),presets:[]},''),/変更|競合/);});
 test('preview revision is independent of RPC object property ordering',()=>{
  const {c,base,rules}=setup();c.assertWebOperator_=()=>{};c.gradeReadData_=()=>dataset();const p={base,rules,calendar:[]};const reverse=x=>Array.isArray(x)?x.map(reverse):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).reverse().map(k=>[k,reverse(x[k])])):x;
@@ -64,11 +64,11 @@ test('preview and ZIP reuse a book timezone and equivalent date cells only insid
  const e=scoringEnvironment(),c=e.c;
  const second=new AdminSheet('回答 2',[e.answer.rows[0],['second@example.com','別クラス','','4','','','']]);
  e.source.sheets.set(second.name,second);
- e.sheets.set('生徒一覧',new AdminSheet('生徒一覧',[
-  ['メールアドレス','名前','コースID'],['student@example.com','生徒','course-a'],['second@example.com','別クラス','course-b']
+ e.sheets.set('Students',new AdminSheet('Students',[
+  ['Email address','Name','Course ID'],['student@example.com','生徒','course-a'],['second@example.com','別クラス','course-b']
  ]));
- e.sheets.set('対応表',new AdminSheet('対応表',[
-  ['元SS_ID','元シート名','クラス名','courseId','メモ'],[sourceId,e.answer.name,'授業A','course-a',''],[sourceId,second.name,'授業B','course-b','']
+ e.sheets.set('Response mapping',new AdminSheet('Response mapping',[
+  ['Source spreadsheet ID','Source sheet','Class name','courseId','Notes'],[sourceId,e.answer.name,'授業A','course-a',''],[sourceId,second.name,'授業B','course-b','']
  ]));
  const time=new Date('2026-09-28T22:00:00Z');e.answer.rows[1][5]=new Date(time);second.rows[1][5]=new Date(time);
  let zone='Asia/Tokyo',timezones=0,formatted=0;
@@ -103,7 +103,7 @@ test('compact preview omits long answer fields and keeps the same download revis
 
 test('opening with a saved class filter still loads headers for a later class switch',()=>{
  const e=scoringEnvironment(),base=plain(e.c.gradeDefault_().base);
- e.sheets.set('対応表',new AdminSheet('対応表',[['元SS_ID','元シート名','クラス名','courseId','メモ'],[sourceId,'回答 1','授業A','course-a','']]));
+ e.sheets.set('Response mapping',new AdminSheet('Response mapping',[['Source spreadsheet ID','Source sheet','Class name','courseId','Notes'],[sourceId,'回答 1','授業A','course-a','']]));
  base.classIds=['course-b'];
  assert.ok(e.c.gradeReadData_(base,false).headers.includes('点数'));
  assert.deepEqual(plain(e.c.gradeReadData_(base,true).responses),[]);
@@ -112,8 +112,8 @@ test('opening with a saved class filter still loads headers for a later class sw
 test('opening the console only reads answer headers and response details validate the current row',()=>{
  const e=scoringEnvironment();
  e.answer.rows[1][3]=0;e.answer.rows[1][6]='回答の本文';
- e.sheets.set('生徒一覧',new AdminSheet('生徒一覧',[['No','メールアドレス','名前','クラス名','コースID','studentId'],[1,'student@example.com','生徒','授業A','course-a','student-a']]));
- e.sheets.set('対応表',new AdminSheet('対応表',[['元SS_ID','元シート名','クラス名','courseId','メモ'],[sourceId,'回答 1','授業A','course-a','']]));
+ e.sheets.set('Students',new AdminSheet('Students',[['No','Email address','Name','Class name','Course ID','studentId'],[1,'student@example.com','生徒','授業A','course-a','student-a']]));
+ e.sheets.set('Response mapping',new AdminSheet('Response mapping',[['Source spreadsheet ID','Source sheet','Class name','courseId','Notes'],[sourceId,'回答 1','授業A','course-a','']]));
  const reads=[],getRange=e.answer.getRange.bind(e.answer);
  e.answer.getRange=(row,col,height,width)=>{
   const range=getRange(row,col,height,width);
@@ -135,8 +135,8 @@ test('opening the console only reads answer headers and response details validat
 
 test('grade preview preserves displayed attendance numbers and skips blank and excluded roster rows', () => {
   const e = scoringEnvironment();
-  const roster = new AdminSheet('生徒一覧', [
-    ['メールアドレス', '名前', 'コースID', '出席番号（任意）', '除外(1)'],
+  const roster = new AdminSheet('Students', [
+    ['Email address', 'Name', 'Course ID', 'Student number (optional)', 'Exclude (1)'],
     ['student@example.com', '生徒', 'course-a', 1, ''],
     [],
     ['excluded@example.com', '除外された生徒', 'course-a', 2, 1],
@@ -152,9 +152,9 @@ test('grade preview preserves displayed attendance numbers and skips blank and e
     };
     return range;
   };
-  e.sheets.set('生徒一覧', roster);
-  e.sheets.set('対応表', new AdminSheet('対応表', [
-    ['元SS_ID', '元シート名', 'クラス名', 'courseId', 'メモ'],
+  e.sheets.set('Students', roster);
+  e.sheets.set('Response mapping', new AdminSheet('Response mapping', [
+    ['Source spreadsheet ID', 'Source sheet', 'Class name', 'courseId', 'Notes'],
     [sourceId, '回答 1', '授業A', 'course-a', '']
   ]));
   e.answer.rows[1][3] = 0;
@@ -173,26 +173,26 @@ test('grade preview preserves displayed attendance numbers and skips blank and e
 
 test('grade console skips a header-only roster and checks populated roster headers in grade order', () => {
   const e = scoringEnvironment();
-  const roster = new AdminSheet('生徒一覧', [['No']]);
-  e.sheets.set('生徒一覧', roster);
+  const roster = new AdminSheet('Students', [['No']]);
+  e.sheets.set('Students', roster);
   assert.deepEqual(plain(e.c.gradeGetConsole().data.classes), []);
   roster.rows.push([1]);
-  assert.throws(() => e.c.gradeGetConsole(), /必要な列がありません: メールアドレス$/);
-  roster.getRange(1, 1).setValue('メールアドレス');
-  assert.throws(() => e.c.gradeGetConsole(), /必要な列がありません: 名前$/);
-  roster.getRange(1, 2).setValue('名前');
-  assert.throws(() => e.c.gradeGetConsole(), /必要な列がありません: コースID$/);
+  assert.throws(() => e.c.gradeGetConsole(), /必要な列がありません: Email address$/);
+  roster.getRange(1, 1).setValue('Email address');
+  assert.throws(() => e.c.gradeGetConsole(), /必要な列がありません: Name$/);
+  roster.getRange(1, 2).setValue('Name');
+  assert.throws(() => e.c.gradeGetConsole(), /必要な列がありません: Course ID$/);
 });
 
 test('download rejects an obsolete preview before aggregation, including display-only edits', () => {
   const e = scoringEnvironment(), c = e.c;
-  const roster = new AdminSheet('生徒一覧', [
-    ['メールアドレス', '名前', 'コースID'],
+  const roster = new AdminSheet('Students', [
+    ['Email address', 'Name', 'Course ID'],
     ['student@example.com', '生徒', 'course-a']
   ]);
   e.sheets.set(roster.name, roster);
-  e.sheets.set('対応表', new AdminSheet('対応表', [
-    ['元SS_ID', '元シート名', 'クラス名', 'courseId', 'メモ'],
+  e.sheets.set('Response mapping', new AdminSheet('Response mapping', [
+    ['Source spreadsheet ID', 'Source sheet', 'Class name', 'courseId', 'Notes'],
     [sourceId, e.answer.name, '授業A', 'course-a', '']
   ]));
   const profile = c.gradeDefault_();
@@ -234,7 +234,7 @@ test('retrying a committed batch after a lost reply returns the preview without 
  const {base,rules}=setup();const profile={base,rules,calendar:[]};
  const payload={action:'draft',revision:'',profile,preview:true};
  const first=e.c.gradeSave(payload);
- const system=e.ss.getSheetByName('システム管理');system.beforeWrite=()=>{throw Error('unexpected write');};
+ const system=e.ss.getSheetByName('System records');system.beforeWrite=()=>{throw Error('unexpected write');};
  const retry=e.c.gradeSave(payload);
  assert.equal(retry.revision,first.revision);assert.equal(retry.preview.revision,first.preview.revision);
  assert.throws(()=>e.c.gradeSave({...payload,profile:{...profile,base:{...base,sort:'number'}}}),/設定が変更/);
@@ -244,11 +244,11 @@ test('applying a class correction reports new conflicts and reads only that clas
  const e=scoringEnvironment(),c=e.c;
  const other=new AdminSheet('回答 2',[e.answer.rows[0],['other@example.com','別クラス','','3','','2026-09-29','']]);
  e.source.sheets.set(other.name,other);
- e.sheets.set('生徒一覧',new AdminSheet('生徒一覧',[
-  ['メールアドレス','名前','コースID'],['student@example.com','生徒','course-a'],['other@example.com','別クラス','course-b']
+ e.sheets.set('Students',new AdminSheet('Students',[
+  ['Email address','Name','Course ID'],['student@example.com','生徒','course-a'],['other@example.com','別クラス','course-b']
  ]));
- e.sheets.set('対応表',new AdminSheet('対応表',[
-  ['元SS_ID','元シート名','クラス名','courseId','メモ'],[sourceId,e.answer.name,'授業A','course-a',''],[sourceId,other.name,'授業B','course-b','']
+ e.sheets.set('Response mapping',new AdminSheet('Response mapping',[
+  ['Source spreadsheet ID','Source sheet','Class name','courseId','Notes'],[sourceId,e.answer.name,'授業A','course-a',''],[sourceId,other.name,'授業B','course-b','']
  ]));
  e.answer.rows.push([...e.answer.rows[1]]);e.answer.rows[2][5]='2026-09-30';
  const profile=plain(c.gradeDefault_());profile.base.valueHeader='点数';

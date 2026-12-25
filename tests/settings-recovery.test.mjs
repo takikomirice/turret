@@ -136,9 +136,9 @@ test('名前が空の設定書き出しと旧トリガーの警告は英語だ�
  assert.match(server.text_('en','setting.warning.legacyStop'),/legacy triggers/i);
 });
 
-test('英語ブックの手動実行で元の例外文、アドレス、列名を公開しない',()=>{
- const {c,props,ss}=adminEnvironment({source});
- props.set('TURRET_SHEET_LANG_'+ss.getId(),'en');
+test('英語表示の手動実行で元の例外文、アドレス、列名を公開しない',()=>{
+ const {c,userProps}=adminEnvironment({source});
+ userProps.set('TURRET_DISPLAY_V1',JSON.stringify({language:'en',theme:'light'}));
  for(const [method,worker,code] of [['prepareSendData','prepareSendDataUnlocked_','PREPARE_CHECK'],['sendMessages','sendMessagesUnlocked_','RETURN_CHECK']]){
   c[worker]=()=>{throw Error(raw)};
   assert.throws(()=>c[method](),e=>{
@@ -197,9 +197,8 @@ for(const lang of ['ja','en'])test(lang+' 見出し付き返却のプレビュ�
  const {c,posts,toggle,run}=setup(lang,config);
  toggle();
  const display=lang==='en'?'ja':'en';
- const expected=lang==='ja'?'Sさんへ(個別メッセージ)\n\n名前：S\nクラス名：A\nコースID：course-a\nB+':
-  'To S (private message)\n\nName: S\nClass name: A\nCourse ID: course-a\nB+';
- const preview=lang==='ja'?'Alex Sampleさんへ(個別メッセージ)\n\n名前：Alex Sample\nクラス名：Sample class\nコースID：sample-course\nA':
+ const expected='To S (private message)\n\nName: S\nClass name: A\nCourse ID: course-a\nB+';
+ const preview=lang==='ja'?'To Alex Sample (private message)\n\nName: Alex Sample\nClass name: Sample class\nCourse ID: sample-course\nA':
   'To 山田 太郎（例） (private message)\n\nName: 山田 太郎（例）\nClass name: サンプル授業\nCourse ID: sample-course\nA';
  assert.equal(c.previewReplyTemplate(c.getConfig_(),display).text,preview);
  assert.equal(c.diagnoseSetup(c.getConfigRevision_(c.getConfig_()),display).samples[0].body,expected);
@@ -223,7 +222,7 @@ for(const lang of ['ja','en'])for(const fault of ['record','unknown','update'])t
   c.sendMessages();
   assert.equal(queue.rows[1][9],status.unconfirmed);
  }
- assert.equal(history.rows.at(-1)[6],c.text_(lang,'sheet.failure.'+fault,{id:'post-1'}));
+ assert.equal(history.rows.at(-1)[6],c.text_('en','sheet.failure.'+fault,{id:'post-1'}));
  assert.equal(history.rows[1][6],'old note');
  assert.equal(posts.length,fault==='record'?1:0);
 });

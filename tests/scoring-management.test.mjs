@@ -5,17 +5,17 @@ import {scoringEnvironment,AdminSheet,sourceId} from './helpers/scoring-environm
 function setup(){
  const e=scoringEnvironment();
  e.c.scoringSetConfig({nameCol:'B',displayCols:['G'],scoreCols:['D','','','',''],commentCol:'E',lessonDateHeader:'授業の日付を入力してください'});
- e.sheets.set('生徒一覧',new AdminSheet('生徒一覧',[['No','メールアドレス','名前','クラス名','コースID','studentId'],[1,'student@example.com','生徒','授業A','course-a','student-a']]));
+ e.sheets.set('Students',new AdminSheet('Students',[['No','Email address','Student number (optional)','Name','Class name','Course ID','studentId','Exclude (1)'],[1,'student@example.com','','生徒','授業A','course-a','student-a','']]));
  return e;
 }
 const review=e=>e.c.scoringGetReview({target:e.target});
 const duplicate=e=>e.answer.rows.push(e.answer.rows[0].map(h=>({'メール':'student@example.com','名前':'生徒','点数':4,'授業の日付を入力してください':'2026-09-29','回答':'再提出'}[h]??'')));
 const save=e=>saveLoaded(e.c,{target:e.target,rows:[{rowNumber:2,scores:[3,'','','',''],comment:'講評'}]});
-const data=(sheet,row=2)=>JSON.parse(sheet.rows[row-1][sheet.rows[0].indexOf('管理')]);
+const data=(sheet,row=2)=>JSON.parse(sheet.rows[row-1][sheet.rows[0].indexOf('Turret records')]);
 test('adding management moves status to the right and preserves positional grading configuration and old drafts',()=>{
  const e=setup(),before=e.c.scoringGetInitData({target:e.target});
  const r=saveLoaded(e.c,{target:e.target,rows:[{rowNumber:2,scores:[3,'','','',''],comment:'講評',configRevision:before.configRevision}]});
- assert.equal(r.ok,true);assert.deepEqual(e.answer.rows[0],['メール','名前','点数','講評','授業の日付を入力してください','回答','管理','状態']);
+ assert.equal(r.ok,true);assert.deepEqual(e.answer.rows[0],['メール','名前','点数','講評','授業の日付を入力してください','回答','Turret records','状態']);
  assert.equal(e.answer.rows[1][2],3);assert.equal(e.answer.rows[1][3],'講評');assert.equal(e.answer.rows[1][7],'');
  const after=e.c.scoringGetInitData({target:e.target});assert.equal(after.config.scoreCols[0],'C');assert.equal(after.config.commentCol,'D');
  assert.equal(save(e).ok,true);assert.equal(e.answer.rows[1][2],3);
@@ -64,7 +64,7 @@ test('a moved score column rejects a stale revision and a new revision saves aft
  assert.equal(e.answer.rows[1][e.answer.rows[0].indexOf('点数')],3);
  const updated=e.c.scoringGetInitData({target:e.target});
  assert.equal(attempt(updated.configRevision).ok,true);
- assert.deepEqual(e.answer.rows[0].slice(-3),['追加の列','管理','状態']);
+ assert.deepEqual(e.answer.rows[0].slice(-3),['追加の列','Turret records','状態']);
  assert.equal(e.answer.rows[1][e.answer.rows[0].indexOf('点数')],0);
  assert.equal(e.answer.rows[1][e.answer.rows[0].indexOf('講評')],'列移動後');
  assert.equal(e.answer.rows[1][e.answer.rows[0].indexOf('追加の列')],'既存値');
@@ -74,8 +74,8 @@ test('grading and duplicate choices persist in one answer column without creatin
  const e=setup();duplicate(e);choose(e,[1]);assert.equal(save(e).ok,true);
  assert.equal(data(e.answer).save.state,'complete');assert.equal(data(e.answer).duplicate.choice,'excluded');
  assert.equal(review(e).rows[3].state,'adopted');assert.equal(e.sheets.has('_scoring_saves'),false);assert.equal(e.sheets.has('_scoring_decisions'),false);
- assert.equal(e.answer.rows[0].filter(h=>h==='管理').length,1);
- assert.ok(e.c.scoringGetComparison({target:e.target,groupId:review(e).groups[0].id}).responses.every(r=>r.answers.every(a=>a.header!=='管理')));
+ assert.equal(e.answer.rows[0].filter(h=>h==='Turret records').length,1);
+ assert.ok(e.c.scoringGetComparison({target:e.target,groupId:review(e).groups[0].id}).responses.every(r=>r.answers.every(a=>a.header!=='Turret records')));
 });
 test('a partially replaced duplicate decision across sheets holds the entire group until retry',()=>{
  const e=setup(),other=new AdminSheet('回答 2',e.answer.rows);e.source.sheets.set(other.name,other);
@@ -98,7 +98,7 @@ test('preparing sheets migrates old journals with readback, keeps choices and re
  const e=setup();duplicate(e);const g=review(e).groups[0];
  e.sheets.set('_scoring_saves',new AdminSheet('_scoring_saves',[['key','JSON'],[JSON.stringify([sourceId,e.answer.sheetId,2]),'{"state":"pending"}']]));
  e.sheets.set('_scoring_decisions',new AdminSheet('_scoring_decisions',[['key','JSON'],[g.id,JSON.stringify({fingerprint:g.fingerprint,accepted:[g.responses[1].key]})]]));
- e.c.initializeSheetsUnlocked_();assert.equal(e.sheets.has('システム管理'),true);
+ e.c.initializeSheetsUnlocked_();assert.equal(e.sheets.has('System records'),true);
  assert.equal(e.sheets.has('_scoring_saves'),false);assert.equal(e.sheets.has('_scoring_decisions'),false);
  assert.equal(review(e).rows[2].saveFailed,true);assert.equal(review(e).rows[3].state,'adopted');
  assert.equal(save(e).ok,true);assert.equal(review(e).rows[3].state,'adopted');
@@ -143,7 +143,7 @@ test('legacy duplicate fingerprints retain blank headers and repeated literal he
 });
 
 test('malformed header layout bindings cannot override grading configuration',()=>{
- const e=setup();save(e);const range=e.answer.getRange(1,e.answer.rows[0].indexOf('管理')+1),note=JSON.parse(range.getNote());
+ const e=setup();save(e);const range=e.answer.getRange(1,e.answer.rows[0].indexOf('Turret records')+1),note=JSON.parse(range.getNote());
  note.bindings.startRow=999;range.setNote(JSON.stringify(note));
  assert.throws(()=>save(e),/メモ/);
 });

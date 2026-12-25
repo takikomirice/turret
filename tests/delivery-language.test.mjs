@@ -105,9 +105,9 @@ for(const lang of ['ja','en']){
 }
 
 for(const lang of ['ja','en']){
- test(lang+' 任意列や本文に反対言語の固定名を使っても混同しない',()=>{
-  const config=validConfig(),name=lang==='ja'?'Name':'名前';
-  config.replyBodyHeader=lang==='ja'?'Posting status':'送信状態';
+ test(lang+' 任意列や本文に旧日本語の固定名を使っても混同しない',()=>{
+  const config=validConfig(),name='名前';
+  config.replyBodyHeader='送信状態';
   config.fields.push({key:'custom',sourceHeader:name,evalHeader:name,sendHeader:name,type:'text'});
   config.messageTemplate+=' / ＜custom＞';
   const {c,answer,queue,posts,status}=setup(lang,config);
@@ -172,28 +172,28 @@ for(const lang of ['ja','en']){
 }
 
 for(const lang of ['ja','en']){
- test(lang+' 空のブックでは初回のみ明示選択、準備後は固定',()=>{
+ test(lang+' 空のブックでは旧画面が言語を指定しても英語のタブを再利用する',()=>{
   const {c,ss,props,sheets}=adminEnvironment({config:null});
   ss.insertSheet('Blank');
   const d=c.getAdminConsoleData();
-  assert.equal(d.canChooseSheetLanguage,true);
+  assert.equal('canChooseSheetLanguage' in d,false);
+  const result=c.runAdminAction('initialize',{sheetLanguage:lang,spreadsheetId:ss.getId()},d.revision,lang).data;
+  assert.equal(result.sheetLanguage,'en');assert.equal('canChooseSheetLanguage' in result,false);
+  const posts=sheets.get('Feedback posts');
+  c.runAdminAction('initialize',{spreadsheetId:ss.getId()},result.revision,lang);
+  assert.equal(sheets.get('Feedback posts'),posts);assert.equal(c.sheetLanguage_(ss),'en');
   assert.equal(props.has('TURRET_SHEET_LANG_'+ss.getId()),false);
-  const result=c.runAdminAction('initialize',{sheetLanguage:lang,spreadsheetId:ss.getId()},d.revision).data;
-  assert.equal(result.sheetLanguage,lang);assert.equal(result.canChooseSheetLanguage,false);
-  assert.ok(sheets.has(c.sheetSchema_(lang).names.send));
-  assert.throws(()=>c.runAdminAction('initialize',{sheetLanguage:lang==='en'?'ja':'en',spreadsheetId:ss.getId()},result.revision));
-  assert.equal(c.sheetLanguage_(ss),lang);
  });
- test(lang+' 独立GASの新規作成も明示選択、未知言語は作成前に拒否',()=>{
+ test(lang+' 独立GASの新規作成も英語固定',()=>{
   const {c,ss,props}=adminEnvironment({config:null});let created=0;
   c.Session.getActiveUser=c.Session.getEffectiveUser=()=>({getEmail:()=> 'owner@example.invalid'});
   c.SpreadsheetApp.getActiveSpreadsheet=()=>null;
   c.SpreadsheetApp.create=()=>{created++;return ss;};
   c.SpreadsheetApp.openById=()=>ss;
   ss.setSpreadsheetTimeZone=zone=>assert.equal(zone,'Asia/Tokyo');
-  assert.throws(()=>c.createWebOperation('Demo','unknown'));assert.equal(created,0);
   c.createWebOperation('Demo',lang);assert.equal(created,1);
-  assert.equal(props.get('TURRET_SHEET_LANG_'+ss.getId()),lang);
+  assert.equal(props.has('TURRET_SHEET_LANG_'+ss.getId()),false);
+  assert.equal(c.sheetLanguage_(ss),'en');
  });
 }
 test('旧日本語・回答だけ・別のブックで新規選択を受理しない',()=>{
@@ -202,15 +202,15 @@ test('旧日本語・回答だけ・別のブックで新規選択を受理し�
  assert.throws(()=>c.runAdminAction('initialize',{sheetLanguage:'en',spreadsheetId:'different'},blank.revision));
  assert.equal(sheets.size,0);
  const answer=ss.insertSheet('Answers');answer.rows=[['Timestamp','Email Address']];
- assert.equal(c.getAdminConsoleData().canChooseSheetLanguage,false);
+ assert.equal('canChooseSheetLanguage' in c.getAdminConsoleData(),false);
  assert.throws(()=>c.runAdminAction('initialize',{sheetLanguage:'en',spreadsheetId:ss.getId()},blank.revision));
  assert.equal(sheets.size,1);
  ss.insertSheet('生徒一覧').rows=[['No','メールアドレス','名前','クラス名','コースID','studentId']];
  const d=c.getAdminConsoleData();
- assert.equal(d.canChooseSheetLanguage,false);assert.equal(d.sheetLanguage,'ja');
+ assert.equal('canChooseSheetLanguage' in d,false);assert.equal(d.recoveryRequired,true);
 });
 
-test('未保存の画面言語では既存の日本語ブックのメニューを維持する',()=>{
+test('保存済みの日本語メニューを英語タブでも維持する',()=>{
  const {c}=setup('ja');
  c.Session.getActiveUserLocale=()=> 'en_US';
  let title;

@@ -13,7 +13,7 @@ const settings=readFileSync(new URL('../Setting.html',import.meta.url),'utf8')
   .match(/<script>([\s\S]*?)<\/script>/)[1].replace(/boot\(\);\s*$/,'');
 const fields={
   ja:{score:'点数',comment:'講評',answer:'回答内容',date:'授業の日付を入力してください',
-    rule:'自由記述',text:'評価：＜score＞',title:'振り返り',name:'生徒A',expected:'生徒Aさんへ(個別メッセージ)\n\n評価：0'},
+    rule:'自由記述',text:'評価：＜score＞',title:'振り返り',name:'生徒A',expected:'To 生徒A (private message)\n\n評価：0'},
   en:{score:'Score',comment:'Feedback',answer:'Response',date:'Enter the class date',
     rule:'Reflection',text:'Feedback: {score}',title:'Reflection',name:'Avery',expected:'To Avery (private message)\n\nFeedback: 0'}
 };
@@ -27,11 +27,11 @@ function book(language,existing=false,id=sourceId){
   c.Session.getActiveUser=c.Session.getEffectiveUser=()=>({getEmail:()=> 'owner@example.invalid'});
   c.ScriptApp.getScriptId=()=> 'project-'+id;
   if(existing){
-    // 言語プロパティのない旧6列の名簿。移行後も同じ生徒へ返す。
-    const roster=ss.insertSheet('生徒一覧');
-    roster.rows=[['No','メールアドレス','名前','クラス名','コースID','studentId'],[1,email,fields.ja.name,'A',course,student]];
+    // 日本語の設問・生徒名を持つ準備済みの英語名簿。
+    const roster=ss.insertSheet('Students');
+    roster.rows=[['No','Email address','Student number (optional)','Name','Class name','Course ID','studentId','Exclude (1)'],[1,email,'',fields.ja.name,'A',course,student,'']];
   }
-  const schema=c.sheetSchema_(language);
+  const schema=c.sheetSchema_('en');
   const tab=key=>sheets.get(schema.names[key]);
   return {...e,tab,schema,f:fields[language]};
 }
@@ -65,11 +65,11 @@ function action(c,method,ui,options){
 function initialize(e,ui,existing=false){
   const {c,ss,schema,tab}=e;
   const lang=schema.language;
-  assert.equal(c.getAdminConsoleData().canChooseSheetLanguage,!existing);
-  const result=action(c,'initialize',ui,{spreadsheetId:ss.getId(),sheetLanguage:existing?undefined:lang});
+  assert.equal('canChooseSheetLanguage' in c.getAdminConsoleData(),false);
+  const result=action(c,'initialize',ui,{spreadsheetId:ss.getId()});
   assert.equal(result.message,c.text_(ui,'sheet.ready'));
   assert.equal(result.data.sheetLanguage,lang);
-  assert.equal(result.data.canChooseSheetLanguage,false);
+  assert.equal('canChooseSheetLanguage' in result.data,false);
   assert.deepEqual(plain(tab('students').rows[0]),plain(schema.headers.students));
   if(existing){
     assert.equal(tab('students').rows[1][3],fields.ja.name);
@@ -177,7 +177,7 @@ function assess({c,f,schema},answer,existing){
   assert.equal(target.sheetId,answer.getSheetId());
   assert.equal(target.returnEnabled,true);
   const headers=answer.rows[0];
-  assert.deepEqual(plain(headers.slice(2)),[f.date,f.answer,schema.headers.students[3],f.score,f.comment,schema.management,c.getConfig_().formStatusHeader]);
+  assert.deepEqual(plain(headers.slice(2)),[f.date,f.answer,c.getConfig_().studentNameHeader,f.score,f.comment,schema.management,c.getConfig_().formStatusHeader]);
   // 架空シートはARRAYFORMULAを計算しないので、生徒名は計算結果を与える。
   assert.match(answer.rows[1][4],/^=ARRAYFORMULA/);
   for(const i of [1,2]){
@@ -277,7 +277,7 @@ function transfer({c,f,schema},ui,theme){
 
 for(const ui of ['ja','en'])for(const lang of ['ja','en'])for(const theme of ['light','dark']){
   const existing=lang==='ja';
-  test(ui+' UI / '+(existing?'既存日本語':'新規英語')+' / '+theme,async()=>{
+  test(ui+' UI / '+(existing?'既存日本語フォーム':'新規英語フォーム')+' / '+theme,async()=>{
     const e=book(lang,existing);
     if(existing)saveTemplate(e.c,e.f);
     assert.equal(e.props.has('TURRET_SHEET_LANG_'+sourceId),false);
@@ -291,12 +291,12 @@ for(const ui of ['ja','en'])for(const lang of ['ja','en'])for(const theme of ['l
     transfer(e,ui,theme);
     assert.equal(fixture.posts.length,1);
     assert.deepEqual(plain(e.c.getDisplayPreferences()),{language:ui,theme});
-    assert.equal(e.c.sheetLanguage_(e.ss),lang);
+    assert.equal(e.c.sheetLanguage_(e.ss),'en');
   });
 }
 
 for(const lang of ['ja','en']){
-  test((lang==='ja'?'新規日本語':'既存英語')+'ブックを別セッション・逆の表示言語と明暗で開く',async()=>{
+  test((lang==='ja'?'日本語データの':'英語データの')+'ブックを別セッション・逆の表示言語と明暗で開く',async()=>{
     const first=book(lang);
     await display(first.c,lang,'light');
     initialize(first,lang);
@@ -315,10 +315,10 @@ for(const lang of ['ja','en']){
     await display(c,lang==='ja'?'en':'ja','dark');
     const state=c.getAdminConsoleSnapshot();
     assert.equal(state.admin.status,'fulfilled');
-    assert.equal(state.admin.value.sheetLanguage,lang);
-    assert.equal(state.admin.value.canChooseSheetLanguage,false);
+    assert.equal(state.admin.value.sheetLanguage,'en');
+    assert.equal('canChooseSheetLanguage' in state.admin.value,false);
     assert.equal(state.admin.value.config.messageTemplate,first.f.text);
-    assert.equal(c.sheetLanguage_(ss),lang);
+    assert.equal(c.sheetLanguage_(ss),'en');
     assert.equal(c.scoringGetTemplateTable().templates[0].name,first.f.rule);
     assert.deepEqual(snapshot(reopened),before);
   });

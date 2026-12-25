@@ -8,12 +8,12 @@ const template=(name='化学')=>({name,scorePolicy:[{mode:'list',values:[-1.5,0,
 const save=(e,templates)=>e.c.scoringSaveTemplateTable({revision:e.c.scoringGetTemplateTable().revision,templates});
 const policyKeys=e=>[...e.props.keys()].filter(k=>k.startsWith('TURRET_TEMPLATE_POLICY_V2_'));
 
-test('thirteen exact columns and Japanese header notes preserve per-output visibility',()=>{
+test('thirteen exact columns and English header notes preserve per-output visibility',()=>{
  const e=scoringEnvironment();let notes;
  const insert=e.ss.insertSheet;e.ss.insertSheet=name=>{const s=insert(name),get=s.getRange.bind(s);s.getRange=(...args)=>{const r=get(...args);r.setNotes=v=>{notes=v;return r;};return r;};return s;};
- const t=template(),saved=save(e,[t]),sheet=e.sheets.get('採点テンプレ');
- assert.deepEqual(sheet.rows[0],['テンプレート名','枠1','枠2','枠3','枠4','枠5','出力1','出力2','出力3','出力1を表示','出力2を表示','出力3を表示','使用する']);
- assert.equal(notes[0].length,13);assert.ok(notes[0].every(s=>/[ぁ-んァ-ヶ一-龠]/.test(s)));
+ const t=template(),saved=save(e,[t]),sheet=e.sheets.get('Grading templates');
+ assert.deepEqual(sheet.rows[0],['Template name','Slot 1','Slot 2','Slot 3','Slot 4','Slot 5','Output 1','Output 2','Output 3','Show output 1','Show output 2','Show output 3','Enabled']);
+ assert.equal(notes[0].length,13);assert.ok(notes[0].every(s=>/[A-Za-z]/.test(s)));
  assert.deepEqual(plain(saved.templates[0].scorePolicy),t.scorePolicy);assert.deepEqual(plain(saved.templates[0].rules[0].outputVisible),[true,false,true]);
  const result=e.c.scoringGetRules({templateId:t.name});assert.deepEqual(plain(result.scorePolicy),t.scorePolicy);assert.deepEqual(plain(result.rules.map(r=>r.visible)),[1,0,1]);
  for(const r of result.rules){assert.deepEqual(plain(r._scorePolicy),t.scorePolicy);assert.deepEqual(plain(r.outputVisible),[true,false,true]);assert.equal(r._rowNumber,2);assert.equal(r._tableDomains,undefined);}
@@ -25,7 +25,7 @@ test('thirteen exact columns and Japanese header notes preserve per-output visib
 test('new and directly entered templates default to unrestricted numeric inputs',()=>{
  const e=scoringEnvironment(),t={name:'新規',rules:[rule('>=-100')]};
  const normalized=e.c.scoringNormalizeTemplates_([t])[0];assert.deepEqual(plain(normalized.scorePolicy),any());
- save(e,[t]);e.sheets.get('採点テンプレ').rows.push(['手入力','','','','','','手入力の出力','','','','','','']);
+ save(e,[t]);e.sheets.get('Grading templates').rows.push(['手入力','','','','','','手入力の出力','','','','','','']);
  assert.deepEqual(plain(e.c.scoringGetTemplateTable().templates[1].scorePolicy),any());
  assert.equal(e.c.scoringPreviewTemplate({template:t,scores:[-1.25]}).outputs[0],'講評');
 });
@@ -62,7 +62,7 @@ test('policy survives full-payload rename and clone, including names with punctu
 });
 
 test('nontrivial policies orphaned by direct sheet rename fail closed and are not silently reassigned',()=>{
- const e=scoringEnvironment(),t=template();save(e,[t]);const before=plain([...e.props]),sheet=e.sheets.get('採点テンプレ');sheet.rows[1][0]='直接改名';
+ const e=scoringEnvironment(),t=template();save(e,[t]);const before=plain([...e.props]),sheet=e.sheets.get('Grading templates');sheet.rows[1][0]='直接改名';
  for(const fn of [()=>e.c.scoringGetTemplateTable(),()=>e.c.scoringGetRules({templateId:'直接改名'}),()=>save(e,[])])assert.throws(fn,/名前.*戻|改名|入力制限/);
  assert.deepEqual(plain([...e.props]),before);assert.equal(sheet.rows[1][0],'直接改名');sheet.rows[1][0]=t.name;assert.deepEqual(plain(e.c.scoringGetTemplateTable().templates[0].scorePolicy),t.scorePolicy);
 });
@@ -89,16 +89,16 @@ test('direct, management, and bundle version two packs retain score policy and d
 
 test('all import paths reject version one packs before changing sheets or properties',()=>{
  const e=scoringEnvironment(),t=template();save(e,[t]);const pack={meta:{type:'turret-grading-template-pack',version:1},templates:[]};
- const bundle=JSON.parse(e.c.exportConfigurationFile('bundle',false).json);bundle.templates=pack;const rows=plain(e.sheets.get('採点テンプレ').rows),props=plain([...e.props]);
+ const bundle=JSON.parse(e.c.exportConfigurationFile('bundle',false).json);bundle.templates=pack;const rows=plain(e.sheets.get('Grading templates').rows),props=plain([...e.props]);
  assert.throws(()=>e.c.scoringImportTemplatePack(pack),/旧形式.*バックアップ|version 2|バージョン2/);
  assert.throws(()=>e.c.inspectConfigurationFile('templates',JSON.stringify(pack)),/旧形式.*バックアップ|version 2|バージョン2/);
  assert.throws(()=>e.c.inspectConfigurationFile('bundle',JSON.stringify(bundle)),/旧形式.*バックアップ|version 2|バージョン2/);
- assert.deepEqual(e.sheets.get('採点テンプレ').rows,rows);assert.deepEqual(plain([...e.props]),props);
+ assert.deepEqual(e.sheets.get('Grading templates').rows,rows);assert.deepEqual(plain([...e.props]),props);
 });
 
 test('sheet or property writes that succeed then throw roll back both data stores',()=>{
  for(const failure of ['sheet','property']){
-  const e=scoringEnvironment(),t=template();save(e,[t]);const before=e.c.scoringGetTemplateTable(),props=Object.fromEntries(e.props),sheet=e.sheets.get('採点テンプレ'),rows=plain(sheet.rows);let once=true;
+  const e=scoringEnvironment(),t=template();save(e,[t]);const before=e.c.scoringGetTemplateTable(),props=Object.fromEntries(e.props),sheet=e.sheets.get('Grading templates'),rows=plain(sheet.rows);let once=true;
   if(failure==='sheet'){const get=sheet.getRange.bind(sheet);sheet.getRange=(...args)=>{const r=get(...args),set=r.setValues;r.setValues=v=>{set(v);if(once){once=false;throw Error('partial sheet write');}return r;};return r;};}
   else {const api=e.c.PropertiesService.getScriptProperties(),set=api.setProperty;api.setProperty=(key,value)=>{set(key,value);if(key.startsWith('TURRET_TEMPLATE_POLICY_V2_')&&once){once=false;throw Error('partial policy write');}};e.c.PropertiesService.getScriptProperties=()=>api;}
   const next=template('新しい名前');next.scorePolicy[0].values=[-2,0,5];assert.throws(()=>e.c.scoringSaveTemplateTable({revision:before.revision,templates:[next]}),/partial/);
@@ -107,14 +107,14 @@ test('sheet or property writes that succeed then throw roll back both data store
 });
 
 test('silent property write failure is detected and rolled back',()=>{
- const e=scoringEnvironment(),t=template();save(e,[t]);const before=e.c.scoringGetTemplateTable(),sheet=e.sheets.get('採点テンプレ'),rows=plain(sheet.rows),props=Object.fromEntries(e.props),api=e.c.PropertiesService.getScriptProperties(),set=api.setProperty;let once=true;
+ const e=scoringEnvironment(),t=template();save(e,[t]);const before=e.c.scoringGetTemplateTable(),sheet=e.sheets.get('Grading templates'),rows=plain(sheet.rows),props=Object.fromEntries(e.props),api=e.c.PropertiesService.getScriptProperties(),set=api.setProperty;let once=true;
  api.setProperty=(key,value)=>{if(key.startsWith('TURRET_TEMPLATE_POLICY_V2_')&&once){once=false;return;}set(key,value);};e.c.PropertiesService.getScriptProperties=()=>api;
  t.scorePolicy[0].values=[2];assert.throws(()=>e.c.scoringSaveTemplateTable({revision:before.revision,templates:[t]}),/保存.*確認|一致/);assert.deepEqual(sheet.rows,rows);assert.deepEqual(Object.fromEntries(e.props),props);
 });
 
 test('property quota preflight leaves the current sheet intact',()=>{
- const e=scoringEnvironment(),t=template();save(e,[t]);const before=e.c.scoringGetTemplateTable(),rows=plain(e.sheets.get('採点テンプレ').rows);e.props.set('unrelated','x'.repeat(470000));
- assert.throws(()=>e.c.scoringSaveTemplateTable({revision:before.revision,templates:[template('別名')]}),/容量|バイト/);assert.deepEqual(e.sheets.get('採点テンプレ').rows,rows);
+ const e=scoringEnvironment(),t=template();save(e,[t]);const before=e.c.scoringGetTemplateTable(),rows=plain(e.sheets.get('Grading templates').rows);e.props.set('unrelated','x'.repeat(470000));
+ assert.throws(()=>e.c.scoringSaveTemplateTable({revision:before.revision,templates:[template('別名')]}),/容量|バイト/);assert.deepEqual(e.sheets.get('Grading templates').rows,rows);
 });
 
 test('version two packs require explicit portable policies and output visibility',()=>{
@@ -131,24 +131,24 @@ test('property peak quota includes old keys retained during a rename',()=>{
  const api=e.c.PropertiesService.getScriptProperties(),all=api.getProperties(),bytes=e.c.utf8ByteLength_;
  const current=Object.keys(all).reduce((n,k)=>n+bytes(k)+bytes(all[k]),0);
  e.props.set('padding','x'.repeat(449950-current-bytes('padding')));
- const rows=plain(e.sheets.get('採点テンプレ').rows);assert.throws(()=>save(e,[template('新しい制限名')]),/容量|バイト/);assert.deepEqual(e.sheets.get('採点テンプレ').rows,rows);
+ const rows=plain(e.sheets.get('Grading templates').rows);assert.throws(()=>save(e,[template('新しい制限名')]),/容量|バイト/);assert.deepEqual(e.sheets.get('Grading templates').rows,rows);
 });
 
 test('actual header notes are written to every one of the thirteen columns',()=>{
- const e=scoringEnvironment();save(e,[template()]);const notes=e.sheets.get('採点テンプレ').getRange(1,1,1,13).getNotes()[0];
+ const e=scoringEnvironment();save(e,[template()]);const notes=e.sheets.get('Grading templates').getRange(1,1,1,13).getNotes()[0];
  assert.equal(notes.length,13);assert.ok(notes.every(n=>n.length>10));
 });
 
 test('deleting a policy that succeeds then throws restores the deleted template and policy',()=>{
- const e=scoringEnvironment();save(e,[template()]);const before=e.c.scoringGetTemplateTable(),props=Object.fromEntries(e.props),rows=plain(e.sheets.get('採点テンプレ').rows),api=e.c.PropertiesService.getScriptProperties(),remove=api.deleteProperty;let once=true;
+ const e=scoringEnvironment();save(e,[template()]);const before=e.c.scoringGetTemplateTable(),props=Object.fromEntries(e.props),rows=plain(e.sheets.get('Grading templates').rows),api=e.c.PropertiesService.getScriptProperties(),remove=api.deleteProperty;let once=true;
  api.deleteProperty=k=>{remove(k);if(k.startsWith('TURRET_TEMPLATE_POLICY_V2_')&&once){once=false;throw Error('partial delete');}};e.c.PropertiesService.getScriptProperties=()=>api;
- assert.throws(()=>e.c.scoringSaveTemplateTable({revision:before.revision,templates:[]}),/partial delete/);assert.equal(e.c.scoringGetTemplateTable().revision,before.revision);assert.deepEqual(Object.fromEntries(e.props),props);assert.deepEqual(e.sheets.get('採点テンプレ').rows.slice(0,rows.length),rows);
+ assert.throws(()=>e.c.scoringSaveTemplateTable({revision:before.revision,templates:[]}),/partial delete/);assert.equal(e.c.scoringGetTemplateTable().revision,before.revision);assert.deepEqual(Object.fromEntries(e.props),props);assert.deepEqual(e.sheets.get('Grading templates').rows.slice(0,rows.length),rows);
 });
 
 test('failed first policy write removes the newly-created template sheet and restores properties',()=>{
  const e=scoringEnvironment(),before=Object.fromEntries(e.props),api=e.c.PropertiesService.getScriptProperties(),set=api.setProperty;let once=true;
  api.setProperty=(k,v)=>{set(k,v);if(k.startsWith('TURRET_TEMPLATE_POLICY_V2_')&&once){once=false;throw Error('first policy failure');}};e.c.PropertiesService.getScriptProperties=()=>api;
- assert.throws(()=>save(e,[template()]),/first policy failure/);assert.equal(e.sheets.has('採点テンプレ'),false);assert.deepEqual(Object.fromEntries(e.props),before);
+ assert.throws(()=>save(e,[template()]),/first policy failure/);assert.equal(e.sheets.has('Grading templates'),false);assert.deepEqual(Object.fromEntries(e.props),before);
 });
 
 test('corrupt or mismatched policy records fail closed without falling back to unrestricted',()=>{
@@ -169,13 +169,13 @@ test('preview normalizes numeric spelling exactly as the scoring engine does',()
 });
 
 test('a concurrent grading read is blocked while sheet and policies are being saved',()=>{
- const e=scoringEnvironment();save(e,[template()]);let checked=false;const sheet=e.sheets.get('採点テンプレ');
+ const e=scoringEnvironment();save(e,[template()]);let checked=false;const sheet=e.sheets.get('Grading templates');
  sheet.beforeWrite=()=>{checked=true;assert.throws(()=>e.c.scoringGetTemplateTable(),/別の処理|保存中|保存処理中|復旧/);assert.throws(()=>e.c.scoringGetRules({templateId:'化学'}),/別の処理|保存中|保存処理中|復旧/);};
  const next=template('新しい名前');save(e,[next]);assert.equal(checked,true);assert.deepEqual(plain(e.c.scoringGetRules({templateId:next.name}).scorePolicy),next.scorePolicy);assert.ok(![...e.props.keys()].some(k=>k.startsWith('TURRET_TEMPLATE_RECOVERY_V2_')));
 });
 
 test('an interrupted save marker blocks external reads before any policy can default to unrestricted',()=>{
- const e=scoringEnvironment();save(e,[template()]);e.props.set(e.c.scoringTemplateRecoveryKey_(),'保存処理中');e.sheets.get('採点テンプレ').rows[1][0]='まだ制限がない新しい名前';
+ const e=scoringEnvironment();save(e,[template()]);e.props.set(e.c.scoringTemplateRecoveryKey_(),'保存処理中');e.sheets.get('Grading templates').rows[1][0]='まだ制限がない新しい名前';
  assert.throws(()=>e.c.scoringGetRules({templateId:'まだ制限がない新しい名前'}),/別の処理|保存中|保存処理中|復旧/);
 });
 
@@ -185,7 +185,7 @@ test('preview accepts already-numeric finite values even when JavaScript prints 
 });
 
 test('a direct sheet edit made while setting the write marker is retained rather than overwritten or rolled back',()=>{
- const e=scoringEnvironment();save(e,[template()]);const before=e.c.scoringGetTemplateTable(),api=e.c.PropertiesService.getScriptProperties(),set=api.setProperty,sheet=e.sheets.get('採点テンプレ');let once=true;
+ const e=scoringEnvironment();save(e,[template()]);const before=e.c.scoringGetTemplateTable(),api=e.c.PropertiesService.getScriptProperties(),set=api.setProperty,sheet=e.sheets.get('Grading templates');let once=true;
  api.setProperty=(k,v)=>{set(k,v);if(k===e.c.scoringTemplateRecoveryKey_()&&once){once=false;sheet.rows[1][6]='直前の同時編集';}};e.c.PropertiesService.getScriptProperties=()=>api;
  assert.throws(()=>e.c.scoringSaveTemplateTable({revision:before.revision,templates:[template()]}),/変更|再読込/);assert.equal(sheet.rows[1][6],'直前の同時編集');assert.ok(!e.props.has(e.c.scoringTemplateRecoveryKey_()));
 });
@@ -199,7 +199,7 @@ test('scientific notation survives policy pack and preview round trips while ove
 
 test('every public template read holds the write lock across both sheet and policy reads',()=>{
  for(const endpoint of ['table','rules','list','direct-pack','configuration-pack','bundle']){
-  const e=scoringEnvironment(),t=template();save(e,[t]);const before=e.c.scoringGetTemplateTable(),sheet=e.sheets.get('採点テンプレ'),get=sheet.getRange.bind(sheet);let attempted=false;
+  const e=scoringEnvironment(),t=template();save(e,[t]);const before=e.c.scoringGetTemplateTable(),sheet=e.sheets.get('Grading templates'),get=sheet.getRange.bind(sheet);let attempted=false;
   sheet.getRange=(...args)=>{const r=get(...args),display=r.getDisplayValues;r.getDisplayValues=()=>{const values=display();if(!attempted){attempted=true;const next=template();next.scorePolicy[0].values=[99];next.rules[0].outputs[0]='new';assert.throws(()=>e.c.scoringSaveTemplateTable({revision:before.revision,templates:[next]}),/処理|実行|ロック/);}return values;};return r;};
   const result=endpoint==='table'?e.c.scoringGetTemplateTable():endpoint==='rules'?e.c.scoringGetRules({templateId:t.name}):endpoint==='list'?e.c.scoringGetRuleTemplates():endpoint==='direct-pack'?e.c.scoringExportTemplatePack():e.c.exportConfigurationFile(endpoint==='bundle'?'bundle':'templates',false);
   assert.equal(attempted,true);assert.ok(result);assert.equal(e.c.scoringGetTemplateTable().revision,before.revision);assert.equal(e.isLocked(),false);

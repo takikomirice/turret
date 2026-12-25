@@ -5,7 +5,7 @@ import {scoringEnvironment,AdminSheet} from './helpers/scoring-environment.mjs';
 const config={nameCol:'B',displayCols:['G'],scoreCols:['D','','','',''],commentCol:'E',ruleOutputSlots:[],startRow:2,headerRow:1};
 function setup(){const e=scoringEnvironment();e.c.scoringSetConfig(config);return e;}
 const cell=(e,row,header)=>e.answer.rows[row-1][e.answer.rows[0].indexOf(header)];
-const states=e=>e.answer.rows.slice(1).map((_,i)=>JSON.parse(cell(e,i+2,'管理')).save.state);
+const states=e=>e.answer.rows.slice(1).map((_,i)=>JSON.parse(cell(e,i+2,'Turret records')).save.state);
 const prepare=e=>e.c.scoringManagementColumn_(e.answer,true);
 
 test('saving returns freshly read display columns in configured order, including retained scores and cleared feedback',()=>{
@@ -21,7 +21,7 @@ test('display refresh reads calculated cells after saving, batches consecutive r
  e.answer.rows.push([...e.answer.rows[1].slice(0,6),'回答2'],[...e.answer.rows[1].slice(0,6),'回答3']);prepare(e);
  const getRange=e.answer.getRange.bind(e.answer),reads=[];
  e.answer.getRange=(row,col,height=1,width=1)=>{const range=getRange(row,col,height,width),read=range.getValues;
-  range.getValues=()=>{const values=read();if(row>1&&col===3&&width===4){reads.push([row,height]);assert.equal(JSON.parse(cell(e,2,'管理')).save.state,'complete');assert.equal(JSON.parse(cell(e,3,'管理')).save.state,'complete');values.forEach((r,i)=>{r[3]=cell(e,row+i,'点数')===0?'採点済み':'未採点';});}return values;};return range;};
+  range.getValues=()=>{const values=read();if(row>1&&col===3&&width===4){reads.push([row,height]);assert.equal(JSON.parse(cell(e,2,'Turret records')).save.state,'complete');assert.equal(JSON.parse(cell(e,3,'Turret records')).save.state,'complete');values.forEach((r,i)=>{r[3]=cell(e,row+i,'点数')===0?'採点済み':'未採点';});}return values;};return range;};
  const result=saveLoaded(e.c,{target:e.target,refreshDisplays:true,rows:[2,3,4].map(rowNumber=>({rowNumber,scores:rowNumber===4?[]:[0,'','','',''],comment:'保存'}))});
  assert.equal(result.ok,false);assert.deepEqual(reads,[[2,2]]);
  assert.deepEqual(JSON.parse(JSON.stringify(result.displayRefresh.rows)),[{rowNumber:2,displays:[0,'採点済み']},{rowNumber:3,displays:[0,'採点済み']}]);
@@ -102,7 +102,7 @@ test('read and save use an authorized ID target, preserve zero and do not send',
  assert.equal(data.rows[0].displays[0],'回答内容');
  const result=saveLoaded(e.c,{target:e.target,rows:[{rowNumber:2,scores:[0,'','','',''],comment:'講評'}]});
  assert.equal(result.ok,true);assert.equal(cell(e,2,'点数'),0);assert.equal(cell(e,2,'講評'),'講評');assert.equal(cell(e,2,'状態'),'');
- assert.equal(e.sheets.has('送信シート'),false);assert.equal(e.isLocked(),false);
+ assert.equal(e.sheets.has('Feedback posts'),false);assert.equal(e.isLocked(),false);
 });
 
 test('blank scores preserve existing values while empty feedback clears it',()=>{

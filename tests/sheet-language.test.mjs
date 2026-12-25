@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {adminEnvironment,AdminSheet,plain} from './helpers/admin-environment.mjs';
-import {setup} from './helpers/delivery-environment.mjs';
+import {migrationBook,snapshotBook} from './helpers/migration-books.mjs';
 import {legacyLanguageFixture} from './helpers/legacy-language.mjs';
 import {scoringEnvironment,sourceId} from './helpers/scoring-environment.mjs';
 
@@ -9,8 +9,8 @@ const key=id=>'TURRET_SHEET_LANG_'+id;
 const classes=['クラス名','コースID','同期対象(1)'];
 const old=['No','メールアドレス','名前','クラス名','コースID','studentId'];
 const names=['Classes','Students','Response mapping','Grading templates','Feedback posts','Errors','System records'];
-function book(id='local',config=null) {
-  const e=adminEnvironment({config});
+function book(id='local',config=null,withJa=true) {
+  const e=adminEnvironment({config,withJa});
   e.ss.getId=()=>id;
   e.put=(name,rows)=>{const sheet=new AdminSheet(name,rows);e.sheets.set(name,sheet);return sheet;};
   e.init=language=>e.c.withAppLock_(()=>e.c.initializeSheetsUnlocked_(language));
@@ -34,43 +34,55 @@ function guard(e) {
   return ()=>{assert.deepEqual(writes,[]);assert.deepEqual([...e.props],before);};
 }
 
-for(const language of ['ja','en'])test(language+' 旧版の固定語彙と準備した7タブが移行用の基準に一致する',()=>{
-  const {c,schema,ss,answer}=setup(language,null);
-  const {tabs,...expected}=legacyLanguageFixture(language);
-  assert.deepEqual(plain(schema),expected);
-  assert.deepEqual(ss.getSheets().filter(s=>s!==answer).map(s=>s.getName()).sort(),tabs.toSorted());
-  for(const [key,name] of Object.entries(expected.names)){
-    if(key==='evaluation')continue;
-    const sheet=ss.getSheetByName(name);
-    const headers=expected.headers[key];
-    assert.deepEqual(sheet.rows[0],key==='send'?[...headers,expected.replyBody]:headers,name);
-    if(key==='templates')assert.deepEqual(sheet.notes[0],expected.templateNotes);
+for(const withJa of [false,true]) {
+  test('日本語パック '+withJa+' で準備を繰り返しても英語7タブの見出し・ID・内部記録の非表示を維持する',()=>{
+    const e=book('local',null,withJa);
+    e.userProps.set('TURRET_DISPLAY_V1',JSON.stringify({language:'ja',theme:'dark'}));
+    const {tabs,...expected}=legacyLanguageFixture('en');
+    const ja=legacyLanguageFixture('ja');
+    for(const [k,v] of Object.entries(e.c.sheetSchema_('ja')))assert.deepEqual(plain(v),ja[k]);
+    const prepare=()=>{
+      assert.deepEqual(plain(e.init()),expected);
+      assert.deepEqual([...e.sheets.keys()].sort(),tabs.toSorted());
+      assert.equal(e.props.has(key('local')),false);
+      assert.equal(e.sheets.get('System records').isSheetHidden(),true);
+      return tabs.map(name=>{
+        const sheet=e.sheets.get(name);
+        const k=Object.keys(expected.names).find(k=>expected.names[k]===name);
+        const headers=expected.headers[k];
+        assert.deepEqual(sheet.rows[0],k==='send'?[...headers,expected.replyBody]:headers,name);
+        if(k==='templates')assert.deepEqual(sheet.notes[0],expected.templateNotes);
+        return sheet.sheetId;
+      });
+    };
+    const ids=prepare();
+    assert.deepEqual(prepare(),ids);
+  });
+  for(const kind of ['ja','noLanguage','legacySettings','legacyEvaluation','pending','collision']) {
+    test('日本語パック '+withJa+' で旧ブックを開いても明示移行前は保存・準備・投稿しない '+kind,()=>{
+      const e=migrationBook(kind,{withJa}),before=snapshotBook(e);
+      assert.equal(e.c.inspectSheetLanguage_(e.ss).language,'ja');
+      assert.equal(e.c.getAdminConsoleData().recoveryRequired,true);
+      for(const work of [()=>e.c.initializeSheetsUnlocked_(),()=>e.c.migrateConfigStorageUnlocked_(),
+        ()=>e.c.saveManagedRecord_({kind:'form',id:'x'}),()=>e.c.prepareSendDataUnlocked_(),()=>e.c.sendMessagesUnlocked_()]){
+        assert.throws(()=>e.c.withAppLock_(work));
+        assert.deepEqual(snapshotBook(e),before);
+      }
+    });
   }
-  // 旧版では管理記録も初期表示。手動で非表示にした状態は再準備で維持する。
-  const system=ss.getSheetByName(expected.names.system);
-  assert.equal(system.isSheetHidden(),false);
-  system.hideSheet();
-  c.withAppLock_(()=>c.initializeSheetsUnlocked_(language));
-  assert.equal(ss.getSheetByName(expected.names.system).isSheetHidden(),true);
-});
+}
 
-test('旧名簿・旧設定の日本語判定は読み取りのみ。列移行でも既存の式と宛先を維持する',()=>{
+test('旧名簿の列・数式と旧設定を読み取っても自動移行しない',()=>{
   const e=book();
   const roster=e.put('生徒一覧',[old,[3,'name@example.invalid','=B2','学級','a','user']]);
-  assert.equal(typeof e.c.sheetLanguage_,'function');
+  e.put('設定シート',[['KEY','VALUE','NOTE'],['REMINDER_TO','teacher@example.invalid','']]);
+  const check=guard(e);
   assert.equal(e.c.sheetLanguage_(e.ss),'ja');
+  assert.deepEqual(plain(e.c.readSettingsInputSheet_(e.ss).reminderTo),['teacher@example.invalid']);
+  assert.throws(()=>e.init());
   assert.deepEqual(roster.rows[0],old);
-  const input=e.put('設定シート',[['KEY','VALUE','NOTE'],['REMINDER_TO','teacher@example.invalid','']]);
-  e.userProps.set('TURRET_DISPLAY_V1',JSON.stringify({language:'en',theme:'dark'}));
-  e.init();
-  assert.equal(e.props.get(key('local')),'ja');
-  assert.equal(e.sheets.has(input.name),false);
-  assert.deepEqual(plain(e.c.getConfig_().reminderTo),['teacher@example.invalid']);
-  assert.equal(roster.rows[1][3],'=B2');
-  assert.equal(roster.rows[1][1],'name@example.invalid');
-  const ids=[...e.sheets.values()].map(s=>s.sheetId);
-  e.init();
-  assert.deepEqual([...e.sheets.values()].map(s=>s.sheetId),ids);
+  assert.equal(roster.rows[1][2],'=B2');
+  check();
 });
 
 test('旧設定だけ、旧評価だけ、旧管理だけの各ブックも日本語として識別する',()=>{
@@ -109,17 +121,12 @@ test('設定シートに独自キーや数式があれば自動移行を止め�
   }
 });
 
-test('旧設定のみの自動移行でもクラス一覧を作る前に言語を確定する',()=>{
+test('旧設定のみの管理画面ではクラスを作成せず移行を待つ',()=>{
   const e=book();
   e.put('設定シート',[['KEY','VALUE'],['REMINDER_TO','teacher@example.invalid']]);
-  const insert=e.ss.insertSheet;
-  e.ss.insertSheet=name=>{
-    assert.equal(e.props.get(key('local')),'ja');
-    assert.ok(e.isLocked());
-    return insert(name);
-  };
-  assert.equal(e.c.getAdminConsoleData().recoveryRequired,false);
-  assert.ok(e.sheets.has('クラス一覧'));
+  const check=guard(e);
+  assert.equal(e.c.getAdminConsoleData().recoveryRequired,true);
+  check();
 });
 
 test('先に管理画面を開いても英語初期化で未設定の本文列だけ英語になる',()=>{
@@ -143,7 +150,7 @@ test('既存の回答と大量の名簿が混在しても判定は管理見出�
   assert.equal(e.c.sheetLanguage_(e.ss),'ja');
   assert.equal(reads,1);
   roster.getRange=range;
-  e.init();
+  assert.throws(()=>e.init());
   assert.deepEqual(answer.rows,data);
 });
 
@@ -151,10 +158,10 @@ test('送信履歴と設定の列が合わなければ、他のタブを作る�
   const e=book();
   const headers=e.c.getConfiguredSendHeaders_(e.c.getConfig_());
   headers[headers.length-1]='変更された列';
-  const sheet=e.put('送信シート',[headers,['id','回答 1',42]]);
+  const sheet=e.put('Feedback posts',[headers,['id','回答 1',42]]);
   sheet.notes[1]=['trial:123'];
   const check=guard(e);
-  assert.throws(()=>e.init(),/送信シート.*構成/);
+  assert.throws(()=>e.init(),/Feedback posts/);
   check();
 });
 
@@ -171,7 +178,7 @@ test('空のブックに英語を固定し2回目も同じタブ・状態・履�
   e.put('Sheet1',[]);
   assert.equal(e.c.sheetLanguage_(e.ss),null);
   e.init('en');
-  assert.equal(e.props.get(key('local')),'en');
+  assert.equal(e.props.has(key('local')),false);
   assert.deepEqual([...e.sheets.keys()].sort(),['Sheet1',...names].sort());
   const schema=e.c.sheetSchema_('en');
   assert.deepEqual(plain(schema.headers.classes),['Class name','Course ID','Sync (1)']);
@@ -196,7 +203,7 @@ test('空のブックに英語を固定し2回目も同じタブ・状態・履�
   e.init();
   assert.deepEqual(snapshot(),before);
   assert.equal(e.c.sheetLanguage_(e.ss),'en');
-  assert.throws(()=>e.init('ja'),/言語|language/i);
+  e.init('ja');
   assert.deepEqual(snapshot(),before);
 });
 
@@ -212,7 +219,7 @@ test('複製と別ブックの言語を混同せず、保存値がないコピ�
   assert.equal(a.props.has(key('copy')),false);
   copy.c.getAdminConsoleData();
   copy.init();
-  assert.equal(copy.props.get(key('copy')),'en');
+  assert.equal(copy.props.has(key('copy')),false);
   assert.deepEqual([...copy.sheets.keys()].sort(),[...names].sort());
 });
 
@@ -229,12 +236,12 @@ test('英語で再開しても内部設定のバックアップや復旧フラ�
   assert.equal(e.sheets.get('Feedback posts').rows[0].at(-1),'Feedback message');
 });
 
-for(const failAt of [0,1,4,7])test('最初のタブ作成前にロック内で固定し、中断後も復旧する '+failAt,()=>{
+for(const failAt of [0,1,4,7])test('旧言語プロパティを作らずロック内で準備し、中断後も復旧する '+failAt,()=>{
   const e=book(),insert=e.ss.insertSheet;
   let count=0;
   e.ss.insertSheet=name=>{
     assert.ok(e.isLocked());
-    assert.equal(e.props.get(key('local')),'en');
+    assert.equal(e.props.has(key('local')),false);
     if(failAt===0)throw Error('interrupted');
     const sheet=insert(name);
     if(++count===failAt)throw Error('interrupted');
@@ -243,7 +250,6 @@ for(const failAt of [0,1,4,7])test('最初のタブ作成前にロック内で�
   assert.throws(()=>e.init('en'),/interrupted/);
   assert.equal(e.isLocked(),false);
   e.ss.insertSheet=insert;
-  assert.throws(()=>e.init('ja'),/言語|language/i);
   e.init();
   assert.deepEqual([...e.sheets.keys()].sort(),[...names].sort());
   for(const sheet of e.sheets.values())assert.ok(sheet.getLastRow()>0,sheet.name);
@@ -331,16 +337,25 @@ test('同名の外部回答は同じ調査中だけ見出し判定を共有し�
   assert.equal(e.c.getScoringTargets_().length,0);
 });
 
-test('独立GASの新規作成も同じ初期化経路を使う。既存の公開入口は日本語を維持する',()=>{
+test('独立GASの新規作成も同じ初期化経路を使う。古い画面からの言語指定は無視する',()=>{
   for(const lang of ['en','ja']){
     const e=book();
     e.c.Session.getActiveUser=e.c.Session.getEffectiveUser=()=>({getEmail:()=> 'owner@example.invalid'});
     e.c.SpreadsheetApp.getActiveSpreadsheet=()=>null;
     e.c.SpreadsheetApp.create=()=>e.ss;e.c.SpreadsheetApp.openById=()=>e.ss;
     e.ss.setSpreadsheetTimeZone=value=>assert.equal(value,'Asia/Tokyo');
-    const result=lang==='en'?e.c.createWebOperation_('demo','en'):e.c.createWebOperation('demo');
+    const result=e.c.createWebOperation('demo',lang);
     assert.equal(result.connected,true);
-    assert.equal(e.props.get(key('local')),lang);
-    assert.ok(e.sheets.has(lang==='en'?'Classes':'クラス一覧'));
+    assert.equal(e.props.has(key('local')),false);
+    assert.ok(e.sheets.has('Classes'));
   }
+});
+
+test('英語タブに旧見出しが残るときは管理画面・設定の自動移行でも変更しない',()=>{
+  const e=book();
+  e.put('Students',[old]);
+  const check=guard(e);
+  assert.equal(e.c.getAdminConsoleData().recoveryRequired,true);
+  assert.throws(()=>e.c.migrateConfigStorageUnlocked_(),/Students/);
+  check();
 });

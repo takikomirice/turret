@@ -184,7 +184,7 @@ for (const [label, rows] of writeFixtures) {
   });
 }
 
-const fixedSendHeaders = ['元SS_ID', '元シート名', '元行番号', 'No', 'メールアドレス', '名前', 'クラス名', 'コースID', 'studentId', '送信状態'];
+const fixedSendHeaders = ['Source spreadsheet ID', 'Source sheet', 'Source row', 'No', 'Email address', 'Name', 'Class name', 'Course ID', 'studentId', 'Posting status'];
 for (const replyBodyHeader of fixedSendHeaders) {
   test(`reply body header cannot overwrite fixed send column ${replyBodyHeader}`, () => {
     const { context } = harness(null);

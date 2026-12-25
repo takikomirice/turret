@@ -7,8 +7,8 @@ function setup(){
  const e=scoringEnvironment(),{c,answer}=e;
  const b=new AdminSheet('回答 2',[answer.rows[0].slice(),['b@example.com','B','','4','','','別クラス']]);
  e.source.sheets.set(b.name,b);
- e.sheets.set('対応表',new AdminSheet('対応表',[['元SS_ID','元シート名','クラス名','courseId','メモ'],[sourceId,answer.name,'A','a',''],[sourceId,b.name,'B','b','']]));
- e.sheets.set('生徒一覧',new AdminSheet('生徒一覧',[['メールアドレス','名前','クラス名','コースID'],['student@example.com','生徒','A','a'],['b@example.com','B','B','b'],['other@example.com','もう一人','A','a']]));
+ e.sheets.set('Response mapping',new AdminSheet('Response mapping',[['Source spreadsheet ID','Source sheet','Class name','courseId','Notes'],[sourceId,answer.name,'A','a',''],[sourceId,b.name,'B','b','']]));
+ e.sheets.set('Students',new AdminSheet('Students',[['Email address','Name','Class name','Course ID'],['student@example.com','生徒','A','a'],['b@example.com','B','B','b'],['other@example.com','もう一人','A','a']]));
  const teacher={getBooleanCondition:()=>null};
  for(const sheet of [answer,b]){
   const range=sheet.getRange.bind(sheet);
@@ -127,7 +127,7 @@ test('重複の採否後は関係する両タブだけ色を消し、先生の�
  const {e,c,answer,b,active,run,teacher}=setup();
  answer.rows[1][5]='2026-09-19';answer.rows[2][5]='2026-09-21';
  const other=new AdminSheet('回答 3',answer.rows.slice(0,2));e.source.sheets.set(other.name,other);
- e.sheets.get('対応表').rows.push([sourceId,other.name,'A','a','']);
+ e.sheets.get('Response mapping').rows.push([sourceId,other.name,'A','a','']);
  other.formats=[teacher];other.getConditionalFormatRules=()=>other.formats;other.setConditionalFormatRules=rules=>{other.formats=rules;};
  run();assert.deepEqual([answer.formats.length,other.formats.length],[2,2]);
  const unrelated=b.formats;b.setConditionalFormatRules=()=>assert.fail('対象外');

@@ -10,11 +10,11 @@ const grade={nameCol:'B',displayCols:['G'],scoreCols:['D','','','',''],commentCo
 const edited={rowNumber:2,scores:[0,'','','',''],comment:'teacher'};
 const email='student@example.invalid';
 const label='A "class" O\'Brien';
-function setup(lang='en',display='ja'){
-  const e=scoringEnvironment({config:null}),c=e.c;
+function setup(lang='ja',display='ja'){
+  const e=scoringEnvironment({config:null,withJa:lang==='ja'}),c=e.c;
   e.userProps.set('TURRET_DISPLAY_V1',JSON.stringify({language:display,theme:'dark'}));
   c.withAppLock_(()=>c.initializeSheetsUnlocked_(lang));
-  const schema=c.sheetSchema_(lang),tab=key=>e.sheets.get(schema.names[key]);
+  const schema=c.sheetSchema_('en'),tab=key=>e.sheets.get(schema.names[key]);
   const config={...validConfig(),emailHeader:'Email Address',studentNameHeader:"Student's name",formStatusHeader:'Posting status',
     scoreSourceHeader:'Score',fields:[{key:'score',sourceHeader:'Score',type:'text'}],replyBodyHeader:schema.replyBody,formSheetNamePrefix:['Classes']};
   c.saveConfig_(c.normalizeAppConfig_(config));
@@ -41,7 +41,7 @@ test('明示列を優先し、未指定の標準列だけを日英で一意に�
 });
 
 for(const lang of ['en','ja'])for(const ui of ['ja','en']){
-  test(lang+'ブック・'+ui+'画面の名簿・対応表・氏名式・管理記録でタブや原文を保持する',()=>{
+  test(lang+'構成・'+ui+'画面の名簿・対応表・氏名式・管理記録でタブや原文を保持する',()=>{
     const e=setup(lang,ui),{c,tab,schema}=e,before=[...e.sheets.keys()];
     assert.equal(c.getStudentSheet_(),tab('students'));
     assert.equal(c.readStudentRosterRecords_(tab('students'))[0].number,'7');
@@ -62,7 +62,7 @@ for(const lang of ['en','ja'])for(const ui of ['ja','en']){
     assert.ok(c.openAdminSheet('students').url.endsWith('#gid='+tab('students').sheetId));
     assert.equal(c.getAdminConsoleData().progress.find(s=>s.id==='students').state,'complete');
   });
-  test(lang+'ブック・'+ui+'画面で英語フォームを採点し記録・得点・回答キーを再読込する',()=>{
+  test(lang+'構成・'+ui+'画面で英語フォームを採点し記録・得点・回答キーを再読込する',()=>{
     const e=setup(lang,ui),{c,schema,answer}=e;
     c.scoringSetConfig(grade);
     const init=c.scoringGetInitData({target:e.target});
@@ -141,9 +141,10 @@ test('氏名式ではタブ名の引用符と条件の二重引用符をエス�
 
 test('異言語の列設定を適用前に案内し、旧JSONも受理する',()=>{
   const src=setup('en'),dest=setup('ja');
-  const json=src.c.exportSettingsProfile(false).json,profile=JSON.parse(json);
+  const profile=JSON.parse(src.c.exportSettingsProfile(false).json);
   assert.equal(profile.sheetLanguage,'en');
-  assert.ok(dest.c.inspectConfigurationFile('settings',json).warnings.some(w=>w.includes('Email Address')&&w.includes('Posting status')));
+  profile.sheetLanguage='ja';
+  assert.ok(dest.c.inspectConfigurationFile('settings',JSON.stringify(profile)).warnings.some(w=>w.includes('Email Address')&&w.includes('Posting status')));
   delete profile.sheetLanguage;
   assert.equal(dest.c.parseSettingsProfile_(JSON.stringify(profile)).config.emailHeader,'Email Address');
   assert.throws(()=>dest.c.parseSettingsProfile_(JSON.stringify({...profile,sheetLanguage:'fr'})),/言語|設定/);
@@ -166,29 +167,29 @@ test('英語のひな形作成を日付項目設定の中断から再開し、�
   assert.equal(tab('system').rows.length,2);
 });
 
-test('日本語の運用先で英語予約名に一致する実フォームを登録し直しても列・対応表を重複させない',()=>{
+test('英語の運用先で旧日本語予約名に一致する実フォームを登録し直しても列・対応表を重複させない',()=>{
   const {c,tab,ss,sheets}=setup('ja','en');
   for(const s of sheets.values())s.getFormUrl=()=>null;
-  const sheet=ss.insertSheet('Classes');
+  const sheet=ss.insertSheet('クラス一覧');
   sheet.getFormUrl=()=> 'form';
   sheet.rows=[['Timestamp','Email Address','質問']];
   const form={getId:()=> 'form',getPublishedUrl:()=> 'form',getEditUrl:()=> 'form',getDestinationId:()=>ss.getId(),
     supportsAdvancedResponderPermissions:()=>true,setPublished:value=>assert.equal(value,false)};
   c.FormApp={openById:()=>form,openByUrl:()=>form};
   c.ensureManagedResponseTrigger_=()=>{};
-  let record=c.saveManagedRecord_({kind:'form',id:'local-name',stage:'linked',formId:'form',sheetName:'Classes',className:label,courseId:'100',
-    input:{prefix:'Classes',emailHeader:'Email Address',nameHeader:"Student's name",statusHeader:'Posting status',additionalColumns:[{header:'Score',choices:[]}]}});
+  let record=c.saveManagedRecord_({kind:'form',id:'local-name',stage:'linked',formId:'form',sheetName:'クラス一覧',className:label,courseId:'100',
+    input:{prefix:'クラス一覧',emailHeader:'Email Address',nameHeader:"Student's name",statusHeader:'Posting status',additionalColumns:[{header:'Score',choices:[]}]}});
   const install=c.installManagedNameFormula_;
   c.installManagedNameFormula_=()=>{throw Error('interrupted');};
   assert.throws(()=>c.prepareFormTarget(record.id,record.revision),/interrupted/);
   c.installManagedNameFormula_=install;
   record=c.loadManagedRecord_(record.id);
   assert.equal(c.prepareFormTarget(record.id,record.revision).stage,'registered');
-  assert.deepEqual(sheet.rows[0],['Timestamp','Email Address','質問',"Student's name",'Score','管理','Posting status']);
-  assert.match(sheet.rows[1][3],/'生徒一覧'!B2:B/);
+  assert.deepEqual(sheet.rows[0],['Timestamp','Email Address','質問',"Student's name",'Score','Turret records','Posting status']);
+  assert.match(sheet.rows[1][3],/'Students'!B2:B/);
   assert.equal(tab('mapping').rows.length,2);
-  assert.equal(c.sheetLanguage_(ss),'ja');
-  assert.equal(c.scoringGetTargets().filter(t=>t.sheetName==='Classes').length,2);
+  assert.equal(c.sheetLanguage_(ss),'en');
+  assert.equal(c.scoringGetTargets().filter(t=>t.sheetName==='クラス一覧').length,1);
   assert.equal(sheets.size,8);
 });
 
@@ -343,8 +344,9 @@ test('英語ブックを複製しても旧設定と同名のフォームを自�
   const answer=ss.insertSheet('設定シート');
   answer.rows=[['Timestamp','Email Address'],['today',email]];
   answer.getFormUrl=()=> 'form';
-  assert.equal(c.getAdminConsoleData().recoveryRequired,true);
+  assert.equal(c.getAdminConsoleData().recoveryRequired,false);
   assert.equal(sheets.get('設定シート'),answer);
+  assert.equal(c.getConfig_().emailHeader,'Email Address');
 });
 
 test('英語の別期間コピーで名簿のみを残し、通知先・接続先・表示設定を引き継がない',()=>{
@@ -366,4 +368,129 @@ test('英語の別期間コピーで名簿のみを残し、通知先・接続�
   assert.deepEqual(p.config.formSources,[]);assert.deepEqual(p.config.reminderTo,[]);
   assert.doesNotMatch(saved.settingsProfile.json,/TURRET_DISPLAY|theme|teacher@example/);
   assert.equal(c.sheetLanguage_(ss),'en');
+});
+
+for(const withJa of [false,true]){
+  test('日本語パック '+withJa+' で日本語設問とNameが併存しても設定列を優先し、空欄・0・授業日を区別する',()=>{
+    const e=setup(withJa?'ja':'en'),{c,answer,target}=e;
+    c.saveConfig_({...c.getConfig_(),emailHeader:'メールアドレス',studentNameHeader:'名前',formStatusHeader:'送信状態'});
+    answer.rows=[['メールアドレス','名前','送信状態','点数','講評','授業日','Name','Email Address'],
+      [email,'原文','','','','2026-09-29','残す','別の回答']];
+    c.scoringSetConfig(grade);
+    const initial=c.scoringGetInitData({target});
+    assert.equal(initial.rows[0].scores[0],'');
+    assert.equal(saveLoaded(c,{target,rows:[edited]},initial).ok,true);
+    const item=c.scoringBuildReviewIndex_().responses.get(c.scoringResponseKey_(target,2));
+    assert.equal(item.email,email);
+    assert.equal(item.date,'2026-09-29');
+    assert.equal(c.scoringGetInitData({target}).rows[0].scores[0],0);
+    assert.equal(answer.rows[1][answer.rows[0].indexOf('Name')],'残す');
+    assert.equal(answer.rows[0].at(-2),'Turret records');
+  });
+  test('日本語パック '+withJa+' で固定列と衝突した取り込み項目を名前付きで拒否し保存しない',()=>{
+    const {c,props}=setup(withJa?'ja':'en');
+    const cfg=plain(c.getConfig_()),before=[...props];
+    cfg.fields.push({key:'extra',sourceHeader:'Name',type:'text'});
+    assert.throws(()=>c.applyConfigDraft_(cfg,c.getConfigRevision_(c.getConfig_())),/Name/);
+    assert.deepEqual([...props],before);
+  });
+}
+
+test('採点一覧・読込・保存は運用先の候補外タブの見出しを取り直さない',()=>{
+  const {c,tab,target}=setup();
+  c.scoringSetConfig(grade);
+  for(const key of ['classes','errors']){
+    tab(key).getRange=()=>assert.fail('不要な見出しの読込 '+key);
+  }
+  assert.equal(c.scoringGetTargets().length,1);
+  const init=c.scoringGetInitData({target,reviewMode:'summary'});
+  assert.equal(saveLoaded(c,{target,rows:[edited]},init).ok,true);
+});
+
+test('旧予約名の回答タブは接続解除後も登録IDで保護し、旧見出しだけで管理用と誤認しない',()=>{
+  const {c,ss}=setup();
+  const sheet=ss.insertSheet('クラス一覧');
+  sheet.rows=[['クラス名','コースID','同期対象(1)'],['授業','100','1']];
+  sheet.getFormUrl=()=> 'form';
+  c.saveManagedRecord_({id:'r',kind:'form',responseSheetId:sheet.getSheetId(),sheetName:sheet.getName()});
+  const before=plain(sheet.rows);
+  sheet.getFormUrl=()=>null;
+  assert.equal(c.sheetLanguage_(ss),'en');
+  const target=c.scoringGetTargets().find(t=>t.sheetId===sheet.getSheetId());
+  assert.ok(target);
+  assert.equal(c.resolveScoringTarget_(target).sheet,sheet);
+  c.withAppLock_(()=>c.initializeSheetsUnlocked_());
+  assert.deepEqual(sheet.rows,before);
+});
+
+test('両言語の既知状態はパックなしで読んでも英語だけを書き戻し、未確認を未投稿に変えない',()=>{
+  const {c}=scoringEnvironment({withJa:false}),legacy=c.sheetSchema_('ja');
+  assert.equal(c.readStatus_(legacy,'送信確認待ち','send'),'unconfirmed');
+  assert.equal(c.writeStatus_(legacy,'unconfirmed','send'),'Posting unconfirmed');
+  assert.equal(c.readStatus_(legacy,'独自','send'),'unknown');
+  assert.throws(()=>c.writeStatus_(legacy,'unknown','send'));
+});
+
+for(const withJa of [false,true])test('パック '+withJa+' の未保存の成績設定は日本語フォームの実際の授業日列を使う',()=>{
+  const {c,answer}=setup(withJa?'ja':'en','en');
+  answer.rows[0][5]='授業日';
+  const view=c.gradeGetConsole();
+  assert.equal(view.store.value.draft.base.dateHeader,'授業日');
+  assert.equal(view.store.revision,'');
+});
+
+test('投稿状態列は同名が2本なら後の未投稿を採用せず、管理概要と返却を止める',()=>{
+  const {c,tab}=setup(),posts=tab('send');
+  posts.rows[0].push('Posting status');
+  posts.rows.push(['id','回答',2,1,email,'S','A','100','student','Posting unconfirmed',0,'本文','Not posted']);
+  const before=plain(posts.rows);
+  assert.throws(()=>c.getAdminConsoleData(),/Posting status/);
+  assert.throws(()=>c.sendMessagesUnlocked_());
+  assert.deepEqual(posts.rows,before);
+});
+
+test('英語の名簿が旧日本語見出しと混在した場合は読み替えて宛先を決めない',()=>{
+  const {c,tab}=setup(),roster=tab('students');
+  roster.rows[0][1]='メールアドレス';
+  assert.throws(()=>c.readStudentRosterRecords_(roster),/ROSTER_HEADERS/);
+});
+
+test('現行の予約名と見出しに一致しても、登録IDが回答なら初期化を停止する',()=>{
+  const {c,tab,props}=setup(),sheet=tab('classes');
+  c.saveManagedRecord_({id:'response',kind:'form',responseSheetId:sheet.getSheetId(),sheetName:sheet.getName()});
+  const rows=plain(sheet.rows),before=[...props];
+  assert.throws(()=>c.withAppLock_(()=>c.initializeSheetsUnlocked_()),/Classes/);
+  assert.deepEqual(sheet.rows,rows);
+  assert.deepEqual([...props],before);
+});
+
+test('回答の接頭辞に一致した運用先の管理タブも通常採点で見出しを読み戻さない',()=>{
+  const {c,ss,tab,target}=setup(),config=c.getConfig_();
+  ss.getId=()=> 'operation_12345678901234567890';
+  c.saveConfig_({...config,formSources:[...config.formSources,{id:ss.getId()}]});
+  c.scoringSetConfig(grade);
+  tab('classes').getRange=()=>assert.fail('不要な管理見出しの読込');
+  assert.deepEqual(plain(c.scoringGetTargets().map(t=>t.spreadsheetId)),[target.spreadsheetId]);
+  assert.equal(c.scoringGetInitData({target}).rows.length,1);
+});
+
+for(const name of ['設定シート','Config'])test('旧設定と同名の回答を設定として取り込まない '+name,()=>{
+  const {c,ss,props}=setup();
+  const answer=ss.insertSheet(name);
+  answer.getFormUrl=()=> 'form';
+  answer.rows=[['KEY','VALUE'],['REMINDER_TO','student@example.invalid']];
+  props.delete('APP_CONFIG_STORAGE');
+  props.delete('APP_CONFIG');
+  answer.getRange=answer.getDataRange=()=>assert.fail('回答からの設定読取');
+  assert.equal(c.getAdminConsoleData().recoveryRequired,false);
+  assert.deepEqual(plain(c.getConfig_().reminderTo),[]);
+});
+
+for(const withJa of [false,true])test('日本語パック '+withJa+' で旧日本語の採点記録を原文のまま読める',()=>{
+  const {c,ss}=scoringEnvironment({withJa});
+  const log=ss.insertSheet('_scoring_saves');
+  log.rows=[['識別子','内容(JSON)'],['prior','{"state":"pending"}']];
+  const before=plain(log.rows);
+  assert.equal(c.scoringReadRecords_(log.name).records.get('prior').data.state,'pending');
+  assert.deepEqual(log.rows,before);
 });

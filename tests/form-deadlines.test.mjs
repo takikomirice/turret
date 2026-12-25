@@ -128,7 +128,7 @@ test('資料照合は障害時5分、15分、60分と延長し、受付終了を
  e.advance(3600000);e.fire();e.fire();assert.equal(calls,1);
  for(const [delay,count] of [[5,2],[5,2],[10,3],[10,3]]){e.advance(delay*60000);e.fire();assert.equal(calls,count);}
  assert.equal(e.read().closeState,'closed');assert.equal(e.read().stage,'scheduled');
- assert.match(e.read().materialWarning,/60分/);
+ assert.match(e.read().materialWarning,/60 minutes/);
  assert.equal(e.read().materialWarningCode,'MATERIAL_RETRY');
  assert.equal(e.read().materialRetryMinutes,60);
  const snapshot={overview:{tabs:[],review:0,waiting:0,ungraded:0,publicationProblems:1}};

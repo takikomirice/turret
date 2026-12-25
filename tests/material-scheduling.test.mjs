@@ -81,7 +81,7 @@ test('unknown public state and failed journal writes never trigger another creat
 });
 
 test('posting relocates and checks the journal when rows move during external requests',()=>{
- const e=schedulingEnvironment(),{c,sheets}=e,other=c.saveManagedRecord_({...e.read(),id:'other'}),sheet=sheets.get('システム管理');
+ const e=schedulingEnvironment(),{c,sheets}=e,other=c.saveManagedRecord_({...e.read(),id:'other'}),sheet=sheets.get('System records');
  const moveRows=()=>{[sheet.rows[1],sheet.rows[2]]=[sheet.rows[2],sheet.rows[1]];};
  const list=c.Drive.Permissions.list;
  const preview=e.preview('publish');

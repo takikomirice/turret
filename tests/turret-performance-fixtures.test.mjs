@@ -106,7 +106,7 @@ test('fixtures regenerate the same response IDs and can preview one class and on
 
 test('opening grades and previewing 300 students each read the roster display values once', () => {
   const {env, profile} = createPerformanceFixture();
-  const roster = env.sheets.get('生徒一覧'), getDataRange = roster.getDataRange.bind(roster);
+  const roster = env.sheets.get('Students'), getDataRange = roster.getDataRange.bind(roster);
   const reads = [];
   roster.getDataRange = () => {
     const range = getDataRange(), getDisplayValues = range.getDisplayValues;
@@ -137,16 +137,16 @@ test('daily preparation and reminder preserve recipients, zero scores and pendin
     checkOverview(env, expected.delivery.initialReminder);
 
     env.c.prepareSendData();
-    const rows = env.sheets.get('送信シート').rows;
+    const rows = env.sheets.get('Feedback posts').rows;
     const [headers] = rows;
-    const fields = ['元シート名', '元行番号', 'メールアドレス', '名前', 'コースID', 'studentId', '返信本文'];
+    const fields = ['Source sheet', 'Source row', 'Email address', 'Name', 'Course ID', 'studentId', '返信本文'];
     const indexes = fields.map(field => headers.indexOf(field));
     assert.deepEqual(rows.slice(1).map(row => indexes.map(index => String(row[index]))),
       expected.delivery.recipients.map(({sourceSheet, sourceRow, email, name, courseId, studentId, body}) =>
         [sourceSheet, String(sourceRow), email, name, courseId, studentId, body]));
     checkOverview(env, expected.delivery.afterPrepareReminder);
     env.c.prepareSendData();
-    assert.equal(env.sheets.get('送信シート').rows.length, expected.delivery.recipients.length + 1);
+    assert.equal(env.sheets.get('Feedback posts').rows.length, expected.delivery.recipients.length + 1);
   }
 });
 

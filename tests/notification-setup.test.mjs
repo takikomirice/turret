@@ -55,8 +55,8 @@ test('adding recipients clears opt-out and stale saves preserve the current choi
 test('自動実行の準備完了に通常メールの設定は不要',()=>{
  const e=adminEnvironment(),{c}=e;
  c.initializeSheetsUnlocked_();
- e.sheets.set('クラス一覧',new AdminSheet('クラス一覧',[['クラス名','コースID','同期対象(1)'],['授業','course-1',1]]));
- e.sheets.set('生徒一覧',new AdminSheet('生徒一覧',[['No','メールアドレス','名前','クラス名','コースID','studentId'],[1,'student@example.invalid','生徒','授業','course-1','student-1']]));
+ e.sheets.set('Classes',new AdminSheet('Classes',[['Class name','Course ID','Sync (1)'],['授業','course-1',1]]));
+ e.sheets.set('Students',new AdminSheet('Students',[['No','Email address','Name','Class name','Course ID','studentId'],[1,'student@example.invalid','生徒','授業','course-1','student-1']]));
  e.props.set('TURRET_ROSTER_SELECTION',JSON.stringify(['course-1']));
  c.saveSetupSection('sources',{reminderTo:[],reminderOptOutConfirmed:false},c.getConfigRevision_(c.getConfig_()));
  assert.equal(c.getAdminConsoleData().ready,true);

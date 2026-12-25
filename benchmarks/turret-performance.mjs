@@ -320,10 +320,10 @@ function fixtureInput(env, profile, expected) {
       }
     }
   }
-  const mapping = env.sheets.get('対応表')?.rows ?? [];
+  const mapping = env.sheets.get('Response mapping')?.rows ?? [];
   const [headers = [], ...entries] = mapping;
-  const sourceAt = headers.indexOf('元SS_ID'), sheetAt = headers.indexOf('元シート名');
-  const courseAt = Math.max(headers.indexOf('courseId'), headers.indexOf('コースID'));
+  const sourceAt = headers.indexOf('Source spreadsheet ID'), sheetAt = headers.indexOf('Source sheet');
+  const courseAt = Math.max(headers.indexOf('courseId'), headers.indexOf('Course ID'));
   for (const [sheet, [book, defaultCourse]] of courseBySheet) {
     const [header, ...rows] = sheet.rows;
     const entry = entries.find(row => row[sourceAt] === book && row[sheetAt] === sheet.name);
@@ -387,8 +387,8 @@ function checkReminder(mail, expected) {
 }
 
 function checkPrepared(env, recipients) {
-  const [headers, ...rows] = env.sheets.get('送信シート').rows;
-  const columns = ['元シート名', '元行番号', 'メールアドレス', 'コースID', 'studentId', '返信本文'].map(name => headers.indexOf(name));
+  const [headers, ...rows] = env.sheets.get('Feedback posts').rows;
+  const columns = ['Source sheet', 'Source row', 'Email address', 'Course ID', 'studentId', '返信本文'].map(name => headers.indexOf(name));
   assert.ok(columns.every(index => index >= 0));
   assert.deepEqual(rows.map(row => columns.map(index => String(row[index]))),
     recipients.map(({sourceSheet, sourceRow, email, courseId, studentId, body}) =>
@@ -396,12 +396,12 @@ function checkPrepared(env, recipients) {
 }
 
 function checkSent(env, recipients, statusHeader) {
-  const [headers, ...rows] = env.sheets.get('送信シート').rows;
-  assert.ok(rows.every(row => row[headers.indexOf('送信状態')] === '済'), '送信シートに完了状態を保存');
+  const [headers, ...rows] = env.sheets.get('Feedback posts').rows;
+  assert.ok(rows.every(row => row[headers.indexOf('Posting status')] === 'Posted'), '送信シートに完了状態を保存');
   for (const {id, sourceSheet, sourceRow} of recipients) {
     const [bookId] = JSON.parse(id);
     const sheet = env.books.get(bookId).getSheetByName(sourceSheet);
-    assert.equal(sheet.rows[sourceRow - 1][sheet.rows[0].indexOf(statusHeader)], '済', '元回答に完了状態を保存');
+    assert.equal(sheet.rows[sourceRow - 1][sheet.rows[0].indexOf(statusHeader)], 'Posted', '元回答に完了状態を保存');
   }
 }
 
@@ -560,14 +560,14 @@ export function runTrial({createFixture, source, operation, scenario, scope = 'a
 }
 
 function seedSendHistory(env, config, recipients) {
-  const classes = new Map(env.sheets.get('クラス一覧').rows.slice(1).map(([name, id]) => [id, name]));
-  const headers = ['元SS_ID', '元シート名', '元行番号', 'No', 'メールアドレス', '名前', 'クラス名', 'コースID',
-    'studentId', '送信状態', ...config.fields.map(field => field.sendHeader), config.replyBodyHeader];
+  const classes = new Map(env.sheets.get('Classes').rows.slice(1).map(([name, id]) => [id, name]));
+  const headers = ['Source spreadsheet ID', 'Source sheet', 'Source row', 'No', 'Email address', 'Name', 'Class name', 'Course ID',
+    'studentId', 'Posting status', ...config.fields.map(field => field.sourceHeader), config.replyBodyHeader];
   const rows = recipients.map(({id, sourceSheet, sourceRow, email, name, courseId, studentId, body}, index) => [
     JSON.parse(id)[0], sourceSheet, sourceRow, index + 1, email, name, classes.get(courseId), courseId,
-    studentId, ['', '済', '送信確認待ち'][index % 3], ...config.fields.map(() => ''), body
+    studentId, ['', 'Posted', 'Posting unconfirmed'][index % 3], ...config.fields.map(() => ''), body
   ]);
-  env.ss.insertSheet('送信シート').rows = [headers, ...rows];
+  env.ss.insertSheet('Feedback posts').rows = [headers, ...rows];
 }
 
 const returnHistoryCount = 60;
