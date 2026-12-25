@@ -158,7 +158,7 @@ for (const withJa of [false, true]) {
 
 **対象**　`README.md`、`README.ja.md`、`docs/{setup,forms,scoring,returns,grade-export}.md` と `docs/en/` の同名5文書、`docs/localization/README.md`、`docs/images/{en,ja}/`、`tests/readme-locales.test.mjs`、`tests/localization-guide.test.mjs`。配置案の合意後、親が `AGENTS.md` のプロジェクト固有の配置対象だけを更新する。
 
-- [ ] 5ファイルと6ファイルの手動導入、パック着脱後の再デプロイ、既存ブックのバックアップと復旧、UI言語と共有言語の違いを日英の導入試験に追加。`node --test tests/readme-locales.test.mjs tests/localization-guide.test.mjs` で案内不足を確認。
+- [x] 5ファイルと6ファイルの手動導入、パック着脱後の再デプロイ、既存ブックのバックアップと復旧、UI言語と共有言語の違いを日英の導入試験に追加。`node --test tests/readme-locales.test.mjs tests/localization-guide.test.mjs` で案内不足を確認。
 - [ ] 実際の英語タブと見出しを両ガイドで使う。シート説明の更新手順、既存フォームが日本語の例、確認済みメール収集の手動設定を示す。対訳の生成元と第三言語追加時の変更点を更新。H後に実画面と照合し、古い画像だけをPCで再撮影する。
 - [ ] 同じ試験を再実行。両構成で空のプロジェクトから手順だけで起動できることをKの実機項目に渡し、ガイドをコミット。
 
